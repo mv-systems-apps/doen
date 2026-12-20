@@ -21,7 +21,7 @@ const K = vm.createContext({});
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }; Map = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
 vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { ' + GEEFT.concat(['SYNC_NOG_NIET', 'SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX']).join(', ') + ' };', K);
 const { sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
-  waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, SYNC_NOG_NIET, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
+  waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, genoemdeSleutels, SYNC_NOG_NIET, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 
 let goed = 0, fout = 0;
@@ -43,7 +43,12 @@ const nieuw = (id, s, v, h, p) => Object.assign({ a: 'nieuw', id, s, v: v || {},
 const zet = (id, v, w, h, p) => Object.assign({ a: 'zet', id, v, w, h }, p ? { p } : {});
 /* De stand als vaste tekst: ids en velden gesorteerd, zodat twee gelijke standen dezelfde tekst geven. */
 function tekst(stand) {
-  return JSON.stringify([...stand.keys()].sort().map((id) => { const r = stand.get(id); return [id, veldNamen(r).sort().map((v) => [v, veldWaarde(r, v)].concat(veldSleutel(r, v)))]; }));
+  return JSON.stringify([...stand.keys()].sort().map((id) => { const r = stand.get(id); return [id, veldNamen(r).sort().map((v) => (isTekstveld(v) ? tekstveldVorm(r, v) : [v, veldWaarde(r, v)].concat(veldSleutel(r, v))))]; }));
+}
+/* Een tekstveld in de vergelijkingsvorm: [veld, de niet-genoemde teksten (de geldende eerst), de genoemde sleutels]. */
+function tekstveldVorm(r, v) {
+  const k = veldSleutel(r, v);
+  return [v, (k ? [[veldWaarde(r, v)].concat(k)] : []).concat(andereVersies(r, v).map((e) => [e[0], e[1], e[2]])), genoemdeSleutels(r, v)];
 }
 /* Lezen zonder de plek (i), voor wie handelingen los wil vergelijken of schudden. */
 const gelezen = (ruwe, p) => handelingenLees(ruwe, p || P1).hs;
@@ -75,29 +80,64 @@ const G_HLC = [0, -1, 1.5, '12', 2147483647, 2147483648, 4294967296, 17976734567
 const G_VELDEN = [['lijst', ['abc', '0abc', 'x1y2z3', '', '!!']], ['prio', ['hoog', 'laag', '', 'midden']], ['datum', ['2026-12-19', '2026-W51', '2026-12', '', 'morgen']],
   ['klaar', ['2026-12-19T10:00', '', 'gisteren']], ['weg', ['2026-12-18T09:30', '']], ['fav', ['1', '', '2']], ['aard', ['actie', 'notitie', '']], ['kleur', ['kobalt', 'roze', '']],
   ['onbekendVeld', ['iets', '', 'anders']], ['constructor', ['c1', 'c2']], ['toString', ['t']], ['soort', ['item']], ['9fout', ['x']]];
-const G_A2 = [['naam', ['Tekst']], ['volgorde', ['abc 1', 'abc 0', '000 12']]];
+const G_TEKST = [['naam', ['Tekst', 'Ander', 'Derde', '', 'a\tb']], ['notitie', ['regel 1\nregel 2', 'x', 'y', '']], ['link.ab12', ['https://voorbeeld.nl/', 'https://voorbeeld.nl/2', 'http://fout', '']]];
+const G_A2 = [['volgorde', ['abc 1', 'abc 0', '000 12']], ['vink.0123abcd.1', ['1', '']]];
+/* Een willekeurige `vt`: meestal een rij sleutels uit dezelfde kleine voorraad als de handelingen (zodat ze elkaar
+   raken, ook in een kring), soms met iets wat niet telt (de eigen sleutel, een hogere, geen sleutel, een dubbele), soms
+   geen rij en soms niets. */
+function genVoort(r) {
+  const k = r();
+  if (k < 0.2) return undefined;
+  if (k < 0.27) return r.uit([null, 'abc', 7, {}, { 0: '1001.' + P1 }]);
+  const rij = [];
+  for (let n = r.tot(4); n > 0; n--) rij.push(r() < 0.12 ? r.uit(['x', 5, null, '0.' + P1, '1003.FOUT', '01004.' + P1, '1e3.' + P1, [], '4102444800001.' + P1]) : (1000 + r.tot(12)) + '.' + r.uit([P1, P2, P3, 'omzet']));
+  if (rij.length && r() < 0.15) rij.push(rij[0]);
+  return rij;
+}
 function gen(r, n, extra) {
-  const velden = extra === 'a2' ? G_VELDEN.concat(G_A2) : G_VELDEN, acties = extra === 'a2' ? ['noem', 'vink', 'volgorde'] : extra === 'onbekend' ? ['vernietig'] : [];
+  const tekstvrij = extra === 'gewoon', velden = (tekstvrij ? G_VELDEN : G_VELDEN.concat(G_TEKST, G_TEKST)).concat(extra === 'a2' ? G_A2 : []);
+  const acties = (tekstvrij ? [] : ['noem', 'noem', 'noem']).concat(extra === 'a2' ? ['vink', 'volgorde'] : extra === 'onbekend' ? ['vernietig'] : []);
   const uit = [];
   for (let i = 0; i < n; i++) {
     const id = r.uit(G_IDS), h = r() < 0.12 ? r.uit(G_HLC) : 1000 + r.tot(12), p = r() < 0.3 ? r.uit([P1, P2, P3, 'FOUT', '', null, 0, [P1]]) : undefined;
     const kies = () => { const [v, ws] = r.uit(velden); return [v, r() < 0.04 ? 7 : r.uit(ws)]; };
-    if (r() < 0.35) { const v = {}; for (let k = r.tot(4); k > 0; k--) { const [n2, w] = kies(); v[n2] = w; } uit.push(nieuw(id, r() < 0.1 ? 'doos' : r.uit(['context', 'map', 'lijst', 'item']), v, h, p)); }
-    else if (r() < 0.06) uit.push(r() < 0.3 || !acties.length ? r.uit([null, 7, 'zet', [], {}, { a: 7 }]) : { a: r.uit(acties), id, h });
-    else { const [v, w] = kies(); uit.push(zet(id, v, w, h, p)); }
+    const metVt = (x, vt) => { if (vt !== undefined) x.vt = vt; return x; };
+    if (r() < 0.3) {
+      const v = {}, vt = {}; for (let k = r.tot(4); k > 0; k--) { const [n2, w] = kies(); v[n2] = w; if (r() < 0.6) vt[n2] = genVoort(r); }
+      uit.push(metVt(nieuw(id, r() < 0.1 ? 'doos' : r.uit(['context', 'map', 'lijst', 'item']), v, h, p), tekstvrij || r() < 0.3 ? undefined : r() < 0.1 ? r.uit([null, [], 'x', 7]) : vt));
+    } else if (r() < 0.12) {
+      const a = r() < 0.2 || !acties.length ? null : r.uit(acties);
+      if (!a) uit.push(r.uit([null, 7, 'zet', [], {}, { a: 7 }]));
+      else if (a === 'noem') uit.push(metVt({ a, id, v: r() < 0.85 ? r.uit(G_TEKST)[0] : r.uit(['prio', 'soort', '9x', 'vink.0123abcd.1', 'volgorde', 7, undefined]), h, p, w: r() < 0.1 ? 'x' : undefined }, genVoort(r)));
+      else uit.push({ a, id, h });
+    } else { const [v, w] = kies(); uit.push(metVt(zet(id, v, w, h, p), tekstvrij || r() < 0.3 ? undefined : genVoort(r))); }
   }
   return uit;
 }
 /* Het orakel: de stand zonder regelToe en afspelen, rechtstreeks uit de regels. Per id en veld de handeling met de
-   hoogste sleutel (bij `soort` de laagste); bij een gelijke sleutel de hoogste waarde in codepunt-volgorde. */
+   hoogste sleutel (bij `soort` de laagste); bij een gelijke sleutel de hoogste waarde in codepunt-volgorde. Voor een
+   tekstveld in twee gangen: eerst alle genoemde sleutels verzamelen (de vereniging van elke voort), dan elke tekst
+   houden waarvan de sleutel niet genoemd is, zonder dubbelen, de hoogste sleutel en dan de hoogste tekst eerst. */
 function orakel(hs) {
-  const per = new Map();
+  const per = new Map(), tk = new Map();
+  const tekstOp = (id, v, w, h, vt) => {
+    if (!per.has(id)) per.set(id, {});
+    const s = id + '\n' + v; if (!tk.has(s)) tk.set(s, { id, v, teksten: [], genoemd: new Set() });
+    const t = tk.get(s); for (const x of vt) t.genoemd.add(x);
+    if (w !== undefined && !t.teksten.some((e) => e[0] === w && e[1] === h.h && e[2] === h.p)) t.teksten.push([w, h.h, h.p]);
+  };
   const cp = (a, b) => { const x = Array.from(a), y = Array.from(b); for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i].codePointAt(0) - y[i].codePointAt(0); return x.length - y.length; };
   const beter = (a, b, laagste) => (a[1] !== b[1] ? (a[1] > b[1]) !== laagste : a[2] !== b[2] ? (a[2] > b[2]) !== laagste : cp(a[0], b[0]) > 0);
   const zetOp = (id, v, kand, laagste) => { if (!per.has(id)) per.set(id, {}); const vs = per.get(id); if (!Object.prototype.hasOwnProperty.call(vs, v) || beter(kand, vs[v], laagste)) vs[v] = kand; };
   for (const h of hs) {
-    if (h.a === 'zet') zetOp(h.id, h.v, [h.w, h.h, h.p], false);
-    else { zetOp(h.id, 'soort', [h.s, h.h, h.p], true); for (const v of Object.keys(h.v)) zetOp(h.id, v, [h.v[v], h.h, h.p], false); }
+    if (h.a === 'noem') tekstOp(h.id, h.v, undefined, h, h.vt);
+    else if (h.a === 'zet' && isTekstveld(h.v)) tekstOp(h.id, h.v, h.w, h, h.vt);
+    else if (h.a === 'zet') zetOp(h.id, h.v, [h.w, h.h, h.p], false);
+    else { zetOp(h.id, 'soort', [h.s, h.h, h.p], true); for (const v of Object.keys(h.v)) { if (isTekstveld(v)) tekstOp(h.id, v, h.v[v], h, h.vt[v]); else zetOp(h.id, v, [h.v[v], h.h, h.p], false); } }
+  }
+  for (const t of tk.values()) {
+    const over = t.teksten.filter((e) => !t.genoemd.has(e[1] + '.' + e[2])).sort((a, b) => (a[1] !== b[1] ? b[1] - a[1] : a[2] !== b[2] ? (a[2] < b[2] ? 1 : -1) : cp(b[0], a[0])));
+    per.get(t.id)[t.v] = [over, [...t.genoemd].sort()];
   }
   return JSON.stringify([...per.keys()].sort().map((id) => [id, Object.keys(per.get(id)).sort().map((v) => [v].concat(per.get(id)[v]))]));
 }
@@ -231,8 +271,8 @@ controle('een element zonder actie is rommel en houdt het bestand niet tegen; al
 });
 controle('een onbekende actie gaat voor elke andere reden: ook met een ongeldige sleutel of een ongeldig id houdt hij het bestand tegen', () => gelijk([lees({ a: 'vernietig' }), lees({ a: 'vernietig', id: '0abc', h: 0 }), lees({ a: 'vernietig', h: 'x', p: 'FOUT' }),
   handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'vernietig', h: -1 }], P1).toepasbaar].join(' | '), 'onbekende actie | onbekende actie | onbekende actie | false'));
-controle('de redenen in een vaste volgorde: eerst de sleutel, dan "nog niet gebouwd", dan het id', () => gelijk([lees({ a: 'noem', id: 'abc', h: 0 }), lees({ a: 'noem', id: '0abc', h: 5 }), lees(zet('0abc', '9x', 7, 0)), lees(zet('0abc', '9x', 7, 5)), lees(zet('abc', '9x', 7, 5)), lees(zet('abc', 'soort', 7, 5)),
-  lees(zet('abc', 'naam', 7, 5)), lees(zet('abc', 'prio', 7, 5))].map((x) => x.split(SYNC_NOG_NIET).join('A2')).join(' | '), 'sleutel | A2 | sleutel | id | veldnaam | soort alleen bij nieuw | A2 | waarde'));
+controle('de redenen in een vaste volgorde: eerst de sleutel, dan "nog niet gebouwd" voor een actie (vink, volgorde), dan het id', () => gelijk([lees({ a: 'noem', id: 'abc', h: 0 }), lees({ a: 'noem', id: '0abc', h: 5 }), lees(zet('0abc', '9x', 7, 0)), lees(zet('0abc', '9x', 7, 5)), lees(zet('abc', '9x', 7, 5)), lees(zet('abc', 'soort', 7, 5)),
+  lees(zet('abc', 'volgorde', 7, 5)), lees(zet('abc', 'prio', 7, 5)), lees({ a: 'vink', id: '0abc', h: 5 }), lees({ a: 'volgorde', o: '0abc', h: 0 })].map((x) => x.split(SYNC_NOG_NIET).join('A2')).join(' | '), 'sleutel | id | sleutel | id | veldnaam | soort alleen bij nieuw | A2 | waarde | A2 | sleutel'));
 controle('een hlc die als tekst geschreven is, is geen hlc, hoe lang ook, bij `zet` en bij `nieuw`', () => gelijk(['5', '12', '123456', '1797673456789', ' 5', '5 '].map((h) => lees(zet('abc', 'prio', 'hoog', h)) + '/' + lees(nieuw('abc', 'item', {}, h))).join(), Array(6).fill('sleutel/sleutel').join()));
 controle('een leeg veld in een `nieuw` geldt en krijgt zijn sleutel: het wint later van een oudere waarde (regel A4, F1)', () => {
   const h = handelingLees(nieuw('abc', 'item', { weg: '', prio: '', fav: '1' }, 9), P1).h, s = speel([nieuw('abc', 'item', { weg: '', prio: '' }, 9), zet('abc', 'weg', '2026-12-19T10:00', 5), zet('abc', 'prio', 'hoog', 5)]);
@@ -253,16 +293,16 @@ controle('lezen `nieuw`: een onbekende soort vervalt als geheel; een ongeldig ve
   lees({ a: 'nieuw', id: 'abc', s: 'item', v: {}, h: 5 })].join(' | '),
   'soort | soort | soort | ok zonder prio:waarde,9x:veldnaam,datum:waarde,soort:soort alleen als s | ok | velden | velden | velden | velden | ok'));
 controle('lezen: een `nieuw` zonder ouderveld geldt (de ouder telt dan als onbekend, regel C3)', () => gelijk(lees(nieuw('abc', 'item', { prio: 'hoog' }, 5)), 'ok'));
-controle('stap A2 nog niet gebouwd: tekstvelden, vinkvelden, het veld volgorde, noem, vink en volgorde worden geweigerd, niet als gewoon veld behandeld', () => gelijk([lees(zet('abc', 'volgorde', '000 1', 5)), lees(zet('abc', 'naam', 'Tekst', 5)), lees(zet('abc', 'notitie', 'x', 5)), lees(zet('abc', 'link.ab12', 'https://voorbeeld.nl/', 5)),
-  lees(zet('abc', 'vink.0123abcd.1', '1', 5)), lees({ a: 'noem', id: 'abc', v: 'naam', vt: [], h: 5 }), lees({ a: 'vink', id: 'abc', k: [], h: 5 }), lees({ a: 'volgorde', o: '000', ids: [], h: 5 }),
-  lees(nieuw('abc', 'item', { naam: 'Tekst', prio: 'hoog', 'vink.0123abcd.1': '1', volgorde: '000 1' }, 5))].map((x) => x.split(SYNC_NOG_NIET).join('A2')).join(' | '), 'A2 | A2 | A2 | A2 | A2 | A2 | A2 | A2 | ok zonder naam:A2,vink.0123abcd.1:A2,volgorde:A2'));
+controle('nog niet gebouwd: vinkvelden, het veld volgorde, vink en volgorde worden geweigerd, niet als gewoon veld behandeld; tekst en noem gelden', () => gelijk([lees(zet('abc', 'volgorde', '000 1', 5)), lees(zet('abc', 'naam', 'Tekst', 5)), lees(zet('abc', 'notitie', 'x', 5)), lees(zet('abc', 'link.ab12', 'https://voorbeeld.nl/', 5)),
+  lees(zet('abc', 'vink.0123abcd.1', '1', 5)), lees({ a: 'noem', id: 'abc', v: 'naam', vt: ['4.' + P1], h: 5 }), lees({ a: 'vink', id: 'abc', k: [], h: 5 }), lees({ a: 'volgorde', o: '000', ids: [], h: 5 }),
+  lees(nieuw('abc', 'item', { naam: 'Tekst', prio: 'hoog', 'vink.0123abcd.1': '1', volgorde: '000 1' }, 5))].map((x) => x.split(SYNC_NOG_NIET).join('A2')).join(' | '), 'A2 | ok | ok | ok | A2 | ok | A2 | A2 | ok zonder vink.0123abcd.1:A2,volgorde:A2'));
 controle('een logbestand lezen: wat geldt (met de plek in het bestand), wat verviel (met plek, veld en reden), en de rommel geteld; rommel laat de rest gelden', () => {
   const r = handelingenLees([zet('abc', 'prio', 'hoog', 5), zet('0abc', 'prio', 'hoog', 6), nieuw('abd', 'item', { prio: 'x', fav: '1' }, 7), null, 'zet', zet('abd', 'prio', 'laag', 8)], P1);
   return gelijk(JSON.stringify([r.toepasbaar, r.hs.map((h) => h.a + h.h + '@' + h.i), r.vervallen, r.rommel]),
     JSON.stringify([true, ['zet5@0', 'nieuw7@2', 'zet8@5'], [{ i: 1, veld: '', reden: 'id' }, { i: 2, veld: 'prio', reden: 'waarde' }, { i: 3, veld: '', reden: 'geen handeling' }, { i: 4, veld: '', reden: 'geen handeling' }], 2]));
 });
 controle('een logbestand met een onbekende actie hoort bij een nieuwere versie: niet toepasbaar, en er komt geen enkele handeling terug (regel A7)', () => {
-  const r = handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'vernietig', id: 'abc', h: 8 }, nieuw('abd', 'item', {}, 9)], P1), r2 = handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'noem', id: 'abc', v: 'naam', vt: [], h: 6 }], P1);
+  const r = handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'vernietig', id: 'abc', h: 8 }, nieuw('abd', 'item', {}, 9)], P1), r2 = handelingenLees([zet('abc', 'prio', 'hoog', 5), { a: 'vink', id: 'abc', k: [], h: 6 }], P1);
   const r3 = handelingenLees([zet('0abc', 'prio', 'hoog', 5), nieuw('abd', 'item', { prio: 'x' }, 6), { a: 'vernietig', id: 'abc', h: 8 }, null], P1);
   return gelijk(JSON.stringify([r.toepasbaar, r.hs.length, r.vervallen, r2.toepasbaar, r2.hs.length, r3.vervallen, r3.rommel]), JSON.stringify([false, 0, [{ i: 1, veld: '', reden: 'onbekende actie' }], false, 0,
     [{ i: 0, veld: '', reden: 'id' }, { i: 1, veld: 'prio', reden: 'waarde' }, { i: 2, veld: '', reden: 'onbekende actie' }, { i: 3, veld: '', reden: 'geen handeling' }], 1]));
@@ -270,14 +310,14 @@ controle('een logbestand met een onbekende actie hoort bij een nieuwere versie: 
 controle('een actie die deze versie niet kent, is altijd een onbekende actie, ook als het woord op een bestaande lijkt', () => gelijk(['instelling', 'vernietig', 'verwijder', 'Nieuw', 'ZET', 'zet ', ' zet', 'nieuw2', 'zetten', '', 'constructor', 'toString', '__proto__']
   .map((a) => lees({ a, id: 'abc', v: 'prio', w: 'hoog', s: 'item', h: 5 })).join('|'), Array(13).fill('onbekende actie').join('|')));
 controle('een logbestand met iets wat deze versie nog niet kan (stap A2) wordt als geheel tegengehouden: niet toepasbaar, geen enkele handeling terug, wel de uitleg (besluit review 13)', () => {
-  const goed = zet('abc', 'prio', 'hoog', 5), vormen = [zet('abc', 'naam', 'Tekst', 6), zet('abc', 'notitie', 'x', 6), zet('abc', 'link.ab12', 'https://voorbeeld.nl', 6), zet('abc', 'volgorde', '000 1', 6), zet('abc', 'vink.0123abcd.1', '1', 6),
-    { a: 'noem', id: 'abc', v: 'naam', vt: [], h: 6 }, { a: 'vink', id: 'abc', k: [], h: 6 }, { a: 'volgorde', o: '000', ids: [], h: 6 }, nieuw('abd', 'item', { naam: 'Tekst', prio: 'hoog' }, 6), nieuw('abd', 'item', { prio: 'hoog', 'vink.0123abcd.1': '1' }, 6)];
+  const goed = zet('abc', 'prio', 'hoog', 5), vormen = [zet('abc', 'volgorde', '000 1', 6), zet('abc', 'vink.0123abcd.1', '1', 6),
+    { a: 'vink', id: 'abc', k: [], h: 6 }, { a: 'volgorde', o: '000', ids: [], h: 6 }, nieuw('abd', 'item', { volgorde: '000 1', prio: 'hoog' }, 6), nieuw('abd', 'item', { prio: 'hoog', 'vink.0123abcd.1': '1' }, 6)];
   const uit = vormen.map((x) => { const r = handelingenLees([goed, x, goed], P1); return [r.toepasbaar, r.hs.length, r.vervallen.length, r.vervallen[0].i, r.vervallen[0].reden === SYNC_NOG_NIET].join(); });
-  const zonder = handelingenLees([goed, zet('abc', 'prio', 7, 6), goed], P1);
-  return gelijk(uit.join(' ') + ' | ' + [zonder.toepasbaar, zonder.hs.length].join(), Array(10).fill('false,0,1,1,true').join(' ') + ' | true,2');
+  const zonder = handelingenLees([goed, zet('abc', 'prio', 7, 6), goed], P1), tekstMag = handelingenLees([goed, zet('abc', 'naam', 'Tekst', 6), { a: 'noem', id: 'abc', v: 'naam', vt: ['4.' + P1], h: 7 }, nieuw('abd', 'item', { notitie: 'x' }, 8), { a: 'noem', id: 'abc', v: 'vink.0123abcd.1', vt: ['4.' + P1], h: 7 }], P1);
+  return gelijk(uit.join(' ') + ' | ' + [zonder.toepasbaar, zonder.hs.length, tekstMag.toepasbaar, tekstMag.hs.length, tekstMag.vervallen[0].reden].join(), Array(6).fill('false,0,1,1,true').join(' ') + ' | true,2,true,4,geen tekstveld');
 });
 controle('wat geen rij is, is geen logbestand: niet toepasbaar, zonder uitzondering', () => gelijk([null, undefined, 'tekst', 7, {}, { length: 2 }].map((x) => { const r = handelingenLees(x, P1); return r.toepasbaar + '/' + r.hs.length + '/' + r.vervallen[0].reden; }).join(), Array(6).fill('false/0/geen rij').join()));
-controle('een leeg logbestand is toepasbaar en geeft niets', () => gelijk(JSON.stringify(handelingenLees([], P1)), JSON.stringify({ toepasbaar: true, hs: [], vervallen: [], rommel: 0 })));
+controle('een leeg logbestand is toepasbaar en geeft niets', () => gelijk(JSON.stringify(handelingenLees([], P1)), JSON.stringify({ toepasbaar: true, hs: [], vervallen: [], rommel: 0, overgeslagen: 0 })));
 
 /* == Toepassen (regel A1, A2, A4, A5, A7, A9, C2) == */
 controle('een record is de som van zijn velden: elk veld draagt zijn waarde en de sleutel van de handeling die het zette (regel A2)', () => {
@@ -334,7 +374,7 @@ controle('toepassen wijzigt nooit wat het kreeg: een nieuw record met het id van
   const [a, b, c] = gelezen([nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abc', 'prio', 'laag', 4), zet('abc', 'prio', 'laag', 6)]).map(bevries);
   const r1 = bevries(regelToe(undefined, a)), een = (r) => tekst(new Map([[r.id, r]])), voor = een(r1), r2 = regelToe(r1, b), r3 = regelToe(r1, a), r4 = regelToe(r1, c), r5 = regelToe(null, bevries(gelezen([zet('kk9', 'prio', 'hoog', 5)])[0]));
   return gelijk([r1.id, r2 === r1, r3 === r1, r4 !== r1, een(r1) === voor, veld(new Map([['abc', r4]]), 'abc', 'prio'), r4.id, r4.velden !== r1.velden, r5.id, Object.keys(r4).sort().join('+'), veldNamen(r1).sort().join('+')].join(),
-    'abc,true,true,true,true,laag|6|' + P1 + ',abc,true,kk9,id+velden,prio+soort');
+    'abc,true,true,true,true,laag|6|' + P1 + ',abc,true,kk9,id+tekst+velden,prio+soort');
 });
 controle('afspelen laat de stand met rust en geeft een laag met alleen wat veranderde, plus de ids die veranderden; een ongewijzigd record staat niet in de laag', () => {
   const s0 = bevries(speel([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5), nieuw('kk9', 'item', {}, 5)])), voor = tekst(s0);
@@ -420,6 +460,158 @@ controle('een vreemd logbestand, de wachtrij en nieuwe eigen wijzigingen in elke
   }
   return true;
 });
+/* == Tekst (regeltabel D3, P en Q; stap A2a) == */
+const tz = (id, v, w, h, vt, p) => Object.assign(zet(id, v, w, h, p), vt === undefined ? {} : { vt });
+const noem = (id, v, vt, h, p) => Object.assign({ a: 'noem', id, v, h }, vt === undefined ? {} : { vt }, p ? { p } : {});
+const sk = (h, p) => h + '.' + (p || P1);
+/* Een tekstveld kort: de geldende tekst met zijn sleutel; de andere versies; de genoemde sleutels. */
+const tv = (stand, id, v) => { const r = stand.get(id), k = veldSleutel(r, v); return (k ? veldWaarde(r, v) + '@' + k.join('.') : '(leeg)') + ' | ' + andereVersies(r, v).map((e) => e[0] + '@' + e[1] + '.' + e[2]).join(',') + ' | ' + genoemdeSleutels(r, v).join(','); };
+const alleVolgordes = (rij) => (rij.length < 2 ? [rij] : rij.flatMap((x, i) => alleVolgordes(rij.slice(0, i).concat(rij.slice(i + 1))).map((r) => [x].concat(r))));
+const leesVol = (ruw, p) => { const r = handelingLees(ruw, p || P1); return (r.h ? 'ok' : r.reden) + ':' + (r.h && r.h.vt ? (Array.isArray(r.h.vt) ? r.h.vt.join('+') : Object.keys(r.h.vt).map((n) => n + '=' + r.h.vt[n].join('+')).join(';')) : '-') + ':' + r.overgeslagen; };
+const tekstdeel = (rec, v) => rec.tekst.get(v); // deze regel zelf: alleen om te zien wat gedeeld en wat bevroren is
+controle('tekst: T1, dan T2 en T3 die allebei op T1 voortbouwen, in elke volgorde en ook dubbel: T3 is de geldende, T2 een andere versie, T1 is genoemd en weg (D3, J)', () => {
+  const T = [tz('abc', 'naam', 'een', 5), tz('abc', 'naam', 'twee', 6, [sk(5)]), tz('abc', 'naam', 'drie', 7, [sk(5)], P2)], uit = new Set();
+  for (const v of alleVolgordes(T)) { uit.add(tv(speel(v), 'abc', 'naam')); uit.add(tv(speel(v.concat(v)), 'abc', 'naam')); let s = new Map(); for (const x of v) s = speel([x], P1, s); uit.add(tv(s, 'abc', 'naam')); }
+  return gelijk([...uit].join(' || '), 'drie@7.' + P2 + ' | twee@6.' + P1 + ' | ' + sk(5));
+});
+controle('tekst: een tekst waarvan de sleutel al genoemd is, wordt nooit bewaard, ook niet als hij later (opnieuw) binnenkomt; zijn eigen voort telt wel en het record ontstaat (P5, Q6, P8)', () => {
+  const s1 = speel([tz('abc', 'naam', 'twee', 6, [sk(5)]), tz('abc', 'naam', 'een', 5)]), s2 = speel([tz('abc', 'naam', 'twee', 6, [sk(5)]), tz('abc', 'naam', 'een', 5), tz('abc', 'naam', 'een', 5)]);
+  const s3 = speel([noem('kk9', 'notitie', [sk(5)], 9), tz('kk9', 'notitie', 'oud', 5, [sk(3), sk(2)])]), r = s3.get('kk9');
+  return gelijk([tv(s1, 'abc', 'naam'), tv(s2, 'abc', 'naam'), tv(s3, 'kk9', 'notitie'), isVolledig(r), veldNamen(r).join(), veldWaarde(r, 'notitie'), veldSleutel(r, 'notitie')].join(' || '),
+    ['twee@6.' + P1 + ' |  | ' + sk(5), 'twee@6.' + P1 + ' |  | ' + sk(5), '(leeg) |  | ' + [sk(2), sk(3), sk(5)].join(), 'false', 'notitie', '', ''].join(' || '));
+});
+controle('tekst: een andere versie weggooien is een noem; een gewone opslag haalt een andere versie nooit weg (D3)', () => {
+  const basis = [nieuw('abc', 'item', { naam: 'een' }, 5), tz('abc', 'naam', 'twee', 6, [sk(5)]), tz('abc', 'naam', 'drie', 7, [sk(5)], P2)];
+  const opslag = speel(basis.concat([tz('abc', 'naam', 'vier', 9, [sk(7, P2)])])), weg = speel(basis.concat([noem('abc', 'naam', [sk(6)], 9)]));
+  return gelijk([tv(opslag, 'abc', 'naam'), tv(weg, 'abc', 'naam'), isVolledig(weg.get('abc'))].join(' || '), ['vier@9.' + P1 + ' | twee@6.' + P1 + ' | ' + [sk(5), sk(7, P2)].join(), 'drie@7.' + P2 + ' |  | ' + [sk(5), sk(6)].join(), 'true'].join(' || '));
+});
+controle('tekst: twee verschillende teksten met dezelfde sleutel blijven allebei, de hoogste in codepunt-volgorde geldt; dezelfde tekst twee keer is één tekst; een sleutel noemen haalt alle teksten met die sleutel weg (Q1, Q2)', () => {
+  const twee = [tz('abc', 'notitie', 'appel', 7, [], 'omzet'), tz('abc', 'notitie', 'peer', 7, [], 'omzet'), tz('abc', 'notitie', 'peer', 7, [], 'omzet'), tz('abc', 'notitie', '\u{1F600}', 7, [], 'omzet'), tz('abc', 'notitie', '\uFFFD', 7, [], 'omzet')];
+  const uit = new Set(alleVolgordes(twee.slice(0, 4)).map((v) => tv(speel(v.concat([twee[4]])), 'abc', 'notitie')));
+  const opslaan = speel(twee.slice(0, 2).concat([tz('abc', 'notitie', 'peer en druif', 9, [sk(7, 'omzet')])])), weggooien = speel(twee.slice(0, 2).concat([noem('abc', 'notitie', [sk(7, 'omzet')], 9)]));
+  return gelijk([[...uit].join(' ## '), tv(opslaan, 'abc', 'notitie'), tv(weggooien, 'abc', 'notitie')].join(' || '),
+    ['\u{1F600}@7.omzet | \uFFFD@7.omzet,peer@7.omzet,appel@7.omzet | ', 'peer en druif@9.' + P1 + ' |  | 7.omzet', '(leeg) |  | 7.omzet'].join(' || '));
+});
+controle('tekst: de volgorde van de andere versies: de hoogste sleutel eerst (hlc als getal, dan het profiel), bij een gelijke sleutel de hoogste tekst eerst (Q2)', () => {
+  const T = [tz('abc', 'naam', 'a', 9), tz('abc', 'naam', 'b', 10), tz('abc', 'naam', 'c', 10, [], P2), tz('abc', 'naam', 'd', 100), tz('abc', 'naam', 'e', 10, [], P2), tz('abc', 'naam', '', 10)], uit = new Set();
+  for (let i = 0; i < 30; i++) uit.add(tv(speel(toeval(ZAAD + i).schud(T)), 'abc', 'naam'));
+  return gelijk([...uit].join(' ## '), 'd@100.' + P1 + ' | e@10.' + P2 + ',c@10.' + P2 + ',b@10.' + P1 + ',@10.' + P1 + ',a@9.' + P1 + ' | ');
+});
+controle('tekst: een verwijzing telt alleen als het een sleutel is die lager is dan de eigen sleutel; de rest wordt overgeslagen en geteld, een dubbele telt één keer en is geen fout; de tekst zelf geldt altijd (P3)', () => gelijk([
+  leesVol(tz('abc', 'naam', 'x', 10, [sk(9), sk(10), sk(11), sk(10, P2), sk(10, '9zzzzzzz'), sk(9, P3), sk(9)])),
+  leesVol(tz('abc', 'naam', 'x', 10, ['x', '', 5, null, undefined, [], {}, '09.' + P1, '9', '9.', '9.FOUT', '+9.' + P1, '9e0.' + P1, '0.' + P1, '4102444800001.' + P1, ' ' + sk(9), sk(9) + ' ', sk(9) + '\n', '9.omzet'])),
+  leesVol(tz('abc', 'naam', 'x', 10, [sk(10)])), leesVol(tz('abc', 'naam', 'x', 10, Array.from({ length: 20 }, (_, i) => sk(1 + (i % 5))))), leesVol(tz('abc', 'naam', 'x', 1, [sk(1), sk(2)])), leesVol(tz('abc', 'naam', 'x', 10, [sk(9)], P2), P1)].join(' || '),
+  ['ok:' + [sk(9), sk(10, '9zzzzzzz'), sk(9, P3)].join('+') + ':3', 'ok:9.omzet:18', 'ok::1', 'ok:' + [1, 2, 3, 4, 5].map((h) => sk(h)).join('+') + ':0', 'ok::2', 'ok:' + sk(9) + ':0'].join(' || ')));
+controle('tekst: de vt ontbreekt of is geen rij: de tekst geldt met een lege voort; geen rij telt als één overgeslagen (P2, Q5); een vt bij een gewoon veld wordt overgeslagen en niet geteld (Q4)', () => {
+  const gewoon = handelingLees(tz('abc', 'prio', 'hoog', 10, [sk(9), 'x']), P1), geenRij = [null, 'abc', 7, {}, { 0: sk(9), length: 1 }, true].map((vt) => leesVol(tz('abc', 'notitie', 'x', 10, vt)));
+  return gelijk([leesVol(tz('abc', 'notitie', 'x', 10)), leesVol(tz('abc', 'notitie', 'x', 10, [])), geenRij.join(','), gewoon.h.vt === undefined, gewoon.overgeslagen, Object.keys(gewoon.h).join('+')].join(' || '), ['ok::0', 'ok::0', Array(6).fill('ok::1').join(','), 'true', '0', 'a+id+v+w+h+p'].join(' || '));
+});
+controle('tekst: een nieuw met tekstvelden: de voort per veld uit vt; een vt van de verkeerde vorm telt één keer (ook zonder tekstveld), een veld zonder rij ook; wat bij een ander of vervallen veld staat, wordt niet geteld (P2, Q5)', () => gelijk([
+  leesVol(Object.assign(nieuw('abc', 'item', { naam: 'x', notitie: 'y', prio: 'hoog' }, 10), { vt: { naam: [sk(9), 'x'], prio: ['x', 'y'], lijst: 7, onbekend: [sk(1)] } })),
+  leesVol(nieuw('abc', 'item', { naam: 'x', 'link.ab12': '' }, 10)), leesVol(Object.assign(nieuw('abc', 'item', { naam: 'x', notitie: 'y' }, 10), { vt: null })), leesVol(Object.assign(nieuw('abc', 'item', { naam: 'x' }, 10), { vt: [[sk(9)]] })),
+  leesVol(Object.assign(nieuw('abc', 'item', { naam: 'x', notitie: 'y' }, 10), { vt: { naam: 'abc', notitie: null } })), leesVol(Object.assign(nieuw('abc', 'item', { naam: 'a\tb', notitie: 'y' }, 10), { vt: { naam: ['x', 'y'], notitie: [sk(4)] } })),
+  leesVol(Object.assign(nieuw('abc', 'item', { prio: 'hoog' }, 10), { vt: 'x' })), leesVol(Object.assign(nieuw('abc', 'item', { prio: 'hoog' }, 10), { vt: { prio: 'x' } })), leesVol(Object.assign(nieuw('abc', 'item', {}, 10), { vt: 7 }))].join(' || '),
+  ['ok:naam=' + sk(9) + ';notitie=:1', 'ok:naam=;link.ab12=:0', 'ok:naam=;notitie=:1', 'ok:naam=:1', 'ok:naam=;notitie=:2', 'ok:notitie=' + sk(4) + ':0', 'ok:-:1', 'ok:-:0', 'ok:-:1'].join(' || ')));
+controle('tekst: een nieuw geeft elk veld zijn eigen stand met dezelfde sleutel; genoemd geldt per record en per tekstveld (Q7); van de vt tellen alleen eigen eigenschappen, en de gelezen voort is bevroren', () => {
+  const s = speel([Object.assign(nieuw('abc', 'item', { naam: 'x', notitie: 'y', prio: 'hoog' }, 10), { vt: { naam: [sk(9)] } }), tz('abc', 'notitie', 'oud', 9), tz('abc', 'naam', 'oud', 9), tz('abd', 'naam', 'los', 9), tz('abc', 'link.ab12', 'https://voorbeeld.nl/', 9)]);
+  const h = handelingLees(Object.assign(nieuw('abc', 'item', { naam: 'x', notitie: 'y' }, 10), { vt: Object.assign(Object.create({ notitie: [sk(8)] }), { naam: [sk(9)] }) }), P1).h, hz = handelingLees(tz('abc', 'naam', 'x', 10, [sk(9)]), P1).h;
+  return gelijk([tv(s, 'abc', 'naam'), tv(s, 'abc', 'notitie'), tv(s, 'abd', 'naam'), tv(s, 'abc', 'link.ab12'), veldNamen(s.get('abc')).join(), veld(s, 'abc', 'prio'), h.vt.naam.join() + '/' + h.vt.notitie.join(), [h.vt, h.vt.naam, h.vt.notitie, hz.vt, hz].map((x) => (Object.isFrozen(x) ? 'j' : 'n')).join('')].join(' || '),
+    ['x@' + sk(10) + ' |  | ' + sk(9), 'y@' + sk(10) + ' | oud@' + sk(9) + ' | ', 'los@' + sk(9) + ' |  | ', 'https://voorbeeld.nl/@' + sk(9) + ' |  | ', 'link.ab12,naam,notitie,prio,soort', 'hoog|10|' + P1, sk(9) + '/', 'jjjjj'].join(' || '));
+});
+controle('tekst: de waarde volgt de regels van het veld; een ongeldige tekst vervalt als geheel, met zijn voort, en in een nieuw alleen dat veld; leeg mag en is een tekst als elke andere (P1, P6)', () => {
+  const s = speel([tz('abc', 'naam', 'een', 5), tz('abc', 'naam', 'a\tb', 9, [sk(5)]), tz('abc', 'notitie', 'x', 5), tz('abc', 'notitie', '', 6, [sk(5)])]);
+  return gelijk([lees(tz('abc', 'naam', 'a\tb', 9, [sk(5)])), lees(tz('abc', 'naam', 'x'.repeat(1001), 9)), lees(tz('abc', 'naam', 'x'.repeat(1000), 9)), lees(tz('abc', 'link.ab12', 'http://voorbeeld.nl/', 9)), lees(tz('abc', 'link.ab12', '', 9)), lees(tz('abc', 'link.AB12', 'https://voorbeeld.nl/', 9)),
+    lees(tz('abc', 'notitie', 'regel 1\nregel 2\t\u0000', 9)), lees(tz('abc', 'notitie', 'x'.repeat(100001), 9)), lees(tz('abc', 'notitie', '\uD800', 9)), lees(tz('abc', 'notitie', 7, 9)), lees(nieuw('abc', 'item', { naam: 'a\nb', notitie: 'goed' }, 9)), tv(s, 'abc', 'naam'), tv(s, 'abc', 'notitie'), veldWaarde(s.get('abc'), 'notitie') === '' && veldSleutel(s.get('abc'), 'notitie').join('.') === sk(6)].join(' || '),
+    ['waarde', 'waarde', 'ok', 'waarde', 'ok', 'veldnaam', 'ok', 'waarde', 'waarde', 'waarde', 'ok zonder naam:waarde', 'een@' + sk(5) + ' |  | ', '@' + sk(6) + ' |  | ' + sk(5), 'true'].join(' || '));
+});
+controle('tekst: een noem: de redenen in hun volgorde (sleutel, id, veldnaam, geen tekstveld, geen verwijzing), andere eigenschappen worden overgeslagen, en een noem houdt een logbestand nooit tegen (P4, Q3)', () => {
+  const n = (x) => Object.assign({ a: 'noem', id: 'abc', v: 'naam', vt: [sk(4)], h: 5 }, x), h = handelingLees(n({ w: 'tekst', s: 'item', extra: 1 }), P1).h;
+  const bestand = handelingenLees([n({ v: 'vink.0123abcd.1' }), n({ v: 'volgorde' }), n({ vt: 'x' }), n({ vt: [sk(5), 'x'] }), n({})], P1);
+  return gelijk([lees(n({ h: 0, id: '0abc', v: '9x' })), lees(n({ id: '0abc', v: '9x' })), lees(n({ v: '9x', vt: 7 })), lees(n({ v: 7 })), lees(n({ v: undefined })), lees(n({ v: 'vink.1' })), lees(n({ v: 'prio', vt: 7 })), lees(n({ v: 'soort' })), lees(n({ v: 'vink.0123abcd.1' })), lees(n({ v: 'volgorde' })), lees(n({ v: 'onbekendVeld' })),
+    leesVol(n({ vt: undefined })), leesVol(n({ vt: [] })), leesVol(n({ vt: 'x' })), leesVol(n({ vt: [sk(5), sk(6), 'x'] })), leesVol(n({ v: 'link.ab12' })), leesVol(n({ v: 'notitie', vt: [sk(4), sk(5), sk(4), sk(3, P2)] })), Object.keys(h).join('+'), Object.isFrozen(h) && Object.isFrozen(h.vt),
+    [bestand.toepasbaar, bestand.hs.length, bestand.overgeslagen, bestand.vervallen.map((x) => x.reden).join('+')].join()].join(' || '),
+    ['sleutel', 'id', 'veldnaam', 'veldnaam', 'veldnaam', 'veldnaam', 'geen tekstveld', 'geen tekstveld', 'geen tekstveld', 'geen tekstveld', 'geen tekstveld', 'geen verwijzing:-:0', 'geen verwijzing:-:0', 'geen verwijzing:-:1', 'geen verwijzing:-:3', 'ok:' + sk(4) + ':0',
+      'ok:' + [sk(4), sk(3, P2)].join('+') + ':1', 'a+id+v+vt+h+p', 'true', 'true,1,3,geen tekstveld+geen tekstveld+geen verwijzing+geen verwijzing'].join(' || '));
+});
+controle('tekst: een noem op een record dat nog niet bestaat, of vóór de tekst die hij noemt: een onvolledig record met alleen de genoemde sleutels; het veld is leeg en heeft geen sleutel (P8, Q8); de tekst komt daarna nooit meer in beeld', () => {
+  const s = speel([noem('abc', 'naam', [sk(5), sk(6, P2)], 9)]), r = s.get('abc'), s2 = speel([tz('abc', 'naam', 'een', 5), tz('abc', 'naam', 'twee', 6, [], P2), tz('abc', 'naam', 'drie', 7)], P1, s);
+  return gelijk([tv(s, 'abc', 'naam'), isVolledig(r), veldNamen(r).join(), veldWaarde(r, 'naam'), String(veldSleutel(r, 'naam')), andereVersies(r, 'naam').length, getoondeVersies(r, 'naam').length, tv(s2, 'abc', 'naam'), andereVersies(null, 'naam').length + genoemdeSleutels(undefined, 'naam').length + andereVersies(r, 'prio').length + genoemdeSleutels(r, 'notitie').length].join(' || '),
+    ['(leeg) |  | ' + [sk(5), sk(6, P2)].join(), 'false', 'naam', '', 'null', '0', '0', 'drie@' + sk(7) + ' |  | ' + [sk(5), sk(6, P2)].join(), '0'].join(' || '));
+});
+controle('tekst: de getoonde andere versies: niet wat gelijk is aan de geldende tekst, en niet leeg terwijl de geldende gevuld is; in de volgorde van de andere versies (P7)', () => {
+  const toon = (ruwe) => getoondeVersies(speel(ruwe).get('abc'), 'naam').map((e) => e[0] + '@' + e[1]).join(',');
+  return gelijk([toon([tz('abc', 'naam', 'a', 9), tz('abc', 'naam', 'a', 8), tz('abc', 'naam', '', 7), tz('abc', 'naam', 'b', 6), tz('abc', 'naam', 'c', 5, [], P2), tz('abc', 'naam', 'b', 4)]), toon([tz('abc', 'naam', '', 9), tz('abc', 'naam', '', 8), tz('abc', 'naam', 'b', 6)]),
+    toon([tz('abc', 'naam', 'a', 9)]), toon([tz('abc', 'naam', 'a', 9, [], 'omzet'), tz('abc', 'naam', 'b', 9, [], 'omzet')]), getoondeVersies(null, 'naam').length, getoondeVersies(speel([zet('abc', 'prio', 'hoog', 5)]).get('abc'), 'prio').length].join(' || '), ['b@6,c@5,b@4', 'b@6', '', 'a@9', '0', '0'].join(' || '));
+});
+controle('tekst: een handeling kan nooit een latere tekst uit beeld halen: een kring in voort en een verwijzing naar de toekomst tellen niet, beide teksten blijven (P3, Q13)', () => {
+  const kring = speel([tz('abc', 'naam', 'een', 5, [sk(6)]), tz('abc', 'naam', 'twee', 6, [sk(5)])]), toekomst = speel([noem('abc', 'naam', [sk(9), sk(4)], 8), tz('abc', 'naam', 'later', 9), tz('abc', 'naam', 'eerder', 4)]);
+  const zelfde = speel([tz('abc', 'naam', 'een', 5, [sk(5, P2)]), tz('abc', 'naam', 'twee', 5, [sk(5)], P2)]);
+  return gelijk([tv(kring, 'abc', 'naam'), tv(toekomst, 'abc', 'naam'), tv(zelfde, 'abc', 'naam')].join(' || '), ['twee@' + sk(6) + ' |  | ' + sk(5), 'later@' + sk(9) + ' |  | ' + sk(4), 'twee@' + sk(5, P2) + ' |  | ' + sk(5)].join(' || '));
+});
+controle('tekst: geen tekst verdwijnt zonder dat zijn sleutel genoemd is, en er staat niets wat niemand zette: 200 runs van 120 willekeurige handelingen, in rondes', () => {
+  let teksten = 0, dubbel = 0;
+  for (let i = 0; i < 200; i++) {
+    const hs = handelingenLees(gen(toeval(ZAAD + 14000 + i), 120), P1).hs; let s = new Map();
+    for (let k = 0; k < hs.length; k += 7) s = pas(s, hs.slice(k, k + 7));
+    const gezet = new Map(), zetOp = (id, v, w, h) => { const sl = id + '\n' + v; if (!gezet.has(sl)) gezet.set(sl, { id, v, t: new Set() }); if (w !== undefined) gezet.get(sl).t.add(h.h + '.' + h.p + '\n' + w); };
+    for (const h of hs) { if (h.a === 'noem') zetOp(h.id, h.v, undefined, h); else if (h.a === 'zet' && h.vt) zetOp(h.id, h.v, h.w, h); else if (h.a === 'nieuw') for (const v in h.vt || {}) zetOp(h.id, v, h.v[v], h); }
+    for (const g of gezet.values()) {
+      const r = s.get(g.id), genoemd = new Set(genoemdeSleutels(r, g.v)), k = veldSleutel(r, g.v), over = new Set((k ? [[veldWaarde(r, g.v)].concat(k)] : []).concat(andereVersies(r, g.v)).map((e) => e[1] + '.' + e[2] + '\n' + e[0]));
+      if (!r || veldNamen(r).indexOf(g.v) === -1) return 'ZAAD=' + (ZAAD + 14000 + i) + ': tekstveld ' + g.v + ' van ' + g.id + ' bestaat niet';
+      for (const x of g.t) { teksten++; if (over.has(x) === genoemd.has(x.split('\n')[0])) return 'ZAAD=' + (ZAAD + 14000 + i) + ': tekst ' + JSON.stringify(x) + ' van ' + g.id + '/' + g.v + (over.has(x) ? ' staat er en is toch genoemd' : ' is weg zonder genoemd te zijn'); }
+      for (const x of over) if (!g.t.has(x)) return 'ZAAD=' + (ZAAD + 14000 + i) + ': ' + JSON.stringify(x) + ' staat er zonder dat iemand hem zette';
+      if (over.size > new Set([...over].map((x) => x.split('\n')[0])).size) dubbel++;
+    }
+  }
+  return (teksten > 3000 && dubbel > 20) || 'te weinig gezien: ' + teksten + ' teksten, ' + dubbel + ' velden met twee teksten onder één sleutel';
+});
+controle('tekst, zoals een correcte app hem maakt (drie apparaten, eigen klokken, ongelijk bij): elke tekst is aan het eind de geldende, een andere versie, of genoemd door een handeling met een hogere sleutel; een veld dat tekst kreeg houdt een geldende tekst; alle apparaten eindigen gelijk: 200 runs', () => {
+  let gemaakt = 0, genoemdN = 0, noems = 0;
+  for (let i = 0; i < 200; i++) {
+    const r = toeval(ZAAD + 15000 + i), alle = [], app = [P1, P2, P3].map((p) => ({ p, heeft: [], klok: 10 + r.tot(50) })), velden = [['abc', 'naam'], ['abc', 'notitie'], ['abd', 'naam']];
+    const standVanApp = (a) => pas(new Map(), a.heeft);
+    for (let stap = 0; stap < 60; stap++) {
+      const a = r.uit(app), keus = r();
+      if (keus < 0.35) { const ander = r.uit(app); for (const h of ander.heeft) if (a.heeft.indexOf(h) === -1 && r() < 0.8) { a.heeft.push(h); a.klok = Math.max(a.klok, h.h); } continue; }
+      const [id, v] = r.uit(velden), rec = standVanApp(a).get(id), k = veldSleutel(rec, v), andere = andereVersies(rec, v), getoond = getoondeVersies(rec, v); let ruw;
+      if (keus < 0.5 && getoond.length) { const e = r.uit(getoond); ruw = noem(id, v, [e[1] + '.' + e[2]], ++a.klok); noems++; } // een getoonde andere versie weggooien
+      else { // opslaan: voort is de geldende tekst en de andere versies die het scherm niet toonde
+        const voort = (k ? [k.join('.')] : []).concat(andere.filter((e) => getoond.indexOf(e) === -1).map((e) => e[1] + '.' + e[2]));
+        ruw = tz(id, v, r.uit(['rood', 'geel', 'blauw', '', 'groen ' + stap]), ++a.klok, voort); gemaakt++;
+      }
+      const h = handelingLees(ruw, a.p); if (!h.h || h.overgeslagen) return 'ZAAD=' + (ZAAD + 15000 + i) + ': de app maakte iets wat niet (helemaal) geldt: ' + JSON.stringify(ruw) + ' ' + h.reden + ' ' + h.overgeslagen;
+      a.heeft.push(h.h); alle.push(h.h);
+    }
+    const eind = app.map((a) => { for (const h of alle) if (a.heeft.indexOf(h) === -1) a.heeft.push(h); return tekst(standVanApp(r.schud(a.heeft) && a)); });
+    if (eind[0] !== eind[1] || eind[1] !== eind[2] || eind[0] !== tekst(pas(new Map(), r.schud(alle)))) return 'ZAAD=' + (ZAAD + 15000 + i) + ': de apparaten eindigen verschillend';
+    const s = pas(new Map(), alle);
+    for (const h of alle) {
+      if (h.a !== 'zet') continue;
+      const rec = s.get(h.id), eigen = h.h + '.' + h.p, staat = [[veldWaarde(rec, h.v)].concat(veldSleutel(rec, h.v) || [])].concat(andereVersies(rec, h.v)).some((e) => e[1] === h.h && e[2] === h.p && e[0] === h.w);
+      const noemer = alle.find((x) => x.id === h.id && x.v === h.v && x.vt.indexOf(eigen) !== -1 && sleutelHoger([x.h, x.p], [h.h, h.p]));
+      if (!staat && !noemer) return 'ZAAD=' + (ZAAD + 15000 + i) + ': tekst ' + eigen + ' is weg zonder genoemd te zijn';
+      if (!staat) genoemdN++;
+      if (!veldSleutel(rec, h.v)) return 'ZAAD=' + (ZAAD + 15000 + i) + ': ' + h.id + '/' + h.v + ' heeft geen geldende tekst meer';
+    }
+  }
+  return (gemaakt > 4000 && genoemdN > 2000 && noems > 100) || 'te weinig gezien: ' + gemaakt + ' teksten, ' + genoemdN + ' genoemd, ' + noems + ' keer weggegooid';
+});
+controle('tekst: toepassen wijzigt niets wat het kreeg en deelt wat niet verandert: een wijziging van een gewoon veld laat het hele tekstdeel staan, een wijziging van de naam laat de notitie staan (ook met 5.000 genoemde sleutels), en wat de kern teruggeeft is bevroren (de lange rij genoemde sleutels niet: die geeft de kern alleen als kopie)', () => {
+  const ruw = [nieuw('abc', 'item', { naam: 'n', notitie: 'groot'.repeat(20000), prio: 'hoog' }, 5)]; for (let i = 0; i < 5000; i++) ruw.push(noem('abc', 'notitie', [sk(4, 'p' + String(1000000 + i).slice(1) + 'x')], 6));
+  const s0 = speel(ruw), r0 = s0.get('abc'), voor = tekst(s0), d0 = tekstdeel(r0, 'notitie'), n0 = tekstdeel(r0, 'naam');
+  const r1 = regelToe(r0, gelezen([zet('abc', 'prio', 'laag', 9)])[0]), r2 = regelToe(r0, gelezen([tz('abc', 'naam', 'nieuw', 9, [sk(5)])])[0]), r3 = regelToe(r0, gelezen([tz('abc', 'notitie', 'klein', 9, [sk(5)])])[0]), r4 = regelToe(r0, gelezen([tz('abc', 'naam', 'n', 5)])[0]);
+  const bevroren = [r3, tekstdeel(r3, 'notitie'), tekstdeel(r3, 'notitie').over, tekstdeel(r3, 'notitie').over[0], d0, d0.over, tekstdeel(r2, 'naam'), andereVersies(speel([tz('abc', 'naam', 'a', 5), tz('abc', 'naam', 'b', 6)]).get('abc'), 'naam')[0]].map((x) => (Object.isFrozen(x) ? 'j' : 'n')).join('');
+  const poging = gooit(() => { 'use strict'; d0.over.push('x'); }), poging1 = gooit(() => { 'use strict'; d0.genoemd = []; }), poging2 = gooit(() => { 'use strict'; d0.over[0][0] = 'x'; }), los = genoemdeSleutels(r0, 'notitie'); los.push('x'); andereVersies(r0, 'notitie').push('x');
+  return gelijk([genoemdeSleutels(r0, 'notitie').length, r1.tekst === r0.tekst, r1.velden !== r0.velden, r2.velden === r0.velden, tekstdeel(r2, 'notitie') === d0, tekstdeel(r2, 'naam') !== n0, tekstdeel(r3, 'naam') === n0, tekstdeel(r3, 'notitie') !== d0, genoemdeSleutels(r3, 'notitie').length, r4 === r0,
+    tekst(s0) === voor, bevroren, poging.indexOf('andere fout') === 0 && poging1.indexOf('andere fout') === 0 && Object.keys(tekstdeel(r3, 'notitie')).join('+') === 'over+genoemd', poging2.indexOf('andere fout') === 0, veldWaarde(r3, 'notitie'), veldWaarde(r0, 'notitie').length].join(), '5000,true,true,true,true,true,true,true,5001,true,true,jjjjjjjj,true,true,klein,100000');
+});
+controle('tekst boven een wachtlaag: een eigen tekst erbij op de wachtlaag geeft hetzelfde beeld als alles in één keer, en de stand en de oude laag blijven zoals ze waren', () => {
+  const st = standVan([nieuw('abc', 'item', { naam: 'een' }, 5), tz('abc', 'naam', 'twee', 6, [sk(5)], P2)]), voor = tekst(st.records), w1 = wachtlaagVan(st, gelezen([tz('abc', 'naam', 'drie', 7, [sk(6, P2)])])), l1 = tekst(w1.records);
+  const w2 = wachtlaagErbij(st, w1, gelezen([tz('abc', 'naam', 'vier', 8, [sk(7)]), noem('abc', 'notitie', [sk(2)], 8)]));
+  return gelijk([tv(w1.records, 'abc', 'naam'), tv(w2.records, 'abc', 'naam'), tv(w2.records, 'abc', 'notitie'), tekst(st.records) === voor, tekst(w1.records) === l1, tv(st.records, 'abc', 'naam')].join(' || '),
+    ['drie@' + sk(7) + ' |  | ' + [sk(5), sk(6, P2)].join(), 'vier@' + sk(8) + ' |  | ' + [sk(5), sk(6, P2), sk(7)].sort().join(), '(leeg) |  | ' + sk(2), 'true', 'true', 'twee@' + sk(6, P2) + ' |  | ' + sk(5)].join(' || '));
+});
+
 /* Alleen gelezen handelingen (besluit review 13). */
 controle('toepassen neemt alleen een handeling aan die door handelingLees is gegaan: een ruwe handeling, een kopie van een gelezen handeling en een nagemaakte worden geweigerd, in regelToe, rondeVan, wachtlaagVan en wachtlaagErbij; de stand blijft zoals hij was', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), goed = gelezen([zet('abc', 'prio', 'hoog', 6)])[0], ruw = zet('abc', 'prio', 'hoog', 6), kopie = JSON.parse(JSON.stringify(goed)), nep = Object.assign({}, goed), fout = { a: 'zet', id: 'abc', v: 'prio', w: 'paars', h: 7, p: P1 };
@@ -485,21 +677,35 @@ controle('wat vervalt, verandert niets aan de stand (regel A6)', () => {
    Een tweede uitwerking van de regeltabel, geschreven door een reviewer die de kern niet kende. Hij begint bij de ruwe
    handelingen: zo wordt ook het lezen vergeleken, wat het eigen orakel hieronder niet doet. */
 const REF = require(path.join(__dirname, 'tests', 'sync-referentie.cjs'));
-const REF_CAT = { 'geen handeling': 'rommel', 'onbekende actie': 'onbekend', sleutel: 'sleutel', id: 'id', veldnaam: 'veldnaam', 'soort alleen bij nieuw': 'soort', waarde: 'waarde', soort: 'soort', velden: 'vorm', 'soort alleen als s': 'soort' };
+const REF_CAT = { 'geen handeling': 'rommel', 'onbekende actie': 'onbekend', sleutel: 'sleutel', id: 'id', veldnaam: 'veldnaam', 'soort alleen bij nieuw': 'soort', waarde: 'waarde', soort: 'soort', velden: 'vorm', 'soort alleen als s': 'soort',
+  'geen tekstveld': 'geentekstveld', 'geen verwijzing': 'geenverwijzing' };
 const refCat = (reden) => (reden === SYNC_NOG_NIET ? 'nogniet' : REF_CAT[reden] || '??' + reden);
 const opNaam = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-/* Het oordeel over één element, van de kern en van de referentie, in dezelfde vorm. */
+/* Sleutels in tekst oplopend: eerst de hlc als getal, dan het profiel. */
+const opSleutel = (a, b) => { const x = sleutelLees(a), y = sleutelLees(b); return x[0] !== y[0] ? x[0] - y[0] : x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0; };
+/* Het oordeel over één element, van de kern en van de referentie, in dezelfde vorm: bij een geldige handeling ook de
+   verwijzingen die tellen (per tekstveld) en het aantal overgeslagen verwijzingen. */
 function kernOordeel(x, prof) {
   const r = handelingLees(x, prof);
-  if (!r.h) { const c = refCat(r.reden); return JSON.stringify(c === 'rommel' || c === 'onbekend' ? [c] : ['vervalt', c]); }
-  const h = r.h;
-  return JSON.stringify(['geldt', h.a, h.id, h.h, h.p, h.a === 'nieuw' ? h.s : '', (h.a === 'nieuw' ? Object.keys(h.v).map((n) => [n, h.v[n]]) : [[h.v, h.w]]).sort(opNaam), r.vervallen.map(([v, rd]) => [v, refCat(rd)]).sort(opNaam)]);
+  if (!r.h) { const c = refCat(r.reden); return JSON.stringify(c === 'rommel' || c === 'onbekend' ? [c] : c === 'geenverwijzing' ? ['vervalt', c, r.overgeslagen] : ['vervalt', c]); }
+  const h = r.h, voort = h.a === 'nieuw' ? Object.keys(h.vt || {}).map((n) => [n, h.vt[n].slice().sort(opSleutel)]) : h.vt ? [[h.v, h.vt.slice().sort(opSleutel)]] : [];
+  return JSON.stringify(['geldt', h.a, h.id, h.h, h.p, h.a === 'nieuw' ? h.s : '', (h.a === 'nieuw' ? Object.keys(h.v).map((n) => [n, h.v[n]]) : h.a === 'zet' ? [[h.v, h.w]] : []).sort(opNaam), r.vervallen.map(([v, rd]) => [v, refCat(rd)]).sort(opNaam),
+    voort.sort(opNaam), r.overgeslagen]);
 }
 function refOordeel(x, prof) {
   const r = REF.leesElement(x, prof);
-  return JSON.stringify(r.t === 'geldt' ? ['geldt', r.a, r.id, r.hlc, r.p, r.a === 'nieuw' ? r.soort : '', r.velden.slice().sort(opNaam), r.veldVervallen.slice().sort(opNaam)] : r.t === 'vervalt' ? ['vervalt', r.cat] : [r.t]);
+  if (r.t !== 'geldt') return JSON.stringify(r.t !== 'vervalt' ? [r.t] : r.cat === 'geenverwijzing' ? ['vervalt', r.cat, r.overgeslagen] : ['vervalt', r.cat]);
+  return JSON.stringify(['geldt', r.a, r.id, r.hlc, r.p, r.a === 'nieuw' ? r.soort : '', r.velden.slice().sort(opNaam), r.veldVervallen.slice().sort(opNaam), Object.keys(r.voort).map((n) => [n, r.voort[n]]).sort(opNaam), r.overgeslagen]);
 }
-const kernStandTekst = (records) => JSON.stringify([...records.keys()].sort().map((id) => [id, veldNamen(records.get(id)).map((v) => [v, [veldWaarde(records.get(id), v)].concat(veldSleutel(records.get(id), v))]).sort(opNaam)]));
+/* De stand van de kern in de vorm van de referentie: per record de gewone velden en de tekstvelden, met de
+   niet-genoemde teksten en de genoemde sleutels oplopend. */
+function kernStandTekst(records) {
+  return JSON.stringify([...records.keys()].sort().map((id) => {
+    const r = records.get(id), namen = veldNamen(r);
+    return [id, namen.filter((v) => !isTekstveld(v)).map((v) => [v, [veldWaarde(r, v)].concat(veldSleutel(r, v))]).sort(opNaam),
+      namen.filter(isTekstveld).map((v) => { const k = veldSleutel(r, v), over = (k ? [[veldWaarde(r, v)].concat(k)] : []).concat(andereVersies(r, v)); return [v, over.reverse().map((e) => [e[1] + '.' + e[2], e[0]]), genoemdeSleutels(r, v).sort(opSleutel)]; }).sort(opNaam)];
+  }));
+}
 const kort = (x) => { const s = JSON.stringify(x); return s === undefined ? String(x) : s.length > 90 ? s.slice(0, 90) + '…' : s; };
 controle('de referentie zelf ziet verschillen: een andere waarde, een andere sleutel en een ontbrekend record geven een andere stand, en een ongeldige waarde een ander oordeel', () => {
   const s = (ruw) => REF.standTekst(REF.stand(REF.leesLog(ruw, P1).geldig)), basis = [nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abd', 'fav', '1', 6)];
@@ -513,7 +719,7 @@ controle('referentie 1, de stand uit ruwe handelingen: kern en referentie komen 
     const extra = i % 10 === 8 ? 'a2' : i % 10 === 9 ? 'onbekend' : undefined, prof = [P1, P2, P3, 'omzet'][i % 4], ruw = gen(toeval(ZAAD + 11000 + i), 80, extra), k = handelingenLees(ruw, prof), rf = REF.leesLog(ruw, prof), st = standNieuw();
     standBijwerken(st, rondeVan(st, k.hs));
     if (kernStandTekst(st.records) !== REF.standTekst(REF.stand(rf.geldig))) return 'ZAAD=' + (ZAAD + 11000 + i) + ' (' + (extra || 'gewoon') + '): de stand verschilt';
-    if (k.toepasbaar !== rf.toepasbaar || k.rommel !== rf.rommel || k.hs.length !== rf.geldig.length) return 'ZAAD=' + (ZAAD + 11000 + i) + ': toepasbaar ' + k.toepasbaar + '/' + rf.toepasbaar + ', rommel ' + k.rommel + '/' + rf.rommel + ', geldig ' + k.hs.length + '/' + rf.geldig.length;
+    if (k.toepasbaar !== rf.toepasbaar || k.rommel !== rf.rommel || k.hs.length !== rf.geldig.length || k.overgeslagen !== rf.overgeslagen) return 'ZAAD=' + (ZAAD + 11000 + i) + ': toepasbaar ' + k.toepasbaar + '/' + rf.toepasbaar + ', rommel ' + k.rommel + '/' + rf.rommel + ', geldig ' + k.hs.length + '/' + rf.geldig.length + ', overgeslagen ' + k.overgeslagen + '/' + rf.overgeslagen;
     if (!extra && !k.toepasbaar) return 'ZAAD=' + (ZAAD + 11000 + i) + ': een gewoon bestand is niet toepasbaar';
     if (st.records.size > 3) metRecords++;
   }
@@ -584,9 +790,10 @@ controle('de generator maakt geldige en ongeldige handelingen, met gelijke sleut
   const ruw = gen(toeval(ZAAD), 3000), r = handelingenLees(ruw, P1), redenen = new Set(r.vervallen.map((x) => x.reden)), u = afspelen(new Map(), r.hs), ids = new Set(r.hs.map((h) => h.id)), hlcs = new Set(r.hs.map((h) => h.h));
   const metO = handelingenLees(gen(toeval(ZAAD), 3000, 'onbekend'), P1), metA2 = handelingenLees(gen(toeval(ZAAD), 3000, 'a2'), P1), a2 = metA2.vervallen.filter((x) => x.reden === SYNC_NOG_NIET);
   return (r.toepasbaar && r.hs.length > 900 && r.vervallen.length > 600 && r.rommel > 5 && ['id', 'sleutel', 'waarde', 'veldnaam', 'soort', 'geen handeling', 'soort alleen bij nieuw', 'soort alleen als s'].every((x) => redenen.has(x)) && !redenen.has(SYNC_NOG_NIET) && u.gelijkeSleutels > 20
-    && !metA2.toepasbaar && metA2.hs.length === 0 && a2.length > 50 && a2.some((x) => x.veld === 'naam') && a2.some((x) => x.veld === '')
+    && ['geen verwijzing', 'geen tekstveld'].every((x) => redenen.has(x)) && r.overgeslagen > 100 && r.hs.filter((h) => h.a === 'noem').length > 20 && r.hs.filter((h) => h.vt && h.a === 'zet' && h.vt.length).length > 40
+    && !metA2.toepasbaar && metA2.hs.length === 0 && metA2.overgeslagen === 0 && a2.length > 50 && a2.some((x) => x.veld === 'vink.0123abcd.1') && a2.some((x) => x.veld === '')
     && ids.has('kk9.2026.2027-01.2028-K2') && ids.has('abc.2026-12-19.2027-W01') && hlcs.has(SYNC_HLC_MAX) && hlcs.has(2147483648) && hlcs.has(1797673456790) && !hlcs.has(SYNC_HLC_MAX + 1) && !metO.toepasbaar && metO.hs.length === 0)
-    || JSON.stringify([r.toepasbaar, r.hs.length, r.vervallen.length, r.rommel, [...redenen], u.gelijkeSleutels, [...ids], [...hlcs].filter((h) => h > 2000), metO.toepasbaar, metA2.toepasbaar, metA2.hs.length, a2.length]);
+    || JSON.stringify([r.toepasbaar, r.hs.length, r.vervallen.length, r.rommel, [...redenen], u.gelijkeSleutels, [...ids], [...hlcs].filter((h) => h > 2000), metO.toepasbaar, metA2.toepasbaar, metA2.hs.length, a2.length, r.overgeslagen, r.hs.filter((h) => h.a === 'noem').length, r.hs.filter((h) => h.vt && h.a === 'zet' && h.vt.length).length]);
 });
 controle('het orakel (de stand rechtstreeks uit de regels) geeft hetzelfde als afspelen: 300 runs van 80 handelingen', () => {
   for (let i = 0; i < 300; i++) {
@@ -649,6 +856,11 @@ controle('geen record verdwijnt en geen veld verdwijnt, in geen enkele run; een 
       for (const [id, rec] of s) {
         if (!n.has(id)) return 'ZAAD=' + (ZAAD + 5000 + i) + ': record ' + id + ' verdween';
         for (const v of veldNamen(rec)) {
+          if (isTekstveld(v)) { // een tekstveld blijft bestaan en zijn genoemde sleutels worden nooit minder; de geldende tekst mag wisselen
+            const g = new Set(genoemdeSleutels(n.get(id), v));
+            if (veldNamen(n.get(id)).indexOf(v) === -1 || genoemdeSleutels(rec, v).some((x) => !g.has(x))) return 'ZAAD=' + (ZAAD + 5000 + i) + ': tekstveld ' + v + ' van ' + id + ' verloor iets';
+            continue;
+          }
           const o = veldSleutel(rec, v), w = veldSleutel(n.get(id), v);
           if (!w) return 'ZAAD=' + (ZAAD + 5000 + i) + ': veld ' + v + ' van ' + id + ' verdween';
           if (v === 'soort' ? sleutelHoger(w, o) : sleutelHoger(o, w)) return 'ZAAD=' + (ZAAD + 5000 + i) + ': de sleutel van ' + v + ' ging de verkeerde kant op';
@@ -735,6 +947,19 @@ controle('prestatienorm 2: 50.000 handelingen op 300 records met elk 500 velden:
   if (process.env.METING) console.log('      meting 2: één ronde ' + een.toFixed(1) + ' ms, 100 rondes met een laag ' + rondes.toFixed(1) + ' ms, 500 losse rondes van één handeling ' + klein.toFixed(1) + ' ms');
   return (veldNamen(basis.get('rec100')).length === 501 && (!NORM || (een <= 250 && rondes <= 2000 && klein <= 50))) || 'één ronde ' + een.toFixed(1) + ' ms, 100 rondes ' + rondes.toFixed(1) + ' ms, 500 losse rondes ' + klein.toFixed(1) + ' ms';
 });
+controle('prestatienorm 4, tekst: 5.000 opeenvolgende wijzigingen van één notitie van 2.000 tekens, elk in een eigen ronde, binnen 250 ms; ook in één ronde; en 50.000 in één ronde binnen 1 s', () => {
+  const maak = (n) => gelezen([nieuw('abc', 'item', { notitie: 'x'.repeat(2000) }, 1)].concat(Array.from({ length: n }, (_, i) => tz('abc', 'notitie', 'y'.repeat(1990) + String(1000000 + i), 2 + i, [sk(1 + i)]))));
+  const hs = maak(5000), veel = maak(50000); let los = Infinity, een = Infinity, groot = Infinity, eind = null;
+  for (let k = 0; k < 3; k++) {
+    const st = standNieuw(); let t0 = process.hrtime.bigint(); for (const h of hs) standBijwerken(st, rondeVan(st, [h])); los = Math.min(los, Number(process.hrtime.bigint() - t0) / 1e6); eind = st.records.get('abc');
+    const st2 = standNieuw(); t0 = process.hrtime.bigint(); standBijwerken(st2, rondeVan(st2, hs)); een = Math.min(een, Number(process.hrtime.bigint() - t0) / 1e6);
+    if (tekst(st.records) !== tekst(st2.records)) return 'los en in één ronde geven een andere stand';
+  }
+  const st3 = standNieuw(), t0 = process.hrtime.bigint(); standBijwerken(st3, rondeVan(st3, veel)); groot = Number(process.hrtime.bigint() - t0) / 1e6;
+  if (process.env.METING) console.log('      meting 5: 5.000 tekstwijzigingen in losse rondes ' + los.toFixed(1) + ' ms, in één ronde ' + een.toFixed(1) + ' ms; 50.000 in één ronde ' + groot.toFixed(1) + ' ms');
+  return (genoemdeSleutels(eind, 'notitie').length === 5000 && andereVersies(eind, 'notitie').length === 0 && veldWaarde(eind, 'notitie').slice(-7) === '1004999' && genoemdeSleutels(st3.records.get('abc'), 'notitie').length === 50000 && (!NORM || (los <= 250 && een <= 250 && groot <= 1000)))
+    || 'losse rondes ' + los.toFixed(1) + ' ms, één ronde ' + een.toFixed(1) + ' ms, 50.000 in één ronde ' + groot.toFixed(1) + ' ms';
+});
 controle('prestatienorm 3, het echte patroon: 500 rondes van één handeling op een stand van 50.000 records, met het bijwerken van de stand en het opnieuw opbouwen van een laag van 20 wachtende handelingen, binnen 100 ms', () => {
   const ruw = []; for (let i = 0; i < 50000; i++) ruw.push(nieuw('id' + (i + 100000).toString(36), 'item', { prio: 'hoog', lijst: 'x1y2z3' }, 1000 + i));
   const hs = gelezen(Array.from({ length: 500 }, (_, i) => zet('id' + (i * 97 + 100000).toString(36), 'prio', i % 2 ? 'laag' : '', 900000 + i, P2)));
@@ -762,17 +987,18 @@ controle('een ronde kost niets dat meegroeit met de stand: één handeling op 50
 /* WACHTEND: wat de nieuwe kern geeft en de app nog niet aanroept (de oude sync blijft tot de overstap). De lijst mag
    alleen korter worden en moet leeg zijn bij de overstap. */
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
-  'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen'];
+  'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
+  'andereVersies', 'getoondeVersies', 'genoemdeSleutels'];
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const buiten = js.replace(/\/\* == blok Synckern ==[\s\S]*?\/\* == einde Synckern == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const mist = GEEFT.filter((n) => typeof K.uit[n] !== 'function'), wacht = GEEFT.filter((n) => !new RegExp('(?<![.\\w$])' + n + '\\b').test(buiten));
-  return gelijk([GEEFT.length >= 28 ? '' : 'Geeft is te kort: ' + GEEFT.length, mist.length ? 'bestaat niet: ' + mist.join() : '', wacht.slice().sort().join() === WACHTEND.slice().sort().join() ? '' : 'WACHTEND hoort te zijn: ' + wacht.join()].filter(Boolean).join('; '), '');
+  return gelijk([GEEFT.length >= 31 ? '' : 'Geeft is te kort: ' + GEEFT.length, mist.length ? 'bestaat niet: ' + mist.join() : '', wacht.slice().sort().join() === WACHTEND.slice().sort().join() ? '' : 'WACHTEND hoort te zijn: ' + wacht.join()].filter(Boolean).join('; '), '');
 });
 controle('het blok Synckern is zuiver en hangt niet van het apparaat af: geen DOM, opslag, klok, toeval of wachten; geen URL-ontleder, taalinstelling, Unicode-tabellen of normalisatie', () => gelijk((blokTekst[2].replace(/\/\*[\s\S]*?\*\//g, '')
   .match(/\b(document|window|indexedDB|localStorage|Date|Math\.random|fetch|await|async|setTimeout|crypto|navigator|URL|Intl|localeCompare|toLocale\w*|normalize|toLowerCase|toUpperCase)\b|\\p\{|\\[sSwWbB]|\/[a-z]*u[a-z]*[;,)\s]/g) || []).join(), ''));
 controle('het blok staat op zichzelf: het laadt in een lege omgeving, zonder de rest van de app (dat is hierboven gebeurd), en alleen de kern kent de vorm van velden: deze tests lezen een veld nergens rechtstreeks uit', () => {
-  const zelf = fs.readFileSync(__filename, 'utf8').split('\n').filter((r) => /\.velden\s*\[|\.velden\.(get|set|has|keys|values|entries|forEach)\b/.test(r) && r.indexOf('deze regel zelf') === -1); // deze regel zelf
+  const zelf = fs.readFileSync(__filename, 'utf8').split('\n').filter((r) => /\.(velden|tekst)\s*\[|\.(velden|tekst)\.(get|set|has|keys|values|entries|forEach)\b/.test(r) && r.indexOf('deze regel zelf') === -1); // deze regel zelf
   return gelijk([typeof K.URL, typeof K.document, zelf.length].join(), 'undefined,undefined,0');
 });
 

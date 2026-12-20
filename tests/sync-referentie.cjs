@@ -1,10 +1,84 @@
 'use strict';
-/* Referentie voor de synckern: een tweede, onafhankelijke uitwerking van de regeltabel, geschreven door een reviewer
-   die de code van de kern niet kende. Bewust simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de
-   ruwe handelingen. Plekken waar de regeltabel bij het schrijven liet raden staan als "RAAD n" gemarkeerd; die zijn
-   daarna in de regeltabel vastgelegd. Na het schrijven aangepast, alleen aan besluiten die de regels zelf veranderden:
-   de kleurenlijst staat hier uitgeschreven, een poort is hooguit 65535, en een bestand met iets wat nog niet gebouwd
-   is, is niet toepasbaar. Verandert een regel, dan wordt dit bestand met de hand en los van de kern bijgewerkt. */
+/* Referentie voor de synckern, stap A2a (tekst lezen en toepassen): een onafhankelijke uitwerking van de regeltabel
+   versie 5.5, geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+
+   sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert een regel, dan wordt dit bestand
+   los van de kern bijgewerkt, door iemand die de kern niet kent.
+
+   Opbouw: het eerste deel (hulpjes tot en met de veldtabel) is letterlijk overgenomen uit de referentie van stap A1.
+   De markeringen van de eerdere bouwer heten daar "A1-RAAD n"; die zijn intussen in de regeltabel vastgelegd. De
+   plekken waar de regeltabel de schrijver liet raden staan als "RAAD n" (het verslag staat bij het ontwerp); de punten
+   1 tot en met 24 zijn van versie 5.4 en grotendeels door hoofdstuk Q beslist (dan staat er "beslist in Qn"), de
+   punten vanaf 25 zijn nieuw bij versie 5.5.
+   Nieuw in dit bestand: tekstvelden, `voort` (vt), `noem`, de stand van een tekstveld en de opvraagfuncties
+   (hoofdstuk D3, tabel B, L, A4, P en Q; Q gaat voor op P, P op al het eerdere).
+   Niet in dit bestand: scherm, klad, vergelijkingsbasis, samenpersen, klok, de boom, vinkjes, volgorde.
+
+   ---- DE VORM VAN WAT DE FUNCTIES TERUGGEVEN ----
+
+   Een sleutel in tekst is "<hlc>.<profiel>", bv. "20.aaaaaaaa" (L, O8).
+
+   leesElement(ruw, profielVanBestand) geeft een van:
+     { t:'rommel' }                       geen handeling (M4)
+     { t:'onbekend' }                     een bij naam genoemde actie die deze versie niet kent
+     { t:'vervalt', cat }                 cat is een van: 'sleutel', 'nogniet' (vink, volgorde, vinkveld, veld volgorde),
+                                          'id', 'veldnaam', 'soort', 'waarde', 'vorm' (velden-deel van een nieuw),
+                                          'geentekstveld' (noem), 'geenverwijzing' (noem).
+                                          Alleen bij 'geenverwijzing' erbij: overgeslagen (getal, zie onder; Q5).
+     { t:'geldt', a, id, hlc, p,          a is 'nieuw', 'zet' of 'noem'
+       soort,                             alleen bij een nieuw
+       velden: [[naam, waarde], …],       de velden die gelden (bij een noem: leeg), in de volgorde van het element
+       veldVervallen: [[naam, cat], …],   alleen bij een nieuw gevuld
+       voort: { tekstveld: [sleutel in tekst, …] },
+                                          per tekstveld van deze handeling de verwijzingen die TELLEN (P3), zonder
+                                          dubbelen, oplopend op sleutel (hlc als getal, dan profiel). Elk geldend
+                                          tekstveld uit `velden` heeft hier een rij (mag leeg zijn). Bij een noem: precies
+                                          één veld met een niet-lege rij. Bij een zet van een gewoon veld: {}.
+       overgeslagen }                     wat de bewaking telt (Q5), opgeteld over alle tekstvelden van de handeling:
+                                          elke verwijzing die volgens P3 niet telt (geen tekst, geen sleutel, niet lager
+                                          dan de eigen sleutel), plus één voor elke vt die er wel is maar niet de goede
+                                          vorm heeft. Dubbele verwijzingen en vt bij andere velden tellen niet.
+
+   leesLog(hs, profielVanBestand) geeft
+     { toepasbaar, geldig: [leesElement-uitkomst + i], vervallen: [idem], rommel, overgeslagen }
+     i is de plek in het bestand. overgeslagen is de som over de geldige handelingen en de noems die vervallen met
+     'geenverwijzing'. Niet toepasbaar: geldig is leeg en overgeslagen is 0 (Q5).
+
+   stand(geldigen) geeft een Map van id naar een record:
+     { id,
+       velden: Map van veldnaam naar [waarde, hlc, profiel]      gewone velden en `soort` (als in A1)
+       tekst:  Map van tekstveld naar
+               { teksten: Map van sleutel in tekst naar een Set van waarden   de NIET-genoemde teksten; onder één
+                                                                              sleutel kunnen meer teksten staan (Q1)
+                 genoemd: Set van sleutels in tekst } }                       ALLE genoemde sleutels
+     pasToe(stand, geldige) past één gelezen handeling toe op een bestaande stand (wijzigt die stand).
+
+   Opvragen (stand, id, veld); een onbekend record of veld geeft het lege antwoord:
+     nietGenoemd            [{ sleutel, hlc, p, waarde }, …] van de hoogste sleutel naar de laagste, en bij een gelijke
+                            sleutel van de hoogste tekst naar de laagste in codepunt-volgorde (Q2)
+     geldendeTekst          de eerste van nietGenoemd; zonder niet-genoemde tekst { waarde:'', sleutel:null, hlc:null, p:null }
+     andereVersies          nietGenoemd zonder de eerste, in dezelfde volgorde (Q2)
+     getoondeAndereVersies  de andere versies van P7, in dezelfde volgorde
+     genoemdeSleutels       [sleutel in tekst, …] oplopend op sleutel
+     sleutelsMetMeerTeksten [sleutel in tekst, …] oplopend: de sleutels waaronder meer dan één tekst staat (Q1)
+     tekstveldenVan(stand, id)   [veldnaam, …] oplopend
+     veldVan(stand, id, veld)    [waarde, hlc, profiel] of null; werkt voor gewone velden en tekstvelden (P6, Q8)
+
+   standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
+     [ [ id,
+         [ [veldnaam, [waarde, hlc, profiel]], … ],
+         [ [tekstveld, [ [sleutel in tekst, waarde], … ], [genoemde sleutel in tekst, … ] ], … ]
+       ], … ]
+     - de records oplopend op id; de gewone velden (met `soort`) oplopend op veldnaam; de tekstvelden oplopend op
+       veldnaam (ids en veldnamen zijn ASCII; vergeleken wordt per teken);
+     - binnen een tekstveld de niet-genoemde teksten oplopend op sleutel (eerst de hlc als GETAL, dan het profiel in
+       codepunt-volgorde; dus niet als tekst gesorteerd) en bij een gelijke sleutel oplopend op de waarde in
+       CODEPUNT-volgorde (niet per UTF-16-eenheid). Dezelfde sleutel kan dus in meer paren achter elkaar staan; hetzelfde
+       paar [sleutel, waarde] komt nooit twee keer voor. De geldende tekst is het laatste paar;
+     - daarna de genoemde sleutels oplopend op sleutel;
+     - hlc is een JSON-getal, alle andere dingen zijn JSON-teksten;
+     - elk record heeft altijd drie delen, ook als een deel leeg is ([]). Een tekstveld komt alleen voor als het
+       minstens één niet-genoemde tekst of één genoemde sleutel heeft. */
 
 const HLC_MAX = 4102444800000;
 
@@ -37,7 +111,7 @@ function cmpCodepunt(a, b) { // -1, 0, 1 in codepunt-volgorde
 // ---- sleutel
 function hlcGeldig(h) { return typeof h === 'number' && Number.isInteger(h) && h > 0 && h <= HLC_MAX; }
 function profielGeldig(p) { return isTekst(p) && (p === 'omzet' || /^[a-z1-9][a-z0-9]{7}$/.test(p)) && !/\n/.test(p); }
-function sleutelUitTekst(t) { // RAAD 12: alleen canoniek decimaal, geen voorloopnul, geen teken
+function sleutelUitTekst(t) { // A1-RAAD 12: alleen canoniek decimaal, geen voorloopnul, geen teken
   if (!isTekst(t)) return null;
   const k = t.indexOf('.');
   if (k < 0) return null;
@@ -88,7 +162,7 @@ function isId(s) {
   for (let i = 1; i < d.length; i++) if (!isPeriode(d[i])) return false;
   return true;
 }
-function isVraagId(s) { // RAAD 4: de grens van 45 tekens geldt voor het id-deel, niet voor de nullen ervoor
+function isVraagId(s) { // A1-RAAD 4: de grens van 45 tekens geldt voor het id-deel, niet voor de nullen ervoor
   if (!isTekst(s)) return false;
   if (s === '000' || s === '0000' || s === '00000') return true;
   if (s[0] !== '0') return false;
@@ -97,7 +171,7 @@ function isVraagId(s) { // RAAD 4: de grens van 45 tekens geldt voor het id-deel
 }
 function isVeldnaam(s) {
   if (!(isTekst(s) && /^[a-zA-Z][a-zA-Z0-9.]{0,39}$/.test(s) && !/\n/.test(s))) return false;
-  if (s.startsWith('vink.')) { // G: regel = 8 hex-tekens (RAAD: kleine letters), volgnr 1..999 zonder voorloopnul
+  if (s.startsWith('vink.')) { // G: regel = 8 hex-tekens (A1-RAAD: kleine letters), volgnr 1..999 zonder voorloopnul
     const d = s.split('.'); return d.length === 3 && /^[0-9a-f]{8}$/.test(d[1]) && /^[1-9][0-9]{0,2}$/.test(d[2]);
   }
   if (s.startsWith('link.')) return /^[a-z0-9]{4}$/.test(s.slice(5));
@@ -169,24 +243,53 @@ const TABEL = {
   aard: s => s === 'actie' || s === 'notitie',
   datum: isPeriode,
   herhaal: s => HERHAAL.includes(s), herhaalde: s => HERHAAL.includes(s),
-  maanddag: s => /^([1-9]|[12][0-9]|3[01])$/.test(s) && !/\n/.test(s), // RAAD 10: zonder voorloopnul
+  maanddag: s => /^([1-9]|[12][0-9]|3[01])$/.test(s) && !/\n/.test(s), // A1-RAAD 10: zonder voorloopnul
   uitgesteld: s => s === '1' || isDag(s),
-  van: s => isId(s), // RAAD: "een id, ook een afgeleid id" = geen ?-id
+  van: s => isId(s), // A1-RAAD: "een id, ook een afgeleid id" = geen ?-id
 };
+
+// ---- nieuw in A2a: tekstvelden (P1)
+function isTekstveld(naam) { return naam === 'naam' || naam === 'notitie' || (isTekst(naam) && naam.length === 9 && naam.startsWith('link.') && /^[a-z0-9]{4}$/.test(naam.slice(5))); }
+function sleutelTekst(hlc, p) { return String(hlc) + '.' + p; }
+
 // uitkomst: 'ok' | 'veldnaam' | 'waarde' | 'nogniet' | 'soort'
 function veldOordeel(naam, w) {
   if (!isVeldnaam(naam)) return 'veldnaam';
   if (naam === 'soort') return 'soort';
-  // A1: tekstvelden, vinkvelden en volgorde zijn nog niet gebouwd
-  if (naam === 'naam' || naam === 'notitie' || naam === 'volgorde' || naam.startsWith('link.') || naam.startsWith('vink.')) return 'nogniet';
+  // P9: vinkvelden en het veld volgorde zijn nog niet gebouwd; tekstvelden wel
+  if (naam === 'volgorde' || naam.startsWith('vink.')) return 'nogniet';
   if (!isTekst(w) || !welgevormd(w) || bytes(w) > 100000) return 'waarde';
-  if (w === '') return 'ok';
+  if (w === '') return 'ok'; // leeg mag, ook bij een tekstveld (P1, P6)
+  // Q9 (was RAAD 16): de kern controleert van een notitie alleen welgevormd en 100.000 bytes; een link mag leeg zijn
+  if (naam === 'naam') return isNaam(w) ? 'ok' : 'waarde';
+  if (naam === 'notitie') return 'ok'; // welgevormd en hooguit 100.000 bytes is hierboven al gecontroleerd
+  if (naam.startsWith('link.')) return isLink(w) ? 'ok' : 'waarde';
   if (Object.prototype.hasOwnProperty.call(TABEL, naam)) return TABEL[naam](w) ? 'ok' : 'waarde';
   return 'ok'; // onbekend veld: bewaard
 }
 
-// ---- lezen van één element
-// uitkomst: {t:'rommel'} | {t:'onbekend'} | {t:'vervalt', cat} | {t:'geldt', a, id, hlc, p, soort?, velden:[[n,w]], veldVervallen:[[n,cat]]}
+// ---- voort lezen (P3, Q5). rij is een echte rij; h en p zijn de sleutel van de handeling zelf.
+// uitkomst: { telt: [sleutel in tekst, oplopend], overgeslagen }
+function leesVoort(rij, h, p) {
+  const telt = []; // paren [hlc, profiel]
+  let overgeslagen = 0;
+  for (let i = 0; i < rij.length; i++) {
+    // RAAD 2 (nog open): "welgevormde sleutel in tekst" = wat sleutelUitTekst van A1 aanneemt: hlc binnen de noodrem,
+    // een geldig profiel (ook `omzet`), geen voorloopnul
+    const s = sleutelUitTekst(rij[i]);
+    if (s === null) { overgeslagen++; continue; }               // geen tekst of geen sleutel
+    if (sleutelCmp(s[0], s[1], h, p) >= 0) { overgeslagen++; continue; } // gelijk aan of hoger dan de eigen sleutel
+    if (telt.some(t => t[0] === s[0] && t[1] === s[1])) continue; // RAAD 1, beslist in Q5: een dubbele telt één keer en wordt niet geteld
+    telt.push(s);
+  }
+  telt.sort((a, b) => sleutelCmp(a[0], a[1], b[0], b[1]));
+  return { telt: telt.map(t => sleutelTekst(t[0], t[1])), overgeslagen };
+}
+// Q5: een vt "die er wel is". RAAD 25: er wel zijn = een eigen eigenschap met een andere waarde dan undefined
+// (in JSON bestaat undefined niet; null is er dus wel).
+function isEr(x) { return x !== undefined; }
+
+// ---- lezen van één element (vorm van de uitkomst: zie bovenaan)
 function leesElement(x, bestandsProfiel) {
   if (x === null || typeof x !== 'object' || Array.isArray(x)) return { t: 'rommel' };
   const eigen = k => Object.prototype.hasOwnProperty.call(x, k) ? x[k] : undefined;
@@ -198,17 +301,46 @@ function leesElement(x, bestandsProfiel) {
   let p = eigen('p');
   if (p === undefined) p = bestandsProfiel;
   if (!profielGeldig(p)) return { t: 'vervalt', cat: 'sleutel' };
-  // volgorde van redenen: door de specificatie niet bepaald (RAAD 32); hier gelijkgetrokken met de kern
-  if (a === 'noem' || a === 'vink' || a === 'volgorde') return { t: 'vervalt', cat: 'nogniet' };
+  if (a === 'vink' || a === 'volgorde') return { t: 'vervalt', cat: 'nogniet' }; // P9: noem hoort hier niet meer bij
   const id = eigen('id');
   if (!isId(id)) return { t: 'vervalt', cat: 'id' };
+
+  if (a === 'noem') {
+    // P4, P10, Q3. Volgorde van de redenen: veldnaam, dan "geen tekstveld", dan "geen verwijzing" (RAAD 3, beslist in Q3).
+    const v = eigen('v');
+    if (!isTekst(v) || !isVeldnaam(v)) return { t: 'vervalt', cat: 'veldnaam' };
+    // RAAD 4 en 5, beslist in Q3: een noem op `soort`, een vinkveld, `volgorde` of een onbekend veld is "geen
+    // tekstveld"; een noem houdt een logbestand nooit tegen.
+    if (!isTekstveld(v)) return { t: 'vervalt', cat: 'geentekstveld' };
+    const vt = eigen('vt');
+    // Q5: een vt die er wel is maar geen rij is, telt als één overgeslagen verwijzing; een vt die ontbreekt niet
+    if (!Array.isArray(vt)) return { t: 'vervalt', cat: 'geenverwijzing', overgeslagen: isEr(vt) ? 1 : 0 };
+    const lv = leesVoort(vt, h, p);
+    if (lv.telt.length === 0) return { t: 'vervalt', cat: 'geenverwijzing', overgeslagen: lv.overgeslagen };
+    // RAAD 6, beslist in Q3: een `w` (of iets anders) in een noem wordt overgeslagen; de noem geldt en draagt geen tekst.
+    return { t: 'geldt', a, id, hlc: h, p, velden: [], veldVervallen: [], voort: { [v]: lv.telt }, overgeslagen: lv.overgeslagen };
+  }
+
   if (a === 'zet') {
     const v = eigen('v'), w = eigen('w');
     if (!isTekst(v)) return { t: 'vervalt', cat: 'veldnaam' };
     const o = veldOordeel(v, w);
+    // P1: een tekst-zet met een ongeldige waarde vervalt met zijn voort.
+    // RAAD 26: van zo'n vervallen tekst-zet wordt niets geteld (Q5 noemt alleen de noem die vervalt).
     if (o !== 'ok') return { t: 'vervalt', cat: o };
-    return { t: 'geldt', a, id, hlc: h, p, velden: [[v, w]], veldVervallen: [] };
+    if (!isTekstveld(v)) {
+      // RAAD 7, beslist in Q4: een `vt` bij een zet van een veld dat geen tekstveld is: overgeslagen, niet geteld
+      return { t: 'geldt', a, id, hlc: h, p, velden: [[v, w]], veldVervallen: [], voort: {}, overgeslagen: 0 };
+    }
+    const vt = eigen('vt');
+    // P2: ontbreekt vt of is het geen rij, dan een lege rij. RAAD 10, beslist in Q5: is hij er wel en geen rij,
+    // dan telt dat als één overgeslagen verwijzing.
+    const lv = leesVoort(Array.isArray(vt) ? vt : [], h, p);
+    return { t: 'geldt', a, id, hlc: h, p, velden: [[v, w]], veldVervallen: [], voort: { [v]: lv.telt },
+      overgeslagen: lv.overgeslagen + (isEr(vt) && !Array.isArray(vt) ? 1 : 0) };
   }
+
+  // nieuw
   const s = eigen('s');
   if (!isTekst(s) || !SOORTEN.includes(s)) return { t: 'vervalt', cat: 'soort' };
   const v = eigen('v');
@@ -220,47 +352,147 @@ function leesElement(x, bestandsProfiel) {
       if (o === 'ok') velden.push([n, v[n]]); else veldVervallen.push([n, o]);
     }
   }
-  return { t: 'geldt', a, id, hlc: h, p, soort: s, velden, veldVervallen };
+  // P2: vt is een lijst van tekstveld naar rij. RAAD 20, beslist in Q5: "geen lijst van velden" = null, een rij,
+  // of geen object; dat telt als één overgeslagen verwijzing.
+  // RAAD 27: die ene telt ook als de nieuw geen enkel geldend tekstveld heeft (Q5 stelt geen voorwaarde).
+  let vt = eigen('vt');
+  const voort = {};
+  let overgeslagen = 0;
+  if (vt === null || typeof vt !== 'object' || Array.isArray(vt)) { if (isEr(vt)) overgeslagen++; vt = {}; }
+  for (const [n] of velden) {
+    if (!isTekstveld(n)) continue;
+    const rij = Object.prototype.hasOwnProperty.call(vt, n) ? vt[n] : undefined;
+    // RAAD 8, beslist in Q5: staat er bij een geldend tekstveld iets anders dan een rij, dan een lege voort, en dat
+    // telt als één overgeslagen verwijzing
+    const lv = leesVoort(Array.isArray(rij) ? rij : [], h, p);
+    voort[n] = lv.telt; overgeslagen += lv.overgeslagen + (isEr(rij) && !Array.isArray(rij) ? 1 : 0);
+  }
+  // RAAD 9, beslist in Q5: wat in vt staat bij een veld dat geen geldend tekstveld van deze nieuw is, wordt
+  // overgeslagen en niet geteld
+  return { t: 'geldt', a, id, hlc: h, p, soort: s, velden, veldVervallen, voort, overgeslagen };
 }
+
 function leesLog(hs, bestandsProfiel) {
-  const uit = { toepasbaar: true, geldig: [], vervallen: [], rommel: 0 };
-  if (!Array.isArray(hs)) return { toepasbaar: false, geldig: [], vervallen: [], rommel: 0 };
+  const uit = { toepasbaar: true, geldig: [], vervallen: [], rommel: 0, overgeslagen: 0 };
+  if (!Array.isArray(hs)) return { toepasbaar: false, geldig: [], vervallen: [], rommel: 0, overgeslagen: 0 };
   for (let i = 0; i < hs.length; i++) {
     const r = leesElement(hs[i], bestandsProfiel); r.i = i;
     if (r.t === 'onbekend') uit.toepasbaar = false;
+    // O6 in de smallere vorm van P9: alleen vink, volgorde, een vinkveld en het veld volgorde houden het bestand tegen
     else if (r.t === 'vervalt' && r.cat === 'nogniet') { uit.toepasbaar = false; uit.vervallen.push(r); }
     else if (r.t === 'geldt' && r.veldVervallen.some(x => x[1] === 'nogniet')) { uit.toepasbaar = false; uit.geldig.push(r); }
     else if (r.t === 'rommel') uit.rommel++;
-    else if (r.t === 'vervalt') uit.vervallen.push(r);
-    else uit.geldig.push(r);
+    else if (r.t === 'vervalt') { uit.vervallen.push(r); if (r.cat === 'geenverwijzing') uit.overgeslagen += r.overgeslagen; }
+    else { uit.geldig.push(r); uit.overgeslagen += r.overgeslagen; }
   }
-  if (!uit.toepasbaar) { uit.geldig = []; }
+  // RAAD 19, beslist in Q5: van een tegengehouden bestand wordt niets geteld
+  if (!uit.toepasbaar) { uit.geldig = []; uit.overgeslagen = 0; }
   return uit;
 }
 
-// ---- de stand: Map id -> Map veld -> [waarde, hlc, profiel]; puur een functie van de VERZAMELING geldige handelingen
-function stand(geldigen) {
-  const st = new Map();
-  for (const g of geldigen) {
-    if (!st.has(g.id)) st.set(g.id, new Map());
-    const r = st.get(g.id);
-    const zet = (n, w, laagsteWint) => {
-      const o = r.get(n);
-      if (!o) { r.set(n, [w, g.hlc, g.p]); return; }
-      let c = sleutelCmp(g.hlc, g.p, o[1], o[2]);
-      if (laagsteWint) c = -c;
-      if (c > 0 || (c === 0 && cmpCodepunt(w, o[0]) > 0)) r.set(n, [w, g.hlc, g.p]);
-    };
-    if (g.a === 'nieuw') zet('soort', g.soort, true);
-    for (const [n, w] of g.velden) zet(n, w, false);
+// ---- de stand (vorm: zie bovenaan). Een functie van de VERZAMELING geldige handelingen.
+function tekstdeel(rec, veld) {
+  if (!rec.tekst.has(veld)) rec.tekst.set(veld, { teksten: new Map(), genoemd: new Set() });
+  return rec.tekst.get(veld);
+}
+// P5, eerste deel: alle sleutels van V worden genoemd, en een niet-genoemde tekst met zo'n sleutel verdwijnt.
+// Q1: een sleutel noemen haalt ALLE teksten met die sleutel weg. Q7 (was RAAD 14): per record en per tekstveld.
+// RAAD 29: een verwijzing wijst een sleutel aan, geen tekst; van twee teksten onder één sleutel gaat de andere dus mee.
+function noemToe(rec, veld, V) {
+  const d = tekstdeel(rec, veld);
+  for (const k of V) { d.genoemd.add(k); d.teksten.delete(k); }
+}
+// P5 en Q1: een tekst T met sleutel K en voort V toepassen.
+function tekstToe(rec, veld, w, hlc, p, V) {
+  // Q6 (was RAAD 12 en 13): de voort telt altijd, ook als de tekst zelf niet bewaard wordt
+  noemToe(rec, veld, V);
+  const d = tekstdeel(rec, veld);
+  const K = sleutelTekst(hlc, p);
+  if (d.genoemd.has(K)) return;                 // een tekst waarvan de sleutel genoemd is, wordt nooit bewaard
+  // Q1: onthouden op sleutel en inhoud. RAAD 28: "dezelfde tekst" is letterlijk dezelfde tekenreeks, zonder
+  // normalisatie. Bij het toepassen wordt niets geteld (was RAAD 17).
+  if (!d.teksten.has(K)) d.teksten.set(K, new Set());
+  d.teksten.get(K).add(w);
+}
+function pasToe(st, g) {
+  // P8, Q6 (was RAAD 18): elke geldige handeling laat het record ontstaan, ook een tekst waarvan de sleutel al genoemd is
+  if (!st.has(g.id)) st.set(g.id, { id: g.id, velden: new Map(), tekst: new Map() });
+  const rec = st.get(g.id);
+  const zet = (n, w, laagsteWint) => {
+    const o = rec.velden.get(n);
+    if (!o) { rec.velden.set(n, [w, g.hlc, g.p]); return; }
+    let c = sleutelCmp(g.hlc, g.p, o[1], o[2]);
+    if (laagsteWint) c = -c;
+    if (c > 0 || (c === 0 && cmpCodepunt(w, o[0]) > 0)) rec.velden.set(n, [w, g.hlc, g.p]);
+  };
+  if (g.a === 'nieuw') zet('soort', g.soort, true);
+  for (const [n, w] of g.velden) {
+    if (isTekstveld(n)) tekstToe(rec, n, w, g.hlc, g.p, g.voort[n] || []);
+    else zet(n, w, false);
   }
+  if (g.a === 'noem') for (const n of Object.keys(g.voort)) noemToe(rec, n, g.voort[n]);
   return st;
 }
-function standTekst(st) { // canonieke tekst om te vergelijken
+function stand(geldigen) {
+  const st = new Map();
+  for (const g of geldigen) pasToe(st, g);
+  return st;
+}
+
+// ---- opvragen
+function sleutelTekstCmp(a, b) { const x = sleutelUitTekst(a), y = sleutelUitTekst(b); return sleutelCmp(x[0], x[1], y[0], y[1]); }
+function deelVan(st, id, veld) { const rec = st.get(id); return rec && rec.tekst.has(veld) ? rec.tekst.get(veld) : null; }
+function nietGenoemd(st, id, veld) { // Q2: van de hoogste sleutel naar de laagste, dan van de hoogste tekst naar de laagste
+  const d = deelVan(st, id, veld);
+  if (!d) return [];
+  const uit = [];
+  for (const [k, waarden] of d.teksten) { const s = sleutelUitTekst(k); for (const w of waarden) uit.push({ sleutel: k, hlc: s[0], p: s[1], waarde: w }); }
+  return uit.sort((a, b) => -(sleutelCmp(a.hlc, a.p, b.hlc, b.p) || cmpCodepunt(a.waarde, b.waarde)));
+}
+function geldendeTekst(st, id, veld) { // P6, Q2, Q8
+  const n = nietGenoemd(st, id, veld);
+  return n.length ? n[0] : { waarde: '', sleutel: null, hlc: null, p: null };
+}
+function andereVersies(st, id, veld) { return nietGenoemd(st, id, veld).slice(1); } // Q2 (was RAAD 15)
+function getoondeAndereVersies(st, id, veld) { // P7
+  const g = geldendeTekst(st, id, veld);
+  return andereVersies(st, id, veld).filter(v => v.waarde !== g.waarde && !(v.waarde === '' && g.waarde !== ''));
+}
+function genoemdeSleutels(st, id, veld) {
+  const d = deelVan(st, id, veld);
+  return d ? [...d.genoemd].sort(sleutelTekstCmp) : [];
+}
+function sleutelsMetMeerTeksten(st, id, veld) { // Q1: "aan de stand te zien"
+  const d = deelVan(st, id, veld);
+  return d ? [...d.teksten.entries()].filter(e => e[1].size > 1).map(e => e[0]).sort(sleutelTekstCmp) : [];
+}
+function tekstveldenVan(st, id) { const rec = st.get(id); return rec ? [...rec.tekst.keys()].sort() : []; }
+function veldVan(st, id, veld) { // P6: de waarde en de sleutel van een veld, ook van een tekstveld
+  const rec = st.get(id);
+  if (!rec) return null;
+  if (isTekstveld(veld)) { const g = geldendeTekst(st, id, veld); return g.sleutel === null ? null : [g.waarde, g.hlc, g.p]; }
+  return rec.velden.has(veld) ? rec.velden.get(veld) : null;
+}
+
+// ---- de canonieke tekst van de hele stand (vorm: zie bovenaan)
+function standTekst(st) {
+  // RAAD 30: bij een gelijke sleutel oplopend op de waarde in codepunt-volgorde (het omgekeerde van Q2)
+  const opNaam = (a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
   const ids = [...st.keys()].sort();
-  return JSON.stringify(ids.map(id => [id, [...st.get(id).entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)]));
+  return JSON.stringify(ids.map(id => {
+    const rec = st.get(id);
+    const velden = [...rec.velden.entries()].sort(opNaam);
+    const tekst = tekstveldenVan(st, id).map(veld => [
+      veld,
+      nietGenoemd(st, id, veld).reverse().map(t => [t.sleutel, t.waarde]),
+      genoemdeSleutels(st, id, veld),
+    ]);
+    return [id, velden, tekst];
+  }));
 }
 
 module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, profielGeldig, sleutelUitTekst, sleutelCmp,
   isDag, isWeek, isMaand, isKwartaal, isJaar, isPeriode, isTijdstip, isId, isVraagId, isVeldnaam, isNaam, isTags, isLink,
-  isLinkvolgorde, veldOordeel, leesElement, leesLog, stand, standTekst, KLEUREN, TABEL, HERHAAL, SOORTEN, weken53 };
+  isLinkvolgorde, veldOordeel, leesElement, leesLog, stand, standTekst, KLEUREN, TABEL, HERHAAL, SOORTEN, weken53,
+  isTekstveld, sleutelTekst, leesVoort, pasToe, nietGenoemd, geldendeTekst, andereVersies, getoondeAndereVersies,
+  genoemdeSleutels, sleutelsMetMeerTeksten, tekstveldenVan, veldVan };

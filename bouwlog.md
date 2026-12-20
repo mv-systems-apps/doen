@@ -2108,3 +2108,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   mutaties, alle gevangen.
 - Regeltabel 5.3 (hoofdstuk O). De weigering van een hoger formaat schuift naar stap A3.
 
+## 18ik — 1352964-002: stap A2a, tekst in de synckern (20 dec; tak sync-logboeken)
+- Stap A2 is in drie deelstappen geknipt (tekst, vinkjes, volgorde); dit is de eerste. Vinkjes blijven een eigen veld
+  per regel. Per deelstap breidt een onafhankelijke schrijver, die alleen de regeltabel kent, de referentie uit
+  vóór de kern gebouwd wordt; zijn 24 + 8 raadpunten zijn in de regeltabel gedicht (5.4 hoofdstuk P, 5.5 hoofdstuk Q).
+- De kern leest nu een tekst-`zet` met `voort`, een `noem` en een `nieuw` met tekstvelden, en past ze toe. Een
+  verwijzing telt alleen als hij naar een lagere sleutel wijst; al het andere wordt overgeslagen en geteld, de tekst
+  zelf geldt. Twee verschillende teksten met dezelfde sleutel blijven allebei. Een record is { id, velden, tekst }.
+  Nieuw: `andereVersies`, `getoondeVersies`, `genoemdeSleutels`.
+- Vinkjes en volgorde houden een logbestand nog als geheel tegen; tekst en `noem` niet meer.
+- De vergelijking met de referentie vond één verschil (de telling bij een `nieuw` zonder tekstveld); de kern is
+  aangepast. sync-tests.cjs: 158 controles; 276 mutaties, alle gevangen.
+- Gemeten: 5.000 tekstwijzigingen in losse rondes ±60 ms, 50.000 in één ronde ±210 ms. De rij genoemde sleutels is
+  niet bevroren: dat kost in JavaScriptCore een milliseconde per keer.
+
