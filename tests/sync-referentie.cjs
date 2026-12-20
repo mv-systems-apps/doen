@@ -1,8 +1,9 @@
 'use strict';
-/* Referentie voor de synckern, stap A2 (tekst, vinkjes en volgorde: lezen, toepassen en de functies voor het scherm):
-   een onafhankelijke uitwerking van de regeltabel versie 6.0, geschreven zonder de code van de kern te kennen. Bewust
-   simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert een regel, dan
-   wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat bij het ontwerp.)
+/* Referentie voor de synckern, stap A2 en A3a (tekst, vinkjes, volgorde en de boom: lezen, toepassen en de functies
+   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.1, geschreven zonder de code van de kern
+   te kennen. Bewust simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert
+   een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat
+   bij het ontwerp.)
 
    Opbouw: het eerste deel (hulpjes tot en met de veldtabel) komt letterlijk uit de referentie van stap A1; de
    markeringen van die bouwer heten "A1-RAAD n". Mijn eigen markeringen: RAAD 1 tot en met 32 zijn van stap A2a
@@ -10,8 +11,9 @@
    in hoofdstuk T), RAAD 60 tot en met 65 zijn van hoofdstuk T, RAAD 70 en hoger zijn nieuw bij hoofdstuk U
    (versie 5.9; zie het verslag bij het ontwerp).
    RAAD 80 en hoger zijn nieuw bij hoofdstuk V en U11 (versie 6.0; zie het verslag bij het ontwerp).
-   Niet in dit bestand: klad, samenpersen, klok, de boom en het sorteren van C7, de merktekens van R1 en het
-   bevriezen van R2.
+   RAAD 90 en hoger zijn nieuw bij hoofdstuk W (de boom, versie 6.1; zie het verslag bij het ontwerp).
+   Niet in dit bestand: klad, samenpersen, klok, het sorteren op naam (dat doet het scherm, W9), de merktekens van
+   R1 en het bevriezen van R2.
 
    ---- DE VORM VAN WAT DE FUNCTIES TERUGGEVEN ----
 
@@ -124,6 +126,18 @@
      alleenVakjesAnders(tekstA, tekstB)   true of false (T7, U1): true als zonderStanden van beide gelijk is, dus ook
                                    als ze letterlijk gelijk zijn. Bij true gaat er geen tekst-zet. Iets anders
                                    dan twee teksten gooit een Error (U11); zonderStanden ook
+
+   De boom (hoofdstuk W), op een stand S zoals `stand` hem geeft. Alles wordt telkens opnieuw uitgerekend over alle
+   records. Een knoop is '' (de wortel), het id van een volledig record, of een ?-id dat een ?-knoop is (W1).
+     boomNiveau(S, knoop)        'context', 'map', 'lijst' of 'item'; null als het geen knoop is (de wortel: null)
+     boomPlaats(S, id)           de plaats van een knoop (W5) als tekst ('' is de wortel), of null als hij geen
+                                 plaats heeft (onvolledig record, onbekend id, een ?-id dat geen ?-knoop is, geen tekst)
+     boomKinderen(S, knoop)      { metPlek: [id, …], zonderPlek: [id, …], overige: [id, …], laag: [id, …], vraag }
+                                 (W6 t/m W9): vraag is het id van de ?-knoop die kind is, of null. metPlek oplopend
+                                 op de plek als getal en dan op id; de andere drie op id (per teken). Voor iets wat
+                                 geen knoop is, voor een item en voor een record dat niet leeft: alles leeg, vraag null
+     boomInBeeld(S, vraagId)     true of false (W8); false voor alles wat geen ?-knoop is
+     boomGeldigePlek(S, id)      het getal n, of null (W7); kijkt niet naar `fav` (RAAD 93)
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
@@ -379,10 +393,12 @@ function leesElement(x, bestandsProfiel) {
     const ouder = eigen('o');
     if (!isOuderVorm(ouder)) return { t: 'vervalt', cat: 'ouder' };
     const rij = eigen('ids');
-    if (!Array.isArray(rij) || rij.length > 9999) return { t: 'vervalt', cat: 'ids' }; // geteld vóór het ontdubbelen
+    if (!Array.isArray(rij)) return { t: 'vervalt', cat: 'ids' };
+    const aantal = rij.length; // V10: de lengte van de rij wordt één keer gelezen
+    if (aantal > 9999) return { t: 'vervalt', cat: 'ids' }; // geteld vóór het ontdubbelen
     const laatste = new Map(); // id -> laatste plek waarop het genoemd is
     const idVervallen = [];
-    for (let i = 0; i < rij.length; i++) {
+    for (let i = 0; i < aantal; i++) {
       const e = rij[i]; // U7: elk element wordt één keer gelezen
       if (isId(e)) laatste.set(e, i); else idVervallen.push([i, 'id']); // V2: een ?-id of een id met `0` vooraan geldt niet
     }
@@ -399,10 +415,12 @@ function leesElement(x, bestandsProfiel) {
   if (a === 'vink') {
     // S2, S15: na het id de reden "vakjes", dan "geen vakje"
     const k = eigen('k');
-    if (!Array.isArray(k) || k.length > 999) return { t: 'vervalt', cat: 'vakjes' }; // de grens telt alle elementen, ook de ongeldige
+    if (!Array.isArray(k)) return { t: 'vervalt', cat: 'vakjes' };
+    const aantalK = k.length; // V10: de lengte van de rij wordt één keer gelezen
+    if (aantalK > 999) return { t: 'vervalt', cat: 'vakjes' }; // de grens telt alle elementen, ook de ongeldige
     const aan = new Map(); // 'regel.volgnr' -> [regel, volgnr, stand]
     const vakVervallen = [];
-    for (let i = 0; i < k.length; i++) {
+    for (let i = 0; i < aantalK; i++) {
       const e = k[i];
       // U7: elk deel van een element wordt één keer gelezen; wat gecontroleerd is, is wat geldt
       let regel, volgnr, st, lengte = -1;
@@ -756,6 +774,105 @@ function alleenVakjesAnders(tekstA, tekstB) {
   return zonderStanden(tekstA) === zonderStanden(tekstB);
 }
 
+// ---- de boom (hoofdstuk W). Weergave: wijzigt niets. Bewust simpel en traag: geen index, alles telkens opnieuw.
+function boomSoort(S, id) { // de soort van een volledig record (C2), anders null
+  if (!isTekst(id) || !S.has(id)) return null;
+  const v = S.get(id).velden.get('soort');
+  return v && v[0] !== '' ? v[0] : null;
+}
+// W3: levend = volledig en `weg` leeg. Een leeggemaakt `weg` (met sleutel) is leeg.
+function boomLevend(S, id) { return boomSoort(S, id) !== null && veldWaarde(S, id, 'weg') === ''; }
+// W4: de drie functies van een verwijzing naar een knoop. Een verwijzing die geen tekst is, telt als "niets".
+function contextplaats(S, X) { return boomSoort(S, X) === 'context' && boomLevend(S, X) ? X : '000'; }
+function mapplaats(S, Y) {
+  if (boomSoort(S, Y) === 'map') { if (boomLevend(S, Y)) return Y; return '0' + contextplaats(S, veldWaarde(S, Y, 'context')); }
+  if (isTekst(Y) && Y[0] === '0') return '0' + contextplaats(S, Y.slice(1));
+  return '0' + contextplaats(S, null);
+}
+function lijstplaats(S, Z) {
+  if (boomSoort(S, Z) === 'lijst') { if (boomLevend(S, Z)) return Z; return '0' + mapplaats(S, veldWaarde(S, Z, 'map')); }
+  if (isTekst(Z) && Z[0] === '0') return '0' + mapplaats(S, Z.slice(1));
+  return '0' + mapplaats(S, null);
+}
+// W1: het niveau van een knoop. Een record: zijn soort. Een ?-id: `000` is context; `0` + een knoop van het niveau
+// context is map; `0` + een knoop van het niveau map is lijst.
+// RAAD 90: "een knoop van het niveau context (een context-id of 000)" is hier elk VOLLEDIG record van de soort
+// context, ook een weggegooid; `0` + een weggegooide context is dus een ?-knoop (die nooit kinderen heeft).
+function boomNiveau(S, knoop) {
+  if (!isTekst(knoop) || knoop === '') return null;
+  if (knoop[0] !== '0') return boomSoort(S, knoop);
+  if (knoop === '000') return 'context';
+  const onder = boomNiveau(S, knoop.slice(1));
+  return onder === 'context' ? 'map' : onder === 'map' ? 'lijst' : null;
+}
+// W5: de plaats van een knoop.
+function boomPlaats(S, id) {
+  if (!isTekst(id) || id === '') return null; // RAAD 91: de wortel zelf heeft geen plaats
+  if (id[0] === '0') {
+    if (id === '000') return '';
+    return boomNiveau(S, id) === null ? null : id.slice(1); // een ?-knoop `0` + N: N (ook als N niet leeft, RAAD 90)
+  }
+  const soort = boomSoort(S, id);
+  if (soort === 'context') return '';
+  if (soort === 'map') return contextplaats(S, veldWaarde(S, id, 'context'));
+  if (soort === 'lijst') return mapplaats(S, veldWaarde(S, id, 'map'));
+  if (soort === 'item') return lijstplaats(S, veldWaarde(S, id, 'lijst'));
+  return null; // onvolledig of onbekend
+}
+// W6: de levende records waarvan de plaats N is (zonder de ?-knoop), op id.
+function boomRecordsOnder(S, knoop) {
+  const uit = [];
+  for (const id of S.keys()) if (boomLevend(S, id) && boomPlaats(S, id) === knoop) uit.push(id);
+  return uit.sort();
+}
+// W8: de ?-knoop die kind van N kan zijn: onder de wortel `000`, onder een knoop van het niveau context of map `0` + N.
+function boomVraagVan(S, knoop) {
+  if (knoop === '') return '000';
+  const niveau = boomNiveau(S, knoop);
+  return niveau === 'context' || niveau === 'map' ? '0' + knoop : null;
+}
+function boomInBeeld(S, vraagId) {
+  if (!isTekst(vraagId) || vraagId[0] !== '0' || boomNiveau(S, vraagId) === null) return false; // geen ?-knoop
+  if (boomRecordsOnder(S, vraagId).length > 0) return true;
+  const dieper = boomVraagVan(S, vraagId); // een ?-knoop die zelf in beeld is, telt mee
+  return dieper !== null && boomInBeeld(S, dieper);
+}
+// W7: een geldige plek. RAAD 93: deze functie kijkt niet naar `fav`; dat een plek op een niet-favoriet "niets doet"
+// (W9) zit in de groepen van boomKinderen.
+function boomGeldigePlek(S, id) {
+  if (!boomLevend(S, id)) return null;
+  const w = veldWaarde(S, id, 'volgorde');
+  if (!isVolgordeWaarde(w)) return null; // leeg, of geen "P n"
+  const k = w.lastIndexOf(' '), P = w.slice(0, k), n = Number(w.slice(k + 1));
+  const soort = boomSoort(S, id);
+  if (soort === 'context') return P === '000' ? n : null;
+  if (soort !== 'map' && soort !== 'lijst') return null; // een item heeft geen plek
+  const ouder = veldWaarde(S, id, soort === 'map' ? 'context' : 'map');
+  return P === ouder && P[0] !== '0' && boomPlaats(S, id) === P ? n : null;
+}
+// W6, W8, W9: de kinderen, gegroepeerd.
+function boomKinderen(S, knoop) {
+  const uit = { metPlek: [], zonderPlek: [], overige: [], laag: [], vraag: null };
+  // RAAD 92: iets wat geen knoop is, een item en een record dat niet leeft geven alles leeg. Voor een weggegooid
+  // record volgt dat ook vanzelf: de functies van W4 geven nooit een niet-levend record als plaats.
+  if (knoop !== '' && (boomNiveau(S, knoop) === null || boomNiveau(S, knoop) === 'item')) return uit;
+  if (knoop !== '' && knoop[0] !== '0' && !boomLevend(S, knoop)) return uit;
+  const plek = new Map();
+  for (const id of boomRecordsOnder(S, knoop)) {
+    const n = boomGeldigePlek(S, id), soort = boomSoort(S, id);
+    if (soort === 'context') { if (n !== null) { plek.set(id, n); uit.metPlek.push(id); } else uit.zonderPlek.push(id); } // RAAD 94: een context staat alleen in metPlek of zonderPlek; fav en prio tellen niet
+    else if (soort === 'item') uit.overige.push(id); // alle items, wat hun fav en prio ook zijn
+    else if (veldWaarde(S, id, 'fav') === '1') { // W9: een favoriet met prio laag is een favoriet
+      if (n !== null) { plek.set(id, n); uit.metPlek.push(id); } else uit.zonderPlek.push(id);
+    } else if (veldWaarde(S, id, 'prio') === 'laag') uit.laag.push(id);
+    else uit.overige.push(id);
+  }
+  uit.metPlek.sort((a, b) => plek.get(a) - plek.get(b) || (a < b ? -1 : a > b ? 1 : 0));
+  const vraag = boomVraagVan(S, knoop);
+  if (vraag !== null && boomInBeeld(S, vraag)) uit.vraag = vraag;
+  return uit;
+}
+
 // ---- de canonieke tekst van de hele stand (vorm: zie bovenaan)
 function standTekst(st) {
   // RAAD 57: de genoemde sleutels blijven hier op sleutel gesorteerd (hlc als getal), anders dan de gelezen voort (R3)
@@ -780,4 +897,5 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, prof
   isTekstveld, sleutelTekst, leesVoort, pasToe, nietGenoemd, geldendeTekst, andereVersies, getoondeAndereVersies,
   genoemdeSleutels, sleutelsMetMeerTeksten, tekstveldenVan, veldVan, voortBijOpenen, veldWaarde, veldSleutel, veldNamen,
   utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikK, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
-  zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde };
+  zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
+  boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats };

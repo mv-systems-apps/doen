@@ -2171,3 +2171,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: alle prestatienormen meten op de kern zoals de app hem laadt; de controle op de generator hangt bij geen
   zaad meer van het toeval af (duizend zaden groen); vaste gevallen voor drie regels; een controle dat een volgorde
   recht meegroeit. 200 controles, 425 mutaties (alle gevangen).
+
+## 18iq — 1352964-008: synckern stap A3a, de boom (20 dec)
+- De boom zegt wat waar staat (regeltabel 6.1, hoofdstuk W): de plaats van elk record en elke ?-knoop, de kinderen van
+  een knoop in groepen, of een ?-knoop in beeld is, en de geldige plek van een favoriet of context. Onder een ?-knoop
+  geldt geen eigen volgorde. Sorteren op naam blijft bij het scherm.
+- De index wordt per record bijgewerkt; een wijziging van een context, map of lijst plaatst alleen opnieuw wie naar
+  hem wijst.
+- De onafhankelijke schrijver heeft de referentie uitgebreid; kern en referentie gaven geen verschil. 210 controles,
+  52 nieuwe mutaties (alle gevangen).
