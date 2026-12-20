@@ -2048,3 +2048,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Staat Inklappen in de titelbalk, dan is de knop in de eerste kop weg. De lege groep eromheen hield nog een
   tussenruimte van 8 px over, waardoor het aantal in die kop 8 px links van de andere stond. De groep neemt nu geen
   ruimte meer in als zijn enige knop in de titelbalk staat. Opmaaktest erbij (faalt zonder de herstelling: −8).
+
+## 18ik — 1352964-001: alles klappen altijd in de bovenste kop (20 dec)
+- Wens van de gebruiker: op de laptop is de knop in de titelbalk te ver weg voor de muis. De knop Alles in-/uitklappen
+  staat weer altijd in de bovenste kop, ook als Inklappen in de titelbalk aan staat (die knop komt er dan bij), en ook
+  als de bovenste kop de lege kop Vastgezet is. De klasse intitel en zijn twee opmaakregels zijn weg.
+- Tests die falen op de oude code: schermtest 5zFY (drie controles) en 5zE2 (één); de opmaaktest van 18ij meet nu dat
+  het aantal op dezelfde plek blijft. Drie mutaties in plaats van de twee die niet meer aangrepen.
+- Het versienummer 1352964-001 bestaat ook op de tak sync-logboeken (daar de synckern); bij het samenvoegen krijgt
+  de app een nieuw nummer.

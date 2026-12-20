@@ -676,7 +676,7 @@ async def main():
           return uit.join('/'); }''')
         check('notitie: altijd één icoon (in rust het notitie-icoon, bij bewerken het potlood op dezelfde plek, zonder vlak, binnen het veld), even hoog en niets schuift; ook bij twee regels', r == 'true/true/true/true/true/true', r)
         # Het aantal in een kop (13 dec, twee keer gemeld): in elke soort kop zonder knop ervoor staat het aantal even ver
-        # van de rechterrand (de lege kop Vastgezet, een lijst, Zonder lijst, Uitgesteld), open en dicht. Een lege
+        # van de rechterrand (een lijst, Zonder lijst, Uitgesteld; de bovenste kop heeft alles klappen), open en dicht. Een lege
         # knoppengroep nam nog een tussenruimte in, en de losse pijl was smaller dan de pijlknop.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)); window.__doen.toonScherm('doen');
           const vast = acties.filter((x) => x.vast).map((x) => [x.id, x.vast]), oudPin = pinElders, oudF = lijstenStand.filter, uitst = acties.filter((x) => x.open && !x.vast && !x.uitgesteld)[0];
@@ -686,7 +686,7 @@ async def main():
           const meet = () => [...document.querySelectorAll('#doenLijst [data-blok] > * .kopbalk, #doenLijst [data-blok] > .kopbalk')].filter((k) => k.querySelector('.tal') && !k.querySelector('.kopknoppen button')).map((k) => [k.closest('[data-blok]').dataset.blok.split(':')[0], Math.round((k.getBoundingClientRect().right - k.querySelector('.tal').getBoundingClientRect().right) * 10) / 10]);
           const m = meet(), soorten = [...new Set(m.map((x) => x[0]))], maten = [...new Set(m.map((x) => x[1]))];
           const breed = [...new Set([...document.querySelectorAll('#doenLijst .kopbalk .tal')].filter((t) => t.textContent.length === 1).map((t) => Math.round(t.getBoundingClientRect().width * 10) / 10))]; // cijfers even breed: de 0 recht onder de 1
-          const uit = [document.querySelector('#doenLijst [data-blok="vast"] .tal').textContent, soorten.includes('vast') && soorten.includes('uitgesteld') && soorten.length >= 2, maten.length === 1, breed.length === 1].join('/') + ' ' + JSON.stringify(m);
+          const uit = [document.querySelector('#doenLijst [data-blok="vast"] .tal').textContent, soorten.includes('uitgesteld') && soorten.length >= 2, maten.length === 1, breed.length === 1].join('/') + ' ' + JSON.stringify(m);
           for (const [id, v] of vast) handelen(metDoel([{ actie: 'zet', soort: 'item', id, veld: 'vast', oud: '', nieuw: v }], gekozen));
           if (uitst) handelen(metDoel([{ actie: 'zet', soort: 'item', id: uitst.id, veld: 'uitgesteld', oud: '1', nieuw: '' }], gekozen));
           pinElders = oudPin; lijstenStand.filter = oudF; tekenLijsten(); await w(); return uit; }''')
@@ -1693,17 +1693,17 @@ async def main():
           window.__doen.toonScherm('mappen'); await w(); const k2 = [...document.querySelectorAll('#mapLijst .kopbalk')].find((k) => k.querySelector('.volgorde'));
           const uit = [k1 ? mid(k1) <= 1 : 'geen', k2 ? mid(k2) <= 1 && !!k2.querySelector('.volgorde + .alleskl') : 'geen'].join(); gekozen = oud; platLijst = pl; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); return uit; }''')
         check('kopknoppen: alles klappen midden tussen aantal en klappijltje; in Mappen volgorde en alles klappen op gelijke afstanden', r == 'true,true', r)
-        # Inklappen in de titelbalk (19 dec, melding van de gebruiker): de knop in de eerste kop is dan weg, en de lege groep
-        # mag geen tussenruimte overhouden: het aantal van die kop staat recht boven dat van een kop zonder knoppen.
+        # Inklappen in de titelbalk (20 dec, wens van de gebruiker): de knop in de bovenste kop blijft daarnaast staan (dicht
+        # bij de muis); het aantal van die kop staat op dezelfde plek als zonder de knop in de titelbalk.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); const oud = gekozen, pl = platLijst, tk = titelKlap;
           gekozen = 'cv001'; platLijst = false; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten(); await w();
           const meet = () => { const ks = [...document.querySelectorAll('#doenLijst .kopbalk')].filter((k) => k.querySelector('.tal') && k.offsetParent), k1 = ks.find((k) => k.querySelector('#allesKlappen')), k2 = ks.find((k) => !k.querySelector('.kopknoppen button'));
             return k1 && k2 ? Math.round(k1.querySelector('.tal').getBoundingClientRect().right - k2.querySelector('.tal').getBoundingClientRect().right) : 'geen'; };
           titelKlap = false; weergaveToepassen(); window.__doen.tekenLijsten(); await w(); const uit = meet(), zichtbaar = !!document.querySelector('#allesKlappen').offsetParent;
-          titelKlap = true; weergaveToepassen(); window.__doen.tekenLijsten(); await w(); const aan = meet(), weg = !document.querySelector('#allesKlappen').offsetParent;
+          titelKlap = true; weergaveToepassen(); window.__doen.tekenLijsten(); await w(); const aan = meet(), ook = !!document.querySelector('#allesKlappen').offsetParent;
           titelKlap = tk; weergaveToepassen(); gekozen = oud; platLijst = pl; window.__doen.afgeleid(); window.__doen.toonScherm('doen'); window.__doen.tekenLijsten();
-          return [zichtbaar, uit < -20, weg, aan].join(); }''')
-        check('Inklappen in de titelbalk: de knop in de eerste kop is weg en het aantal staat recht boven dat van de andere koppen', r == 'true,true,true,0', r)
+          return [zichtbaar, uit < -20, ook, aan === uit].join(); }''')
+        check('Inklappen in de titelbalk: de knop in de bovenste kop blijft staan en het aantal staat op dezelfde plek', r == 'true,true,true,true', r)
         # Mapscherm (12 dec, schermafdruk van de gebruiker): alles klappen in de kop Zonder lijst staat recht boven de volgordeknop van
         # Favorieten, en de aantallen van die twee koppen staan recht onder elkaar.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)); const r = (e) => e.getBoundingClientRect(), mid = (e) => (r(e).left + r(e).right) / 2;

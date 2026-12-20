@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-5GZ+6GerJTdu3TPuFCRrzqE035ZXyGOEpnBs0fxqE6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-iyaXYxTU/pjYQNiykwbrWQu8ZRVOeJOn2j93+vwfFqE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -602,12 +602,10 @@
   .kopbalk .alleskl,.kopbalk .kopicoon{width:36px;height:36px;background:transparent}
   /* Precies midden tussen het aantal en het klappijltje. */
   .kopbalk .alleskl{position:relative;left:2px}
-  .alleskl.intitel{display:none}
   #kopKlap:disabled,#kopIndeling:disabled{opacity:.35;cursor:default}
   .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}
   .kopbalk .kopknoppen{display:flex;gap:6px;align-items:center}
   .kopbalk .kopknoppen:empty{display:none} /* een lege groep nam nog een tussenruimte in: het aantal stond dan links van de andere (de lege kop Vastgezet) */
-  .kopbalk .kopknoppen:has(> .alleskl.intitel:only-child){display:none} /* idem als de enige knop in de titelbalk staat (Inklappen in de titelbalk) */
   /* Volgorde en alles klappen samen in één kop: gelijke afstanden tussen aantal, de twee knoppen en het pijltje. */
   .kopbalk .kopknoppen .volgorde + .alleskl{left:1px;margin-right:-6px}
   /* Mapscherm: alles klappen alleen in de bovenste kop (Zonder lijst) staat recht boven de volgordeknop van Favorieten, en de aantallen recht onder elkaar. */
@@ -1097,7 +1095,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352963-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352964-001</div>
   </section>
 </main>
 
@@ -10545,9 +10543,9 @@ function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !d
    het sorteermenu), een tik wisselt; waar je niet kunt kiezen (buiten Lijsten, of zonder map) is hij grijs. */
 /* Alles in- of uitklappen in de titelbalk (Weergave; per apparaat; standaard uit): doet wat de knop in de bovenste kop
    doet, op Lijsten, in het mapscherm en in Gedaan (de eerste .alleskl daar); is er daar geen, dan blijft hij staan,
-   grijs en niet te bedienen: zo verspringt de titelbalk niet. Het icoon volgt die knop. Bijgewerkt na het tekenen (titelKnoppen, en elke alles-klapknop die zich bijwerkt), één keer per taak.
-   Staat de knop in de titelbalk, dan is de knop in de kop zelf niet te zien (klasse intitel): hij blijft bestaan als
-   bron, want de knop in de titelbalk tikt hem aan. */
+   grijs en niet te bedienen: zo verspringt de titelbalk niet. Het icoon volgt die knop. Bijgewerkt na het tekenen
+   (titelKnoppen, en elke alles-klapknop die zich bijwerkt), één keer per taak. De knop in de kop blijft altijd staan
+   (dicht bij de muis); de knop in de titelbalk komt erbij en tikt hem aan. */
 function kopKlapBron() {
   const plek = deel.el ? (deel.el === $('mapScherm') ? deel.el : null) : !$('scherm-doen').hidden ? $('scherm-doen') : !$('scherm-gedaan').hidden ? $('scherm-gedaan') : null;
   return plek ? plek.querySelector('.alleskl') : null;
@@ -10556,8 +10554,6 @@ let kopKlapWacht = false;
 function kopKlapLater() { if (kopKlapWacht) return; kopKlapWacht = true; queueMicrotask(() => { kopKlapWacht = false; kopKlapKnop(); }); }
 function kopKlapKnop() {
   const k = $('kopKlap'), bron = titelKlap ? kopKlapBron() : null;
-  for (const e of document.querySelectorAll('.alleskl.intitel')) if (e !== bron) e.classList.remove('intitel');
-  if (bron) bron.classList.add('intitel');
   k.hidden = !titelKlap; k.disabled = !bron;
   if (!titelKlap) return;
   const l = bron ? bron.getAttribute('aria-label') : k.getAttribute('aria-label') || 'Alles dichtklappen';
@@ -11750,15 +11746,16 @@ function tekenLijstenKern() {
   if (elders && !blokken.some((b) => b[0] === 'vast')) blokken.unshift(['vast', 'Vastgezet', [], { pin: true, leeg: true }]);
   const sleutels = [];
   for (const b of blokken) if (b[1] && b[0] !== 'uitgesteld' && !(b[3] && b[3].leeg)) sleutels.push(b[0]); // Uitgesteld doet niet mee met alles klappen
-  /* Alles klappen op de eerste kop (niet tijdens zoeken: dan staat alles open; niet met alleen Eén lijst of zonder map). */
+  /* Alles klappen op de bovenste kop, ook de lege kop Vastgezet (niet tijdens zoeken: dan staat alles open; niet met
+     alleen Eén lijst of zonder map). */
   const alles = !z && sleutels.length ? kopKnoppen(sleutels) : null;
   let eerste = true;
   for (const [sleutel, titel, rijen, o] of blokken) {
-    const extra = eerste && titel && alles && !(o && o.leeg) ? { alles } : {};
+    const extra = eerste && titel && alles ? { alles } : {};
     /* Het seintje staat in de kop zelf (naast de punaise); de kop is dan geen knop maar een rij (een lege knoppenplek als er geen alles klappen is). */
     if (sleutel === 'vast' && elders) { extra.pinBij = elders; if (!extra.alles) { const w = document.createElement('span'); w.className = 'kopknoppen'; extra.knop = w; } }
     lijstenBlok(doel, sleutel, titel, rijen, vandaag, Object.assign({}, o, extra));
-    if (titel && !(o && o.leeg)) eerste = false;
+    if (titel) eerste = false;
   }
   /* Zoeken (of de vlag >): onderaan het blok Gedaan / Archief met de gevonden gedane regels (gedaanPast, zoals Gedaan). */
   const gedaanRs = z || tk.volg || tk.vakjes ? gedaanRegels(gedaanPast(tk)) : [], inGedaan = gedaanRs.length;

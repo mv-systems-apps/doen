@@ -1252,21 +1252,21 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'ik003', velden: { naam: 'Oud gedaan', klaar: w.eval('verschuif(datumTekst(new Date()), -40, "dag")') + 'T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'ik004', velden: { naam: 'Ouder gedaan', klaar: w.eval('verschuif(datumTekst(new Date()), -80, "dag")') + 'T10:00' } }], w.__doen.gekozen)); await stil(60);
     d.getElementById('tab-doen').click(); await stil(60);
     const k = d.getElementById('kopKlap'), boven = () => d.querySelector('#scherm-doen .alleskl');
-    const zien = (e) => !!e && !e.classList.contains('intitel') && w.getComputedStyle(e).display !== 'none';
+    const zien = (e) => !!e && w.getComputedStyle(e).display !== 'none' && !e.hidden;
     controle('standaard uit: geen knop in de titelbalk; de knop in de kop is te zien', k.hidden && zien(boven()));
     d.getElementById('tab-instellingen').click(); await stil(30); await titelbalkVink(w, 'klap'); await stil(30);
     controle('Weergave › Titelbalk: Inklappen aangevinkt (bewaard); op Instellingen staat de knop er, grijs en niet te bedienen, met icoon en label', JSON.stringify(await w.__doen.kvGet('titelKlap')) === '"1"' && !k.hidden && k.disabled && !!k.querySelector('svg') && !!k.getAttribute('aria-label') && +w.getComputedStyle(k).opacity < 0.5, [k.hidden, k.disabled, k.getAttribute('aria-label')].join());
     d.getElementById('tab-doen').click(); await stil(60);
     const kn = [...d.querySelectorAll('header button')].map((b) => b.id);
     controle('op Lijsten: de knop in de titelbalk, te bedienen, met het label van de knop in de kop', !k.hidden && !k.disabled && kn.indexOf('kopKlap') !== -1 && k.getAttribute('aria-label') === boven().getAttribute('aria-label') && !!k.querySelector('svg'), [kn.join(), k.getAttribute('aria-label')].join(' / '));
-    controle('… en de knop in de eerste kop is dan weg uit beeld (19 dec; hij blijft bestaan als bron)', !!boven() && !zien(boven()) && w.getComputedStyle(boven()).display === 'none');
+    controle('… en de knop in de bovenste kop blijft daarnaast te zien (los van de titelbalk)', zien(boven()));
     const l0 = k.getAttribute('aria-label'); k.click(); await stil(60);
     controle('een tik doet wat de knop in de kop doet (alles dicht), het label volgt', l0 === 'Alles dichtklappen' && boven().getAttribute('aria-label') === 'Alles openklappen' && k.getAttribute('aria-label') === 'Alles openklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 0, [l0, k.getAttribute('aria-label'), d.querySelectorAll('#scherm-doen .actierij').length].join());
     k.click(); await stil(60);
-    controle('nog een tik: alles weer open; ook na opnieuw tekenen is de knop in de kop niet te zien', k.getAttribute('aria-label') === 'Alles dichtklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 2 && !zien(boven()));
+    controle('nog een tik: alles weer open; ook na opnieuw tekenen is de knop in de kop te zien', k.getAttribute('aria-label') === 'Alles dichtklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 2 && zien(boven()));
     d.getElementById('tab-gedaan').click(); await stil(60);
     { const gb = () => d.querySelector('#scherm-gedaan .alleskl'), g0 = gb() && gb().getAttribute('aria-label');
-      controle('in Gedaan: de knop in de eerste kop is niet te zien', !!gb() && !zien(gb()));
+      controle('in Gedaan: de knop in de eerste kop is ook te zien', zien(gb()));
       controle('in Gedaan (twee maanden): de knop, met het label van de knop in de kop', !!gb() && !k.hidden && k.getAttribute('aria-label') === g0, [!!gb(), k.hidden, g0, k.getAttribute('aria-label')].join());
       k.click(); await stil(60);
       controle('… een tik klapt Gedaan om, het label volgt', !!gb() && gb().getAttribute('aria-label') !== g0 && k.getAttribute('aria-label') === gb().getAttribute('aria-label'), [g0, gb() && gb().getAttribute('aria-label'), k.getAttribute('aria-label')].join()); }
@@ -1278,7 +1278,7 @@ module.exports = async () => {
     controle('tijdens zoeken (niets in te klappen): de knop blijft staan, grijs; een tik doet niets', !boven() && !k.hidden && k.disabled && k.getAttribute('aria-label') === zl, [!!boven(), k.hidden, k.disabled].join());
     d.getElementById('doenTekst').value = ''; d.getElementById('doenTekst').dispatchEvent(new w.Event('input')); await stil(200);
     controle('zoeken leeg: de knop is weer te bedienen', !!boven() && !k.hidden && !k.disabled, [!!boven(), k.hidden, k.disabled].join());
-    controle('… en de knop in de kop daar is niet te zien als hij in de titelbalk staat', !ms.querySelector('.alleskl') || !zien(ms.querySelector('.alleskl')));
+    controle('… en de knop in de kop daar blijft te zien als hij ook in de titelbalk staat', !ms.querySelector('.alleskl') || zien(ms.querySelector('.alleskl')));
     w.eval('deelDicht()'); await stil(30); d.getElementById('tab-instellingen').click(); await stil(30); await titelbalkVink(w, 'klap'); await stil(30);
     d.getElementById('tab-doen').click(); await stil(60);
     controle('Inklappen weer uit de titelbalk: de knop in de eerste kop is terug', k.hidden && zien(boven()), [k.hidden, boven() && boven().className].join());
