@@ -2133,3 +2133,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   stappen tellen werken ook in de mutatieloop; de proef "zoals een correcte app" maakt nu ook een nieuw item met
   tekst en gooit weg in het bewerkscherm. 168 controles; 295 mutaties, alle gevangen. Regeltabel 5.6 (hoofdstuk R).
 
+## 18im — 1352964-004: stap A2b, vinkjes in de synckern (20 dec; tak sync-logboeken)
+- De regels staan in regeltabel 5.7 en 5.8 (hoofdstuk S en T); de onafhankelijke schrijver vond 26 raadpunten en één
+  echt gat: openen en ongewijzigd opslaan zette een vinkje uit. Besloten: het bewerkscherm opent met de getoonde
+  standen in de tekst.
+- De kern leest een `vink` (een fout vakje vervalt alleen zelf; twee keer hetzelfde vakje: aan wint) en past hem toe;
+  de vinkvelden staan in een eigen deel van het record. Rekenregels als gewone functies: de regel met een vakje, de
+  hash, de vakjes van een tekst, getoond, de notitie met de getoonde standen, de tik, opslaan, en "alleen in vakjes
+  verschillen". Alleen `volgorde` houdt een logbestand nog tegen.
+- Kern en referentie gaven geen enkel verschil. sync-tests.cjs: 183 controles; 377 mutaties, alle gevangen.
+- Gemeten: 2.000 vakjes in 100.000 tekens tonen in ±10 ms; 5.000 tikken 50 ms bij 100 vakjes en 0,4 s bij 2.000
+  vakjes (een ronde kopieert de Map met vinkvelden; de norm is daarop gesplitst).
+
