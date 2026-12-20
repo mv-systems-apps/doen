@@ -2145,3 +2145,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeten: 2.000 vakjes in 100.000 tekens tonen in ±10 ms; 5.000 tikken 50 ms bij 100 vakjes en 0,4 s bij 2.000
   vakjes (een ronde kopieert de Map met vinkvelden; de norm is daarop gesplitst).
 
+
+## 18in — 1352964-005: synckern, vinkjes na review 15 (20 dec)
+- Review 15 op stap A2b: geen ernstige bevinding, één belangrijke (de snelheidscijfers maten de testomgeving en van
+  een tik alleen het toepassen), negen kleine, vier vragen. Alle besluiten gebouwd (regeltabel 5.9, hoofdstuk U).
+- Kern: een tik geeft het getoonde vakje terug en ontleedt de notitie niet opnieuw; notitieOpenen geeft tekst en basis
+  samen; een vakje zonder volgnr telt bij het vergelijken als gewone tekst; de hash rekent een los halfteken als
+  U+FFFD en staat uitgeschreven; elk deel van een vink-element wordt één keer gelezen; opslaan en vergelijken geven
+  een fout bij verkeerde invoer. De referentie is door de onafhankelijke schrijver bijgewerkt vanuit de regeltabel.
+- Tests: 191 controles. De normen voor vakjes meten op de kern zoals de app hem laadt, met een norm voor de hele tik
+  en voor openen en opslaan, en een controle dat alles recht meegroeit. 393 mutaties, alle gevangen.

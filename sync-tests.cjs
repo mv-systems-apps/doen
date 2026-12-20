@@ -23,7 +23,7 @@ const K = vm.createContext({});
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }, TelMap = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
 vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { ' + GEEFT.concat(['SYNC_NOG_NIET', 'SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX']).join(', ') + ' };', K);
 const { sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
-  waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_NOG_NIET, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
+  waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_NOG_NIET, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 const metTelling = (fn) => { vm.runInContext('Map = TelMap; kopieTel.groot = 0;', K); try { fn(); } finally { vm.runInContext('Map = EchteMap;', K); } return K.kopieTel.groot; };
 /* Stappen tellen zonder klok: hoe vaak de kern twee teksten vergelijkt om een plek te vinden (tv), in een gesorteerde
@@ -708,7 +708,9 @@ const vk = (id, k, h, p) => Object.assign({ a: 'vink', id, h }, k === undefined 
 const H_MELK = '9beaf08e', H_EI = '3c1a5dab', H_BROOD = '2a820395';
 const leesVink = (ruw, p) => { const r = handelingLees(ruw, p || P1); return (r.h ? r.h.k.map((x) => x.join(':')).join('+') : r.reden) + (r.vervallen.length ? ' zonder ' + r.vervallen.map((x) => x.join(':')).join(',') : ''); };
 const metNotitie = (tekst0, meer) => speel([nieuw('abc', 'item', { notitie: tekst0, prio: 'hoog' }, 5)].concat(meer || []));
-const toon = (rec) => getoondeVakjes(rec).map((v) => v.nr + ':' + v.regel.slice(0, 4) + '.' + v.volgnr + (v.aan ? '=aan' : '=uit')).join(' ');
+const toon = (rec) => getoondeVakjes(rec).map((v) => v.nr + ':' + v.regel.slice(0, 4) + '.' + v.volgnr + (v.getoond ? '=aan' : '=uit')).join(' ');
+/* Een tik op het vakje van regel nr, zoals het scherm doet: het getoonde vakje teruggeven aan de kern. */
+const tik = (rec, nr) => { const v = getoondeVakjes(rec).find((x) => x.nr === nr); return v ? vinkBijTik(v) : null; };
 controle('vinkjes: de hash van een regeltekst is FNV-1a over de UTF-8 bytes, 8 hex-tekens met voorloopnullen; waarden los nagerekend, ook buiten ASCII en buiten het basisvlak (S9)', () => gelijk(
   ['', 'a', 'melk', 'é', '\u{1F600}', 'a b', 'melk 2 liter', '\tx', 'ei', '\uFFFD\u00e9\u{10000}z', 'brood'].map(regelHash).join(), '811c9dc5,e40c292c,9beaf08e,1e9de8c1,33a29608,10a3f9f2,dfcbb95a,538848d4,3c1a5dab,d6702714,2a820395'));
 controle('vinkjes: een regel met een vakje: spaties, dan [ ], [x] of [X], dan minstens één spatie en een regeltekst zonder spaties aan begin en eind; alleen U+0020 is een spatie (S8, T5)', () => gelijk(
@@ -759,8 +761,8 @@ controle('vinkjes: de notitie met de getoonde standen erin: alleen het teken tus
 });
 controle('vinkjes: een tik in de leesstand is één vink met één vakje: de getoonde stand omgekeerd; niets als op die regel geen vakje staat of het vakje geen volgnr heeft (S13, T10)', () => {
   const s = metNotitie('kop\n[ ] melk\n[x] ei', [vk('abc', [[H_EI, 1, 0]], 6)]), r = s.get('abc'), veel = metNotitie(Array(1001).fill('[ ] ei').join('\n')).get('abc');
-  const na = speel([vk('abc', vinkBijTik(r, 1), 9)], P1, s).get('abc'), naNa = speel([vk('abc', vinkBijTik(na, 1), 10)], P1, new Map([['abc', na]])).get('abc');
-  return gelijk([JSON.stringify(vinkBijTik(r, 1)), JSON.stringify(vinkBijTik(r, 2)), vinkBijTik(r, 0), vinkBijTik(r, 3), vinkBijTik(r, -1), vinkBijTik(null, 1), JSON.stringify(vinkBijTik(veel, 998)), vinkBijTik(veel, 999), toon(na), toon(naNa), veldWaarde(na, 'notitie') === veldWaarde(r, 'notitie')].join(' | '),
+  const na = speel([vk('abc', tik(r, 1), 9)], P1, s).get('abc'), naNa = speel([vk('abc', tik(na, 1), 10)], P1, new Map([['abc', na]])).get('abc');
+  return gelijk([JSON.stringify(tik(r, 1)), JSON.stringify(tik(r, 2)), tik(r, 0), tik(r, 3), tik(r, -1), tik(null, 1), JSON.stringify(tik(veel, 998)), tik(veel, 999), toon(na), toon(naNa), veldWaarde(na, 'notitie') === veldWaarde(r, 'notitie')].join(' | '),
     [JSON.stringify([[H_MELK, 1, 1]]), JSON.stringify([[H_EI, 1, 1]]), null, null, null, null, JSON.stringify([[H_EI, 999, 1]]), null, '1:9bea.1=aan 2:3c1a.1=uit', '1:9bea.1=uit 2:3c1a.1=uit', true].join(' | '));
 });
 controle('vinkjes: opslaan in het bewerkscherm: elk vakje dat in de vergelijkingsbasis niet voorkwam of daar anders stond gaat mee met de stand uit de nieuwe tekst, van boven naar beneden; ongewijzigd opslaan geeft niets, ook na tikken; staat een vakje twee keer in de basis dan telt de laatste (S14, T1, T9)', () => {
@@ -774,6 +776,53 @@ controle('vinkjes: opslaan in het bewerkscherm: elk vakje dat in de vergelijking
 controle('vinkjes: verschillen twee teksten hooguit in de stand van vakjes: gelijk nadat in elke regel met een vakje het teken tussen de haken een spatie is geworden; dan gaat er geen tekst mee (T7)', () => gelijk(
   [['[ ] melk\nx', '[x] melk\nx'], ['[x] melk', '[X] melk'], ['a', 'a'], ['', ''], ['[ ] melk', '[ ] melk '], ['[ ] melk', '[ ]  melk'], ['[ ] melk', '[x] melk 2'], ['x [ ] melk', 'x [x] melk'], ['[ ] melk\n', '[x] melk'], ['[ ]', '[x]'], ['  [ ] a\n[x] b', '  [x] a\n[ ] b'], ['[ ] a', ' [x] a'], ['[ ] [ ] x', '[x] [ ] x'], ['[ ] [ ] x', '[ ] [x] x']]
     .map(([a, b]) => (alleenVakjesAnders(a, b) ? 'j' : 'n') + (alleenVakjesAnders(b, a) ? 'j' : 'n')).join(' '), 'jj jj jj jj nn nn nn nn nn nn jj nn jj nn'));
+controle('vinkjes, review 15: het duizendste gelijke vakje heeft geen vinkveld en telt bij het vergelijken als gewone tekst: omzetten in het bewerkscherm stuurt de tekst mee; het 999e niet (U1)', () => {
+  const rs = Array(1000).fill('[ ] ei'), a = rs.join('\n'), b999 = rs.map((x, i) => (i === 998 ? '[x] ei' : x)).join('\n'), b1000 = rs.map((x, i) => (i === 999 ? '[x] ei' : x)).join('\n');
+  const basis = vakjesBasis(metNotitie(a).get('abc'));
+  return gelijk([alleenVakjesAnders(a, b999), alleenVakjesAnders(b999, a), JSON.stringify(vinkBijOpslaan(b999, basis)), alleenVakjesAnders(a, b1000), alleenVakjesAnders(b1000, a), JSON.stringify(vinkBijOpslaan(b1000, basis)), alleenVakjesAnders(b1000, b1000), alleenVakjesAnders(b999 + '\n[x] ei', b999 + '\n[ ] ei')].concat([b999, b1000].map((t) => require('./tests/sync-referentie.cjs').alleenVakjesAnders(a, t))).join(' | '),
+    [true, true, JSON.stringify([[H_EI, 999, 1]]), false, false, '[]', true, false, true, false].join(' | '));
+});
+controle('vinkjes, review 15: een nieuw op een id dat al bestaat stuurt de vink van opslaan mee, met de vakjes van het bestaande record als basis: dan toont het record de standen uit de nieuwe tekst, ook met een ouder vinkveld op dezelfde regel; zonder die vink bleef het oude vinkje gelden (U2)', () => {
+  const s = metNotitie('[ ] melk\n[ ] ei', [vk('abc', [[H_MELK, 1, 1]], 6, P2)]), oud = s.get('abc'), nieuweTekst = '[ ] melk\n[x] ei\n[ ] kaas';
+  const k = vinkBijOpslaan(nieuweTekst, vakjesBasis(oud)), zonder = speel([nieuw('abc', 'item', { notitie: nieuweTekst }, 9, P3)], P3, s).get('abc');
+  const met = speel([nieuw('abc', 'item', { notitie: nieuweTekst }, 9, P3), vk('abc', k, 9, P3)], P3, s).get('abc');
+  return gelijk([toon(oud), JSON.stringify(k), toon(zonder), toon(met)].join(' | '),
+    ['0:9bea.1=aan 1:3c1a.1=uit', JSON.stringify([[H_MELK, 1, 0], [H_EI, 1, 1], [regelHash('kaas'), 1, 0]]), '0:9bea.1=aan 1:3c1a.1=aan 2:' + regelHash('kaas').slice(0, 4) + '.1=uit', '0:9bea.1=uit 1:3c1a.1=aan 2:' + regelHash('kaas').slice(0, 4) + '.1=uit'].join(' | '));
+});
+controle('vinkjes, review 15: een tik geeft het getoonde vakje terug en ontleedt de notitie niet opnieuw: komt er tussen tonen en tikken een andere notitie binnen, dan geldt de tik nog steeds voor de regel die getoond werd; een vakje met een verkeerde vorm is een fout (U3)', () => {
+  const s = metNotitie('[ ] melk\n[ ] ei'), getoond = getoondeVakjes(s.get('abc')), ei = getoond[1];
+  const later = speel([tz('abc', 'notitie', 'kop\n[ ] brood\n[ ] melk\n[ ] ei', 8, [sk(5)], P2)], P2, s), k = vinkBijTik(ei), na = speel([vk('abc', k, 9)], P1, later).get('abc');
+  const fout = [null, undefined, 7, 'x', {}, { regel: H_EI, volgnr: 1 }, { regel: H_EI, volgnr: 1, getoond: 1 }, { regel: 'EI', volgnr: 1, getoond: true }, { regel: H_EI, volgnr: 0, getoond: true }, { regel: H_EI, volgnr: 1000, getoond: true }, { regel: H_EI, volgnr: 1.5, getoond: true },
+    { regel: H_EI, volgnr: '1', getoond: true }, { regel: H_EI, getoond: true }, { regel: [H_EI], volgnr: 1, getoond: true }, { regel: 'EI', volgnr: null, getoond: true }, { regel: 7, volgnr: null, getoond: false }].map((v) => gooit(() => vinkBijTik(v)));
+  return gelijk([JSON.stringify(k), toon(na), vinkBijTik({ regel: H_EI, volgnr: null, getoond: true }), JSON.stringify(vinkBijTik({ regel: H_EI, volgnr: 999, getoond: true })), Object.keys(ei).sort().join()].concat(fout).join(' | '),
+    [JSON.stringify([[H_EI, 1, 1]]), '1:2a82.1=uit 2:9bea.1=uit 3:3c1a.1=aan', null, JSON.stringify([[H_EI, 999, 0]]), 'getoond,inTekst,nr,plek,regel,volgnr'].concat(Array(16).fill('dit is geen getoond vakje')).join(' | '));
+});
+controle('vinkjes, review 15: de hash rekent een los halfteken als U+FFFD en slikt het teken erna niet in (U4); opslaan en vergelijken weigeren een verkeerde invoer met een fout in plaats van een antwoord (U5)', () => {
+  const gelijkeHash = [['\uD800a', '\uFFFDa'], ['a\uD800', 'a\uFFFD'], ['\uDC00a', '\uFFFDa'], ['\uD800\uD800a', '\uFFFD\uFFFDa'], ['\uDC00\uD800', '\uFFFD\uFFFD'], ['a\uD83D\uDE00b', 'a\u{1F600}b']].map(([a, b]) => regelHash(a) === regelHash(b)).join();
+  const foutB = ['abc', null, undefined, {}, [[H_EI, 1]], [[H_EI, 1, true]], [[H_EI, '1', 1]], [['ei', 1, 1]], [[H_EI, 0, 1]], [[H_EI, 1000, 1]], [[H_EI, 1, 2]], [null], [[H_EI, 1, 1, 1]], [[[H_EI], 1, 1]]].map((b) => gooit(() => vinkBijOpslaan('[x] ei', b)));
+  const foutT = [gooit(() => vinkBijOpslaan(undefined, [])), gooit(() => vinkBijOpslaan(7, [])), gooit(() => alleenVakjesAnders(undefined, undefined)), gooit(() => alleenVakjesAnders('a', null)), gooit(() => alleenVakjesAnders(7, 'a'))];
+  return gelijk([gelijkeHash, regelHash('\uD800a') !== regelHash('\uD800'), regelHash('\uFFFD'), JSON.stringify(vinkBijOpslaan('[x] ei', [[H_EI, 1, 0], [H_EI, 999, 1]]))].concat(foutB, foutT).join(' | '),
+    ['true,true,true,true,true,true', true, '03479c4a', JSON.stringify([[H_EI, 1, 1]]), 'opslaan vraagt een tekst en e', 'opslaan vraagt een tekst en e', 'opslaan vraagt een tekst en e', 'opslaan vraagt een tekst en e'].concat(Array(10).fill('de vergelijkingsbasis heeft e'), ['opslaan vraagt een tekst en e', 'opslaan vraagt een tekst en e'], Array(3).fill('vergelijken vraagt twee tekst')).join(' | '));
+});
+controle('vinkjes, review 15: elk deel van een element van een vink wordt één keer gelezen: een element dat bij een tweede lezing iets anders geeft, zet geen ongeldig vinkveld in een record (U7); een regel die geen tekst is maar er zo uitziet, vervalt; een gelezen vink draagt zijn plek in het bestand', () => {
+  let keer = 0; const vals = [H_EI, 1, 1]; Object.defineProperty(vals, 0, { get() { return keer++ ? 'ZZZ!' : H_EI; }, enumerable: true });
+  const h = handelingLees(vk('abc', [vals], 6), P1), rec = h.h ? speel([nieuw('abc', 'item', { notitie: '[ ] ei' }, 5)]).get('abc') : null, na = h.h ? pas(new Map([['abc', rec]]), [h.h]).get('abc') : null;
+  const nep = handelingLees(vk('abc', [[[H_EI], 1, 1], [H_MELK, 1, 1]], 6), P1), log = handelingenLees([zet('abc', 'prio', 'hoog', 5), vk('abc', [[H_EI, 1, 1]], 6), vk('abc', 'x', 7), vk('abc', [[H_MELK, 1, 0]], 8)], P1);
+  return gelijk([keer, JSON.stringify(h.h && h.h.k), na && veldNamen(na).filter((v) => v.indexOf('vink.') === 0).join(), JSON.stringify(nep.h.k), JSON.stringify(nep.vervallen), log.hs.map((x) => x.a + '@' + x.i).join()].join(' | '),
+    [1, JSON.stringify([[H_EI, 1, 1]]), 'vink.' + H_EI + '.1', JSON.stringify([[H_MELK, 1, 1]]), JSON.stringify([['k[0]', 'vakje']]), 'zet@0,vink@1,vink@3'].join(' | '));
+});
+controle('vinkjes, review 15, regels zonder eigen geval: alleen U+000A scheidt regels (U+2028 niet); het volgnr telt per hash, ook als twee verschillende regelteksten dezelfde hash hebben; vakjes bestaan alleen in de notitie, niet in de naam (T4); meer dan tien spaties vóór het vakje gelden; een vink van precies 999 elementen met één fout element geldt met de andere 998', () => {
+  const bots = vakjesVanTekst('[ ] regel hy9mvs15yis1d\n[ ] regel fwyr7e1p69wiz\n[ ] regel hy9mvs15yis1d'), naam = speel([nieuw('abc', 'item', { naam: '[x] melk', notitie: '' }, 5), vk('abc', [[H_MELK, 1, 1]], 6)]).get('abc');
+  const groot = handelingLees(vk('abc', Array.from({ length: 999 }, (_, i) => (i === 500 ? [H_EI, 0, 1] : [H_EI, i + 1, i % 2])), 6), P1), teveel = handelingLees(vk('abc', Array.from({ length: 1000 }, (_, i) => [H_EI, (i % 999) + 1, 1]), 6), P1);
+  return gelijk([vakjesVanTekst('[ ] a\u2028[ ] b').length, vakjesVanTekst('[ ] a\u2028[ ] b')[0].regel === regelHash('a\u2028[ ] b'), bots.map((v) => v.regel + '.' + v.volgnr).join(), getoondeVakjes(naam).length, tekstMetGetoond(naam), JSON.stringify(vakjesBasis(naam)),
+    JSON.stringify(regelMetVakje(' '.repeat(11) + '[x] melk')), vakjesVanTekst(' '.repeat(40) + '[ ] melk')[0].regel === H_MELK, groot.h && groot.h.k.length, JSON.stringify(groot.vervallen), groot.reden || '', teveel.h, teveel.reden].join(' | '),
+    [1, true, '336c03fa.1,336c03fa.2,336c03fa.3', 0, '', '[]', JSON.stringify({ aan: true, tekst: 'melk', plek: 12 }), true, 998, JSON.stringify([['k[500]', 'vakje']]), '', null, 'vakjes'].join(' | '));
+});
+controle('vinkjes, review 15: waarmee het bewerkscherm opent komt uit één functie: de tekst met de getoonde standen en de vergelijkingsbasis samen, gelijk aan de twee losse functies (U6)', () => {
+  const t0 = '  [ ] melk  \n[X] ei\n[x] brood\ngewoon [ ] x\n[ ] melk', r = metNotitie(t0, [vk('abc', [[H_MELK, 1, 1], [H_EI, 1, 1], [H_BROOD, 1, 0], [H_MELK, 2, 0]], 6)]).get('abc'), o = notitieOpenen(r), leeg = notitieOpenen(null), zonder = notitieOpenen(metNotitie(t0).get('abc'));
+  return gelijk([o.tekst === tekstMetGetoond(r), JSON.stringify(o.basis) === JSON.stringify(vakjesBasis(r)), JSON.stringify(o.tekst), o.basis.length, leeg.tekst, leeg.basis.length, zonder.tekst === t0, Object.keys(o).sort().join()].join(' | '),
+    [true, true, JSON.stringify('  [x] melk  \n[X] ei\n[ ] brood\ngewoon [ ] x\n[ ] melk'), 4, '', 0, true, 'basis,tekst'].join(' | '));
+});
 controle('vinkjes, zoals een correcte app ze maakt (drie apparaten, ongelijk bij; tikken, het bewerkscherm openen en opslaan, regels erbij, weg en opnieuw getypt): een tik is op het eigen apparaat direct te zien; openen en ongewijzigd opslaan stuurt niets; een opslag die alleen vakjes wijzigt stuurt geen tekst; een nieuw item stuurt geen vink; alle apparaten tonen aan het eind hetzelfde: 200 runs', () => {
   let tikken = 0, opslagen = 0, alleenVakjes = 0, ongewijzigd = 0, metTekst = 0;
   const regels = ['[ ] melk', '[ ] ei', '[x] brood', '[ ] melk', 'gewoon', '[x] ei', '[ ] kaas'];
@@ -787,9 +836,9 @@ controle('vinkjes, zoals een correcte app ze maakt (drie apparaten, ongelijk bij
       const rec = pas(new Map(), a.heeft).get('abc'); if (!rec || !veldSleutel(rec, 'notitie')) continue;
       if (keus < 0.65) { // een tik in de leesstand
         const vakjes = getoondeVakjes(rec); if (!vakjes.length) continue;
-        const v = r.uit(vakjes), k = vinkBijTik(rec, v.nr); stuur(a, vk('abc', k, ++a.klok)); tikken++;
+        const v = r.uit(vakjes), k = vinkBijTik(v); stuur(a, vk('abc', k, ++a.klok)); tikken++;
         const na = getoondeVakjes(pas(new Map(), a.heeft).get('abc')).find((x) => x.nr === v.nr);
-        if (na.aan === v.aan) return 'ZAAD=' + (ZAAD + 16000 + i) + ': een tik is op het eigen apparaat niet te zien';
+        if (na.getoond === v.getoond) return 'ZAAD=' + (ZAAD + 16000 + i) + ': een tik is op het eigen apparaat niet te zien';
       } else { // het bewerkscherm: openen met de getoonde standen, bewerken, opslaan
         const open = tekstMetGetoond(rec), basis = vakjesBasis(rec), voort = voortBijOpenen(rec, 'notitie'); let nieuwT = open; const wat = r();
         if (wat < 0.25) { ongewijzigd++; }
@@ -800,8 +849,8 @@ controle('vinkjes, zoals een correcte app ze maakt (drie apparaten, ongelijk bij
         if (nieuwT === open && k.length) return 'ZAAD=' + (ZAAD + 16000 + i) + ': ongewijzigd opslaan stuurt een vink: ' + JSON.stringify(k);
         if (!alleen) { stuur(a, tz('abc', 'notitie', nieuwT, ++a.klok, voort)); metTekst++; } else if (nieuwT !== open) alleenVakjes++;
         if (k.length) stuur(a, vk('abc', k, alleen ? ++a.klok : a.klok));
-        const naRec = pas(new Map(), a.heeft).get('abc'), verwacht = vakjesVanTekst(nieuwT).map((v) => (v.aan ? 'x' : '-')).join(''), kreeg = getoondeVakjes(naRec).map((v) => (v.aan ? 'x' : '-')).join('');
-        if (veldSleutel(naRec, 'notitie')[1] === a.p && !alleen && kreeg !== verwacht) return 'ZAAD=' + (ZAAD + 16000 + i) + ': na opslaan toont het apparaat ' + kreeg + ' in plaats van ' + verwacht;
+        const naRec = pas(new Map(), a.heeft).get('abc'), verwacht = vakjesVanTekst(nieuwT).map((v) => (v.aan ? 'x' : '-')).join(''), kreeg = getoondeVakjes(naRec).map((v) => (v.getoond ? 'x' : '-')).join('');
+        if ((alleen || veldSleutel(naRec, 'notitie')[1] === a.p) && kreeg !== verwacht) return 'ZAAD=' + (ZAAD + 16000 + i) + ': na opslaan toont het apparaat ' + kreeg + ' in plaats van ' + verwacht;
       }
     }
     const eind = app.map((a) => { for (const h of alle) if (a.heeft.indexOf(h) === -1) a.heeft.push(h); const rec = pas(new Map(), r.schud(a.heeft.slice())).get('abc'); return tekstMetGetoond(rec) + '\n##' + toon(rec); });
@@ -1009,13 +1058,16 @@ controle('referentie 6, vinkjes op een record: de getoonde vakjes, de notitie me
       else ruw.push(noem('abc', 'notitie', genVoort(r), h, p));
     }
     const k = handelingenLees(ruw, P1), rf = REF.leesLog(ruw, P1), rec = pas(new Map(), k.hs).get('abc'), S = REF.stand(rf.geldig), zaad = 'ZAAD=' + (ZAAD + 18000 + i);
-    const kg = getoondeVakjes(rec).map((v) => [v.nr, v.regel, v.volgnr, v.aan ? 1 : 0]), rg = REF.getoondeVakjes(S, 'abc').map((v) => [v.regelnr, v.regel, v.volgnr, v.stand]);
+    const kg = getoondeVakjes(rec).map((v) => [v.nr, v.regel, v.volgnr, v.getoond ? 1 : 0]), rg = REF.getoondeVakjes(S, 'abc').map((v) => [v.regelnr, v.regel, v.volgnr, v.stand]);
     if (JSON.stringify(kg) !== JSON.stringify(rg)) return zaad + ': de getoonde vakjes verschillen: ' + JSON.stringify(kg) + ' / ' + JSON.stringify(rg);
     if (tekstMetGetoond(rec) !== REF.tekstMetGetoond(S, 'abc')) return zaad + ': de notitie met de getoonde standen verschilt';
     const basis = vakjesBasis(rec), rb = REF.vergelijkingsbasis(S, 'abc');
     if (JSON.stringify(basis) !== JSON.stringify(rb.vakjes) || rb.tekst !== tekstMetGetoond(rec)) return zaad + ': de vergelijkingsbasis verschilt';
     const regels = veldWaarde(rec, 'notitie').split('\n');
-    for (let nr = -1; nr <= regels.length; nr++) { tikN++; if (JSON.stringify(vinkBijTik(rec, nr)) !== JSON.stringify(REF.tikK(S, 'abc', nr))) return zaad + ': een tik op regel ' + nr + ' verschilt: ' + JSON.stringify(vinkBijTik(rec, nr)) + ' / ' + JSON.stringify(REF.tikK(S, 'abc', nr)); }
+    for (let nr = -1; nr <= regels.length; nr++) { tikN++; if (JSON.stringify(tik(rec, nr)) !== JSON.stringify(REF.tikK(S, 'abc', nr))) return zaad + ': een tik op regel ' + nr + ' verschilt: ' + JSON.stringify(tik(rec, nr)) + ' / ' + JSON.stringify(REF.tikK(S, 'abc', nr)); }
+    for (const v of getoondeVakjes(rec)) { const kk = JSON.stringify(vinkBijTik(v)), rk = JSON.stringify(REF.tikVanVakje({ regel: v.regel, volgnr: v.volgnr, stand: v.getoond ? 1 : 0 })); if (kk !== rk) return zaad + ': een tik op een getoond vakje verschilt: ' + kk + ' / ' + rk; }
+    { const o = notitieOpenen(rec); if (o.tekst !== rb.tekst || JSON.stringify(o.basis) !== JSON.stringify(rb.vakjes)) return zaad + ': openen in één keer verschilt van de referentie'; }
+    { const t2 = notitie(), kn = JSON.stringify(vinkBijOpslaan(t2, vakjesBasis(rec))), rn = JSON.stringify(REF.nieuwOpBestaandK(S, 'abc', t2)); if (rec && kn !== rn) return zaad + ': de vink bij een nieuw op een bestaand id verschilt: ' + kn + ' / ' + rn; }
     const nieuwT = r() < 0.2 ? tekstMetGetoond(rec) : notitie(), ko = vinkBijOpslaan(nieuwT, basis);
     if (JSON.stringify(ko) !== JSON.stringify(REF.opslaanK(nieuwT, rb.vakjes))) return zaad + ': opslaan verschilt: ' + JSON.stringify(ko) + ' / ' + JSON.stringify(REF.opslaanK(nieuwT, rb.vakjes));
     for (const v of ['notitie', 'naam', 'prio']) if (JSON.stringify(voortBijOpenen(rec, v).sort()) !== JSON.stringify(REF.voortBijOpenen(S, 'abc', v).slice().sort())) return zaad + ': de voort bij openen van ' + v + ' verschilt';
@@ -1209,19 +1261,39 @@ controle('prestatienorm 4, tekst: 5.000 opeenvolgende wijzigingen van één noti
   return (genoemdeSleutels(eind, 'notitie').length === 5000 && andereVersies(eind, 'notitie').length === 0 && veldWaarde(eind, 'notitie').slice(-7) === '1004999' && genoemdeSleutels(st3.records.get('abc'), 'notitie').length === 50000 && (!NORM || (los <= 250 && een <= 250 && groot <= 1000)))
     || 'losse rondes ' + los.toFixed(1) + ' ms, één ronde ' + een.toFixed(1) + ' ms, 50.000 in één ronde ' + groot.toFixed(1) + ' ms';
 });
-controle('prestatienorm 5, vinkjes: een notitie van 100.000 tekens met 2.000 vakjes: de vakjes en de getoonde stand bepalen binnen 20 ms, de notitie met de getoonde standen binnen 20 ms; 5.000 tikken in losse rondes op een notitie met 100 vakjes binnen 100 ms en op een notitie met 2.000 vakjes binnen 1 s, zonder de gewone velden of de tekst te kopiëren', () => {
-  const regels = Array.from({ length: 2000 }, (_, i) => '[' + (i % 3 ? ' ' : 'x') + '] regel ' + (i % 500) + ' ' + 'tekst '.repeat(6)), notitie = regels.join('\n').slice(0, 100000);
-  const vak = vakjesVanTekst(notitie).filter((v) => v.volgnr), st = standVan([nieuw('abc', 'item', { notitie }, 5), vk('abc', vak.slice(0, 999).map((v, i) => [v.regel, v.volgnr, i % 2]), 6)]), rec = st.records.get('abc');
-  const t1 = beste(5, () => getoondeVakjes(rec)), t2 = beste(5, () => tekstMetGetoond(rec));
+/* De kern nog een keer, geladen als gewone functie (zoals in de app). De afgesloten omgeving hierboven bewaakt dat het
+   blok op zichzelf staat, maar maakt elke toegang tot Math, Map en Object trager; de normen voor vakjes meten daarom
+   hier (review 15, B1). */
+const LOS = new Function("'use strict';" + blokTekst[2] + '; return { ' + GEEFT.join(', ') + ' };')();
+const vakjesNotitie = (n) => Array.from({ length: n }, (_, i) => '[' + (i % 3 ? ' ' : 'x') + '] regel ' + (i % 500) + ' ' + 'tekst '.repeat(6)).join('\n');
+const losStand = (ruwe) => { const st = LOS.standNieuw(); LOS.standBijwerken(st, LOS.rondeVan(st, LOS.handelingenLees(ruwe, P1).hs)); return st; };
+controle('prestatienorm 5, vinkjes, op de kern zoals de app hem laadt: een notitie van 100.000 tekens met 2.000 vakjes: de getoonde vakjes binnen 5 ms, openen (tekst en basis samen) binnen 5 ms, opslaan (de vink en de vergelijking) binnen 12 ms; een hele tik (het vakje teruggeven, de handeling lezen, bij de wachtlaag zetten en opnieuw tonen) binnen 5 ms; 5.000 tikken toepassen in losse rondes binnen 100 ms op 100 vakjes zonder eerdere vinkjes en binnen 1 s op alle 2.000 (waarvan 999 al een vinkveld hebben), zonder de gewone velden of de tekst te kopiëren', () => {
+  const notitie = vakjesNotitie(2000).slice(0, 100000), vak = LOS.vakjesVanTekst(notitie).filter((v) => v.volgnr);
+  const st = losStand([nieuw('abc', 'item', { notitie }, 5), vk('abc', vak.slice(0, 999).map((v, i) => [v.regel, v.volgnr, i % 2]), 6)]), rec = st.records.get('abc');
+  const t1 = beste(7, () => LOS.getoondeVakjes(rec)), t2 = beste(7, () => LOS.notitieOpenen(rec)), open = LOS.notitieOpenen(rec), anders = open.tekst.replace(/\[ \] regel 7 /g, '[x] regel 7 ');
+  let kOp = 0; const t5 = beste(7, () => { kOp = LOS.vinkBijOpslaan(anders, open.basis).length + (LOS.alleenVakjesAnders(anders, open.tekst) ? 1 : 0); });
+  /* Een hele tik zoals het scherm hem doet, op de wachtlaag. */
+  let klok = 100, zichtbaar = 0; const getoond = LOS.getoondeVakjes(rec);
+  const t6 = beste(3, () => { let laag = LOS.wachtlaagVan(st, []); for (let i = 0; i < 100; i++) { const n = (i * 37) % getoond.length, v = getoond[n], h = LOS.handelingLees(vk('abc', LOS.vinkBijTik(v), ++klok), P1).h; laag = LOS.wachtlaagErbij(st, laag, [h]); if (LOS.getoondeVakjes(LOS.recordVan(st, laag, 'abc'))[n].getoond !== v.getoond) zichtbaar++; } }) / 100;
   let kop = 0;
-  const tikTijd = (aantal) => {
-    const tikken = gelezen(Array.from({ length: 5000 }, (_, i) => vk('abc', [[vak[i % aantal].regel, vak[i % aantal].volgnr, i % 2]], 10 + i))); let t = Infinity;
-    for (let k = 0; k < 3; k++) { const s2 = standVan([nieuw('abc', 'item', { notitie }, 5)]), v0 = s2.records.get('abc').velden, x0 = s2.records.get('abc').tekst; const t0 = process.hrtime.bigint(); for (const h of tikken) standBijwerken(s2, rondeVan(s2, [h])); t = Math.min(t, Number(process.hrtime.bigint() - t0) / 1e6); if (s2.records.get('abc').velden !== v0 || s2.records.get('abc').tekst !== x0) kop++; }
+  const tikTijd = (aantal, begin) => {
+    const tikken = LOS.handelingenLees(Array.from({ length: 5000 }, (_, i) => vk('abc', [[vak[i % aantal].regel, vak[i % aantal].volgnr, i % 2]], 10 + i)), P1).hs; let t = Infinity;
+    for (let k = 0; k < 3; k++) { const s2 = losStand([nieuw('abc', 'item', { notitie }, 5), vk('abc', vak.slice(0, begin).map((v) => [v.regel, v.volgnr, 0]), 6)].slice(0, begin ? 2 : 1)), r0 = s2.records.get('abc'); const t0 = process.hrtime.bigint(); for (const h of tikken) LOS.standBijwerken(s2, LOS.rondeVan(s2, [h])); t = Math.min(t, Number(process.hrtime.bigint() - t0) / 1e6); const r1 = s2.records.get('abc'); if (r1.velden !== r0.velden || r1.tekst !== r0.tekst || r1 === r0) kop++; }
     return t;
   };
-  const t3 = tikTijd(100), t4 = tikTijd(vak.length);
-  if (process.env.METING) console.log('      meting 6: 2.000 vakjes in 100.000 tekens: getoond ' + t1.toFixed(2) + ' ms, de notitie met de getoonde standen ' + t2.toFixed(2) + ' ms; 5.000 tikken in losse rondes: ' + t3.toFixed(1) + ' ms bij 100 vakjes, ' + t4.toFixed(1) + ' ms bij ' + vak.length);
-  return (vak.length > 1500 && notitie.length === 100000 && kop === 0 && (!NORM || (t1 <= 20 && t2 <= 20 && t3 <= 100 && t4 <= 1000))) || vak.length + ' vakjes; getoond ' + t1.toFixed(2) + ' ms, met getoond ' + t2.toFixed(2) + ' ms, tikken ' + t3.toFixed(1) + ' en ' + t4.toFixed(1) + ' ms, ' + kop + ' keer gekopieerd';
+  const t3 = tikTijd(100, 0), t4 = tikTijd(vak.length, 999);
+  if (process.env.METING) console.log('      meting 6 (los geladen): ' + vak.length + ' vakjes in 100.000 tekens: getoond ' + t1.toFixed(2) + ' ms, openen ' + t2.toFixed(2) + ' ms, opslaan ' + t5.toFixed(2) + ' ms, een hele tik ' + t6.toFixed(2) + ' ms; 5.000 tikken toepassen: ' + t3.toFixed(1) + ' ms op 100 vakjes, ' + t4.toFixed(1) + ' ms op ' + vak.length);
+  return (vak.length > 1500 && notitie.length === 100000 && kop === 0 && kOp >= 2 && zichtbaar === 300 && (!NORM || (t1 <= 5 && t2 <= 5 && t5 <= 12 && t6 <= 5 && t3 <= 100 && t4 <= 1000)))
+    || vak.length + ' vakjes; getoond ' + t1.toFixed(2) + ', openen ' + t2.toFixed(2) + ', opslaan ' + t5.toFixed(2) + ', tik ' + t6.toFixed(2) + ' ms; tikken toepassen ' + t3.toFixed(1) + ' en ' + t4.toFixed(1) + ' ms, ' + kop + ' keer gekopieerd, ' + kOp + ', ' + zichtbaar;
+});
+controle('vinkjes groeien recht mee, ook in de mutatieloop: tonen, openen en opslaan kosten op 16.000 vakjes hooguit veertig keer zoveel als op 1.000 (recht is zestien keer, kwadratisch ruim tweehonderd keer)', () => {
+  const meet = (n) => {
+    const notitie = vakjesNotitie(n), basis = LOS.vakjesVanTekst(notitie).filter((v) => v.volgnr).map((v) => [v.regel, v.volgnr, v.aan ? 0 : 1]), ander = notitie.replace(/\[ \]/g, '[x]');
+    return [beste(7, () => LOS.vakjesVanTekst(notitie)), beste(7, () => LOS.vinkBijOpslaan(notitie, basis)), beste(7, () => LOS.alleenVakjesAnders(notitie, ander))];
+  };
+  const klein = meet(1000), groot = meet(16000), v = groot.map((t, i) => t / klein[i]);
+  if (process.env.METING) console.log('      meting 7: 16.000 tegen 1.000 vakjes: de vakjes ' + v[0].toFixed(1) + ' keer, opslaan ' + v[1].toFixed(1) + ' keer, vergelijken ' + v[2].toFixed(1) + ' keer');
+  return v.every((x) => x <= 40) || 'verhoudingen ' + v.map((x) => x.toFixed(1)).join(', ');
 });
 controle('prestatienorm 3, het echte patroon: 500 rondes van één handeling op een stand van 50.000 records, met het bijwerken van de stand en het opnieuw opbouwen van een laag van 20 wachtende handelingen, binnen 100 ms', () => {
   const ruw = []; for (let i = 0; i < 50000; i++) ruw.push(nieuw('id' + (i + 100000).toString(36), 'item', { prio: 'hoog', lijst: 'x1y2z3' }, 1000 + i));
@@ -1251,7 +1323,7 @@ controle('een ronde kost niets dat meegroeit met de stand: één handeling op 50
    alleen korter worden en moet leeg zijn bij de overstap. */
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
-  'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'vinkBijTik', 'vinkBijOpslaan',
+  'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
   'alleenVakjesAnders'];
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
@@ -1262,7 +1334,7 @@ controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WA
 controle('het blok Synckern is zuiver en hangt niet van het apparaat af: geen DOM, opslag, klok, toeval of wachten; geen URL-ontleder, taalinstelling, Unicode-tabellen of normalisatie', () => gelijk((blokTekst[2].replace(/\/\*[\s\S]*?\*\//g, '')
   .match(/\b(document|window|indexedDB|localStorage|Date|Math\.random|fetch|await|async|setTimeout|crypto|navigator|URL|Intl|localeCompare|toLocale\w*|normalize|toLowerCase|toUpperCase)\b|\\p\{|\\[sSwWbB]|\/[a-z]*u[a-z]*[;,)\s]/g) || []).join(), ''));
 controle('het blok staat op zichzelf: het laadt in een lege omgeving, zonder de rest van de app (dat is hierboven gebeurd), en alleen de kern kent de vorm van velden: deze tests lezen een veld nergens rechtstreeks uit', () => {
-  const zelf = fs.readFileSync(__filename, 'utf8').split('\n').filter((r) => /\.(velden|tekst)\s*\[|\.(velden|tekst)\.(get|set|has|keys|values|entries|forEach)\b/.test(r) && r.indexOf('deze regel zelf') === -1); // deze regel zelf
+  const zelf = fs.readFileSync(__filename, 'utf8').split('\n').filter((r) => /\.(velden|tekst|vink)\s*\[|\.(velden|tekst|vink)\.(get|set|has|keys|values|entries|forEach)\b/.test(r) && r.indexOf('deze regel zelf') === -1); // deze regel zelf
   return gelijk([typeof K.URL, typeof K.document, zelf.length].join(), 'undefined,undefined,0');
 });
 

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-0qDvR2hyQQWNs1S6y1QTvJKlPWPkV7A3HIJeRjOI+Ss='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AOiXBVu/+QsXg4SA55zpSNChhdf2rXpeSB9xmb/CD0w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352964-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352964-005</div>
   </section>
 </main>
 
@@ -3158,7 +3158,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
 }
 /* == blok Synckern ==
    Doet: de regels van de nieuwe sync (regeltabel in het ontwerp), als zuivere functies: de sleutel (hlc, profiel), de
-   patronen van id, veldnaam en waarde, het lezen van een logbestand, en het toepassen van `nieuw`, `zet` en `noem`.
+   patronen van id, veldnaam en waarde, het lezen van een logbestand, en het toepassen van `nieuw`, `zet`, `noem` en
+   `vink`, met de rekenregels voor vakjes in een notitie.
    Een record is { id, velden, tekst, vink }. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
    velden; ook `soort` is zo'n veld. (Een Map en geen gewoon object: een veld dat `constructor` heet is dan gewoon
    een veld, en kopiëren is drie keer zo snel.) `tekst` is een Map van tekstveld (naam, notitie, link.<kenmerk>) naar
@@ -3168,14 +3169,14 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    Het blok staat op zichzelf: het gebruikt niets van de rest van de app (de tests laden het los), geen DOM, geen
    opslag, geen klok, geen tijdzone, geen URL-ontleder en geen Unicode-tabellen. Daardoor valt geldigheid op elk
    apparaat en in elke browser gelijk uit. De schermen houden bij het invoeren hun eigen, strengere controle. De app
-   gebruikt dit nog niet: de oude sync blijft tot de overstap. Vinkjes en `volgorde` (latere deelstappen van A2)
-   worden bij het lezen nog geweigerd; een logbestand waar ze in staan, wordt als geheel tegengehouden.
+   gebruikt dit nog niet: de oude sync blijft tot de overstap. Alleen `volgorde` (de laatste deelstap van A2) wordt
+   bij het lezen nog geweigerd; een logbestand waar die in staat, wordt als geheel tegengehouden.
    Geeft: sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig,
    idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm, waardeGeldig, handelingLees, handelingenLees,
    regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig,
    veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash,
-   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, vinkBijTik, vinkBijOpslaan,
-   alleenVakjesAnders.
+   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
+   vinkBijOpslaan, alleenVakjesAnders.
    Toestand: geen gegevens; wel vijf merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt heeft: een
    gelezen handeling, een record, een stand, een ronde en een wachtlaag. Een kopie (bijvoorbeeld via JSON) verliest
    het merkteken. Een record dat niet van de kern komt, wordt geweigerd: de kern zou niet weten wat hij ervan mag
@@ -3328,17 +3329,19 @@ function nogNiet(veld) { return veld === 'volgorde'; }
    toepassen een gewoon veld; in het record staan ze in een eigen deel. */
 function isVinkveld(veld) { return veld.indexOf('vink.') === 0; }
 const SYNC_REGEL = /^[0-9a-f]{8}$/, SYNC_MAX_VAKJES = 999;
+/* De vorm van een vakje met een vinkveld: de hash van de regel en een volgnr van 1 t/m het hoogste. */
+function vakjeVorm(regel, nr) { return typeof regel === 'string' && SYNC_REGEL.test(regel) && Number.isInteger(nr) && nr >= 1 && nr <= SYNC_MAX_VAKJES; }
 /* De `k` van een `vink` lezen: een rij van [regel, volgnr, stand]. Een element dat niet past, vervalt alleen zelf.
    Staat hetzelfde vakje er vaker in, dan telt het één keer, en bij een verschillende stand wint aan (gelijke sleutel:
    de hoogste waarde). Geeft { k, vervallen }: k bevroren, op regel en dan op volgnr. */
 function vakjesLees(ruw) {
   const stand = new Map(), vervallen = [];
   for (let i = 0; i < ruw.length; i++) {
-    const x = ruw[i];
-    if (!Array.isArray(x) || x.length !== 3 || typeof x[0] !== 'string' || !SYNC_REGEL.test(x[0]) || !Number.isInteger(x[1]) || x[1] < 1
-      || x[1] > SYNC_MAX_VAKJES || (x[2] !== 0 && x[2] !== 1)) { vervallen.push(['k[' + i + ']', 'vakje']); continue; }
-    const naam = x[0] + '.' + x[1], e = stand.get(naam);
-    if (!e) stand.set(naam, [x[0], x[1], x[2] === 1 ? 1 : 0]); else if (x[2] === 1) e[2] = 1;
+    const x = ruw[i], rij = Array.isArray(x) && x.length === 3;
+    const regel = rij ? x[0] : null, nr = rij ? x[1] : null, st = rij ? x[2] : null; // elk deel één keer gelezen
+    if (!rij || !vakjeVorm(regel, nr) || (st !== 0 && st !== 1)) { vervallen.push(['k[' + i + ']', 'vakje']); continue; }
+    const naam = regel + '.' + nr, e = stand.get(naam);
+    if (!e) stand.set(naam, [regel, nr, st === 1 ? 1 : 0]); else if (st === 1) e[2] = 1;
   }
   const k = Array.from(stand.values()).sort((a, b) => (a[0] !== b[0] ? (a[0] < b[0] ? -1 : 1) : a[1] - b[1]));
   for (const x of k) Object.freeze(x);
@@ -3432,7 +3435,8 @@ const syncHeeft = Object.prototype.hasOwnProperty;
 function syncEigen(o, k) { return syncHeeft.call(o, k) ? o[k] : undefined; }
 /* Een gelezen handeling krijgt zijn merkteken en wordt bevroren, met zijn velden: wat gecontroleerd is, kan daarna
    niet meer veranderen. plek is de plek in het logbestand (i), als die er is. Ook een record en het drietal van een
-   veld zijn bevroren. Alleen de Map `velden` van een record kan dat niet zijn: die wijzigt buiten de kern niemand. */
+   veld zijn bevroren. Alleen de Maps van een record (`velden`, `tekst`, `vink`) kunnen dat niet zijn: die wijzigt buiten de
+   kern niemand. */
 function merkGelezen(h, plek) {
   if (plek !== undefined) h.i = plek;
   if (h.a === 'nieuw') { Object.freeze(h.v); if (h.vt) Object.freeze(h.vt); } // de k van een vink is al bevroren
@@ -3464,7 +3468,7 @@ function handelingenLees(ruwe, profielVanBestand) {
 /* Een veld van een record lezen: de waarde ('' als het veld of het record er niet is), de sleutel ([hlc, profiel] of
    null) en de namen van de velden, gesorteerd. Bij een tekstveld is de waarde de geldende tekst en de sleutel die
    van de geldende tekst (geen sleutel als er geen niet-genoemde tekst is). Alleen deze functies kennen de vorm van
-   `velden` en `tekst`. */
+   `velden`, `tekst` en `vink`. */
 function veldInhoud(record, veld) {
   if (!record) return undefined;
   if (isVinkveld(veld)) return record.vink.get(veld);
@@ -3520,8 +3524,8 @@ function veldWint(e, waarde, hlc, p, laagste) {
   if (e[1] === hlc && e[2] === p) return e[0] === waarde ? 0 : codepuntHoger(waarde, e[0]) ? 2 : 3;
   return sleutelHoger([hlc, p], [e[1], e[2]]) !== laagste ? 1 : 0;
 }
-/* TOEPASSEN. Een werkexemplaar is het record waar één ronde aan werkt: { velden, tekst } van het oude record, die
-   pas gekopieerd worden bij de eerste wijziging (eigenV, eigenT), en `anders` zodra er iets veranderd is. Wat van het
+/* TOEPASSEN. Een werkexemplaar is het record waar één ronde aan werkt: { velden, tekst, vink } van het oude record, die
+   pas gekopieerd worden bij de eerste wijziging (eigenV, eigenT, eigenK), en `anders` zodra er iets veranderd is. Wat van het
    oude record is, wordt nooit beschreven. Wat van de ronde zelf is, houdt het werkexemplaar bij (eigenS: per
    tekstveld de stand die deze ronde maakte); het wordt nergens afgeleid uit hoe iets eruitziet. */
 const LEGE_VELDEN = new Map(), LEGE_TEKST = new Map(), LEGE_VINK = new Map(); // worden nooit beschreven: schrijven gaat altijd in een kopie
@@ -3744,19 +3748,26 @@ function momentopname(stand, boven) {
   return uit;
 }
 /* VAKJES IN EEN NOTITIE (regeltabel D4, S en T). Gewone functies zonder toestand, zodat elk scherm hetzelfde doet. */
-/* FNV-1a met 32 bits over de UTF-8 bytes van een tekst, als 8 hex-tekens in kleine letters. De tekst is welgevormd. */
+/* FNV-1a met 32 bits over de UTF-8 bytes van een tekst, als 8 hex-tekens in kleine letters. Een los halfteken telt
+   als U+FFFD. De stap staat uitgeschreven (geen binnenfunctie): dit loopt per byte van elke regel met een vakje. */
 function regelHash(tekst) {
   let h = 2166136261;
-  const stap = (byte) => { h = Math.imul(h ^ byte, 16777619) >>> 0; };
   for (let i = 0; i < tekst.length; i++) {
     let c = tekst.charCodeAt(i);
-    if (c >= 0xd800 && c < 0xdc00 && i + 1 < tekst.length) { c = 0x10000 + ((c - 0xd800) << 10) + (tekst.charCodeAt(++i) - 0xdc00); }
-    if (c < 0x80) stap(c);
-    else if (c < 0x800) { stap(0xc0 | (c >> 6)); stap(0x80 | (c & 63)); }
-    else if (c < 0x10000) { stap(0xe0 | (c >> 12)); stap(0x80 | ((c >> 6) & 63)); stap(0x80 | (c & 63)); }
-    else { stap(0xf0 | (c >> 18)); stap(0x80 | ((c >> 12) & 63)); stap(0x80 | ((c >> 6) & 63)); stap(0x80 | (c & 63)); }
+    if (c >= 0xd800 && c < 0xe000) {
+      const d = c < 0xdc00 && i + 1 < tekst.length ? tekst.charCodeAt(i + 1) : 0;
+      if (d >= 0xdc00 && d < 0xe000) { c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00); i++; } else c = 0xfffd;
+    }
+    if (c < 0x80) h = Math.imul(h ^ c, 16777619);
+    else if (c < 0x800) { h = Math.imul(h ^ (0xc0 | (c >> 6)), 16777619); h = Math.imul(h ^ (0x80 | (c & 63)), 16777619); }
+    else if (c < 0x10000) {
+      h = Math.imul(h ^ (0xe0 | (c >> 12)), 16777619); h = Math.imul(h ^ (0x80 | ((c >> 6) & 63)), 16777619); h = Math.imul(h ^ (0x80 | (c & 63)), 16777619);
+    } else {
+      h = Math.imul(h ^ (0xf0 | (c >> 18)), 16777619); h = Math.imul(h ^ (0x80 | ((c >> 12) & 63)), 16777619);
+      h = Math.imul(h ^ (0x80 | ((c >> 6) & 63)), 16777619); h = Math.imul(h ^ (0x80 | (c & 63)), 16777619);
+    }
   }
-  return ('0000000' + h.toString(16)).slice(-8);
+  return ('0000000' + (h >>> 0).toString(16)).slice(-8);
 }
 /* Is dit een regel met een vakje? Na nul of meer spaties `[ ]`, `[x]` of `[X]`, dan één of meer spaties en dan de
    regeltekst (zonder spaties aan begin en eind, niet leeg). Alleen U+0020 telt als spatie. Geeft null, of
@@ -3785,50 +3796,74 @@ function vakjesVanTekst(tekst) {
   }
   return uit;
 }
-/* De vakjes van de geldende notitie van een record met de getoonde stand: heeft het vinkveld een sleutel (ook als
-   het uit staat), dan die stand; anders de stand in de tekst. inTekst is de stand in de tekst. */
-function getoondeVakjes(record) {
-  const vakjes = vakjesVanTekst(veldWaarde(record, 'notitie'));
-  for (const v of vakjes) {
-    const e = v.volgnr && record ? record.vink.get('vink.' + v.regel + '.' + v.volgnr) : undefined;
-    v.inTekst = v.aan;
-    if (e) v.aan = e[0] === '1';
+/* De vakjes van de geldende notitie van een record zoals getoond: { nr, regel, volgnr, getoond, inTekst }. Heeft het
+   vinkveld een sleutel (ook als het uit staat), dan toont het vakje die stand; anders de stand in de tekst (inTekst).
+   Het scherm geeft zo'n vakje terug bij een tik (vinkBijTik). */
+function getoondeVakjes(record) { return vakjesMetStand(record, veldWaarde(record, 'notitie')); }
+function vakjesMetStand(record, tekst) {
+  const uit = [];
+  for (const v of vakjesVanTekst(tekst)) {
+    const e = v.volgnr ? veldInhoud(record, 'vink.' + v.regel + '.' + v.volgnr) : undefined;
+    uit.push({ nr: v.nr, regel: v.regel, volgnr: v.volgnr, getoond: e ? e[0] === '1' : v.aan, inTekst: v.aan, plek: v.plek });
   }
-  return vakjes;
+  return uit;
 }
-/* De geldende notitie met de getoonde standen erin: waar de getoonde stand afwijkt van de tekst, wordt het teken
-   tussen de haken `x` of een spatie; de rest blijft zoals het is. Hiermee opent het bewerkscherm. */
-function tekstMetGetoond(record) {
-  const tekst = veldWaarde(record, 'notitie'), anders = getoondeVakjes(record).filter((v) => v.aan !== v.inTekst);
-  if (!anders.length) return tekst;
-  const regels = tekst.split('\n');
-  for (const v of anders) regels[v.nr] = regels[v.nr].slice(0, v.plek) + (v.aan ? 'x' : ' ') + regels[v.nr].slice(v.plek + 1);
-  return regels.join('\n');
+/* Waarmee het bewerkscherm opent, in één keer: { tekst, basis }. tekst is de geldende notitie met de getoonde standen
+   erin (waar de getoonde stand afwijkt van de tekst, wordt het teken tussen de haken `x` of een spatie; de rest blijft
+   zoals het is); basis is de vergelijkingsbasis: wat het scherm toonde, als [regel, volgnr, stand]. */
+function notitieOpenen(record) {
+  const tekst = veldWaarde(record, 'notitie'), vakjes = vakjesMetStand(record, tekst), basis = [];
+  let regels = null;
+  for (const v of vakjes) {
+    if (v.volgnr) basis.push([v.regel, v.volgnr, v.getoond ? 1 : 0]);
+    if (v.getoond === v.inTekst) continue;
+    if (!regels) regels = tekst.split('\n');
+    regels[v.nr] = regels[v.nr].slice(0, v.plek) + (v.getoond ? 'x' : ' ') + regels[v.nr].slice(v.plek + 1);
+  }
+  return { tekst: regels ? regels.join('\n') : tekst, basis };
 }
-/* De vakjes van de vergelijkingsbasis: wat het scherm toonde, als [regel, volgnr, stand]. */
-function vakjesBasis(record) {
-  return getoondeVakjes(record).filter((v) => v.volgnr).map((v) => [v.regel, v.volgnr, v.aan ? 1 : 0]);
-}
-/* De k van de vink voor een tik in de leesstand op het vakje van regel nr van de geldende notitie: de getoonde stand
-   omgekeerd. null als daar geen vakje staat of het vakje geen vinkveld heeft. */
-function vinkBijTik(record, nr) {
-  const v = getoondeVakjes(record).find((x) => x.nr === nr);
-  return v && v.volgnr ? [[v.regel, v.volgnr, v.aan ? 0 : 1]] : null;
+function tekstMetGetoond(record) { return notitieOpenen(record).tekst; }
+function vakjesBasis(record) { return notitieOpenen(record).basis; }
+/* De k van de vink voor een tik in de leesstand: het getoonde vakje (zoals getoondeVakjes het gaf) met de getoonde
+   stand omgekeerd. null voor een vakje zonder volgnr: dat heeft geen vinkveld. De notitie wordt niet opnieuw ontleed,
+   zodat de tik klopt met wat de gebruiker zag, ook als er intussen iets binnenkwam. */
+function vinkBijTik(vakje) {
+  const v = vakje && typeof vakje === 'object' ? vakje : {}, regel = v.regel, nr = v.volgnr, getoond = v.getoond;
+  const goed = typeof regel === 'string' && SYNC_REGEL.test(regel) && typeof getoond === 'boolean' && (nr === null || vakjeVorm(regel, nr));
+  if (!goed) syncFout('dit is geen getoond vakje');
+  return nr === null ? null : [[regel, nr, getoond ? 0 : 1]];
 }
 /* De k van de vink bij opslaan in het bewerkscherm: elk vakje van de nieuwe tekst dat in de vergelijkingsbasis niet
    voorkwam of daar anders stond, met de stand uit de nieuwe tekst, van boven naar beneden. Leeg als er niets is; kan
-   langer zijn dan één vink mag dragen. Bij een nieuw item gaat er geen vink mee: dan wordt dit niet aangeroepen. */
+   langer zijn dan één vink mag dragen. Bij een nieuw item op een id dat nog niet bestaat gaat er geen vink mee: dan
+   wordt dit niet aangeroepen; bestaat het id al, dan wel, met de basis van het bestaande record. */
 function vinkBijOpslaan(nieuweTekst, basis) {
+  if (typeof nieuweTekst !== 'string' || !Array.isArray(basis)) syncFout('opslaan vraagt een tekst en een vergelijkingsbasis');
   const was = new Map();
-  for (const b of basis) was.set(b[0] + '.' + b[1], b[2]);
-  const anders = vakjesVanTekst(nieuweTekst).filter((v) => v.volgnr && was.get(v.regel + '.' + v.volgnr) !== (v.aan ? 1 : 0));
-  return anders.map((v) => [v.regel, v.volgnr, v.aan ? 1 : 0]);
+  for (const b of basis) {
+    const rij = Array.isArray(b) && b.length === 3, regel = rij ? b[0] : null, nr = rij ? b[1] : null, st = rij ? b[2] : null;
+    if (!rij || !vakjeVorm(regel, nr) || (st !== 0 && st !== 1)) syncFout('de vergelijkingsbasis heeft een verkeerde vorm');
+    was.set(regel + '.' + nr, st);
+  }
+  const uit = [];
+  for (const v of vakjesVanTekst(nieuweTekst)) {
+    if (v.volgnr && was.get(v.regel + '.' + v.volgnr) !== (v.aan ? 1 : 0)) uit.push([v.regel, v.volgnr, v.aan ? 1 : 0]);
+  }
+  return uit;
 }
-/* Verschillen twee teksten hooguit in de stand van vakjes? Gelijk nadat in elke regel met een vakje het teken tussen
-   de haken een spatie is geworden. Dan gaat er bij opslaan geen tekst mee, alleen (zo nodig) een vink. */
+/* Verschillen twee teksten hooguit in de stand van vakjes? Gelijk nadat bij elk vakje met een volgnr het teken tussen
+   de haken een spatie is geworden. Dan gaat er bij opslaan geen tekst mee, alleen (zo nodig) een vink. Een vakje
+   zonder volgnr heeft geen vinkveld: daar is de stand gewone tekst, en een verschil gaat als tekst mee. */
 function alleenVakjesAnders(a, b) {
-  const kaal = (t) => t.split('\n').map((r) => { const v = regelMetVakje(r); return v ? r.slice(0, v.plek) + ' ' + r.slice(v.plek + 1) : r; }).join('\n');
-  return a === b || kaal(a) === kaal(b);
+  if (typeof a !== 'string' || typeof b !== 'string') syncFout('vergelijken vraagt twee teksten');
+  return a === b || (a.length === b.length && zonderStanden(a) === zonderStanden(b));
+}
+function zonderStanden(tekst) {
+  const vakjes = vakjesVanTekst(tekst);
+  if (!vakjes.length) return tekst;
+  const regels = tekst.split('\n');
+  for (const v of vakjes) if (v.volgnr) regels[v.nr] = regels[v.nr].slice(0, v.plek) + ' ' + regels[v.nr].slice(v.plek + 1);
+  return regels.join('\n');
 }
 /* == einde Synckern == */
 /* == einde kern == */
