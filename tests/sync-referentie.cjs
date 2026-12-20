@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern, stap A2b (tekst en vinkjes: lezen, toepassen en de functies voor het scherm): een
-   onafhankelijke uitwerking van de regeltabel versie 5.9, geschreven zonder de code van de kern te kennen. Bewust
+/* Referentie voor de synckern, stap A2 (tekst, vinkjes en volgorde: lezen, toepassen en de functies voor het scherm):
+   een onafhankelijke uitwerking van de regeltabel versie 6.0, geschreven zonder de code van de kern te kennen. Bewust
    simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert een regel, dan
    wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat bij het ontwerp.)
 
@@ -9,7 +9,9 @@
    (grotendeels beslist in hoofdstuk Q en R), RAAD 40 tot en met 59 zijn van hoofdstuk R en S (grotendeels beslist
    in hoofdstuk T), RAAD 60 tot en met 65 zijn van hoofdstuk T, RAAD 70 en hoger zijn nieuw bij hoofdstuk U
    (versie 5.9; zie het verslag bij het ontwerp).
-   Niet in dit bestand: klad, samenpersen, klok, de boom, `volgorde`, de merktekens van R1 en het bevriezen van R2.
+   RAAD 80 en hoger zijn nieuw bij hoofdstuk V en U11 (versie 6.0; zie het verslag bij het ontwerp).
+   Niet in dit bestand: klad, samenpersen, klok, de boom en het sorteren van C7, de merktekens van R1 en het
+   bevriezen van R2.
 
    ---- DE VORM VAN WAT DE FUNCTIES TERUGGEVEN ----
 
@@ -19,11 +21,19 @@
    leesElement(ruw, profielVanBestand) geeft een van:
      { t:'rommel' }                       geen handeling (M4)
      { t:'onbekend' }                     een bij naam genoemde actie die deze versie niet kent
-     { t:'vervalt', cat }                 cat is een van: 'sleutel', 'nogniet' (handeling volgorde, veld volgorde), 'id',
-                                          'veldnaam', 'soort', 'waarde', 'vorm' (velden-deel van een nieuw),
-                                          'geentekstveld' (noem), 'geenverwijzing' (noem), 'vakjes' (vink),
-                                          'geenvakje' (vink).
+     { t:'vervalt', cat }                 cat is een van: 'sleutel', 'id', 'veldnaam', 'soort', 'waarde',
+                                          'vorm' (velden-deel van een nieuw), 'geentekstveld' (noem),
+                                          'geenverwijzing' (noem), 'vakjes' (vink), 'geenvakje' (vink),
+                                          'ouder' (volgorde), 'ids' (volgorde), 'geenid' (volgorde).
+                                          'nogniet' komt niet meer voor (V8).
                                           Alleen bij 'geenverwijzing' erbij: overgeslagen (getal; Q5, R4).
+     { t:'geldt', a:'volgorde', ouder, ids, hlc, p, velden: [], veldVervallen: [], voort: {}, overgeslagen: 0, idVervallen }
+                                          een gelezen `volgorde` (V1 t/m V5). Hij heeft GEEN eigenschap id.
+                                          ouder: de waarde van `o` (een id of ?-id naar de vorm);
+                                          ids: [id, …] na ontdubbelen (de laatste plek telt), elk één keer, in de
+                                          volgorde waarin ze genummerd worden: ids[n-1] krijgt plek n;
+                                          idVervallen: [[plek in ids van de handeling, 'id'], …], oplopend op plek.
+                                          Toepassen zet op record ids[n-1] het veld `volgorde` op ouder + ' ' + n.
      { t:'geldt', a, id, hlc, p,          a is 'nieuw', 'zet', 'noem' of 'vink'
        soort,                             alleen bij een nieuw
        velden: [[naam, waarde], …],       de velden die gelden, in de volgorde van het element. Bij een noem: leeg.
@@ -47,12 +57,12 @@
      { toepasbaar, geldig: [leesElement-uitkomst + i], vervallen: [idem], rommel, overgeslagen, overgeslagenBij }
      i is de plek in het bestand. overgeslagen is de som over de geldige handelingen en de noems die vervallen met
      'geenverwijzing'. overgeslagenBij is [[plek, aantal], …], oplopend op plek, alleen de handelingen met aantal > 0
-     (T9). Niet toepasbaar (onbekende actie, handeling volgorde, veld volgorde): geldig leeg, overgeslagen 0,
-     overgeslagenBij leeg.
+     (T9). Niet toepasbaar (alleen bij een onbekende actie, V8): geldig leeg, overgeslagen 0, overgeslagenBij leeg.
 
    stand(geldigen) geeft een Map van id naar een record:
      { id,
-       velden: Map van veldnaam naar [waarde, hlc, profiel]      gewone velden, `soort` en de VINKVELDEN (S1)
+       velden: Map van veldnaam naar [waarde, hlc, profiel]      gewone velden, `soort`, de vinkvelden (S1) en het
+                                                                 veld `volgorde` (V4, V6: "<ouder> <plek>")
        tekst:  Map van tekstveld naar
                { teksten: Map van sleutel in tekst naar een Set van waarden   de niet-genoemde teksten (Q1)
                  genoemd: Set van sleutels in tekst } }                       alle genoemde sleutels
@@ -91,33 +101,37 @@
      vergelijkingsbasis(stand, id) { tekst, vakjes } (T1): tekst is tekstMetGetoond(stand, id); vakjes is
                                    [[regel, volgnr, stand], …]: de vakjes van die tekst met een volgnr, van boven naar
                                    beneden, met de getoonde stand (RAAD 60: vakjes zonder volgnr staan er niet in)
-     tikVanVakje(vakje)            de k van een tik op een getoond vakje (U3). vakje is { regel, volgnr, stand } zoals
-                                   getoondeVakjes het geeft (andere eigenschappen worden niet bekeken): regel 8
-                                   hex-tekens, volgnr een geheel getal 1..999 of null/undefined voor "geen", stand 0 of 1
-                                   (true en false gelden ook, RAAD 70). Uitkomst [[regel, volgnr, omgekeerde stand]],
-                                   of null bij een vakje zonder volgnr. Een andere vorm gooit een Error
+     tikVanVakje(vakje)            de k van een tik op een getoond vakje (U3, U11). vakje is { regel, volgnr, stand }
+                                   (andere eigenschappen worden niet bekeken): regel 8 hex-tekens, volgnr een geheel
+                                   getal 1..999 of null voor "geen" (ontbreken is een fout), stand true of false;
+                                   0 en 1, zoals getoondeVakjes ze geeft, gelden ook (RAAD 80). Uitkomst
+                                   [[regel, volgnr, omgekeerde stand als 0 of 1]], of null bij volgnr null.
+                                   Een andere vorm gooit een Error
      tikK(stand, id, regelnr)      hetzelfde, met het vakje aangewezen door zijn regelnummer (vanaf 0) in de geldende
                                    notitie; null als daar geen vakje staat of het vakje geen volgnr heeft
      opslaanK(nieuweTekst, vakjes) de k bij een opslag van een bestaand record (S14, T6): vakjes is het deel `vakjes`
                                    van de vergelijkingsbasis. Uitkomst [[regel, volgnr, stand], …] van boven naar
                                    beneden van de nieuwe tekst; [] als er niets is (dan gaat er geen vink). Staat een
                                    vakje twee keer in `vakjes`, dan telt de laatste (T9). Kan langer zijn dan 999.
-                                   Gooit een Error als vakjes geen rij is van drietallen [tekst, geheel getal, 0 of 1],
-                                   of als nieuweTekst geen tekst is (U5)
+                                   Gooit een Error als vakjes geen rij is van drietallen in de vorm van S2 (regel 8
+                                   hex-tekens in kleine letters, volgnr een geheel getal 1..999, stand 0 of 1), of als
+                                   nieuweTekst geen tekst is (U5, U11)
      nieuwOpBestaandK(stand, id, nieuweTekst)   de k van de vink bij een `nieuw` op een id dat al bestaat (U2):
                                    opslaanK met als basis de getoonde vakjes van het bestaande record. Bestaat het
                                    id niet in de stand: [] (T6)
      zonderStanden(tekst)          de tekst met in elke regel met een vakje MET EEN VOLGNR het teken tussen de haken
                                    vervangen door een spatie; een vakje zonder volgnr blijft zoals het is (U1)
      alleenVakjesAnders(tekstA, tekstB)   true of false (T7, U1): true als zonderStanden van beide gelijk is, dus ook
-                                   als ze letterlijk gelijk zijn. Bij true gaat er geen tekst-zet
+                                   als ze letterlijk gelijk zijn. Bij true gaat er geen tekst-zet. Iets anders
+                                   dan twee teksten gooit een Error (U11); zonderStanden ook
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
          [ [veldnaam, [waarde, hlc, profiel]], … ],
          [ [tekstveld, [ [sleutel in tekst, waarde], … ], [genoemde sleutel in tekst, … ] ], … ]
        ], … ]
-     - de records oplopend op id; in het tweede deel de gewone velden, `soort` en de vinkvelden door elkaar, oplopend
+     - de records oplopend op id; in het tweede deel de gewone velden, `soort`, het veld `volgorde` (als
+       ["volgorde", ["<ouder> <plek>", hlc, profiel]]) en de vinkvelden door elkaar, oplopend
        op veldnaam ALS TEKST (per teken; alle namen zijn ASCII). Een vinkveld staat er als
        ["vink.<regel>.<volgnr>", ["1" of "", hlc, profiel]]; "vink.0123abcd.10" staat dus vóór "vink.0123abcd.2";
      - de tekstvelden oplopend op veldnaam; binnen een tekstveld de niet-genoemde teksten oplopend op sleutel (eerst de
@@ -299,16 +313,25 @@ const TABEL = {
 function isTekstveld(naam) { return naam === 'naam' || naam === 'notitie' || (isTekst(naam) && naam.length === 9 && naam.startsWith('link.') && /^[a-z0-9]{4}$/.test(naam.slice(5))); }
 function sleutelTekst(hlc, p) { return String(hlc) + '.' + p; }
 
-// uitkomst: 'ok' | 'veldnaam' | 'waarde' | 'nogniet' | 'soort'
+// V6, G: een id of ?-id naar de vorm, één spatie, een getal van 1 t/m 9999 zonder voorloopnul.
+// RAAD 82: "één spatie" is precies één U+0020; de ouder mag ook een ?-id zijn dat als ouder niet kan kloppen (C4
+// beslist dat tegen de stand, niet het lezen).
+function isOuderVorm(s) { return isTekst(s) && (isId(s) || isVraagId(s)); }
+function isVolgordeWaarde(w) {
+  const k = w.lastIndexOf(' ');
+  if (k < 0) return false;
+  const plek = w.slice(k + 1);
+  return /^[1-9][0-9]{0,3}$/.test(plek) && !/\n/.test(plek) && isOuderVorm(w.slice(0, k));
+}
+// uitkomst: 'ok' | 'veldnaam' | 'waarde' | 'soort'   ('nogniet' komt sinds V8 niet meer voor)
 function veldOordeel(naam, w) {
   if (!isVeldnaam(naam)) return 'veldnaam';
   if (naam === 'soort') return 'soort';
-  // S7, S15: alleen het veld volgorde is nog niet gebouwd
-  if (naam === 'volgorde') return 'nogniet';
   if (!isTekst(w) || !welgevormd(w) || bytes(w) > 100000) return 'waarde';
   if (w === '') return 'ok'; // leeg mag, ook bij een tekstveld (P1, P6)
   // Q9 (was RAAD 16): de kern controleert van een notitie alleen welgevormd en 100.000 bytes; een link mag leeg zijn
   if (naam.startsWith('vink.')) return w === '1' ? 'ok' : 'waarde'; // S1, S5: `1` of leeg (leeg is hierboven al goed)
+  if (naam === 'volgorde') return isVolgordeWaarde(w) ? 'ok' : 'waarde'; // V6
   if (naam === 'naam') return isNaam(w) ? 'ok' : 'waarde';
   if (naam === 'notitie') return 'ok'; // welgevormd en hooguit 100.000 bytes is hierboven al gecontroleerd
   if (naam.startsWith('link.')) return isLink(w) ? 'ok' : 'waarde';
@@ -351,7 +374,25 @@ function leesElement(x, bestandsProfiel) {
   let p = eigen('p');
   if (p === undefined) p = bestandsProfiel;
   if (!profielGeldig(p)) return { t: 'vervalt', cat: 'sleutel' };
-  if (a === 'volgorde') return { t: 'vervalt', cat: 'nogniet' }; // S7, S15: alleen volgorde is nog niet gebouwd
+  if (a === 'volgorde') {
+    // V1, V9: na de sleutel de redenen "ouder", "ids", "geen id". Een `id` en andere eigenschappen worden overgeslagen.
+    const ouder = eigen('o');
+    if (!isOuderVorm(ouder)) return { t: 'vervalt', cat: 'ouder' };
+    const rij = eigen('ids');
+    if (!Array.isArray(rij) || rij.length > 9999) return { t: 'vervalt', cat: 'ids' }; // geteld vóór het ontdubbelen
+    const laatste = new Map(); // id -> laatste plek waarop het genoemd is
+    const idVervallen = [];
+    for (let i = 0; i < rij.length; i++) {
+      const e = rij[i]; // U7: elk element wordt één keer gelezen
+      if (isId(e)) laatste.set(e, i); else idVervallen.push([i, 'id']); // V2: een ?-id of een id met `0` vooraan geldt niet
+    }
+    // V5: geen enkel element geldt (ook een lege rij): de handeling vervalt, zonder de elementen te melden
+    if (laatste.size === 0) return { t: 'vervalt', cat: 'geenid' };
+    // V3: van een dubbel id telt de laatste plek; de overgebleven ids in de volgorde van die plekken
+    const ids = [...laatste.entries()].sort((x, y) => x[1] - y[1]).map(x => x[0]);
+    // RAAD 81: de vorm is gekozen; een gelezen volgorde heeft geen `id` en zijn velden staan niet in `velden`
+    return { t: 'geldt', a, ouder, ids, hlc: h, p, velden: [], veldVervallen: [], voort: {}, overgeslagen: 0, idVervallen };
+  }
   const id = eigen('id');
   if (!isId(id)) return { t: 'vervalt', cat: 'id' };
 
@@ -457,9 +498,7 @@ function leesLog(hs, bestandsProfiel) {
   for (let i = 0; i < hs.length; i++) {
     const r = leesElement(hs[i], bestandsProfiel); r.i = i;
     if (r.t === 'onbekend') uit.toepasbaar = false;
-    // O6 in de vorm van S7: alleen de handeling volgorde en het veld volgorde houden het bestand nog tegen
-    else if (r.t === 'vervalt' && r.cat === 'nogniet') { uit.toepasbaar = false; uit.vervallen.push(r); }
-    else if (r.t === 'geldt' && r.veldVervallen.some(x => x[1] === 'nogniet')) { uit.toepasbaar = false; uit.geldig.push(r); }
+    // V8: O6 is vervallen; alleen een onbekende actie houdt een bestand nog tegen
     else if (r.t === 'rommel') uit.rommel++;
     else if (r.t === 'vervalt') { uit.vervallen.push(r); if (r.cat === 'geenverwijzing') tel(r); }
     else { uit.geldig.push(r); tel(r); }
@@ -495,6 +534,12 @@ function tekstToe(rec, veld, w, hlc, p, V) {
   d.teksten.get(K).add(w);
 }
 function pasToe(st, g) {
+  if (g.a === 'volgorde') {
+    // V4: het n-de id krijgt het veld volgorde = ouder, één spatie, n, met de sleutel van de handeling (A4).
+    // Een id zonder record krijgt een onvolledig record; de ouder zelf krijgt geen record.
+    for (let n = 1; n <= g.ids.length; n++) pasToe(st, { a: 'zet', id: g.ids[n - 1], hlc: g.hlc, p: g.p, velden: [['volgorde', g.ouder + ' ' + n]], voort: {} });
+    return st;
+  }
   // P8, Q6 (was RAAD 18): elke geldige handeling laat het record ontstaan, ook een tekst waarvan de sleutel al genoemd is
   if (!st.has(g.id)) st.set(g.id, { id: g.id, velden: new Map(), tekst: new Map() });
   const rec = st.get(g.id);
@@ -642,14 +687,15 @@ function vergelijkingsbasis(st, id) {
   return { tekst, vakjes: vakjesVanTekst(tekst).filter(v => v.volgnr !== null).map(v => [v.regel, v.volgnr, v.stand]) };
 }
 // S13, U3 (vervangt T10): een tik wijst het getoonde vakje aan; de notitie wordt niet opnieuw ontleed.
-// RAAD 70: U3 zegt "stand geen waar of onwaar"; getoondeVakjes geeft 0 of 1. Beide gelden hier: 0, 1, false en true.
-// RAAD 71: de vorm wordt altijd helemaal gecontroleerd, ook bij een vakje zonder volgnr; "geen" is null of undefined
-// (ook een ontbrekende eigenschap). Andere eigenschappen van het vakje (regelnr, bron) worden niet bekeken.
+// U11: de getoonde stand is waar of onwaar; "geen volgnr" is null; een vakje waarin het volgnr ontbreekt is een fout.
+// RAAD 80: getoondeVakjes van deze referentie geeft de stand als 0 of 1 (S11, S12); daarom gelden hier naast true
+// en false ook 0 en 1. De uitkomst draagt de stand altijd als 0 of 1 (de vorm van een vink, S2).
+// De vorm wordt altijd helemaal gecontroleerd, ook bij een vakje zonder volgnr.
 function tikVanVakje(vakje) {
   if (vakje === null || typeof vakje !== 'object' || Array.isArray(vakje)) throw new Error('tikVanVakje: geen vakje');
   const regel = vakje.regel, volgnr = vakje.volgnr, st = vakje.stand;
   if (!isTekst(regel) || !/^[0-9a-f]{8}$/.test(regel) || /\n/.test(regel)) throw new Error('tikVanVakje: regel is geen 8 hex-tekens');
-  const geen = volgnr === null || volgnr === undefined;
+  const geen = volgnr === null; // U11: ontbreken (undefined) is een fout
   if (!geen && !(typeof volgnr === 'number' && Number.isInteger(volgnr) && volgnr >= 1 && volgnr <= 999)) throw new Error('tikVanVakje: volgnr is geen geheel getal van 1 t/m 999 en ook niet "geen"');
   if (st !== 0 && st !== 1 && st !== true && st !== false) throw new Error('tikVanVakje: stand is geen 0 of 1');
   if (geen) return null;
@@ -662,10 +708,8 @@ function tikK(st, id, regelnr) {
 }
 // S14, T9 (was RAAD 52): van boven naar beneden van de nieuwe tekst; staat een vakje twee keer in de basis, dan telt
 // de laatste. T13: nieuweTekst is de opgeschoonde tekst zoals hij opgeslagen wordt.
-// U5: de basis moet een rij van drietallen zijn (regel als tekst, volgnr als geheel getal, stand 0 of 1).
-// RAAD 72: "regel als tekst" en "volgnr als geheel getal" zijn letterlijk genomen: elke tekst en elk geheel getal
-// gelden (geen controle op 8 hex-tekens of op 1 t/m 999); een drietal is een rij van precies drie.
-// RAAD 73: ook een nieuweTekst die geen tekst is, gooit een fout (U5 noemt alleen de basis).
+// U5, U11 (was RAAD 72 en 73): de basis is een rij van drietallen in de vorm van S2 (regel 8 hex-tekens in kleine
+// letters, volgnr 1 t/m 999, stand 0 of 1); een nieuwe tekst die geen tekst is, is ook een fout.
 function opslaanK(nieuweTekst, vakjes) {
   if (!isTekst(nieuweTekst)) throw new Error('opslaanK: de nieuwe tekst is geen tekst');
   if (!Array.isArray(vakjes)) throw new Error('opslaanK: de vergelijkingsbasis is geen rij');
@@ -674,7 +718,7 @@ function opslaanK(nieuweTekst, vakjes) {
     const b = vakjes[i];
     if (!Array.isArray(b) || b.length !== 3) throw new Error('opslaanK: element ' + i + ' van de vergelijkingsbasis is geen drietal');
     const regel = b[0], volgnr = b[1], st = b[2];
-    if (!isTekst(regel) || typeof volgnr !== 'number' || !Number.isInteger(volgnr) || (st !== 0 && st !== 1)) throw new Error('opslaanK: element ' + i + ' van de vergelijkingsbasis heeft een verkeerde vorm');
+    if (!isTekst(regel) || !/^[0-9a-f]{8}$/.test(regel) || /\n/.test(regel) || typeof volgnr !== 'number' || !Number.isInteger(volgnr) || volgnr < 1 || volgnr > 999 || (st !== 0 && st !== 1)) throw new Error('opslaanK: element ' + i + ' van de vergelijkingsbasis heeft een verkeerde vorm');
     oud.set(regel + '.' + volgnr, st);
   }
   const k = [];
@@ -687,8 +731,8 @@ function opslaanK(nieuweTekst, vakjes) {
 }
 // U2: de vink bij een `nieuw` op een id dat lokaal al bestaat: S14 met als basis de getoonde vakjes van het
 // bestaande record.
-// RAAD 74: "bestaat" = het id staat in de stand, ook als het record onvolledig is of geen notitie heeft (dan is de
-// basis leeg en gaat elk vakje van de nieuwe tekst mee). Bestaat het id niet: [] (T6: geen vink).
+// U11 (was RAAD 74): "bestaat" = het id heeft een record in de stand, ook een onvolledig (dan is de basis leeg en
+// gaat elk vakje van de nieuwe tekst mee). Bestaat het id niet: [] (T6: geen vink).
 function nieuwOpBestaandK(st, id, nieuweTekst) {
   if (!isTekst(nieuweTekst)) throw new Error('nieuwOpBestaandK: de nieuwe tekst is geen tekst');
   if (!st.has(id)) return [];
@@ -697,6 +741,7 @@ function nieuwOpBestaandK(st, id, nieuweTekst) {
 // T7, U1: "alleen in de stand van vakjes verschillen". Alleen bij een vakje MET een volgnr (S10, per tekst apart
 // bepaald) wordt het teken tussen de haken een spatie; een vakje zonder volgnr telt als gewone tekst.
 function zonderStanden(tekst) {
+  if (!isTekst(tekst)) throw new Error('zonderStanden: geen tekst'); // U11
   const regels = tekst.split('\n');
   for (const v of vakjesVanTekst(tekst)) {
     if (v.volgnr === null) continue;
@@ -706,7 +751,10 @@ function zonderStanden(tekst) {
   return regels.join('\n');
 }
 // RAAD 61: de uitkomst is true als de teksten voor T7 "gelijk" zijn, dus ook als er helemaal niets verschilt.
-function alleenVakjesAnders(tekstA, tekstB) { return zonderStanden(tekstA) === zonderStanden(tekstB); }
+function alleenVakjesAnders(tekstA, tekstB) {
+  if (!isTekst(tekstA) || !isTekst(tekstB)) throw new Error('alleenVakjesAnders: geen twee teksten'); // U11
+  return zonderStanden(tekstA) === zonderStanden(tekstB);
+}
 
 // ---- de canonieke tekst van de hele stand (vorm: zie bovenaan)
 function standTekst(st) {
@@ -732,4 +780,4 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, prof
   isTekstveld, sleutelTekst, leesVoort, pasToe, nietGenoemd, geldendeTekst, andereVersies, getoondeAndereVersies,
   genoemdeSleutels, sleutelsMetMeerTeksten, tekstveldenVan, veldVan, voortBijOpenen, veldWaarde, veldSleutel, veldNamen,
   utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikK, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
-  zonderStanden, alleenVakjesAnders };
+  zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde };

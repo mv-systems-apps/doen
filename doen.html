@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AOiXBVu/+QsXg4SA55zpSNChhdf2rXpeSB9xmb/CD0w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-wC6nFLbx0lMzg8ENU94ZPyvdFvjXI9HqkYTrHLYqa3U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352964-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352964-006</div>
   </section>
 </main>
 
@@ -3158,8 +3158,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
 }
 /* == blok Synckern ==
    Doet: de regels van de nieuwe sync (regeltabel in het ontwerp), als zuivere functies: de sleutel (hlc, profiel), de
-   patronen van id, veldnaam en waarde, het lezen van een logbestand, en het toepassen van `nieuw`, `zet`, `noem` en
-   `vink`, met de rekenregels voor vakjes in een notitie.
+   patronen van id, veldnaam en waarde, het lezen van een logbestand, en het toepassen van `nieuw`, `zet`, `noem`,
+   `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie.
    Een record is { id, velden, tekst, vink }. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
    velden; ook `soort` is zo'n veld. (Een Map en geen gewoon object: een veld dat `constructor` heet is dan gewoon
    een veld, en kopiëren is drie keer zo snel.) `tekst` is een Map van tekstveld (naam, notitie, link.<kenmerk>) naar
@@ -3169,8 +3169,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    Het blok staat op zichzelf: het gebruikt niets van de rest van de app (de tests laden het los), geen DOM, geen
    opslag, geen klok, geen tijdzone, geen URL-ontleder en geen Unicode-tabellen. Daardoor valt geldigheid op elk
    apparaat en in elke browser gelijk uit. De schermen houden bij het invoeren hun eigen, strengere controle. De app
-   gebruikt dit nog niet: de oude sync blijft tot de overstap. Alleen `volgorde` (de laatste deelstap van A2) wordt
-   bij het lezen nog geweigerd; een logbestand waar die in staat, wordt als geheel tegengehouden.
+   gebruikt dit nog niet: de oude sync blijft tot de overstap. Een logbestand met een actie die deze versie niet kent, wordt als
+   geheel tegengehouden.
    Geeft: sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig,
    idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm, waardeGeldig, handelingLees, handelingenLees,
    regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig,
@@ -3183,7 +3183,6 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    delen. (Records van schijf laden krijgt bij de opslagstap één maakfunctie hier.)
    Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). */
 const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
-const SYNC_NOG_NIET = 'nog niet gebouwd (stap A2)';
 const SYNC_MAX_BYTES = 100000, SYNC_MAX_NAAM = 1000, SYNC_MAX_LINK = 2000, SYNC_MAX_TAGS = 1000, SYNC_MAX_TAG = 50;
 const SYNC_MAX_ID = 45; // het langste geldige id: 12 tekens en drie keer een punt met een dag
 /* De noodrem op de hlc: 1 januari 2100 (UTC) in milliseconden. Een vaste waarde, op elk apparaat gelijk; een hogere
@@ -3322,13 +3321,24 @@ function waardeGeldig(veld, waarde) {
   if (veld.indexOf('link.') === 0) return linkGeldig(waarde);
   return !Object.prototype.hasOwnProperty.call(SYNC_VELDEN, veld) || SYNC_VELDEN[veld](waarde);
 }
-/* Het veld dat in een latere deelstap van A2 zijn eigen regels krijgt en tot dan geweigerd wordt, ook als veld van een
-   `nieuw`. */
-function nogNiet(veld) { return veld === 'volgorde'; }
 /* Een vinkveld (vink.<regel>.<volgnr>): de stand van één vakje in de notitie, `1` (aan) of leeg (uit). Voor het
    toepassen een gewoon veld; in het record staan ze in een eigen deel. */
 function isVinkveld(veld) { return veld.indexOf('vink.') === 0; }
 const SYNC_REGEL = /^[0-9a-f]{8}$/, SYNC_MAX_VAKJES = 999;
+/* De `ids` van een `volgorde` lezen: een rij ids. Een element dat geen geldig id is, vervalt alleen zelf. Van een id
+   dat vaker genoemd is, telt alleen de laatste plek. Geeft { ids, vervallen }: ids bevroren, elk één keer, in de
+   volgorde van die plekken; het n-de id krijgt plek n. */
+const SYNC_MAX_PLEK = 9999;
+function idsLees(ruw) {
+  const laatst = new Map(), vervallen = [];
+  for (let i = 0; i < ruw.length; i++) {
+    const id = ruw[i]; // één keer gelezen
+    if (!idGeldig(id)) { vervallen.push(['ids[' + i + ']', 'id']); continue; }
+    /* Een Map houdt de volgorde van invoegen: opnieuw invoegen zet het id achteraan. */
+    laatst.delete(id); laatst.set(id, i);
+  }
+  return { ids: Object.freeze(Array.from(laatst.keys())), vervallen };
+}
 /* De vorm van een vakje met een vinkveld: de hash van de regel en een volgnr van 1 t/m het hoogste. */
 function vakjeVorm(regel, nr) { return typeof regel === 'string' && SYNC_REGEL.test(regel) && Number.isInteger(nr) && nr >= 1 && nr <= SYNC_MAX_VAKJES; }
 /* De `k` van een `vink` lezen: een rij van [regel, volgnr, stand]. Een element dat niet past, vervalt alleen zelf.
@@ -3384,7 +3394,15 @@ function handelingLees(bron0, profielVanBestand, plek) {
   if (SYNC_ACTIES.indexOf(a) === -1) return nee('onbekende actie');
   const h = e(b, 'h'), eigenP = e(b, 'p'), p = eigenP === undefined ? profielVanBestand : eigenP;
   if (!hlcGeldig(h) || !profielGeldig(p)) return nee('sleutel');
-  if (a === 'volgorde') return nee(SYNC_NOG_NIET);
+  if (a === 'volgorde') {
+    const o = e(b, 'o'), ruwIds = e(b, 'ids');
+    /* Ook wat geen tekst is, is geen ouder: SYNC_OUDER weigert het. */
+    if (!SYNC_OUDER(o)) return nee('ouder');
+    if (!Array.isArray(ruwIds) || ruwIds.length > SYNC_MAX_PLEK) return nee('ids');
+    const il = idsLees(ruwIds);
+    if (!il.ids.length) return nee('geen id');
+    return { h: merkGelezen({ a: 'volgorde', o, ids: il.ids, h, p }, plek), reden: '', vervallen: il.vervallen, overgeslagen: 0 };
+  }
   const id = e(b, 'id'), ruwV = e(b, 'v');
   if (!idGeldig(id)) return nee('id');
   if (a === 'vink') {
@@ -3405,7 +3423,6 @@ function handelingLees(bron0, profielVanBestand, plek) {
     const w = e(b, 'w');
     if (!veldnaamGeldig(ruwV)) return nee('veldnaam');
     if (ruwV === 'soort') return nee('soort alleen bij nieuw');
-    if (nogNiet(ruwV)) return nee(SYNC_NOG_NIET);
     if (!waardeGeldig(ruwV, w)) return nee('waarde');
     if (!isTekstveld(ruwV)) return { h: merkGelezen({ a: 'zet', id, v: ruwV, w, h, p }, plek), reden: '', vervallen: [], overgeslagen: 0 };
     const vo = voortLees(e(b, 'vt'), h, p);
@@ -3420,8 +3437,7 @@ function handelingLees(bron0, profielVanBestand, plek) {
   let vt = null, overgeslagen = 0, ruwVt = e(b, 'vt');
   if (ruwVt !== undefined && (!ruwVt || typeof ruwVt !== 'object' || Array.isArray(ruwVt))) { overgeslagen++; ruwVt = undefined; }
   for (const veld of Object.keys(bron)) {
-    const reden = !veldnaamGeldig(veld) ? 'veldnaam' : veld === 'soort' ? 'soort alleen als s' : nogNiet(veld) ? SYNC_NOG_NIET
-      : !waardeGeldig(veld, bron[veld]) ? 'waarde' : '';
+    const reden = !veldnaamGeldig(veld) ? 'veldnaam' : veld === 'soort' ? 'soort alleen als s' : !waardeGeldig(veld, bron[veld]) ? 'waarde' : '';
     if (reden) { vervallen.push([veld, reden]); continue; }
     v[veld] = bron[veld];
     if (!isTekstveld(veld)) continue;
@@ -3447,8 +3463,8 @@ function merkGelezen(h, plek) {
    overgeslagen telt de verwijzingen die niet telden, overgeslagenBij zegt bij welke handeling ({ i, aantal }); beide
    zijn leeg als het bestand wordt tegengehouden. Elke handeling in hs draagt
    zijn plek in het bestand (i), en vervallen noemt de plek, het veld en de reden: zo vindt de opslaglaag de
-   oorspronkelijke handeling terug. Zit er een onbekende actie in, of iets wat deze versie nog niet kan (vinkjes,
-   volgorde), dan is het bestand niet toepasbaar: toepasbaar is false en hs is leeg, zodat niemand
+   oorspronkelijke handeling terug. Zit er een onbekende actie in (iets van een latere versie), dan is het bestand
+   niet toepasbaar: toepasbaar is false en hs is leeg, zodat niemand
    het per ongeluk half toepast (vervallen is dan wel gevuld, als uitleg). Iets wat geen handeling is (rommel) wordt
    overgeslagen en geteld; de rest van het bestand geldt. */
 function handelingenLees(ruwe, profielVanBestand) {
@@ -3458,7 +3474,7 @@ function handelingenLees(ruwe, profielVanBestand) {
   for (let i = 0; i < ruwe.length; i++) {
     const r = handelingLees(ruwe[i], profielVanBestand, i);
     if (r.h) hs.push(r.h); else vervallen.push({ i, veld: '', reden: r.reden });
-    if (r.reden === 'onbekende actie' || r.reden === SYNC_NOG_NIET || r.vervallen.some((x) => x[1] === SYNC_NOG_NIET)) onbekend = true;
+    if (r.reden === 'onbekende actie') onbekend = true;
     if (r.reden === 'geen handeling') rommel++;
     if (r.overgeslagen) { overgeslagen += r.overgeslagen; bij.push({ i, aantal: r.overgeslagen }); }
     for (const [veld, reden] of r.vervallen) vervallen.push({ i, veld, reden });
@@ -3653,6 +3669,7 @@ function moetGelezen(h) { if (!GELEZEN.has(h)) syncFout('deze handeling is niet 
    een nieuw record, of hetzelfde als er niets verandert. Het record dat binnenkomt, wordt nooit gewijzigd. */
 function regelToe(record, h) {
   moetGelezen(h);
+  if (h.a === 'volgorde') syncFout('een volgorde raakt meer dan één record: gebruik rondeVan');
   if (record && record.id !== h.id) syncFout('de handeling hoort bij ' + h.id + ', het record is ' + record.id);
   const w = werkVan(record);
   handelingToe(w, h, { gelijk: 0 });
@@ -3683,11 +3700,11 @@ function moetWachtlaag(stand, laag) {
    keer toepassen verandert niets. */
 function speelIn(onder, hs, boven) {
   const uit = new Map(boven || []), werk = new Map(), gewijzigd = [], tel = { gelijk: 0 };
+  const werkVoor = (id) => { let w = werk.get(id); if (!w) { w = werkVan(uit.get(id) || onder.get(id)); werk.set(id, w); } return w; };
   for (const h of hs) {
     moetGelezen(h);
-    let w = werk.get(h.id);
-    if (!w) { w = werkVan(uit.get(h.id) || onder.get(h.id)); werk.set(h.id, w); }
-    handelingToe(w, h, tel);
+    if (h.a === 'volgorde') { for (let n = 0; n < h.ids.length; n++) veldToe(werkVoor(h.ids[n]), 'volgorde', h.o + ' ' + (n + 1), h, false, tel); continue; }
+    handelingToe(werkVoor(h.id), h, tel);
   }
   for (const [id, w] of werk) if (w.anders) { uit.set(id, recordKlaar(id, w)); gewijzigd.push(id); }
   return { records: uit, gewijzigd, gelijk: tel.gelijk };

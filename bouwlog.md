@@ -2155,3 +2155,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   een fout bij verkeerde invoer. De referentie is door de onafhankelijke schrijver bijgewerkt vanuit de regeltabel.
 - Tests: 191 controles. De normen voor vakjes meten op de kern zoals de app hem laadt, met een norm voor de hele tik
   en voor openen en opslaan, en een controle dat alles recht meegroeit. 393 mutaties, alle gevangen.
+
+## 18io — 1352964-006: synckern stap A2c, volgorde lezen en toepassen (20 dec)
+- De handeling volgorde en het veld volgorde worden gelezen en toegepast (regeltabel 6.0, hoofdstuk V): dubbelen
+  tellen één keer (de laatste plek), ongeldige ids vervallen alleen zelf, de nummering is aaneengesloten, meer dan
+  9999 ids of geen enkel geldig id laat de handeling als geheel vervallen. Sorteren komt in A3, met de boom.
+- "Nog niet gebouwd" bestaat niet meer; alleen een onbekende actie houdt een logbestand tegen.
+- De onafhankelijke schrijver heeft de referentie uitgebreid vanuit de regeltabel; kern en referentie gaven geen
+  verschil. 198 controles, 416 mutaties (alle gevangen).
