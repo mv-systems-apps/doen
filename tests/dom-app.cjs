@@ -649,13 +649,13 @@ module.exports = async () => {
       w.eval("smalStand = ''; smalVorig = null; smalKnop()"); maten.length = 0; ks().click(); await stil(30);
       controle('smal met een scrollbalk van 15 px: 360 + 15 + de rand (16) = 391 breed', maten[0] === '391x1000', maten.join());
       delete m.offsetWidth; delete m.clientWidth; w.eval('smalTot = 0'); ks().click(); await stil(30); ks().click(); await stil(30); maten.length = 0; }
-    /* 16 dec: gemaximaliseerd kan een webapp het venster niet van grootte veranderen: geen knop, geen menukeuze, Alt+S niets. */
+    /* Gemaximaliseerd kan een webapp het venster niet van grootte veranderen: de knop grijs, geen menukeuze, Alt+S niets. */
     { const zet = (k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
       zet('outerWidth', 1616); zet('outerHeight', 1016); w.dispatchEvent(new w.Event('resize')); await slaap(300);
       const m = await menuNamen(); w.eval('titelMenuDicht()'); const voor = maten.length, as = await alt('s', 'KeyS');
-      const gemax = ks().hidden && !/Smal venster/.test(m) && !as && maten.length === voor;
+      const gemax = !ks().hidden && ks().disabled && !/Smal venster/.test(m) && !as && maten.length === voor;
       zet('outerWidth', 1016); zet('outerHeight', 700); w.dispatchEvent(new w.Event('resize')); await slaap(300);
-      controle('gemaximaliseerd: geen knop, geen Smal venster in het menu, Alt+S doet niets; daarna niet meer: de knop terug', gemax && !ks().hidden, String(gemax) + ' ' + m); }
+      controle('gemaximaliseerd: de knop blijft staan, grijs en niet te bedienen (20 dec); geen Smal venster in het menu, Alt+S doet niets; daarna niet meer: de knop weer te bedienen', gemax && !ks().hidden && !ks().disabled, String(gemax) + ' ' + m); }
     maten.length = 0; plek.length = 0;
     const a1 = await alt('s', 'KeyS');
     controle('Alt+S: gaat ook rond (weer rechts)', a1 && maten.join() === '376x1000' && plek.join() === '1224,0', maten.join() + ' ' + plek.join());

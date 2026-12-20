@@ -2057,3 +2057,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   het aantal op dezelfde plek blijft. Drie mutaties in plaats van de twee die niet meer aangrepen.
 - Het versienummer 1352964-001 bestaat ook op de tak sync-logboeken (daar de synckern); bij het samenvoegen krijgt
   de app een nieuw nummer.
+
+## 18il — 1352964-002: Gedaan opent met, en Smal venster grijs als het venster gemaximaliseerd is (20 dec)
+- Wens van de gebruiker: de schakelaar "Gedaan met vlagfilter" was niet terug te vinden als startfilter en kende geen
+  Herhaal. Het is nu het keuzeveld "Gedaan opent met": Alles, Volgen of Herhaal. De bewaarde waarde houdt de oude naam
+  (gedaanVlag; "1" is Volgen), zodat een eerdere keuze blijft staan. Herhaalt er niets, dan opent Gedaan op Alles.
+- Melding van de gebruiker: de knop Smal venster verscheen niet na aanzetten. Oorzaak: in een gemaximaliseerd venster
+  was de knop weg (besluit van 16 dec). Nu blijft hij staan, grijs en niet te bedienen, zoals Per lijst en Inklappen.
+- Tests die falen op de oude code: 5zE9 (keuzeveld, Herhaal, terugval op Alles) en 5zDJ (gemaximaliseerd). Vijf
+  mutaties erbij, alle gevangen door deze delen.

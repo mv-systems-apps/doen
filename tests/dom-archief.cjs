@@ -663,7 +663,7 @@ module.exports = async () => {
     const od = onedrive('');
     const w = await start(od, { gedaanOpen: 'vorige', gedaanStandaard: 'w' }); await rust(1200); const d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(80);
-    controle('geen instelling Gedaan opent met (en geen oude Gedaan openen met)', !d.getElementById('gedaanOpen') && !('gedaanOpen' in w.eval('KEUZES')) && !w.__doen.KEUZES.gedaanStandaard && !d.getElementById('gedaanStandaard') && !/Gedaan opent met/.test(d.getElementById('scherm-instellingen').textContent));
+    controle('geen instelling meer voor welke koppen open staan (de oude Gedaan open en Gedaan openen met); Gedaan opent met gaat sinds 20 dec over het filter', !d.getElementById('gedaanOpen') && !('gedaanOpen' in w.eval('KEUZES')) && !w.__doen.KEUZES.gedaanStandaard && !d.getElementById('gedaanStandaard'));
     { const oud = await w.__doen.kvGet('gedaanStandaard'); controle('de oude instelling Gedaan openen met is uit de opslag gehaald', oud == null, String(oud)); }
     controle('Archief opruimen staat niet meer in Instellingen (opruimen: selecteren in Gedaan)', !d.getElementById('archiefOpruimen') && !/Archief opruimen/.test(d.getElementById('scherm-instellingen').textContent));
     w.close();
@@ -734,7 +734,7 @@ module.exports = async () => {
 
   /* 5zE9. Gedaan met vlagfilter (12 dec): een instelling; aan = openen op de vlag; niet als je niets volgt en niet
      vanuit zoeken. */
-  if (deel('5zE9 Gedaan met vlagfilter: instelling (12 dec)')) {
+  if (deel('5zE9 Gedaan opent met: instelling (12 dec; 20 dec keuzeveld met Herhaal)')) {
     const od = onedrive('');
     const w = await start(od, { gedaanOpen: 'vandaag', gedaanVlag: '1' }); await rust(1200); const d = w.document;
     await maakMap(w, d, 'Huis');
@@ -744,7 +744,7 @@ module.exports = async () => {
     const filter = () => { const b = d.querySelector('#scherm-gedaan .gedaantijd .gedaanfilter[aria-checked="true"]'); return b ? b.dataset.filter : ''; };
     const vb = () => d.querySelector('#scherm-gedaan .gedaanvolg');
     const gedaan = async () => { d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-gedaan').click(); await stil(120); };
-    controle('de instelling is bij het starten gelezen', w.eval('gedaanVlag') === true);
+    controle('de instelling is bij het starten gelezen (een eerder bewaarde "1" is Volgen)', w.eval('gedaanOpent') === 'volg');
     await gedaan();
     controle('je volgt niets: Gedaan opent op Alles', filter() === 'alles', filter());
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'ix003', veld: 'volg', oud: '', nieuw: '1' }], huis)); await stil(60);
@@ -756,9 +756,17 @@ module.exports = async () => {
     controle('vanuit zoeken (In Gedaan): op Alles, zonder vlag', filter() === 'alles', filter());
     d.getElementById('tab-instellingen').click(); await stil(80);
     { const blok = d.querySelector('[data-klap="lijsten"]'); if (!blok.querySelector('.kaart') || blok.querySelector('.kaart').hidden) { const kb = blok.querySelector('.kopbalk'); (kb.querySelector('[aria-expanded]') || kb).click(); await stil(60); } }
-    controle('Instellingen: Gedaan met vlagfilter, een schakelaar, aan (18 dec)', d.getElementById('gedaanVlag').getAttribute('role') === 'switch' && instStand(d, 'gedaanVlag') === 'Aan');
-    await instKies(w, 'gedaanVlag', 'Uit'); await stil(80);
-    controle('Uit gekozen en bewaard', w.eval('gedaanVlag') === false && !(await w.__doen.kvGet('gedaanVlag')), String(await w.__doen.kvGet('gedaanVlag')));
+    controle('Instellingen: Gedaan opent met, een keuzeveld, op Volgen', d.getElementById('gedaanOpentKeuze').classList.contains('mveld') && instStand(d, 'gedaanOpentKeuze') === 'Volgen' && !d.getElementById('gedaanVlag'), instStand(d, 'gedaanOpentKeuze'));
+    await instKies(w, 'gedaanOpentKeuze', 'Herhaal'); await stil(80);
+    controle('Herhaal gekozen en bewaard', w.eval('gedaanOpent') === 'herhaal' && (await w.__doen.kvGet('gedaanVlag')) === 'herhaal', String(await w.__doen.kvGet('gedaanVlag')));
+    await gedaan();
+    controle('Herhaal gekozen maar er herhaalt niets: op Alles', filter() === 'alles', filter());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'archief', soort: 'archief', id: 'hx004', naam: 'Elke week', tijd: dagTerug(1), herhaal: 'week' }], huis)); await stil(60);
+    await gedaan();
+    controle('er herhaalt iets: Gedaan opent op Herhaal', w.eval('gedaanStand.filter') === 'herhaal' && w.eval('gedaanStand.tal.herhaal') > 0, w.eval('gedaanStand.filter') + ' ' + w.eval('gedaanStand.tal.herhaal'));
+    d.getElementById('tab-instellingen').click(); await stil(80);
+    await instKies(w, 'gedaanOpentKeuze', 'Alles'); await stil(80);
+    controle('Alles gekozen en bewaard (niets)', w.eval('gedaanOpent') === '' && !(await w.__doen.kvGet('gedaanVlag')), String(await w.__doen.kvGet('gedaanVlag')));
     await gedaan();
     controle('met de instelling uit: op Alles, ook al volg je iets', filter() === 'alles', filter());
     w.close();
