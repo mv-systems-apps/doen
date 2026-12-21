@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-pl6Q3XgnjsM76D7cniGJpx5Y9d1NI/84LXeHZHpDFWw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AVimR0qwULLa9OB8lMafFPhVMumRN+DpkmxHJFa1x8E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352964-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352965-001</div>
   </section>
 </main>
 
@@ -3176,8 +3176,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig,
    veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash,
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
-   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomNieuw, boomVan, boomBij, boomVerversen, boomPlaats, boomKinderen,
-   boomInBeeld, boomGeldigePlek.
+   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek.
    Toestand: geen gegevens; wel zes merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt heeft: een
    gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom. Een kopie (bijvoorbeeld via JSON) verliest
    het merkteken. Een record dat niet van de kern komt, wordt geweigerd: de kern zou niet weten wat hij ervan mag
@@ -3283,7 +3282,7 @@ function vraagIdVorm(id) {
   return typeof id === 'string' && id.length <= SYNC_MAX_ID + 2 && (/^0{3,5}$/.test(id) || (/^00?[^0]/.test(id) && idGeldig(id.replace(/^00?/, ''))));
 }
 /* Een veldnaam: 1 tot 40 tekens uit letters, cijfers en de punt, beginnend met een letter; vink. en link. alleen in hun
-   eigen patroon. Tekstvelden hebben eigen regels (stap A2). */
+   eigen patroon. Tekstvelden en vinkvelden hebben eigen regels (isTekstveld, isVinkveld). */
 function veldnaamGeldig(naam) {
   if (typeof naam !== 'string' || !/^[A-Za-z][A-Za-z0-9.]{0,39}$/.test(naam)) return false;
   if (naam.indexOf('vink.') === 0) return /^vink\.[0-9a-f]{8}\.[1-9]\d{0,2}$/.test(naam);
@@ -3369,8 +3368,8 @@ const SYNC_GEEN_VOORT = Object.freeze([]);
 function voortLees(ruw, hlc, p) {
   if (ruw === undefined) return { vt: SYNC_GEEN_VOORT, over: 0 };
   if (!Array.isArray(ruw)) return { vt: SYNC_GEEN_VOORT, over: 1 };
-  const geldig = [], zelf = [hlc, p]; let over = 0;
-  for (let i = 0; i < ruw.length; i++) {
+  const geldig = [], zelf = [hlc, p], aantal = ruw.length; let over = 0;
+  for (let i = 0; i < aantal; i++) {
     const x = ruw[i], sl = sleutelLees(x);
     if (!sl || !sleutelHoger(zelf, sl)) over++; else geldig.push(x);
   }
@@ -3459,7 +3458,7 @@ function syncEigen(o, k) { return syncHeeft.call(o, k) ? o[k] : undefined; }
    kern niemand. */
 function merkGelezen(h, plek) {
   if (plek !== undefined) h.i = plek;
-  if (h.a === 'nieuw') { Object.freeze(h.v); if (h.vt) Object.freeze(h.vt); } // de k van een vink is al bevroren
+  if (h.a === 'nieuw') { Object.freeze(h.v); if (h.vt) Object.freeze(h.vt); } // de k van een vink en de ids van een volgorde zijn al bevroren
   GELEZEN.add(h);
   return Object.freeze(h);
 }
@@ -3475,7 +3474,7 @@ function handelingenLees(ruwe, profielVanBestand) {
   const hs = [], vervallen = [], bij = []; let onbekend = false, rommel = 0, overgeslagen = 0;
   const geenRij = [{ i: -1, veld: '', reden: 'geen rij' }];
   if (!Array.isArray(ruwe)) return { toepasbaar: false, hs, vervallen: geenRij, rommel: 0, overgeslagen: 0, overgeslagenBij: [] };
-  for (let i = 0; i < ruwe.length; i++) {
+  for (let i = 0, aantal = ruwe.length; i < aantal; i++) {
     const r = handelingLees(ruwe[i], profielVanBestand, i);
     if (r.h) hs.push(r.h); else vervallen.push({ i, veld: '', reden: r.reden });
     if (r.reden === 'onbekende actie') onbekend = true;
@@ -3740,6 +3739,8 @@ function standBijwerken(stand, ronde) {
   moetStand(stand); moetRonde(stand, ronde);
   for (const [id, r] of ronde.records) stand.records.set(id, r);
   stand.telling++;
+  /* De boom van deze stand, als die er is, houdt zichzelf bij. */
+  boomNaRonde(stand, ronde);
   return stand;
 }
 /* De wachtlaag: de stand met de eigen wachtende handelingen erin. Geeft { records, gewijzigd }; opnieuw opbouwen na
@@ -3892,25 +3893,29 @@ function zonderStanden(tekst) {
   for (const v of vakjes) if (v.volgnr) regels[v.nr] = regels[v.nr].slice(0, v.plek) + ' ' + regels[v.nr].slice(v.plek + 1);
   return regels.join('\n');
 }
-/* DE BOOM (regeltabel C en W): wat staat waar. Weergave: wijzigt geen record en zit in geen hash. Een boom is een
-   eigen ding met één eigenaar (zoals de stand): de records zoals de gebruiker ze ziet (de stand met de wachtlaag
-   erin), met een index van de levende records per plaats. De index wordt per record bijgewerkt. Verandert een context,
-   map of lijst zo dat zijn kinderen ergens anders komen (hij gaat weg, komt terug, komt binnen, of verhuist terwijl
-   hij weg is), dan worden alleen de records die naar hem verwijzen opnieuw geplaatst, en van een weggegooide map of
-   lijst daaronder ook diens kinderen. Niets kost iets dat meegroeit met het totaal.
+/* DE BOOM (regeltabel C en W): wat staat waar. Weergave: wijzigt geen record en zit in geen hash. Een boom hoort bij
+   één stand (boomVan geeft per stand steeds dezelfde) en houdt zichzelf bij: standBijwerken werkt hem bij met de
+   records van de ronde, en elke vraag noemt de wachtlaag waardoor de gebruiker kijkt (of geen); wisselt die, dan
+   werkt de boom zich eerst bij voor de records van de oude en de nieuwe laag. De aanroeper kan dus niets vergeten.
+   De index houdt van elk levend record zijn plaats bij. Een item wijzigen kost niets dat meegroeit met het totaal.
+   Verandert een context, map of lijst zo dat zijn kinderen ergens anders komen (hij gaat weg, komt terug, komt
+   binnen, of verhuist terwijl hij weg is), dan worden de records die naar hem wijzen opnieuw geplaatst, en onder een
+   weggegooide map of lijst daarbinnen ook diens kinderen: dat kost mee met wat van hem afhangt, niet met het totaal.
    Knopen: een volledig record, of een ?-knoop: `000` (Context?), `0` + een knoop van het niveau context (Map?),
    `0` + een knoop van het niveau map (Lijst?). De wortel is ''. */
-const BOMEN = new WeakSet(), BOOM_OUDERVELD = { map: 'context', lijst: 'map', item: 'lijst' }, BOOM_LEEG = new Set();
-/* rec: id naar record; plaats: id naar plaats (alleen levende records); kind: plaats naar de ids daar; basis: id naar
-   het id waar zijn ouderveld naar wijst (zonder de nullen van een ?-id); wijst: dat id naar wie ernaar wijzen. */
-function boomNieuw() {
-  const b = { rec: new Map(), plaats: new Map(), kind: new Map(), basis: new Map(), wijst: new Map(), vuil: false };
-  BOMEN.add(b);
+const BOMEN = new WeakSet(), STAND_BOOM = new WeakMap(), BOOM_OUDERVELD = { map: 'context', lijst: 'map', item: 'lijst' }, BOOM_LEEG = new Set();
+/* De boom van een stand. Velden: stand; laag: de wachtlaag waardoor nu gekeken wordt (of null); rec: id naar record
+   zoals de gebruiker het ziet; plaats: id naar plaats (alleen levende records); kind: plaats naar de ids daar; doel:
+   id naar het id waar zijn ouderveld naar wijst (zonder de nullen van een ?-id); wijst: dat id naar wie ernaar
+   wijzen; vuil: de index moet in één gang (opnieuw) worden opgebouwd: de eerste keer, en na een fout halverwege. */
+function boomVan(stand) {
+  moetStand(stand);
+  let b = STAND_BOOM.get(stand);
+  if (b) return b;
+  b = { stand, laag: null, rec: new Map(), plaats: new Map(), kind: new Map(), doel: new Map(), wijst: new Map(), vuil: true };
+  BOMEN.add(b); STAND_BOOM.set(stand, b);
   return b;
 }
-function moetBoom(boom) { if (!BOMEN.has(boom)) syncFout('dit is geen boom van boomNieuw'); }
-/* Een boom van een verzameling records (een Map van id naar record); de Map wordt gekopieerd. */
-function boomVan(records) { const b = boomNieuw(); b.rec = new Map(records); b.vuil = true; return b; }
 /* Een gewoon veld van een record dat er is, zonder omweg: de boom leest per record een handvol gewone velden. */
 function gewoonVeld(record, veld) { const e = record.velden.get(veld); return e ? e[0] : ''; }
 function isLevend(record) { return isVolledig(record) && gewoonVeld(record, 'weg') === ''; }
@@ -3937,7 +3942,7 @@ function boomRecordplaats(rec, r) {
 }
 /* Het id waar het ouderveld van een record naar wijst, zonder de nullen van een ?-id ('' als het nergens naar wijst);
    undefined voor een context en voor een onvolledig record. Verandert dát record, dan kan dit record verhuizen. */
-function boomBasis(r) {
+function boomDoel(r) {
   if (!isVolledig(r)) return undefined;
   const veld = BOOM_OUDERVELD[gewoonVeld(r, 'soort')];
   if (!veld) return undefined;
@@ -3948,7 +3953,7 @@ function boomBasis(r) {
 /* Wat de records die naar een context, map of lijst wijzen van hem merken: of hij leeft, en zo niet waar hij zelf
    hing (dan komen zij in de ?-knoop daaronder). Verandert dit, dan worden zij opnieuw geplaatst. Een item en een
    onvolledig record geven ''. */
-function boomDraagt(r) {
+function boomVoorKinderen(r) {
   if (!isVolledig(r)) return '';
   const soort = gewoonVeld(r, 'soort');
   if (soort === 'item') return '';
@@ -3968,63 +3973,80 @@ function boomIn(boom, id, r) {
   k.add(id);
 }
 function boomWijst(boom, id, r) {
-  const oud = boom.basis.get(id), nieuw = boomBasis(r);
+  const oud = boom.doel.get(id), nieuw = boomDoel(r);
   if (oud === nieuw) return;
   if (oud !== undefined) { const w = boom.wijst.get(oud); w.delete(id); if (!w.size) boom.wijst.delete(oud); }
-  if (nieuw === undefined) { boom.basis.delete(id); return; }
-  boom.basis.set(id, nieuw);
+  if (nieuw === undefined) { boom.doel.delete(id); return; }
+  boom.doel.set(id, nieuw);
   let w = boom.wijst.get(nieuw); if (!w) { w = new Set(); boom.wijst.set(nieuw, w); } w.add(id);
 }
-/* Wie naar dit id wijst opnieuw plaatsen; van een weggegooide map of lijst daaronder ook wie dáárnaar wijst (hun plaats
-   loopt via zijn ouder). gezien voorkomt een kring: een ouderveld kan naar een record van de verkeerde soort wijzen. */
-function boomHerplaats(boom, id, gezien) {
+/* Wie naar dit id wijst opnieuw plaatsen. Dieper alleen waar de plaats via een weggegooide ouder loopt, en dat is
+   hooguit twee lagen: onder een weggegooide map een weggegooide lijst (met zijn items). `onder` zegt hoe diep we
+   zijn ('top', 'map' of 'lijst'); zo kan een keten van ouders van de verkeerde soort de kern niet laten vastlopen. */
+function boomHerplaats(boom, id, onder) {
   const w = boom.wijst.get(id);
-  if (!w || gezien.has(id)) return;
-  gezien.add(id);
-  for (const kind of Array.from(w)) {
+  if (!w) return;
+  for (const kind of w) {
     const r = boom.rec.get(kind);
     boomUit(boom, kind); boomIn(boom, kind, r);
-    if (!isLevend(r) && boomDraagt(r) !== '') boomHerplaats(boom, kind, gezien);
+    if (isLevend(r) || !isVolledig(r)) continue;
+    const soort = gewoonVeld(r, 'soort');
+    if (soort === 'lijst' && onder !== 'lijst') boomHerplaats(boom, kind, 'lijst');
+    else if (soort === 'map' && onder === 'top') boomHerplaats(boom, kind, 'map');
   }
 }
-/* Eén record in de boom zetten, vervangen of weghalen (record undefined). */
+/* Eén record in de index vervangen door hoe de gebruiker het nu ziet. */
 function boomBij(boom, id, record) {
-  moetBoom(boom);
-  if (record !== undefined && (!RECORDS.has(record) || record.id !== id)) syncFout('dit record hoort niet bij dit id of is niet door de kern gemaakt');
   const oud = boom.rec.get(id);
   if (oud === record) return;
   if (record === undefined) boom.rec.delete(id); else boom.rec.set(id, record);
-  if (boom.vuil) return;
   boomWijst(boom, id, record);
   boomUit(boom, id); boomIn(boom, id, record);
-  if (boomDraagt(oud) !== boomDraagt(record)) boomHerplaats(boom, id, new Set());
+  if (boomVoorKinderen(oud) !== boomVoorKinderen(record)) boomHerplaats(boom, id, 'top');
 }
-/* De boom bijwerken voor een rij ids, met de records zoals de gebruiker ze nu ziet (de stand, met de wachtlaag als
-   die er is). Na een ronde: de ids van de ronde; na een nieuwe wachtlaag: de ids van de oude en de nieuwe laag. */
-function boomVerversen(boom, ids, stand, laag) {
-  moetBoom(boom);
-  for (const id of ids) boomBij(boom, id, recordVan(stand, laag, id));
+/* De index bijwerken voor een rij ids, met `laag` als de wachtlaag waardoor voortaan gekeken wordt (of null). Gaat
+   er halverwege iets mis, dan is de index niet meer te vertrouwen: hij wordt bij de volgende vraag opnieuw opgebouwd. */
+function boomWerkBij(boom, lijsten, laag) {
+  const boven = laag ? laag.records : null, onder = boom.stand.records;
+  boom.laag = laag;
+  if (boom.vuil) return;
+  try {
+    for (const ids of lijsten) for (const id of ids) boomBij(boom, id, (boven && boven.get(id)) || onder.get(id));
+  } catch (e) { boom.vuil = true; throw e; }
 }
-/* De index in één gang opbouwen: alleen de eerste keer na boomVan. */
-function boomKlaar(boom) {
-  moetBoom(boom);
-  if (!boom.vuil) return;
-  boom.plaats = new Map(); boom.kind = new Map(); boom.basis = new Map(); boom.wijst = new Map();
-  for (const [id, r] of boom.rec) { boomWijst(boom, id, r); boomIn(boom, id, r); }
-  boom.vuil = false;
+/* Na standBijwerken: de records van de ronde, en die van de wachtlaag waardoor gekeken werd (die is nu verouderd). */
+function boomNaRonde(stand, ronde) {
+  const boom = STAND_BOOM.get(stand);
+  if (boom) boomWerkBij(boom, boom.laag ? [boom.laag.records.keys(), ronde.records.keys()] : [ronde.records.keys()], null);
 }
-/* Het niveau van een knoop: 'wortel', 'context', 'map', 'lijst' of 'item'; '' als het geen knoop is. */
+/* Vóór elke vraag: is dit een boom, en kijkt hij door de gevraagde wachtlaag (of door geen)? Zo niet, dan eerst
+   bijwerken voor de records van de oude en de nieuwe laag. De eerste keer (en na een fout) alles in één gang. */
+function boomZicht(boom, laag) {
+  if (!BOMEN.has(boom)) syncFout('dit is geen boom van boomVan');
+  const l = laag || null;
+  if (l) moetWachtlaag(boom.stand, l);
+  if (boom.vuil) {
+    boom.laag = l; boom.rec = new Map(boom.stand.records); boom.plaats = new Map(); boom.kind = new Map(); boom.doel = new Map(); boom.wijst = new Map();
+    if (l) for (const [id, r] of l.records) boom.rec.set(id, r);
+    for (const [id, r] of boom.rec) { boomWijst(boom, id, r); boomIn(boom, id, r); }
+    boom.vuil = false;
+  } else if (l !== boom.laag) boomWerkBij(boom, [boom.laag ? boom.laag.records.keys() : BOOM_LEEG, l ? l.records.keys() : BOOM_LEEG], l);
+}
+/* Het niveau van een knoop: 'wortel', 'context', 'map', 'lijst' of 'item'; '' als het geen knoop is. Een ?-knoop is
+   `000`, `0000` of `00000`, of één of twee nullen voor het id van een volledig record van het goede niveau. */
 function boomNiveau(boom, knoop) {
   if (knoop === '') return 'wortel';
-  if (typeof knoop !== 'string') return '';
-  if (knoop === '000') return 'context';
-  if (knoop[0] !== '0') { const r = boom.rec.get(knoop); return isVolledig(r) ? gewoonVeld(r, 'soort') : ''; }
-  const onder = boomNiveau(boom, knoop.slice(1));
-  return onder === 'context' ? 'map' : onder === 'map' ? 'lijst' : '';
+  if (typeof knoop !== 'string' || knoop.length > SYNC_MAX_ID + 2) return '';
+  let nullen = 0;
+  while (knoop[nullen] === '0') nullen++;
+  if (nullen === knoop.length) return nullen === 3 ? 'context' : nullen === 4 ? 'map' : nullen === 5 ? 'lijst' : '';
+  const r = boom.rec.get(knoop.slice(nullen)), soort = isVolledig(r) ? gewoonVeld(r, 'soort') : '';
+  if (nullen === 0) return soort;
+  return soort === 'context' ? (nullen === 1 ? 'map' : nullen === 2 ? 'lijst' : '') : soort === 'map' && nullen === 1 ? 'lijst' : '';
 }
 /* De plaats van een knoop (W5): '' is de wortel; null als hij geen plaats heeft. */
-function boomPlaats(boom, knoop) {
-  boomKlaar(boom);
+function boomPlaats(boom, knoop, laag) {
+  boomZicht(boom, laag);
   if (knoop === '000') return '';
   if (typeof knoop !== 'string' || knoop === '') return null;
   if (knoop[0] === '0') return boomNiveau(boom, knoop) ? knoop.slice(1) : null;
@@ -4032,15 +4054,20 @@ function boomPlaats(boom, knoop) {
   return isVolledig(r) ? boomRecordplaats(boom.rec, r) : null;
 }
 /* Is een ?-knoop in beeld (W8): heeft hij een kind, een ?-knoop die zelf in beeld is meegeteld? */
-function boomInBeeld(boom, knoop) {
-  boomKlaar(boom);
+function boomInBeeld(boom, knoop, laag) {
+  boomZicht(boom, laag);
   const niveau = typeof knoop === 'string' && knoop[0] === '0' ? boomNiveau(boom, knoop) : '';
   if (!niveau) return false;
-  return boom.kind.has(knoop) || (niveau !== 'lijst' && boomInBeeld(boom, '0' + knoop));
+  if (boom.kind.has(knoop)) return true;
+  return niveau === 'context' ? boom.kind.has('0' + knoop) || boom.kind.has('00' + knoop) : niveau === 'map' && boom.kind.has('0' + knoop);
 }
-/* De geldige plek van een levend record (W7): het getal, of null. */
-function boomGeldigePlek(boom, id) {
-  boomKlaar(boom);
+/* De geldige plek van een levend record (W7): het getal, of null. Kijkt niet naar `fav`: of een map of lijst zijn
+   plek ook gebruikt, zegt alleen `metPlek` van boomKinderen (een plek op een niet-favoriet doet niets). */
+function boomGeldigePlek(boom, id, laag) {
+  boomZicht(boom, laag);
+  return boomPlek(boom, id);
+}
+function boomPlek(boom, id) {
   const p = boom.plaats.get(id);
   if (p === undefined) return null;
   const r = boom.rec.get(id), m = /^(.+) ([1-9]\d{0,3})$/.exec(gewoonVeld(r, 'volgorde')), soort = gewoonVeld(r, 'soort');
@@ -4050,16 +4077,16 @@ function boomGeldigePlek(boom, id) {
   return m[1][0] !== '0' && m[1] === p ? +m[2] : null;
 }
 /* De kinderen van een knoop, gegroepeerd (W9): { metPlek, zonderPlek, overige, laag, vraag }. Op naam sorteren doet
-   het scherm; hier staat alles op id, en metPlek op de plek. */
-function boomKinderen(boom, knoop) {
-  boomKlaar(boom);
+   het scherm; hier staat alles op id, en metPlek op de plek. Er wordt bij elke vraag opnieuw gesorteerd. */
+function boomKinderen(boom, knoop, laag) {
+  boomZicht(boom, laag);
   const niveau = boomNiveau(boom, knoop), uit = { metPlek: [], zonderPlek: [], overige: [], laag: [], vraag: null };
   if (!niveau || niveau === 'item') return uit;
   const ids = Array.from(boom.kind.get(knoop) || BOOM_LEEG).sort(), plek = new Map();
   for (const id of ids) {
     const r = boom.rec.get(id);
     if (niveau === 'lijst') { uit.overige.push(id); continue; }
-    const fav = niveau === 'wortel' || gewoonVeld(r, 'fav') === '1', n = fav ? boomGeldigePlek(boom, id) : null;
+    const fav = niveau === 'wortel' || gewoonVeld(r, 'fav') === '1', n = fav ? boomPlek(boom, id) : null;
     if (n !== null) { plek.set(id, n); uit.metPlek.push(id); }
     else if (fav) uit.zonderPlek.push(id);
     else if (gewoonVeld(r, 'prio') === 'laag') uit.laag.push(id);
@@ -4067,7 +4094,7 @@ function boomKinderen(boom, knoop) {
   }
   uit.metPlek.sort((a, b) => plek.get(a) - plek.get(b)); // sorteren houdt gelijke op hun plek: die staan al op id
   const vraag = niveau === 'wortel' ? '000' : niveau === 'lijst' ? '' : '0' + knoop;
-  if (vraag && boomInBeeld(boom, vraag)) uit.vraag = vraag;
+  if (vraag && boomInBeeld(boom, vraag, laag)) uit.vraag = vraag;
   return uit;
 }
 /* == einde Synckern == */

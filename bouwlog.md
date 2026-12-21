@@ -2180,3 +2180,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   hem wijst.
 - De onafhankelijke schrijver heeft de referentie uitgebreid; kern en referentie gaven geen verschil. 210 controles,
   52 nieuwe mutaties (alle gevangen).
+
+## 18ir — 1352965-001: synckern, de boom na review 17 (21 dec)
+- Review 17 op stap A3a: geen ernstige bevinding, één belangrijke (een boom die door de aanroeper wordt bijgewerkt,
+  veroudert stil als die een record vergeet; aangetoond met wachtlaagErbij), negen kleine, vier vragen.
+- De boom hoort nu bij een stand en houdt zichzelf bij: standBijwerken werkt hem bij, en elke vraag noemt de
+  wachtlaag waardoor gekeken wordt. boomNieuw, boomBij en boomVerversen zijn er voor de aanroeper niet meer.
+- Opnieuw plaatsen gaat hooguit drie lagen diep; het niveau van een knoop zonder recursie; de lengte van een rij ook
+  in voortLees en handelingenLees één keer gelezen.
+- Tests: 216 controles; vaste gevallen voor de gaten die de reviewer vond; de generator voor bossen heeft een zware
+  stand; drie verhoudingscontroles meten tot drie keer; mutaties.py geeft een mutatie vijf minuten. 503 mutaties, alle
+  gevangen (alle opnieuw gedraaid).

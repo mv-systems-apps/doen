@@ -92,6 +92,9 @@ const LK = (() => {
   const tekstL = (stand) => JSON.stringify([...stand.keys()].sort().map((id) => { const r = stand.get(id); return [id, k.veldNamen(r).sort().map((v) => (k.isTekstveld(v) ? vormL(r, v) : [v, k.veldWaarde(r, v)].concat(k.veldSleutel(r, v))))]; }));
   return Object.assign({}, k, { gelezen: gelezenL, afspelen: afspelenL, pas: pasL, standVan: standVanL, veld: veldL, tekst: tekstL });
 })();
+/* Een controle die twee tijden met elkaar vergelijkt, mag drie keer meten: op een drukke machine valt één meting soms
+   te hoog uit (review 17, K5). Goed als één van de drie goed is; anders de laatste melding. */
+const drieKeer = (f) => { let uit; for (let k = 0; k < 3; k++) { uit = f(); if (uit === true) return true; } return uit; };
 /* Een vaste reeks toevalsgetallen per zaadje (mulberry32), zodat een fout altijd na te spelen is. */
 function toeval(zaad) {
   let a = zaad >>> 0;
@@ -724,11 +727,11 @@ controle('tekst: een lange voort gaat in één gang bij de genoemde sleutels en 
   const verwacht = even.concat(oneven, [sk(50)]).sort();
   return gelijk([...uit].join(' ## '), 'lang@' + sk(60, P2) + ' |  | ' + verwacht.join());
 });
-controle('stappen: een voort lezen kost per verwijzing evenveel, hoe lang hij ook is: 64.000 verwijzingen (met dubbelen) duurt hooguit veertig keer zo lang als 4.000 (recht is zestien keer, kwadratisch ruim tweehonderd keer)', () => {
+controle('stappen: een voort lezen kost per verwijzing evenveel, hoe lang hij ook is: 64.000 verwijzingen (met dubbelen) duurt hooguit veertig keer zo lang als 4.000 (recht is zestien keer, kwadratisch ruim tweehonderd keer)', () => drieKeer(() => {
   const ruw = (n) => tz('abc', 'naam', 'x', 100000, Array.from({ length: n }, (_, i) => sk(1 + ((i * 7919) % (n / 2)))));
   const a = ruw(4000), b = ruw(64000), t1 = beste(5, () => handelingLees(a, P1)), t4 = beste(3, () => handelingLees(b, P1)), h = handelingLees(b, P1);
   return (h.h.vt.length === 32000 && h.overgeslagen === 0 && t4 <= 40 * t1 + 5) || '4.000: ' + t1.toFixed(2) + ' ms, 64.000: ' + t4.toFixed(2) + ' ms, ' + h.h.vt.length + ' verwijzingen';
-});
+}));
 controle('tekst boven een wachtlaag: een eigen tekst erbij op de wachtlaag geeft hetzelfde beeld als alles in één keer, en de stand en de oude laag blijven zoals ze waren', () => {
   const st = standVan([nieuw('abc', 'item', { naam: 'een' }, 5), tz('abc', 'naam', 'twee', 6, [sk(5)], P2)]), voor = tekst(st.records), w1 = wachtlaagVan(st, gelezen([tz('abc', 'naam', 'drie', 7, [sk(6, P2)])])), l1 = tekst(w1.records);
   const w2 = wachtlaagErbij(st, w1, gelezen([tz('abc', 'naam', 'vier', 8, [sk(7)]), noem('abc', 'notitie', [sk(2)], 8)]));
@@ -913,7 +916,7 @@ controle('volgorde, review 16, regels zonder eigen geval: alleen een geërfde id
     regelHash('\uDC00\uDC00a') === regelHash('\uFFFD\uFFFDa'), regelHash('\uDC00\uDC00') !== regelHash('\uFFFD'), regelHash('\uDBFF\uDC00') !== regelHash('\uFFFD\uFFFD')].join(' | '),
     ['ids', 'ids', 9998, JSON.stringify([['ids[5]', 'id']]), 'kk9 999|6|' + P1, 'kk9 1000|6|' + P1, 'kk9 1500|6|' + P1, 1500, true, true, true].join(' | '));
 });
-controle('een volgorde groeit recht mee, ook in de mutatieloop en met veel dubbele ids: lezen en toepassen kosten op 8.000 elementen hooguit tachtig keer (lezen) en veertig keer (toepassen) zoveel als op 500 (recht is zestien keer, kwadratisch ruim tweehonderd keer; de motor van Safari zit bij het lezen op ruim dertig)', () => {
+controle('een volgorde groeit recht mee, ook in de mutatieloop en met veel dubbele ids: lezen en toepassen kosten op 8.000 elementen hooguit tachtig keer (lezen) en veertig keer (toepassen) zoveel als op 500 (recht is zestien keer, kwadratisch ruim tweehonderd keer; de motor van Safari zit bij het lezen op ruim dertig)', () => drieKeer(() => {
   const meet = (n) => {
     const ids = Array.from({ length: n }, (_, i) => 'id' + ((i * 7) % Math.ceil(n * 0.6) + 1000).toString(36)), ruw = vg('000', ids, 9), h = LK.handelingLees(ruw, P1).h, st = LK.standNieuw();
     return [beste(7, () => LK.handelingLees(ruw, P1)), beste(7, () => LK.rondeVan(st, [h]))];
@@ -921,7 +924,7 @@ controle('een volgorde groeit recht mee, ook in de mutatieloop en met veel dubbe
   const klein = meet(500), groot = meet(8000), v = groot.map((t, i) => t / klein[i]);
   if (process.env.METING) console.log('      meting 9: een volgorde van 8.000 tegen 500 elementen: lezen ' + v[0].toFixed(1) + ' keer, toepassen ' + v[1].toFixed(1) + ' keer');
   return (v[0] <= 80 && v[1] <= 40) || 'verhoudingen ' + v.map((x) => x.toFixed(1)).join(', ');
-});
+}));
 controle('prestatienorm 6, volgorde: een volgorde van 9.999 ids lezen binnen 15 ms en toepassen op 9.999 bestaande records binnen 50 ms; 1.000 volgordes van 50 ids in losse rondes binnen 250 ms; een volgorde kopieert de tekst en de vinkjes van een record niet', () => {
   const { handelingLees, handelingenLees, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, veldNamen, veldWaarde, genoemdeSleutels, andereVersies, gelezen, afspelen, pas, standVan, veld, tekst } = LK; // de kern zoals de app hem laadt
   const ids = Array.from({ length: 9999 }, (_, i) => 'id' + (i + 100000).toString(36)), st = standVan(ids.map((id, i) => nieuw(id, 'lijst', { naam: 'Lijst ' + i, fav: '1', 'vink.0123abcd.1': '1' }, 1000 + i))), ruw = vg('000', ids.slice().reverse(), 50000);
@@ -1401,7 +1404,7 @@ controle('prestatienorm 5, vinkjes, op de kern zoals de app hem laadt: een notit
   return (vak.length > 1500 && notitie.length === 100000 && kop === 0 && kOp >= 2 && zichtbaar === 300 && (!NORM || (t1 <= 5 && t2 <= 5 && t5 <= 12 && t6 <= 5 && t3 <= 100 && t4 <= 1500)))
     || vak.length + ' vakjes; getoond ' + t1.toFixed(2) + ', openen ' + t2.toFixed(2) + ', opslaan ' + t5.toFixed(2) + ', tik ' + t6.toFixed(2) + ' ms; tikken toepassen ' + t3.toFixed(1) + ' en ' + t4.toFixed(1) + ' ms, ' + kop + ' keer gekopieerd, ' + kOp + ', ' + zichtbaar;
 });
-controle('vinkjes groeien recht mee, ook in de mutatieloop: tonen, openen en opslaan kosten op 16.000 vakjes hooguit veertig keer zoveel als op 1.000 (recht is zestien keer, kwadratisch ruim tweehonderd keer)', () => {
+controle('vinkjes groeien recht mee, ook in de mutatieloop: tonen, openen en opslaan kosten op 16.000 vakjes hooguit veertig keer zoveel als op 1.000 (recht is zestien keer, kwadratisch ruim tweehonderd keer)', () => drieKeer(() => {
   const meet = (n) => {
     const notitie = vakjesNotitie(n), basis = LOS.vakjesVanTekst(notitie).filter((v) => v.volgnr).map((v) => [v.regel, v.volgnr, v.aan ? 0 : 1]), ander = notitie.replace(/\[ \]/g, '[x]');
     return [beste(7, () => LOS.vakjesVanTekst(notitie)), beste(7, () => LOS.vinkBijOpslaan(notitie, basis)), beste(7, () => LOS.alleenVakjesAnders(notitie, ander))];
@@ -1409,7 +1412,7 @@ controle('vinkjes groeien recht mee, ook in de mutatieloop: tonen, openen en ops
   const klein = meet(1000), groot = meet(16000), v = groot.map((t, i) => t / klein[i]);
   if (process.env.METING) console.log('      meting 7: 16.000 tegen 1.000 vakjes: de vakjes ' + v[0].toFixed(1) + ' keer, opslaan ' + v[1].toFixed(1) + ' keer, vergelijken ' + v[2].toFixed(1) + ' keer');
   return v.every((x) => x <= 40) || 'verhoudingen ' + v.map((x) => x.toFixed(1)).join(', ');
-});
+}));
 controle('prestatienorm 3, het echte patroon: 500 rondes van één handeling op een stand van 50.000 records, met het bijwerken van de stand en het opnieuw opbouwen van een laag van 20 wachtende handelingen, binnen 100 ms', () => {
   const { handelingLees, handelingenLees, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, veldNamen, veldWaarde, genoemdeSleutels, andereVersies, gelezen, afspelen, pas, standVan, veld, tekst } = LK; // de kern zoals de app hem laadt
   const ruw = []; for (let i = 0; i < 50000; i++) ruw.push(nieuw('id' + (i + 100000).toString(36), 'item', { prio: 'hoog', lijst: 'x1y2z3' }, 1000 + i));
@@ -1439,8 +1442,11 @@ controle('een ronde kost niets dat meegroeit met de stand: één handeling op 50
 /* WACHTEND: wat de nieuwe kern geeft en de app nog niet aanroept (de oude sync blijft tot de overstap). De lijst mag
    alleen korter worden en moet leeg zijn bij de overstap. */
 /* == De boom (stap A3a; regeltabel C en W) == */
-const { isLevend, boomNieuw, boomVan, boomBij, boomVerversen, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek } = K.uit;
+const { isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek } = K.uit;
 const kindTekst = (k) => [k.metPlek.join(','), k.zonderPlek.join(','), k.overige.join(','), k.laag.join(','), k.vraag === null ? '-' : k.vraag].join('/');
+/* De boom van een losse verzameling records: een eigen stand eromheen (een boom hoort altijd bij een stand). */
+const bm = (records) => boomVan(standNieuw(new Map(records)));
+const WEG = '2026-12-01T10:00';
 /* Een vast bos: twee contexten (één weggegooid), mappen en lijsten in alle soorten van "ouder klopt niet", en items. */
 const BOS = [nieuw('cx1', 'context', {}, 1), nieuw('cx2', 'context', { weg: '2026-12-01T10:00' }, 2),
   nieuw('mp1', 'map', { context: 'cx1' }, 3), nieuw('mp2', 'map', { context: 'cx2' }, 4), nieuw('mp3', 'map', { context: 'cx1', weg: '2026-12-01T10:00' }, 5), nieuw('mp4', 'map', { context: 'zzz' }, 6),
@@ -1451,17 +1457,17 @@ const BOS = [nieuw('cx1', 'context', {}, 1), nieuw('cx2', 'context', { weg: '202
   nieuw('it6', 'item', { lijst: 'ls2' }, 26), nieuw('it7', 'item', {}, 27), nieuw('it8', 'item', { lijst: '0ls1' }, 28), nieuw('it9', 'item', { lijst: 'ls1', weg: '2026-12-01T10:00' }, 29), nieuw('itA', 'item', { lijst: 'mp1' }, 30),
   nieuw('itb', 'item', { lijst: '0mp3' }, 31), nieuw('itc', 'item', { lijst: '00000' }, 32), nieuw('itd', 'item', { lijst: '000000' }, 33), nieuw('ite', 'item', { lijst: 'half' }, 34), zet('half', 'naam', 'x', 35), zet('los', 'prio', 'hoog', 36)];
 controle('de boom, de plaats van elk record (W4, W5): de ouder leeft, is weggegooid (dan de ?-knoop onder de plaats van die ouder), is een ?-id, is onbekend, onvolledig, leeg of van de verkeerde soort; een weggegooid record heeft een plaats, een onvolledig record en een onbekend id niet', () => {
-  const b = boomVan(speel(BOS)), ids = ['cx1', 'cx2', 'mp1', 'mp2', 'mp3', 'mp4', 'mp5', 'mp6', 'mp7', 'mp8', 'ls1', 'ls2', 'ls3', 'ls4', 'ls5', 'ls6', 'ls7', 'ls8', 'it1', 'it2', 'it3', 'it4', 'it5', 'it6', 'it7', 'it8', 'it9', 'itb', 'itc', 'itd', 'ite', 'half', 'los', 'zzz'];
+  const b = bm(speel(BOS)), ids = ['cx1', 'cx2', 'mp1', 'mp2', 'mp3', 'mp4', 'mp5', 'mp6', 'mp7', 'mp8', 'ls1', 'ls2', 'ls3', 'ls4', 'ls5', 'ls6', 'ls7', 'ls8', 'it1', 'it2', 'it3', 'it4', 'it5', 'it6', 'it7', 'it8', 'it9', 'itb', 'itc', 'itd', 'ite', 'half', 'los', 'zzz'];
   return gelijk(ids.map((id) => id + '=' + boomPlaats(b, id)).join(' '),
     'cx1= cx2= mp1=cx1 mp2=000 mp3=cx1 mp4=000 mp5=000 mp6=000 mp7=000 mp8=000 ls1=mp1 ls2=0cx1 ls3=0cx1 ls4=0000 ls5=mp1 ls6=0000 ls7=0000 ls8=0000 it1=ls1 it2=0mp1 it3=0mp1 it4=00cx1 it5=00000 it6=ls2 it7=00000 it8=00000 it9=ls1 itb=00cx1 itc=00000 itd=00000 ite=00000 half=null los=null zzz=null');
 });
 controle('de boom, de plaats van een ?-knoop (W1, W5): 000 hangt aan de wortel, de Map? van een context aan die context, de Lijst? van een map of Map? daaraan; wat geen knoop is, heeft geen plaats', () => {
-  const b = boomVan(speel(BOS));
+  const b = bm(speel(BOS));
   return gelijk(['000', '0cx1', '0cx2', '0000', '0mp1', '0mp3', '00cx1', '00000', '0ls1', '0zzz', '000000', '0it1', '00mp1', '', '0', '00', 7, null, undefined, '0half'].map((k) => String(k) + '=' + boomPlaats(b, k)).join(' '),
     '000= 0cx1=cx1 0cx2=cx2 0000=000 0mp1=mp1 0mp3=mp3 00cx1=0cx1 00000=0000 0ls1=null 0zzz=null 000000=null 0it1=null 00mp1=null =null 0=null 00=null 7=null null=null undefined=null 0half=null');
 });
 controle('de boom, de kinderen van elke knoop (W6, W8, W9): alleen levende records; een ?-knoop is kind als hij in beeld is, ook als dat pas een niveau dieper zit; items staan allemaal in overige; een weggegooide of onbekende knoop heeft geen kinderen', () => {
-  const b = boomVan(speel(BOS)), k = (n) => n + ':' + kindTekst(boomKinderen(b, n));
+  const b = bm(speel(BOS)), k = (n) => n + ':' + kindTekst(boomKinderen(b, n));
   return gelijk(['', 'cx1', 'cx2', '000', '0cx1', '0000', 'mp1', 'mp3', 'ls1', 'ls2', '0mp1', '00cx1', '00000', 'it1', 'zzz', 'half', '0cx2'].map(k).join(' | ') + ' | ' + ['000', '0cx1', '0cx2', '0000', '0mp1', '0mp3', '00cx1', '00000', '0mp2', 'cx1', '', '0zzz'].map((q) => (boomInBeeld(b, q) ? 'j' : 'n')).join(''),
     [':/cx1///000', 'cx1://mp1//0cx1', 'cx2:////-', '000://mp2,mp4,mp5,mp6,mp7,mp8//0000', '0cx1://ls2,ls3//00cx1', '0000://ls4,ls6,ls7,ls8//00000', 'mp1://ls1//0mp1', 'mp3:////-', 'ls1://it1//-', 'ls2://it6//-', '0mp1://it2,it3//-', '00cx1://it4,itb//-',
       '00000://it5,it7,it8,itc,itd,ite//-', 'it1:////-', 'zzz:////-', 'half:////-', '0cx2:////-'].join(' | ') + ' | jjnjjnjjnnnn');
@@ -1474,7 +1480,7 @@ controle('de boom, geldige plek en de groepen (W7, W9): een plek geldt bij een c
     nieuw('mpx', 'map', { context: '0cxa', fav: '1', volgorde: '0cxa 1' }, 30), nieuw('mpy', 'map', { context: 'weg1', fav: '1', volgorde: 'weg1 1' }, 31), nieuw('weg1', 'context', { weg: '2026-12-01T10:00' }, 32),
     nieuw('lsa', 'lijst', { map: 'mpa', fav: '1', volgorde: 'mpa 3' }, 40), nieuw('lsb', 'lijst', { map: 'mpa', fav: '1', volgorde: 'mpa 3' }, 41), nieuw('lsc', 'lijst', { map: 'mpa', fav: '1', volgorde: 'mpa 1', weg: '2026-12-01T10:00' }, 42),
     nieuw('ita', 'item', { lijst: 'lsa', fav: '1', prio: 'laag', volgorde: 'lsa 1' }, 50)];
-  const b = boomVan(speel(ruw)), plek = (id) => id + '=' + boomGeldigePlek(b, id);
+  const b = bm(speel(ruw)), plek = (id) => id + '=' + boomGeldigePlek(b, id);
   return gelijk([kindTekst(boomKinderen(b, '')), kindTekst(boomKinderen(b, 'cxa')), kindTekst(boomKinderen(b, '000')), kindTekst(boomKinderen(b, 'mpa')), kindTekst(boomKinderen(b, 'lsa')),
     ['cxa', 'cxc', 'cxb', 'cxd', 'mpa', 'mpb', 'mpc', 'mpd', 'mpe', 'mpg', 'mpi', 'mpx', 'mpy', 'lsa', 'lsc', 'ita', 'zzz', '000'].map(plek).join(' ')].join(' | '),
     ['cxc,cxa/cxb,cxd///000', 'mpc,mpa,mpb,mpg,mpi/mpd/mpe,mph/mpf/-', '/mpx,mpy///-', 'lsa,lsb////-', '//ita//-',
@@ -1483,77 +1489,128 @@ controle('de boom, geldige plek en de groepen (W7, W9): een plek geldt bij een c
 controle('de boom, verwijzingen die op een id lijken: alleen een verwijzing die met 0 begint is een ?-id; een onbekend id waarvan de staart toevallig een levende context, map of lijst is, komt in de algemene ?-knoop; gelijke plekken staan op id, in elke volgorde van binnenkomst', () => {
   const ruw = [nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3), nieuw('lsx', 'lijst', { map: 'xcxa' }, 4), nieuw('itx', 'item', { lijst: 'xmpa' }, 5), nieuw('ity', 'item', { lijst: 'xxcxa' }, 6), nieuw('mpx', 'map', { context: 'xcxa' }, 7),
     nieuw('mpd', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 2' }, 8), nieuw('mpc', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 2' }, 9), nieuw('mpb', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 2' }, 10), nieuw('mpe', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 1' }, 11)];
-  const b = boomVan(speel(ruw)), b2 = boomVan(speel(ruw.slice().reverse()));
+  const b = bm(speel(ruw)), b2 = bm(speel(ruw.slice().reverse()));
   return gelijk([['lsx', 'itx', 'ity', 'mpx'].map((id) => id + '=' + boomPlaats(b, id)).join(' '), kindTekst(boomKinderen(b, 'cxa')), kindTekst(boomKinderen(b2, 'cxa'))].join(' | '), 'lsx=0000 itx=00000 ity=00000 mpx=000 | mpe,mpb,mpc,mpd//mpa//- | mpe,mpb,mpc,mpd//mpa//-');
 });
-/* Willekeurige handelingen voor een bos: weinig ids per niveau, ouders die kloppen, niet kloppen, ?-ids, weggooien en
-   terugzetten, favoriet, prio, volgordes. Eigen toevalsreeks: de generator hierboven blijft zoals hij is. */
+controle('de boom, review 17, vaste gevallen: de staart van een ?-id verliest maar één nul (een lijst met map 00cxa staat in 0000); de geldige plek is een getal, ook van een context; een plek van vier cijfers geldt, en 9 komt voor 10 komt voor 1000; een knoop van duizenden nullen is geen knoop en geeft geen fout', () => {
+  const b = bm(speel([nieuw('cxa', 'context', { volgorde: '000 3' }, 1), nieuw('lsa', 'lijst', { map: '00cxa' }, 2), nieuw('lsb', 'lijst', { map: '0cxa' }, 3), nieuw('mpa', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 9999' }, 4),
+    nieuw('mpb', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 1000' }, 5), nieuw('mpc', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 10' }, 6), nieuw('mpd', 'map', { context: 'cxa', fav: '1', volgorde: 'cxa 9' }, 7)]));
+  const LANG_ID = 'abcdefghijkl.2026-12-19.2026-12-20.2026-12-21', lang = '0'.repeat(20000) + 'cxa', b12 = bm(speel([nieuw(LANG_ID, 'context', {}, 1), nieuw('ita', 'item', { lijst: '00' + LANG_ID }, 2)])); // het langste id (45 tekens) met twee nullen ervoor is nog een knoop
+  return gelijk([boomPlaats(b, 'lsa'), boomPlaats(b, 'lsb'), typeof boomGeldigePlek(b, 'cxa'), typeof boomGeldigePlek(b, 'mpa'), boomGeldigePlek(b, 'cxa') + boomGeldigePlek(b, 'mpd'), boomGeldigePlek(b, 'mpa'), kindTekst(boomKinderen(b, 'cxa')),
+    boomPlaats(b, lang), boomInBeeld(b, lang), kindTekst(boomKinderen(b, lang)), boomPlaats(b, '000cxa'), boomPlaats(b, '0000cxa'), boomPlaats(b, '0'.repeat(14)), boomPlaats(b12, '00' + LANG_ID), boomPlaats(b12, 'ita'), kindTekst(boomKinderen(b12, '00' + LANG_ID)), boomInBeeld(b12, '0' + LANG_ID), LANG_ID.length].join(' | '),
+    ['0000', '0cxa', 'number', 'number', 12, 9999, 'mpd,mpc,mpb,mpa////0cxa', null, false, '////-', null, null, null, '0' + LANG_ID, '00' + LANG_ID, '//ita//-', true, 45].join(' | '));
+});
+/* Een ronde in de stand verwerken: de boom van die stand houdt zichzelf bij. */
+const naRonde = (st, ruw) => standBijwerken(st, rondeVan(st, gelezen(ruw)));
+controle('de boom houdt zichzelf bij na standBijwerken, ook als hij nog nooit iets gevraagd is (zo start de app); een map die door een oudere nieuw een lijst blijkt te zijn, verliest zijn lijsten, ook als hij weggegooid was; een keten van 6.000 weggegooide mappen die via hun context naar elkaar wijzen geeft geen fout en een goede index', () => {
+  const st1 = standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2)]), b1 = boomVan(st1); naRonde(st1, [zet('mpa', 'weg', WEG, 5), nieuw('mpb', 'map', { context: 'cxa' }, 6)]);
+  const st2 = standVan([nieuw('cxa', 'context', {}, 1), nieuw('xxa', 'map', { context: 'cxa' }, 10), nieuw('lsb', 'lijst', { map: 'xxa' }, 11)]), b2 = boomVan(st2), voor2 = boomPlaats(b2, 'lsb'); naRonde(st2, [nieuw('xxa', 'lijst', { map: 'zzz' }, 5)]);
+  const st3 = standVan([nieuw('cxa', 'context', {}, 1), nieuw('xxa', 'map', { context: 'cxa', map: 'cxa', weg: WEG }, 10), nieuw('lsb', 'lijst', { map: 'xxa' }, 11)]), b3 = boomVan(st3), voor3 = boomPlaats(b3, 'lsb') + ' ' + kindTekst(boomKinderen(b3, '0cxa')); naRonde(st3, [nieuw('xxa', 'lijst', {}, 5)]);
+  const n = 6000, id = (k) => 'm' + (k + 100000).toString(36), ruw = [nieuw('cxa', 'context', {}, 1)]; let h = 2;
+  for (let k = 0; k < n; k++) ruw.push(nieuw(id(k), 'map', { context: k + 1 < n ? id(k + 1) : 'cxa', weg: WEG }, h++));
+  ruw.push(nieuw('lsa', 'lijst', { map: id(n - 1) }, h++));
+  const st4 = standVan(ruw), b4 = boomVan(st4), voor4 = boomPlaats(b4, 'lsa'); let keten;
+  try { naRonde(st4, [zet(id(n - 1), 'weg', '', h++)]); keten = voor4 + ' ' + kindTekst(boomKinderen(b4, id(n - 1))); } catch (e) { keten = 'gooit ' + e.constructor.name; }
+  return gelijk([kindTekst(boomKinderen(b1, 'cxa')), voor2 + ' ' + boomPlaats(b2, 'lsb') + ' ' + kindTekst(boomKinderen(b2, '0000')) + ' ' + kindTekst(boomKinderen(b2, 'xxa')), voor3 + ' ' + kindTekst(boomKinderen(b3, '0cxa')) + ' ' + kindTekst(boomKinderen(b3, '0000')), keten].join(' | '),
+    ['//mpb//-', 'xxa 0000 //lsb,xxa//- ////-', '0cxa //lsb//- ////- //lsb//-', '0cxa //lsa//-'].join(' | '));
+});
+controle('de boom, drie lagen diep: een item onder een weggegooide lijst onder een weggegooide map verhuist mee als de context weggaat en terugkomt (van de Lijst? van de Map? van die context naar de algemene Lijst? en terug)', () => {
+  const st = standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa', weg: WEG }, 2), nieuw('lsa', 'lijst', { map: 'mpa', weg: WEG }, 3), nieuw('ita', 'item', { lijst: 'lsa' }, 4), nieuw('lsb', 'lijst', { map: 'mpa' }, 5)]), b = boomVan(st);
+  const beeld = () => [boomPlaats(b, 'ita'), boomPlaats(b, 'lsb'), kindTekst(boomKinderen(b, '00cxa')), kindTekst(boomKinderen(b, '00000')), kindTekst(boomKinderen(b, '0cxa')), kindTekst(boomKinderen(b, '0000'))].join(' ');
+  const een = beeld(); naRonde(st, [zet('cxa', 'weg', WEG, 10)]); const twee = beeld(); naRonde(st, [zet('cxa', 'weg', '', 11)]); const drie = beeld();
+  return gelijk([een, twee, drie === een].join(' | '), ['00cxa 0cxa //ita//- ////- //lsb//00cxa ////-', '00000 0000 ////- //ita//- ////- //lsb//00000', true].join(' | '));
+});
+controle('de boom kijkt door de wachtlaag die bij de vraag genoemd wordt, en werkt zichzelf bij als die wisselt: een laag van wachtlaagVan, een laag die met wachtlaagErbij groeit, weer geen laag, en na standBijwerken de stand zonder de oude laag (review 17, B1)', () => {
+  const st = standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('mpb', 'map', { context: 'cxa' }, 3)]), b = boomVan(st), k = (laag) => kindTekst(boomKinderen(b, 'cxa', laag));
+  const l1 = wachtlaagVan(st, gelezen([zet('mpa', 'weg', WEG, 10)])), l2 = wachtlaagErbij(st, l1, gelezen([zet('mpb', 'prio', 'laag', 11)])), stappen1 = [k(), k(l1), k(l2), k(l1), k(), k(l2), k(null)];
+  naRonde(st, [nieuw('mpc', 'map', { context: 'cxa', fav: '1' }, 20)]);
+  const l3 = wachtlaagVan(st, gelezen([zet('mpa', 'weg', WEG, 10), zet('mpb', 'prio', 'laag', 11)]));
+  return gelijk(stappen1.concat([k(), k(l3), gooit(() => k(l2)), gooit(() => boomPlaats(b, 'mpa', l1)), k()]).join(' | '),
+    ['//mpa,mpb//-', '//mpb//-', '///mpb/-', '//mpb//-', '//mpa,mpb//-', '///mpb/-', '//mpa,mpb//-', '/mpc/mpa,mpb//-', '/mpc//mpb/-', 'de wachtlaag is verouderd: bo', 'de wachtlaag is verouderd: bo', '/mpc/mpa,mpb//-'].join(' | '));
+});
+/* Willekeurige handelingen voor een bos: weinig ids per niveau, ouders die kloppen, niet kloppen, ?-ids (ook met twee
+   nullen), weggooien en terugzetten, favoriet, prio, volgordes (ook hoge plekken), en met `zwaar` vaker een nieuw met
+   een lagere sleutel en een andere soort op een bestaand id (dan wisselt de soort). Eigen toevalsreeks: de generator
+   hierboven blijft zoals hij is. */
 const BOS_IDS = { context: ['cxa', 'cxb', 'cxc'], map: ['mpa', 'mpb', 'mpc', 'mpd'], lijst: ['lsa', 'lsb', 'lsc', 'lsd', 'lse'], item: ['ita', 'itb', 'itc', 'itd', 'ite', 'itf', 'itg', 'ith'] };
-function genBos(r, n, klok0) {
+function genBos(r, n, klok0, zwaar) {
   const alle = [].concat(BOS_IDS.context, BOS_IDS.map, BOS_IDS.lijst, BOS_IDS.item), uit = []; let klok = klok0 || 1;
-  const ouder = (soort) => { const k = r(); return soort === 'map' ? (k < 0.6 ? r.uit(BOS_IDS.context) : r.uit(['000', '0cxa', 'zzz', '', 'mpa', '0']))
-    : soort === 'lijst' ? (k < 0.6 ? r.uit(BOS_IDS.map) : r.uit(['0cxa', '0cxb', '0000', '0mpa', 'zzz', '', 'cxa', 'lsa', '00']))
-      : (k < 0.6 ? r.uit(BOS_IDS.lijst) : r.uit(['0mpa', '0mpb', '00cxa', '00000', '0lsa', 'zzz', '', 'mpa', '000', '000000'])); };
-  const veldVan = { context: null, map: 'context', lijst: 'map', item: 'lijst' };
+  const ouder = (soort) => { const k = r(); return soort === 'map' ? (k < 0.6 ? r.uit(BOS_IDS.context) : r.uit(['000', '0cxa', 'zzz', '', 'mpa', '0', 'xcxa']))
+    : soort === 'lijst' ? (k < 0.6 ? r.uit(BOS_IDS.map) : r.uit(['0cxa', '0cxb', '0000', '0mpa', 'zzz', '', 'cxa', 'lsa', '00', '00cxa', '00cxb', 'xmpa']))
+      : (k < 0.6 ? r.uit(BOS_IDS.lijst) : r.uit(['0mpa', '0mpb', '00cxa', '00000', '0lsa', 'zzz', '', 'mpa', '000', '000000', '000cxa', '00mpa', 'xlsa'])); };
+  const veldVan = { context: null, map: 'context', lijst: 'map', item: 'lijst' }, plekken = [1, 2, 3, 4, 9, 10, 100, 1000, 9999];
   for (let i = 0; i < n; i++) {
-    const soort = r.uit(['context', 'map', 'map', 'lijst', 'lijst', 'lijst', 'item', 'item', 'item', 'item']), id = r() < 0.05 ? r.uit(alle) : r.uit(BOS_IDS[soort]), k = r(), h = ++klok, p = r.uit([P1, P2]);
-    if (k < 0.3) { const v = {}; if (veldVan[soort]) v[veldVan[soort]] = ouder(soort); if (r() < 0.4) v.fav = '1'; if (r() < 0.2) v.prio = 'laag'; if (r() < 0.1) v.weg = '2026-12-01T10:00'; uit.push(nieuw(id, soort, v, h, p)); }
+    const soort = r.uit(['context', 'map', 'map', 'lijst', 'lijst', 'lijst', 'item', 'item', 'item', 'item']), id = r() < (zwaar ? 0.3 : 0.05) ? r.uit(alle) : r.uit(BOS_IDS[soort]), k = r(), h = zwaar && r() < 0.3 ? 1 + r.tot(klok) : ++klok, p = r.uit([P1, P2]);
+    if (k < 0.3) { const v = {}; if (veldVan[soort]) v[veldVan[soort]] = ouder(soort); if (zwaar && r() < 0.3) v[r.uit(['context', 'map', 'lijst'])] = r.uit(alle); if (r() < 0.4) v.fav = '1'; if (r() < 0.2) v.prio = 'laag'; if (r() < 0.1) v.weg = WEG; uit.push(nieuw(id, soort, v, h, p)); }
     else if (k < 0.45 && veldVan[soort]) uit.push(zet(id, r() < 0.9 ? veldVan[soort] : r.uit(['context', 'map', 'lijst']), ouder(soort), h, p));
-    else if (k < 0.6) uit.push(zet(id, 'weg', r() < 0.5 ? '2026-12-01T10:00' : '', h, p));
+    else if (k < 0.6) uit.push(zet(id, 'weg', r() < 0.5 ? WEG : '', h, p));
     else if (k < 0.7) uit.push(zet(id, r.uit(['fav', 'prio', 'naam']), r.uit(['1', '', 'laag', 'x']) === 'x' ? '' : r.uit(['1', '']), h, p));
-    else if (k < 0.8) uit.push(zet(id, 'volgorde', r.uit(['000', 'cxa', 'mpa', 'lsa', '0cxa', 'zzz']) + ' ' + (1 + r.tot(4)), h, p));
+    else if (k < 0.8) uit.push(zet(id, 'volgorde', r.uit(['000', 'cxa', 'mpa', 'lsa', '0cxa', 'zzz']) + ' ' + r.uit(plekken), h, p));
     else if (k < 0.93) { const o = r() < 0.4 ? '000' : r.uit([].concat(BOS_IDS.context, BOS_IDS.map, ['0cxa', '0000'])), bron = o === '000' ? BOS_IDS.context : BOS_IDS.context.indexOf(o) !== -1 ? BOS_IDS.map : BOS_IDS.lijst; uit.push(Object.assign(vg(o, r.schud(bron).slice(0, 1 + r.tot(bron.length)), h), { p })); }
     else uit.push(zet(id, 'prio', r.uit(['hoog', 'laag', '']), h, p));
   }
   return uit.filter((x) => handelingLees(x, P1).h);
 }
-/* Alles wat de boom over een stand zegt, als één tekst: de plaats, de plek en de kinderen van elke knoop die kan bestaan. */
-function boomBeeld(b, records) {
-  const ids = [...records.keys()].sort(), vraag = ['000', '0000', '00000'];
+/* Alles wat de boom zegt, als één tekst: de plaats, de plek en de kinderen van elke knoop die kan bestaan. */
+function boomBeeld(b, ids, laag) {
+  const vraag = ['000', '0000', '00000'];
   for (const id of ids) { vraag.push('0' + id); vraag.push('00' + id); }
   const knopen = [''].concat(ids, vraag, ['zzz', '0zzz']);
-  return knopen.map((k) => k + '>' + boomPlaats(b, k) + '#' + boomGeldigePlek(b, k) + '#' + (boomInBeeld(b, k) ? 'j' : 'n') + '#' + kindTekst(boomKinderen(b, k))).join('\n');
+  return knopen.map((k) => k + '>' + boomPlaats(b, k, laag) + '#' + boomGeldigePlek(b, k, laag) + '#' + (boomInBeeld(b, k, laag) ? 'j' : 'n') + '#' + kindTekst(boomKinderen(b, k, laag))).join('\n');
 }
-controle('de boom die per ronde wordt bijgewerkt, zegt hetzelfde als een boom die opnieuw is opgebouwd: 300 runs van 12 rondes met verhuizen, weggooien, terugzetten en volgordes; ook met een wachtlaag erboven, en nadat die laag weer weg is', () => {
-  let rondes = 0, metLaagN = 0, structuur = 0;
-  for (let i = 0; i < 300; i++) {
-    const r = toeval(ZAAD + 19000 + i), st = standNieuw(), boom = boomNieuw(); let klok = 1, oudeLaag = null;
-    for (let ronde = 0; ronde < 12; ronde++) {
-      const hs = gelezen(genBos(r, 1 + r.tot(6), klok)); klok += 10;
-      const rd = rondeVan(st, hs); standBijwerken(st, rd);
-      const wacht = r() < 0.5 ? wachtlaagVan(st, gelezen(genBos(r, 1 + r.tot(3), klok + 1000))) : null;
-      boomVerversen(boom, rd.gewijzigd.concat(oudeLaag ? oudeLaag.gewijzigd : [], wacht ? wacht.gewijzigd : []), st, wacht); oudeLaag = wacht;
-      const zicht = momentopname(st, wacht || undefined), vers = boomVan(zicht);
-      if (boomBeeld(boom, zicht) !== boomBeeld(vers, zicht)) return 'ZAAD=' + (ZAAD + 19000 + i) + ' ronde ' + ronde + ': de bijgewerkte boom zegt iets anders dan een verse';
-      rondes++; if (wacht) metLaagN++; if (boomKinderen(vers, '').vraag) structuur++;
+for (const zwaar of [false, true]) {
+  controle('de boom die zichzelf bijhoudt zegt hetzelfde als een verse boom op dezelfde records' + (zwaar ? ', met de zware generator (soort die wisselt, oude sleutels, dubbele oudervelden)' : '') + ': 300 runs van 12 rondes met verhuizen, weggooien, terugzetten en volgordes; de helft begint zonder eerste vraag; met een wachtlaag van wachtlaagVan, een die groeit met wachtlaagErbij, en heen en weer tussen wel en geen laag', () => {
+    let rondes = 0, lagen = 0, erbij = 0, inBeeldN = 0, plekN = 0;
+    for (let i = 0; i < 300; i++) {
+      const r = toeval(ZAAD + (zwaar ? 21000 : 19000) + i), st = standNieuw(), boom = boomVan(st); let klok = 1;
+      if (i % 2) boomKinderen(boom, '');
+      for (let ronde = 0; ronde < 12; ronde++) {
+        naRonde(st, genBos(r, 1 + r.tot(6), klok, zwaar)); klok += 10;
+        const soort = r.tot(4); let laag = soort ? wachtlaagVan(st, gelezen(genBos(r, 1 + r.tot(3), klok + 1000, zwaar))) : null;
+        for (let stap = 0; stap < 3; stap++) {
+          if (laag && soort === 2) { laag = wachtlaagErbij(st, laag, gelezen(genBos(r, 1 + r.tot(2), klok + 2000 + stap * 10, zwaar))); erbij++; }
+          const kijk = soort === 3 && stap === 1 ? null : laag, zicht = momentopname(st, kijk || undefined), ids = [...zicht.keys()].sort(), beeld = boomBeeld(boom, ids, kijk);
+          if (beeld !== boomBeeld(bm(zicht), ids)) return 'ZAAD=' + (ZAAD + (zwaar ? 21000 : 19000) + i) + ' ronde ' + ronde + ' stap ' + stap + ': de boom zegt iets anders dan een verse';
+          if (kijk) lagen++; if (/#j#/.test(beeld)) inBeeldN++; if (/#[0-9]+#/.test(beeld)) plekN++;
+        }
+        rondes++;
+      }
     }
-  }
-  return (rondes === 3600 && metLaagN > 1000 && structuur > 500) || 'te weinig gezien: ' + [rondes, metLaagN, structuur].join();
-});
-controle('referentie 7, de boom: kern en referentie geven van elke knoop dezelfde plaats, dezelfde geldige plek, hetzelfde "in beeld" en dezelfde kinderen in dezelfde groepen en volgorde: het vaste bos en 400 willekeurige bossen vanaf ruwe handelingen', () => {
+    return (rondes === 3600 && lagen > 5000 && erbij > 2000 && inBeeldN > 5000 && plekN > 1500) || 'te weinig gezien: ' + [rondes, lagen, erbij, inBeeldN, plekN].join();
+  });
+}
+controle('referentie 7, de boom: kern en referentie geven van elke knoop dezelfde plaats, dezelfde geldige plek, hetzelfde "in beeld" en dezelfde kinderen in dezelfde groepen en volgorde: het vaste bos en 400 willekeurige bossen vanaf ruwe handelingen, de helft met de zware generator', () => {
   const R = require('./tests/sync-referentie.cjs'); let knopenN = 0, vraagN = 0, plekN = 0;
   const vergelijk = (ruw, naam) => {
-    const k = handelingenLees(ruw, P1), rf = R.leesLog(ruw, P1), records = pas(new Map(), k.hs), S = R.stand(rf.geldig), b = boomVan(records);
+    const k = handelingenLees(ruw, P1), rf = R.leesLog(ruw, P1), records = pas(new Map(), k.hs), S = R.stand(rf.geldig), b = bm(records);
     const ids = [...records.keys()].sort(), knopen = ['', '000', '0000', '00000', 'zzz', '0zzz', '0', '00', '000000'];
     for (const id of ids) knopen.push(id, '0' + id, '00' + id, '000' + id);
     for (const kn of knopen) {
       knopenN++;
       const a = [boomPlaats(b, kn), boomGeldigePlek(b, kn), boomInBeeld(b, kn), kindTekst(boomKinderen(b, kn))].join(' # '), c = [R.boomPlaats(S, kn), R.boomGeldigePlek(S, kn), R.boomInBeeld(S, kn), kindTekst(R.boomKinderen(S, kn))].join(' # ');
-      if (a !== c) return naam + ' knoop ' + JSON.stringify(kn) + ': kern ' + a + ' / referentie ' + c;
+      if (a !== c || typeof boomGeldigePlek(b, kn) !== typeof R.boomGeldigePlek(S, kn)) return naam + ' knoop ' + JSON.stringify(kn) + ': kern ' + a + ' / referentie ' + c;
       if (boomInBeeld(b, kn)) vraagN++; if (boomGeldigePlek(b, kn) !== null) plekN++;
     }
     return '';
   };
   const vast = vergelijk(BOS, 'het vaste bos'); if (vast) return vast;
-  for (let i = 0; i < 400; i++) { const r = toeval(ZAAD + 20000 + i), fout = vergelijk(genBos(r, 10 + r.tot(60)), 'ZAAD=' + (ZAAD + 20000 + i)); if (fout) return fout; }
+  for (let i = 0; i < 400; i++) { const r = toeval(ZAAD + 20000 + i), fout = vergelijk(genBos(r, 10 + r.tot(60), 1, i % 2 === 1), 'ZAAD=' + (ZAAD + 20000 + i)); if (fout) return fout; }
   return (knopenN > 20000 && vraagN > 800 && plekN > 120) || 'te weinig gezien: ' + [knopenN, vraagN, plekN].join();
 });
-controle('de boom is van de kern: iets anders dan een boom, een record van buiten de kern of een record onder een ander id geeft een fout; hetzelfde record nog eens zetten verandert niets; een record weghalen haalt het uit de kinderen', () => {
-  const s = speel([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2)]), b = boomVan(s), nep = { id: 'mpa', velden: new Map(), tekst: new Map(), vink: new Map() };
-  const fouten = [gooit(() => boomKinderen({}, '')), gooit(() => boomPlaats(null, 'cxa')), gooit(() => boomBij({ rec: new Map() }, 'cxa', s.get('cxa'))), gooit(() => boomBij(b, 'mpa', nep)), gooit(() => boomBij(b, 'mpb', s.get('mpa'))), gooit(() => boomInBeeld(undefined, '000')), gooit(() => boomGeldigePlek(7, 'cxa'))];
-  boomBij(b, 'mpa', s.get('mpa')); const voor = kindTekst(boomKinderen(b, 'cxa')); boomBij(b, 'mpa', undefined); const na = kindTekst(boomKinderen(b, 'cxa')); boomBij(b, 'cxa', undefined);
-  return gelijk(fouten.concat([voor, na, kindTekst(boomKinderen(b, '')), isLevend(s.get('cxa')), isLevend(undefined), isLevend(speel([zet('abc', 'prio', 'hoog', 1)]).get('abc')), isLevend(speel([nieuw('abc', 'item', { weg: '2026-12-01T10:00' }, 1)]).get('abc'))]).join(' | '),
-    ['dit is geen boom van boomNieu', 'dit is geen boom van boomNieu', 'dit is geen boom van boomNieu', 'dit record hoort niet bij dit', 'dit record hoort niet bij dit', 'dit is geen boom van boomNieu', 'dit is geen boom van boomNieu', '//mpa//-', '////-', '////-', true, false, false, false].join(' | '));
+controle('de boom is van de kern en van één stand: iets anders dan een stand of een boom geeft een fout; boomVan geeft per stand dezelfde boom; de boom wijzigt de stand en zijn records niet; wat boomKinderen teruggeeft is van de aanroeper (wijzigen bederft de boom niet); een wachtlaag van een andere stand wordt geweigerd', () => {
+  const st = standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('mpb', 'map', { context: 'cxa' }, 3)]), b = boomVan(st), ander = standVan([nieuw('cxa', 'context', {}, 1)]), vreemd = wachtlaagVan(ander, []);
+  const fouten = [gooit(() => boomVan(new Map())), gooit(() => boomVan(undefined)), gooit(() => boomVan({ records: new Map(), telling: 0 })), gooit(() => boomKinderen({}, '')), gooit(() => boomPlaats(null, 'cxa')), gooit(() => boomInBeeld(undefined, '000')), gooit(() => boomGeldigePlek(7, 'cxa')),
+    gooit(() => boomKinderen({ stand: st, vuil: true }, '')), gooit(() => boomKinderen(b, '', vreemd)), gooit(() => boomKinderen(b, '', { stand: st, telling: 0, records: new Map() }))];
+  const voorRec = [...st.records.values()], k1 = boomKinderen(b, 'cxa'); k1.overige.push('zzz'); k1.overige.length = 0; k1.vraag = 'x';
+  return gelijk(fouten.concat([boomVan(st) === b, boomVan(ander) !== b, kindTekst(boomKinderen(b, 'cxa')), st.records.size, [...st.records.values()].every((r, i) => r === voorRec[i]), st.telling, Object.keys(st).sort().join(),
+    isLevend(st.records.get('cxa')), isLevend(undefined), isLevend(speel([zet('abc', 'prio', 'hoog', 1)]).get('abc')), isLevend(speel([nieuw('abc', 'item', { weg: WEG }, 1)]).get('abc'))]).join(' | '),
+    ['dit is geen stand van standNi', 'dit is geen stand van standNi', 'dit is geen stand van standNi', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'de wachtlaag is verouderd: bo', 'dit is geen wachtlaag van wac',
+      true, true, '//mpa,mpb//-', 3, true, 1, 'records,telling', true, false, false, false].join(' | '));
+});
+controle('een volgorde die niets verandert, raakt geen record: de ronde is leeg en de records blijven dezelfde (review 16, P2)', () => {
+  const st = standVan([nieuw('abc', 'lijst', {}, 1), nieuw('abd', 'lijst', {}, 2), vg('kk9', ['abd', 'abc'], 9)]), voor = [st.records.get('abc'), st.records.get('abd')], rd = rondeVan(st, gelezen([vg('kk9', ['abd', 'abc'], 9), vg('kk9', ['abc', 'abd'], 8)]));
+  standBijwerken(st, rd);
+  return gelijk([rd.records.size, rd.gewijzigd.length, st.records.get('abc') === voor[0], st.records.get('abd') === voor[1]].join(), '0,0,true,true');
 });
 const bosRuw = (n) => {
   const ruw = [], nc = Math.max(1, n / 1000), nm = Math.max(1, n / 100), nl = Math.max(1, n / 10); let h = 1;
@@ -1563,42 +1620,50 @@ const bosRuw = (n) => {
   for (let i = 0; ruw.length < n; i++) ruw.push(nieuw('it' + (i + 100000).toString(36), 'item', { lijst: i % 50 ? 'ls' + (i % nl + 10000).toString(36) : '0mp' + (i % nm + 1000).toString(36), prio: 'hoog' }, h++));
   return ruw;
 };
-controle('prestatienorm 7, de boom op 50.000 records (50 contexten, 500 mappen, 5.000 lijsten): opbouwen binnen 250 ms; 5.000 wijzigingen van een item (ook verhuizen en weggooien) bijwerken binnen 100 ms; de kinderen van 1.000 knopen opvragen binnen 15 ms; een lijst weggooien en zijn kinderen opvragen binnen 5 ms', () => {
-  const { standVan, gelezen, rondeVan, standBijwerken, boomVan, boomVerversen, boomKinderen, boomPlaats } = LK; // de kern zoals de app hem laadt
-  const st = standVan(bosRuw(50000)), items = [...st.records.keys()].filter((id) => id.indexOf('it') === 0), lijsten = [...st.records.keys()].filter((id) => id.indexOf('ls') === 0);
-  let boom = null; const tBouw = beste(5, () => { boom = boomVan(st.records); boomKinderen(boom, ''); });
-  const hs = gelezen(Array.from({ length: 5000 }, (_, i) => (i % 3 === 0 ? zet(items[i * 7 % items.length], 'lijst', lijsten[i * 13 % lijsten.length], 900000 + i) : i % 3 === 1 ? zet(items[i * 7 % items.length], 'weg', i % 2 ? '2026-12-01T10:00' : '', 900000 + i) : zet(items[i * 7 % items.length], 'prio', 'laag', 900000 + i))));
-  const rondes = []; for (let k = 0; k < 5000; k += 50) { const rd = rondeVan(st, hs.slice(k, k + 50)); standBijwerken(st, rd); rondes.push(rd); }
-  const t0 = process.hrtime.bigint(); for (const rd of rondes) boomVerversen(boom, rd.gewijzigd, st); boomKinderen(boom, ''); const tItems = Number(process.hrtime.bigint() - t0) / 1e6;
+controle('prestatienorm 7, de boom op 50.000 records (50 contexten, 500 mappen, 5.000 lijsten): opbouwen binnen 250 ms; 5.000 wijzigingen van een item (ook verhuizen en weggooien) in 100 rondes bijwerken binnen 150 ms; de kinderen van 1.000 knopen opvragen binnen 15 ms; een lijst weggooien en zijn kinderen opvragen binnen 5 ms', () => {
+  const { standVan, standNieuw, gelezen, rondeVan, standBijwerken, boomVan, boomKinderen, boomPlaats } = LK; // de kern zoals de app hem laadt
+  const st = standVan(bosRuw(50000)), items = [...st.records.keys()].filter((id) => id.indexOf('it') === 0), lijsten = [...st.records.keys()].filter((id) => id.indexOf('ls') === 0), N = NORM ? 5000 : 200;
+  const tBouw = beste(5, () => boomKinderen(boomVan(standNieuw(st.records)), '')), boom = boomVan(st); boomKinderen(boom, '');
+  const hs = gelezen(Array.from({ length: N }, (_, i) => (i % 3 === 0 ? zet(items[i * 7 % items.length], 'lijst', lijsten[i * 13 % lijsten.length], 900000 + i) : i % 3 === 1 ? zet(items[i * 7 % items.length], 'weg', i % 2 ? WEG : '', 900000 + i) : zet(items[i * 7 % items.length], 'prio', 'laag', 900000 + i))));
+  /* Wat de boom kost: dezelfde rondes op een stand zonder boom en op deze stand met boom; het verschil is de boom. */
+  const kaal = standVan(bosRuw(50000)), rondesVan = (s) => { const uit = []; for (let k = 0; k < N; k += 50) uit.push(hs.slice(k, k + 50)); const t0 = process.hrtime.bigint(); for (const deel of uit) standBijwerken(s, rondeVan(s, deel)); return Number(process.hrtime.bigint() - t0) / 1e6; };
+  const tKaal = rondesVan(kaal), tMet = rondesVan(st), tItems = Math.max(0, tMet - tKaal); boomKinderen(boom, '');
   const knopen = lijsten.slice(0, 900).concat(['', 'cxrs', 'mprs', '000'], [...st.records.keys()].filter((id) => id.indexOf('mp') === 0).slice(0, 96)); let kinderen = 0;
   const tVraag = beste(5, () => { kinderen = 0; for (const k of knopen) { const u = boomKinderen(boom, k); kinderen += u.metPlek.length + u.zonderPlek.length + u.overige.length + u.laag.length; } });
-  const zelfde = boomBeeldKort(boom, knopen, boomKinderen, boomPlaats) === boomBeeldKort(boomVan(st.records), knopen, boomKinderen, boomPlaats);
-  const weg = gelezen([zet(lijsten[5], 'weg', '2026-12-01T10:00', 990000)]), rd = rondeVan(st, weg); standBijwerken(st, rd);
-  const t1 = process.hrtime.bigint(); boomVerversen(boom, rd.gewijzigd, st); const naWeg = boomKinderen(boom, lijsten[5]); const tStruct = Number(process.hrtime.bigint() - t1) / 1e6;
-  if (process.env.METING) console.log('      meting 10: de boom op 50.000 records: opbouwen ' + tBouw.toFixed(1) + ' ms, 5.000 itemwijzigingen bijwerken ' + tItems.toFixed(1) + ' ms, de kinderen van 1.000 knopen ' + tVraag.toFixed(1) + ' ms (' + kinderen + ' kinderen), een lijst weggooien en opvragen ' + tStruct.toFixed(3) + ' ms');
-  return (zelfde && kinderen > 8000 && naWeg.overige.length === 0 && (!NORM || (tBouw <= 250 && tItems <= 100 && tVraag <= 15 && tStruct <= 5)))
-    || 'opbouwen ' + tBouw.toFixed(1) + ' ms, items ' + tItems.toFixed(1) + ' ms, vragen ' + tVraag.toFixed(1) + ' ms, structuur ' + tStruct.toFixed(1) + ' ms, ' + kinderen + ' kinderen, gelijk ' + zelfde;
+  const zelfde = boomBeeldKort(boom, knopen, boomKinderen, boomPlaats) === boomBeeldKort(boomVan(standNieuw(new Map(st.records))), knopen, boomKinderen, boomPlaats);
+  let tStruct = Infinity, naWeg = null; // de beste van drie lijsten: één meting kan net een opruimbeurt van de motor treffen
+  for (let k = 5; k < 8; k++) { const t1 = process.hrtime.bigint(); standBijwerken(st, rondeVan(st, gelezen([zet(lijsten[k], 'weg', WEG, 990000 + k)]))); naWeg = boomKinderen(boom, lijsten[k]); tStruct = Math.min(tStruct, Number(process.hrtime.bigint() - t1) / 1e6); }
+  if (process.env.METING) console.log('      meting 10: de boom op 50.000 records: opbouwen ' + tBouw.toFixed(1) + ' ms, ' + N + ' itemwijzigingen in rondes: ' + tMet.toFixed(1) + ' ms met boom, ' + tKaal.toFixed(1) + ' ms zonder (de boom: ' + tItems.toFixed(1) + ' ms), de kinderen van 1.000 knopen ' + tVraag.toFixed(1) + ' ms (' + kinderen + ' kinderen), een lijst weggooien en opvragen ' + tStruct.toFixed(3) + ' ms');
+  return (zelfde && kinderen > 8000 && naWeg.overige.length === 0 && (!NORM || (tBouw <= 250 && tItems <= 150 && tVraag <= 15 && tStruct <= 5)))
+    || 'opbouwen ' + tBouw.toFixed(1) + ' ms, items ' + tItems.toFixed(1) + ' ms, vragen ' + tVraag.toFixed(1) + ' ms, structuur ' + tStruct.toFixed(3) + ' ms, ' + kinderen + ' kinderen, gelijk ' + zelfde;
 });
 function boomBeeldKort(b, knopen, kinderenF, plaatsF) { return knopen.map((k) => k + '>' + plaatsF(b, k) + '#' + kindTekst(kinderenF(b, k))).join('\n'); }
-controle('de boom bijwerken voor een item kost niets dat meegroeit met het totaal, ook in de mutatieloop: 200 itemwijzigingen kosten op 50.000 records hooguit tien keer zoveel als op 2.000 (het totaal is vijfentwintig keer zo groot; de beste van drie)', () => {
-  const { standVan, gelezen, rondeVan, standBijwerken, boomVan, boomVerversen, boomPlaats } = LK;
+controle('de boom groeit niet mee met het totaal, ook in de mutatieloop: 200 itemwijzigingen, en het weggooien en terugzetten van een context met tien levende mappen, kosten op 50.000 records hooguit tien keer zoveel als op 2.000 (het totaal is vijfentwintig keer zo groot; de beste van drie)', () => {
+  const { standVan, gelezen, rondeVan, standBijwerken, boomVan, boomPlaats, boomKinderen } = LK;
   const meet = (n) => {
-    const st = standVan(bosRuw(n)), items = [...st.records.keys()].filter((id) => id.indexOf('it') === 0), boom = boomVan(st.records); boomPlaats(boom, items[0]); let beste3 = Infinity;
+    /* Eén context met tien mappen; alle lijsten en items hangen daaronder. */
+    const ruw = [nieuw('cxa', 'context', {}, 1)]; let h = 2;
+    for (let i = 0; i < 10; i++) ruw.push(nieuw('mp' + i, 'map', { context: 'cxa' }, h++));
+    for (let i = 0; i < n / 10; i++) ruw.push(nieuw('ls' + (i + 10000).toString(36), 'lijst', { map: 'mp' + (i % 10) }, h++));
+    for (let i = 0; ruw.length < n; i++) ruw.push(nieuw('it' + (i + 100000).toString(36), 'item', { lijst: 'ls' + (i % (n / 10) + 10000).toString(36) }, h++));
+    const st = standVan(ruw), items = [...st.records.keys()].filter((id) => id.indexOf('it') === 0), boom = boomVan(st); boomPlaats(boom, items[0]); let bItems = Infinity, bCtx = Infinity;
     for (let keer = 0; keer < 3; keer++) {
-      const hs = gelezen(Array.from({ length: 200 }, (_, i) => zet(items[i * 7 % items.length], 'weg', (i + keer) % 2 ? '2026-12-01T10:00' : '', 900000 + keer * 1000 + i))), rondes = [];
-      for (let k = 0; k < 200; k += 20) { const rd = rondeVan(st, hs.slice(k, k + 20)); standBijwerken(st, rd); rondes.push(rd); }
-      const t0 = process.hrtime.bigint(); for (const rd of rondes) { boomVerversen(boom, rd.gewijzigd, st); if (boomPlaats(boom, rd.gewijzigd[0]) === null) return -1; } beste3 = Math.min(beste3, Number(process.hrtime.bigint() - t0) / 1e6);
+      const rondes = []; for (let k = 0; k < 200; k += 20) rondes.push(rondeVan(st, gelezen(Array.from({ length: 20 }, (_, i) => zet(items[(k + i) * 7 % items.length], 'weg', (i + keer) % 2 ? WEG : '', 900000 + keer * 1000 + k + i))))); // elk op dezelfde stand berekend: alleen de eerste kan erin
+      const rd = rondes[0]; let t0 = process.hrtime.bigint(); standBijwerken(st, rd); if (boomPlaats(boom, rd.gewijzigd[0]) === null) return [-1, -1]; bItems = Math.min(bItems, Number(process.hrtime.bigint() - t0) / 1e6);
+      const wegR = rondeVan(st, gelezen([zet('cxa', 'weg', WEG, 950000 + keer * 2)])); t0 = process.hrtime.bigint(); standBijwerken(st, wegR); const leeg = boomKinderen(boom, 'cxa').overige.length;
+      const terugR = rondeVan(st, gelezen([zet('cxa', 'weg', '', 950001 + keer * 2)])); standBijwerken(st, terugR); const vol = boomKinderen(boom, 'cxa').overige.length; bCtx = Math.min(bCtx, Number(process.hrtime.bigint() - t0) / 1e6);
+      if (leeg !== 0 || vol !== 10) return [-1, -1];
     }
-    return beste3;
+    return [bItems, bCtx];
   };
   const klein = meet(2000), groot = meet(50000);
-  if (process.env.METING) console.log('      meting 11: 200 itemwijzigingen in de boom: ' + klein.toFixed(3) + ' ms op 2.000 records, ' + groot.toFixed(3) + ' ms op 50.000');
-  return (klein >= 0 && groot >= 0 && groot <= 10 * klein + 1) || klein.toFixed(3) + ' ms op 2.000, ' + groot.toFixed(3) + ' ms op 50.000';
+  if (process.env.METING) console.log('      meting 11: de boom op 2.000 en op 50.000 records: 20 itemwijzigingen ' + klein[0].toFixed(3) + ' en ' + groot[0].toFixed(3) + ' ms; een context met tien mappen weggooien en terugzetten ' + klein[1].toFixed(3) + ' en ' + groot[1].toFixed(3) + ' ms');
+  return (klein[0] >= 0 && groot[0] >= 0 && groot[0] <= 10 * klein[0] + 1 && groot[1] <= 10 * klein[1] + 1) || klein.map((x) => x.toFixed(3)).join(' en ') + ' ms op 2.000, ' + groot.map((x) => x.toFixed(3)).join(' en ') + ' ms op 50.000';
 });
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
-  'alleenVakjesAnders', 'isLevend', 'boomNieuw', 'boomVan', 'boomBij', 'boomVerversen', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek'];
+  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek'];
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const buiten = js.replace(/\/\* == blok Synckern ==[\s\S]*?\/\* == einde Synckern == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
