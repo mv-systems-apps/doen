@@ -2202,3 +2202,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - 514 mutaties van de synckern, alle opnieuw gedraaid en alle gevangen (twee via de tijdgrens van vijf minuten). Eén
   mutatie is geschrapt als gelijkwaardig: de boom bijwerken vóór de telling, nu de boom een fout inslikt.
+
+## 18it — 1352965-003: synckern stap A3b, herhalen (21 dec)
+- De kern maakt de handelingen van afronden en terugtikken van een herhalende actie en beantwoordt "herhaalt dit?" en
+  "is dit afgerond?" (regeltabel 6.3, hoofdstuk X). De volgende datum en de tijdstippen komen van de app.
+- Besluiten: een item met al drie datums in het id rondt af als gewone actie; terugtikken terwijl de actie weg of
+  onvolledig is, maakt van het gedane item een gewone open actie; "de laatste keer?" loopt één keer door alle records.
+- De onafhankelijke schrijver heeft de referentie uitgebreid; kern en referentie gaven geen verschil. 241 controles;
+  95 nieuwe mutaties, alle gevangen (609 in totaal; de 514 oudere zijn niet opnieuw gedraaid: hun code is niet gewijzigd).

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8Vy8XX0uLyNdqUtG6/f9JW3QWPD2/LtwF4hYDIxBaas='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-aI0K7x27pylNbxt/qDxxqu2NPae9RDTJItUIdi8dC2U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352965-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352965-003</div>
   </section>
 </main>
 
@@ -3159,7 +3159,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
 /* == blok Synckern ==
    Doet: de regels van de nieuwe sync (regeltabel in het ontwerp), als zuivere functies: de sleutel (hlc, profiel), de
    patronen van id, veldnaam en waarde, het lezen van een logbestand, en het toepassen van `nieuw`, `zet`, `noem`,
-   `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie, en de boom (wat staat waar).
+   `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie, de boom (wat staat waar) en herhalen (de
+   handelingen van afronden en terugtikken).
    Een record is { id, velden, tekst, vink }. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
    velden; ook `soort` is zo'n veld. (Een Map en geen gewoon object: een veld dat `constructor` heet is dan gewoon
    een veld, en kopiëren is drie keer zo snel.) `tekst` is een Map van tekstveld (naam, notitie, link.<kenmerk>) naar
@@ -3176,7 +3177,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig,
    veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash,
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
-   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek.
+   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
+   herhaalt, isAfgerond, herhaalAfronden, herhaalTerug, herhaalUit.
    Toestand: geen gegevens van de gebruiker. Wel zes merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt
    heeft: een gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom; en per stand hooguit één
    boom (een WeakMap; de boom leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
@@ -4107,6 +4109,111 @@ function boomKinderen(boom, knoop, laag) {
   const vraag = niveau === 'wortel' ? '000' : niveau === 'lijst' ? '' : '0' + knoop;
   if (vraag && boomZichtbaar(boom, vraag)) uit.vraag = vraag;
   return uit;
+}
+/* HERHALEN (regeltabel E, F en X). Elke functie geeft handelingen zonder sleutel (zonder h en p), in de volgorde
+   waarin ze in één ronde gaan; de app geeft ze een sleutel en stuurt ze. De kern rekent geen datums uit: de volgende
+   keer krijgt hij van de app. */
+/* Welke herhaling past bij welke vorm van de datum; gelijk aan HERHAAL_BIJ van de schermen (een kerntest bewaakt dat). */
+const SYNC_HERHAAL_BIJ = {
+  dag: SYNC_HERHAAL,
+  week: ['week'],
+  maand: ['maand', 'kwartaal', 'halfjaar', 'jaar'],
+  kwartaal: ['kwartaal', 'halfjaar', 'jaar'],
+  jaar: ['jaar']
+};
+/* Een id heeft hooguit vier stukken: het id zelf en drie keer een datum. */
+const SYNC_MAX_DIEP = 4;
+function isItem(record) { return isVolledig(record) && gewoonVeld(record, 'soort') === 'item'; }
+function herhaalt(record) {
+  if (!isItem(record)) return false;
+  const aard = gewoonVeld(record, 'aard'), herhaal = gewoonVeld(record, 'herhaal'), vorm = periodeVorm(gewoonVeld(record, 'datum'));
+  return (aard === '' || aard === 'actie') && herhaal !== '' && vorm !== '' && SYNC_HERHAAL_BIJ[vorm].indexOf(herhaal) !== -1;
+}
+function isAfgerond(record) { return isItem(record) && gewoonVeld(record, 'klaar') !== '' && !herhaalt(record); }
+function dagVanMaand(dag) { return String(+dag.slice(8, 10)); }
+function zetVan(id, veld, waarde) { return { a: 'zet', id, v: veld, w: waarde }; }
+/* Een herhalende actie afronden: een gedaan item met het id van de actie, een punt en de datum van deze keer, en de
+   actie zelf naar de volgende keer. invoer: { volgende, klaar, volg }. Twee profielen die dezelfde keer afronden,
+   maken hetzelfde id; bestaat het gedane item al, dan gaan de voort van zijn teksten en de vink van zijn vakjes mee. */
+function herhaalAfronden(stand, laag, id, invoer) {
+  const actie = recordVan(stand, laag, id), inv = invoer && typeof invoer === 'object' ? invoer : {};
+  if (!herhaalt(actie)) syncFout('deze actie herhaalt niet');
+  const datum = gewoonVeld(actie, 'datum'), vorm = periodeVorm(datum), herhaal = gewoonVeld(actie, 'herhaal');
+  if (typeof inv.klaar !== 'string' || !tijdstipGeldig(inv.klaar)) syncFout('afronden vraagt een tijdstip');
+  if (periodeVorm(inv.volgende) !== vorm) syncFout('de volgende datum heeft een andere vorm dan de datum');
+  if (typeof inv.volg !== 'boolean') syncFout('volgen is waar of onwaar');
+  const uitgesteld = gewoonVeld(actie, 'uitgesteld'), uit = [];
+  if (id.split('.').length === SYNC_MAX_DIEP) {
+    /* Geen plaats meer voor nog een datum in het id: een gewone afronding, en het item herhaalt niet verder. */
+    uit.push(zetVan(id, 'herhaal', ''));
+    if (inv.volg && gewoonVeld(actie, 'volg') !== '1') uit.push(zetVan(id, 'volg', '1'));
+    if (uitgesteld) uit.push(zetVan(id, 'uitgesteld', ''));
+    uit.push(zetVan(id, 'klaar', inv.klaar));
+    return uit;
+  }
+  /* De gewenste dag van de maand: alleen op een dag en niet per week. Het gedane item onthoudt hem voor terugtikken. */
+  const wens = vorm === 'dag' && herhaal !== 'week' ? gewoonVeld(actie, 'maanddag') || dagVanMaand(datum) : '';
+  const gedaanId = id + '.' + datum, gedaan = recordVan(stand, laag, gedaanId), notitie = tekstMetGetoond(actie);
+  const v = { naam: veldWaarde(actie, 'naam'), notitie, datum, klaar: inv.klaar, weg: '', volg: inv.volg ? '1' : '', van: id, herhaalde: herhaal };
+  for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde']) { const w = gewoonVeld(actie, veld); if (w) v[veld] = w; }
+  for (const veld of actie.tekst.keys()) { const w = veld.indexOf('link.') === 0 ? veldWaarde(actie, veld) : ''; if (w) v[veld] = w; }
+  if (wens) v.maanddag = wens;
+  const nieuw = { a: 'nieuw', id: gedaanId, s: 'item', v };
+  if (gedaan) {
+    let vt = null;
+    for (const veld of Object.keys(v)) {
+      const voort = isTekstveld(veld) ? voortBijOpenen(gedaan, veld) : SYNC_LEEG;
+      if (voort.length) { if (!vt) vt = {}; vt[veld] = voort; }
+    }
+    if (vt) nieuw.vt = vt;
+  }
+  uit.push(nieuw);
+  if (gedaan) {
+    const k = vinkBijOpslaan(notitie, vakjesBasis(gedaan));
+    for (let i = 0; i < k.length; i += SYNC_MAX_VAKJES) uit.push({ a: 'vink', id: gedaanId, k: k.slice(i, i + SYNC_MAX_VAKJES) });
+  }
+  uit.push(zetVan(id, 'datum', inv.volgende));
+  const maanddag = wens && gewoonVeld(actie, 'herhaalNa') !== '1' && dagVanMaand(inv.volgende) !== wens ? wens : '';
+  if (maanddag !== gewoonVeld(actie, 'maanddag')) uit.push(zetVan(id, 'maanddag', maanddag));
+  if (uitgesteld) uit.push(zetVan(id, 'uitgesteld', ''));
+  uit.push(zetVan(id, 'klaar', inv.klaar));
+  return uit;
+}
+/* Is er een levend, afgerond item van dezelfde actie met een latere datum? Loopt één keer door alle records zoals de
+   laag ze toont: bewust de eenvoudige weg, want terugtikken doet de gebruiker zelf en zelden (een norm bewaakt de
+   tijd). De meeste records hebben geen `van` en vallen bij de eerste vraag af. */
+function laterAfgerond(stand, laag, id, van, datum) {
+  const boven = laag ? laag.records : null;
+  const later = (x, r) => x !== id && gewoonVeld(r, 'van') === van && gewoonVeld(r, 'datum') > datum && isLevend(r) && isAfgerond(r);
+  for (const [x, r] of stand.records) if (later(x, (boven && boven.get(x)) || r)) return true;
+  if (boven) for (const [x, r] of boven) if (!stand.records.has(x) && later(x, r)) return true;
+  return false;
+}
+/* Een afgerond item terugtikken. invoer: { weg } (het tijdstip, voor het geval het gedane item weggaat). Is dit de
+   laatste keer van een levende herhalende actie, dan gaat de actie terug naar die keer en het gedane item weg.
+   Anders wordt het item een gewone open actie: zo blijft er altijd iets zichtbaar. */
+function herhaalTerug(stand, laag, id, invoer) {
+  const gedaan = recordVan(stand, laag, id), weg = invoer && typeof invoer === 'object' ? invoer.weg : undefined;
+  if (!isAfgerond(gedaan)) syncFout('dit item is niet afgerond');
+  if (typeof weg !== 'string' || !tijdstipGeldig(weg)) syncFout('terugtikken vraagt een tijdstip');
+  const van = gewoonVeld(gedaan, 'van'), actie = van ? recordVan(stand, laag, van) : undefined, datum = gewoonVeld(gedaan, 'datum');
+  const laatste = isLevend(actie) && gewoonVeld(actie, 'klaar') === gewoonVeld(gedaan, 'klaar') && !laterAfgerond(stand, laag, id, van, datum);
+  if (!laatste) return [zetVan(id, 'klaar', '')];
+  const uit = [], wens = gewoonVeld(gedaan, 'maanddag');
+  if (gewoonVeld(actie, 'datum') !== datum) uit.push(zetVan(van, 'datum', datum));
+  /* De maanddag zoals vóór het afronden: leeg als de datum op de gewenste dag valt, anders die dag. */
+  if (wens && periodeVorm(datum) === 'dag') {
+    const maanddag = dagVanMaand(datum) === wens ? '' : wens;
+    if (maanddag !== gewoonVeld(actie, 'maanddag')) uit.push(zetVan(van, 'maanddag', maanddag));
+  }
+  uit.push(zetVan(van, 'klaar', ''), zetVan(id, 'weg', weg));
+  return uit;
+}
+/* Herhalen uitzetten: een afgeronde keer zou anders ineens als gedaan gelden, dus ook `klaar` gaat leeg. */
+function herhaalUit(record) {
+  if (!RECORDS.has(record)) syncFout('dit is geen record van de kern');
+  if (gewoonVeld(record, 'herhaal') === '') return [];
+  return gewoonVeld(record, 'klaar') === '' ? [zetVan(record.id, 'herhaal', '')] : [zetVan(record.id, 'herhaal', ''), zetVan(record.id, 'klaar', '')];
 }
 /* == einde Synckern == */
 /* == einde kern == */
