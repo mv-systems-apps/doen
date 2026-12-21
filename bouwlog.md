@@ -2243,3 +2243,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - 259 controles; 163 mutaties van herhalen, alle gevangen (677 in totaal; de 514 oudere zijn niet opnieuw gedraaid).
   Eén mutatie geschrapt als gelijkwaardig (de vraag naar de vorm van de datum in keerGedaan: zo'n id komt niet
   door het lezen); één gat gedicht (een keer met dezelfde sleutel waar klaar van de actie naar wijst).
+
+## 18ix — 1352965-007: synckern stap A3c, de klok en een heel logbestand (21 dec)
+- De kern leest een heel logbestand (formaat, regelversie, profiel): een nieuwer formaat of een nieuwere regelversie
+  wordt tegengehouden tot de app is bijgewerkt; tijden die niet oplopen worden toegepast en gemeld.
+- De klok als rekenwerk zonder klok: de voorlopige hlc, gezien, en het begrenzen bij het samenstellen (H3). Een blok
+  van één aanroep blijft aaneengesloten.
+- De onafhankelijke schrijver heeft de referentie uitgebreid (regeltabel 6.7, hoofdstuk AA); geen verschil.
+- 270 controles; 61 mutaties van de klok en het logbestand, alle gevangen (738 in totaal; de oudere zijn niet opnieuw
+  gedraaid). Drie gaten gedicht (geërfde eigenschappen en een rij met een kop).

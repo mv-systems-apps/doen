@@ -1,6 +1,6 @@
 'use strict';
 /* Referentie voor de synckern, stap A2 en A3a (tekst, vinkjes, volgorde en de boom: lezen, toepassen en de functies
-   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.6, geschreven zonder de code van de kern
+   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.7, geschreven zonder de code van de kern
    te kennen. Bewust simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert
    een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat
    bij het ontwerp.)
@@ -164,6 +164,22 @@
      herhalenUit(records, id)    (Z6); een fout van de aanroeper gooit een Error
      alGedaan(records, id)       true of false (Z7): deze keer staat al als gedaan
      periodeVorm(tekst)          hulp: 'dag', 'week', 'maand', 'kwartaal', 'jaar' of null
+
+   De klok en een heel logbestand (hoofdstuk AA). Rekenwerk zonder klok: tijden zijn getallen in milliseconden.
+   "Geheel getal" is overal: een getal (geen tekst) dat geheel is en binnen het veilige bereik valt.
+     FORMAAT, REGELVERSIE        beide 1 (AA1)
+     leesBestand(bestand)        { toepasbaar, reden, geldig, nietOplopend, vervallen, rommel, overgeslagen, overgeslagenBij }
+                                 (AA2, AA3). reden is '' (toepasbaar), 'kop', 'formaat', 'regelversie' of
+                                 'onbekende actie'. geldig, vervallen, rommel, overgeslagen en overgeslagenBij zijn
+                                 die van leesLog(bestand.hs, bestand.p). nietOplopend is [plek in hs, …], oplopend.
+                                 Tegengehouden: geldig en nietOplopend leeg; bij 'kop', 'formaat' en 'regelversie'
+                                 ook vervallen leeg en de tellingen 0; bij 'onbekende actie' wat leesLog geeft (RAAD 160)
+     hlcVoorlopig(klok, correctie, gezien, laatsteEigen)   het hoogste van klok + correctie, gezien + 1 en
+                                 laatsteEigen + 1 (AA4); een verkeerde invoer gooit een Error
+     gezienNa(gezien, hlcs)      het hoogste van gezien en elk getal in de rij hlcs (AA5); een verkeerde invoer
+                                 gooit een Error (RAAD 165)
+     begrens(wachtend, correctie, tijdOneDrive, laatsteEigen)   wachtend is [{ klok, gezien }, …]; de uitkomst is een
+                                 rij hlc's, even lang (AA6); een verkeerde invoer gooit een Error
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
@@ -1071,6 +1087,73 @@ function alGedaan(records, id) {
   return boomLevend(records, id) && herhaalt(A) && keerGedaan(records, id, recWaarde(A, 'datum'));
 }
 
+// ---- de klok en het lezen van een heel logbestand (hoofdstuk AA)
+const FORMAAT = 1, REGELVERSIE = 1; // AA1
+// AA2: een geheel getal is een getal (geen tekst) dat geheel is en binnen het veilige bereik valt.
+// RAAD 163: dezelfde omschrijving geldt hier ook voor de getallen van AA4, AA5 en AA6.
+function isGeheel(x) { return typeof x === 'number' && Number.isSafeInteger(x); }
+function leesBestand(bestand) {
+  const tegen = reden => ({ toepasbaar: false, reden, geldig: [], nietOplopend: [], vervallen: [], rommel: 0, overgeslagen: 0, overgeslagenBij: [] });
+  // 1. geen object (ook geen rij en niet niets), of f geen geheel getal van 1 of hoger
+  if (bestand === null || typeof bestand !== 'object' || Array.isArray(bestand)) return tegen('kop');
+  const eigen = k => Object.prototype.hasOwnProperty.call(bestand, k) ? bestand[k] : undefined; // alleen eigen eigenschappen
+  const f = eigen('f');
+  if (!isGeheel(f) || f < 1) return tegen('kop');
+  // 2. een hoger formaat: naar de rest wordt niet gekeken
+  if (f > FORMAAT) return tegen('formaat');
+  // 3. rv, p en hs
+  const rv = eigen('rv'), p = eigen('p'), hs = eigen('hs');
+  if (!isGeheel(rv) || rv < 1 || !profielGeldig(p) || !Array.isArray(hs)) return tegen('kop');
+  // 4. een hogere regelversie
+  if (rv > REGELVERSIE) return tegen('regelversie');
+  // 5. de handelingen lezen met het profiel p; een onbekende actie houdt het bestand tegen
+  const log = leesLog(hs, p);
+  // RAAD 160: bij een onbekende actie gaan vervallen en rommel van leesLog ongewijzigd mee; geldig is leeg
+  if (!log.toepasbaar) return { toepasbaar: false, reden: 'onbekende actie', geldig: [], nietOplopend: [], vervallen: log.vervallen, rommel: log.rommel, overgeslagen: 0, overgeslagenBij: [] };
+  // AA3: oplopende tijden, over de geldig gelezen handelingen zonder eigen p, in de volgorde van het bestand.
+  // RAAD 161: "geen eigen p" = het element heeft geen eigen eigenschap p (ook een p gelijk aan die van het bestand is
+  // een eigen p, M4). RAAD 162: vergeleken wordt met de VORIGE zo'n handeling, niet met de hoogste tot dan toe.
+  const nietOplopend = [];
+  let vorige = null;
+  for (const g of log.geldig) { // leesLog geeft geldig in de volgorde van het bestand
+    const ruw = hs[g.i];
+    if (Object.prototype.hasOwnProperty.call(ruw, 'p') && ruw.p !== undefined) continue;
+    if (vorige !== null && !(g.hlc > vorige)) nietOplopend.push(g.i);
+    vorige = g.hlc;
+  }
+  return { toepasbaar: true, reden: '', geldig: log.geldig, nietOplopend, vervallen: log.vervallen, rommel: log.rommel, overgeslagen: log.overgeslagen, overgeslagenBij: log.overgeslagenBij };
+}
+// AA4: de voorlopige hlc. RAAD 164: de uitkomst wordt niet tegen de noodrem (M2) of het veilige bereik gehouden.
+function hlcVoorlopig(klok, correctie, gezien, laatsteEigen) {
+  if (!isGeheel(klok) || klok < 0 || !isGeheel(correctie) || !isGeheel(gezien) || gezien < 0 || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw new Error('hlcVoorlopig: verkeerde invoer');
+  return Math.max(klok + correctie, gezien + 1, laatsteEigen + 1);
+}
+// AA5. RAAD 165: AA5 noemt geen fouten; hier is alles wat geen geheel getal van 0 of hoger is een fout.
+function gezienNa(gezien, hlcs) {
+  if (!isGeheel(gezien) || gezien < 0 || !Array.isArray(hlcs)) throw new Error('gezienNa: verkeerde invoer');
+  let uit = gezien;
+  for (let i = 0; i < hlcs.length; i++) { const h = hlcs[i]; if (!isGeheel(h) || h < 0) throw new Error('gezienNa: element ' + i + ' is geen geheel getal van 0 of hoger'); if (h > uit) uit = h; }
+  return uit;
+}
+// AA6 (H3)
+function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
+  if (!Array.isArray(wachtend)) throw new Error('begrens: wachtend is geen rij');
+  if (!isGeheel(correctie) || !isGeheel(tijdOneDrive) || tijdOneDrive < 0 || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw new Error('begrens: verkeerde invoer');
+  const k = wachtend.length, klok = [], gezien = [];
+  for (let i = 0; i < k; i++) {
+    const e = wachtend[i];
+    // RAAD 166: een element is een object (geen rij, niet niets); klok en gezien worden gewoon uitgelezen, andere
+    // eigenschappen (zoals de handeling zelf) worden niet bekeken
+    if (e === null || typeof e !== 'object' || Array.isArray(e) || !isGeheel(e.klok) || e.klok < 0 || !isGeheel(e.gezien) || e.gezien < 0) throw new Error('begrens: element ' + i + ' is geen { klok, gezien }');
+    klok.push(e.klok); gezien.push(e.gezien);
+  }
+  const grens = tijdOneDrive + 300000, n = new Array(k);
+  for (let i = k - 1; i >= 0; i--) { const wens = klok[i] + correctie; n[i] = i === k - 1 ? Math.min(wens, grens) : Math.min(wens, n[i + 1] - 1); } // van achter naar voor
+  let vorige = laatsteEigen;
+  for (let i = 0; i < k; i++) { n[i] = Math.max(n[i], gezien[i] + 1, vorige + 1); vorige = n[i]; } // van voor naar achter
+  return n;
+}
+
 // ---- de canonieke tekst van de hele stand (vorm: zie bovenaan)
 function standTekst(st) {
   // RAAD 57: de genoemde sleutels blijven hier op sleutel gesorteerd (hlc als getal), anders dan de gelezen voort (R3)
@@ -1097,4 +1180,5 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, prof
   utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikK, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
+  FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

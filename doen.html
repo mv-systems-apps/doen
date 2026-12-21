@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-q/7wznM1nhnUnEGfWSBV0jdKs3o+4YNvL5payKUh8nA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Uqfd2UmL8qNyJwmYHeuK+XeOxp5Ayno9lB1tniWMV5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352965-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352965-007</div>
   </section>
 </main>
 
@@ -3158,7 +3158,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
 }
 /* == blok Synckern ==
    Doet: de regels van de nieuwe sync (regeltabel in het ontwerp), als zuivere functies: de sleutel (hlc, profiel), de
-   patronen van id, veldnaam en waarde, het lezen van een logbestand, en het toepassen van `nieuw`, `zet`, `noem`,
+   patronen van id, veldnaam en waarde, het lezen van een logbestand (met formaat en regelversie), de klok (de
+   voorlopige hlc en het begrenzen), en het toepassen van `nieuw`, `zet`, `noem`,
    `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie, de boom (wat staat waar) en herhalen (de
    handelingen van afronden en terugtikken).
    Een record is { id, velden, tekst, vink }. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
@@ -3178,7 +3179,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash,
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
-   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit.
+   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
+   gezienNa, begrens.
    Toestand: geen gegevens van de gebruiker. Wel zes merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt
    heeft: een gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom; en per stand hooguit één
    boom (een WeakMap; de boom leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
@@ -3488,6 +3490,77 @@ function handelingenLees(ruwe, profielVanBestand) {
     for (const [veld, reden] of r.vervallen) vervallen.push({ i, veld, reden });
   }
   return { toepasbaar: !onbekend, hs: onbekend ? [] : hs, vervallen, rommel, overgeslagen: onbekend ? 0 : overgeslagen, overgeslagenBij: onbekend ? [] : bij };
+}
+/* EEN HEEL LOGBESTAND LEZEN (regeltabel AA). Een bestand { f, rv, p, hs } met een hoger formaat of een hogere
+   regelversie dan deze kern kent, wordt tegengehouden (het profiel werkt eerst bij): niet toegepast en niet als
+   gelezen gemarkeerd, en er komt geen handeling uit. Net zo bij een kop die niet klopt en bij een onbekende actie.
+   Een hoger formaat gaat voor de rest van de kop: zo'n bestand mag er anders uitzien.
+   Geeft wat handelingenLees geeft, met erbij `reden` ('' of 'kop', 'formaat', 'regelversie', 'onbekende actie') en
+   `nietOplopend`: de plekken in hs van de handelingen (geldig gelezen, zonder eigen p) waarvan de hlc niet hoger is
+   dan die van de vorige. Zo'n bestand wordt toch helemaal toegepast: de uitkomst hangt van de sleutels af, niet van
+   de volgorde in het bestand. De lijst is er voor de bewaking. */
+const SYNC_FORMAAT = 1, SYNC_REGELVERSIE = 1;
+function versieGeldig(x) { return Number.isSafeInteger(x) && x >= 1; }
+function nietOplopendIn(ruwe, hs) {
+  const uit = []; let vorige = 0;
+  for (const h of hs) {
+    if (syncEigen(ruwe[h.i], 'p') !== undefined) continue;
+    if (h.h <= vorige) uit.push(h.i);
+    vorige = h.h;
+  }
+  return uit;
+}
+function logbestandLees(bestand) {
+  const leeg = { hs: [], overgeslagen: 0, overgeslagenBij: [], nietOplopend: [] };
+  const tegen = (reden, l) => Object.assign({ toepasbaar: false, reden, vervallen: l ? l.vervallen : [], rommel: l ? l.rommel : 0 }, leeg);
+  if (!bestand || typeof bestand !== 'object' || Array.isArray(bestand)) return tegen('kop');
+  const f = syncEigen(bestand, 'f'), rv = syncEigen(bestand, 'rv'), p = syncEigen(bestand, 'p'), ruwe = syncEigen(bestand, 'hs');
+  if (!versieGeldig(f)) return tegen('kop');
+  if (f > SYNC_FORMAAT) return tegen('formaat');
+  if (!versieGeldig(rv) || !profielGeldig(p) || !Array.isArray(ruwe)) return tegen('kop');
+  if (rv > SYNC_REGELVERSIE) return tegen('regelversie');
+  const l = handelingenLees(ruwe, p);
+  if (!l.toepasbaar) return tegen('onbekende actie', l);
+  return Object.assign({ reden: '', nietOplopend: nietOplopendIn(ruwe, l.hs) }, l);
+}
+/* DE KLOK (regeltabel H en AA). Rekenwerk zonder klok: de tijd van het apparaat en die van OneDrive komen als getal
+   binnen (milliseconden, zoals een hlc). Meten, vastleggen en de wachtrij horen bij de opslag. */
+function klokGetal(x, naam, magNegatief) {
+  if (!Number.isSafeInteger(x) || (!magNegatief && x < 0)) syncFout('de klok vraagt een geheel getal: ' + naam);
+  return x;
+}
+/* De voorlopige hlc bij het maken van een handeling: de klok van het apparaat met de laatst bekende correctie, maar
+   later dan alles wat al gezien is en later dan de eigen vorige handeling. */
+function hlcVoorlopig(klok, correctie, gezien, laatsteEigen) {
+  const wens = klokGetal(klok, 'klok') + klokGetal(correctie, 'correctie', true);
+  return Math.max(wens, klokGetal(gezien, 'gezien') + 1, klokGetal(laatsteEigen, 'laatsteEigen') + 1);
+}
+/* `gezien` na het toepassen van handelingen: de hoogste hlc die langskwam (ook van een handeling met een eigen p). */
+function gezienNa(gezien, hs) {
+  let uit = klokGetal(gezien, 'gezien');
+  for (const h of hs) { moetGelezen(h); if (h.h > uit) uit = h.h; }
+  return uit;
+}
+/* Begrenzen bij het samenstellen (H3): de wachtende handelingen krijgen hun definitieve hlc. wachtend is een rij van
+   { klok, gezien } in de volgorde van de wachtrij. Een klok die voorliep, komt hooguit vijf minuten na de tijd van
+   OneDrive uit; een klok die achterliep, komt door de correctie goed. De volgorde blijft, elke hlc is uniek, hoger
+   dan wat de handeling al gezien had en hoger dan de vorige van dit profiel; botsen onder- en bovengrens, dan wint
+   de ondergrens. Handelingen met dezelfde klok en dezelfde gezien (één aanroep) blijven opeenvolgend. */
+const SYNC_KLOK_SPELING = 300000;
+function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
+  if (!Array.isArray(wachtend)) syncFout('begrenzen vraagt een rij');
+  klokGetal(correctie, 'correctie', true); klokGetal(tijdOneDrive, 'tijdOneDrive'); klokGetal(laatsteEigen, 'laatsteEigen');
+  const aantal = wachtend.length, uit = new Array(aantal);
+  let boven = tijdOneDrive + SYNC_KLOK_SPELING + 1;
+  for (let i = aantal - 1; i >= 0; i--) {
+    const w = wachtend[i];
+    if (!w) syncFout('begrenzen vraagt per handeling een klok en wat gezien was');
+    klokGetal(w.gezien, 'gezien');
+    boven = uit[i] = Math.min(klokGetal(w.klok, 'klok') + correctie, boven - 1);
+  }
+  let onder = laatsteEigen;
+  for (let i = 0; i < aantal; i++) onder = uit[i] = Math.max(uit[i], wachtend[i].gezien + 1, onder + 1);
+  return uit;
 }
 /* Een veld van een record lezen: de waarde ('' als het veld of het record er niet is), de sleutel ([hlc, profiel] of
    null) en de namen van de velden, gesorteerd. Bij een tekstveld is de waarde de geldende tekst en de sleutel die
