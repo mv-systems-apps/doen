@@ -2265,3 +2265,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - In plaats van een volledige review: de proeven van de reviewer opnieuw op de nieuwe kern (20.000 keer twee
   apparaten: 0 gemengde koppen, en de drie tegenproeven worden nu alle geweigerd; de eigenschappen van begrenzen op
   225.000 wachtrijen; de scenario's van J) en de referentie op 43 zaden.
+
+## 18iz — stap A3d, samenpersen: alleen de regels (21 dec)
+- Besluit: samenpersen in de wachtrij wordt gebouwd bij de opslagstap, samen met de wachtrij zelf. De regels die nog
+  ontbraken (nooit over of in een blok, vinken, volgordes) staan in de regeltabel (6.9, hoofdstuk AB). Geen code.
+- De kern van de nieuwe sync (stap A1 tot en met A3) is hiermee af; hierna een brede review over de hele kern.
