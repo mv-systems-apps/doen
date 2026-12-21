@@ -1,6 +1,6 @@
 'use strict';
 /* Referentie voor de synckern, stap A2 en A3a (tekst, vinkjes, volgorde en de boom: lezen, toepassen en de functies
-   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.7, geschreven zonder de code van de kern
+   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.8, geschreven zonder de code van de kern
    te kennen. Bewust simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert
    een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat
    bij het ontwerp.)
@@ -175,11 +175,15 @@
                                  Tegengehouden: geldig en nietOplopend leeg; bij 'kop', 'formaat' en 'regelversie'
                                  ook vervallen leeg en de tellingen 0; bij 'onbekende actie' wat leesLog geeft (RAAD 160)
      hlcVoorlopig(klok, correctie, gezien, laatsteEigen)   het hoogste van klok + correctie, gezien + 1 en
-                                 laatsteEigen + 1 (AA4); een verkeerde invoer gooit een Error
-     gezienNa(gezien, hlcs)      het hoogste van gezien en elk getal in de rij hlcs (AA5); een verkeerde invoer
-                                 gooit een Error (RAAD 165)
-     begrens(wachtend, correctie, tijdOneDrive, laatsteEigen)   wachtend is [{ klok, gezien }, …]; de uitkomst is een
-                                 rij hlc's, even lang (AA6); een verkeerde invoer gooit een Error
+                                 laatsteEigen + 1 (AA4); een verkeerde invoer, of een uitkomst boven de noodrem
+                                 (HLC_MAX), gooit een Error
+     gezienNa(gezien, hlcs)      het hoogste van gezien en elk getal in de rij hlcs (AA5); gezien geen geheel getal
+                                 van 0 of hoger, hlcs geen rij, of een element dat geen geheel getal van 0 of hoger
+                                 is (RAAD 170), gooit een Error
+     begrens(wachtend, correctie, tijdOneDrive, laatsteEigen)   wachtend is [{ klok, gezien, blok, aantal }, …]; de
+                                 uitkomst is een rij hlc's, even lang (AA6, AA7). Een Error bij: een verkeerde invoer,
+                                 een tijdOneDrive vóór 1767225600000 of boven de noodrem, blokken die niet kloppen,
+                                 of een uitkomst boven de noodrem (dan komt er geen enkele hlc uit)
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
@@ -1101,12 +1105,15 @@ function leesBestand(bestand) {
   if (!isGeheel(f) || f < 1) return tegen('kop');
   // 2. een hoger formaat: naar de rest wordt niet gekeken
   if (f > FORMAAT) return tegen('formaat');
-  // 3. rv, p en hs
-  const rv = eigen('rv'), p = eigen('p'), hs = eigen('hs');
-  if (!isGeheel(rv) || rv < 1 || !profielGeldig(p) || !Array.isArray(hs)) return tegen('kop');
-  // 4. een hogere regelversie
+  // 3. rv
+  const rv = eigen('rv');
+  if (!isGeheel(rv) || rv < 1) return tegen('kop');
+  // 4. een hogere regelversie: naar p en hs wordt dan niet gekeken
   if (rv > REGELVERSIE) return tegen('regelversie');
-  // 5. de handelingen lezen met het profiel p; een onbekende actie houdt het bestand tegen
+  // 5. p en hs
+  const p = eigen('p'), hs = eigen('hs');
+  if (!profielGeldig(p) || !Array.isArray(hs)) return tegen('kop');
+  // 6. de handelingen lezen met het profiel p; een onbekende actie houdt het bestand tegen
   const log = leesLog(hs, p);
   // RAAD 160: bij een onbekende actie gaan vervallen en rommel van leesLog ongewijzigd mee; geldig is leeg
   if (!log.toepasbaar) return { toepasbaar: false, reden: 'onbekende actie', geldig: [], nietOplopend: [], vervallen: log.vervallen, rommel: log.rommel, overgeslagen: 0, overgeslagenBij: [] };
@@ -1123,34 +1130,61 @@ function leesBestand(bestand) {
   }
   return { toepasbaar: true, reden: '', geldig: log.geldig, nietOplopend, vervallen: log.vervallen, rommel: log.rommel, overgeslagen: log.overgeslagen, overgeslagenBij: log.overgeslagenBij };
 }
-// AA4: de voorlopige hlc. RAAD 164: de uitkomst wordt niet tegen de noodrem (M2) of het veilige bereik gehouden.
+// AA4: de voorlopige hlc. Een uitkomst boven de noodrem is een fout: de kern geeft geen hlc af die hij bij het
+// lezen zelf laat vervallen.
 function hlcVoorlopig(klok, correctie, gezien, laatsteEigen) {
   if (!isGeheel(klok) || klok < 0 || !isGeheel(correctie) || !isGeheel(gezien) || gezien < 0 || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw new Error('hlcVoorlopig: verkeerde invoer');
-  return Math.max(klok + correctie, gezien + 1, laatsteEigen + 1);
+  const uit = Math.max(klok + correctie, gezien + 1, laatsteEigen + 1);
+  if (uit > HLC_MAX) throw new Error('hlcVoorlopig: de uitkomst ligt boven de noodrem');
+  return uit;
 }
-// AA5. RAAD 165: AA5 noemt geen fouten; hier is alles wat geen geheel getal van 0 of hoger is een fout.
+// AA5. RAAD 170: AA5 noemt als fout alleen `gezien` en "geen rij"; een element dat geen geheel getal van 0 of hoger
+// is, is hier ook een fout (anders is de uitkomst geen getal).
 function gezienNa(gezien, hlcs) {
-  if (!isGeheel(gezien) || gezien < 0 || !Array.isArray(hlcs)) throw new Error('gezienNa: verkeerde invoer');
+  if (!isGeheel(gezien) || gezien < 0) throw new Error('gezienNa: gezien is geen geheel getal van 0 of hoger');
+  if (!Array.isArray(hlcs)) throw new Error('gezienNa: de handelingen zijn geen rij');
   let uit = gezien;
   for (let i = 0; i < hlcs.length; i++) { const h = hlcs[i]; if (!isGeheel(h) || h < 0) throw new Error('gezienNa: element ' + i + ' is geen geheel getal van 0 of hoger'); if (h > uit) uit = h; }
   return uit;
 }
-// AA6 (H3)
+const TIJD_MIN = 1767225600000; // AA6: tijdOneDrive ligt niet vóór dit getal
+// AA6 (H3) en AA7. RAAD 171: de fouten worden nagekeken in de volgorde waarin AA6 ze noemt; omdat elke fout
+// dezelfde uitkomst heeft (een Error, geen enkele hlc), maakt de volgorde alleen uit voor de tekst van de fout.
 function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
   if (!Array.isArray(wachtend)) throw new Error('begrens: wachtend is geen rij');
-  if (!isGeheel(correctie) || !isGeheel(tijdOneDrive) || tijdOneDrive < 0 || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw new Error('begrens: verkeerde invoer');
-  const k = wachtend.length, klok = [], gezien = [];
+  const k = wachtend.length;
   for (let i = 0; i < k; i++) {
     const e = wachtend[i];
-    // RAAD 166: een element is een object (geen rij, niet niets); klok en gezien worden gewoon uitgelezen, andere
-    // eigenschappen (zoals de handeling zelf) worden niet bekeken
-    if (e === null || typeof e !== 'object' || Array.isArray(e) || !isGeheel(e.klok) || e.klok < 0 || !isGeheel(e.gezien) || e.gezien < 0) throw new Error('begrens: element ' + i + ' is geen { klok, gezien }');
-    klok.push(e.klok); gezien.push(e.gezien);
+    // RAAD 172: "een gewoon object" = iets van het soort object dat niet niets en geen rij is; andere eigenschappen
+    // (zoals de handeling zelf) worden niet bekeken
+    if (e === null || typeof e !== 'object' || Array.isArray(e)) throw new Error('begrens: element ' + i + ' is geen object');
+    if (!isGeheel(e.klok) || e.klok < 0 || !isGeheel(e.gezien) || e.gezien < 0) throw new Error('begrens: element ' + i + ' heeft geen klok en gezien als gehele getallen van 0 of hoger');
+  }
+  if (!isGeheel(correctie) || !isGeheel(tijdOneDrive) || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw new Error('begrens: correctie, tijdOneDrive of laatsteEigen is niet goed');
+  if (tijdOneDrive < TIJD_MIN || tijdOneDrive > HLC_MAX) throw new Error('begrens: tijdOneDrive ligt buiten het bereik');
+  // AA7: de blokken. Van voor naar achter: het eerste element van een blok zegt hoeveel er volgen.
+  // RAAD 173: een `blok` of `aantal` van de verkeerde soort (geen niet-lege tekst, geen geheel getal van 1 of hoger)
+  // valt onder "de blokken kloppen niet".
+  // RAAD 174: de naam hoeft alleen anders te zijn dan die van het blok ervoor en erna; dezelfde naam verderop in
+  // de rij (A, B, A) is een nieuw blok en geen fout.
+  let vorigBlok = null;
+  for (let i = 0; i < k;) {
+    const eerste = wachtend[i], naam = eerste.blok, aantal = eerste.aantal;
+    if (!isTekst(naam) || naam === '' || !isGeheel(aantal) || aantal < 1) throw new Error('begrens: de blokken kloppen niet: blok of aantal van element ' + i);
+    if (naam === vorigBlok) throw new Error('begrens: de blokken kloppen niet: blok ' + naam + ' heeft meer elementen dan zijn aantal, of twee blokken na elkaar heten hetzelfde (element ' + i + ')');
+    if (i + aantal > k) throw new Error('begrens: de blokken kloppen niet: blok ' + naam + ' is niet compleet');
+    for (let j = i + 1; j < i + aantal; j++) {
+      const e = wachtend[j];
+      if (e.blok !== naam || e.aantal !== aantal || e.klok !== eerste.klok || e.gezien !== eerste.gezien) throw new Error('begrens: de blokken kloppen niet: element ' + j + ' past niet in blok ' + naam);
+    }
+    vorigBlok = naam; i += aantal;
   }
   const grens = tijdOneDrive + 300000, n = new Array(k);
-  for (let i = k - 1; i >= 0; i--) { const wens = klok[i] + correctie; n[i] = i === k - 1 ? Math.min(wens, grens) : Math.min(wens, n[i + 1] - 1); } // van achter naar voor
+  for (let i = k - 1; i >= 0; i--) { const wens = wachtend[i].klok + correctie; n[i] = i === k - 1 ? Math.min(wens, grens) : Math.min(wens, n[i + 1] - 1); } // van achter naar voor
   let vorige = laatsteEigen;
-  for (let i = 0; i < k; i++) { n[i] = Math.max(n[i], gezien[i] + 1, vorige + 1); vorige = n[i]; } // van voor naar achter
+  for (let i = 0; i < k; i++) { n[i] = Math.max(n[i], wachtend[i].gezien + 1, vorige + 1); vorige = n[i]; } // van voor naar achter
+  // een n_i boven de noodrem: geen enkele hlc. De rij loopt op, dus de laatste is de hoogste.
+  if (k > 0 && n[k - 1] > HLC_MAX) throw new Error('begrens: een uitkomst ligt boven de noodrem');
   return n;
 }
 

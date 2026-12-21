@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Uqfd2UmL8qNyJwmYHeuK+XeOxp5Ayno9lB1tniWMV5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ny9BHzWLoZTXM0t1X7jSHWRXBe/D/ovmLh9DqZvIokQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352965-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352965-008</div>
   </section>
 </main>
 
@@ -3494,11 +3494,13 @@ function handelingenLees(ruwe, profielVanBestand) {
 /* EEN HEEL LOGBESTAND LEZEN (regeltabel AA). Een bestand { f, rv, p, hs } met een hoger formaat of een hogere
    regelversie dan deze kern kent, wordt tegengehouden (het profiel werkt eerst bij): niet toegepast en niet als
    gelezen gemarkeerd, en er komt geen handeling uit. Net zo bij een kop die niet klopt en bij een onbekende actie.
-   Een hoger formaat gaat voor de rest van de kop: zo'n bestand mag er anders uitzien.
+   Een hoger formaat gaat voor de rest van de kop: zo'n bestand mag er anders uitzien; een hogere regelversie gaat
+   voor het profiel en hs: een latere regelversie mag ook die regels veranderen.
    Geeft wat handelingenLees geeft, met erbij `reden` ('' of 'kop', 'formaat', 'regelversie', 'onbekende actie') en
-   `nietOplopend`: de plekken in hs van de handelingen (geldig gelezen, zonder eigen p) waarvan de hlc niet hoger is
-   dan die van de vorige. Zo'n bestand wordt toch helemaal toegepast: de uitkomst hangt van de sleutels af, niet van
-   de volgorde in het bestand. De lijst is er voor de bewaking. */
+   `nietOplopend`: de plekken in de hs van het bestand (niet in de gelezen handelingen) van de handelingen (geldig
+   gelezen, zonder eigen p) waarvan de hlc niet hoger is dan die van de vorige. Zo'n bestand wordt toch helemaal
+   toegepast: de uitkomst hangt van de sleutels af, niet van de volgorde in het bestand. De lijst is er voor de
+   bewaking. */
 const SYNC_FORMAAT = 1, SYNC_REGELVERSIE = 1;
 function versieGeldig(x) { return Number.isSafeInteger(x) && x >= 1; }
 function nietOplopendIn(ruwe, hs) {
@@ -3517,49 +3519,72 @@ function logbestandLees(bestand) {
   const f = syncEigen(bestand, 'f'), rv = syncEigen(bestand, 'rv'), p = syncEigen(bestand, 'p'), ruwe = syncEigen(bestand, 'hs');
   if (!versieGeldig(f)) return tegen('kop');
   if (f > SYNC_FORMAAT) return tegen('formaat');
-  if (!versieGeldig(rv) || !profielGeldig(p) || !Array.isArray(ruwe)) return tegen('kop');
+  if (!versieGeldig(rv)) return tegen('kop');
   if (rv > SYNC_REGELVERSIE) return tegen('regelversie');
+  if (!profielGeldig(p) || !Array.isArray(ruwe)) return tegen('kop');
   const l = handelingenLees(ruwe, p);
   if (!l.toepasbaar) return tegen('onbekende actie', l);
   return Object.assign({ reden: '', nietOplopend: nietOplopendIn(ruwe, l.hs) }, l);
 }
 /* DE KLOK (regeltabel H en AA). Rekenwerk zonder klok: de tijd van het apparaat en die van OneDrive komen als getal
-   binnen (milliseconden, zoals een hlc). Meten, vastleggen en de wachtrij horen bij de opslag. */
+   binnen (milliseconden, zoals een hlc). Meten, vastleggen en de wachtrij horen bij de opslag.
+   De kern geeft nooit een hlc af die hij bij het lezen zelf laat vervallen (boven de noodrem): dat is een fout, zodat
+   de wijziging blijft wachten en gemeld wordt in plaats van stil te verdwijnen. */
 function klokGetal(x, naam, magNegatief) {
   if (!Number.isSafeInteger(x) || (!magNegatief && x < 0)) syncFout('de klok vraagt een geheel getal: ' + naam);
   return x;
+}
+function onderNoodrem(hlc) {
+  if (hlc > SYNC_HLC_MAX) syncFout('de klok komt boven de noodrem uit');
+  return hlc;
 }
 /* De voorlopige hlc bij het maken van een handeling: de klok van het apparaat met de laatst bekende correctie, maar
    later dan alles wat al gezien is en later dan de eigen vorige handeling. */
 function hlcVoorlopig(klok, correctie, gezien, laatsteEigen) {
   const wens = klokGetal(klok, 'klok') + klokGetal(correctie, 'correctie', true);
-  return Math.max(wens, klokGetal(gezien, 'gezien') + 1, klokGetal(laatsteEigen, 'laatsteEigen') + 1);
+  return onderNoodrem(Math.max(wens, klokGetal(gezien, 'gezien') + 1, klokGetal(laatsteEigen, 'laatsteEigen') + 1));
 }
 /* `gezien` na het toepassen van handelingen: de hoogste hlc die langskwam (ook van een handeling met een eigen p). */
 function gezienNa(gezien, hs) {
   let uit = klokGetal(gezien, 'gezien');
+  if (!Array.isArray(hs)) syncFout('gezien vraagt een rij handelingen');
   for (const h of hs) { moetGelezen(h); if (h.h > uit) uit = h.h; }
   return uit;
 }
 /* Begrenzen bij het samenstellen (H3): de wachtende handelingen krijgen hun definitieve hlc. wachtend is een rij van
-   { klok, gezien } in de volgorde van de wachtrij. Een klok die voorliep, komt hooguit vijf minuten na de tijd van
-   OneDrive uit; een klok die achterliep, komt door de correctie goed. De volgorde blijft, elke hlc is uniek, hoger
-   dan wat de handeling al gezien had en hoger dan de vorige van dit profiel; botsen onder- en bovengrens, dan wint
-   de ondergrens. Handelingen met dezelfde klok en dezelfde gezien (één aanroep) blijven opeenvolgend. */
-const SYNC_KLOK_SPELING = 300000;
+   { klok, gezien, blok, aantal } in de volgorde van de wachtrij. Een klok die voorliep, komt hooguit vijf minuten na
+   de tijd van OneDrive uit; een klok die achterliep, komt door de correctie goed. De volgorde blijft, elke hlc is
+   uniek, hoger dan wat de handeling al gezien had en hoger dan de vorige van dit profiel; botsen onder- en
+   bovengrens, dan wint de ondergrens.
+   Een blok (de handelingen van één aanroep; een losse handeling is een blok van één) is ondeelbaar: zijn elementen
+   staan bij elkaar, het zijn er precies `aantal`, en ze dragen dezelfde klok en gezien. Dan blijven hun hlc's
+   opeenvolgend, en daar rust de vaste kop van herhalen op. Een blok dat geknipt is of waarvan de klok per
+   handeling gelezen is, is een fout: er komt dan geen enkele hlc uit. */
+const SYNC_KLOK_SPELING = 300000, SYNC_KLOK_MIN = 1767225600000; // vijf minuten; 1 januari 2026 (UTC)
+function blokKlopt(wachtend, begin) {
+  const w = wachtend[begin], goed = w && typeof w === 'object' && !Array.isArray(w);
+  if (!goed) syncFout('begrenzen vraagt per handeling een klok en wat gezien was');
+  klokGetal(w.klok, 'klok'); klokGetal(w.gezien, 'gezien');
+  const blok = w.blok, aantal = w.aantal, vorige = begin ? wachtend[begin - 1].blok : '';
+  const benoemd = typeof blok === 'string' && blok !== '' && blok !== vorige && Number.isSafeInteger(aantal) && aantal >= 1;
+  if (!benoemd) syncFout('begrenzen vraagt per handeling zijn blok en het aantal');
+  for (let i = begin + 1; i < begin + aantal; i++) {
+    const x = wachtend[i], zelfde = x && typeof x === 'object' && x.blok === blok && x.aantal === aantal && x.klok === w.klok && x.gezien === w.gezien;
+    if (!zelfde) syncFout('een blok is geknipt of heeft niet één klok');
+  }
+  return begin + aantal;
+}
 function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
   if (!Array.isArray(wachtend)) syncFout('begrenzen vraagt een rij');
   klokGetal(correctie, 'correctie', true); klokGetal(tijdOneDrive, 'tijdOneDrive'); klokGetal(laatsteEigen, 'laatsteEigen');
+  if (tijdOneDrive < SYNC_KLOK_MIN || tijdOneDrive > SYNC_HLC_MAX) syncFout('de tijd van OneDrive kan niet kloppen');
   const aantal = wachtend.length, uit = new Array(aantal);
+  for (let i = 0; i < aantal;) i = blokKlopt(wachtend, i);
   let boven = tijdOneDrive + SYNC_KLOK_SPELING + 1;
-  for (let i = aantal - 1; i >= 0; i--) {
-    const w = wachtend[i];
-    if (!w) syncFout('begrenzen vraagt per handeling een klok en wat gezien was');
-    klokGetal(w.gezien, 'gezien');
-    boven = uit[i] = Math.min(klokGetal(w.klok, 'klok') + correctie, boven - 1);
-  }
+  for (let i = aantal - 1; i >= 0; i--) boven = uit[i] = Math.min(wachtend[i].klok + correctie, boven - 1);
   let onder = laatsteEigen;
   for (let i = 0; i < aantal; i++) onder = uit[i] = Math.max(uit[i], wachtend[i].gezien + 1, onder + 1);
+  if (aantal) onderNoodrem(uit[aantal - 1]);
   return uit;
 }
 /* Een veld van een record lezen: de waarde ('' als het veld of het record er niet is), de sleutel ([hlc, profiel] of

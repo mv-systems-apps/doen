@@ -2025,6 +2025,10 @@ controle('de keer ervoor bij twee andere keren met dezelfde sleutel op klaar (ka
   const x1 = nieuw('abq', 'item', { datum: '2026-12-24', klaar: T2, van: 'abc' }, 50), x2 = nieuw('abr', 'item', { datum: '2026-12-17', klaar: T3, van: 'abc' }, 50);
   return gelijk(terug(standVan(ruw.concat([x1, x2])), 'abc.2027-01-07') + ' / ' + terug(standVan(ruw.concat([x2, x1])), 'abc.2027-01-07'), KOP('abc.2027-01-07', '2027-01-07', T3) + ' / ' + KOP('abc.2027-01-07', '2027-01-07', T3));
 });
+controle('wijst klaar van de actie naar een keer die is weggegooid, dan is dat "geen keer meer" en gaat een oudere keer terugtikken de gewone tak in; leeft die keer nog, dan is de oudere niet de laatste', () => {
+  const basis = (weg) => standVan([nieuw('abc', 'item', { datum: '2027-01-04', herhaal: 'week', klaar: T2 }, 2), nieuw('abc.2026-12-21', 'item', { datum: '2026-12-21', klaar: T1, van: 'abc' }, 3), nieuw('abc.2026-12-28', 'item', { datum: '2026-12-28', klaar: T2, van: 'abc', weg }, 4)]);
+  return gelijk(terug(basis(T3), 'abc.2026-12-21') + ' / ' + terug(basis(''), 'abc.2026-12-21'), KOP('abc.2026-12-21', '2026-12-21') + ' / abc.2026-12-21:klaar= | abc.2026-12-21:van=');
+});
 controle('een map en een context zijn geen item: ze herhalen niet, zijn niet afgerond, en terugtikken en herhalen uit weigeren ze; een weggegooid item met klaar is wel afgerond', () => {
   const st = standVan([nieuw('mpa', 'map', { datum: '2026-12-31', herhaal: 'week', klaar: T1 }, 1), nieuw('cxa', 'context', { datum: '2026-12-31', herhaal: 'week', klaar: T1 }, 2), nieuw('abw', 'item', { klaar: T1, weg: T2 }, 3)]), r = (id) => recordVan(st, null, id);
   return gelijk([herhaalt(r('mpa')), isAfgerond(r('mpa')), herhaalt(r('cxa')), isAfgerond(r('cxa')), terug(st, 'mpa'), terug(st, 'cxa'), ofMelding(() => hkort(herhaalUit(st, null, 'mpa'))), ofMelding(() => hkort(herhaalUit(st, null, 'cxa'))), isAfgerond(r('abw'))].join(' / '),
@@ -2154,7 +2158,9 @@ const { logbestandLees, hlcVoorlopig, gezienNa, begrens, SYNC_FORMAAT, SYNC_REGE
 const bestand = (hs, meer) => Object.assign({ f: SYNC_FORMAAT, rv: SYNC_REGELVERSIE, p: P1, nr: 1, hs }, meer);
 const leesKort = (b) => { const l = logbestandLees(b); return (l.toepasbaar ? 'ja' : 'nee') + ':' + l.reden + ':' + l.hs.length + ':' + l.nietOplopend.join(); };
 const klokFout = (f) => { try { return JSON.stringify(f()); } catch (e) { return /^synckern: /.test(e.message) ? 'FOUT' : 'andere fout: ' + e.message; } };
-const UUR = 3600000, DAG = 24 * UUR, NU = 1797673456789;
+const UUR = 3600000, DAG = 24 * UUR, NU = 1797673456789, NOODREM = K.uit.SYNC_HLC_MAX;
+/* Een wachtrij van losse handelingen: elk een blok van één. */
+const los = (rij) => rij.map((x, i) => Object.assign({ blok: 'b' + i, aantal: 1 }, x));
 
 controle('een heel logbestand lezen: een bestand met het formaat en de regelversie van deze kern is toepasbaar en geeft dezelfde handelingen als het lezen van zijn hs met zijn profiel; andere eigenschappen worden overgeslagen en geërfde tellen niet', () => {
   const hs = [nieuw('abc', 'item', { naam: 'een' }, 5), zet('abc', 'prio', 'hoog', 6), zet('abc', 'prio', 'raar', 7), zet('abd', 'fav', '1', 8, P2)], l = logbestandLees(bestand(hs, { p: P3, hash: 'x', onbekend: [1] })), k = handelingenLees(hs, P3);
@@ -2162,13 +2168,13 @@ controle('een heel logbestand lezen: een bestand met het formaat en de regelvers
   return gelijk([l.toepasbaar, l.reden, JSON.stringify(l.hs) === JSON.stringify(k.hs), l.hs.map((h) => h.p).join(), JSON.stringify(l.vervallen) === JSON.stringify(k.vervallen), l.vervallen.length, l.nietOplopend.length, leesKort(geerfd), leesKort(deelsGeerfd), leesKort(rijMetKop), SYNC_FORMAAT, SYNC_REGELVERSIE].join(' / '),
     [true, '', true, [P3, P3, P2].join(), true, 1, 0, 'nee:kop:0:', 'nee:kop:0:', 'nee:kop:0:', 1, 1].join(' / '));
 });
-controle('een logbestand wordt tegengehouden (niet toegepast, geen handelingen) bij een kop die niet klopt, een hoger formaat, een hogere regelversie of een onbekende actie; een hoger formaat gaat voor de rest van de kop, en de regelversie voor een onbekende actie', () => {
+controle('een logbestand wordt tegengehouden (niet toegepast, geen handelingen) bij een kop die niet klopt, een hoger formaat, een hogere regelversie of een onbekende actie; een hoger formaat gaat voor de rest van de kop, en een hogere regelversie voor het profiel, hs en een onbekende actie', () => {
   const hs = [nieuw('abc', 'item', {}, 5)], b = (meer) => leesKort(bestand(hs, meer)), onbekend = [nieuw('abc', 'item', {}, 5), { a: 'toekomst', h: 6 }];
   const KOP = 'nee:kop:0:', FORMAAT = 'nee:formaat:0:', RV = 'nee:regelversie:0:';
   return gelijk([leesKort(null), leesKort(undefined), leesKort('x'), leesKort([bestand(hs)]), leesKort(7), b({ f: undefined }), b({ f: '1' }), b({ f: 0 }), b({ f: 1.5 }), b({ f: NaN }), b({ f: -1 }), b({ f: Infinity }),
     b({ f: 2 }), b({ f: 2, rv: 'x', p: 'AB', hs: 'geen rij' }), b({ f: 99, hs: onbekend }), b({ rv: undefined }), b({ rv: '1' }), b({ rv: 0 }), b({ rv: 2.5 }), b({ p: 'AB' }), b({ p: undefined }), b({ p: '0bcdefgh' }), b({ hs: 'geen rij' }), b({ hs: undefined }), b({ hs: { 0: hs[0], length: 1 } }),
-    b({ rv: 2 }), b({ rv: 2, hs: onbekend }), b({ rv: 2, p: 'AB' }), b({ hs: onbekend }), b({ p: 'omzet' }), b({ hs: [] }), b({})].join(' / '),
-  [KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, FORMAAT, FORMAAT, FORMAAT, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, RV, RV, KOP, 'nee:onbekende actie:0:', 'ja::1:', 'ja::0:', 'ja::1:'].join(' / '));
+    b({ rv: 2 }), b({ rv: 2, hs: onbekend }), b({ rv: 2, p: 'AB' }), b({ rv: 3, hs: 'geen rij' }), b({ rv: 'x', p: 'AB' }), b({ hs: onbekend }), b({ p: 'omzet' }), b({ hs: [] }), b({})].join(' / '),
+  [KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, FORMAAT, FORMAAT, FORMAAT, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, KOP, RV, RV, RV, RV, KOP, 'nee:onbekende actie:0:', 'ja::1:', 'ja::0:', 'ja::1:'].join(' / '));
 });
 controle('tijden die niet oplopen in een logbestand: de plek van elke handeling waarvan de hlc niet hoger is dan die van de vorige (alleen geldig gelezen handelingen zonder eigen p tellen), en het bestand wordt toch helemaal toegepast, met dezelfde stand als in de goede volgorde', () => {
   const hs = [nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abc', 'fav', '1', 9), zet('abc', 'prio', 'laag', 7), zet('abc', 'kleur', 'groen', 8), zet('abc', 'kleur', 'paars', 8), zet('abc', 'tags', '#a', 2, P1), zet('abc', 'prio', 'onzin', 1), 'rommel', zet('abc', 'vast', '1', 9), zet('abc', 'inbox', '1', 3, P2), zet('abc', 'volg', '1', 10)];
@@ -2179,29 +2185,61 @@ controle('tijden die niet oplopen in een logbestand: de plek van elke handeling 
     logbestandLees(bestand([zet('abc', 'fav', '1', 9), Object.assign(Object.create({ p: P2 }), zet('abc', 'fav', '', 5))])).nietOplopend.join()].join(' / '),
     [true, '2,4', 9, true, 'laag', '1', '1'].join(' / '));
 });
-controle('de voorlopige hlc: de klok van het apparaat met de correctie, maar later dan wat gezien is en later dan de eigen vorige; alles wat geen geheel getal is (of onder nul, behalve de correctie) is een fout van de aanroeper', () => {
+controle('een logbestand lezen, de randen: een versie buiten het veilige bereik is een kop die niet klopt; de eerste handeling is nooit "niet oplopend", ook niet met hlc 1; een handeling met een eigen p is niet "de vorige" en breekt de rij niet af, een eigen p met de waarde undefined is geen eigen p; een functie met de eigenschappen van een bestand is geen bestand; rv, p en hs tellen elk alleen als eigen eigenschap', () => {
+  const hs = [nieuw('abc', 'item', {}, 5)], f = Object.assign(() => 1, bestand(hs)), erft = (naam) => { const kop = bestand(hs), ouder = {}; ouder[naam] = kop[naam]; delete kop[naam]; return leesKort(Object.assign(Object.create(ouder), kop)); };
+  return gelijk([leesKort(bestand(hs, { f: Number.MAX_SAFE_INTEGER + 1 })), leesKort(bestand(hs, { rv: Number.MAX_SAFE_INTEGER + 1 })), leesKort(bestand([zet('abc', 'fav', '1', 1), zet('abc', 'fav', '', 2)])),
+    leesKort(bestand([zet('abc', 'fav', '1', 5), zet('abc', 'fav', '', 9, P2), zet('abc', 'prio', 'hoog', 7), zet('abc', 'prio', 'laag', 2, P2), zet('abc', 'vast', '1', 6)])),
+    leesKort(bestand([zet('abc', 'fav', '1', 9), Object.assign(zet('abc', 'fav', '', 5), { p: undefined })])), leesKort(f), erft('rv'), erft('p'), erft('hs')].join(' / '),
+    'nee:kop:0: / nee:kop:0: / ja::2: / ja::5:4 / ja::2:1 / nee:kop:0: / nee:kop:0: / nee:kop:0: / nee:kop:0:');
+});
+controle('een tegengehouden logbestand: bij een onbekende actie blijft staan wat het lezen meldde (vervallen en rommel), bij de andere redenen is er niets gelezen; elke uitkomst heeft zijn eigen rijen', () => {
+  const o = logbestandLees(bestand([zet('abc', 'prio', 'onzin', 1), 'rommel', { a: 'toekomst', h: 6 }])), k = logbestandLees(bestand([zet('abc', 'prio', 'onzin', 1), 'rommel'], { f: 0 })), k2 = logbestandLees(null);
+  k.hs.push('x'); k.nietOplopend.push(1); k.vervallen.push('y');
+  return gelijk([o.reden, o.vervallen.length, o.rommel, o.hs.length, k.reden, k.rommel, k2.hs.length + k2.nietOplopend.length + k2.vervallen.length, o.hs.length + o.nietOplopend.length].join(' '), 'onbekende actie 3 1 0 kop 0 0 0');
+});
+controle('een latere kern (formaat 2, regelversie 4) past een lager formaat en een lagere regelversie toe en houdt alleen hogere tegen: de regelversie wordt met de regelversie vergeleken en het formaat met het formaat', () => {
+  const regel = 'const SYNC_FORMAAT = 1, SYNC_REGELVERSIE = 1;';
+  if (blokTekst[2].split(regel).length !== 2) return 'de regel met SYNC_FORMAAT en SYNC_REGELVERSIE is niet te vinden';
+  const later = new Function("'use strict';" + blokTekst[2].replace(regel, 'const SYNC_FORMAAT = 2, SYNC_REGELVERSIE = 4;') + '; return { logbestandLees };')(), hs = [nieuw('abc', 'item', {}, 5)];
+  const l = (f, rv) => { const u = later.logbestandLees({ f, rv, p: P1, hs }); return u.toepasbaar ? 'ja' : u.reden; };
+  return gelijk([l(1, 1), l(2, 4), l(1, 4), l(2, 1), l(1, 3), l(2, 3), l(3, 1), l(1, 5), l(2, 5), l(3, 5)].join(' '), 'ja ja ja ja ja ja formaat regelversie regelversie formaat');
+});
+controle('de voorlopige hlc: de klok van het apparaat met de correctie, maar later dan wat gezien is en later dan de eigen vorige; alles wat geen geheel getal is (of onder nul, behalve de correctie) is een fout van de aanroeper; een uitkomst boven de noodrem ook: de kern geeft geen hlc af die hij bij het lezen zelf laat vervallen', () => {
   const v = (...a) => klokFout(() => hlcVoorlopig(...a));
   return gelijk([v(NU, 0, 0, 0), v(NU, -UUR, 0, 0), v(NU, 250, 5, 6), v(NU, 0, NU + 10, 0), v(NU, 0, NU + 10, NU + 20), v(NU, 0, NU, NU), v(0, -5, 0, 0), v(0, 0, 0, 0),
-    v('1', 0, 0, 0), v(NU, '0', 0, 0), v(NU, 0, null, 0), v(NU, 0, 0, undefined), v(1.5, 0, 0, 0), v(NU, 0.5, 0, 0), v(-1, 0, 0, 0), v(NU, 0, -1, 0), v(NU, 0, 0, -1), v(NaN, 0, 0, 0), v(NU, Infinity, 0, 0), v()].join(' '),
-  [NU, NU - UUR, NU + 250, NU + 11, NU + 21, NU + 1, 1, 1].join(' ') + ' FOUT'.repeat(12));
+    v('1', 0, 0, 0), v(NU, '0', 0, 0), v(NU, 0, null, 0), v(NU, 0, 0, undefined), v(1.5, 0, 0, 0), v(NU, 0.5, 0, 0), v(-1, 0, 0, 0), v(NU, 0, -1, 0), v(NU, 0, 0, -1), v(NaN, 0, 0, 0), v(NU, Infinity, 0, 0), v(),
+    v(NOODREM, 0, 0, 0), v(NOODREM + 1, 0, 0, 0), v(NU, 0, NOODREM - 1, 0), v(NU, 0, NOODREM, 0), v(NU, 0, 0, NOODREM), v(NOODREM + 5, -5, 0, 0), v(Number.MAX_SAFE_INTEGER + 1, 0, 0, 0), v(NU, 0, Number.MAX_SAFE_INTEGER, 0), v(NU, -(2 ** 53), 0, 0)].join(' '),
+  [NU, NU - UUR, NU + 250, NU + 11, NU + 21, NU + 1, 1, 1].join(' ') + ' FOUT'.repeat(12) + ' ' + NOODREM + ' FOUT ' + NOODREM + ' FOUT FOUT ' + NOODREM + ' FOUT FOUT FOUT');
 });
 controle('gezien na het toepassen: de hoogste hlc die langskwam, ook van een handeling met een eigen p; zonder handelingen blijft het gelijk; wat niet gelezen is, is een fout', () => {
   const hs = gelezen([zet('abc', 'fav', '1', 50), zet('abc', 'fav', '', 900, P2), zet('abc', 'prio', 'hoog', 70)]);
-  return gelijk([gezienNa(10, hs), gezienNa(5000, hs), gezienNa(10, []), gezienNa(0, hs.slice(0, 1)), klokFout(() => gezienNa(10, [{ h: 99 }])), klokFout(() => gezienNa('10', hs)), klokFout(() => gezienNa(-1, hs))].join(' '), '900 5000 10 50 FOUT FOUT FOUT');
+  return gelijk([gezienNa(10, hs), gezienNa(5000, hs), gezienNa(10, []), gezienNa(0, hs.slice(0, 1)), klokFout(() => gezienNa(10, [{ h: 99 }])), klokFout(() => gezienNa('10', hs)), klokFout(() => gezienNa(-1, hs)), klokFout(() => gezienNa(10, undefined)), klokFout(() => gezienNa(10, 'x'))].join(' '), '900 5000 10 50 FOUT FOUT FOUT FOUT FOUT');
 });
 controle('begrenzen, de vaste gevallen van H: een klok die een uur voorliep of achterliep komt met de correctie op de echte tijd; drie dagen offline blijft op de echte tijd; zonder goede correctie komt een voorlopende klok hooguit vijf minuten na de tijd van OneDrive; de ondergrens (gezien, de eigen vorige) wint van de bovengrens; de volgorde blijft en elke hlc is uniek', () => {
-  const w = (...klokken) => klokken.map((klok) => ({ klok, gezien: 0 })), b = (...a) => klokFout(() => begrens(...a).map((x) => x - NU));
+  const w = (...klokken) => los(klokken.map((klok) => ({ klok, gezien: 0 }))), b = (...a) => klokFout(() => begrens(...a).map((x) => x - NU));
   return gelijk([b(w(NU + UUR - 2000, NU + UUR - 1000, NU + UUR), -UUR, NU, 0), b(w(NU - UUR - 2000, NU - UUR), UUR, NU, 0), b(w(NU - 3 * DAG, NU - 2 * DAG, NU - DAG, NU), 0, NU, 0),
-    b(w(NU + UUR, NU + UUR + 1, NU + 2 * UUR), 0, NU, 0), b(w(NU, NU, NU), 0, NU, 0), b(w(NU - 10, NU - 10, NU + 5), 0, NU, NU - 9), b([{ klok: NU, gezien: NU + DAG }, { klok: NU, gezien: 0 }, { klok: NU + 2 * DAG, gezien: 0 }], 0, NU, 0),
-    b(w(NU - 50), 0, NU, NU + UUR), b([], 0, NU, 0), b([{ klok: NU - 100, gezien: NU - 40 }, { klok: NU - 90, gezien: NU - 95 }, { klok: NU - 80, gezien: NU - 10 }], 0, NU, 0), b(w(5, 4, 3), 0, NU, 0).replace(/-\d+/g, (x) => +x + NU)].join(' | '),
+    b(w(NU + UUR, NU + UUR + 1, NU + 2 * UUR), 0, NU, 0), b(w(NU, NU, NU), 0, NU, 0), b(w(NU - 10, NU - 10, NU + 5), 0, NU, NU - 9), b(los([{ klok: NU, gezien: NU + DAG }, { klok: NU, gezien: 0 }, { klok: NU + 2 * DAG, gezien: 0 }]), 0, NU, 0),
+    b(w(NU - 50), 0, NU, NU + UUR), b([], 0, NU, 0), b(los([{ klok: NU - 100, gezien: NU - 40 }, { klok: NU - 90, gezien: NU - 95 }, { klok: NU - 80, gezien: NU - 10 }]), 0, NU, 0), b(w(5, 4, 3), 0, NU, 0).replace(/-\d+/g, (x) => +x + NU),
+    b(w(NU), -2 * NU, NU, 0).replace(/-\d+/g, (x) => +x + NU), b(w(NU - 50, NU - 40), -2 * NU, NU, NU - 7)].join(' | '),
   ['[-2000,-1000,0]', '[-2000,0]', '[' + [-3 * DAG, -2 * DAG, -DAG, 0].join() + ']', '[299998,299999,300000]', '[-2,-1,0]', '[-8,-7,5]', '[' + [DAG + 1, DAG + 2, DAG + 3].join() + ']',
-    '[' + (UUR + 1) + ']', '[]', '[-39,-38,-9]', '[1,2,3]'].join(' | '));
+    '[' + (UUR + 1) + ']', '[]', '[-39,-38,-9]', '[1,2,3]', '[1]', '[-6,-5]'].join(' | '));
 });
-controle('begrenzen, fouten van de aanroeper: geen rij, een element zonder klok of gezien als geheel getal van nul of hoger, of een correctie, tijd of eigen laatste die geen geheel getal is', () => {
-  const goed = [{ klok: NU, gezien: 0 }], b = (...a) => klokFout(() => begrens(...a));
-  return gelijk([b(null, 0, NU, 0), b({ length: 1, 0: goed[0] }, 0, NU, 0), b('x', 0, NU, 0), b([null], 0, NU, 0), b([7], 0, NU, 0), b([{ klok: NU }], 0, NU, 0), b([{ gezien: 0 }], 0, NU, 0), b([{ klok: '1', gezien: 0 }], 0, NU, 0), b([{ klok: NU, gezien: -1 }], 0, NU, 0),
-    b([{ klok: -1, gezien: 0 }], 0, NU, 0), b([{ klok: 1.5, gezien: 0 }], 0, NU, 0), b(goed, '0', NU, 0), b(goed, 0.5, NU, 0), b(goed, 0, null, 0), b(goed, 0, -1, 0), b(goed, 0, NU, -1), b(goed, 0, NU, undefined), b(goed.concat([{ klok: NU, gezien: 'x' }]), 0, NU, 0),
-    b(goed, -5, NU, 0)].join(' '), 'FOUT'.concat(' FOUT'.repeat(17)) + ' [' + (NU - 5) + ']');
+controle('begrenzen, fouten van de aanroeper: geen rij; een element dat geen gewoon object is of geen klok en gezien als geheel getal van nul of hoger heeft; een correctie, tijd of eigen laatste die geen geheel getal is; een tijd van OneDrive vóór 2026 of boven de noodrem (seconden of microseconden in plaats van milliseconden); een uitkomst boven de noodrem', () => {
+  const goed = los([{ klok: NU, gezien: 0 }]), b = (...a) => klokFout(() => begrens(...a)), e = (x) => b([Object.assign({ klok: NU, gezien: 0, blok: 'a', aantal: 1 }, x)], 0, NU, 0);
+  const rij = Object.assign([], { klok: NU, gezien: 0, blok: 'a', aantal: 1 }), functie = Object.assign(() => 1, { klok: NU, gezien: 0, blok: 'a', aantal: 1 });
+  return gelijk([b(null, 0, NU, 0), b({ length: 1, 0: goed[0] }, 0, NU, 0), b('x', 0, NU, 0), b([null], 0, NU, 0), b([7], 0, NU, 0), b([rij], 0, NU, 0), b([functie], 0, NU, 0), e({ klok: undefined }), e({ gezien: undefined }), e({ klok: '1' }), e({ gezien: -1 }),
+    e({ klok: -1 }), e({ klok: 1.5 }), e({ klok: Number.MAX_SAFE_INTEGER + 1 }), b(goed, '0', NU, 0), b(goed, 0.5, NU, 0), b(goed, 0, null, 0), b(goed, 0, -1, 0), b(goed, 0, NU, -1), b(goed, 0, NU, undefined),
+    b(goed, 0, Math.floor(NU / 1000), 0), b(goed, 0, NU * 1000, 0), b(goed, 0, 1767225599999, 0), b(goed, 0, NOODREM + 1, 0), b([], 0, 5, 0), b([], '0', NU, 0), b(goed, 0, NU, NOODREM), b(los([{ klok: NU, gezien: NOODREM }]), 0, NU, 0), b(los([{ klok: NU, gezien: 0 }, { klok: NU, gezien: NOODREM - 1 }, { klok: NU, gezien: 0 }]), 0, NU, 0),
+    b(goed, 0, NU, Number.MAX_SAFE_INTEGER), b(goed, -(2 ** 53), NU, 0), e({ klok: 2 ** 53 }), b(goed, -5, NU, 0), b(goed, 0, 1767225600000, 0), b(los([{ klok: NOODREM + UUR, gezien: 0 }]), 0, NOODREM, 0), b(los([{ klok: NU, gezien: NOODREM - 1 }]), 0, NU, 0)].join(' '),
+  'FOUT'.concat(' FOUT'.repeat(31)) + ' [' + (NU - 5) + '] [' + 1767225900000 + '] FOUT [' + NOODREM + ']');
+});
+controle('een blok is ondeelbaar: de elementen van een blok staan bij elkaar, het zijn er precies het genoemde aantal en ze dragen dezelfde klok en gezien; een blok dat geknipt is (vooraan, achteraan of in het midden), waarvan de klok per handeling gelezen is, of dat geen naam of aantal heeft, is een fout en geeft geen enkele hlc', () => {
+  const el = (blok, aantal, meer) => Object.assign({ klok: NU, gezien: 5, blok, aantal }, meer), b = (rij) => klokFout(() => begrens(rij, 0, NU, 0).map((x) => x - NU));
+  const heel = [el('a', 1), el('b', 3), el('b', 3), el('b', 3), el('c', 2, { klok: NU + 9 }), el('c', 2, { klok: NU + 9 })];
+  return gelijk([b(heel), b(heel.slice(0, 5)), b(heel.slice(2)), b(heel.slice(0, 2).concat(heel.slice(3))), b([el('b', 3), el('b', 3), el('a', 1), el('b', 3)]), b([el('b', 2), el('b', 2, { klok: NU + 1 })]), b([el('b', 2), el('b', 2, { gezien: 6 })]),
+    b([el('b', 2), el('b', 3)]), b([el('b', 2), el('c', 2)]), b([el('a', 1), el('a', 1)]), b([el('a', 1), el('', 1)]), b([el(undefined, 1)]), b([el(7, 1)]), b([el('a', 0)]), b([el('a', 1.5)]), b([el('a', '1')]), b([el('a', undefined)]), b([el('a', 2), null]), b([el('a', 1), el('b', 1), el('a', 1)]),
+    b([el('a', 2), el('a', 2), el('a', 2), el('a', 2)])].join(' '),
+  '[-3,-2,-1,0,8,9] ' + 'FOUT '.repeat(17) + '[-2,-1,0] FOUT');
 });
 /* Willekeurige wachtrijen: blokken van één tot vijf handelingen met dezelfde klok en dezelfde gezien, klokken die voor- en achterlopen en soms terugspringen. */
 function genWachtend(r) {
@@ -2210,12 +2248,12 @@ function genWachtend(r) {
     klok += r() < 0.15 ? -r.tot(UUR) : r.tot(r() < 0.5 ? 50 : DAG); if (klok < 0) klok = 0;
     if (r() < 0.4) gezien += r.tot(r() < 0.2 ? 2 * DAG : 1000);
     const lang = 1 + r.tot(5); blokken.push([uit.length, lang]);
-    for (let i = 0; i < lang; i++) uit.push({ klok, gezien });
+    for (let i = 0; i < lang; i++) uit.push({ klok, gezien, blok: 'b' + blokken.length, aantal: lang });
   }
   return { wachtend: uit, blokken, correctie: r() < 0.5 ? 0 : r.tot(4 * UUR) - 2 * UUR, tijd: NU + r.tot(DAG) - DAG / 2, laatsteEigen: r() < 0.5 ? 0 : NU - r.tot(2 * DAG) + r.tot(DAG) };
 }
 controle('begrenzen, de eigenschappen op willekeurige wachtrijen: strikt oplopend; hoger dan wat de handeling gezien had en dan de eigen laatste; nooit boven de grens of boven de eigen wens tenzij de ondergrens dat afdwingt; een blok met dezelfde klok en gezien blijft opeenvolgend; gelijk aan de onafhankelijke referentie', () => {
-  let boven = 0, blokken = 0;
+  let boven = 0, blokken = 0, geknipt = 0;
   for (let i = 0; i < 2000; i++) {
     const zaad = ZAAD * 1000 + 41000 + i, g = genWachtend(toeval(zaad)), n = begrens(g.wachtend, g.correctie, g.tijd, g.laatsteEigen), grens = g.tijd + 300000, f = (t) => 'ZAAD=' + zaad + ': ' + t;
     if (n.length !== g.wachtend.length) return f('de lengte verschilt');
@@ -2227,13 +2265,20 @@ controle('begrenzen, de eigenschappen op willekeurige wachtrijen: strikt oplopen
       if (n[j] > grens) boven++;
     }
     for (const [begin, lang] of g.blokken) for (let j = begin + 1; j < begin + lang; j++) { blokken++; if (n[j] !== n[j - 1] + 1) return f('het blok vanaf ' + begin + ' is niet opeenvolgend'); }
+    /* Dezelfde wachtrij beschadigd: één element uit een blok geknipt, of één klok per handeling gelezen. Kern en referentie weigeren allebei. */
+    const groot = g.blokken.filter((x) => x[1] > 1), r2 = toeval(zaad + 7);
+    if (groot.length) {
+      const [begin, lang] = r2.uit(groot), plek = begin + r2.tot(lang), kapot = r2() < 0.5 ? g.wachtend.filter((_, j) => j !== plek) : g.wachtend.map((x, j) => (j === plek ? Object.assign({}, x, { klok: x.klok + 1 }) : x));
+      const weigert = (fn) => { try { fn(kapot, g.correctie, g.tijd, g.laatsteEigen); return false; } catch (e) { return true; } };
+      if (!weigert(begrens) || !weigert(REF.begrens)) return f('een beschadigd blok wordt niet geweigerd'); geknipt++;
+    }
   }
-  return (boven >= 50 && blokken >= 2000) || 'de generator raakt te weinig: ' + boven + ' keer boven de grens, ' + blokken + ' blokstappen';
+  return (boven >= 50 && blokken >= 2000 && geknipt >= 1000) || 'de generator raakt te weinig: ' + boven + ' keer boven de grens, ' + blokken + ' blokstappen, ' + geknipt + ' beschadigde blokken';
 });
 controle('een blok blijft aaneengesloten, van het maken tot na het begrenzen: de handelingen van één aanroep krijgen met dezelfde klok en gezien opeenvolgende voorlopige hlc\'s, en twee apparaten die zo elk een afronding sturen, winnen de vaste kop als geheel', () => {
   const st = actieMet({ herhaal: 'week', uitgesteld: '1', maanddag: '5' }), hs = af(st, 'abc', '2027-01-07', T1);
   let laatste = NU - 500; const voorlopig = hs.map(() => (laatste = hlcVoorlopig(NU, 0, NU - 1000, laatste)));
-  const definitief = begrens(hs.map(() => ({ klok: NU + UUR, gezien: NU - 1000 })).concat([{ klok: NU + UUR + 1, gezien: NU - 1000 }]), 0, NU, 0);
+  const definitief = begrens(hs.map(() => ({ klok: NU + UUR, gezien: NU - 1000, blok: 'af', aantal: hs.length })).concat([{ klok: NU + UUR + 1, gezien: NU - 1000, blok: 'los', aantal: 1 }]), 0, NU, 0);
   const stap = (rij) => rij.slice(1).map((x, i) => x - rij[i]).join();
   return gelijk([hs.length, stap(voorlopig), stap(definitief), definitief[definitief.length - 1] - NU].join(' / '), [5, '1,1,1,1', '1,1,1,1,1', 300000].join(' / '));
 });
@@ -2253,15 +2298,15 @@ controle('kern tegen de onafhankelijke referentie, een heel logbestand: op wille
     tel[a.toepasbaar ? 'ja' : a.reden]++; if (a.nietOplopend.length) tel.nietOplopend++;
     if (a.toepasbaar) { const st = standNieuw(); standBijwerken(st, rondeVan(st, a.hs)); if (kernStandTekst(st.records) !== REF.standTekst(REF.stand(ref.geldig))) return 'ZAAD=' + zaad + ': de stand verschilt'; }
     else if (a.hs.length || ref.geldig.length) return 'ZAAD=' + zaad + ': een tegengehouden bestand geeft handelingen';
-    const x = [r.tot(2 * NU), r.tot(4 * UUR) - 2 * UUR, r.tot(2 * NU), r.tot(2 * NU)];
-    if (hlcVoorlopig(...x) !== REF.hlcVoorlopig(...x)) return 'ZAAD=' + zaad + ': de voorlopige hlc verschilt';
-    if (a.toepasbaar && gezienNa(x[2] % 1000, a.hs) !== REF.gezienNa(x[2] % 1000, a.hs.map((h) => h.h))) return 'ZAAD=' + zaad + ': gezien verschilt';
+    const x = [r.tot(2 * NU), r.tot(4 * UUR) - 2 * UUR, r() < 0.2 ? NOODREM - r.tot(3) : r.tot(2 * NU), r() < 0.2 ? NOODREM - 2 + r.tot(4) : r.tot(2 * NU)], vl = (fn) => { try { return fn(...x); } catch (e) { return 'fout'; } };
+    if (vl(hlcVoorlopig) !== vl(REF.hlcVoorlopig)) return 'ZAAD=' + zaad + ': de voorlopige hlc verschilt bij ' + x.join();
+    if (a.toepasbaar && gezienNa(x[0] % 1000, a.hs) !== REF.gezienNa(x[0] % 1000, a.hs.map((h) => h.h))) return 'ZAAD=' + zaad + ': gezien verschilt';
   }
   if (process.env.METING) console.log('      meting 14: logbestanden tegen de referentie: ' + JSON.stringify(tel));
   return (tel.ja >= 150 && tel.kop >= 40 && tel.formaat >= 15 && tel.regelversie >= 15 && tel['onbekende actie'] >= 10 && tel.nietOplopend >= 50) || 'de generator raakt te weinig: ' + JSON.stringify(tel);
 });
 controle('prestatienorm 9: 100.000 wachtende handelingen begrenzen kost hooguit 50 ms en groeit recht evenredig mee (één keer heen en één keer terug)', () => {
-  const maak = (n) => Array.from({ length: n }, (_, i) => ({ klok: NU + i * 7, gezien: NU - 1000 + (i % 50) })), meet = (w) => { let beste = Infinity; for (let k = 0; k < 5; k++) { const t0 = process.hrtime.bigint(); LOS.begrens(w, 0, NU + 1e6, 0); beste = Math.min(beste, Number(process.hrtime.bigint() - t0) / 1e6); } return beste; };
+  const maak = (n) => Array.from({ length: n }, (_, i) => ({ klok: NU + i * 7, gezien: NU - 1000 + (i % 50), blok: 'b' + i, aantal: 1 })), meet = (w) => { let beste = Infinity; for (let k = 0; k < 5; k++) { const t0 = process.hrtime.bigint(); LOS.begrens(w, 0, NU + 1e6, 0); beste = Math.min(beste, Number(process.hrtime.bigint() - t0) / 1e6); } return beste; };
   const klein = maak(10000), groot = maak(100000); meet(klein);
   const tk = meet(klein), tg = meet(groot);
   if (process.env.METING) console.log('      meting 15: begrenzen van 10.000 en 100.000 handelingen ' + tk.toFixed(2) + ' en ' + tg.toFixed(2) + ' ms');

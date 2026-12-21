@@ -2252,3 +2252,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De onafhankelijke schrijver heeft de referentie uitgebreid (regeltabel 6.7, hoofdstuk AA); geen verschil.
 - 270 controles; 61 mutaties van de klok en het logbestand, alle gevangen (738 in totaal; de oudere zijn niet opnieuw
   gedraaid). Drie gaten gedicht (geërfde eigenschappen en een rij met een kop).
+
+## 18iy — 1352965-008: synckern, de klok na review 22 (21 dec)
+- Review 22 op stap A3c (en herhalen meegelezen): klaar om de opslagstap op te bouwen, niets ernstigs; drie keuzes
+  en veel gaten in de tests van de klok (16 van 36 mutaties van de reviewer overleefden).
+- Besluiten: de kern geeft geen hlc af boven de noodrem (een fout); een blok is ondeelbaar, met een controle in de
+  kern (blok en aantal per element) en een regel voor de opslagstap; een logbestand met tijden ver vooruit wordt
+  geweigerd (opslagstap). Verder: een onmogelijke tijd van OneDrive is een fout; een hogere regelversie gaat voor
+  een kapot profiel.
+- 275 controles; 88 mutaties van de klok en het logbestand, alle gevangen (765 in totaal; de oudere zijn niet opnieuw
+  gedraaid). Vijf gaten gedicht; één overbodige controle uit de code gehaald.
+- In plaats van een volledige review: de proeven van de reviewer opnieuw op de nieuwe kern (20.000 keer twee
+  apparaten: 0 gemengde koppen, en de drie tegenproeven worden nu alle geweigerd; de eigenschappen van begrenzen op
+  225.000 wachtrijen; de scenario's van J) en de referentie op 43 zaden.
