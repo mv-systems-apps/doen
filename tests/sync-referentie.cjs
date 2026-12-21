@@ -1,6 +1,6 @@
 'use strict';
 /* Referentie voor de synckern, stap A2 en A3a (tekst, vinkjes, volgorde en de boom: lezen, toepassen en de functies
-   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.3, geschreven zonder de code van de kern
+   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.4, geschreven zonder de code van de kern
    te kennen. Bewust simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert
    een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat
    bij het ontwerp.)
@@ -139,21 +139,23 @@
      boomInBeeld(S, vraagId)     true of false (W8); false voor alles wat geen ?-knoop is
      boomGeldigePlek(S, id)      het getal n, of null (W7); kijkt niet naar `fav` (RAAD 93)
 
-   Herhalen (hoofdstuk X). `records` is een Map van id naar record zoals `stand` hem geeft; een `record` is één
-   waarde uit die Map ({ id, velden, tekst }). De uitkomst is steeds een rij handelingen ZONDER h en p, in de
-   volgorde waarin ze in één ronde gaan, in de vorm van hoofdstuk L:
-     { a:'nieuw', id, s:'item', v:{ veld: waarde, … }, vt:{ tekstveld: [sleutel in tekst, …] } }   vt alleen als er
-                                 een niet-lege voort is, en daarin alleen de velden met een niet-lege voort
+   Herhalen (hoofdstuk X en Y; Y gaat voor). `records` is een Map van id naar record zoals `stand` hem geeft (de
+   stand zoals de laag hem toont); een `record` is één waarde uit die Map ({ id, velden, tekst }). De sleutel van een
+   veld (voor Y3: van `klaar`) komt uit veldVan(records, id, veld) = [waarde, hlc, profiel].
+   De uitkomst is steeds een rij handelingen ZONDER h en p, in de volgorde waarin ze in één ronde gaan; de rij kan
+   leeg zijn ("niets"). Er is nooit een vt. De vormen (hoofdstuk L):
+     { a:'nieuw', id, s:'item', v:{ veld: waarde, … } }
      { a:'zet', id, v: veld, w: waarde }
      { a:'vink', id, k: [[regel, volgnr, 0 of 1], …] }   hooguit 999 vakjes per handeling
-     herhaalt(record)            true of false (X2); false voor iets wat geen record is
-     isAfgerond(record)          true of false (X2)
-     afronden(records, id, invoer)     invoer { volgende, klaar, volg } (X3, X4). De volgorde van de velden in v van
-                                 de nieuw: naam, notitie, datum, klaar, weg, volg, van, herhaalde, dan (als gevuld)
-                                 aard, lijst, gemaakt, linkvolgorde, de links op veldnaam, en maanddag (RAAD 100).
-                                 Een fout van de aanroeper gooit een Error
-     terugtikken(records, id, invoer)  invoer { weg } (X5); een fout van de aanroeper gooit een Error
-     herhalenUit(record, id)     (X6); id is het id voor de handelingen; ontbreekt het, dan record.id (RAAD 108)
+     herhaalt(record)            true of false (X2, Y1); false voor iets wat geen record is
+     isAfgerond(record)          true of false (X2, Y1)
+     afronden(records, id, invoer)     invoer { datum, volgende, klaar, volg } (Y2). De volgorde van de velden in v van
+                                 de nieuw: naam, notitie, datum, klaar, weg, volg, van, herhaalde, herhaal, dan (als
+                                 gevuld) aard, lijst, gemaakt, linkvolgorde, de links op veldnaam, en maanddag
+                                 (RAAD 100, 123). Een fout van de aanroeper gooit een Error
+     terugtikken(records, id, invoer)  invoer { weg } (Y3); een fout van de aanroeper gooit een Error
+     herhalenUit(records, id)    (Y4); een fout van de aanroeper gooit een Error
+     alGedaan(records, id)       true of false (Y5): deze keer staat al als gedaan
      periodeVorm(tekst)          hulp: 'dag', 'week', 'maand', 'kwartaal', 'jaar' of null
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
@@ -917,89 +919,116 @@ function isAfgerond(rec) {
 }
 const zetH = (id, v, w) => ({ a: 'zet', id, v, w });
 const dagVanMaand = dag => String(Number(dag.slice(8, 10))); // van een dag JJJJ-MM-DD, zonder voorloopnul
-// X3 en X4
+// Y2, Y3, Y4: "A bestaat niet, is onvolledig of geen item" is een fout van de aanroeper
+function eisItem(records, id, wie) {
+  if (!(records instanceof Map)) throw new Error(wie + ': records is geen Map');
+  const rec = isTekst(id) ? records.get(id) : undefined;
+  if (!recVolledig(rec) || recWaarde(rec, 'soort') !== 'item') throw new Error(wie + ': het record bestaat niet, is onvolledig of is geen item');
+  return rec;
+}
+// de gewone afronding en de grens van drie eindigen hetzelfde: volg en uitgesteld
+function volgEnUitgesteld(uit, A, id, volg) {
+  if (volg && recWaarde(A, 'volg') !== '1') uit.push(zetH(id, 'volg', '1'));
+  if (recWaarde(A, 'uitgesteld') !== '') uit.push(zetH(id, 'uitgesteld', ''));
+}
+// Y2. RAAD 120: de volgorde van controleren: eerst alle fouten die altijd gelden (het record, de invoer zelf, klaar,
+// volg, datum), dan pas de takken; de controle van `volgende` geldt alleen in de tak "A herhaalt en datum klopt"
+// (ook bij de grens van drie). Een fout gaat dus voor "niets".
 function afronden(records, id, invoer) {
-  if (!(records instanceof Map)) throw new Error('afronden: records is geen Map');
+  const A = eisItem(records, id, 'afronden');
   if (invoer === null || typeof invoer !== 'object') throw new Error('afronden: geen invoer');
-  const A = records.get(id);
-  if (!isTekst(id) || !herhaalt(A)) throw new Error('afronden: het record herhaalt niet');
-  const volgende = invoer.volgende, klaar = invoer.klaar, volg = invoer.volg;
+  const datum = invoer.datum, volgende = invoer.volgende, klaar = invoer.klaar, volg = invoer.volg;
   if (!isTijdstip(klaar)) throw new Error('afronden: klaar is geen geldig tijdstip');
-  const D = recWaarde(A, 'datum');
-  if (periodeVorm(volgende) === null || periodeVorm(volgende) !== periodeVorm(D)) throw new Error('afronden: volgende is geen geldige datum van dezelfde vorm');
   if (volg !== true && volg !== false) throw new Error('afronden: volg is geen waar of onwaar');
+  if (!isTekst(datum)) throw new Error('afronden: datum is geen tekst');
   const uit = [];
-  // X4: de grens van drie: het id heeft al drie stukken na een punt
-  if (id.split('.').length - 1 >= 3) {
-    uit.push(zetH(id, 'herhaal', ''));
-    if (volg && recWaarde(A, 'volg') !== '1') uit.push(zetH(id, 'volg', '1'));
-    if (recWaarde(A, 'uitgesteld') !== '') uit.push(zetH(id, 'uitgesteld', ''));
+  // A herhaalt niet: een gewone afronding
+  if (!herhaalt(A)) {
+    if (recWaarde(A, 'klaar') !== '') return uit; // al afgerond: niets
     uit.push(zetH(id, 'klaar', klaar));
+    volgEnUitgesteld(uit, A, id, volg);
     return uit;
   }
-  const gid = id + '.' + D, G = records.has(gid) ? records.get(gid) : null; // G: volledig of niet
-  // de gewenste dag
-  let gewenst = null;
+  const D = recWaarde(A, 'datum');
+  // A herhaalt, maar deze keer is elders al afgerond of de datum is verzet: niets.
+  // RAAD 121: dit gaat vóór de grens van drie (de volgorde waarin Y2 de gevallen noemt).
+  if (D !== datum) return uit;
+  if (periodeVorm(volgende) === null || periodeVorm(volgende) !== periodeVorm(D) || volgende === D) throw new Error('afronden: volgende is geen geldige andere datum van dezelfde vorm');
+  // de grens van drie (X4, in de volgorde van Y2)
+  if (id.split('.').length - 1 >= 3) {
+    uit.push(zetH(id, 'herhaal', ''));
+    uit.push(zetH(id, 'klaar', klaar));
+    volgEnUitgesteld(uit, A, id, volg);
+    return uit;
+  }
+  const gid = id + '.' + D, bestaatG = records.has(gid); // G: volledig of niet
+  let gewenst = null; // de gewenste dag (X3)
   if (periodeVorm(D) === 'dag' && recWaarde(A, 'herhaal') !== 'week') gewenst = recWaarde(A, 'maanddag') !== '' ? recWaarde(A, 'maanddag') : dagVanMaand(D);
-  // 1. de nieuw. RAAD 100: de volgorde van de velden in v is die van X3; de links op veldnaam.
+  // 1. de nieuw, zonder voort. RAAD 123: `herhaal` = leeg staat direct na `herhaalde`.
   const notitie = tekstMetGetoond(records, id);
-  const v = { naam: recWaarde(A, 'naam'), notitie, datum: D, klaar, weg: '', volg: volg ? '1' : '', van: id, herhaalde: recWaarde(A, 'herhaal') };
+  const v = { naam: recWaarde(A, 'naam'), notitie, datum: D, klaar, weg: '', volg: volg ? '1' : '', van: id, herhaalde: recWaarde(A, 'herhaal'), herhaal: '' };
   for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde']) if (recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
   for (const veld of [...A.tekst.keys()].sort()) if (veld.startsWith('link.') && recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
   if (gewenst !== null) v.maanddag = gewenst;
-  const nieuw = { a: 'nieuw', id: gid, s: 'item', v };
-  if (G !== null) {
-    const vt = {};
-    for (const veld of Object.keys(v)) if (isTekstveld(veld)) { const voort = voortBijOpenen(records, gid, veld); if (voort.length) vt[veld] = voort; }
-    if (Object.keys(vt).length) nieuw.vt = vt;
-  }
-  uit.push(nieuw);
-  // 2. alleen als G bestaat: de vink van S14 en U2, in stukken van hooguit 999
-  if (G !== null) { const k = nieuwOpBestaandK(records, gid, notitie); for (let i = 0; i < k.length; i += 999) uit.push({ a: 'vink', id: gid, k: k.slice(i, i + 999) }); }
-  // 3. de datum van A. RAAD 103: altijd, ook als volgende gelijk is aan D.
+  uit.push({ a: 'nieuw', id: gid, s: 'item', v });
+  // 2. en 3. (horen bij de nieuw)
+  uit.push(zetH(id, 'klaar', klaar));
   uit.push(zetH(id, 'datum', volgende));
-  // 4. maanddag van A, alleen als de nieuwe waarde anders is dan wat er staat
+  // 4. alleen als G bestaat: de vink(s) van X3.2, met de vakjes van G (zijn getoonde stand van nu) als basis
+  if (bestaatG) { const k = nieuwOpBestaandK(records, gid, notitie); for (let i = 0; i < k.length; i += 999) uit.push({ a: 'vink', id: gid, k: k.slice(i, i + 999) }); }
+  // 5. maanddag (X3.4), alleen als de waarde anders is
   const nieuweMaanddag = gewenst !== null && recWaarde(A, 'herhaalNa') !== '1' && dagVanMaand(volgende) !== gewenst ? gewenst : '';
   if (nieuweMaanddag !== recWaarde(A, 'maanddag')) uit.push(zetH(id, 'maanddag', nieuweMaanddag));
-  // 5. en 6.
+  // 6. uitgesteld
   if (recWaarde(A, 'uitgesteld') !== '') uit.push(zetH(id, 'uitgesteld', ''));
-  uit.push(zetH(id, 'klaar', klaar));
   return uit;
 }
-// X5
+// Y3. RAAD 120: eerst de fouten (het record, de invoer, weg), dan "niets" (niet afgerond of niet levend).
 function terugtikken(records, id, invoer) {
-  if (!(records instanceof Map)) throw new Error('terugtikken: records is geen Map');
+  const G = eisItem(records, id, 'terugtikken');
   if (invoer === null || typeof invoer !== 'object') throw new Error('terugtikken: geen invoer');
-  const G = records.get(id);
-  if (!isTekst(id) || !isAfgerond(G)) throw new Error('terugtikken: het record is niet afgerond');
   if (!isTijdstip(invoer.weg)) throw new Error('terugtikken: weg is geen geldig tijdstip');
+  if (!isAfgerond(G) || !boomLevend(records, id)) return [];
   const van = recWaarde(G, 'van'), datumG = recWaarde(G, 'datum');
-  let gewoon = van !== '' && boomLevend(records, van) && recWaarde(records.get(van), 'klaar') === recWaarde(G, 'klaar');
-  // een later afgerond item: één keer door alle records. "Later" is de gewone tekstvergelijking per teken.
-  if (gewoon) for (const [xid, X] of records) {
-    if (xid !== id && boomLevend(records, xid) && isAfgerond(X) && recWaarde(X, 'van') === van && recWaarde(X, 'datum') > datumG) { gewoon = false; break; }
+  const A = van !== '' && van !== id ? records.get(van) : undefined;
+  let gewoon = A !== undefined && boomLevend(records, van) && herhaalt(A) &&
+    periodeVorm(datumG) !== null && periodeVorm(datumG) === periodeVorm(recWaarde(A, 'datum')) &&
+    recWaarde(A, 'klaar') === recWaarde(G, 'klaar');
+  // de laatste keer: geen ander levend, afgerond record met dezelfde `van` waarvan de sleutel van `klaar` hoger is
+  if (gewoon) {
+    const kG = veldVan(records, id, 'klaar');
+    for (const [xid, X] of records) {
+      if (xid === id || !boomLevend(records, xid) || !isAfgerond(X) || recWaarde(X, 'van') !== van) continue;
+      const kX = veldVan(records, xid, 'klaar');
+      if (sleutelCmp(kX[1], kX[2], kG[1], kG[2]) > 0) { gewoon = false; break; }
+    }
   }
-  if (!gewoon) return [zetH(id, 'klaar', '')]; // de andere tak
-  const A = records.get(van), uit = [];
-  if (recWaarde(A, 'datum') !== datumG) uit.push(zetH(van, 'datum', datumG));
+  if (!gewoon) { // de andere tak
+    const uit = [zetH(id, 'klaar', '')];
+    if (van !== '') uit.push(zetH(id, 'van', ''));
+    return uit;
+  }
+  const uit = [zetH(id, 'weg', invoer.weg), zetH(van, 'klaar', ''), zetH(van, 'datum', datumG)];
   const mdG = recWaarde(G, 'maanddag');
-  if (mdG !== '' && periodeVorm(datumG) === 'dag') {
+  if (mdG !== '' && periodeVorm(datumG) === 'dag') { // X5.2
     const nieuw = dagVanMaand(datumG) === mdG ? '' : mdG;
     if (nieuw !== recWaarde(A, 'maanddag')) uit.push(zetH(van, 'maanddag', nieuw));
   }
-  uit.push(zetH(van, 'klaar', ''));
-  uit.push(zetH(id, 'weg', invoer.weg));
   return uit;
 }
-// X6. RAAD 108: het id voor de handelingen is de tweede parameter; ontbreekt die, dan het id in het record.
-function herhalenUit(rec, id) {
-  if (!isRecord(rec)) throw new Error('herhalenUit: geen record');
-  const rid = id === undefined ? rec.id : id;
-  if (!isId(rid)) throw new Error('herhalenUit: geen geldig id');
-  if (recWaarde(rec, 'herhaal') === '') return [];
-  const uit = [zetH(rid, 'herhaal', '')];
-  if (recWaarde(rec, 'klaar') !== '') uit.push(zetH(rid, 'klaar', ''));
-  return uit;
+// Y4: altijd twee handelingen, ook als klaar al leeg is
+function herhalenUit(records, id) {
+  const R = eisItem(records, id, 'herhalenUit');
+  if (recWaarde(R, 'herhaal') === '') return [];
+  return [zetH(id, 'herhaal', ''), zetH(id, 'klaar', '')];
+}
+// Y5: deze keer staat al als gedaan
+function alGedaan(records, id) {
+  if (!(records instanceof Map) || !isTekst(id)) return false;
+  const A = records.get(id);
+  if (!boomLevend(records, id) || !herhaalt(A)) return false;
+  const gid = id + '.' + recWaarde(A, 'datum');
+  return boomLevend(records, gid) && isAfgerond(records.get(gid));
 }
 
 // ---- de canonieke tekst van de hele stand (vorm: zie bovenaan)
@@ -1028,4 +1057,4 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, prof
   utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikK, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  herhaalt, isAfgerond, afronden, terugtikken, herhalenUit, periodeVorm, PAST_BIJ };
+  herhaalt, isAfgerond, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

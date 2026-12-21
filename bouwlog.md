@@ -2210,3 +2210,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   onvolledig is, maakt van het gedane item een gewone open actie; "de laatste keer?" loopt één keer door alle records.
 - De onafhankelijke schrijver heeft de referentie uitgebreid; kern en referentie gaven geen verschil. 241 controles;
   95 nieuwe mutaties, alle gevangen (609 in totaal; de 514 oudere zijn niet opnieuw gedraaid: hun code is niet gewijzigd).
+
+## 18iu — 1352965-004: synckern, herhalen na review 19 (21 dec)
+- Review 19 op stap A3b: twee ernstige bevindingen (opnieuw afronden wiste een aantekening op het gedane item; de
+  controle tegen de referentie was op de helft van de zaden rood door de volgorde binnen een voort), acht belangrijke.
+- Besluiten: geen voort meer bij opnieuw afronden; een vaste kop in elke ronde; "de laatste keer" is wat het laatst is
+  afgerond; de gewone tak van terugtikken alleen bij een levende herhalende herkomst; herhalen uit stuurt altijd klaar
+  leeg; de functies zijn opnieuw aan te roepen tegen een nieuwe stand (een wachtende afronding van een keer die elders
+  al is afgerond, vervalt); de kern kan zeggen dat een keer al als gedaan staat.
+- De onafhankelijke schrijver heeft de referentie bijgewerkt (regeltabel 6.4); geen verschil op 62 zaden. 246 controles;
+  122 mutaties van herhalen, alle gevangen (636 in totaal; de 514 oudere zijn niet opnieuw gedraaid).
