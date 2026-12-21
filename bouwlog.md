@@ -2270,3 +2270,30 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Besluit: samenpersen in de wachtrij wordt gebouwd bij de opslagstap, samen met de wachtrij zelf. De regels die nog
   ontbraken (nooit over of in een blok, vinken, volgordes) staan in de regeltabel (6.9, hoofdstuk AB). Geen code.
 - De kern van de nieuwe sync (stap A1 tot en met A3) is hiermee af; hierna een brede review over de hele kern.
+
+## 18ja — 1352965-009: synckern, de kern afgerond na review 23 (21 dec)
+- Review 23, breed over de hele kern: een solide basis voor de opslagstap, niets ernstigs. 9.600 willekeurige
+  werelden met twee en drie profielen (1,75 miljoen handelingen): geen tegenvoorbeeld. Negen belangrijke punten,
+  bijna allemaal besluiten voor de opslagstap; 17 kleine voor het onderhoud van de kern.
+- Tien besluiten van de gebruiker (besluiten-review23.md): de stand is altijd volledig geladen; de hash van de
+  stukken met de ingebouwde SHA-256, buiten de kern; elk record van schijf wordt nagekeken; volgnummers voor
+  wachtende teksten met een controle; wat getypt is blijft bewaard of gaat zichtbaar naar "niet toegepast"; de rode
+  stip komt als mockup; elke fout van de kern draagt een soort; de wachtlaag wordt na elk ophalen gecorrigeerd; het
+  venster waarin gewerkt wordt is vanzelf de baas (er schrijft er altijd maar één); het plan belooft alleen de
+  omvang die getest wordt.
+- Gebouwd in de kern, zonder iets aan de uitkomst te veranderen: de soort van een fout (noodrem, tijd, gebruik);
+  verkeerd gebruik van de stand is een fout van de kern; een `nieuw` leest elke waarde één keer; elke uitkomst van
+  herhalen is bevroren; de groep met prio laag heet `prioLaag`; elke grens staat één keer; vaste waarden en
+  merktekens staan vóór hun eerste gebruik; de testhaak `tel` is uit terugtikken (de tests tellen nu zelf, met een
+  eigen kern); een dubbele regel in de boom en een dubbele lege rij zijn weg.
+- 286 controles (was 275). Zeven falen op de oude code; vier zijn bewaking die op de oude code al goed was (geen naam
+  van de kern elders in de app, twee tellers op de boom voor de gaten uit de steekproef van de reviewer, een norm
+  voor een wachtlaag van 2.000). Terugtikken op 50.000 records is niet trager geworden (3,5 ms, gemeten naast de
+  oude code).
+- Mutaties van de kern: 780 (was 765; één vervallen omdat het patroon niet meer bestaat, 16 nieuw). De 103 die door
+  deze ronde geraakt of nieuw zijn, zijn gedraaid: alle gevangen. De overige 677 zijn niet opnieuw gedraaid; hun
+  code is niet gewijzigd. De lijst in mutaties.py is voortaan de bron (de hulpscripts waarmee hij gemaakt is, zijn
+  niet bewaard).
+- De regeltabel is 6.10: de kernhoofdstukken bevroren, een leeswijzer vooraan met de plekken die later vervangen
+  zijn, X en Y weggehaald, hoofdstuk AC voor deze ronde. De regels voor de opslagstap komen in een eigen opslagtabel.
+- Niet gebouwd, hoort bij de opslagstap: de maakfunctie, de volgnummers, het opnieuw uitrekenen, de vensters.

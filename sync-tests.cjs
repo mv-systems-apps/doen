@@ -21,7 +21,7 @@ const K = vm.createContext({});
    een onderklasse van Map maakt kopiëren op de motor van Safari vier keer zo traag, en dat hoort de normen niet te
    raken. */
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }, TelMap = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
-vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE']).join(', ') + ' };', K);
+vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE', 'SYNC_FOUTSOORTEN']).join(', ') + ' };', K);
 const { sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
   waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
@@ -82,6 +82,16 @@ const LOS = new Function("'use strict';" + blokTekst[2] + '; return { ' + GEEFT.
    (gemeten: 50 tot 240 ms voor hetzelfde werk; de motor kiest dan soms een tragere vertaling). */
 { const hs = LOS.handelingenLees([{ a: 'nieuw', id: 'abc', s: 'item', v: { notitie: 'x'.repeat(2000) }, h: 1 }].concat(Array.from({ length: 300 }, (_, i) => ({ a: 'zet', id: 'abc', v: 'notitie', w: 'y'.repeat(1990) + i, h: 2 + i, vt: [(1 + i) + '.aaaaaaa1'] }))), 'aaaaaaa1').hs;
   try { for (let r = 0; r < 4; r++) { const st = LOS.standNieuw(); for (const h of hs) LOS.standBijwerken(st, LOS.rondeVan(st, [h])); } } catch (e) { /* een kapotte kern melden de controles hieronder, niet dit begin */ } }
+/* De kern met tellers op interne functies (hoe vaak wordt elk aangeroepen): zo ziet een test, ook in de mutatieloop
+   waar de tijdnormen uit staan, een fout die alleen de snelheid of het geheugen raakt, en heeft de kern zelf geen
+   testhaak nodig. Een eigen kern: wat hij maakt, kent alleen hij. */
+function kernMetTellers(namen) {
+  const wikkel = namen.map((n) => 'tel.' + n + ' = 0; { const f0 = ' + n + '; ' + n + ' = function () { tel.' + n + '++; return f0.apply(this, arguments); }; }').join(' ');
+  const k = new Function("'use strict';" + blokTekst[2] + '; const tel = {}; ' + wikkel + ' return { tel, ' + GEEFT.join(', ') + ' };')();
+  k.gelezen = (ruwe, p) => k.handelingenLees(ruwe, p || P1).hs;
+  k.standVan = (ruwe, p) => { const st = k.standNieuw(); k.standBijwerken(st, k.rondeVan(st, k.gelezen(ruwe, p))); return st; };
+  return k;
+}
 const LK = (() => {
   const k = LOS, gelezenL = (ruwe, p) => k.handelingenLees(ruwe, p || P1).hs;
   const afspelenL = (records, hs) => { const r = k.rondeVan(k.standNieuw(records), hs); return { laag: r.records, gewijzigd: r.gewijzigd, gelijkeSleutels: r.gelijkeSleutels }; };
@@ -1444,7 +1454,8 @@ controle('een ronde kost niets dat meegroeit met de stand: één handeling op 50
    alleen korter worden en moet leeg zijn bij de overstap. */
 /* == De boom (stap A3a; regeltabel C en W) == */
 const { isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek } = K.uit;
-const kindTekst = (k) => [k.metPlek.join(','), k.zonderPlek.join(','), k.overige.join(','), k.laag.join(','), k.vraag === null ? '-' : k.vraag].join('/');
+const kindTekst = (k, groep) => [k.metPlek.join(','), k.zonderPlek.join(','), k.overige.join(','), k[groep || 'prioLaag'].join(','), k.vraag === null ? '-' : k.vraag].join('/');
+/* De referentie noemt de groep met prio laag `laag`, zoals de regeltabel (W9); de kern `prioLaag`, omdat `laag` daar de wachtlaag is. */
 /* De boom van een losse verzameling records: een eigen stand eromheen (een boom hoort altijd bij een stand). */
 const bm = (records) => boomVan(standNieuw(records)); // standNieuw kopieert de Map
 const WEG = '2026-12-01T10:00';
@@ -1628,7 +1639,7 @@ controle('referentie 7, de boom: kern en referentie geven van elke knoop dezelfd
     for (const id of ids) knopen.push(id, '0' + id, '00' + id, '000' + id);
     for (const kn of knopen) {
       knopenN++;
-      const a = [boomPlaats(b, kn), boomGeldigePlek(b, kn), boomInBeeld(b, kn), kindTekst(boomKinderen(b, kn))].join(' # '), c = [R.boomPlaats(S, kn), R.boomGeldigePlek(S, kn), R.boomInBeeld(S, kn), kindTekst(R.boomKinderen(S, kn))].join(' # ');
+      const a = [boomPlaats(b, kn), boomGeldigePlek(b, kn), boomInBeeld(b, kn), kindTekst(boomKinderen(b, kn))].join(' # '), c = [R.boomPlaats(S, kn), R.boomGeldigePlek(S, kn), R.boomInBeeld(S, kn), kindTekst(R.boomKinderen(S, kn), 'laag')].join(' # ');
       if (a !== c || typeof boomGeldigePlek(b, kn) !== typeof R.boomGeldigePlek(S, kn)) return naam + ' knoop ' + JSON.stringify(kn) + ': kern ' + a + ' / referentie ' + c;
       if (boomInBeeld(b, kn)) vraagN++; if (boomGeldigePlek(b, kn) !== null) plekN++;
     }
@@ -1671,7 +1682,7 @@ controle('prestatienorm 7, de boom op 50.000 records (50 contexten, 500 mappen, 
   const kaal = standVan(bosRuw(50000)), rondesVan = (s) => { const uit = []; for (let k = 0; k < N; k += 50) uit.push(hs.slice(k, k + 50)); const t0 = process.hrtime.bigint(); for (const deel of uit) standBijwerken(s, rondeVan(s, deel)); return Number(process.hrtime.bigint() - t0) / 1e6; };
   const tKaal = rondesVan(kaal), tMet = rondesVan(st), tItems = Math.max(0, tMet - tKaal); boomKinderen(boom, '');
   const knopen = lijsten.slice(0, 900).concat(['', 'cxrs', 'mprs', '000'], [...st.records.keys()].filter((id) => id.indexOf('mp') === 0).slice(0, 96)); let kinderen = 0;
-  const tVraag = beste(5, () => { kinderen = 0; for (const k of knopen) { const u = boomKinderen(boom, k); kinderen += u.metPlek.length + u.zonderPlek.length + u.overige.length + u.laag.length; } });
+  const tVraag = beste(5, () => { kinderen = 0; for (const k of knopen) { const u = boomKinderen(boom, k); kinderen += u.metPlek.length + u.zonderPlek.length + u.overige.length + u.prioLaag.length; } });
   const zelfde = boomBeeldKort(boom, knopen, boomKinderen, boomPlaats) === boomBeeldKort(boomVan(standNieuw(new Map(st.records))), knopen, boomKinderen, boomPlaats);
   let tStruct = Infinity, naWeg = null; // de beste van drie lijsten: één meting kan net een opruimbeurt van de motor treffen
   for (let k = 5; k < 8; k++) { const t1 = process.hrtime.bigint(); standBijwerken(st, rondeVan(st, gelezen([zet(lijsten[k], 'weg', WEG, 990000 + k)]))); naWeg = boomKinderen(boom, lijsten[k]); tStruct = Math.min(tStruct, Number(process.hrtime.bigint() - t1) / 1e6); }
@@ -2072,16 +2083,16 @@ controle('prestatienorm 8: terugtikken van de laatste keer op 50.000 records, wa
   const ruw = [nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa', datum: '9999-12-31', herhaal: 'week', klaar: T1 }, 2), nieuw('abc.2026', 'item', { lijst: 'lsa', datum: '2026', klaar: T1, van: 'abc' }, 3)];
   for (let i = 0; i < 45000; i++) ruw.push(nieuw('it' + i.toString(36), 'item', { lijst: 'lsa', naam: 'Item ' + i }, 10 + i));
   for (let i = 0; i < 5000; i++) { const d = (1000 + i) + '-01-01'; ruw.push(nieuw('abc.' + d, 'item', { lijst: 'lsa', datum: d, klaar: i === 4999 ? T1 : T2, van: 'abc', weg: i === 4998 ? T2 : '' }, 60000 + i)); }
-  const st = LK.standVan(ruw), laag = LOS.wachtlaagVan(st, LK.gelezen([zet('it1', 'naam', 'anders', 900000)])), tel = { gezocht: 0, bekeken: 0 };
+  const TK = kernMetTellers(['keerErvoor', 'keerTelt']), tel = TK.tel, st = TK.standVan(ruw), laag = TK.wachtlaagVan(st, TK.gelezen([zet('it1', 'naam', 'anders', 900000)]));
   let beste = Infinity, uit = '';
   for (let keer = 0; keer < 10; keer++) {
-    const t0 = process.hrtime.bigint(); uit = hkort(LOS.herhaalTerug(st, laag, 'abc.5999-01-01', { weg: T2 }, tel));
+    const t0 = process.hrtime.bigint(); uit = hkort(TK.herhaalTerug(st, laag, 'abc.5999-01-01', { weg: T2 }));
     beste = Math.min(beste, Number(process.hrtime.bigint() - t0) / 1e6);
   }
-  const eerder = hkort(LOS.herhaalTerug(st, laag, 'abc.2026', { weg: T2 }, tel));
+  const eerder = hkort(TK.herhaalTerug(st, laag, 'abc.2026', { weg: T2 }));
   if (process.env.METING) console.log('      meting 12: terugtikken op 50.000 records ' + beste.toFixed(2) + ' ms');
   if (uit !== 'abc.5999-01-01:weg=' + T2 + ' | abc:klaar=' + T2 + ' | abc:datum=5999-01-01' || eerder !== 'abc.2026:klaar= | abc.2026:van=') return 'verkeerde uitkomst: ' + uit + ' / ' + eerder;
-  if (tel.gezocht !== 10 || tel.bekeken !== 50010) return 'er is ' + tel.gezocht + ' keer gezocht (hoort 10) en ' + tel.bekeken + ' keer de hele vraag gesteld (hoort 50.010)';
+  if (tel.keerErvoor !== 10 || tel.keerTelt !== 50010) return 'er is ' + tel.keerErvoor + ' keer gezocht (hoort 10) en ' + tel.keerTelt + ' keer de hele vraag gesteld (hoort 50.010)';
   return process.env.MUTATIE ? true : beste <= 15 || beste.toFixed(2) + ' ms';
 });
 /* Kern tegen de onafhankelijke referentie (geschreven vanuit de regeltabel, zonder de kern te zien): dezelfde
@@ -2311,6 +2322,100 @@ controle('prestatienorm 9: 100.000 wachtende handelingen begrenzen kost hooguit 
   const tk = meet(klein), tg = meet(groot);
   if (process.env.METING) console.log('      meting 15: begrenzen van 10.000 en 100.000 handelingen ' + tk.toFixed(2) + ' en ' + tg.toFixed(2) + ' ms');
   return process.env.MUTATIE ? true : (tg <= 50 && tg <= 30 * tk + 2) || tk.toFixed(2) + ' en ' + tg.toFixed(2) + ' ms';
+});
+/* ===== Na review 23: de kern afgerond (soorten fouten, grenzen één keer, volgorde in het blok, tellers op de boom) ===== */
+const foutSoort = (f) => { try { f(); return 'geen fout'; } catch (e) { return /^synckern: /.test(e.message) ? String(e.soort) : 'andere fout: ' + e.message; } };
+/* De code van het blok zonder commentaar en zonder de inhoud van teksten en patronen: voor controles op de tekst. */
+const blokCode = blokTekst[2].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodrem bij de voorlopige hlc en bij begrenzen is `noodrem`, een onmogelijke tijd van OneDrive is `tijd`, verkeerd gebruik is `gebruik`; de soorten zijn precies die drie', () => {
+  const st = LOS.standNieuw(), wacht = los([{ klok: NU, gezien: 0 }]);
+  return gelijk([foutSoort(() => LOS.hlcVoorlopig(NOODREM, 1, 0, 0)), foutSoort(() => LOS.begrens(los([{ klok: NU, gezien: NOODREM }]), 0, NU, 0)),
+    foutSoort(() => LOS.begrens(wacht, 0, 5, 0)), foutSoort(() => LOS.begrens(wacht, 0, NOODREM + 1, 0)),
+    foutSoort(() => LOS.hlcVoorlopig('x', 0, 0, 0)), foutSoort(() => LOS.begrens('x', 0, NU, 0)), foutSoort(() => LOS.boomKinderen({}, '')), foutSoort(() => LOS.herhaalTerug(st, null, 'abc', {})),
+    foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
+  'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
+});
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; één keer `noodrem`, één keer `tijd`, 29 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+  const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
+  for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [31, 31, 1, 1, 29, 2, 1].join());
+});
+controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
+  const st = LOS.standNieuw();
+  return gelijk([foutSoort(() => LOS.standNieuw(5)), foutSoort(() => LOS.standNieuw(true)), foutSoort(() => LOS.rondeVan(st, null)), foutSoort(() => LOS.rondeVan(st, 'abc')), foutSoort(() => LOS.wachtlaagVan(st)),
+    foutSoort(() => LOS.wachtlaagErbij(st, LOS.wachtlaagVan(st, []), {})), foutSoort(() => LOS.standNieuw(null)), foutSoort(() => LOS.standNieuw(new Map())), foutSoort(() => LOS.rondeVan(st, []))].join(' '),
+  'gebruik gebruik gebruik gebruik gebruik gebruik geen fout geen fout geen fout');
+});
+controle('een nieuw leest elke waarde één keer (review 23, K1): wat nagekeken is, is wat in de handeling staat, ook als de bron de tweede keer iets anders zou geven', () => {
+  let gelezen = 0; const v = {};
+  Object.defineProperty(v, 'prio', { enumerable: true, get() { gelezen++; return gelezen === 1 ? 'hoog' : { geen: 'tekst' }; } });
+  const r = LOS.handelingLees({ a: 'nieuw', id: 'abc', s: 'item', v, h: 5 }, P1);
+  return gelijk([gelezen, typeof r.h.v.prio, r.h.v.prio].join(), '1,string,hoog');
+});
+controle('elke uitkomst van herhalen is bevroren, ook de lege (review 23, K5): afronden geeft een bevroren { handelingen, keer } met een bevroren rij, terugtikken en herhalen uit een bevroren rij; terugtikken vraagt vier dingen, geen teller voor de tests (K9)', () => {
+  const st = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa', datum: '2027-01-07', herhaal: 'week' }, 2), nieuw('abd', 'item', { lijst: 'lsa' }, 3), nieuw('abe', 'item', { lijst: 'lsa', klaar: T1 }, 4),
+    nieuw('abc.2026-12-31', 'item', { lijst: 'lsa', klaar: T1, van: 'abc', datum: '2026-12-31' }, 5), zet('abc', 'klaar', T1, 6)]);
+  const af = herhaalAfronden(st, null, 'abc', { datum: '2027-01-07', volgende: '2027-01-14', klaar: T2, volg: false }), niets = herhaalAfronden(st, null, 'nix', { datum: '', volgende: '', klaar: T2, volg: false });
+  const rijen = [herhaalTerug(st, null, 'abe', { weg: T2 }), herhaalTerug(st, null, 'abd', { weg: T2 }), herhaalTerug(st, null, 'abc.2026-12-31', { weg: T2 }), herhaalUit(st, null, 'abc'), herhaalUit(st, null, 'abd')];
+  return gelijk([Object.isFrozen(af), Object.isFrozen(af.handelingen), af.handelingen.length > 2, Object.isFrozen(niets), Object.isFrozen(niets.handelingen), niets.handelingen.length,
+    rijen.map((r) => (Array.isArray(r) && Object.isFrozen(r) ? r.length : 'los')).join(), herhaalTerug.length].join(' '), 'true true true true true 0 1,0,3,2,0 4');
+});
+controle('de grenzen staan één keer in het blok (review 23, K8, K10): geen patroon herhaalt het getal van SYNC_MAX_PLEK, SYNC_MAX_VAKJES, SYNC_MAX_DIEP of SYNC_MAX_LINKS; er is één lege bevroren rij; en de grenzen zelf zijn onveranderd', () => {
+  const dubbel = ['{0,3}', '{0,2}', '{0,8}', '<= 44', 'd.length <= 4', 'SYNC_MAX_ID + 7', 'SYNC_GEEN_VOORT'].filter((x) => blokTekst[2].indexOf(x) !== -1), leeg = (blokTekst[2].match(/Object\.freeze\(\[\]\)/g) || []).length;
+  const LANG23 = 'abcdefghijkl.2026-12-19.2026-12-20.2026-12-21', lv = (n) => Array.from({ length: n }, (x, i) => 'lk' + (10 + i)).join(' '), vg = (n) => veldnaamGeldig('vink.0123abcd.' + n), wg = (veld, w) => waardeGeldig(veld, w);
+  return gelijk([dubbel.join(), leeg, vg(999), vg(1000), vg('01'), vg(0), vg('1e2'), vg('999 '), idGeldig('abc.2026.2027.2028'), idGeldig('abc.2026.2027.2028.2029'), wg('volgorde', 'cxa 9999'), wg('volgorde', 'cxa 10000'), wg('volgorde', 'cxa 01'),
+    wg('volgorde', '00' + LANG23 + ' 9999'), wg('volgorde', '00' + LANG23 + 'x 1'), wg('linkvolgorde', lv(9)), wg('linkvolgorde', lv(10)), wg('linkvolgorde', lv(1) + ' '), wg('linkvolgorde', '')].join(' '),
+  ' 1 true false false false false false true false true false false true false true false false true');
+});
+controle('de volgorde in het blok (review 23, K7): een vaste waarde of een merkteken van het blok staat er vóór de eerste regel die hem noemt, en syncFout vóór zijn eerste aanroep: het blok hangt niet af van wie het eerst wordt aangeroepen', () => {
+  const fout = [];
+  const eerst = (naam, maakt) => { const m = new RegExp('\\b' + naam + '\\b').exec(blokCode), d = blokCode.indexOf(maakt); if (d === -1 || m.index < d - 1 || m.index > d + maakt.length) fout.push(naam); };
+  for (const regel of blokCode.split('\n')) {
+    if (!/^const /.test(regel)) continue;
+    for (const m of regel.matchAll(/(?:^const |, )([A-Z][A-Z0-9_]+) = /g)) eerst(m[1], regel.slice(0, m.index + m[0].length - 3));
+  }
+  eerst('syncFout', 'function syncFout');
+  return gelijk(fout.join(), '');
+});
+controle('geen naam van de Synckern wordt elders in de app opnieuw gemaakt (review 23, K13): een functie of vaste waarde met dezelfde naam buiten het blok zou die van de kern zonder melding vervangen', () => {
+  const namen = new Set(); let m;
+  const re = /^(?:function (\w+)|const ((?:\w+ = [^;]*?, )*\w+) = )/gm;
+  while ((m = re.exec(blokCode))) { if (m[1]) namen.add(m[1]); else for (const d of blokCode.slice(m.index, blokCode.indexOf('\n', m.index)).matchAll(/(?:^const |, )(\w+) = /g)) namen.add(d[1]); }
+  const buiten = html.replace(blokTekst[2], ''), dubbel = [...namen].filter((n) => new RegExp('(?:\\bfunction |\\b(?:const|let|var) (?:[^;\\n]*, )?)' + n + '\\b(?! *[:.])(?= *[=(,;])').test(buiten));
+  return namen.size < 150 ? 'te weinig namen gevonden: ' + namen.size : gelijk(dubbel.join(), '');
+});
+controle('de boom plaatst bij een tik alleen wat verandert (review 23, K11): een tik erbij in een wachtlaag van 200 records plaatst alleen het geraakte record opnieuw; een ronde over 200 records plaatst elk één keer', () => {
+  const TK = kernMetTellers(['boomIn']), ruw = [nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3)], idv = (i) => 'it' + i.toString(36).padStart(3, '0');
+  for (let i = 0; i < 300; i++) ruw.push(nieuw(idv(i), 'item', { lijst: 'lsa' }, 10 + i));
+  const st = TK.standVan(ruw, P2), boom = TK.boomVan(st), wacht = [], ronde = [];
+  for (let i = 0; i < 200; i++) { wacht.push(zet(idv(i), 'prio', 'hoog', 1000 + i)); ronde.push(zet(idv(i), 'prio', 'hoog', 3000 + i)); }
+  const laagA = TK.wachtlaagVan(st, TK.gelezen(wacht)); TK.boomKinderen(boom, 'lsa', laagA);
+  const laagB = TK.wachtlaagErbij(st, laagA, TK.gelezen([zet(idv(5), 'prio', 'laag', 2000)]));
+  let voor = TK.tel.boomIn; const k = TK.boomKinderen(boom, 'lsa', laagB), tik = TK.tel.boomIn - voor;
+  TK.boomKinderen(boom, 'lsa'); voor = TK.tel.boomIn;
+  TK.standBijwerken(st, TK.rondeVan(st, TK.gelezen(ronde, P2))); TK.boomKinderen(boom, 'lsa');
+  return gelijk([k.overige.length, tik <= 2, TK.tel.boomIn - voor].join(), '300,true,200');
+});
+controle('de index van de boom groeit niet mee met het aantal verhuizingen (review 23, K11): na 2.000 keer verhuizen naar steeds een andere, onbekende lijst staat er per record nog één verwijzing', () => {
+  const st = standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3), nieuw('ita', 'item', { lijst: 'lsa' }, 4), nieuw('itb', 'item', { lijst: 'lsa' }, 5)]), boom = boomVan(st);
+  boomKinderen(boom, 'lsa');
+  for (let i = 0; i < 2000; i++) naRonde(st, [zet('ita', 'lijst', 'weg' + i.toString(36), 5000 + i)]);
+  return gelijk([boomKinderen(boom, 'lsa').overige.join(), boomPlaats(boom, 'ita'), boom.wijst.size <= 5, boom.doel.size].join(' '), 'itb 00000 true 4');
+});
+controle('prestatienorm 9, een grote wachtlaag (review 23, K14): met 2.000 wachtende wijzigingen kost een tik erbij met de kinderen van de lijst erna hooguit 15 ms (de beste van tien), en de boom plaatst daarbij hooguit twee records', () => {
+  const TK = kernMetTellers(['boomIn']), ruw = [nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3)], idv = (i) => 'it' + i.toString(36).padStart(3, '0'), wacht = [];
+  for (let i = 0; i < 5000; i++) ruw.push(nieuw(idv(i), 'item', { lijst: 'lsa' }, 10 + i));
+  for (let i = 0; i < 2000; i++) wacht.push(zet(idv(i), 'prio', 'hoog', 10000 + i));
+  const st = TK.standVan(ruw, P2), boom = TK.boomVan(st); let laag = TK.wachtlaagVan(st, TK.gelezen(wacht)), snelst = Infinity, meest = 0, n = 0;
+  TK.boomKinderen(boom, 'lsa', laag);
+  for (let keer = 0; keer < 10; keer++) {
+    const h = TK.gelezen([zet(idv(3000 + keer), 'prio', 'laag', 20000 + keer)]), voor = TK.tel.boomIn, t0 = process.hrtime.bigint();
+    laag = TK.wachtlaagErbij(st, laag, h); n = TK.boomKinderen(boom, 'lsa', laag).overige.length;
+    snelst = Math.min(snelst, Number(process.hrtime.bigint() - t0) / 1e6); meest = Math.max(meest, TK.tel.boomIn - voor);
+  }
+  if (process.env.METING) console.log('      meting 14: een tik bij 2.000 wachtende wijzigingen ' + snelst.toFixed(2) + ' ms');
+  if (n !== 5000 || meest > 2) return 'kinderen ' + n + ', hooguit geplaatst ' + meest;
+  return process.env.MUTATIE ? true : snelst <= 15 || snelst.toFixed(2) + ' ms';
 });
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ny9BHzWLoZTXM0t1X7jSHWRXBe/D/ovmLh9DqZvIokQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-k462xMuLTcS8WlNrHx6mwzmGQH5oAChPOx+OPSeih+Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352965-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352965-009</div>
   </section>
 </main>
 
@@ -3164,7 +3164,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    handelingen van afronden en terugtikken).
    Een record is { id, velden, tekst, vink }. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
    velden; ook `soort` is zo'n veld. (Een Map en geen gewoon object: een veld dat `constructor` heet is dan gewoon
-   een veld, en kopiëren is drie keer zo snel.) `tekst` is een Map van tekstveld (naam, notitie, link.<kenmerk>) naar
+   een veld, en kopiëren is drie keer zo snel.) `vink` is net zo'n Map voor de vinkvelden (vink.<regel>.<nr>), apart
+   omdat een notitie er honderden kan hebben. `tekst` is een Map van tekstveld (naam, notitie, link.<kenmerk>) naar
    { over, genoemd }: de niet-genoemde teksten en de genoemde sleutels (zie "Tekst" hieronder). Wie een veld leest,
    doet dat met veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies en genoemdeSleutels, niet
    rechtstreeks. Toepassen wijzigt nooit wat het kreeg.
@@ -3186,12 +3187,31 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    boom (een WeakMap; de boom leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
    Een record dat niet van de kern komt, weigeren regelToe en rondeVan: de kern zou niet weten wat hij ervan mag
    delen. standNieuw kopieert de Map die hij krijgt maar kijkt de records niet na, en in `records` van een stand mag
-   niemand van buiten schrijven: dan veroudert de boom. (Records van schijf laden krijgt bij de opslagstap één
+   niemand van buiten schrijven: dan veroudert de boom; hetzelfde geldt voor `records` van een ronde, die met
+   standBijwerken ongezien in de stand komt. (Records van schijf laden krijgt bij de opslagstap één
    maakfunctie hier; daarna neemt standNieuw geen Map van buiten meer aan.)
-   Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). */
+   Fouten: elke fout van de kern komt van syncFout en draagt een `soort` uit SYNC_FOUTSOORTEN; de app beslist daarop.
+   Volgorde: eerst de vaste waarden en de merktekens, dan lezen, de klok, toepassen, tekst en vakjes, de boom en
+   herhalen. Een vaste waarde staat vóór de eerste regel die hem noemt (een test bewaakt dat).
+   Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). De
+   tests lezen de lijst "Geeft" hierboven om te weten wat het blok naar buiten geeft: houd hem bij. */
 const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
 const SYNC_MAX_BYTES = 100000, SYNC_MAX_NAAM = 1000, SYNC_MAX_LINK = 2000, SYNC_MAX_TAGS = 1000, SYNC_MAX_TAG = 50;
 const SYNC_MAX_ID = 45; // het langste geldige id: 12 tekens en drie keer een punt met een dag
+/* Elke grens staat hier één keer; de patronen verderop rekenen ermee. Een id heeft hooguit vier stukken (het id zelf
+   en drie keer een datum); een volgorde noemt hooguit SYNC_MAX_PLEK ids, een vink hooguit SYNC_MAX_VAKJES vakjes, een
+   linkvolgorde hooguit SYNC_MAX_LINKS links. Het veld volgorde is een ouder (een ?-id is twee tekens langer dan een
+   id), een spatie en de plek. */
+const SYNC_MAX_DIEP = 4, SYNC_MAX_PLEK = 9999, SYNC_MAX_VAKJES = 999, SYNC_MAX_LINKS = 9;
+const SYNC_MAX_VOLGORDE = SYNC_MAX_ID + 2 + 1 + String(SYNC_MAX_PLEK).length;
+const SYNC_LEEG = Object.freeze([]);
+/* Een fout van de kern draagt zijn soort: de app eromheen beslist op `soort`, nooit op de tekst. 'noodrem': de klok
+   komt boven de noodrem uit; 'tijd': de tijd van OneDrive kan niet kloppen (bij beide is er niets stuk: de wijziging
+   blijft wachten); 'gebruik': de kern wordt verkeerd aangeroepen, een fout in de code eromheen. */
+const SYNC_FOUTSOORTEN = ['noodrem', 'tijd', 'gebruik'];
+function syncFout(soort, tekst) { const fout = new Error('synckern: ' + tekst); fout.soort = soort; throw fout; }
+/* De merktekens waaraan de kern herkent wat hij zelf gemaakt heeft (zie Toestand in de kop). */
+const GELEZEN = new WeakSet(), RECORDS = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
 /* De noodrem op de hlc: 1 januari 2100 (UTC) in milliseconden. Een vaste waarde, op elk apparaat gelijk; een hogere
    hlc kan alleen door een fout ontstaan (bijvoorbeeld microseconden) en vervalt, zodat hij de klok van de andere
    apparaten niet meetrekt. Het doorgroeien van een kleinere fout vangt de leesregel van de opslaglaag. */
@@ -3283,7 +3303,7 @@ function tagsGeldig(v) {
 function idGeldig(id) {
   if (typeof id !== 'string' || id.length < 3 || id.length > SYNC_MAX_ID) return false;
   const d = id.split('.');
-  return d.length <= 4 && /^[a-z1-9][a-z0-9]{2,11}$/.test(d[0]) && d.slice(1).every((x) => !!periodeVorm(x));
+  return d.length <= SYNC_MAX_DIEP && /^[a-z1-9][a-z0-9]{2,11}$/.test(d[0]) && d.slice(1).every((x) => !!periodeVorm(x));
 }
 function vraagIdVorm(id) {
   return typeof id === 'string' && id.length <= SYNC_MAX_ID + 2 && (/^0{3,5}$/.test(id) || (/^00?[^0]/.test(id) && idGeldig(id.replace(/^00?/, ''))));
@@ -3292,7 +3312,7 @@ function vraagIdVorm(id) {
    eigen patroon. Tekstvelden en vinkvelden hebben eigen regels (isTekstveld, isVinkveld). */
 function veldnaamGeldig(naam) {
   if (typeof naam !== 'string' || !/^[A-Za-z][A-Za-z0-9.]{0,39}$/.test(naam)) return false;
-  if (naam.indexOf('vink.') === 0) return /^vink\.[0-9a-f]{8}\.[1-9]\d{0,2}$/.test(naam);
+  if (naam.indexOf('vink.') === 0) return /^vink\.[0-9a-f]{8}\.[1-9]\d*$/.test(naam) && +naam.slice(14) <= SYNC_MAX_VAKJES;
   return naam.indexOf('link.') !== 0 || /^link\.[a-z0-9]{4}$/.test(naam);
 }
 function isTekstveld(veld) { return veld === 'naam' || veld === 'notitie' || veld.indexOf('link.') === 0; }
@@ -3300,13 +3320,18 @@ function isTekstveld(veld) { return veld === 'naam' || veld === 'notitie' || vel
    record. Leeg mag overal. Elke waarde is een welgevormde tekst van hooguit SYNC_MAX_BYTES; een onbekend veld is
    daarmee geldig: het wordt bewaard en niet getoond. */
 const SYNC_EEN = (v) => v === '1', SYNC_OUDER = (v) => idGeldig(v) || vraagIdVorm(v);
+/* Het veld volgorde uit elkaar: [alles, ouder, plek] of null. De plek is 1 tot SYNC_MAX_PLEK, zonder voorloopnul. De
+   lengte is alleen een snelle uitgang: een te lange ouder valt hierna toch af. */
+function volgordeDelen(v) {
+  const m = v.length <= SYNC_MAX_VOLGORDE ? /^([^ ]+) ([1-9]\d*)$/.exec(v) : null;
+  return m && +m[2] <= SYNC_MAX_PLEK ? m : null;
+}
 const SYNC_VELDEN = {
   context: SYNC_OUDER, map: SYNC_OUDER, lijst: SYNC_OUDER,
   naam: (v) => v.length <= SYNC_MAX_NAAM && !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(v) && utf8Bytes(v) <= SYNC_MAX_NAAM,
-  linkvolgorde: (v) => v.length <= 44 && /^[a-z0-9]{4}( [a-z0-9]{4}){0,8}$/.test(v),
+  linkvolgorde: (v) => v.length < SYNC_MAX_LINKS * 5 && /^[a-z0-9]{4}( [a-z0-9]{4})*$/.test(v),
   weg: tijdstipGeldig, klaar: tijdstipGeldig, gemaakt: tijdstipGeldig,
-  /* De lengte is alleen een snelle uitgang: een te lange ouder valt hierna toch af. De plek gaat tot SYNC_MAX_PLEK. */
-  volgorde: (v) => { const m = v.length <= SYNC_MAX_ID + 7 ? /^([^ ]+) ([1-9]\d{0,3})$/.exec(v) : null; return !!m && SYNC_OUDER(m[1]); },
+  volgorde: (v) => { const m = volgordeDelen(v); return !!m && SYNC_OUDER(m[1]); },
   kleur: (v) => SYNC_KLEUREN.indexOf(v) !== -1,
   tags: tagsGeldig,
   fav: SYNC_EEN, herhaalNa: SYNC_EEN, vast: SYNC_EEN, inbox: SYNC_EEN, volg: SYNC_EEN, permanent: SYNC_EEN,
@@ -3332,7 +3357,7 @@ function waardeGeldig(veld, waarde) {
 /* Een vinkveld (vink.<regel>.<volgnr>): de stand van één vakje in de notitie, `1` (aan) of leeg (uit). Voor het
    toepassen een gewoon veld; in het record staan ze in een eigen deel. */
 function isVinkveld(veld) { return veld.indexOf('vink.') === 0; }
-const SYNC_REGEL = /^[0-9a-f]{8}$/, SYNC_MAX_VAKJES = 999;
+const SYNC_REGEL = /^[0-9a-f]{8}$/;
 /* De vorm van een vakje met een vinkveld: de hash van de regel en een volgnr van 1 t/m het hoogste. */
 function vakjeVorm(regel, nr) { return typeof regel === 'string' && SYNC_REGEL.test(regel) && Number.isInteger(nr) && nr >= 1 && nr <= SYNC_MAX_VAKJES; }
 /* De `k` van een `vink` lezen: een rij van [regel, volgnr, stand]. Een element dat niet past, vervalt alleen zelf.
@@ -3354,7 +3379,6 @@ function vakjesLees(ruw, aantal) {
 /* De `ids` van een `volgorde` lezen: een rij ids. Een element dat geen geldig id is, vervalt alleen zelf. Van een id
    dat vaker genoemd is, telt alleen de laatste plek. Geeft { ids, vervallen }: ids bevroren, elk één keer, in de
    volgorde van die plekken; het n-de id krijgt plek n. aantal is de lengte van de rij, één keer gelezen. */
-const SYNC_MAX_PLEK = 9999;
 function idsLees(ruw, aantal) {
   const laatst = new Map(), vervallen = [];
   for (let i = 0; i < aantal; i++) {
@@ -3371,10 +3395,9 @@ function idsLees(ruw, aantal) {
    bewaking); een dubbele telt één keer en is geen fout. Ontbreekt de `vt`, dan is de voort leeg; is het geen rij,
    dan ook, en dat telt als één overgeslagen. Geeft { vt, over }: vt is een bevroren, gesorteerde rij sleutels in
    tekst. */
-const SYNC_GEEN_VOORT = Object.freeze([]);
 function voortLees(ruw, hlc, p) {
-  if (ruw === undefined) return { vt: SYNC_GEEN_VOORT, over: 0 };
-  if (!Array.isArray(ruw)) return { vt: SYNC_GEEN_VOORT, over: 1 };
+  if (ruw === undefined) return { vt: SYNC_LEEG, over: 0 };
+  if (!Array.isArray(ruw)) return { vt: SYNC_LEEG, over: 1 };
   const geldig = [], zelf = [hlc, p], aantal = ruw.length; let over = 0;
   for (let i = 0; i < aantal; i++) {
     const x = ruw[i], sl = sleutelLees(x);
@@ -3383,7 +3406,7 @@ function voortLees(ruw, hlc, p) {
   /* Gesorteerd (als tekst, net als de rij genoemd) en zonder dubbelen: zo is elke lengte snel en is de vorm vast. */
   if (geldig.length > 1) geldig.sort();
   const vt = geldig.filter((x, i) => i === 0 || x !== geldig[i - 1]);
-  return { vt: vt.length ? Object.freeze(vt) : SYNC_GEEN_VOORT, over };
+  return { vt: vt.length ? Object.freeze(vt) : SYNC_LEEG, over };
 }
 /* Een handeling uit een logbestand lezen. Geldigheid hangt alleen van de handeling zelf af, nooit van de stand of het
    apparaat. Geeft { h, reden, vervallen, overgeslagen }: h is de opgeschoonde handeling met zijn profiel erbij (of
@@ -3447,9 +3470,10 @@ function handelingLees(bron0, profielVanBestand, plek) {
   let vt = null, overgeslagen = 0, ruwVt = e(b, 'vt');
   if (ruwVt !== undefined && (!ruwVt || typeof ruwVt !== 'object' || Array.isArray(ruwVt))) { overgeslagen++; ruwVt = undefined; }
   for (const veld of Object.keys(bron)) {
-    const reden = !veldnaamGeldig(veld) ? 'veldnaam' : veld === 'soort' ? 'soort alleen als s' : !waardeGeldig(veld, bron[veld]) ? 'waarde' : '';
+    const waarde = bron[veld]; // één keer gelezen: wat nagekeken is, is wat bewaard wordt
+    const reden = !veldnaamGeldig(veld) ? 'veldnaam' : veld === 'soort' ? 'soort alleen als s' : !waardeGeldig(veld, waarde) ? 'waarde' : '';
     if (reden) { vervallen.push([veld, reden]); continue; }
-    v[veld] = bron[veld];
+    v[veld] = waarde;
     if (!isTekstveld(veld)) continue;
     if (!vt) vt = Object.create(null);
     const vo = voortLees(ruwVt === undefined ? undefined : e(ruwVt, veld), h, p);
@@ -3531,11 +3555,11 @@ function logbestandLees(bestand) {
    De kern geeft nooit een hlc af die hij bij het lezen zelf laat vervallen (boven de noodrem): dat is een fout, zodat
    de wijziging blijft wachten en gemeld wordt in plaats van stil te verdwijnen. */
 function klokGetal(x, naam, magNegatief) {
-  if (!Number.isSafeInteger(x) || (!magNegatief && x < 0)) syncFout('de klok vraagt een geheel getal: ' + naam);
+  if (!Number.isSafeInteger(x) || (!magNegatief && x < 0)) syncFout('gebruik', 'de klok vraagt een geheel getal: ' + naam);
   return x;
 }
 function onderNoodrem(hlc) {
-  if (hlc > SYNC_HLC_MAX) syncFout('de klok komt boven de noodrem uit');
+  if (hlc > SYNC_HLC_MAX) syncFout('noodrem', 'de klok komt boven de noodrem uit');
   return hlc;
 }
 /* De voorlopige hlc bij het maken van een handeling: de klok van het apparaat met de laatst bekende correctie, maar
@@ -3547,7 +3571,7 @@ function hlcVoorlopig(klok, correctie, gezien, laatsteEigen) {
 /* `gezien` na het toepassen van handelingen: de hoogste hlc die langskwam (ook van een handeling met een eigen p). */
 function gezienNa(gezien, hs) {
   let uit = klokGetal(gezien, 'gezien');
-  if (!Array.isArray(hs)) syncFout('gezien vraagt een rij handelingen');
+  if (!Array.isArray(hs)) syncFout('gebruik', 'gezien vraagt een rij handelingen');
   for (const h of hs) { moetGelezen(h); if (h.h > uit) uit = h.h; }
   return uit;
 }
@@ -3563,21 +3587,21 @@ function gezienNa(gezien, hs) {
 const SYNC_KLOK_SPELING = 300000, SYNC_KLOK_MIN = 1767225600000; // vijf minuten; 1 januari 2026 (UTC)
 function blokKlopt(wachtend, begin) {
   const w = wachtend[begin], goed = w && typeof w === 'object' && !Array.isArray(w);
-  if (!goed) syncFout('begrenzen vraagt per handeling een klok en wat gezien was');
+  if (!goed) syncFout('gebruik', 'begrenzen vraagt per handeling een klok en wat gezien was');
   klokGetal(w.klok, 'klok'); klokGetal(w.gezien, 'gezien');
   const blok = w.blok, aantal = w.aantal, vorige = begin ? wachtend[begin - 1].blok : '';
   const benoemd = typeof blok === 'string' && blok !== '' && blok !== vorige && Number.isSafeInteger(aantal) && aantal >= 1;
-  if (!benoemd) syncFout('begrenzen vraagt per handeling zijn blok en het aantal');
+  if (!benoemd) syncFout('gebruik', 'begrenzen vraagt per handeling zijn blok en het aantal');
   for (let i = begin + 1; i < begin + aantal; i++) {
     const x = wachtend[i], zelfde = x && typeof x === 'object' && x.blok === blok && x.aantal === aantal && x.klok === w.klok && x.gezien === w.gezien;
-    if (!zelfde) syncFout('een blok is geknipt of heeft niet één klok');
+    if (!zelfde) syncFout('gebruik', 'een blok is geknipt of heeft niet één klok');
   }
   return begin + aantal;
 }
 function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
-  if (!Array.isArray(wachtend)) syncFout('begrenzen vraagt een rij');
+  if (!Array.isArray(wachtend)) syncFout('gebruik', 'begrenzen vraagt een rij');
   klokGetal(correctie, 'correctie', true); klokGetal(tijdOneDrive, 'tijdOneDrive'); klokGetal(laatsteEigen, 'laatsteEigen');
-  if (tijdOneDrive < SYNC_KLOK_MIN || tijdOneDrive > SYNC_HLC_MAX) syncFout('de tijd van OneDrive kan niet kloppen');
+  if (tijdOneDrive < SYNC_KLOK_MIN || tijdOneDrive > SYNC_HLC_MAX) syncFout('tijd', 'de tijd van OneDrive kan niet kloppen');
   const aantal = wachtend.length, uit = new Array(aantal);
   for (let i = 0; i < aantal;) i = blokKlopt(wachtend, i);
   let boven = tijdOneDrive + SYNC_KLOK_SPELING + 1;
@@ -3651,9 +3675,8 @@ function veldWint(e, waarde, hlc, p, laagste) {
    oude record is, wordt nooit beschreven. Wat van de ronde zelf is, houdt het werkexemplaar bij (eigenS: per
    tekstveld de stand die deze ronde maakte); het wordt nergens afgeleid uit hoe iets eruitziet. */
 const LEGE_VELDEN = new Map(), LEGE_TEKST = new Map(), LEGE_VINK = new Map(); // worden nooit beschreven: schrijven gaat altijd in een kopie
-function syncFout(tekst) { throw new Error('synckern: ' + tekst); }
 function werkVan(oud) {
-  if (oud && !RECORDS.has(oud)) syncFout('dit record is niet door de kern gemaakt');
+  if (oud && !RECORDS.has(oud)) syncFout('gebruik', 'dit record is niet door de kern gemaakt');
   return { velden: oud ? oud.velden : LEGE_VELDEN, tekst: oud ? oud.tekst : LEGE_TEKST, vink: oud ? oud.vink : LEGE_VINK,
     eigenV: false, eigenT: false, eigenK: false, eigenS: null, anders: false };
 }
@@ -3687,7 +3710,6 @@ function veldToe(w, veld, waarde, h, laagste, tel) {
    rij pas als hij erin schrijft (eigenO, eigenG); aan het eind wordt er weer een bevroren stand van gemaakt.
    Alles zoekt in een gesorteerde rij met halveren, en een lange voort wordt in één gang ingevoegd: ook duizenden
    teksten of verwijzingen op één veld (alleen door een fout) kosten zo geen seconden. */
-const SYNC_LEEG = Object.freeze([]);
 /* De plek van s in een gesorteerde rij teksten; als hij er niet in staat: -(plek waar hij hoort) - 1. */
 function rijZoek(rij, s) {
   let a = 0, b = rij.length;
@@ -3761,7 +3783,7 @@ function handelingToe(w, h, tel) {
   if (h.a === 'noem') return tekstToe(w, h.v, undefined, h, h.vt);
   if (h.a === 'vink') { for (const x of h.k) veldToe(w, 'vink.' + x[0] + '.' + x[1], x[2] ? '1' : '', h, false, tel); return undefined; }
   if (h.a === 'zet') return h.vt ? tekstToe(w, h.v, h.w, h, h.vt) : veldToe(w, h.v, h.w, h, false, tel);
-  if (h.a !== 'nieuw') syncFout('deze actie kan niet op één record worden toegepast: ' + h.a);
+  if (h.a !== 'nieuw') syncFout('gebruik', 'deze actie kan niet op één record worden toegepast: ' + h.a);
   veldToe(w, 'soort', h.s, h, true, tel);
   for (const veld in h.v) {
     if (h.vt && h.vt[veld]) tekstToe(w, veld, h.v[veld], h, h.vt[veld]); else veldToe(w, veld, h.v[veld], h, false, tel);
@@ -3777,13 +3799,13 @@ function recordKlaar(id, w) {
 }
 /* Alleen een handeling die door handelingLees is gegaan, mag toegepast worden: ook een eigen wijziging. Anders zou de
    schrijver iets in zijn stand krijgen dat elke lezer afkeurt, en lopen de standen uiteen. */
-function moetGelezen(h) { if (!GELEZEN.has(h)) syncFout('deze handeling is niet gelezen met handelingLees'); }
+function moetGelezen(h) { if (!GELEZEN.has(h)) syncFout('gebruik', 'deze handeling is niet gelezen met handelingLees'); }
 /* Eén handeling toepassen op een record (of op niets: dan ontstaat het record; zonder `soort` is het onvolledig). Geeft
    een nieuw record, of hetzelfde als er niets verandert. Het record dat binnenkomt, wordt nooit gewijzigd. */
 function regelToe(record, h) {
   moetGelezen(h);
-  if (h.a === 'volgorde') syncFout('een volgorde raakt meer dan één record: gebruik rondeVan');
-  if (record && record.id !== h.id) syncFout('de handeling hoort bij ' + h.id + ', het record is ' + record.id);
+  if (h.a === 'volgorde') syncFout('gebruik', 'een volgorde raakt meer dan één record: gebruik rondeVan');
+  if (record && record.id !== h.id) syncFout('gebruik', 'de handeling hoort bij ' + h.id + ', het record is ' + record.id);
   const w = werkVan(record);
   handelingToe(w, h, { gelijk: 0 });
   return w.anders ? recordKlaar(h.id, w) : record;
@@ -3799,12 +3821,15 @@ function regelToe(record, h) {
      komen pas via een logbestand, met hun definitieve sleutel, in de stand. Verandert de stand, of krijgt een
      wachtende handeling zijn definitieve sleutel, dan wordt de wachtlaag opnieuw opgebouwd met wachtlaagVan; een
      verouderde wachtlaag gebruiken geeft een fout. */
-const GELEZEN = new WeakSet(), RECORDS = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
-function standNieuw(records) { const s = { records: new Map(records || []), telling: 0 }; STANDEN.add(s); return s; }
-function moetStand(stand) { if (!STANDEN.has(stand)) syncFout('dit is geen stand van standNieuw'); }
+function standNieuw(records) {
+  const rij = records === undefined || records === null || typeof records[Symbol.iterator] === 'function';
+  if (!rij) syncFout('gebruik', 'een stand begint leeg of met een Map van records');
+  const s = { records: new Map(records || []), telling: 0 }; STANDEN.add(s); return s;
+}
+function moetStand(stand) { if (!STANDEN.has(stand)) syncFout('gebruik', 'dit is geen stand van standNieuw'); }
 function moetWachtlaag(stand, laag) {
-  if (!WACHTLAGEN.has(laag)) syncFout('dit is geen wachtlaag van wachtlaagVan');
-  if (laag.stand !== stand || laag.telling !== stand.telling) syncFout('de wachtlaag is verouderd: bouw hem opnieuw op met wachtlaagVan');
+  if (!WACHTLAGEN.has(laag)) syncFout('gebruik', 'dit is geen wachtlaag van wachtlaagVan');
+  if (laag.stand !== stand || laag.telling !== stand.telling) syncFout('gebruik', 'de wachtlaag is verouderd: bouw hem opnieuw op met wachtlaagVan');
 }
 /* Een rij gelezen handelingen toepassen bovenop `onder` (de records van de stand) en eventueel `boven` (de records
    van een laag). Geeft { records, gewijzigd, gelijk }: records is een nieuwe Map met die van `boven` en daaroverheen
@@ -3812,6 +3837,7 @@ function moetWachtlaag(stand, laag) {
    wat verandert, daarna schrijft de ronde in zijn eigen kopie. De uitkomst hangt niet af van de volgorde, en twee
    keer toepassen verandert niets. */
 function speelIn(onder, hs, boven) {
+  if (!Array.isArray(hs)) syncFout('gebruik', 'toepassen vraagt een rij gelezen handelingen');
   const uit = new Map(boven || []), werk = new Map(), gewijzigd = [], tel = { gelijk: 0 };
   const werkVoor = (id) => { let w = werk.get(id); if (!w) { w = werkVan(uit.get(id) || onder.get(id)); werk.set(id, w); } return w; };
   for (const h of hs) {
@@ -3835,8 +3861,8 @@ function rondeVan(stand, hs) {
 /* Een ronde in de stand verwerken: de stand wordt op zijn plek bijgewerkt en de telling loopt één op. Alleen een ronde
    die op deze stand en deze telling berekend is; daardoor kan een ronde maar één keer verwerkt worden. */
 function moetRonde(stand, ronde) {
-  if (!RONDES.has(ronde)) syncFout('alleen een ronde van rondeVan kan in de stand verwerkt worden (een wachtlaag nooit)');
-  if (ronde.stand !== stand || ronde.telling !== stand.telling) syncFout('de ronde is verouderd: de stand is sindsdien bijgewerkt');
+  if (!RONDES.has(ronde)) syncFout('gebruik', 'alleen een ronde van rondeVan kan in de stand verwerkt worden (een wachtlaag nooit)');
+  if (ronde.stand !== stand || ronde.telling !== stand.telling) syncFout('gebruik', 'de ronde is verouderd: de stand is sindsdien bijgewerkt');
 }
 function standBijwerken(stand, ronde) {
   moetStand(stand); moetRonde(stand, ronde);
@@ -3847,7 +3873,9 @@ function standBijwerken(stand, ronde) {
   return stand;
 }
 /* De wachtlaag: de stand met de eigen wachtende handelingen erin. Geeft { records, gewijzigd }; opnieuw opbouwen na
-   elke verandering van de stand en na elke nieuwe sleutel van een wachtende handeling. */
+   elke verandering van de stand en na elke nieuwe sleutel van een wachtende handeling. `records` heeft elk record
+   dat afwijkt van de stand: dát zegt wat er nog wacht. `gewijzigd` noemt alleen de ids die de laatste aanroep
+   anders maakte (bij wachtlaagVan dus alles, bij wachtlaagErbij alleen wat er toen bijkwam). */
 function wachtlaagMaak(stand, u) {
   const l = Object.freeze({ stand, telling: stand.telling, records: u.records, gewijzigd: u.gewijzigd });
   WACHTLAGEN.add(l);
@@ -3961,7 +3989,7 @@ function vakjesBasis(record) { return notitieOpenen(record).basis; }
 function vinkBijTik(vakje) {
   const v = vakje && typeof vakje === 'object' ? vakje : {}, regel = v.regel, nr = v.volgnr, getoond = v.getoond;
   const goed = typeof regel === 'string' && SYNC_REGEL.test(regel) && typeof getoond === 'boolean' && (nr === null || vakjeVorm(regel, nr));
-  if (!goed) syncFout('dit is geen getoond vakje');
+  if (!goed) syncFout('gebruik', 'dit is geen getoond vakje');
   return nr === null ? null : [[regel, nr, getoond ? 0 : 1]];
 }
 /* De k van de vink bij opslaan in het bewerkscherm: elk vakje van de nieuwe tekst dat in de vergelijkingsbasis niet
@@ -3969,11 +3997,11 @@ function vinkBijTik(vakje) {
    langer zijn dan één vink mag dragen. Bij een nieuw item op een id dat nog niet bestaat gaat er geen vink mee: dan
    wordt dit niet aangeroepen; bestaat het id al, dan wel, met de basis van het bestaande record. */
 function vinkBijOpslaan(nieuweTekst, basis) {
-  if (typeof nieuweTekst !== 'string' || !Array.isArray(basis)) syncFout('opslaan vraagt een tekst en een vergelijkingsbasis');
+  if (typeof nieuweTekst !== 'string' || !Array.isArray(basis)) syncFout('gebruik', 'opslaan vraagt een tekst en een vergelijkingsbasis');
   const was = new Map();
   for (const b of basis) {
     const rij = Array.isArray(b) && b.length === 3, regel = rij ? b[0] : null, nr = rij ? b[1] : null, st = rij ? b[2] : null;
-    if (!rij || !vakjeVorm(regel, nr) || (st !== 0 && st !== 1)) syncFout('de vergelijkingsbasis heeft een verkeerde vorm');
+    if (!rij || !vakjeVorm(regel, nr) || (st !== 0 && st !== 1)) syncFout('gebruik', 'de vergelijkingsbasis heeft een verkeerde vorm');
     was.set(regel + '.' + nr, st);
   }
   const uit = [];
@@ -3986,7 +4014,7 @@ function vinkBijOpslaan(nieuweTekst, basis) {
    de haken een spatie is geworden. Dan gaat er bij opslaan geen tekst mee, alleen (zo nodig) een vink. Een vakje
    zonder volgnr heeft geen vinkveld: daar is de stand gewone tekst, en een verschil gaat als tekst mee. */
 function alleenVakjesAnders(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') syncFout('vergelijken vraagt twee teksten');
+  if (typeof a !== 'string' || typeof b !== 'string') syncFout('gebruik', 'vergelijken vraagt twee teksten');
   return a === b || (a.length === b.length && zonderStanden(a) === zonderStanden(b));
 }
 function zonderStanden(tekst) {
@@ -4125,12 +4153,13 @@ function boomWerkBij(boom, rijen, laag) {
 function boomNaRonde(stand, ronde) {
   const boom = STAND_BOOM.get(stand);
   if (!boom) return;
-  try { boomWerkBij(boom, boom.laag ? [boom.laag.records.keys(), ronde.records.keys()] : [ronde.records.keys()], null); } catch (e) { boom.vuil = true; }
+  /* Een fout meldt boomWerkBij zelf, door de boom vuil te maken. */
+  try { boomWerkBij(boom, boom.laag ? [boom.laag.records.keys(), ronde.records.keys()] : [ronde.records.keys()], null); } catch (e) { return; }
 }
 /* Vóór elke vraag: is dit een boom, en kijkt hij door de gevraagde wachtlaag (of door geen)? Zo niet, dan eerst
    bijwerken voor de records van de oude en de nieuwe laag. De eerste keer (en na een fout) alles in één gang. */
 function boomZicht(boom, laag) {
-  if (!BOMEN.has(boom)) syncFout('dit is geen boom van boomVan');
+  if (!BOMEN.has(boom)) syncFout('gebruik', 'dit is geen boom van boomVan');
   const l = laag === undefined ? null : laag; // alleen niets of null is "geen laag"; elke andere waarde moet een wachtlaag zijn
   if (l !== null) moetWachtlaag(boom.stand, l);
   if (boom.vuil) {
@@ -4181,17 +4210,17 @@ function boomGeldigePlek(boom, id, laag) {
 function boomPlek(boom, id) {
   const p = boom.plaats.get(id);
   if (p === undefined) return null;
-  const r = boom.rec.get(id), m = /^(.+) ([1-9]\d{0,3})$/.exec(gewoonVeld(r, 'volgorde')), soort = gewoonVeld(r, 'soort');
+  const r = boom.rec.get(id), m = volgordeDelen(gewoonVeld(r, 'volgorde')), soort = gewoonVeld(r, 'soort');
   if (!m || soort === 'item') return null;
   if (soort === 'context') return m[1] === '000' ? +m[2] : null;
   /* De plaats is alleen gelijk aan de ouder in het veld volgorde als het ouderveld dat ook is en die ouder leeft. */
   return m[1][0] !== '0' && m[1] === p ? +m[2] : null;
 }
-/* De kinderen van een knoop, gegroepeerd (W9): { metPlek, zonderPlek, overige, laag, vraag }. Op naam sorteren doet
+/* De kinderen van een knoop, gegroepeerd (W9): { metPlek, zonderPlek, overige, prioLaag, vraag } (prioLaag: de kinderen met prio laag). Op naam sorteren doet
    het scherm; hier staat alles op id, en metPlek op de plek. Er wordt bij elke vraag opnieuw gesorteerd. */
 function boomKinderen(boom, knoop, laag) {
   boomZicht(boom, laag);
-  const niveau = boomNiveau(boom, knoop), uit = { metPlek: [], zonderPlek: [], overige: [], laag: [], vraag: null };
+  const niveau = boomNiveau(boom, knoop), uit = { metPlek: [], zonderPlek: [], overige: [], prioLaag: [], vraag: null };
   if (!niveau || niveau === 'item') return uit;
   const ids = Array.from(boom.kind.get(knoop) || BOOM_LEEG).sort(), plek = new Map();
   for (const id of ids) {
@@ -4200,7 +4229,7 @@ function boomKinderen(boom, knoop, laag) {
     const fav = niveau === 'wortel' || gewoonVeld(r, 'fav') === '1', n = fav ? boomPlek(boom, id) : null;
     if (n !== null) { plek.set(id, n); uit.metPlek.push(id); }
     else if (fav) uit.zonderPlek.push(id);
-    else if (gewoonVeld(r, 'prio') === 'laag') uit.laag.push(id);
+    else if (gewoonVeld(r, 'prio') === 'laag') uit.prioLaag.push(id);
     else uit.overige.push(id);
   }
   uit.metPlek.sort((a, b) => plek.get(a) - plek.get(b)); // sorteren houdt gelijke op hun plek: die staan al op id
@@ -4209,7 +4238,8 @@ function boomKinderen(boom, knoop, laag) {
   return uit;
 }
 /* HERHALEN (regeltabel Z). herhaalt, isAfgerond en keerAlGedaan zijn vragen. herhaalAfronden geeft
-   { handelingen, keer }, herhaalTerug en herhaalUit een rij: handelingen zonder sleutel (zonder h en p), in de volgorde waarin ze samen in één logbestand
+   { handelingen, keer }, herhaalTerug en herhaalUit een rij; elke uitkomst en elke rij is bevroren (wie er iets
+   bij wil zetten, maakt een kopie): handelingen zonder sleutel (zonder h en p), in de volgorde waarin ze samen in één logbestand
    gaan; de app geeft ze oplopende sleutels en stuurt ze. Bij een afronding met een gedaan item en bij de gewone tak
    van terugtikken horen de eerste drie handelingen bij elkaar (een vaste kop): lopen de sleutels van twee apparaten
    door elkaar, dan wint hetzelfde apparaat ze alle drie.
@@ -4225,8 +4255,6 @@ const SYNC_HERHAAL_BIJ = {
   kwartaal: ['kwartaal', 'halfjaar', 'jaar'],
   jaar: ['jaar']
 };
-/* Een id heeft hooguit vier stukken: het id zelf en drie keer een datum. */
-const SYNC_MAX_DIEP = 4;
 function isItem(record) { return isVolledig(record) && gewoonVeld(record, 'soort') === 'item'; }
 /* Een lege herhaling past bij geen enkele vorm, en een ongeldige datum heeft geen vorm. */
 function herhaalt(record) {
@@ -4254,16 +4282,17 @@ function zetVan(id, veld, waarde) { return { a: 'zet', id, v: veld, w: waarde };
 function syncItem(stand, laag, id) {
   const record = recordVan(stand, laag, id);
   if (!isVolledig(record)) return null;
-  if (!isItem(record)) syncFout('dit is geen item');
+  if (!isItem(record)) syncFout('gebruik', 'dit is geen item');
   return record;
 }
 /* Wat bij elke afronding hoort, na de kop: volgen als dat gekozen is, en niet langer uitgesteld. */
+function herhaalUitkomst(handelingen, keer) { return Object.freeze({ handelingen: Object.freeze(handelingen), keer }); }
 function afrondStaart(uit, actie, volg) {
   if (volg && gewoonVeld(actie, 'volg') !== '1') uit.push(zetVan(actie.id, 'volg', '1'));
   if (gewoonVeld(actie, 'uitgesteld')) uit.push(zetVan(actie.id, 'uitgesteld', ''));
-  return { handelingen: uit, keer: '' };
+  return herhaalUitkomst(uit, '');
 }
-const SYNC_NIETS = Object.freeze({ handelingen: SYNC_LEEG, keer: '' });
+const SYNC_NIETS = herhaalUitkomst(SYNC_LEEG, '');
 /* Een actie afronden. invoer: { datum, volgende, klaar, volg }; datum is de keer die de gebruiker zag, volgende de
    volgende datum voor de keer waar de actie nu op staat. Is de keer die de gebruiker zag al gedaan (elders
    afgerond), dan vervalt de afronding. Herhaalt de actie, dan komt er een gedaan item met het id van de actie, een
@@ -4276,15 +4305,15 @@ const SYNC_NIETS = Object.freeze({ handelingen: SYNC_LEEG, keer: '' });
    niets. */
 function herhaalAfronden(stand, laag, id, invoer) {
   const inv = invoer && typeof invoer === 'object' ? invoer : {};
-  if (typeof inv.klaar !== 'string' || !tijdstipGeldig(inv.klaar)) syncFout('afronden vraagt een tijdstip');
-  if (typeof inv.volg !== 'boolean') syncFout('volgen is waar of onwaar');
-  if (typeof inv.datum !== 'string') syncFout('afronden vraagt de datum van deze keer');
+  if (typeof inv.klaar !== 'string' || !tijdstipGeldig(inv.klaar)) syncFout('gebruik', 'afronden vraagt een tijdstip');
+  if (typeof inv.volg !== 'boolean') syncFout('gebruik', 'volgen is waar of onwaar');
+  if (typeof inv.datum !== 'string') syncFout('gebruik', 'afronden vraagt de datum van deze keer');
   const actie = syncItem(stand, laag, id);
   if (!actie || gewoonVeld(actie, 'aard') === 'notitie' || keerGedaan(stand, laag, id, inv.datum)) return SYNC_NIETS;
   if (!herhaalt(actie)) return gewoonVeld(actie, 'klaar') === '' ? afrondStaart([zetVan(id, 'klaar', inv.klaar)], actie, inv.volg) : SYNC_NIETS;
   const datum = gewoonVeld(actie, 'datum'), herhaal = gewoonVeld(actie, 'herhaal');
   if (keerGedaan(stand, laag, id, datum)) return SYNC_NIETS;
-  if (periodeVorm(inv.volgende) !== periodeVorm(datum) || inv.volgende === datum) syncFout('de volgende datum past niet bij de datum');
+  if (periodeVorm(inv.volgende) !== periodeVorm(datum) || inv.volgende === datum) syncFout('gebruik', 'de volgende datum past niet bij de datum');
   /* Geen plaats meer voor nog een datum in het id: een gewone afronding, en het item herhaalt niet verder. */
   if (id.split('.').length === SYNC_MAX_DIEP) return afrondStaart([zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', inv.klaar)], actie, inv.volg);
   /* De gewenste dag van de maand: alleen op een dag en niet per week. Het gedane item onthoudt hem voor terugtikken. */
@@ -4307,9 +4336,11 @@ function herhaalAfronden(stand, laag, id, invoer) {
   const maanddag = wens && gewoonVeld(actie, 'herhaalNa') !== '1' && dagVanMaand(inv.volgende) !== wens ? wens : '';
   if (maanddag !== gewoonVeld(actie, 'maanddag')) uit.push(zetVan(id, 'maanddag', maanddag));
   if (gewoonVeld(actie, 'uitgesteld')) uit.push(zetVan(id, 'uitgesteld', ''));
-  return { handelingen: uit, keer: datum };
+  return herhaalUitkomst(uit, datum);
 }
 /* Bij een gelijke sleutel (dat kan alleen door een fout elders) beslist het id, zodat de uitkomst vastligt. */
+/* Telt dit record als een gedane keer? Een eigen functie: de tests tellen hoe vaak deze vraag gesteld wordt. */
+function keerTelt(r) { return isLevend(r) && isAfgerond(r); }
 function keerHoger(r, s, ander) { const t = veldSleutel(ander, 'klaar'); return sleutelHoger(s, t) || (!sleutelHoger(t, s) && r.id > ander.id); }
 /* De andere keren van dezelfde actie (levende, afgeronde items met dezelfde herkomst), vergeleken op de sleutel van
    `klaar`: wat later gezet is, is later afgerond. Geeft null als er een latere keer is (dan is dit niet de laatste),
@@ -4317,21 +4348,17 @@ function keerHoger(r, s, ander) { const t = veldSleutel(ander, 'klaar'); return 
    klaarVanActie bij een andere keer hoort. Loopt één keer door alle records zoals de laag ze toont: bewust de
    eenvoudige weg, want terugtikken doet de gebruiker zelf en zelden (een norm bewaakt de tijd). De meeste records
    hebben geen `van` en vallen daar meteen op af. Het item zelf en een keer met precies dezelfde sleutel tellen niet
-   als later en niet als ervoor. tel (alleen voor de tests) telt de zoektochten en de records die de hele vraag
-   kregen. */
-function keerErvoor(stand, laag, gedaan, klaarVanActie, tel) {
+   als later en niet als ervoor. */
+function keerErvoor(stand, laag, gedaan, klaarVanActie) {
   const boven = laag ? laag.records : null, van = gewoonVeld(gedaan, 'van'), sleutel = veldSleutel(gedaan, 'klaar');
   let ervoor = null, later = false, wijst = false;
   const bekijk = (r) => {
-    if (gewoonVeld(r, 'van') !== van) return;
-    if (tel) tel.bekeken++;
-    if (r === gedaan || !isLevend(r) || !isAfgerond(r)) return;
+    if (gewoonVeld(r, 'van') !== van || !keerTelt(r) || r === gedaan) return;
     const s = veldSleutel(r, 'klaar');
     if (gewoonVeld(r, 'klaar') === klaarVanActie) wijst = true;
     if (sleutelHoger(s, sleutel)) later = true;
     else if (sleutelHoger(sleutel, s) && (!ervoor || keerHoger(r, s, ervoor))) ervoor = r;
   };
-  if (tel) tel.gezocht++;
   for (const [x, r] of stand.records) { bekijk((boven && boven.get(x)) || r); if (later) return null; }
   if (boven) for (const [x, r] of boven) { if (!stand.records.has(x)) bekijk(r); if (later) return null; }
   return { klaar: ervoor ? gewoonVeld(ervoor, 'klaar') : '', wijst };
@@ -4343,9 +4370,10 @@ function keerErvoor(stand, laag, gedaan, klaarVanActie, tel) {
    actie gaat hierdoor nooit vooruit in de tijd: dan zou er een keer uit beeld vallen. In elk ander geval wordt het
    item een gewone open actie, zonder herkomst, en blijft de rest onaangeroerd. Is het item intussen al open of
    weggegooid, dan vervalt de terugtik. */
-function herhaalTerug(stand, laag, id, invoer, tel) {
+function herhaalTerug(stand, laag, id, invoer) { return Object.freeze(terugRij(stand, laag, id, invoer)); }
+function terugRij(stand, laag, id, invoer) {
   const weg = invoer && typeof invoer === 'object' ? invoer.weg : undefined;
-  if (typeof weg !== 'string' || !tijdstipGeldig(weg)) syncFout('terugtikken vraagt een tijdstip');
+  if (typeof weg !== 'string' || !tijdstipGeldig(weg)) syncFout('gebruik', 'terugtikken vraagt een tijdstip');
   const gedaan = syncItem(stand, laag, id);
   if (!isAfgerond(gedaan) || !isLevend(gedaan)) return [];
   const van = gewoonVeld(gedaan, 'van'), actie = recordVan(stand, laag, van), datum = gewoonVeld(gedaan, 'datum');
@@ -4354,7 +4382,7 @@ function herhaalTerug(stand, laag, id, invoer, tel) {
   if (herhalend && datumNu === datum) return [zetVan(id, 'weg', weg)];
   /* Wijst `klaar` van de actie naar een andere keer die nog gedaan is, dan is die eerst aan de beurt. */
   const klaarNu = herhalend ? gewoonVeld(actie, 'klaar') : '', eerder = herhalend && periodeVorm(datumNu) === periodeVorm(datum) && datum < datumNu;
-  const ervoor = eerder ? keerErvoor(stand, laag, gedaan, klaarNu, tel) : null;
+  const ervoor = eerder ? keerErvoor(stand, laag, gedaan, klaarNu) : null;
   const terug = !!ervoor && (klaarNu === gewoonVeld(gedaan, 'klaar') || !ervoor.wijst);
   if (!terug) return van ? [zetVan(id, 'klaar', ''), zetVan(id, 'van', '')] : [zetVan(id, 'klaar', '')];
   const uit = [zetVan(id, 'weg', weg), zetVan(van, 'klaar', ervoor.klaar), zetVan(van, 'datum', datum)], wens = gewoonVeld(gedaan, 'maanddag');
@@ -4369,7 +4397,7 @@ function herhaalTerug(stand, laag, id, invoer, tel) {
    als het hier leeg is: een ander apparaat kan intussen hebben afgerond). */
 function herhaalUit(stand, laag, id) {
   const record = syncItem(stand, laag, id);
-  return !record || gewoonVeld(record, 'herhaal') === '' ? [] : [zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', '')];
+  return !record || gewoonVeld(record, 'herhaal') === '' ? SYNC_LEEG : Object.freeze([zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', '')]);
 }
 /* == einde Synckern == */
 /* == einde kern == */
