@@ -2220,3 +2220,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   al is afgerond, vervalt); de kern kan zeggen dat een keer al als gedaan staat.
 - De onafhankelijke schrijver heeft de referentie bijgewerkt (regeltabel 6.4); geen verschil op 62 zaden. 246 controles;
   122 mutaties van herhalen, alle gevangen (636 in totaal; de 514 oudere zijn niet opnieuw gedraaid).
+
+## 18iv — 1352965-005: synckern, herhalen na review 20 (21 dec)
+- Review 20: de besluiten van review 19 waren goed gebouwd (halve uitkomsten door sleutels door elkaar: 0 van 26).
+  Twee ernstige punten over opnieuw uitrekenen: welke sleutel een opnieuw uitgerekende aanroep krijgt (besluit: die
+  van het moment van synchroniseren; opslagstap), en een fout waar "niets" hoort (hersteld in de kern).
+- Kern: afronden vervalt alleen als de keer echt al gedaan is, anders wordt de keer afgerond waar de actie nu op
+  staat; keer voor keer terug (klaar naar de keer ervoor); de voort noemt alleen de sleutel van de vorige afronding;
+  een notitie afronden doet niets.
+- Regeltabel 6.5: hoofdstuk Z vervangt X en Y. De onafhankelijke schrijver heeft de referentie bijgewerkt.
+- 254 controles; 144 mutaties van herhalen, alle gevangen (658 in totaal; de 514 oudere zijn niet opnieuw gedraaid).
+  Geen verschil met de referentie op 43 zaden.
