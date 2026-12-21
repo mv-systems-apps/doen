@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AVimR0qwULLa9OB8lMafFPhVMumRN+DpkmxHJFa1x8E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8Vy8XX0uLyNdqUtG6/f9JW3QWPD2/LtwF4hYDIxBaas='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352965-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352965-002</div>
   </section>
 </main>
 
@@ -3177,10 +3177,13 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash,
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek.
-   Toestand: geen gegevens; wel zes merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt heeft: een
-   gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom. Een kopie (bijvoorbeeld via JSON) verliest
-   het merkteken. Een record dat niet van de kern komt, wordt geweigerd: de kern zou niet weten wat hij ervan mag
-   delen. (Records van schijf laden krijgt bij de opslagstap één maakfunctie hier.)
+   Toestand: geen gegevens van de gebruiker. Wel zes merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt
+   heeft: een gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom; en per stand hooguit één
+   boom (een WeakMap; de boom leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
+   Een record dat niet van de kern komt, weigeren regelToe en rondeVan: de kern zou niet weten wat hij ervan mag
+   delen. standNieuw kopieert de Map die hij krijgt maar kijkt de records niet na, en in `records` van een stand mag
+   niemand van buiten schrijven: dan veroudert de boom. (Records van schijf laden krijgt bij de opslagstap één
+   maakfunctie hier; daarna neemt standNieuw geen Map van buiten meer aan.)
    Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). */
 const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
 const SYNC_MAX_BYTES = 100000, SYNC_MAX_NAAM = 1000, SYNC_MAX_LINK = 2000, SYNC_MAX_TAGS = 1000, SYNC_MAX_TAG = 50;
@@ -3697,7 +3700,7 @@ function regelToe(record, h) {
      wachtende handeling zijn definitieve sleutel, dan wordt de wachtlaag opnieuw opgebouwd met wachtlaagVan; een
      verouderde wachtlaag gebruiken geeft een fout. */
 const GELEZEN = new WeakSet(), RECORDS = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
-function standNieuw(records) { const s = { records: records || new Map(), telling: 0 }; STANDEN.add(s); return s; }
+function standNieuw(records) { const s = { records: new Map(records || []), telling: 0 }; STANDEN.add(s); return s; }
 function moetStand(stand) { if (!STANDEN.has(stand)) syncFout('dit is geen stand van standNieuw'); }
 function moetWachtlaag(stand, laag) {
   if (!WACHTLAGEN.has(laag)) syncFout('dit is geen wachtlaag van wachtlaagVan');
@@ -3737,9 +3740,9 @@ function moetRonde(stand, ronde) {
 }
 function standBijwerken(stand, ronde) {
   moetStand(stand); moetRonde(stand, ronde);
+  /* Eerst de stand, dan de telling, dan de boom van deze stand (als die er is): die houdt zichzelf bij. */
   for (const [id, r] of ronde.records) stand.records.set(id, r);
   stand.telling++;
-  /* De boom van deze stand, als die er is, houdt zichzelf bij. */
   boomNaRonde(stand, ronde);
   return stand;
 }
@@ -3897,6 +3900,7 @@ function zonderStanden(tekst) {
    één stand (boomVan geeft per stand steeds dezelfde) en houdt zichzelf bij: standBijwerken werkt hem bij met de
    records van de ronde, en elke vraag noemt de wachtlaag waardoor de gebruiker kijkt (of geen); wisselt die, dan
    werkt de boom zich eerst bij voor de records van de oude en de nieuwe laag. De aanroeper kan dus niets vergeten.
+   Een boom leeft zo lang als zijn stand en werkt bij elke ronde mee, ook als niemand hem meer iets vraagt.
    De index houdt van elk levend record zijn plaats bij. Een item wijzigen kost niets dat meegroeit met het totaal.
    Verandert een context, map of lijst zo dat zijn kinderen ergens anders komen (hij gaat weg, komt terug, komt
    binnen, of verhuist terwijl hij weg is), dan worden de records die naar hem wijzen opnieuw geplaatst, en onder een
@@ -3980,10 +3984,11 @@ function boomWijst(boom, id, r) {
   boom.doel.set(id, nieuw);
   let w = boom.wijst.get(nieuw); if (!w) { w = new Set(); boom.wijst.set(nieuw, w); } w.add(id);
 }
-/* Wie naar dit id wijst opnieuw plaatsen. Dieper alleen waar de plaats via een weggegooide ouder loopt, en dat is
-   hooguit twee lagen: onder een weggegooide map een weggegooide lijst (met zijn items). `onder` zegt hoe diep we
-   zijn ('top', 'map' of 'lijst'); zo kan een keten van ouders van de verkeerde soort de kern niet laten vastlopen. */
-function boomHerplaats(boom, id, onder) {
+/* Wie naar dit id wijst opnieuw plaatsen. Dieper alleen waar de plaats via een weggegooide ouder loopt: onder een
+   weggegooide map een weggegooide lijst, en daaronder zijn items. Dat zijn hooguit drie lagen records (twee keer
+   dieper gaan). `diepte` zegt waar we zijn ('top', 'map' of 'lijst'); zo kan een keten van ouders van de verkeerde
+   soort de kern niet laten vastlopen. */
+function boomHerplaats(boom, id, diepte) {
   const w = boom.wijst.get(id);
   if (!w) return;
   for (const kind of w) {
@@ -3991,8 +3996,8 @@ function boomHerplaats(boom, id, onder) {
     boomUit(boom, kind); boomIn(boom, kind, r);
     if (isLevend(r) || !isVolledig(r)) continue;
     const soort = gewoonVeld(r, 'soort');
-    if (soort === 'lijst' && onder !== 'lijst') boomHerplaats(boom, kind, 'lijst');
-    else if (soort === 'map' && onder === 'top') boomHerplaats(boom, kind, 'map');
+    if (soort === 'lijst' && diepte !== 'lijst') boomHerplaats(boom, kind, 'lijst');
+    else if (soort === 'map' && diepte === 'top') boomHerplaats(boom, kind, 'map');
   }
 }
 /* Eén record in de index vervangen door hoe de gebruiker het nu ziet. */
@@ -4006,25 +4011,28 @@ function boomBij(boom, id, record) {
 }
 /* De index bijwerken voor een rij ids, met `laag` als de wachtlaag waardoor voortaan gekeken wordt (of null). Gaat
    er halverwege iets mis, dan is de index niet meer te vertrouwen: hij wordt bij de volgende vraag opnieuw opgebouwd. */
-function boomWerkBij(boom, lijsten, laag) {
-  const boven = laag ? laag.records : null, onder = boom.stand.records;
+function boomWerkBij(boom, rijen, laag) {
+  const boven = laag ? laag.records : null, stand = boom.stand.records;
   boom.laag = laag;
   if (boom.vuil) return;
   try {
-    for (const ids of lijsten) for (const id of ids) boomBij(boom, id, (boven && boven.get(id)) || onder.get(id));
+    for (const ids of rijen) for (const id of ids) boomBij(boom, id, (boven && boven.get(id)) || stand.get(id));
   } catch (e) { boom.vuil = true; throw e; }
 }
-/* Na standBijwerken: de records van de ronde, en die van de wachtlaag waardoor gekeken werd (die is nu verouderd). */
+/* Na standBijwerken: de records van de ronde, en die van de wachtlaag waardoor gekeken werd (die is nu verouderd).
+   De boom is weergave en de stand de waarheid: een fout hier laat het verwerken van de ronde niet mislukken. De boom
+   is dan vuil; de volgende vraag bouwt hem opnieuw op, en meldt het daar als er echt iets stuk is. */
 function boomNaRonde(stand, ronde) {
   const boom = STAND_BOOM.get(stand);
-  if (boom) boomWerkBij(boom, boom.laag ? [boom.laag.records.keys(), ronde.records.keys()] : [ronde.records.keys()], null);
+  if (!boom) return;
+  try { boomWerkBij(boom, boom.laag ? [boom.laag.records.keys(), ronde.records.keys()] : [ronde.records.keys()], null); } catch (e) { boom.vuil = true; }
 }
 /* Vóór elke vraag: is dit een boom, en kijkt hij door de gevraagde wachtlaag (of door geen)? Zo niet, dan eerst
    bijwerken voor de records van de oude en de nieuwe laag. De eerste keer (en na een fout) alles in één gang. */
 function boomZicht(boom, laag) {
   if (!BOMEN.has(boom)) syncFout('dit is geen boom van boomVan');
-  const l = laag || null;
-  if (l) moetWachtlaag(boom.stand, l);
+  const l = laag === undefined ? null : laag; // alleen niets of null is "geen laag"; elke andere waarde moet een wachtlaag zijn
+  if (l !== null) moetWachtlaag(boom.stand, l);
   if (boom.vuil) {
     boom.laag = l; boom.rec = new Map(boom.stand.records); boom.plaats = new Map(); boom.kind = new Map(); boom.doel = new Map(); boom.wijst = new Map();
     if (l) for (const [id, r] of l.records) boom.rec.set(id, r);
@@ -4036,7 +4044,7 @@ function boomZicht(boom, laag) {
    `000`, `0000` of `00000`, of één of twee nullen voor het id van een volledig record van het goede niveau. */
 function boomNiveau(boom, knoop) {
   if (knoop === '') return 'wortel';
-  if (typeof knoop !== 'string' || knoop.length > SYNC_MAX_ID + 2) return '';
+  if (typeof knoop !== 'string' || knoop.length > SYNC_MAX_ID + 2) return ''; // de lengte verandert geen uitkomst; ze spaart het tellen in een heel lange tekst
   let nullen = 0;
   while (knoop[nullen] === '0') nullen++;
   if (nullen === knoop.length) return nullen === 3 ? 'context' : nullen === 4 ? 'map' : nullen === 5 ? 'lijst' : '';
@@ -4056,6 +4064,9 @@ function boomPlaats(boom, knoop, laag) {
 /* Is een ?-knoop in beeld (W8): heeft hij een kind, een ?-knoop die zelf in beeld is meegeteld? */
 function boomInBeeld(boom, knoop, laag) {
   boomZicht(boom, laag);
+  return boomZichtbaar(boom, knoop);
+}
+function boomZichtbaar(boom, knoop) {
   const niveau = typeof knoop === 'string' && knoop[0] === '0' ? boomNiveau(boom, knoop) : '';
   if (!niveau) return false;
   if (boom.kind.has(knoop)) return true;
@@ -4094,7 +4105,7 @@ function boomKinderen(boom, knoop, laag) {
   }
   uit.metPlek.sort((a, b) => plek.get(a) - plek.get(b)); // sorteren houdt gelijke op hun plek: die staan al op id
   const vraag = niveau === 'wortel' ? '000' : niveau === 'lijst' ? '' : '0' + knoop;
-  if (vraag && boomInBeeld(boom, vraag, laag)) uit.vraag = vraag;
+  if (vraag && boomZichtbaar(boom, vraag)) uit.vraag = vraag;
   return uit;
 }
 /* == einde Synckern == */

@@ -2191,3 +2191,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: 216 controles; vaste gevallen voor de gaten die de reviewer vond; de generator voor bossen heeft een zware
   stand; drie verhoudingscontroles meten tot drie keer; mutaties.py geeft een mutatie vijf minuten. 503 mutaties, alle
   gevangen (alle opnieuw gedraaid).
+
+## 18is — 1352965-002: synckern, de boom na review 18 (21 dec)
+- Review 18 op de boom na review 17: geen ernstige bevinding, één belangrijke (wisselen van laag kost per keer de
+  hele laag en geen controle bewaakte het), zes kleine, drie vragen.
+- Afspraak: één beeld, één laag. standNieuw kopieert de Map die hij krijgt. Een fout in de boom laat een ronde niet
+  mislukken; de boom bouwt daarna opnieuw op. Alleen undefined en null zijn "geen laag".
+- Tests: 220 controles; het vangnet is getest; elke vraag ook als enige en eerste vraag met een laag; de normen meten
+  wat ze zeggen; de groeicontrole meet ook wisselen van laag en hernoemen.
+
+- 514 mutaties van de synckern, alle opnieuw gedraaid en alle gevangen (twee via de tijdgrens van vijf minuten). Eén
+  mutatie is geschrapt als gelijkwaardig: de boom bijwerken vóór de telling, nu de boom een fout inslikt.
