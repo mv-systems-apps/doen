@@ -2231,3 +2231,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Regeltabel 6.5: hoofdstuk Z vervangt X en Y. De onafhankelijke schrijver heeft de referentie bijgewerkt.
 - 254 controles; 144 mutaties van herhalen, alle gevangen (658 in totaal; de 514 oudere zijn niet opnieuw gedraaid).
   Geen verschil met de referentie op 43 zaden.
+
+## 18iw — 1352965-006: synckern, herhalen na review 21 (21 dec)
+- Review 21 op de kern van herhalen: klaar om op verder te bouwen, niets ernstigs; vier keuzes en twee gaten in de
+  tests.
+- Besluiten: een afronding doet niets als de actie op een keer staat die al gedaan is; afronden geeft ook terug welke
+  keer is afgerond; staat de actie al open op de keer van het getikte item, dan gaat alleen dat item weg; terugtikken
+  zet een actie nooit vooruit in de tijd en werkt ook als klaar van de actie naar geen keer meer wijst.
+- In plaats van een volledige review: de zoektocht van de reviewer opnieuw op de nieuwe kern (ruim 1,1 miljoen
+  toestanden: geen fout, geen tekst kwijt, geen keer uit beeld door terugtikken) en de referentie op 43 zaden.
+- 259 controles; 163 mutaties van herhalen, alle gevangen (677 in totaal; de 514 oudere zijn niet opnieuw gedraaid).
+  Eén mutatie geschrapt als gelijkwaardig (de vraag naar de vorm van de datum in keerGedaan: zo'n id komt niet
+  door het lezen); één gat gedicht (een keer met dezelfde sleutel waar klaar van de actie naar wijst).

@@ -1,6 +1,6 @@
 'use strict';
 /* Referentie voor de synckern, stap A2 en A3a (tekst, vinkjes, volgorde en de boom: lezen, toepassen en de functies
-   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.5, geschreven zonder de code van de kern
+   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.6, geschreven zonder de code van de kern
    te kennen. Bewust simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert
    een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat
    bij het ontwerp.)
@@ -143,8 +143,10 @@
    (de stand zoals de laag hem toont); een `record` is één waarde uit die Map ({ id, velden, tekst }). De sleutel van
    een veld (voor Z4 die van `klaar`, voor Z3 die van `herhaalde`) komt uit veldVan(records, id, veld) =
    [waarde, hlc, profiel].
-   De uitkomst is steeds een rij handelingen ZONDER h en p, in de volgorde waarin ze in één logbestand gaan; de rij
-   kan leeg zijn ("niets"). De vormen (hoofdstuk L):
+   terugtikken en herhalenUit geven een rij handelingen ZONDER h en p, in de volgorde waarin ze in één logbestand
+   gaan; de rij kan leeg zijn ("niets"). afronden geeft { handelingen, keer }: handelingen is zo'n rij, keer is de
+   datum van de keer waarvoor een gedaan item is gemaakt (alleen in Z3.6), anders ''; "niets" is
+   { handelingen: [], keer: '' }. De vormen van de handelingen (hoofdstuk L):
      { a:'nieuw', id, s:'item', v:{ veld: waarde, … }, vt:{ tekstveld: [sleutel in tekst] } }   vt alleen als het
                                  gedane item al een veld `herhaalde` heeft; dan voor ELK genoemd tekstveld (naam,
                                  notitie, elke genoemde link) precies één sleutel "<hlc>.<profiel>"
@@ -153,7 +155,8 @@
      herhaalt(record)            true of false (Z2); false voor iets wat geen record is
      isAfgerond(record)          true of false (Z2)
      keerGedaan(records, id, D)  true of false (Z2): de keer D van id is gedaan
-     afronden(records, id, invoer)     invoer { datum, volgende, klaar, volg } (Z3). De volgorde van de velden in v van
+     afronden(records, id, invoer)     invoer { datum, volgende, klaar, volg } (Z3); geeft { handelingen, keer }.
+                                 De volgorde van de velden in v van
                                  de nieuw: naam, notitie, datum, klaar, weg, volg, van, herhaalde, herhaal, maanddag,
                                  dan (als gevuld) aard, lijst, gemaakt, linkvolgorde en de links op veldnaam
                                  (RAAD 132). Een fout van de aanroeper gooit een Error
@@ -943,8 +946,9 @@ function volgEnUitgesteld(uit, A, id, volg) {
   if (volg && recWaarde(A, 'volg') !== '1') uit.push(zetH(id, 'volg', '1'));
   if (recWaarde(A, 'uitgesteld') !== '') uit.push(zetH(id, 'uitgesteld', ''));
 }
-// Z3, in de volgorde van de regeltabel
+// Z3, in de volgorde van de regeltabel. De uitkomst is { handelingen, keer }.
 function afronden(records, id, invoer) {
+  const NIETS = () => ({ handelingen: [], keer: '' });
   // 1. fouten van de aanroeper. RAAD 130: een invoer die geen object is, is ook een fout.
   if (invoer === null || typeof invoer !== 'object') throw new Error('afronden: geen invoer');
   const datum = invoer.datum, volgende = invoer.volgende, klaar = invoer.klaar, volg = invoer.volg;
@@ -953,24 +957,27 @@ function afronden(records, id, invoer) {
   if (!isTekst(datum)) throw new Error('afronden: datum is geen tekst');
   const A = itemOfNiets(records, id, 'afronden');
   // 2. niets. RAAD 134: is de invoer `datum` geen geldige datum, dan is die keer niet gedaan en gaat het verder.
-  if (A === null || recWaarde(A, 'aard') === 'notitie' || keerGedaan(records, id, datum)) return [];
+  if (A === null || recWaarde(A, 'aard') === 'notitie' || keerGedaan(records, id, datum)) return NIETS();
   const uit = [];
   // 3. A herhaalt niet
   if (!herhaalt(A)) {
-    if (recWaarde(A, 'klaar') !== '') return uit;
+    if (recWaarde(A, 'klaar') !== '') return NIETS();
     uit.push(zetH(id, 'klaar', klaar));
     volgEnUitgesteld(uit, A, id, volg);
-    return uit;
+    return { handelingen: uit, keer: '' };
   }
   // 4. A herhaalt: D is de datum waar A NU op staat (mag een andere zijn dan de invoer)
   const D = recWaarde(A, 'datum');
+  // niets als de keer waar A nu op staat al gedaan is: een afronding gaat nooit over een bestaand gedaan item heen.
+  // Dit gaat vóór de fout op `volgende`.
+  if (keerGedaan(records, id, D)) return NIETS();
   if (periodeVorm(volgende) === null || periodeVorm(volgende) !== periodeVorm(D) || volgende === D) throw new Error('afronden: volgende is geen geldige andere datum van dezelfde vorm');
   // 5. de grens van drie
   if (id.split('.').length - 1 >= 3) {
     uit.push(zetH(id, 'herhaal', ''));
     uit.push(zetH(id, 'klaar', klaar));
     volgEnUitgesteld(uit, A, id, volg);
-    return uit;
+    return { handelingen: uit, keer: '' }; // RAAD 150: bij de grens van drie komt er geen gedaan item, dus keer is leeg
   }
   // 6. anders
   const gid = id + '.' + D, bestaatG = records.has(gid); // G: volledig of niet
@@ -997,48 +1004,58 @@ function afronden(records, id, invoer) {
   if (nieuweMaanddag !== recWaarde(A, 'maanddag')) uit.push(zetH(id, 'maanddag', nieuweMaanddag));
   // 6.6 uitgesteld
   if (recWaarde(A, 'uitgesteld') !== '') uit.push(zetH(id, 'uitgesteld', ''));
-  return uit;
+  return { handelingen: uit, keer: D };
 }
 // Z4: de laatste keer en de keer ervoor van het afgeronde item G (id g). Eén keer door alle records.
-// uitkomst: { laatste: true of false, ervoor: id of null }
-// RAAD 136: hebben twee andere keren dezelfde hoogste sleutel op `klaar` (kan alleen door een fout), dan is de keer
-// ervoor die met het hoogste id. RAAD 137: een andere keer met precies dezelfde sleutel als G is niet "hoger".
+// uitkomst: { laatste: true of false, ervoor: id of null, klaren: Set van de waarden van `klaar` van de andere keren }
+// Een andere keer met precies dezelfde sleutel als G telt niet als later en niet als ervoor. Hebben twee andere
+// keren dezelfde lagere sleutel (kan alleen door een fout), dan is de keer ervoor die met het hoogste id.
 function keren(records, g) {
   const van = recWaarde(records.get(g), 'van'), kG = veldVan(records, g, 'klaar');
   let laatste = true, ervoor = null, kE = null;
+  const klaren = new Set();
   for (const [xid, X] of records) {
     if (xid === g || !boomLevend(records, xid) || !isAfgerond(X) || recWaarde(X, 'van') !== van) continue;
-    const kX = veldVan(records, xid, 'klaar');
-    if (sleutelCmp(kX[1], kX[2], kG[1], kG[2]) > 0) laatste = false;
+    klaren.add(recWaarde(X, 'klaar'));
+    const kX = veldVan(records, xid, 'klaar'), tegenG = sleutelCmp(kX[1], kX[2], kG[1], kG[2]);
+    if (tegenG > 0) laatste = false;
+    if (tegenG >= 0) continue; // alleen een lagere sleutel kan de keer ervoor zijn
     const c = kE === null ? 1 : sleutelCmp(kX[1], kX[2], kE[1], kE[2]);
     if (c > 0 || (c === 0 && xid > ervoor)) { ervoor = xid; kE = kX; }
   }
-  return { laatste, ervoor };
+  return { laatste, ervoor, klaren };
 }
 // Z5
 function terugtikken(records, id, invoer) {
+  // 1. fouten
   if (invoer === null || typeof invoer !== 'object') throw new Error('terugtikken: geen invoer');
   if (!isTijdstip(invoer.weg)) throw new Error('terugtikken: weg is geen geldig tijdstip');
   const G = itemOfNiets(records, id, 'terugtikken');
+  // 2. niets
   if (G === null || !isAfgerond(G) || !boomLevend(records, id)) return [];
   const van = recWaarde(G, 'van'), datumG = recWaarde(G, 'datum');
   const A = van !== '' ? records.get(van) : undefined;
-  const k = keren(records, id);
-  // RAAD 138: heeft G geen datum, dan is er geen vorm en geldt de andere tak
-  const gewoon = A !== undefined && boomLevend(records, van) && herhaalt(A) &&
-    periodeVorm(datumG) !== null && periodeVorm(datumG) === periodeVorm(recWaarde(A, 'datum')) &&
-    recWaarde(A, 'klaar') === recWaarde(G, 'klaar') && k.laatste;
-  if (!gewoon) { // de andere tak
-    const uit = [zetH(id, 'klaar', '')];
-    if (van !== '') uit.push(zetH(id, 'van', ''));
-    return uit;
+  const actie = A !== undefined && boomLevend(records, van) && herhaalt(A); // `van` gevuld, A levend en herhalend
+  // 3. de keer staat al open: alleen het gedane item gaat weg
+  if (actie && recWaarde(A, 'datum') === datumG) return [zetH(id, 'weg', invoer.weg)];
+  // 4. de gewone tak. "Eerder" is de tekstvergelijking per teken.
+  // RAAD 152: "klaar van A wijst naar geen keer meer" kijkt naar de ANDERE keren (niet G), op de waarde van klaar.
+  if (actie) {
+    const datumA = recWaarde(A, 'datum'), klaarA = recWaarde(A, 'klaar'), k = keren(records, id);
+    if (periodeVorm(datumG) !== null && periodeVorm(datumG) === periodeVorm(datumA) && datumG < datumA && k.laatste &&
+        (klaarA === recWaarde(G, 'klaar') || !k.klaren.has(klaarA))) {
+      const uit = [zetH(id, 'weg', invoer.weg), zetH(van, 'klaar', k.ervoor === null ? '' : recWaarde(records.get(k.ervoor), 'klaar')), zetH(van, 'datum', datumG)];
+      const mdG = recWaarde(G, 'maanddag');
+      if (mdG !== '' && periodeVorm(datumG) === 'dag') {
+        const nieuw = dagVanMaand(datumG) === mdG ? '' : mdG;
+        if (nieuw !== recWaarde(A, 'maanddag')) uit.push(zetH(van, 'maanddag', nieuw));
+      }
+      return uit;
+    }
   }
-  const uit = [zetH(id, 'weg', invoer.weg), zetH(van, 'klaar', k.ervoor === null ? '' : recWaarde(records.get(k.ervoor), 'klaar')), zetH(van, 'datum', datumG)];
-  const mdG = recWaarde(G, 'maanddag');
-  if (mdG !== '' && periodeVorm(datumG) === 'dag') {
-    const nieuw = dagVanMaand(datumG) === mdG ? '' : mdG;
-    if (nieuw !== recWaarde(A, 'maanddag')) uit.push(zetH(van, 'maanddag', nieuw));
-  }
+  // 5. de andere tak
+  const uit = [zetH(id, 'klaar', '')];
+  if (van !== '') uit.push(zetH(id, 'van', ''));
   return uit;
 }
 // Z6

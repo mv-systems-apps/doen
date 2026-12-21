@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8Plb94R/tx/CojU1DhM1U4pOQfTQfEFz1f7eOFlPHpA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-q/7wznM1nhnUnEGfWSBV0jdKs3o+4YNvL5payKUh8nA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352965-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352965-006</div>
   </section>
 </main>
 
@@ -4110,8 +4110,8 @@ function boomKinderen(boom, knoop, laag) {
   if (vraag && boomZichtbaar(boom, vraag)) uit.vraag = vraag;
   return uit;
 }
-/* HERHALEN (regeltabel Z). herhaalt, isAfgerond en keerAlGedaan zijn vragen. herhaalAfronden, herhaalTerug en
-   herhaalUit geven handelingen zonder sleutel (zonder h en p), in de volgorde waarin ze samen in één logbestand
+/* HERHALEN (regeltabel Z). herhaalt, isAfgerond en keerAlGedaan zijn vragen. herhaalAfronden geeft
+   { handelingen, keer }, herhaalTerug en herhaalUit een rij: handelingen zonder sleutel (zonder h en p), in de volgorde waarin ze samen in één logbestand
    gaan; de app geeft ze oplopende sleutels en stuurt ze. Bij een afronding met een gedaan item en bij de gewone tak
    van terugtikken horen de eerste drie handelingen bij elkaar (een vaste kop): lopen de sleutels van twee apparaten
    door elkaar, dan wint hetzelfde apparaat ze alle drie.
@@ -4163,23 +4163,29 @@ function syncItem(stand, laag, id) {
 function afrondStaart(uit, actie, volg) {
   if (volg && gewoonVeld(actie, 'volg') !== '1') uit.push(zetVan(actie.id, 'volg', '1'));
   if (gewoonVeld(actie, 'uitgesteld')) uit.push(zetVan(actie.id, 'uitgesteld', ''));
-  return uit;
+  return { handelingen: uit, keer: '' };
 }
+const SYNC_NIETS = Object.freeze({ handelingen: SYNC_LEEG, keer: '' });
 /* Een actie afronden. invoer: { datum, volgende, klaar, volg }; datum is de keer die de gebruiker zag, volgende de
    volgende datum voor de keer waar de actie nu op staat. Is de keer die de gebruiker zag al gedaan (elders
    afgerond), dan vervalt de afronding. Herhaalt de actie, dan komt er een gedaan item met het id van de actie, een
    punt en de datum waar de actie nu op staat (is de datum elders verzet, dan is dat de keer die afgerond wordt), en
-   gaat de actie naar de volgende keer. Twee profielen die dezelfde keer afronden, maken hetzelfde id. Herhaalt de
-   actie niet (meer), dan is het een gewone afronding. */
+   gaat de actie naar de volgende keer. Twee profielen die dezelfde keer afronden, maken hetzelfde id. Staat de
+   actie op een keer die al gedaan is, dan doet de afronding niets: hij gaat nooit over een bestaand gedaan item van
+   deze actie heen. Herhaalt de actie niet (meer), dan is het een gewone afronding.
+   Geeft { handelingen, keer }: keer is de datum van de keer waarvoor een gedaan item is gemaakt, anders ''. De
+   wachtrij onthoudt die in plaats van de datum die de gebruiker zag: dezelfde aanroep geeft dan een tweede keer
+   niets. */
 function herhaalAfronden(stand, laag, id, invoer) {
   const inv = invoer && typeof invoer === 'object' ? invoer : {};
   if (typeof inv.klaar !== 'string' || !tijdstipGeldig(inv.klaar)) syncFout('afronden vraagt een tijdstip');
   if (typeof inv.volg !== 'boolean') syncFout('volgen is waar of onwaar');
   if (typeof inv.datum !== 'string') syncFout('afronden vraagt de datum van deze keer');
   const actie = syncItem(stand, laag, id);
-  if (!actie || gewoonVeld(actie, 'aard') === 'notitie' || keerGedaan(stand, laag, id, inv.datum)) return [];
-  if (!herhaalt(actie)) return gewoonVeld(actie, 'klaar') === '' ? afrondStaart([zetVan(id, 'klaar', inv.klaar)], actie, inv.volg) : [];
+  if (!actie || gewoonVeld(actie, 'aard') === 'notitie' || keerGedaan(stand, laag, id, inv.datum)) return SYNC_NIETS;
+  if (!herhaalt(actie)) return gewoonVeld(actie, 'klaar') === '' ? afrondStaart([zetVan(id, 'klaar', inv.klaar)], actie, inv.volg) : SYNC_NIETS;
   const datum = gewoonVeld(actie, 'datum'), herhaal = gewoonVeld(actie, 'herhaal');
+  if (keerGedaan(stand, laag, id, datum)) return SYNC_NIETS;
   if (periodeVorm(inv.volgende) !== periodeVorm(datum) || inv.volgende === datum) syncFout('de volgende datum past niet bij de datum');
   /* Geen plaats meer voor nog een datum in het id: een gewone afronding, en het item herhaalt niet verder. */
   if (id.split('.').length === SYNC_MAX_DIEP) return afrondStaart([zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', inv.klaar)], actie, inv.volg);
@@ -4203,36 +4209,40 @@ function herhaalAfronden(stand, laag, id, invoer) {
   const maanddag = wens && gewoonVeld(actie, 'herhaalNa') !== '1' && dagVanMaand(inv.volgende) !== wens ? wens : '';
   if (maanddag !== gewoonVeld(actie, 'maanddag')) uit.push(zetVan(id, 'maanddag', maanddag));
   if (gewoonVeld(actie, 'uitgesteld')) uit.push(zetVan(id, 'uitgesteld', ''));
-  return uit;
+  return { handelingen: uit, keer: datum };
 }
-/* De andere keren van dezelfde actie (levende, afgeronde items met dezelfde herkomst), vergeleken op de sleutel van
-   `klaar`: wat later gezet is, is later afgerond. Geeft null als er een latere keer is (dan is dit niet de laatste),
-   anders { klaar }: de `klaar` van de keer ervoor, of '' als die er niet is. Loopt één keer door alle records zoals
-   de laag ze toont: bewust de eenvoudige weg, want terugtikken doet de gebruiker zelf en zelden (een norm bewaakt
-   de tijd). De meeste records hebben geen `van` en vallen daar meteen op af. Het item zelf valt af doordat zijn
-   sleutel niet hoger en niet lager is dan zichzelf. tel (alleen voor de tests) telt de zoektochten en de records
-   die de hele vraag kregen. */
 /* Bij een gelijke sleutel (dat kan alleen door een fout elders) beslist het id, zodat de uitkomst vastligt. */
 function keerHoger(r, s, ander) { const t = veldSleutel(ander, 'klaar'); return sleutelHoger(s, t) || (!sleutelHoger(t, s) && r.id > ander.id); }
-function keerErvoor(stand, laag, gedaan, tel) {
+/* De andere keren van dezelfde actie (levende, afgeronde items met dezelfde herkomst), vergeleken op de sleutel van
+   `klaar`: wat later gezet is, is later afgerond. Geeft null als er een latere keer is (dan is dit niet de laatste),
+   anders { klaar, wijst }: klaar is de `klaar` van de keer ervoor ('' als die er niet is), wijst zegt of de waarde
+   klaarVanActie bij een andere keer hoort. Loopt één keer door alle records zoals de laag ze toont: bewust de
+   eenvoudige weg, want terugtikken doet de gebruiker zelf en zelden (een norm bewaakt de tijd). De meeste records
+   hebben geen `van` en vallen daar meteen op af. Het item zelf en een keer met precies dezelfde sleutel tellen niet
+   als later en niet als ervoor. tel (alleen voor de tests) telt de zoektochten en de records die de hele vraag
+   kregen. */
+function keerErvoor(stand, laag, gedaan, klaarVanActie, tel) {
   const boven = laag ? laag.records : null, van = gewoonVeld(gedaan, 'van'), sleutel = veldSleutel(gedaan, 'klaar');
-  let ervoor = null, later = false;
+  let ervoor = null, later = false, wijst = false;
   const bekijk = (r) => {
     if (gewoonVeld(r, 'van') !== van) return;
     if (tel) tel.bekeken++;
-    if (!isLevend(r) || !isAfgerond(r)) return;
+    if (r === gedaan || !isLevend(r) || !isAfgerond(r)) return;
     const s = veldSleutel(r, 'klaar');
+    if (gewoonVeld(r, 'klaar') === klaarVanActie) wijst = true;
     if (sleutelHoger(s, sleutel)) later = true;
     else if (sleutelHoger(sleutel, s) && (!ervoor || keerHoger(r, s, ervoor))) ervoor = r;
   };
   if (tel) tel.gezocht++;
   for (const [x, r] of stand.records) { bekijk((boven && boven.get(x)) || r); if (later) return null; }
   if (boven) for (const [x, r] of boven) { if (!stand.records.has(x)) bekijk(r); if (later) return null; }
-  return { klaar: ervoor ? gewoonVeld(ervoor, 'klaar') : '' };
+  return { klaar: ervoor ? gewoonVeld(ervoor, 'klaar') : '', wijst };
 }
-/* Een afgerond item terugtikken. invoer: { weg } (het tijdstip, voor het geval het gedane item weggaat). Is dit het
-   laatst afgeronde item van een levende herhalende actie, dan gaat het gedane item weg en de actie terug naar die
-   keer, met de `klaar` van de keer ervoor: zo kan de gebruiker keer voor keer terug. In elk ander geval wordt het
+/* Een afgerond item terugtikken. invoer: { weg } (het tijdstip, voor het geval het gedane item weggaat). Staat de
+   levende herhalende actie al open op de keer van dit item, dan gaat alleen het item weg. Is dit het laatst
+   afgeronde item van die actie en ligt zijn keer vóór de keer waar de actie nu op staat, dan gaat het item weg en
+   de actie terug naar die keer, met de `klaar` van de keer ervoor: zo kan de gebruiker keer voor keer terug. Een
+   actie gaat hierdoor nooit vooruit in de tijd: dan zou er een keer uit beeld vallen. In elk ander geval wordt het
    item een gewone open actie, zonder herkomst, en blijft de rest onaangeroerd. Is het item intussen al open of
    weggegooid, dan vervalt de terugtik. */
 function herhaalTerug(stand, laag, id, invoer, tel) {
@@ -4242,10 +4252,13 @@ function herhaalTerug(stand, laag, id, invoer, tel) {
   if (!isAfgerond(gedaan) || !isLevend(gedaan)) return [];
   const van = gewoonVeld(gedaan, 'van'), actie = recordVan(stand, laag, van), datum = gewoonVeld(gedaan, 'datum');
   /* Wijst de herkomst naar het item zelf, dan valt dat hier vanzelf af: een afgerond item herhaalt niet. */
-  const kan = isLevend(actie) && herhaalt(actie) && periodeVorm(gewoonVeld(actie, 'datum')) === periodeVorm(datum)
-    && gewoonVeld(actie, 'klaar') === gewoonVeld(gedaan, 'klaar');
-  const ervoor = kan ? keerErvoor(stand, laag, gedaan, tel) : null;
-  if (!ervoor) return van ? [zetVan(id, 'klaar', ''), zetVan(id, 'van', '')] : [zetVan(id, 'klaar', '')];
+  const herhalend = isLevend(actie) && herhaalt(actie), datumNu = herhalend ? gewoonVeld(actie, 'datum') : '';
+  if (herhalend && datumNu === datum) return [zetVan(id, 'weg', weg)];
+  /* Wijst `klaar` van de actie naar een andere keer die nog gedaan is, dan is die eerst aan de beurt. */
+  const klaarNu = herhalend ? gewoonVeld(actie, 'klaar') : '', eerder = herhalend && periodeVorm(datumNu) === periodeVorm(datum) && datum < datumNu;
+  const ervoor = eerder ? keerErvoor(stand, laag, gedaan, klaarNu, tel) : null;
+  const terug = !!ervoor && (klaarNu === gewoonVeld(gedaan, 'klaar') || !ervoor.wijst);
+  if (!terug) return van ? [zetVan(id, 'klaar', ''), zetVan(id, 'van', '')] : [zetVan(id, 'klaar', '')];
   const uit = [zetVan(id, 'weg', weg), zetVan(van, 'klaar', ervoor.klaar), zetVan(van, 'datum', datum)], wens = gewoonVeld(gedaan, 'maanddag');
   /* De maanddag naar de gewenste dag van die keer: leeg als de datum op die dag valt, anders die dag. */
   if (wens && periodeVorm(datum) === 'dag') {
