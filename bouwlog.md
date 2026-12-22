@@ -2290,10 +2290,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   van de kern elders in de app, twee tellers op de boom voor de gaten uit de steekproef van de reviewer, een norm
   voor een wachtlaag van 2.000). Terugtikken op 50.000 records is niet trager geworden (3,5 ms, gemeten naast de
   oude code).
-- Mutaties van de kern: 780 (was 765; één vervallen omdat het patroon niet meer bestaat, 16 nieuw). De 103 die door
-  deze ronde geraakt of nieuw zijn, zijn gedraaid: alle gevangen. De overige 677 zijn niet opnieuw gedraaid; hun
-  code is niet gewijzigd. De lijst in mutaties.py is voortaan de bron (de hulpscripts waarmee hij gemaakt is, zijn
-  niet bewaard).
+- Mutaties van de kern: 780 (was 765; één vervallen omdat het patroon niet meer bestaat, 16 nieuw). Alle 780 zijn op
+  deze kern gedraaid en gevangen. Vier daarvan door de tijdgrens van vijf minuten: twee die alleen de snelheid
+  raken, één die een eigenschapstest zo traag maakt dat hij na ruim vijf minuten faalt (los nagedraaid: de controle
+  "een blok is ondeelbaar" vangt hem), en één waarbij de kern in een eindeloze lus raakt (een blok met aantal nul);
+  die laatste wordt dus alleen gevangen doordat de reeks niet eindigt. De lijst in mutaties.py is voortaan de bron
+  (de hulpscripts waarmee hij gemaakt is, zijn niet bewaard).
 - De regeltabel is 6.10: de kernhoofdstukken bevroren, een leeswijzer vooraan met de plekken die later vervangen
   zijn, X en Y weggehaald, hoofdstuk AC voor deze ronde. De regels voor de opslagstap komen in een eigen opslagtabel.
 - Niet gebouwd, hoort bij de opslagstap: de maakfunctie, de volgnummers, het opnieuw uitrekenen, de vensters.
