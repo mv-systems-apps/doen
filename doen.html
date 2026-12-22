@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IqcwQYdChrVM4zJZs9qZfytZIJb72Yiekg/Jk02ktFo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8IKeCVVdJRhU0rT2X31C41ZnBpw9bq4T691KuRP7aJc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352966-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352966-004</div>
   </section>
 </main>
 
@@ -3163,7 +3163,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie, de boom (wat staat waar), herhalen (de
    handelingen van afronden en terugtikken) en de vorm waarin een record op het toestel staat (schrijven, en de
    maakfunctie die bij het laden alles nakijkt).
-   Een record is { id, velden, tekst, vink }. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
+   Een record is naar buiten een bevroren kaartje met alleen zijn id; de inhoud is { velden, tekst, vink } en is
+   alleen binnen de kern te lezen. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
    velden; ook `soort` is zo'n veld. (Een Map en geen gewoon object: een veld dat `constructor` heet is dan gewoon
    een veld, en kopiëren is drie keer zo snel.) `vink` is net zo'n Map voor de vinkvelden (vink.<regel>.<nr>), apart
    omdat een notitie er honderden kan hebben. `tekst` is een Map van tekstveld (naam, notitie, link.<kenmerk>) naar
@@ -3184,16 +3185,15 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan.
-   Toestand: geen gegevens van de gebruiker. Wel zes merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt
-   heeft: een gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom; en per stand hooguit één
-   boom (een WeakMap; de boom leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
-   Een record dat niet van de kern komt, weigeren regelToe en rondeVan: de kern zou niet weten wat hij ervan mag
-   delen; de vragen aan een record weigeren het ook. Een record van het toestel komt alleen binnen door de
-   maakfunctie (recordMaak). standNieuw neemt alleen een Map met records van de kern aan en kopieert hem, en in `records` van een stand mag
-   niemand van buiten schrijven: dan veroudert de boom; hetzelfde geldt voor `records` van een ronde, die met
-   standBijwerken ongezien in de stand komt. (Records van schijf laden krijgt bij de opslagstap één
-   maakfunctie hier; daarna neemt standNieuw geen Map van buiten meer aan.)
+   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds.
+   Toestand: geen gegevens van de gebruiker. Wel zes merktekens waaraan de kern herkent wat hij zelf gemaakt heeft:
+   een gelezen handeling (een WeakSet), een record (een eigen veld van de klasse), en een stand, een ronde, een
+   wachtlaag en een boom (elk een WeakMap van het kaartje naar de inhoud); en per stand hooguit één boom (de boom
+   leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken. Wat de kern naar buiten
+   geeft, is een bevroren kaartje zonder inhoud, of een losse kopie: van buiten is niets in de kern te wijzigen.
+   Een record dat niet van de kern komt, weigert elke functie die een record krijgt. Een record van het toestel
+   komt alleen binnen door de maakfunctie (recordMaak). standNieuw neemt alleen een Map met records van de kern aan
+   en kopieert hem.
    Fouten: elke fout van de kern komt van syncFout en draagt een `soort` uit SYNC_FOUTSOORTEN; de app beslist daarop.
    Een noodrem draagt ook een `oorzaak`. Wat van buiten komt (de klok van het toestel, de tijd van OneDrive, een
    record dat door een ander apparaat van soort veranderde) is nooit `gebruik`.
@@ -3227,7 +3227,25 @@ function syncFout(soort, tekst, oorzaak) {
   throw fout;
 }
 /* De merktekens waaraan de kern herkent wat hij zelf gemaakt heeft (zie Toestand in de kop). */
-const GELEZEN = new WeakSet(), RECORDS = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
+const GELEZEN = new WeakSet(), STANDEN = new WeakMap(), RONDES = new WeakMap(), WACHTLAGEN = new WeakMap();
+/* Wat de kern naar buiten geeft van een record, een stand, een ronde, een wachtlaag of een boom is een bevroren
+   kaartje; de inhoud is van buiten niet te bereiken en dus niet te wijzigen. Van een stand, ronde, wachtlaag en
+   boom staat de inhoud in een WeakMap hierboven en bij de boom. Een record draagt zijn inhoud ({ velden, tekst,
+   vink }) zelf mee, in een eigen veld dat alleen deze klasse kan lezen: dat leest even snel als een gewone
+   eigenschap (de kern doet het per record bij elke vraag), en een kopie of een nagemaakt record heeft het niet. */
+let inhoud = null, isSyncRecord = null;
+class SyncRecord {
+  #binnen;
+  constructor(id, binnen) { this.id = id; this.#binnen = binnen; Object.freeze(this); }
+  static {
+    inhoud = (record) => record.#binnen;
+    isSyncRecord = (record) => typeof record === 'object' && record !== null && #binnen in record;
+  }
+}
+/* Via een record is de klasse niet te bereiken: anders kon iemand er zelf een maken. */
+delete SyncRecord.prototype.constructor;
+Object.freeze(SyncRecord.prototype);
+function recordNieuw(id, velden, tekst, vink) { return new SyncRecord(id, Object.freeze({ velden, tekst, vink })); }
 /* De noodrem op de hlc: 1 januari 2100 (UTC) in milliseconden. Een vaste waarde, op elk apparaat gelijk; een hogere
    hlc kan alleen door een fout ontstaan (bijvoorbeeld microseconden) en vervalt, zodat hij de klok van de andere
    apparaten niet meetrekt. Het doorgroeien van een kleinere fout vangt de leesregel van de opslaglaag. */
@@ -3646,14 +3664,15 @@ function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
    aanroeper. Zo toont een scherm nooit iets wat niet door de kern of de maakfunctie is gegaan. */
 function isRecord(record) {
   if (record === undefined || record === null) return false;
-  if (!RECORDS.has(record)) syncFout('gebruik', 'dit is geen record van de kern');
+  if (!isSyncRecord(record)) syncFout('gebruik', 'dit is geen record van de kern');
   return true;
 }
 function veldInhoud(record, veld) {
   if (!isRecord(record)) return undefined;
-  if (isVinkveld(veld)) return record.vink.get(veld);
-  if (!isTekstveld(veld)) return record.velden.get(veld);
-  const st = record.tekst.get(veld);
+  const r = inhoud(record);
+  if (isVinkveld(veld)) return r.vink.get(veld);
+  if (!isTekstveld(veld)) return r.velden.get(veld);
+  const st = r.tekst.get(veld);
   return st ? st.over[0] : undefined;
 }
 function veldWaarde(record, veld) { const e = veldInhoud(record, veld); return e ? e[0] : ''; }
@@ -3661,12 +3680,14 @@ function veldSleutel(record, veld) { const e = veldInhoud(record, veld); return 
 /* In een vaste volgorde, niet die van binnenkomst. Een tekstveld telt mee zodra er iets over bekend is, ook als er
    alleen genoemde sleutels zijn. */
 function veldNamen(record) {
-  return isRecord(record) ? Array.from(record.velden.keys()).concat(Array.from(record.tekst.keys()), Array.from(record.vink.keys())).sort() : [];
+  if (!isRecord(record)) return [];
+  const r = inhoud(record);
+  return Array.from(r.velden.keys()).concat(Array.from(r.tekst.keys()), Array.from(r.vink.keys())).sort();
 }
 /* De andere versies van een tekstveld: elke niet-genoemde tekst behalve de geldende, als [tekst, hlc, profiel], van de
    hoogste sleutel naar de laagste (bij een gelijke sleutel de hoogste tekst in codepunt-volgorde eerst). */
 function andereVersies(record, veld) {
-  const st = isRecord(record) && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
+  const st = isRecord(record) && isTekstveld(veld) ? inhoud(record).tekst.get(veld) : undefined;
   return st ? st.over.slice(1) : [];
 }
 /* De andere versies die een scherm toont: niet gelijk aan de geldende tekst, en niet leeg. Een regel van het scherm,
@@ -3681,7 +3702,7 @@ function getoondeVersies(record, veld) {
    (Staan er twee teksten onder één sleutel, dan haalt die sleutel ze allebei weg; wat de app dan eerst doet, staat
    in de regeltabel, Q14.) */
 function voortBijOpenen(record, veld) {
-  const k = isTekstveld(veld) ? veldSleutel(record, veld) : null;
+  const k = isRecord(record) && isTekstveld(veld) ? veldSleutel(record, veld) : null;
   if (!k) return [];
   const getoond = new Set(getoondeVersies(record, veld)), uit = [k[0] + '.' + k[1]], gezien = new Set(uit);
   for (const e of andereVersies(record, veld)) {
@@ -3692,10 +3713,10 @@ function voortBijOpenen(record, veld) {
 }
 /* De genoemde sleutels van een tekstveld (in tekst), in een vaste volgorde. */
 function genoemdeSleutels(record, veld) {
-  const st = isRecord(record) && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
+  const st = isRecord(record) && isTekstveld(veld) ? inhoud(record).tekst.get(veld) : undefined;
   return st ? st.genoemd.slice() : [];
 }
-function isVolledig(record) { return isRecord(record) && record.velden.has('soort'); }
+function isVolledig(record) { return isRecord(record) && inhoud(record).velden.has('soort'); }
 /* Wint een nieuwe waarde met sleutel (hlc, p) van wat er staat (e, of niets)? 0 nee, 1 ja, 2 ja bij een gelijke sleutel
    (kan alleen door een fout: dan wint de hoogste waarde in codepunt-volgorde), 3 nee bij een gelijke sleutel. Bij
    `soort` (laagste = true) wint de laagste sleutel in plaats van de hoogste. */
@@ -3710,8 +3731,8 @@ function veldWint(e, waarde, hlc, p, laagste) {
    tekstveld de stand die deze ronde maakte); het wordt nergens afgeleid uit hoe iets eruitziet. */
 const LEGE_VELDEN = new Map(), LEGE_TEKST = new Map(), LEGE_VINK = new Map(); // worden nooit beschreven: schrijven gaat altijd in een kopie
 function werkVan(oud) {
-  if (oud && !RECORDS.has(oud)) syncFout('gebruik', 'dit record is niet door de kern gemaakt');
-  return { velden: oud ? oud.velden : LEGE_VELDEN, tekst: oud ? oud.tekst : LEGE_TEKST, vink: oud ? oud.vink : LEGE_VINK,
+  const o = oud ? inhoud(oud) : null;
+  return { velden: o ? o.velden : LEGE_VELDEN, tekst: o ? o.tekst : LEGE_TEKST, vink: o ? o.vink : LEGE_VINK,
     eigenV: false, eigenT: false, eigenK: false, eigenS: null, anders: false };
 }
 /* Een gewoon veld of een vinkveld zetten als de sleutel van h wint. tel.gelijk telt een gelijke sleutel met een andere
@@ -3827,9 +3848,7 @@ function handelingToe(w, h, tel) {
    maakte wordt een bevroren stand gemaakt. */
 function recordKlaar(id, w) {
   if (w.eigenS) for (const [veld, st] of w.eigenS) w.tekst.set(veld, Object.freeze({ over: st.over, genoemd: st.genoemd }));
-  const r = Object.freeze({ id, velden: w.velden, tekst: w.tekst, vink: w.vink });
-  RECORDS.add(r);
-  return r;
+  return recordNieuw(id, w.velden, w.tekst, w.vink);
 }
 /* Alleen een handeling die door handelingLees is gegaan, mag toegepast worden: ook een eigen wijziging. Anders zou de
    schrijver iets in zijn stand krijgen dat elke lezer afkeurt, en lopen de standen uiteen. */
@@ -3839,15 +3858,17 @@ function moetGelezen(h) { if (!GELEZEN.has(h)) syncFout('gebruik', 'deze handeli
 function regelToe(record, h) {
   moetGelezen(h);
   if (h.a === 'volgorde') syncFout('gebruik', 'een volgorde raakt meer dan één record: gebruik rondeVan');
-  if (record && record.id !== h.id) syncFout('gebruik', 'de handeling hoort bij ' + h.id + ', het record is ' + record.id);
-  const w = werkVan(record);
+  const oud = isRecord(record) ? record : undefined;
+  if (oud && oud.id !== h.id) syncFout('gebruik', 'de handeling hoort bij ' + h.id + ', het record is ' + oud.id);
+  const w = werkVan(oud);
   handelingToe(w, h, { gelijk: 0 });
-  return w.anders ? recordKlaar(h.id, w) : record;
+  return w.anders ? recordKlaar(h.id, w) : oud;
 }
 /* DE STAND, DE RONDE EN DE WACHTLAAG. Drie dingen die niet te verwisselen zijn; verkeerd gebruik geeft een fout in
    plaats van een verkeerd antwoord.
-   - De stand is { records, telling }: de gedeelde stand (Map van id naar record) en een telling die bij elke
-     verwerkte ronde één oploopt. De stand heeft één eigenaar en wordt op zijn plek bijgewerkt.
+   - De stand is naar buiten een leeg bevroren kaartje; de inhoud is { records, telling }: de gedeelde stand (Map
+     van id naar record) en een telling die bij elke verwerkte ronde één oploopt. De stand heeft één eigenaar en
+     wordt op zijn plek bijgewerkt, alleen door standBijwerken.
    - Een ronde is wat een rij handelingen in de stand verandert: alleen de records die anders worden. Hij hoort bij
      de telling waarop hij berekend is en kan precies één keer verwerkt worden, met standBijwerken.
    - Een wachtlaag is de stand met de eigen wachtende handelingen erin (hele records, geen verschillen), voor wat de
@@ -3856,20 +3877,31 @@ function regelToe(record, h) {
      wachtende handeling zijn definitieve sleutel, dan wordt de wachtlaag opnieuw opgebouwd met wachtlaagVan; een
      verouderde wachtlaag gebruiken geeft een fout. */
 function standNieuw(records) {
-  const s = { records: new Map(), telling: 0 };
+  const s = { records: new Map(), telling: 0 }, stand = Object.freeze({});
   if (records !== undefined && records !== null) {
     if (Object.prototype.toString.call(records) !== '[object Map]') syncFout('gebruik', 'een stand begint leeg of met een Map van records');
     for (const [id, r] of records) {
-      if (!RECORDS.has(r) || r.id !== id) syncFout('gebruik', 'een stand neemt alleen records van de kern aan, elk onder zijn eigen id');
+      if (!isSyncRecord(r) || r.id !== id) syncFout('gebruik', 'een stand neemt alleen records van de kern aan, elk onder zijn eigen id');
       s.records.set(id, r);
     }
   }
-  STANDEN.add(s); return s;
+  STANDEN.set(stand, s); return stand;
 }
-function moetStand(stand) { if (!STANDEN.has(stand)) syncFout('gebruik', 'dit is geen stand van standNieuw'); }
+/* De inhoud van een stand ({ records, telling }), of een fout als het geen stand van de kern is. */
+function moetStand(stand) {
+  const s = STANDEN.get(stand);
+  if (!s) syncFout('gebruik', 'dit is geen stand van standNieuw');
+  return s;
+}
+/* Hoe vaak de stand is bijgewerkt: wie iets bewaart dat van de stand afhangt, ziet hieraan of het nog klopt. */
+function standTelling(stand) { return moetStand(stand).telling; }
+/* De inhoud van een wachtlaag ({ stand, telling, records }), of een fout als het geen wachtlaag van deze stand en
+   deze telling is. */
 function moetWachtlaag(stand, laag) {
-  if (!WACHTLAGEN.has(laag)) syncFout('gebruik', 'dit is geen wachtlaag van wachtlaagVan');
-  if (laag.stand !== stand || laag.telling !== stand.telling) syncFout('gebruik', 'de wachtlaag is verouderd: bouw hem opnieuw op met wachtlaagVan');
+  const l = WACHTLAGEN.get(laag);
+  if (!l) syncFout('gebruik', 'dit is geen wachtlaag van wachtlaagVan');
+  if (l.stand !== stand || l.telling !== moetStand(stand).telling) syncFout('gebruik', 'de wachtlaag is verouderd: bouw hem opnieuw op met wachtlaagVan');
+  return l;
 }
 /* Een rij gelezen handelingen toepassen bovenop `onder` (de records van de stand) en eventueel `boven` (de records
    van een laag). Geeft { records, gewijzigd, gelijk }: records is een nieuwe Map met die van `boven` en daaroverheen
@@ -3888,62 +3920,64 @@ function speelIn(onder, hs, boven) {
   return { records: uit, gewijzigd, gelijk: tel.gelijk };
 }
 /* Een ronde: wat een rij gelezen handelingen (een logbestand van een ander profiel, of het eigen logbestand nadat het
-   verstuurd is) in de stand verandert. Wijzigt de stand niet. Geeft { records, gewijzigd, gelijkeSleutels }:
+   verstuurd is) in de stand verandert. Wijzigt de stand niet. Geeft { gewijzigd, gelijkeSleutels }, bevroren:
    gewijzigd noemt de ids die anders worden; gelijkeSleutels telt hoe vaak een gelijke sleutel met een andere waarde
-   gezien is (een aanwijzing voor de bewaking; het getal hangt van de volgorde af en hoort niet bij de stand). */
+   gezien is (een aanwijzing voor de bewaking; het getal hangt van de volgorde af en hoort niet bij de stand). De
+   records van de ronde zelf zijn te zien met momentopname(stand, ronde). */
 function rondeVan(stand, hs) {
-  moetStand(stand);
-  const u = speelIn(stand.records, hs, null);
-  const r = Object.freeze({ stand, telling: stand.telling, records: u.records, gewijzigd: u.gewijzigd, gelijkeSleutels: u.gelijk });
-  RONDES.add(r);
-  return r;
+  const s = moetStand(stand), u = speelIn(s.records, hs, null);
+  const ronde = Object.freeze({ gewijzigd: Object.freeze(u.gewijzigd), gelijkeSleutels: u.gelijk });
+  RONDES.set(ronde, { stand, telling: s.telling, records: u.records });
+  return ronde;
 }
 /* Een ronde in de stand verwerken: de stand wordt op zijn plek bijgewerkt en de telling loopt één op. Alleen een ronde
    die op deze stand en deze telling berekend is; daardoor kan een ronde maar één keer verwerkt worden. */
 function moetRonde(stand, ronde) {
-  if (!RONDES.has(ronde)) syncFout('gebruik', 'alleen een ronde van rondeVan kan in de stand verwerkt worden (een wachtlaag nooit)');
-  if (ronde.stand !== stand || ronde.telling !== stand.telling) syncFout('gebruik', 'de ronde is verouderd: de stand is sindsdien bijgewerkt');
+  const r = RONDES.get(ronde);
+  if (!r) syncFout('gebruik', 'alleen een ronde van rondeVan kan in de stand verwerkt worden (een wachtlaag nooit)');
+  if (r.stand !== stand || r.telling !== moetStand(stand).telling) syncFout('gebruik', 'de ronde is verouderd: de stand is sindsdien bijgewerkt');
+  return r;
 }
 function standBijwerken(stand, ronde) {
-  moetStand(stand); moetRonde(stand, ronde);
+  const s = moetStand(stand), r = moetRonde(stand, ronde);
   /* Eerst de stand, dan de telling, dan de boom van deze stand (als die er is): die houdt zichzelf bij. */
-  for (const [id, r] of ronde.records) stand.records.set(id, r);
-  stand.telling++;
-  boomNaRonde(stand, ronde);
+  for (const [id, record] of r.records) s.records.set(id, record);
+  s.telling++;
+  boomNaRonde(stand, r);
   return stand;
 }
-/* De wachtlaag: de stand met de eigen wachtende handelingen erin. Geeft { records, gewijzigd }; opnieuw opbouwen na
-   elke verandering van de stand en na elke nieuwe sleutel van een wachtende handeling. `records` heeft elk record
-   dat afwijkt van de stand: dát zegt wat er nog wacht. `gewijzigd` noemt alleen de ids die de laatste aanroep
-   anders maakte (bij wachtlaagVan dus alles, bij wachtlaagErbij alleen wat er toen bijkwam). */
-function wachtlaagMaak(stand, u) {
-  const l = Object.freeze({ stand, telling: stand.telling, records: u.records, gewijzigd: u.gewijzigd });
-  WACHTLAGEN.add(l);
-  return l;
+/* De wachtlaag: de stand met de eigen wachtende handelingen erin. Geeft { gewijzigd }, bevroren; opnieuw opbouwen na
+   elke verandering van de stand en na elke nieuwe sleutel van een wachtende handeling. `gewijzigd` noemt alleen de
+   ids die de laatste aanroep anders maakte (bij wachtlaagVan dus alles, bij wachtlaagErbij alleen wat er toen
+   bijkwam); wat er in zijn geheel nog wacht, zegt wachtlaagIds. */
+function wachtlaagMaak(stand, s, u) {
+  const laag = Object.freeze({ gewijzigd: Object.freeze(u.gewijzigd) });
+  WACHTLAGEN.set(laag, { stand, telling: s.telling, records: u.records });
+  return laag;
 }
-function wachtlaagVan(stand, wachtend) { moetStand(stand); return wachtlaagMaak(stand, speelIn(stand.records, wachtend, null)); }
+function wachtlaagVan(stand, wachtend) { const s = moetStand(stand); return wachtlaagMaak(stand, s, speelIn(s.records, wachtend, null)); }
 /* Een nieuwe eigen handeling bij de wachtlaag van dezelfde, onveranderde stand: een nieuwe wachtlaag. */
 function wachtlaagErbij(stand, laag, hs) {
-  moetStand(stand); moetWachtlaag(stand, laag);
-  return wachtlaagMaak(stand, speelIn(stand.records, hs, laag.records));
+  const s = moetStand(stand), l = moetWachtlaag(stand, laag);
+  return wachtlaagMaak(stand, s, speelIn(s.records, hs, l.records));
 }
+/* De ids van de records die in de wachtlaag afwijken van de stand: wat er nog wacht. Een nieuwe rij, op id. */
+function wachtlaagIds(stand, laag) { return Array.from(moetWachtlaag(stand, laag).records.keys()).sort(); }
 /* Het record van een id zoals de gebruiker het ziet: uit de wachtlaag als het daar staat, anders uit de stand. */
 function recordVan(stand, laag, id) {
-  moetStand(stand);
-  if (!laag) return stand.records.get(id);
-  moetWachtlaag(stand, laag);
-  return laag.records.get(id) || stand.records.get(id);
+  const s = moetStand(stand);
+  if (laag === undefined || laag === null) return s.records.get(id);
+  return moetWachtlaag(stand, laag).records.get(id) || s.records.get(id);
 }
 /* Een momentopname van alle records, als nieuwe Map: de stand, eventueel met één ding erin: de wachtlaag (wat de
    gebruiker ziet) of een nog niet verwerkte ronde (de stand zoals hij na standBijwerken zou zijn). Niet allebei: een
    wachtlaag is gebouwd op de stand zonder die ronde. Kopieert de hele stand: voor een momentopname en voor tests,
    niet voor de gewone loop. */
 function momentopname(stand, boven) {
-  moetStand(stand);
-  const uit = new Map(stand.records);
-  if (!boven) return uit;
-  if (RONDES.has(boven)) moetRonde(stand, boven); else moetWachtlaag(stand, boven);
-  for (const [id, r] of boven.records) uit.set(id, r);
+  const uit = new Map(moetStand(stand).records);
+  if (boven === undefined || boven === null) return uit;
+  const b = RONDES.has(boven) ? moetRonde(stand, boven) : moetWachtlaag(stand, boven);
+  for (const [id, r] of b.records) uit.set(id, r);
   return uit;
 }
 /* VAKJES IN EEN NOTITIE (regeltabel D4, S en T). Gewone functies zonder toestand, zodat elk scherm hetzelfde doet. */
@@ -4075,21 +4109,23 @@ function zonderStanden(tekst) {
    weggegooide map of lijst daarbinnen ook diens kinderen: dat kost mee met wat van hem afhangt, niet met het totaal.
    Knopen: een volledig record, of een ?-knoop: `000` (Context?), `0` + een knoop van het niveau context (Map?),
    `0` + een knoop van het niveau map (Lijst?). De wortel is ''. */
-const BOMEN = new WeakSet(), STAND_BOOM = new WeakMap(), BOOM_OUDERVELD = { map: 'context', lijst: 'map', item: 'lijst' }, BOOM_LEEG = new Set();
-/* De boom van een stand. Velden: stand; laag: de wachtlaag waardoor nu gekeken wordt (of null); rec: id naar record
+const BOMEN = new WeakMap(), STAND_BOOM = new WeakMap(), BOOM_OUDERVELD = { map: 'context', lijst: 'map', item: 'lijst' }, BOOM_LEEG = new Set();
+/* De boom van een stand. Naar buiten een bevroren kaartje; de inhoud (hieronder steeds `boom`) staat achter het
+   merkteken. Velden: kaart; stand en s (de stand en zijn inhoud); laag: de inhoud van de wachtlaag waardoor nu
+   gekeken wordt (of null); rec: id naar record
    zoals de gebruiker het ziet; plaats: id naar plaats (alleen levende records); kind: plaats naar de ids daar; doel:
    id naar het id waar zijn ouderveld naar wijst (zonder de nullen van een ?-id); wijst: dat id naar wie ernaar
    wijzen; vuil: de index moet in één gang (opnieuw) worden opgebouwd: de eerste keer, en na een fout halverwege. */
 function boomVan(stand) {
-  moetStand(stand);
+  const s = moetStand(stand);
   let b = STAND_BOOM.get(stand);
-  if (b) return b;
-  b = { stand, laag: null, rec: new Map(), plaats: new Map(), kind: new Map(), doel: new Map(), wijst: new Map(), vuil: true };
-  BOMEN.add(b); STAND_BOOM.set(stand, b);
-  return b;
+  if (b) return b.kaart;
+  b = { kaart: Object.freeze({}), stand, s, laag: null, rec: new Map(), plaats: new Map(), kind: new Map(), doel: new Map(), wijst: new Map(), vuil: true };
+  BOMEN.set(b.kaart, b); STAND_BOOM.set(stand, b);
+  return b.kaart;
 }
 /* Een gewoon veld van een record dat er is, zonder omweg: de boom leest per record een handvol gewone velden. */
-function gewoonVeld(record, veld) { const e = record.velden.get(veld); return e ? e[0] : ''; }
+function gewoonVeld(record, veld) { const e = inhoud(record).velden.get(veld); return e ? e[0] : ''; }
 function isLevend(record) { return isVolledig(record) && gewoonVeld(record, 'weg') === ''; }
 /* De plaats bij een verwijzing (W4): de waarde van een ouderveld, of het stuk van een ?-id na de eerste 0. */
 function boomContextplaats(rec, x) {
@@ -4180,7 +4216,7 @@ function boomBij(boom, id, record) {
 /* De index bijwerken voor een rij ids, met `laag` als de wachtlaag waardoor voortaan gekeken wordt (of null). Gaat
    er halverwege iets mis, dan is de index niet meer te vertrouwen: hij wordt bij de volgende vraag opnieuw opgebouwd. */
 function boomWerkBij(boom, rijen, laag) {
-  const boven = laag ? laag.records : null, stand = boom.stand.records;
+  const boven = laag ? laag.records : null, stand = boom.s.records;
   boom.laag = laag;
   if (boom.vuil) return;
   try {
@@ -4197,17 +4233,20 @@ function boomNaRonde(stand, ronde) {
   try { boomWerkBij(boom, boom.laag ? [boom.laag.records.keys(), ronde.records.keys()] : [ronde.records.keys()], null); } catch (e) { return; }
 }
 /* Vóór elke vraag: is dit een boom, en kijkt hij door de gevraagde wachtlaag (of door geen)? Zo niet, dan eerst
-   bijwerken voor de records van de oude en de nieuwe laag. De eerste keer (en na een fout) alles in één gang. */
-function boomZicht(boom, laag) {
-  if (!BOMEN.has(boom)) syncFout('gebruik', 'dit is geen boom van boomVan');
-  const l = laag === undefined ? null : laag; // alleen niets of null is "geen laag"; elke andere waarde moet een wachtlaag zijn
-  if (l !== null) moetWachtlaag(boom.stand, l);
+   bijwerken voor de records van de oude en de nieuwe laag. De eerste keer (en na een fout) alles in één gang.
+   Geeft de inhoud van de boom. */
+function boomZicht(kaart, laag) {
+  const boom = BOMEN.get(kaart);
+  if (!boom) syncFout('gebruik', 'dit is geen boom van boomVan');
+  /* Alleen niets of null is "geen laag"; elke andere waarde moet een wachtlaag zijn. */
+  const l = laag === undefined || laag === null ? null : moetWachtlaag(boom.stand, laag);
   if (boom.vuil) {
-    boom.laag = l; boom.rec = new Map(boom.stand.records); boom.plaats = new Map(); boom.kind = new Map(); boom.doel = new Map(); boom.wijst = new Map();
+    boom.laag = l; boom.rec = new Map(boom.s.records); boom.plaats = new Map(); boom.kind = new Map(); boom.doel = new Map(); boom.wijst = new Map();
     if (l) for (const [id, r] of l.records) boom.rec.set(id, r);
     for (const [id, r] of boom.rec) { boomWijst(boom, id, r); boomIn(boom, id, r); }
     boom.vuil = false;
   } else if (l !== boom.laag) boomWerkBij(boom, [boom.laag ? boom.laag.records.keys() : BOOM_LEEG, l ? l.records.keys() : BOOM_LEEG], l);
+  return boom;
 }
 /* Het niveau van een knoop: 'wortel', 'context', 'map', 'lijst' of 'item'; '' als het geen knoop is. Een ?-knoop is
    `000`, `0000` of `00000`, of één of twee nullen voor het id van een volledig record van het goede niveau. */
@@ -4222,8 +4261,8 @@ function boomNiveau(boom, knoop) {
   return soort === 'context' ? (nullen === 1 ? 'map' : nullen === 2 ? 'lijst' : '') : soort === 'map' && nullen === 1 ? 'lijst' : '';
 }
 /* De plaats van een knoop (W5): '' is de wortel; null als hij geen plaats heeft. */
-function boomPlaats(boom, knoop, laag) {
-  boomZicht(boom, laag);
+function boomPlaats(kaart, knoop, laag) {
+  const boom = boomZicht(kaart, laag);
   if (knoop === '000') return '';
   if (typeof knoop !== 'string' || knoop === '') return null;
   if (knoop[0] === '0') return boomNiveau(boom, knoop) ? knoop.slice(1) : null;
@@ -4231,10 +4270,7 @@ function boomPlaats(boom, knoop, laag) {
   return isVolledig(r) ? boomRecordplaats(boom.rec, r) : null;
 }
 /* Is een ?-knoop in beeld (W8): heeft hij een kind, een ?-knoop die zelf in beeld is meegeteld? */
-function boomInBeeld(boom, knoop, laag) {
-  boomZicht(boom, laag);
-  return boomZichtbaar(boom, knoop);
-}
+function boomInBeeld(kaart, knoop, laag) { return boomZichtbaar(boomZicht(kaart, laag), knoop); }
 function boomZichtbaar(boom, knoop) {
   const niveau = typeof knoop === 'string' && knoop[0] === '0' ? boomNiveau(boom, knoop) : '';
   if (!niveau) return false;
@@ -4243,10 +4279,7 @@ function boomZichtbaar(boom, knoop) {
 }
 /* De geldige plek van een levend record (W7): het getal, of null. Kijkt niet naar `fav`: of een map of lijst zijn
    plek ook gebruikt, zegt alleen `metPlek` van boomKinderen (een plek op een niet-favoriet doet niets). */
-function boomGeldigePlek(boom, id, laag) {
-  boomZicht(boom, laag);
-  return boomPlek(boom, id);
-}
+function boomGeldigePlek(kaart, id, laag) { return boomPlek(boomZicht(kaart, laag), id); }
 function boomPlek(boom, id) {
   const p = boom.plaats.get(id);
   if (p === undefined) return null;
@@ -4258,8 +4291,8 @@ function boomPlek(boom, id) {
 }
 /* De kinderen van een knoop, gegroepeerd (W9): { metPlek, zonderPlek, overige, prioLaag, vraag } (prioLaag: de kinderen met prio laag). Op naam sorteren doet
    het scherm; hier staat alles op id, en metPlek op de plek. Er wordt bij elke vraag opnieuw gesorteerd. */
-function boomKinderen(boom, knoop, laag) {
-  boomZicht(boom, laag);
+function boomKinderen(kaart, knoop, laag) {
+  const boom = boomZicht(kaart, laag);
   const niveau = boomNiveau(boom, knoop), uit = { metPlek: [], zonderPlek: [], overige: [], prioLaag: [], vraag: null };
   if (!niveau || niveau === 'item') return uit;
   const ids = Array.from(boom.kind.get(knoop) || BOOM_LEEG).sort(), plek = new Map();
@@ -4361,7 +4394,11 @@ function herhaalAfronden(stand, laag, id, invoer) {
   const v = { naam: veldWaarde(actie, 'naam'), notitie, datum, klaar: inv.klaar, weg: '', volg: inv.volg ? '1' : '', van: id };
   v.herhaalde = herhaal; v.herhaal = ''; v.maanddag = wens;
   for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde']) { const w = gewoonVeld(actie, veld); if (w) v[veld] = w; }
-  for (const veld of actie.tekst.keys()) { const w = veld.indexOf('link.') === 0 ? veldWaarde(actie, veld) : ''; if (w) v[veld] = w; }
+  /* De links op naam: de handeling is dan dezelfde, in welke volgorde de links ook binnenkwamen. */
+  for (const veld of Array.from(inhoud(actie).tekst.keys()).sort()) {
+    const w = veld.indexOf('link.') === 0 ? veldWaarde(actie, veld) : '';
+    if (w) v[veld] = w;
+  }
   const nieuw = { a: 'nieuw', id: gedaanId, s: 'item', v }, vorige = veldSleutel(gedaan, 'herhaalde');
   /* De voort noemt alleen de sleutel van de vorige afronding (die van zijn veld `herhaalde`): de tekst die de
      vorige afronding neerzette verdwijnt, en wat de gebruiker zelf op het gedane item schreef, blijft als andere
@@ -4389,7 +4426,8 @@ function keerHoger(r, s, ander) { const t = veldSleutel(ander, 'klaar'); return 
    hebben geen `van` en vallen daar meteen op af. Het item zelf en een keer met precies dezelfde sleutel tellen niet
    als later en niet als ervoor. */
 function keerErvoor(stand, laag, gedaan, klaarVanActie) {
-  const boven = laag ? laag.records : null, van = gewoonVeld(gedaan, 'van'), sleutel = veldSleutel(gedaan, 'klaar');
+  const onder = moetStand(stand).records, boven = laag ? moetWachtlaag(stand, laag).records : null;
+  const van = gewoonVeld(gedaan, 'van'), sleutel = veldSleutel(gedaan, 'klaar');
   let ervoor = null, later = false, wijst = false;
   const bekijk = (r) => {
     if (gewoonVeld(r, 'van') !== van || !keerTelt(r) || r === gedaan) return;
@@ -4398,8 +4436,8 @@ function keerErvoor(stand, laag, gedaan, klaarVanActie) {
     if (sleutelHoger(s, sleutel)) later = true;
     else if (sleutelHoger(sleutel, s) && (!ervoor || keerHoger(r, s, ervoor))) ervoor = r;
   };
-  for (const [x, r] of stand.records) { bekijk((boven && boven.get(x)) || r); if (later) return null; }
-  if (boven) for (const [x, r] of boven) { if (!stand.records.has(x)) bekijk(r); if (later) return null; }
+  for (const [x, r] of onder) { bekijk((boven && boven.get(x)) || r); if (later) return null; }
+  if (boven) for (const [x, r] of boven) { if (!onder.has(x)) bekijk(r); if (later) return null; }
   return { klaar: ervoor ? gewoonVeld(ervoor, 'klaar') : '', wijst };
 }
 /* Een afgerond item terugtikken. invoer: { weg } (het tijdstip, voor het geval het gedane item weggaat). Staat de
@@ -4445,7 +4483,7 @@ function herhaalUit(stand, laag, id) {
    (de tekst waarover de opslaglaag de hash rekent), stukVan zegt in welk stuk een record hoort. De redenen van de
    maakfunctie, in de volgorde van nakijken: vorm, id, veld, waarde, volgorde, tekst, leeg. */
 function gewoonObject(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
-function moetRecord(record) { if (!RECORDS.has(record)) syncFout('gebruik', 'dit is geen record van de kern'); }
+function moetRecord(record) { if (!isSyncRecord(record)) syncFout('gebruik', 'dit is geen record van de kern'); }
 function deelSchrijf(m) {
   const uit = {};
   for (const veld of Array.from(m.keys()).sort()) { const e = m.get(veld); uit[veld] = [e[0], e[1], e[2]]; }
@@ -4453,68 +4491,78 @@ function deelSchrijf(m) {
 }
 function recordSchrijf(record) {
   moetRecord(record);
-  const uit = { id: record.id, v: deelSchrijf(record.velden) };
-  if (record.tekst.size) {
+  const r = inhoud(record), uit = { id: record.id, v: deelSchrijf(r.velden) };
+  if (r.tekst.size) {
     uit.t = {};
-    for (const veld of Array.from(record.tekst.keys()).sort()) {
-      const st = record.tekst.get(veld);
+    for (const veld of Array.from(r.tekst.keys()).sort()) {
+      const st = r.tekst.get(veld);
       uit.t[veld] = { o: st.over.map((e) => [e[0], e[1], e[2]]), g: st.genoemd.slice() };
     }
   }
-  if (record.vink.size) uit.k = deelSchrijf(record.vink);
+  if (r.vink.size) uit.k = deelSchrijf(r.vink);
   return uit;
 }
-function drietal(x) { return Array.isArray(x) && x.length === 3 && hlcGeldig(x[1]) && profielGeldig(x[2]); }
-/* De gewone velden of de vinkvelden lezen, in de Map m. Geeft de reden, of '' als alles klopt. */
+/* Een drietal [waarde, hlc, profiel], één keer gelezen: een bevroren kopie, of null als het geen rij van precies
+   drie met een geldige sleutel is. Wat nagekeken wordt, is wat bewaard wordt. */
+function drietal(x) {
+  if (!Array.isArray(x) || x.length !== 3) return null;
+  const e = [x[0], x[1], x[2]];
+  return hlcGeldig(e[1]) && profielGeldig(e[2]) ? Object.freeze(e) : null;
+}
+/* De gewone velden of de vinkvelden lezen, in de Map m. Geeft de reden, of '' als alles klopt. waardeGeldig kent
+   ook de vinkvelden: alleen '1' of leeg. */
 function deelMaak(bron, m, vink) {
   let vorige = '';
   for (const veld of Object.keys(bron)) {
-    const x = bron[veld];
-    if (!veldnaamGeldig(veld) || isTekstveld(veld) || isVinkveld(veld) !== vink || !drietal(x)) return 'veld';
-    /* waardeGeldig kent ook de vinkvelden: alleen '1' of leeg. */
-    if (!waardeGeldig(veld, x[0])) return 'waarde';
+    const e = veldnaamGeldig(veld) && !isTekstveld(veld) && isVinkveld(veld) === vink ? drietal(bron[veld]) : null;
+    if (!e) return 'veld';
+    if (!waardeGeldig(veld, e[0])) return 'waarde';
     if (!(veld > vorige)) return 'volgorde';
     vorige = veld;
-    m.set(veld, Object.freeze([x[0], x[1], x[2]]));
+    m.set(veld, e);
   }
   return '';
 }
-/* De stand van één tekstveld, of null als hij niet klopt: eerst de genoemde sleutels, dan de teksten in de volgorde
-   van de kern; geen tekst waarvan de sleutel genoemd is. */
+/* De stand van één tekstveld, of null als hij niet klopt: precies de eigen eigenschappen o en g; eerst de genoemde
+   sleutels (oplopend als tekst), dan de teksten in de volgorde van de kern; geen tekst waarvan de sleutel genoemd is. */
 function tekstMaak(veld, st) {
-  if (!gewoonObject(st) || Object.keys(st).length !== 2 || !Array.isArray(st.o) || !Array.isArray(st.g)) return null;
-  const genoemd = [], over = [];
-  for (let i = 0; i < st.g.length; i++) {
-    const g = st.g[i];
-    if (typeof g !== 'string' || !sleutelLees(g) || (i > 0 && !(g > genoemd[i - 1]))) return null;
-    genoemd.push(g);
+  const namen = gewoonObject(st) ? Object.keys(st) : SYNC_LEEG;
+  if (namen.length !== 2 || namen.indexOf('o') === -1 || namen.indexOf('g') === -1) return null;
+  const o = st.o, g = st.g, genoemd = [], over = [];
+  if (!Array.isArray(o) || !Array.isArray(g)) return null;
+  for (let i = 0; i < g.length; i++) {
+    const sleutel = g[i];
+    if (!sleutelLees(sleutel) || (i > 0 && !(sleutel > genoemd[i - 1]))) return null;
+    genoemd.push(sleutel);
   }
-  for (let i = 0; i < st.o.length; i++) {
-    const e = st.o[i];
-    if (!drietal(e) || !waardeGeldig(veld, e[0])) return null;
+  for (let i = 0; i < o.length; i++) {
+    const e = drietal(o[i]);
+    if (!e || !waardeGeldig(veld, e[0])) return null;
     if (i > 0 && !tekstVoor(over[i - 1][0], over[i - 1][1], over[i - 1][2], e)) return null;
     if (rijZoek(genoemd, e[1] + '.' + e[2]) >= 0) return null;
-    over.push(Object.freeze([e[0], e[1], e[2]]));
+    over.push(e);
   }
   return over.length || genoemd.length ? Object.freeze({ over, genoemd }) : null;
 }
 /* Wat bij het uitlezen zelf een fout geeft (dat kan niet uit JSON komen), heeft geen vorm. */
 function recordMaak(ruw) { try { return recordNakijken(ruw); } catch (e) { return { record: null, reden: 'vorm' }; } }
+const SYNC_ER_NIET = Symbol('er niet');
 function recordNakijken(ruw) {
   const nee = (reden) => ({ record: null, reden });
   if (!gewoonObject(ruw)) return nee('vorm');
   const namen = Object.keys(ruw);
   for (const naam of namen) if (naam !== 'id' && naam !== 'v' && naam !== 't' && naam !== 'k') return nee('vorm');
-  /* t en k: er niet zijn mag; staan ze er, dan als een gewoon object dat niet leeg is. */
-  const heeft = (naam) => namen.indexOf(naam) !== -1;
-  const deelGoed = (naam) => !heeft(naam) || (gewoonObject(ruw[naam]) && Object.keys(ruw[naam]).length > 0);
-  if (!heeft('v') || !gewoonObject(ruw.v) || !deelGoed('t') || !deelGoed('k')) return nee('vorm');
-  const v = ruw.v, t = heeft('t') ? ruw.t : null, k = heeft('k') ? ruw.k : null, id = heeft('id') ? ruw.id : undefined;
+  /* Elk deel één keer gelezen, en alleen als eigen eigenschap. t en k: er niet zijn mag; staan ze er, dan als een
+     gewoon object dat niet leeg is. */
+  const deel = (naam) => (namen.indexOf(naam) === -1 ? SYNC_ER_NIET : ruw[naam]);
+  const deelGoed = (x) => x === SYNC_ER_NIET || (gewoonObject(x) && Object.keys(x).length > 0);
+  const v = deel('v'), t = deel('t'), k = deel('k'), id = deel('id');
+  if (!gewoonObject(v) || !deelGoed(t) || !deelGoed(k)) return nee('vorm');
   if (!idGeldig(id)) return nee('id');
   const velden = new Map(), tekst = new Map(), vink = new Map();
   let reden = deelMaak(v, velden, false), vorige = '';
   if (reden) return nee(reden);
-  for (const veld of (t ? Object.keys(t) : SYNC_LEEG)) {
+  for (const veld of (t === SYNC_ER_NIET ? SYNC_LEEG : Object.keys(t))) {
     if (!veldnaamGeldig(veld) || !isTekstveld(veld)) return nee('veld');
     if (!(veld > vorige)) return nee('volgorde');
     const st = tekstMaak(veld, t[veld]);
@@ -4522,12 +4570,10 @@ function recordNakijken(ruw) {
     vorige = veld;
     tekst.set(veld, st);
   }
-  reden = k ? deelMaak(k, vink, true) : '';
+  reden = k === SYNC_ER_NIET ? '' : deelMaak(k, vink, true);
   if (reden) return nee(reden);
   if (!velden.size && !tekst.size && !vink.size) return nee('leeg');
-  const record = Object.freeze({ id, velden, tekst, vink });
-  RECORDS.add(record);
-  return { record, reden: '' };
+  return { record: recordNieuw(id, velden, tekst, vink), reden: '' };
 }
 /* De tekst van een stuk: de records oplopend op id, zonder witruimte. */
 function stukTekst(records) {
@@ -4538,21 +4584,28 @@ function stukTekst(records) {
   for (let i = 1; i < rij.length; i++) if (rij[i].id === rij[i - 1].id) syncFout('gebruik', 'een id staat twee keer in het stuk');
   return '[' + rij.map((r) => JSON.stringify(recordSchrijf(r))).join(',') + ']';
 }
-/* Een stuk lezen: wat klopt laadt, wat niet klopt komt in `kapot` met zijn plek en de reden. */
+/* Een stuk lezen: wat klopt laadt, wat niet klopt komt in `kapot` met zijn plek, de reden en het element zelf (zodat
+   de opslaglaag het apart kan bewaren zonder opnieuw te ontleden). `kapot` noemt er hooguit SYNC_MAX_KAPOT;
+   kapotAantal telt ze allemaal: een stuk vol rommel kost zo geen geheugen. */
+const SYNC_MAX_KAPOT = 1000;
 function stukLees(tekst) {
   let ruw = null;
   if (typeof tekst === 'string') { try { ruw = JSON.parse(tekst); } catch (e) { ruw = null; } }
-  if (!Array.isArray(ruw)) return { records: [], kapot: [], reden: 'vorm' };
+  if (!Array.isArray(ruw)) return { records: [], kapot: [], kapotAantal: 0, reden: 'vorm' };
   const records = [], kapot = [];
-  let vorige = '';
+  let vorige = '', kapotAantal = 0;
   for (let plek = 0; plek < ruw.length; plek++) {
     const u = recordMaak(ruw[plek]);
     if (u.record && !(u.record.id > vorige)) u.reden = 'volgorde';
-    if (u.reden) { kapot.push({ plek, reden: u.reden }); continue; }
+    if (u.reden) {
+      kapotAantal++;
+      if (kapot.length < SYNC_MAX_KAPOT) kapot.push({ plek, reden: u.reden, ruw: ruw[plek] });
+      continue;
+    }
     vorige = u.record.id;
     records.push(u.record);
   }
-  return { records, kapot, reden: '' };
+  return { records, kapot, kapotAantal, reden: '' };
 }
 /* Het jaar en de maand (UTC) van een hlc, als JJJJ-MM: uitgerekend zonder de klok of de tijdzone van het toestel.
    Dagen sinds 1 maart van het jaar 0, in tijdvakken van 400 jaar (146.097 dagen). */
@@ -4566,12 +4619,13 @@ function hlcMaand(hlc) {
 /* In welk stuk een record hoort (alleen de stand telt, geen wachtlaag). Of iets is weggegooid, maakt niet uit: zo
    verhuist er niets van stuk als een lijst of map weggaat of terugkomt. */
 function stukVan(stand, record) {
-  moetStand(stand); moetRecord(record);
+  const records = moetStand(stand).records;
+  if (!isSyncRecord(record) || records.get(record.id) !== record) syncFout('gebruik', 'dit record staat niet in deze stand');
   if (!isVolledig(record)) return 'onvolledig';
   if (gewoonVeld(record, 'soort') !== 'item') return 'boom';
-  if (isAfgerond(record)) return 'archief-' + hlcMaand(record.velden.get('klaar')[1]);
-  const lijst = stand.records.get(gewoonVeld(record, 'lijst'));
-  const map = isVolledig(lijst) && gewoonVeld(lijst, 'soort') === 'lijst' ? stand.records.get(gewoonVeld(lijst, 'map')) : undefined;
+  if (isAfgerond(record)) return 'archief-' + hlcMaand(inhoud(record).velden.get('klaar')[1]);
+  const lijst = records.get(gewoonVeld(record, 'lijst'));
+  const map = isVolledig(lijst) && gewoonVeld(lijst, 'soort') === 'lijst' ? records.get(gewoonVeld(lijst, 'map')) : undefined;
   return 'open-' + (isVolledig(map) && gewoonVeld(map, 'soort') === 'map' ? map.id : '0');
 }
 /* -- einde binnen de Synckern -- */
@@ -4583,7 +4637,7 @@ return Object.freeze({
   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-  gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan
+  gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds
 });
 })();
 /* == einde Synckern == */

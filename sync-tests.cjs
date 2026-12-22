@@ -25,8 +25,8 @@ const K = vm.createContext({});
    een onderklasse van Map maakt kopiëren op de motor van Safari vier keer zo traag, en dat hoort de normen niet te
    raken. */
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }, TelMap = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
-vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE', 'SYNC_FOUTSOORTEN', 'SYNC_NOODREM_OORZAKEN']).join(', ') + ' };', K);
-const { recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
+vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { __peek: (x) => (isSyncRecord(x) ? inhoud(x) : undefined) || STANDEN.get(x) || WACHTLAGEN.get(x) || RONDES.get(x) || BOMEN.get(x), ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE', 'SYNC_FOUTSOORTEN', 'SYNC_NOODREM_OORZAKEN']).join(', ') + ' };', K);
+const { standTelling, wachtlaagIds, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
   waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 const metTelling = (fn) => { vm.runInContext('Map = TelMap; kopieTel.groot = 0;', K); try { fn(); } finally { vm.runInContext('Map = EchteMap;', K); } return K.kopieTel.groot; };
@@ -69,7 +69,7 @@ function tekstveldVorm(r, v) {
 const gelezen = (ruwe, p) => handelingenLees(ruwe, p || P1).hs;
 /* Hulp voor de tests die met losse Maps van records werken: een ronde op een stand met die records (de Map zelf, geen
    kopie, zodat te zien is dat hij niet verandert); een Map met een laag eroverheen; en de nieuwe records na een ronde. */
-const afspelen = (records, hs) => { const r = rondeVan(standNieuw(records), hs); return { laag: r.records, gewijzigd: r.gewijzigd, gelijkeSleutels: r.gelijkeSleutels }; };
+const afspelen = (records, hs) => { const r = rondeVan(standNieuw(records), hs); return { laag: R(r), gewijzigd: r.gewijzigd, gelijkeSleutels: r.gelijkeSleutels }; };
 const metLaag = (records, laag) => { const u = new Map(records); if (laag) for (const [id, r] of laag) u.set(id, r); return u; };
 const pas = (records, hs) => metLaag(records, afspelen(records, hs).laag);
 const gooit = (f) => { try { f(); return 'geen fout'; } catch (e) { return /^synckern: /.test(e.message) ? e.message.slice(10, 39).trim() : 'andere fout: ' + e.message; } };
@@ -80,7 +80,17 @@ function bevries(x) { if (x && typeof x === 'object' && !Object.isFrozen(x)) { O
    blok op zichzelf staat, maar maakt elke toegang tot Math, Map en Object trager; alle prestatienormen meten daarom op
    deze kern (review 15 B1, review 16 K4). LK is die kern met dezelfde hulpjes als hierboven; een norm neemt daaruit wat
    hij nodig heeft, onder dezelfde namen. */
-const LOS = new Function("'use strict';" + blokTekst[2] + '; return { ' + GEEFT.join(', ') + ' };')();
+const LOS = new Function("'use strict';" + blokTekst[2] + '; return { __peek: (x) => (isSyncRecord(x) ? inhoud(x) : undefined) || STANDEN.get(x) || WACHTLAGEN.get(x) || RONDES.get(x) || BOMEN.get(x), ' + GEEFT.join(', ') + ' };')();
+/* De kern geeft van een record, een stand, een ronde, een wachtlaag en een boom alleen een gesloten kaartje. De tests
+   kijken er wel in (om te zien wat gedeeld en wat gekopieerd wordt, en om de kern met rommel in zijn binnenste te
+   proberen): via een kijkgat dat alleen hier, bij het laden van het blok voor de tests, wordt bijgemaakt. R: de
+   records van een stand, ronde of wachtlaag (of van een gewone uitkomst met `records`); T: de telling; I: de inhoud
+   van een record. */
+const KIJKGATEN = [K.uit.__peek, LOS.__peek];
+const peek = (x) => { for (const f of KIJKGATEN) { const u = f(x); if (u) return u; } return undefined; };
+const R = (x) => (x && x.records !== undefined ? x.records : peek(x).records);
+const T = (x) => peek(x).telling;
+const I = (x) => (x && x.velden !== undefined ? x : peek(x));
 /* De app laadt de kern bij het starten en gebruikt hem meteen. Hier gebeurt dat ook, met een paar honderd kleine
    rondes: zonder dat begin valt de snelheid van veel kleine rondes later in de reeks drie keer zo wisselend uit
    (gemeten: 50 tot 240 ms voor hetzelfde werk; de motor kiest dan soms een tragere vertaling). */
@@ -91,14 +101,15 @@ const LOS = new Function("'use strict';" + blokTekst[2] + '; return { ' + GEEFT.
    testhaak nodig. Een eigen kern: wat hij maakt, kent alleen hij. */
 function kernMetTellers(namen) {
   const wikkel = namen.map((n) => 'tel.' + n + ' = 0; { const f0 = ' + n + '; ' + n + ' = function () { tel.' + n + '++; return f0.apply(this, arguments); }; }').join(' ');
-  const k = new Function("'use strict';" + blokTekst[2] + '; const tel = {}; ' + wikkel + ' return { tel, ' + GEEFT.join(', ') + ' };')();
+  const k = new Function("'use strict';" + blokTekst[2] + '; const tel = {}; ' + wikkel + ' return { tel, __peek: (x) => (isSyncRecord(x) ? inhoud(x) : undefined) || STANDEN.get(x) || WACHTLAGEN.get(x) || RONDES.get(x) || BOMEN.get(x), ' + GEEFT.join(', ') + ' };')();
+  KIJKGATEN.push(k.__peek);
   k.gelezen = (ruwe, p) => k.handelingenLees(ruwe, p || P1).hs;
   k.standVan = (ruwe, p) => { const st = k.standNieuw(); k.standBijwerken(st, k.rondeVan(st, k.gelezen(ruwe, p))); return st; };
   return k;
 }
 const LK = (() => {
   const k = LOS, gelezenL = (ruwe, p) => k.handelingenLees(ruwe, p || P1).hs;
-  const afspelenL = (records, hs) => { const r = k.rondeVan(k.standNieuw(records), hs); return { laag: r.records, gewijzigd: r.gewijzigd, gelijkeSleutels: r.gelijkeSleutels }; };
+  const afspelenL = (records, hs) => { const r = k.rondeVan(k.standNieuw(records), hs); return { laag: R(r), gewijzigd: r.gewijzigd, gelijkeSleutels: r.gelijkeSleutels }; };
   const pasL = (records, hs) => metLaag(records, afspelenL(records, hs).laag);
   const standVanL = (ruwe, p) => { const st = k.standNieuw(); k.standBijwerken(st, k.rondeVan(st, gelezenL(ruwe, p))); return st; };
   const veldL = (stand, id, v) => { const r = stand.get(id), sl = k.veldSleutel(r, v); return sl ? [k.veldWaarde(r, v)].concat(sl).join('|') : '(geen)'; };
@@ -438,14 +449,14 @@ controle('een letterlijk herhaalde `nieuw` of `zet` is geen "gelijke sleutel met
 });
 controle('een veld dat constructor, toString of hasOwnProperty heet, is een gewoon veld (velden is een Map)', () => {
   const s = speel([zet('abc', 'constructor', 'c', 5), zet('abc', 'toString', 't', 6), nieuw('abd', 'item', { hasOwnProperty: 'h', valueOf: 'v' }, 7), zet('abc', 'constructor', 'b', 4)]);
-  return gelijk([veld(s, 'abc', 'constructor'), veld(s, 'abc', 'toString'), veld(s, 'abd', 'hasOwnProperty'), veld(s, 'abd', 'valueOf'), veld(s, 'abd', 'constructor'), Object.prototype.toString.call(s.get('abc').velden)].join(' '),
+  return gelijk([veld(s, 'abc', 'constructor'), veld(s, 'abc', 'toString'), veld(s, 'abd', 'hasOwnProperty'), veld(s, 'abd', 'valueOf'), veld(s, 'abd', 'constructor'), Object.prototype.toString.call(I(s.get('abc')).velden)].join(' '),
     ['c|5|' + P1, 't|6|' + P1, 'h|7|' + P1, 'v|7|' + P1, '(geen)', '[object Map]'].join(' '));
 });
 controle('toepassen wijzigt nooit wat het kreeg: een nieuw record met het id van de handeling, of hetzelfde record als er niets verandert (regel A9)', () => {
   const [a, b, c] = gelezen([nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abc', 'prio', 'laag', 4), zet('abc', 'prio', 'laag', 6)]).map(bevries);
   const r1 = bevries(regelToe(undefined, a)), een = (r) => tekst(new Map([[r.id, r]])), voor = een(r1), r2 = regelToe(r1, b), r3 = regelToe(r1, a), r4 = regelToe(r1, c), r5 = regelToe(null, bevries(gelezen([zet('kk9', 'prio', 'hoog', 5)])[0]));
-  return gelijk([r1.id, r2 === r1, r3 === r1, r4 !== r1, een(r1) === voor, veld(new Map([['abc', r4]]), 'abc', 'prio'), r4.id, r4.velden !== r1.velden, r5.id, Object.keys(r4).sort().join('+'), veldNamen(r1).sort().join('+')].join(),
-    'abc,true,true,true,true,laag|6|' + P1 + ',abc,true,kk9,id+tekst+velden+vink,prio+soort');
+  return gelijk([r1.id, r2 === r1, r3 === r1, r4 !== r1, een(r1) === voor, veld(new Map([['abc', r4]]), 'abc', 'prio'), r4.id, I(r4).velden !== I(r1).velden, r5.id, Object.keys(r4).sort().join('+'), veldNamen(r1).sort().join('+')].join(),
+    'abc,true,true,true,true,laag|6|' + P1 + ',abc,true,kk9,id,prio+soort');
 });
 controle('afspelen laat de stand met rust en geeft een laag met alleen wat veranderde, plus de ids die veranderden; een ongewijzigd record staat niet in de laag', () => {
   const s0 = bevries(speel([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5), nieuw('kk9', 'item', {}, 5)])), voor = tekst(s0);
@@ -459,59 +470,59 @@ controle('afspelen laat de stand met rust en geeft een laag met alleen wat veran
 const standVan = (ruwe, p) => { const st = standNieuw(); standBijwerken(st, rondeVan(st, gelezen(ruwe, p))); return st; };
 const beeld = (st, laag) => tekst(momentopname(st, laag));
 controle('een stand heeft records en een telling; een ronde verandert de stand niet; standBijwerken werkt hem op zijn plek bij (dezelfde stand en dezelfde Map terug) en telt één op', () => {
-  const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)]), records = st.records, abd = records.get('abd'), abc = records.get('abc'), voor = tekst(records);
-  const r = rondeVan(st, gelezen([zet('abc', 'prio', 'laag', 9), zet('kk9', 'fav', '1', 9), zet('abd', 'prio', 'x', 9)])), tussen = tekst(st.records) === voor && st.telling === 1, terug = standBijwerken(st, r);
-  return gelijk([tussen, terug === st, st.records === records, st.telling, records.get('abd') === abd, records.get('abc') !== abc, records.get('abc') === r.records.get('abc'), veld(records, 'abc', 'prio'), records.size, veldWaarde(abc, 'prio'),
-    r.gewijzigd.slice().sort().join('+'), [...r.records.keys()].sort().join('+'), standNieuw().telling, standNieuw().records.size].join(), 'true,true,true,2,true,true,true,laag|9|' + P1 + ',3,hoog,abc+kk9,abc+kk9,0,0');
+  const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)]), records = R(st), abd = records.get('abd'), abc = records.get('abc'), voor = tekst(records);
+  const r = rondeVan(st, gelezen([zet('abc', 'prio', 'laag', 9), zet('kk9', 'fav', '1', 9), zet('abd', 'prio', 'x', 9)])), tussen = tekst(R(st)) === voor && T(st) === 1, terug = standBijwerken(st, r);
+  return gelijk([tussen, terug === st, R(st) === records, T(st), records.get('abd') === abd, records.get('abc') !== abc, records.get('abc') === R(r).get('abc'), veld(records, 'abc', 'prio'), records.size, veldWaarde(abc, 'prio'),
+    r.gewijzigd.slice().sort().join('+'), [...R(r).keys()].sort().join('+'), T(standNieuw()), R(standNieuw()).size].join(), 'true,true,true,2,true,true,true,laag|9|' + P1 + ',3,hoog,abc+kk9,abc+kk9,0,0');
 });
 controle('een ronde kan precies één keer verwerkt worden, en alleen in de stand en bij de telling waarop hij berekend is', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), ander = standVan([nieuw('abc', 'item', {}, 5)]), r1 = rondeVan(st, gelezen([zet('abc', 'prio', 'hoog', 6)])), r2 = rondeVan(st, gelezen([zet('abc', 'datum', '2026', 7)]));
   const a = gooit(() => standBijwerken(ander, r1)); standBijwerken(st, r1);
   const b = gooit(() => standBijwerken(st, r1)), c = gooit(() => standBijwerken(st, r2)), d = gooit(() => momentopname(st, r2));
-  return gelijk([a, b, c, d, veld(st.records, 'abc', 'datum'), st.telling].join(' | '), 'de ronde is verouderd: de sta | de ronde is verouderd: de sta | de ronde is verouderd: de sta | de ronde is verouderd: de sta | (geen) | 2');
+  return gelijk([a, b, c, d, veld(R(st), 'abc', 'datum'), T(st)].join(' | '), 'de ronde is verouderd: de sta | de ronde is verouderd: de sta | de ronde is verouderd: de sta | de ronde is verouderd: de sta | (geen) | 2');
 });
 controle('een wachtlaag kan nooit in de stand verwerkt worden, ook niet nagemaakt; wat geen stand, ronde of wachtlaag van de kern is, wordt geweigerd', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), laag = wachtlaagVan(st, gelezen([zet('abc', 'datum', '2026', 10)])), r = rondeVan(st, []);
-  return gelijk([gooit(() => standBijwerken(st, laag)), gooit(() => standBijwerken(st, { stand: st, telling: st.telling, records: new Map(), gewijzigd: [], gelijkeSleutels: 0 })), gooit(() => standBijwerken(st, Object.assign({}, r))),
+  return gelijk([gooit(() => standBijwerken(st, laag)), gooit(() => standBijwerken(st, { stand: st, telling: T(st), records: new Map(), gewijzigd: [], gelijkeSleutels: 0 })), gooit(() => standBijwerken(st, Object.assign({}, r))),
     gooit(() => standBijwerken({ records: new Map(), telling: 0 }, r)), gooit(() => rondeVan(new Map(), [])), gooit(() => wachtlaagVan({ records: new Map(), telling: 0 }, [])), gooit(() => recordVan(st, r, 'abc')), gooit(() => recordVan(st, { records: new Map() }, 'abc')),
-    gooit(() => momentopname(st, { stand: st, telling: st.telling, records: new Map() })), gooit(() => wachtlaagErbij(st, r, [])), gooit(() => recordVan(new Map(), null, 'abc')), gooit(() => momentopname(new Map())), st.telling, veld(st.records, 'abc', 'datum')].join(' | '),
+    gooit(() => momentopname(st, { stand: st, telling: T(st), records: new Map() })), gooit(() => wachtlaagErbij(st, r, [])), gooit(() => recordVan(new Map(), null, 'abc')), gooit(() => momentopname(new Map())), T(st), veld(R(st), 'abc', 'datum')].join(' | '),
     ['alleen een ronde van rondeVan', 'alleen een ronde van rondeVan', 'alleen een ronde van rondeVan', 'dit is geen stand van standNi', 'dit is geen stand van standNi', 'dit is geen stand van standNi', 'dit is geen wachtlaag van wac', 'dit is geen wachtlaag van wac',
       'dit is geen wachtlaag van wac', 'dit is geen wachtlaag van wac', 'dit is geen stand van standNi', 'dit is geen stand van standNi', 1, '(geen)'].join(' | '));
 });
 controle('een momentopname: de stand alleen, met de wachtlaag erin, of met een nog niet verwerkte ronde erin (gelijk aan de stand na het verwerken); altijd een nieuwe Map, de stand blijft zoals hij was', () => {
-  const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)]), voor = tekst(st.records), laag = wachtlaagVan(st, gelezen([zet('abc', 'datum', '2026', 10), zet('kk9', 'fav', '1', 10)])), r = rondeVan(st, gelezen([zet('abd', 'prio', 'laag', 8), zet('x1y2z3', 'fav', '1', 8)], P2));
-  const kaal = momentopname(st), metL = momentopname(st, laag), metR = momentopname(st, r), ongewijzigd = tekst(st.records) === voor && st.records.size === 2; standBijwerken(st, r);
-  return gelijk([tekst(kaal) === voor, kaal !== st.records, [...metL.keys()].sort().join('+'), veld(metL, 'abc', 'datum'), veld(metL, 'abd', 'prio'), [...metR.keys()].sort().join('+'), veld(metR, 'abd', 'prio'), veld(metR, 'abc', 'datum'), ongewijzigd, tekst(metR) === tekst(st.records)].join(),
+  const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)]), voor = tekst(R(st)), laag = wachtlaagVan(st, gelezen([zet('abc', 'datum', '2026', 10), zet('kk9', 'fav', '1', 10)])), r = rondeVan(st, gelezen([zet('abd', 'prio', 'laag', 8), zet('x1y2z3', 'fav', '1', 8)], P2));
+  const kaal = momentopname(st), metL = momentopname(st, laag), metR = momentopname(st, r), ongewijzigd = tekst(R(st)) === voor && R(st).size === 2; standBijwerken(st, r);
+  return gelijk([tekst(kaal) === voor, kaal !== R(st), [...metL.keys()].sort().join('+'), veld(metL, 'abc', 'datum'), veld(metL, 'abd', 'prio'), [...metR.keys()].sort().join('+'), veld(metR, 'abd', 'prio'), veld(metR, 'abc', 'datum'), ongewijzigd, tekst(metR) === tekst(R(st))].join(),
     'true,true,abc+abd+kk9,2026|10|' + P1 + ',(geen),abc+abd+x1y2z3,laag|8|' + P2 + ',(geen),true,true');
 });
 controle('een wachtlaag of ronde van een andere stand wordt geweigerd, ook als de telling toevallig gelijk is', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), ander = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5)]), laag = wachtlaagVan(ander, gelezen([zet('abc', 'datum', '2026', 10)])), r = rondeVan(ander, gelezen([zet('abc', 'datum', '2026', 10)]));
-  return gelijk([st.telling === ander.telling, gooit(() => recordVan(st, laag, 'abc')), gooit(() => momentopname(st, laag)), gooit(() => wachtlaagErbij(st, laag, [])), gooit(() => momentopname(st, r)), gooit(() => standBijwerken(st, r)), gooit(() => recordVan(ander, laag, 'abc'))].join(' | '),
+  return gelijk([T(st) === T(ander), gooit(() => recordVan(st, laag, 'abc')), gooit(() => momentopname(st, laag)), gooit(() => wachtlaagErbij(st, laag, [])), gooit(() => momentopname(st, r)), gooit(() => standBijwerken(st, r)), gooit(() => recordVan(ander, laag, 'abc'))].join(' | '),
     'true | de wachtlaag is verouderd: bo | de wachtlaag is verouderd: bo | de wachtlaag is verouderd: bo | de ronde is verouderd: de sta | de ronde is verouderd: de sta | geen fout');
 });
 controle('de eerste valkuil is dicht: na een logbestand van een ander profiel is de oude wachtlaag verouderd en geeft hij een fout; opnieuw opgebouwd staan beide wijzigingen er', () => {
   const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5)]), wachtend = gelezen([zet('abc', 'datum', '2026', 10)]), oud = wachtlaagVan(st, wachtend), goed0 = veldWaarde(recordVan(st, oud, 'abc'), 'datum');
   standBijwerken(st, rondeVan(st, gelezen([zet('abc', 'prio', 'laag', 8)], P2)));
   const fouten = [gooit(() => recordVan(st, oud, 'abc')), gooit(() => momentopname(st, oud)), gooit(() => wachtlaagErbij(st, oud, [])), gooit(() => standBijwerken(st, oud))], nieuwL = wachtlaagVan(st, wachtend), rec = recordVan(st, nieuwL, 'abc');
-  return gelijk([goed0, fouten.join(' | '), veldWaarde(rec, 'prio'), veldSleutel(rec, 'prio').join('.'), veldWaarde(rec, 'datum'), veld(st.records, 'abc', 'datum')].join(' / '),
+  return gelijk([goed0, fouten.join(' | '), veldWaarde(rec, 'prio'), veldSleutel(rec, 'prio').join('.'), veldWaarde(rec, 'datum'), veld(R(st), 'abc', 'datum')].join(' / '),
     '2026 / de wachtlaag is verouderd: bo | de wachtlaag is verouderd: bo | de wachtlaag is verouderd: bo | alleen een ronde van rondeVan / laag / 8.' + P2 + ' / 2026 / (geen)');
 });
 controle('de tweede valkuil is dicht: binnenkomende handelingen kunnen niet bovenop de wachtlaag in de stand komen; de wachtende handelingen houden hun voorlopige sleutel buiten de stand', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), wachtend = gelezen([zet('abc', 'datum', '2026', 10)]), laag = wachtlaagVan(st, wachtend), binnen = gelezen([zet('abc', 'prio', 'hoog', 8)], P2);
   const samen = wachtlaagErbij(st, laag, binnen), poging = gooit(() => standBijwerken(st, samen)); standBijwerken(st, rondeVan(st, binnen));
-  return gelijk([poging, veld(st.records, 'abc', 'datum'), veld(st.records, 'abc', 'prio'), veldWaarde(recordVan(st, wachtlaagVan(st, wachtend), 'abc'), 'datum')].join(' | '), 'alleen een ronde van rondeVan | (geen) | hoog|8|' + P2 + ' | 2026');
+  return gelijk([poging, veld(R(st), 'abc', 'datum'), veld(R(st), 'abc', 'prio'), veldWaarde(recordVan(st, wachtlaagVan(st, wachtend), 'abc'), 'datum')].join(' | '), 'alleen een ronde van rondeVan | (geen) | hoog|8|' + P2 + ' | 2026');
 });
 controle('een wachtende handeling krijgt bij het samenstellen een andere sleutel: de wachtlaag opnieuw opbouwen geeft de nieuwe sleutel; erbij toepassen op de oude laag laat de oude staan (daarom: opnieuw opbouwen)', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), voorlopig = gelezen([zet('abc', 'datum', '2026', 10), zet('abd', 'prio', 'hoog', 10)]), definitief = gelezen([zet('abc', 'datum', '2026', 7), zet('abd', 'prio', 'hoog', 7)]);
   const oud = wachtlaagVan(st, voorlopig), erbij = wachtlaagErbij(st, oud, definitief), goedL = wachtlaagVan(st, definitief);
-  return gelijk([veld(erbij.records, 'abc', 'datum'), veld(goedL.records, 'abc', 'datum'), veld(goedL.records, 'abd', 'prio'), [...goedL.records.keys()].sort().join(), goedL.gewijzigd.slice().sort().join(), beeld(st, goedL) === tekst(pas(st.records, definitief))].join(' '),
+  return gelijk([veld(R(erbij), 'abc', 'datum'), veld(R(goedL), 'abc', 'datum'), veld(R(goedL), 'abd', 'prio'), [...R(goedL).keys()].sort().join(), goedL.gewijzigd.slice().sort().join(), beeld(st, goedL) === tekst(pas(R(st), definitief))].join(' '),
     ['2026|10|' + P1, '2026|7|' + P1, 'hoog|7|' + P1, 'abc,abd', 'abc,abd', 'true'].join(' '));
 });
 controle('wachtlaagVan geeft alleen wat afwijkt en laat de stand zoals hij was; zonder wachtende handelingen een lege laag; wachtlaagErbij laat de oude laag zoals hij was en deelt de ongewijzigde records', () => {
-  const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)]), voor = tekst(st.records), l = wachtlaagVan(st, gelezen([zet('abc', 'prio', 'laag', 9), zet('abd', 'soort', 'x', 9), zet('kk9', 'fav', '1', 9)])), leeg = wachtlaagVan(st, []);
-  const lvoor = tekst(l.records), l2 = wachtlaagErbij(st, l, gelezen([zet('abc', 'datum', '2026', 9), zet('x1y2z3', 'fav', '1', 9)]));
-  return gelijk([tekst(st.records) === voor, st.telling, [...l.records.keys()].sort().join('+'), leeg.records.size, tekst(l.records) === lvoor, l2 !== l, [...l2.records.keys()].sort().join('+'), l2.gewijzigd.slice().sort().join('+'), l2.records.get('kk9') === l.records.get('kk9'),
-    veld(l2.records, 'abc', 'prio'), veld(l2.records, 'abc', 'datum'), recordVan(st, l2, 'abd') === st.records.get('abd'), recordVan(st, l2, 'abc') === l2.records.get('abc'), recordVan(st, l2, 'bestaatniet')].join(),
+  const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5), nieuw('abd', 'item', {}, 5)]), voor = tekst(R(st)), l = wachtlaagVan(st, gelezen([zet('abc', 'prio', 'laag', 9), zet('abd', 'soort', 'x', 9), zet('kk9', 'fav', '1', 9)])), leeg = wachtlaagVan(st, []);
+  const lvoor = tekst(R(l)), l2 = wachtlaagErbij(st, l, gelezen([zet('abc', 'datum', '2026', 9), zet('x1y2z3', 'fav', '1', 9)]));
+  return gelijk([tekst(R(st)) === voor, T(st), [...R(l).keys()].sort().join('+'), R(leeg).size, tekst(R(l)) === lvoor, l2 !== l, [...R(l2).keys()].sort().join('+'), l2.gewijzigd.slice().sort().join('+'), R(l2).get('kk9') === R(l).get('kk9'),
+    veld(R(l2), 'abc', 'prio'), veld(R(l2), 'abc', 'datum'), recordVan(st, l2, 'abd') === R(st).get('abd'), recordVan(st, l2, 'abc') === R(l2).get('abc'), recordVan(st, l2, 'bestaatniet')].join(),
     'true,1,abc+kk9,0,true,true,abc+kk9+x1y2z3,abc+x1y2z3,true,laag|9|' + P1 + ',2026|9|' + P1 + ',true,true,');
 });
 controle('een vreemd logbestand, de wachtrij en nieuwe eigen wijzigingen in elke volgorde van binnenkomst: wat de gebruiker ziet is de stand van alles in één keer, en de stand zelf bevat alleen wat verstuurd of binnengekomen is: 150 runs', () => {
@@ -524,10 +535,10 @@ controle('een vreemd logbestand, de wachtrij en nieuwe eigen wijzigingen in elke
       else { wachtend = wachtend.concat(stuk); standBijwerken(st, rondeVan(st, wachtend)); inStand = inStand.concat(wachtend); wachtend = []; laag = wachtlaagVan(st, wachtend); } // verstuurd: het eigen logbestand gaat de stand in
       const zaad = 'ZAAD=' + (ZAAD + 4700 + i) + ' na ' + k + ' handelingen (stap ' + keuze + ')';
       if (beeld(st, laag) !== tekst(pas(new Map(), alles.slice(0, k)))) return zaad + ': het beeld klopt niet';
-      if (tekst(st.records) !== tekst(pas(new Map(), inStand))) return zaad + ': de stand bevat iets anders dan wat verstuurd of binnengekomen is';
-      for (const id of laag.records.keys()) if (recordVan(st, laag, id) !== laag.records.get(id)) return zaad + ': recordVan wijkt af voor ' + id;
+      if (tekst(R(st)) !== tekst(pas(new Map(), inStand))) return zaad + ': de stand bevat iets anders dan wat verstuurd of binnengekomen is';
+      for (const id of R(laag).keys()) if (recordVan(st, laag, id) !== R(laag).get(id)) return zaad + ': recordVan wijkt af voor ' + id;
     }
-    if (st.telling < 1 || stappen < 5) return 'ZAAD=' + (ZAAD + 4700 + i) + ': de run deed te weinig (' + stappen + ' stappen)';
+    if (T(st) < 1 || stappen < 5) return 'ZAAD=' + (ZAAD + 4700 + i) + ': de run deed te weinig (' + stappen + ' stappen)';
   }
   return true;
 });
@@ -540,7 +551,7 @@ const tv = (stand, id, v) => { const r = stand.get(id), k = veldSleutel(r, v); r
 const alleVolgordes = (rij) => (rij.length < 2 ? [rij] : rij.flatMap((x, i) => alleVolgordes(rij.slice(0, i).concat(rij.slice(i + 1))).map((r) => [x].concat(r))));
 const opGetal = (rij) => rij.slice().sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || (a < b ? -1 : a > b ? 1 : 0)); // sleutels in tekst: eerst de hlc als getal
 const leesVol = (ruw, p) => { const r = handelingLees(ruw, p || P1); return (r.h ? 'ok' : r.reden) + ':' + (r.h && r.h.vt ? (Array.isArray(r.h.vt) ? opGetal(r.h.vt).join('+') : Object.keys(r.h.vt).map((n) => n + '=' + opGetal(r.h.vt[n]).join('+')).join(';')) : '-') + ':' + r.overgeslagen; };
-const tekstdeel = (rec, v) => rec.tekst.get(v); // deze regel zelf: alleen om te zien wat gedeeld en wat bevroren is
+const tekstdeel = (rec, v) => I(rec).tekst.get(v); // deze regel zelf: alleen om te zien wat gedeeld en wat bevroren is
 controle('tekst: T1, dan T2 en T3 die allebei op T1 voortbouwen, in elke volgorde en ook dubbel: T3 is de geldende, T2 een andere versie, T1 is genoemd en weg (D3, J)', () => {
   const T = [tz('abc', 'naam', 'een', 5), tz('abc', 'naam', 'twee', 6, [sk(5)]), tz('abc', 'naam', 'drie', 7, [sk(5)], P2)], uit = new Set();
   for (const v of alleVolgordes(T)) { uit.add(tv(speel(v), 'abc', 'naam')); uit.add(tv(speel(v.concat(v)), 'abc', 'naam')); let s = new Map(); for (const x of v) s = speel([x], P1, s); uit.add(tv(s, 'abc', 'naam')); }
@@ -696,22 +707,22 @@ controle('tekst: toepassen wijzigt niets wat het kreeg en deelt wat niet verande
   const r5 = regelToe(r0, gelezen([tz('abc', 'notitie', 'los', 9)])[0]), r6 = regelToe(r0, gelezen([noem('abc', 'notitie', [sk(3)], 9)])[0]); // alleen een tekst erbij: de genoemde sleutels worden gedeeld; alleen een sleutel erbij: de teksten worden gedeeld
   const bevroren = [r3, tekstdeel(r3, 'notitie'), tekstdeel(r3, 'notitie').over[0], d0, n0, tekstdeel(r2, 'naam'), tekstdeel(r2, 'naam').over[0], andereVersies(speel([tz('abc', 'naam', 'a', 5), tz('abc', 'naam', 'b', 6)]).get('abc'), 'naam')[0]].map((x) => (Object.isFrozen(x) ? 'j' : 'n')).join('');
   const poging = gooit(() => { 'use strict'; d0.over = []; }), poging1 = gooit(() => { 'use strict'; d0.genoemd = []; }), poging2 = gooit(() => { 'use strict'; d0.over[0][0] = 'x'; }), los = genoemdeSleutels(r0, 'notitie'); los.push('x'); andereVersies(r0, 'notitie').push('x');
-  return gelijk([genoemdeSleutels(r0, 'notitie').length, r1.tekst === r0.tekst, r1.velden !== r0.velden, r2.velden === r0.velden, tekstdeel(r2, 'notitie') === d0, tekstdeel(r2, 'naam') !== n0, tekstdeel(r3, 'naam') === n0, tekstdeel(r3, 'notitie') !== d0, genoemdeSleutels(r3, 'notitie').length, r4 === r0,
+  return gelijk([genoemdeSleutels(r0, 'notitie').length, I(r1).tekst === I(r0).tekst, I(r1).velden !== I(r0).velden, I(r2).velden === I(r0).velden, tekstdeel(r2, 'notitie') === d0, tekstdeel(r2, 'naam') !== n0, tekstdeel(r3, 'naam') === n0, tekstdeel(r3, 'notitie') !== d0, genoemdeSleutels(r3, 'notitie').length, r4 === r0,
     tekst(s0) === voor, bevroren, poging.indexOf('andere fout') === 0 && poging1.indexOf('andere fout') === 0 && Object.keys(tekstdeel(r3, 'notitie')).join('+') === 'over+genoemd', poging2.indexOf('andere fout') === 0, veldWaarde(r3, 'notitie'), veldWaarde(r0, 'notitie').length,
     tekstdeel(r3, 'notitie').genoemd !== d0.genoemd && d0.genoemd.length === 5000 && d0.over.length === 1, tekstdeel(r5, 'notitie').genoemd === d0.genoemd && tekstdeel(r5, 'notitie').over !== d0.over && d0.over.length === 1 && andereVersies(r5, 'notitie').length === 1, tekstdeel(r6, 'notitie').over === d0.over].join(), '5000,true,true,true,true,true,true,true,5001,true,true,jjjjjjjj,true,true,klein,100000,true,true,true');
 });
-controle('een record dat niet door de kern gemaakt is, wordt geweigerd: nagemaakt (met een stand van een tekstveld waarin geschreven zou kunnen worden) of gekopieerd via JSON, in rondeVan, wachtlaagVan, wachtlaagErbij en regelToe, ook als het van buiten in de stand gezet is; een stand begint er niet mee; er wordt niets in geschreven (B1 van review 14, review 24)', () => {
+controle('een record dat niet door de kern gemaakt is, wordt geweigerd: nagemaakt (met een stand van een tekstveld waarin geschreven zou kunnen worden) of gekopieerd via JSON, in regelToe; een stand begint er niet mee (en van buiten komt er niets anders in een stand); er wordt niets in geschreven (B1 van review 14, review 24)', () => {
   const namaak = () => ({ id: 'abc', velden: new Map([['soort', ['item', 5, P1]]]), tekst: new Map([['naam', { over: [['oud', 5, P1]], genoemd: [] }]]) }), vreemd = namaak(), echt = speel([nieuw('abd', 'item', { naam: 'x' }, 5)]).get('abd');
-  const st = standNieuw(new Map([['abd', echt]])), binnen = st.records.set('abc', vreemd), hs = gelezen([tz('abc', 'naam', 'nieuw', 9, [sk(5)])]), goed = gelezen([tz('abd', 'naam', 'y', 9, [sk(5)])]), laag = wachtlaagVan(st, goed), kopie = JSON.parse(JSON.stringify(echt));
-  const uit = [gooit(() => wachtlaagVan(st, hs)), gooit(() => rondeVan(st, hs)), gooit(() => wachtlaagErbij(st, laag, hs)), gooit(() => regelToe(vreemd, hs[0])), gooit(() => regelToe(kopie, goed[0])), gooit(() => regelToe(Object.assign({}, echt), goed[0])), gooit(() => regelToe(echt, goed[0])), gooit(() => rondeVan(st, goed)), gooit(() => standNieuw(new Map([['abc', namaak()]]))), gooit(() => standNieuw(new Map([['abx', echt]]))), binnen.size];
-  return gelijk(uit.join(' | ') + ' | ' + [vreemd.tekst.get('naam').over.length, vreemd.tekst.get('naam').over[0][0], vreemd.tekst.get('naam').genoemd.length, st.telling].join(), Array(6).fill('dit record is niet door de ke').concat(['geen fout', 'geen fout', 'een stand neemt alleen record', 'een stand neemt alleen record', 2]).join(' | ') + ' | 1,oud,0,0'); // deze regel zelf leest het nagemaakte record uit
+  const st = standNieuw(new Map([['abd', echt]])), hs = gelezen([tz('abc', 'naam', 'nieuw', 9, [sk(5)])]), goed = gelezen([tz('abd', 'naam', 'y', 9, [sk(5)])]), kopie = JSON.parse(JSON.stringify(echt));
+  const uit = [gooit(() => regelToe(vreemd, hs[0])), gooit(() => regelToe(kopie, goed[0])), gooit(() => regelToe(Object.assign({}, echt), goed[0])), gooit(() => regelToe(echt, goed[0])), gooit(() => rondeVan(st, goed)), gooit(() => standNieuw(new Map([['abc', namaak()]]))), gooit(() => standNieuw(new Map([['abx', echt]]))), R(st).size];
+  return gelijk(uit.join(' | ') + ' | ' + [vreemd.tekst.get('naam').over.length, vreemd.tekst.get('naam').over[0][0], vreemd.tekst.get('naam').genoemd.length, T(st)].join(), Array(3).fill('dit is geen record van de ker').concat(['geen fout', 'geen fout', 'een stand neemt alleen record', 'een stand neemt alleen record', 1]).join(' | ') + ' | 1,oud,0,0'); // deze regel zelf leest het nagemaakte record uit
 });
 controle('een groot record (300 gewone velden, een notitie van 100.000 tekens met 5.000 genoemde sleutels): een tekstwijziging kopieert de gewone velden niet en een andere tekst niet; een wijziging van een gewoon veld kopieert de velden één keer en het tekstdeel niet (geteld, niet geklokt)', () => {
   const v = { notitie: 'groot'.repeat(20000), naam: 'n' }; for (let i = 0; i < 300; i++) v['veld' + i] = 'a';
   const ruw = [nieuw('abc', 'item', v, 5)]; for (let i = 0; i < 5000; i++) ruw.push(noem('abc', 'notitie', [sk(4, 'p' + String(1000000 + i).slice(1) + 'x')], 6));
-  const st = standVan(ruw), r0 = st.records.get('abc'), d0 = tekstdeel(r0, 'notitie'); let r1, r2, s1, s2;
-  const k1 = metTelling(() => { s1 = stappen(() => { r1 = rondeVan(st, gelezen([tz('abc', 'naam', 'nieuw', 9, [sk(5)])])).records.get('abc'); }); }), k2 = metTelling(() => { s2 = stappen(() => { r2 = rondeVan(st, gelezen([zet('abc', 'veld7', 'b', 9)])).records.get('abc'); }); });
-  return gelijk([veldNamen(r0).length, k1, r1.velden === r0.velden, tekstdeel(r1, 'notitie') === d0, s1.rk, k2, r2.tekst === r0.tekst, s2.rk, veldWaarde(r1, 'naam'), veldWaarde(r2, 'veld7')].join(), '303,0,true,true,1,1,true,0,nieuw,b');
+  const st = standVan(ruw), r0 = R(st).get('abc'), d0 = tekstdeel(r0, 'notitie'); let r1, r2, s1, s2;
+  const k1 = metTelling(() => { s1 = stappen(() => { r1 = R(rondeVan(st, gelezen([tz('abc', 'naam', 'nieuw', 9, [sk(5)])]))).get('abc'); }); }), k2 = metTelling(() => { s2 = stappen(() => { r2 = R(rondeVan(st, gelezen([zet('abc', 'veld7', 'b', 9)]))).get('abc'); }); });
+  return gelijk([veldNamen(r0).length, k1, I(r1).velden === I(r0).velden, tekstdeel(r1, 'notitie') === d0, s1.rk, k2, I(r2).tekst === I(r0).tekst, s2.rk, veldWaarde(r1, 'naam'), veldWaarde(r2, 'veld7')].join(), '303,0,true,true,1,1,true,0,nieuw,b');
 });
 /* Stappen tellen (K4 en K5 van review 14): deze controles gebruiken geen klok en werken dus ook in de mutatieloop. */
 controle('stappen: 4.000 niet-genoemde teksten op één veld (alleen door een fout) kosten per tekst een handvol vergelijkingen, in één ronde en in rondes van 100; de rijen worden per ronde hooguit één keer gekopieerd', () => {
@@ -719,19 +730,19 @@ controle('stappen: 4.000 niet-genoemde teksten op één veld (alleen door een fo
   let een, los = { tv: 0, rk: 0 }; const st = standNieuw(), st2 = standNieuw();
   een = stappen(() => standBijwerken(st, rondeVan(st, hs)));
   for (let k = 0; k < 4000; k += 100) { const s = stappen(() => standBijwerken(st2, rondeVan(st2, hs.slice(k, k + 100)))); los.tv += s.tv; los.rk = Math.max(los.rk, s.rk); }
-  const n = andereVersies(st.records.get('abc'), 'naam').length + 1;
-  return (n === 4000 && tekst(st.records) === tekst(st2.records) && een.tv < 4000 * 30 && een.rk <= 1 && los.tv < 4000 * 30 && los.rk <= 1) || 'teksten ' + n + '; één ronde: ' + een.tv + ' vergelijkingen, ' + een.rk + ' kopieën; rondes van 100: ' + los.tv + ' vergelijkingen, hooguit ' + los.rk + ' kopieën per ronde';
+  const n = andereVersies(R(st).get('abc'), 'naam').length + 1;
+  return (n === 4000 && tekst(R(st)) === tekst(R(st2)) && een.tv < 4000 * 30 && een.rk <= 1 && los.tv < 4000 * 30 && los.rk <= 1) || 'teksten ' + n + '; één ronde: ' + een.tv + ' vergelijkingen, ' + een.rk + ' kopieën; rondes van 100: ' + los.tv + ' vergelijkingen, hooguit ' + los.rk + ' kopieën per ronde';
 });
 controle('stappen: 5.000 opeenvolgende wijzigingen van één notitie in één ronde kopiëren elke rij hooguit één keer en zoeken per wijziging een vast aantal keren; in losse rondes hooguit twee kopieën per ronde', () => {
   const hs = gelezen([nieuw('abc', 'item', { notitie: 'x' }, 1)].concat(Array.from({ length: 5000 }, (_, i) => tz('abc', 'notitie', 'y' + i, 2 + i, [sk(1 + i)])))), st = standNieuw(), st2 = standNieuw(); let erg = 0, ergRz = 0;
   const een = stappen(() => standBijwerken(st, rondeVan(st, hs)));
   for (const h of hs) { const s = stappen(() => standBijwerken(st2, rondeVan(st2, [h]))); erg = Math.max(erg, s.rk); ergRz = Math.max(ergRz, s.rz); }
-  return (genoemdeSleutels(st.records.get('abc'), 'notitie').length === 5000 && een.rk <= 2 && een.rs === 0 && een.rz <= 5001 * 6 && een.tv <= 5001 * 6 && erg <= 2 && ergRz <= 6) || 'één ronde: ' + een.rk + ' kopieën, ' + een.rz + ' keer zoeken, ' + een.tv + ' vergelijkingen; losse rondes: hooguit ' + erg + ' kopieën en ' + ergRz + ' keer zoeken per ronde';
+  return (genoemdeSleutels(R(st).get('abc'), 'notitie').length === 5000 && een.rk <= 2 && een.rs === 0 && een.rz <= 5001 * 6 && een.tv <= 5001 * 6 && erg <= 2 && ergRz <= 6) || 'één ronde: ' + een.rk + ' kopieën, ' + een.rz + ' keer zoeken, ' + een.tv + ' vergelijkingen; losse rondes: hooguit ' + erg + ' kopieën en ' + ergRz + ' keer zoeken per ronde';
 });
 controle('stappen: een voort van 6.000 verwijzingen op een veld met 6.000 andere versies gaat in één gang (zonder de rij te kopiëren en zonder per verwijzing alle versies langs te gaan): het duurt hooguit negen keer zo lang als een kwart ervan', () => {
   const maak = (n) => { const st = standNieuw(); standBijwerken(st, rondeVan(st, gelezen(Array.from({ length: n }, (_, i) => tz('abc', 'naam', 't' + i, 10 + i, [], P1))))); return { st, h: gelezen([tz('abc', 'naam', 'eind', 10 + n + 5, Array.from({ length: n }, (_, i) => sk(10 + ((i * 7919) % n))), P2)]) }; };
   const klein = maak(1500), groot = maak(6000); let s = null;
-  const t1 = beste(5, () => rondeVan(klein.st, klein.h)), t4 = beste(5, () => { s = stappen(() => rondeVan(groot.st, groot.h)); }), na = rondeVan(groot.st, groot.h).records.get('abc');
+  const t1 = beste(5, () => rondeVan(klein.st, klein.h)), t4 = beste(5, () => { s = stappen(() => rondeVan(groot.st, groot.h)); }), na = R(rondeVan(groot.st, groot.h)).get('abc');
   return (andereVersies(na, 'naam').length === 0 && genoemdeSleutels(na, 'naam').length === 6000 && s.rk <= 1 && s.rs === 1 && s.rz <= 6000 * 4 && t4 <= 9 * t1 + 5) || 'kwart ' + t1.toFixed(2) + ' ms, heel ' + t4.toFixed(2) + ' ms; ' + s.rk + ' kopieën, ' + s.rz + ' keer zoeken';
 });
 controle('tekst: een lange voort gaat in één gang bij de genoemde sleutels en de rij blijft op volgorde: daarna wordt elke genoemde sleutel nog herkend, in elke volgorde van binnenkomst', () => {
@@ -747,9 +758,9 @@ controle('stappen: een voort lezen kost per verwijzing evenveel, hoe lang hij oo
   return (h.h.vt.length === 32000 && h.overgeslagen === 0 && t4 <= 40 * t1 + 5) || '4.000: ' + t1.toFixed(2) + ' ms, 64.000: ' + t4.toFixed(2) + ' ms, ' + h.h.vt.length + ' verwijzingen';
 }));
 controle('tekst boven een wachtlaag: een eigen tekst erbij op de wachtlaag geeft hetzelfde beeld als alles in één keer, en de stand en de oude laag blijven zoals ze waren', () => {
-  const st = standVan([nieuw('abc', 'item', { naam: 'een' }, 5), tz('abc', 'naam', 'twee', 6, [sk(5)], P2)]), voor = tekst(st.records), w1 = wachtlaagVan(st, gelezen([tz('abc', 'naam', 'drie', 7, [sk(6, P2)])])), l1 = tekst(w1.records);
+  const st = standVan([nieuw('abc', 'item', { naam: 'een' }, 5), tz('abc', 'naam', 'twee', 6, [sk(5)], P2)]), voor = tekst(R(st)), w1 = wachtlaagVan(st, gelezen([tz('abc', 'naam', 'drie', 7, [sk(6, P2)])])), l1 = tekst(R(w1));
   const w2 = wachtlaagErbij(st, w1, gelezen([tz('abc', 'naam', 'vier', 8, [sk(7)]), noem('abc', 'notitie', [sk(2)], 8)]));
-  return gelijk([tv(w1.records, 'abc', 'naam'), tv(w2.records, 'abc', 'naam'), tv(w2.records, 'abc', 'notitie'), tekst(st.records) === voor, tekst(w1.records) === l1, tv(st.records, 'abc', 'naam')].join(' || '),
+  return gelijk([tv(R(w1), 'abc', 'naam'), tv(R(w2), 'abc', 'naam'), tv(R(w2), 'abc', 'notitie'), tekst(R(st)) === voor, tekst(R(w1)) === l1, tv(R(st), 'abc', 'naam')].join(' || '),
     ['drie@' + sk(7) + ' |  | ' + [sk(5), sk(6, P2)].join(), 'vier@' + sk(8) + ' |  | ' + [sk(5), sk(6, P2), sk(7)].sort().join(), '(leeg) |  | ' + sk(2), 'true', 'true', 'twee@' + sk(6, P2) + ' |  | ' + sk(5)].join(' || '));
 });
 
@@ -792,11 +803,11 @@ controle('vinkjes: toepassen: een vink zet per vakje het vinkveld met de sleutel
 });
 controle('vinkjes: de vinkvelden staan in een eigen deel van het record: een tik kopieert de gewone velden en de tekst niet, en een wijziging van een gewoon veld of van de tekst kopieert de vinkvelden niet (geteld); alles bevroren', () => {
   const v = { notitie: '[ ] melk\n[ ] ei' }; for (let i = 0; i < 300; i++) v['veld' + i] = 'a';
-  const ruw = [nieuw('abc', 'item', v, 5), vk('abc', Array.from({ length: 300 }, (_, i) => [H_BROOD, i + 1, i % 2]), 6)], st = standVan(ruw), r0 = st.records.get('abc'); let r1, r2, r3;
-  const k1 = metTelling(() => { r1 = rondeVan(st, gelezen([vk('abc', [[H_MELK, 1, 1]], 9)])).records.get('abc'); }), k2 = metTelling(() => { r2 = rondeVan(st, gelezen([zet('abc', 'veld7', 'b', 9)])).records.get('abc'); }), k3 = metTelling(() => { r3 = rondeVan(st, gelezen([tz('abc', 'notitie', 'x', 9, [sk(5)])])).records.get('abc'); });
+  const ruw = [nieuw('abc', 'item', v, 5), vk('abc', Array.from({ length: 300 }, (_, i) => [H_BROOD, i + 1, i % 2]), 6)], st = standVan(ruw), r0 = R(st).get('abc'); let r1, r2, r3;
+  const k1 = metTelling(() => { r1 = R(rondeVan(st, gelezen([vk('abc', [[H_MELK, 1, 1]], 9)]))).get('abc'); }), k2 = metTelling(() => { r2 = R(rondeVan(st, gelezen([zet('abc', 'veld7', 'b', 9)]))).get('abc'); }), k3 = metTelling(() => { r3 = R(rondeVan(st, gelezen([tz('abc', 'notitie', 'x', 9, [sk(5)])]))).get('abc'); });
   const vijftig = gelezen(Array.from({ length: 50 }, (_, i) => vk('abc', [[H_EI, i + 1, 1]], 10 + i))), k4 = metTelling(() => rondeVan(st, vijftig)); // vijftig tikken in één ronde: de vinkvelden één keer gekopieerd
-  const poging = gooit(() => { 'use strict'; r1.vink = new Map(); }), drie = r1.vink.get('vink.' + H_MELK + '.1'); // deze regel zelf: alleen om te zien wat gedeeld en bevroren is
-  return gelijk([veldNamen(r0).length, k1, r1.velden === r0.velden, r1.tekst === r0.tekst, r1.vink !== r0.vink, r0.vink.size, r1.vink.size, k2, r2.vink === r0.vink, r2.velden !== r0.velden, k3, r3.vink === r0.vink, r3.velden === r0.velden, Object.isFrozen(drie), poging.indexOf('andere fout') === 0, veld(st.records, 'abc', 'vink.' + H_MELK + '.1'), k4].join(), '602,1,true,true,true,300,301,1,true,true,0,true,true,true,true,(geen),1');
+  const poging = gooit(() => { 'use strict'; I(r1).vink = new Map(); }), drie = I(r1).vink.get('vink.' + H_MELK + '.1'); // deze regel zelf: alleen om te zien wat gedeeld en bevroren is
+  return gelijk([veldNamen(r0).length, k1, I(r1).velden === I(r0).velden, I(r1).tekst === I(r0).tekst, I(r1).vink !== I(r0).vink, I(r0).vink.size, I(r1).vink.size, k2, I(r2).vink === I(r0).vink, I(r2).velden !== I(r0).velden, k3, I(r3).vink === I(r0).vink, I(r3).velden === I(r0).velden, Object.isFrozen(drie), poging.indexOf('andere fout') === 0, veld(R(st), 'abc', 'vink.' + H_MELK + '.1'), k4].join(), '602,1,true,true,true,300,301,1,true,true,0,true,true,true,true,(geen),1');
 });
 controle('vinkjes: getoond wordt per vakje de stand van het vinkveld als dat een sleutel heeft (ook als het uit staat), anders de stand in de tekst; een andere versie toont zijn eigen tekst (S12, D3)', () => {
   const s = metNotitie('[ ] melk\n[x] ei\n[x] melk\ntekst\n[ ] brood', [vk('abc', [[H_MELK, 1, 1], [H_EI, 1, 0], [H_BROOD, 2, 1], [H_EI, 7, 1]], 6), tz('abc', 'notitie', '[x] melk\n[ ] brood', 4)]), r = s.get('abc'), andere = andereVersies(r, 'notitie')[0];
@@ -874,7 +885,7 @@ controle('vinkjes, review 15: waarmee het bewerkscherm opent komt uit één func
     [true, true, JSON.stringify('  [x] melk  \n[X] ei\n[ ] brood\ngewoon [ ] x\n[ ] melk'), 4, '', 0, true, 'basis,tekst'].join(' | '));
 });
 /* == Volgorde (stap A2c; regeltabel V) == */
-const deeltTekst = (a, b) => a.tekst === b.tekst && a.vink === b.vink && a.velden !== b.velden;
+const deeltTekst = (a, b) => I(a).tekst === I(b).tekst && I(a).vink === I(b).vink && I(a).velden !== I(b).velden;
 const vg = (o, ids, h, p) => Object.assign({ a: 'volgorde', o, h }, ids === undefined ? {} : { ids }, p ? { p } : {});
 controle('volgorde lezen: van een id dat vaker genoemd is telt alleen de laatste plek; een element dat geen geldig id is vervalt alleen zelf en wordt gemeld met zijn plek; de rest krijgt plek 1, 2, 3 zonder gaten; de gelezen handeling draagt de ids één keer, bevroren, met zijn plek in het bestand (V1 tot V3)', () => {
   const r = handelingLees(vg('abc', ['kk9', 'abd', '0abc', 'kk9', 7, 'x1y2z3', 'abd', ['abe'], 'AB', 'abc.2026-12-19'], 6), P1, 4), h = r.h;
@@ -911,7 +922,7 @@ controle('volgorde toepassen: elke volgorde van binnenkomst en elke opdeling in 
   const hs = gelezen(ruwe), basis = tekst(pas(new Map(), hs)), r = toeval(ZAAD + 17000);
   for (let i = 0; i < 200; i++) {
     const g = r.schud(hs.slice()), knip = r.tot(g.length + 1), st = standNieuw(); standBijwerken(st, rondeVan(st, g.slice(0, knip))); standBijwerken(st, rondeVan(st, g.slice(knip))); standBijwerken(st, rondeVan(st, g));
-    if (tekst(st.records) !== basis) return 'een andere volgorde of opdeling geeft een andere stand (poging ' + i + ')';
+    if (tekst(R(st)) !== basis) return 'een andere volgorde of opdeling geeft een andere stand (poging ' + i + ')';
   }
   const eind = pas(new Map(), hs), tweeling = gelezen([vg('000', ['abc', 'abd'], 8), vg('000', ['abd', 'abc'], 8)]), tw = afspelen(new Map(), tweeling), twS = metLaag(new Map(), tw.laag);
   return gelijk([veld(eind, 'abc', 'volgorde'), veld(eind, 'abd', 'volgorde'), veld(eind, 'abe', 'volgorde'), tw.gelijkeSleutels, veld(twS, 'abc', 'volgorde'), veld(twS, 'abd', 'volgorde'), tekst(pas(new Map(), hs)) === orakel(hs) || 'orakel anders'].join(' | '), ['|9|' + P3, '000 2|8|' + P2, '000 1|8|' + P2, 2, '000 2|8|' + P1, '000 2|8|' + P1, true].join(' | '));
@@ -919,7 +930,7 @@ controle('volgorde toepassen: elke volgorde van binnenkomst en elke opdeling in 
 controle('volgorde: regelToe weigert een volgorde (die raakt meer dan één record); in de wachtlaag en in een ronde werkt hij gewoon; een record van buiten de kern wordt ook hier geweigerd', () => {
   const st = standVan([nieuw('abc', 'lijst', {}, 1), nieuw('abd', 'lijst', {}, 2)]), h = gelezen([vg('kk9', ['abd', 'abc'], 9)])[0], laag = wachtlaagVan(st, [h]);
   const vreemd = new Map([['abc', { id: 'abc', velden: new Map(), tekst: new Map(), vink: new Map() }]]);
-  return gelijk([gooit(() => regelToe(st.records.get('abc'), h)), gooit(() => regelToe(undefined, h)), veldWaarde(recordVan(st, laag, 'abc'), 'volgorde'), veldWaarde(recordVan(st, laag, 'abd'), 'volgorde'), veldWaarde(st.records.get('abc'), 'volgorde'), laag.gewijzigd.slice().sort().join(), gooit(() => afspelen(vreemd, [h]))].join(' | '),
+  return gelijk([gooit(() => regelToe(R(st).get('abc'), h)), gooit(() => regelToe(undefined, h)), veldWaarde(recordVan(st, laag, 'abc'), 'volgorde'), veldWaarde(recordVan(st, laag, 'abd'), 'volgorde'), veldWaarde(R(st).get('abc'), 'volgorde'), laag.gewijzigd.slice().sort().join(), gooit(() => afspelen(vreemd, [h]))].join(' | '),
     ['een volgorde raakt meer dan é', 'een volgorde raakt meer dan é', 'kk9 2', 'kk9 1', '', 'abc,abd', 'een stand neemt alleen record'].join(' | '));
 });
 controle('volgorde, review 16, regels zonder eigen geval: alleen een geërfde ids telt niet (O4); de grens van 9999 telt ook de ongeldige elementen; een volgorde van meer dan 999 ids zet ook de hoge plekken; twee losse tweede halftekens in de hash zijn twee keer U+FFFD (U4)', () => {
@@ -942,7 +953,7 @@ controle('een volgorde groeit recht mee, ook in de mutatieloop en met veel dubbe
 controle('prestatienorm 6, volgorde: een volgorde van 9.999 ids lezen binnen 15 ms en toepassen op 9.999 bestaande records binnen 50 ms; 1.000 volgordes van 50 ids in losse rondes binnen 250 ms; een volgorde kopieert de tekst en de vinkjes van een record niet', () => {
   const { handelingLees, handelingenLees, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, veldNamen, veldWaarde, genoemdeSleutels, andereVersies, gelezen, afspelen, pas, standVan, veld, tekst } = LK; // de kern zoals de app hem laadt
   const ids = Array.from({ length: 9999 }, (_, i) => 'id' + (i + 100000).toString(36)), st = standVan(ids.map((id, i) => nieuw(id, 'lijst', { naam: 'Lijst ' + i, fav: '1', 'vink.0123abcd.1': '1' }, 1000 + i))), ruw = vg('000', ids.slice().reverse(), 50000);
-  const tLees = beste(5, () => handelingLees(ruw, P1)), h = handelingLees(ruw, P1).h, tPas = beste(5, () => rondeVan(st, [h])), na = rondeVan(st, [h]).records.get(ids[0]), voor = st.records.get(ids[0]);
+  const tLees = beste(5, () => handelingLees(ruw, P1)), h = handelingLees(ruw, P1).h, tPas = beste(5, () => rondeVan(st, [h])), na = R(rondeVan(st, [h])).get(ids[0]), voor = R(st).get(ids[0]);
   const klein = gelezen(Array.from({ length: 1000 }, (_, k) => vg('000', ids.slice(k * 7, k * 7 + 50), 60000 + k))); let tLos = Infinity;
   for (let k = 0; k < 3; k++) { const s2 = standVan(ids.slice(0, 7100).map((id, i) => nieuw(id, 'lijst', {}, 1000 + i))); const t0 = process.hrtime.bigint(); for (const x of klein) standBijwerken(s2, rondeVan(s2, [x])); tLos = Math.min(tLos, Number(process.hrtime.bigint() - t0) / 1e6); }
   if (process.env.METING) console.log('      meting 8: een volgorde van 9.999 ids: lezen ' + tLees.toFixed(2) + ' ms, toepassen ' + tPas.toFixed(1) + ' ms; 1.000 volgordes van 50 ids in losse rondes ' + tLos.toFixed(1) + ' ms');
@@ -987,19 +998,19 @@ controle('vinkjes, zoals een correcte app ze maakt (drie apparaten, ongelijk bij
 /* Alleen gelezen handelingen (besluit review 13). */
 controle('toepassen neemt alleen een handeling aan die door handelingLees is gegaan: een ruwe handeling, een kopie van een gelezen handeling en een nagemaakte worden geweigerd, in regelToe, rondeVan, wachtlaagVan en wachtlaagErbij; de stand blijft zoals hij was', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), goed = gelezen([zet('abc', 'prio', 'hoog', 6)])[0], ruw = zet('abc', 'prio', 'hoog', 6), kopie = JSON.parse(JSON.stringify(goed)), nep = Object.assign({}, goed), fout = { a: 'zet', id: 'abc', v: 'prio', w: 'paars', h: 7, p: P1 };
-  const voor = tekst(st.records), laag = wachtlaagVan(st, [goed]), uit = [];
+  const voor = tekst(R(st)), laag = wachtlaagVan(st, [goed]), uit = [];
   for (const h of [ruw, kopie, nep, fout, null, 'zet']) uit.push([gooit(() => regelToe(null, h)), gooit(() => rondeVan(st, [goed, h])), gooit(() => wachtlaagVan(st, [h])), gooit(() => wachtlaagErbij(st, laag, [h]))].every((x) => x === 'deze handeling is niet geleze') ? 'nee' : 'ja');
-  return gelijk([uit.join(''), gooit(() => regelToe(null, goed)), gooit(() => rondeVan(st, [goed])), handelingLees(ruw, P1).h !== ruw, tekst(st.records) === voor, st.telling].join(), 'neeneeneeneeneenee,geen fout,geen fout,true,true,1');
+  return gelijk([uit.join(''), gooit(() => regelToe(null, goed)), gooit(() => rondeVan(st, [goed])), handelingLees(ruw, P1).h !== ruw, tekst(R(st)) === voor, T(st)].join(), 'neeneeneeneeneenee,geen fout,geen fout,true,true,1');
 });
 controle('een eigen wijziging gaat dezelfde weg als een gelezen logbestand: wat handelingLees afkeurt, kan de schrijver niet in zijn eigen stand krijgen', () => {
   const st = standVan([nieuw('abc', 'item', {}, 5)]), pogingen = [zet('abc', 'prio', 'paars', 9), zet('abc', 'datum', '2026-02-30', 9), zet('0abc', 'prio', 'hoog', 9), zet('abc', 'prio', 'hoog', SYNC_HLC_MAX + 1), nieuw('abd', 'doos', {}, 9)];
   const uit = pogingen.map((x) => { const r = handelingLees(x, P1); return r.h ? 'geldig' : gooit(() => wachtlaagVan(st, [x])); });
   return gelijk(uit.join('|'), Array(5).fill('deze handeling is niet geleze').join('|'));
 });
-const drietal = (rec, v) => rec.velden.get(v); // deze regel zelf: alleen om te zien dat het drietal van een veld bevroren is
+const drietal = (rec, v) => I(rec).velden.get(v); // deze regel zelf: alleen om te zien dat het drietal van een veld bevroren is
 controle('wat de kern teruggeeft is bevroren: een gelezen handeling met zijn velden, een record en het drietal van een veld, uit regelToe, een ronde en een wachtlaag; een poging tot wijzigen verandert niets', () => {
   const hs = gelezen([nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abc', 'datum', '2026', 6)]), los = handelingLees(zet('abd', 'fav', '1', 7), P1).h, st = standNieuw(), r = rondeVan(st, hs); standBijwerken(st, r);
-  const w = wachtlaagVan(st, [los]), rec = st.records.get('abc'), uitRegel = regelToe(null, los), dingen = [hs[0], hs[0].v, hs[1], los, rec, drietal(rec, 'prio'), drietal(rec, 'soort'), uitRegel, drietal(uitRegel, 'fav'), w.records.get('abd'), drietal(w.records.get('abd'), 'fav'), r, w];
+  const w = wachtlaagVan(st, [los]), rec = R(st).get('abc'), uitRegel = regelToe(null, los), dingen = [hs[0], hs[0].v, hs[1], los, rec, drietal(rec, 'prio'), drietal(rec, 'soort'), uitRegel, drietal(uitRegel, 'fav'), R(w).get('abd'), drietal(R(w).get('abd'), 'fav'), r, w];
   const poging = gooit(() => { 'use strict'; drietal(rec, 'prio')[0] = 'laag'; }), poging2 = gooit(() => { 'use strict'; hs[0].v.prio = 'laag'; }), poging3 = gooit(() => { 'use strict'; rec.id = 'abd'; });
   return gelijk([dingen.map((x) => (Object.isFrozen(x) ? 'j' : 'n')).join(''), poging.indexOf('andere fout') === 0, poging2.indexOf('andere fout') === 0, poging3.indexOf('andere fout') === 0, veldWaarde(rec, 'prio'), hs[0].v.prio, rec.id].join(), 'jjjjjjjjjjjjj,true,true,true,hoog,hoog,abc');
 });
@@ -1019,7 +1030,7 @@ controle('lezen telt alleen de eigen eigenschappen van een element: wat het van 
 controle('wat de kern teruggeeft, deelt niets met de ruwe invoer: de ruwe handeling daarna wijzigen verandert de gelezen handeling en de stand niet', () => {
   const ruw = nieuw('abc', 'item', { prio: 'hoog' }, 5), h = handelingLees(ruw, P1).h, st = standNieuw(); standBijwerken(st, rondeVan(st, [h]));
   ruw.v.prio = 'laag'; ruw.v.fav = '1'; ruw.id = 'abd'; ruw.h = 99;
-  return gelijk([h.id, h.h, h.v.prio, Object.keys(h.v).join(), veld(st.records, 'abc', 'prio'), st.records.has('abd')].join(), 'abc,5,hoog,prio,hoog|5|' + P1 + ',false');
+  return gelijk([h.id, h.h, h.v.prio, Object.keys(h.v).join(), veld(R(st), 'abc', 'prio'), R(st).has('abd')].join(), 'abc,5,hoog,prio,hoog|5|' + P1 + ',false');
 });
 controle('een record met veel velden wordt per ronde hooguit één keer gekopieerd, hoe vaak het ook gewijzigd wordt (geteld, niet geklokt); regelToe kopieert elke keer', () => {
   const v = {}; for (let i = 0; i < 300; i++) v['veld' + i] = 'a';
@@ -1094,10 +1105,10 @@ controle('referentie 1, de stand uit ruwe handelingen: kern en referentie komen 
   for (let i = 0; i < 400; i++) {
     const extra = i % 10 === 9 ? 'onbekend' : undefined, prof = [P1, P2, P3, 'omzet'][i % 4], ruw = gen(toeval(ZAAD + 11000 + i), 80, extra), k = handelingenLees(ruw, prof), rf = REF.leesLog(ruw, prof), st = standNieuw();
     standBijwerken(st, rondeVan(st, k.hs));
-    if (kernStandTekst(st.records) !== REF.standTekst(REF.stand(rf.geldig))) return 'ZAAD=' + (ZAAD + 11000 + i) + ' (' + (extra || 'gewoon') + '): de stand verschilt';
+    if (kernStandTekst(R(st)) !== REF.standTekst(REF.stand(rf.geldig))) return 'ZAAD=' + (ZAAD + 11000 + i) + ' (' + (extra || 'gewoon') + '): de stand verschilt';
     if (k.toepasbaar !== rf.toepasbaar || k.rommel !== rf.rommel || k.hs.length !== rf.geldig.length || k.overgeslagen !== rf.overgeslagen || JSON.stringify(k.overgeslagenBij.map((x) => [x.i, x.aantal])) !== JSON.stringify(rf.overgeslagenBij)) return 'ZAAD=' + (ZAAD + 11000 + i) + ': toepasbaar ' + k.toepasbaar + '/' + rf.toepasbaar + ', rommel ' + k.rommel + '/' + rf.rommel + ', geldig ' + k.hs.length + '/' + rf.geldig.length + ', overgeslagen ' + k.overgeslagen + '/' + rf.overgeslagen;
     if (!extra && !k.toepasbaar) return 'ZAAD=' + (ZAAD + 11000 + i) + ': een gewoon bestand is niet toepasbaar';
-    if (st.records.size > 3) metRecords++;
+    if (R(st).size > 3) metRecords++;
   }
   return metRecords > 300 || 'te weinig runs met een gevulde stand: ' + metRecords;
 });
@@ -1270,7 +1281,7 @@ controle('elke snede geeft dezelfde stand als alles in één keer, ook als het t
 controle('in rondes met een laag erboven komt dezelfde stand uit als alles in één keer, en gewijzigd noemt precies de records die die ronde anders werden: 200 runs', () => {
   for (let i = 0; i < 200; i++) {
     const r = toeval(ZAAD + 4500 + i), hs = handelingenLees(gen(r, 90), P1).hs, k = r.tot(hs.length + 1), m = k + r.tot(hs.length - k + 1), basis = pas(new Map(), hs.slice(0, k));
-    const st = standNieuw(basis), w1 = wachtlaagVan(st, hs.slice(k, m)), w2 = wachtlaagErbij(st, w1, hs.slice(m)), u1 = { laag: w1.records }, u2 = { laag: w2.records, gewijzigd: w2.gewijzigd }, zaad = 'ZAAD=' + (ZAAD + 4500 + i);
+    const st = standNieuw(basis), w1 = wachtlaagVan(st, hs.slice(k, m)), w2 = wachtlaagErbij(st, w1, hs.slice(m)), u1 = { laag: R(w1) }, u2 = { laag: R(w2), gewijzigd: w2.gewijzigd }, zaad = 'ZAAD=' + (ZAAD + 4500 + i);
     if (tekst(metLaag(basis, u2.laag)) !== tekst(pas(new Map(), hs))) return zaad + ', snedes ' + k + ' en ' + m;
     const voor = metLaag(basis, u1.laag), na = metLaag(basis, u2.laag), anders = [...na.keys()].filter((id) => !voor.has(id) || tekst(new Map([[id, voor.get(id)]])) !== tekst(new Map([[id, na.get(id)]]))).sort().join();
     if (u2.gewijzigd.slice().sort().join() !== anders) return zaad + ': gewijzigd ' + u2.gewijzigd.join() + ' / echt anders ' + anders;
@@ -1306,9 +1317,9 @@ controle('geen record verdwijnt en geen veld verdwijnt, in geen enkele run; een 
 controle('toepassen op bevroren invoer gooit geen fout en wijzigt niets (regel A9): 100 runs', () => {
   for (let i = 0; i < 100; i++) {
     const r = toeval(ZAAD + 6000 + i), hs = bevries(handelingenLees(gen(r, 60), P1).hs), s1 = bevries(pas(new Map(), hs.slice(0, 30))), voor = tekst(s1);
-    const st = standNieuw(s1), w1 = wachtlaagVan(st, hs.slice(30, 45)), l1 = bevries(w1.records), lvoor = tekst(l1);
+    const st = standNieuw(s1), w1 = wachtlaagVan(st, hs.slice(30, 45)), l1 = bevries(R(w1)), lvoor = tekst(l1);
     rondeVan(st, hs.slice(30)); rondeVan(st, hs); wachtlaagErbij(st, w1, hs.slice(45)); wachtlaagErbij(st, w1, hs); momentopname(st, w1); momentopname(st, rondeVan(st, hs)); momentopname(st);
-    if (tekst(s1) !== voor || tekst(l1) !== lvoor || st.telling !== 0) return 'ZAAD=' + (ZAAD + 6000 + i);
+    if (tekst(s1) !== voor || tekst(l1) !== lvoor || T(st) !== 0) return 'ZAAD=' + (ZAAD + 6000 + i);
   }
   return true;
 });
@@ -1375,7 +1386,7 @@ controle('prestatienorm 2: 50.000 handelingen op 300 records met elk 500 velden:
   while (zetjes.length < 50000) zetjes.push(zet(r.uit(ids), r.uit(vn), r.uit(['a', 'b', '']), 5000 + zetjes.length, r.uit([P1, P2, P3])));
   const hs = gelezen(zetjes), een = beste(3, () => afspelen(basis, hs));
   const stL = standNieuw(basis); let laagste = 0;
-  const rondes = beste(3, () => { let laag = wachtlaagVan(stL, []); for (let k = 0; k < 100; k++) laag = wachtlaagErbij(stL, laag, hs.slice(k * 500, k * 500 + 500)); laagste = laag.records.size; });
+  const rondes = beste(3, () => { let laag = wachtlaagVan(stL, []); for (let k = 0; k < 100; k++) laag = wachtlaagErbij(stL, laag, hs.slice(k * 500, k * 500 + 500)); laagste = R(laag).size; });
   const klein = beste(5, () => { for (let k = 0; k < 500; k++) afspelen(basis, hs.slice(k, k + 1)); });
   if (process.env.METING) console.log('      meting 2: één ronde ' + een.toFixed(1) + ' ms, 100 rondes bij de wachtlaag ' + rondes.toFixed(1) + ' ms, 500 losse rondes van één handeling ' + klein.toFixed(1) + ' ms');
   return (veldNamen(basis.get('rec100')).length === 501 && laagste === 300 && (!NORM || (een <= 250 && rondes <= GRENS_LAAG && klein <= 50))) || 'één ronde ' + een.toFixed(1) + ' ms, 100 rondes ' + rondes.toFixed(1) + ' ms, 500 losse rondes ' + klein.toFixed(1) + ' ms';
@@ -1385,21 +1396,21 @@ controle('prestatienorm 4, tekst: 5.000 opeenvolgende wijzigingen van één noti
   const maak = (n) => gelezen([nieuw('abc', 'item', { notitie: 'x'.repeat(2000) }, 1)].concat(Array.from({ length: n }, (_, i) => tz('abc', 'notitie', 'y'.repeat(1990) + String(1000000 + i), 2 + i, [sk(1 + i)]))));
   const hs = maak(5000); let los = Infinity, een = Infinity, groot = Infinity, eind = null;
   for (let k = 0; k < 3; k++) {
-    const st = standNieuw(); let t0 = process.hrtime.bigint(); for (const h of hs) standBijwerken(st, rondeVan(st, [h])); los = Math.min(los, Number(process.hrtime.bigint() - t0) / 1e6); eind = st.records.get('abc');
+    const st = standNieuw(); let t0 = process.hrtime.bigint(); for (const h of hs) standBijwerken(st, rondeVan(st, [h])); los = Math.min(los, Number(process.hrtime.bigint() - t0) / 1e6); eind = R(st).get('abc');
     const st2 = standNieuw(); t0 = process.hrtime.bigint(); standBijwerken(st2, rondeVan(st2, hs)); een = Math.min(een, Number(process.hrtime.bigint() - t0) / 1e6);
-    if (tekst(st.records) !== tekst(st2.records)) return 'los en in één ronde geven een andere stand';
+    if (tekst(R(st)) !== tekst(R(st2))) return 'los en in één ronde geven een andere stand';
   }
   const veel = maak(50000), st3 = standNieuw(), t0 = process.hrtime.bigint(); standBijwerken(st3, rondeVan(st3, veel)); // pas hier gemaakt: 50.000 grote handelingen in het geheugen maken de losse rondes hierboven trager
   groot = Number(process.hrtime.bigint() - t0) / 1e6;
   if (process.env.METING) console.log('      meting 5: 5.000 tekstwijzigingen in losse rondes ' + los.toFixed(1) + ' ms, in één ronde ' + een.toFixed(1) + ' ms; 50.000 in één ronde ' + groot.toFixed(1) + ' ms');
-  return (genoemdeSleutels(eind, 'notitie').length === 5000 && andereVersies(eind, 'notitie').length === 0 && veldWaarde(eind, 'notitie').slice(-7) === '1004999' && genoemdeSleutels(st3.records.get('abc'), 'notitie').length === 50000 && (!NORM || (los <= 600 && een <= 250 && groot <= 1000)))
+  return (genoemdeSleutels(eind, 'notitie').length === 5000 && andereVersies(eind, 'notitie').length === 0 && veldWaarde(eind, 'notitie').slice(-7) === '1004999' && genoemdeSleutels(R(st3).get('abc'), 'notitie').length === 50000 && (!NORM || (los <= 600 && een <= 250 && groot <= 1000)))
     || 'losse rondes ' + los.toFixed(1) + ' ms, één ronde ' + een.toFixed(1) + ' ms, 50.000 in één ronde ' + groot.toFixed(1) + ' ms';
 });
 const vakjesNotitie = (n) => Array.from({ length: n }, (_, i) => '[' + (i % 3 ? ' ' : 'x') + '] regel ' + (i % 500) + ' ' + 'tekst '.repeat(6)).join('\n');
 const losStand = (ruwe) => LK.standVan(ruwe);
 controle('prestatienorm 5, vinkjes, op de kern zoals de app hem laadt: een notitie van 100.000 tekens met 2.000 vakjes: de getoonde vakjes binnen 5 ms, openen (tekst en basis samen) binnen 5 ms, opslaan (de vink en de vergelijking) binnen 12 ms; een hele tik (het vakje teruggeven, de handeling lezen, bij de wachtlaag zetten en opnieuw tonen) binnen 5 ms; 5.000 tikken toepassen in losse rondes binnen 100 ms op 100 vakjes zonder eerdere vinkjes en binnen 1,5 s op alle 2.000 (waarvan 999 al een vinkveld hebben), zonder de gewone velden of de tekst te kopiëren', () => {
   const notitie = vakjesNotitie(2000).slice(0, 100000), vak = LOS.vakjesVanTekst(notitie).filter((v) => v.volgnr);
-  const st = losStand([nieuw('abc', 'item', { notitie }, 5), vk('abc', vak.slice(0, 999).map((v, i) => [v.regel, v.volgnr, i % 2]), 6)]), rec = st.records.get('abc');
+  const st = losStand([nieuw('abc', 'item', { notitie }, 5), vk('abc', vak.slice(0, 999).map((v, i) => [v.regel, v.volgnr, i % 2]), 6)]), rec = R(st).get('abc');
   const t1 = beste(7, () => LOS.getoondeVakjes(rec)), t2 = beste(7, () => LOS.notitieOpenen(rec)), open = LOS.notitieOpenen(rec), anders = open.tekst.replace(/\[ \] regel 7 /g, '[x] regel 7 ');
   let kOp = 0; const t5 = beste(7, () => { kOp = LOS.vinkBijOpslaan(anders, open.basis).length + (LOS.alleenVakjesAnders(anders, open.tekst) ? 1 : 0); });
   /* Een hele tik zoals het scherm hem doet, op de wachtlaag. */
@@ -1408,7 +1419,7 @@ controle('prestatienorm 5, vinkjes, op de kern zoals de app hem laadt: een notit
   let kop = 0;
   const tikTijd = (aantal, begin) => {
     const tikken = LOS.handelingenLees(Array.from({ length: 5000 }, (_, i) => vk('abc', [[vak[i % aantal].regel, vak[i % aantal].volgnr, i % 2]], 10 + i)), P1).hs; let t = Infinity;
-    for (let k = 0; k < 3; k++) { const s2 = losStand([nieuw('abc', 'item', { notitie }, 5), vk('abc', vak.slice(0, begin).map((v) => [v.regel, v.volgnr, 0]), 6)].slice(0, begin ? 2 : 1)), r0 = s2.records.get('abc'); const t0 = process.hrtime.bigint(); for (const h of tikken) LOS.standBijwerken(s2, LOS.rondeVan(s2, [h])); t = Math.min(t, Number(process.hrtime.bigint() - t0) / 1e6); const r1 = s2.records.get('abc'); if (r1.velden !== r0.velden || r1.tekst !== r0.tekst || r1 === r0) kop++; }
+    for (let k = 0; k < 3; k++) { const s2 = losStand([nieuw('abc', 'item', { notitie }, 5), vk('abc', vak.slice(0, begin).map((v) => [v.regel, v.volgnr, 0]), 6)].slice(0, begin ? 2 : 1)), r0 = R(s2).get('abc'); const t0 = process.hrtime.bigint(); for (const h of tikken) LOS.standBijwerken(s2, LOS.rondeVan(s2, [h])); t = Math.min(t, Number(process.hrtime.bigint() - t0) / 1e6); const r1 = R(s2).get('abc'); if (I(r1).velden !== I(r0).velden || I(r1).tekst !== I(r0).tekst || r1 === r0) kop++; }
     return t;
   };
   const t3 = tikTijd(100, 0), t4 = tikTijd(vak.length, 999);
@@ -1435,9 +1446,9 @@ controle('prestatienorm 3, het echte patroon: 500 rondes van één handeling op 
   for (let k = 0; k < 3; k++) {
     zet0(); const t0 = process.hrtime.bigint(); let laag = wachtlaagVan(st, wachtend);
     for (const h of hs) { standBijwerken(st, rondeVan(st, [h])); laag = wachtlaagVan(st, wachtend); if (recordVan(st, laag, h.id) === undefined) return 'record weg'; }
-    t = Math.min(t, Number(process.hrtime.bigint() - t0) / 1e6); if (laag.records.size !== 20 || st.telling !== 501) return 'laag ' + laag.records.size + ', telling ' + st.telling;
+    t = Math.min(t, Number(process.hrtime.bigint() - t0) / 1e6); if (R(laag).size !== 20 || T(st) !== 501) return 'laag ' + R(laag).size + ', telling ' + T(st);
   }
-  const stand = st.records;
+  const stand = R(st);
   if (process.env.METING) console.log('      meting 3: 500 rondes met bijwerken en een laag van 20 op 50.000 records ' + t.toFixed(1) + ' ms');
   return (stand.size === 50000 && veld(stand, 'id' + (97 + 100000).toString(36), 'prio') === 'laag|900001|' + P2 && (!NORM || t <= 100)) || t.toFixed(1) + ' ms';
 });
@@ -1547,11 +1558,11 @@ const bosje = () => standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map'
 const kin = (b, kn, l) => kindTekst(boomKinderen(b, kn, l));
 controle('de boom na een fout: een ronde met iets erin dat geen record is, wordt gewoon verwerkt (de boom is weergave, de stand de waarheid) en de boom herstelt zich bij de volgende vraag; hetzelfde bij een wachtlaag met zoiets erin: die vraag geeft een fout, de volgende het goede beeld (H1, H2)', () => {
   const st = bosje(), b = boomVan(st); kin(b, 'cxa');
-  const rd = rondeVan(st, gelezen([zet('mpa', 'weg', WEG, 20), zet('mpb', 'prio', 'laag', 21)])), echt = [...rd.records]; rd.records.clear(); rd.records.set('mpq', { rommel: 1 }); for (const [id, r] of echt) rd.records.set(id, r); // de rommel vooraan
-  const fout1 = gooit(() => standBijwerken(st, rd)), metRommel = gooit(() => kin(b, 'cxa')).slice(0, 11); st.records.delete('mpq'); // alleen een test mag zo in de stand schrijven
-  const na1 = [fout1, st.telling, metRommel, gooit(() => kin(b, 'cxa')), kin(b, 'cxa'), kin(b, '0cxa')].join(' | ');
+  const rd = rondeVan(st, gelezen([zet('mpa', 'weg', WEG, 20), zet('mpb', 'prio', 'laag', 21)])), echt = [...R(rd)]; R(rd).clear(); R(rd).set('mpq', { rommel: 1 }); for (const [id, r] of echt) R(rd).set(id, r); // de rommel vooraan
+  const fout1 = gooit(() => standBijwerken(st, rd)), metRommel = gooit(() => kin(b, 'cxa')).slice(0, 11); R(st).delete('mpq'); // alleen een test mag zo in de stand schrijven
+  const na1 = [fout1, T(st), metRommel, gooit(() => kin(b, 'cxa')), kin(b, 'cxa'), kin(b, '0cxa')].join(' | ');
   const st2 = bosje(), b2 = boomVan(st2); kin(b2, 'cxa');
-  const l = wachtlaagVan(st2, gelezen([zet('mpa', 'weg', WEG, 20), zet('mpb', 'prio', 'laag', 21)])); l.records.set('mpq', { rommel: 1 });
+  const l = wachtlaagVan(st2, gelezen([zet('mpa', 'weg', WEG, 20), zet('mpb', 'prio', 'laag', 21)])); R(l).set('mpq', { rommel: 1 });
   const na2 = [gooit(() => kin(b2, 'cxa', l)).slice(0, 11), gooit(() => kin(b2, 'cxa')), kin(b2, 'cxa'), kin(b2, '0cxa')].join(' | ');
   return gelijk(na1 + ' || ' + na2, 'geen fout | 2 | dit is geen | geen fout | ///mpb/0cxa | //lsa//- || dit is geen | geen fout | mpa//mpb//- | ////-'); // een fout van de kern, geen fout van de motor (AE6)
 });
@@ -1560,7 +1571,7 @@ controle('elke vraag aan de boom kijkt zelf door de genoemde wachtlaag, ook als 
   h3.push(boomGeldigePlek(b, 'mpa'), boomGeldigePlek(b, 'mpa', l), boomGeldigePlek(b, 'mpa'), boomInBeeld(b, '0cxa'), boomInBeeld(b, '0cxa', l), boomInBeeld(b, '0cxa'), boomPlaats(b, 'lsa'), boomPlaats(b, 'lsa', l), boomPlaats(b, 'lsa'));
   const st4 = bosje(), l4 = wachtlaagVan(st4, gelezen([zet('mpa', 'weg', WEG, 20)])); naRonde(st4, [zet('ita', 'naam', 'x', 30)]);
   const b4 = boomVan(st4), h4 = [gooit(() => boomPlaats(b4, 'mpa', l4))]; kin(b4, 'cxa'); h4.push(gooit(() => boomGeldigePlek(b4, 'mpa', l4)), gooit(() => boomInBeeld(b4, '0cxa', l4)), gooit(() => boomPlaats(b4, 'mpa', l4)), gooit(() => kin(b4, 'cxa', l4)));
-  const st6 = bosje(), ander = bosje(), b6 = boomVan(st6), vreemd = wachtlaagVan(ander, gelezen([zet('mpa', 'weg', WEG, 20)])), h6 = [gooit(() => kin(b6, 'cxa', vreemd)), gooit(() => boomPlaats(boomVan(bosje()), 'mpa', vreemd)), st6.telling === ander.telling];
+  const st6 = bosje(), ander = bosje(), b6 = boomVan(st6), vreemd = wachtlaagVan(ander, gelezen([zet('mpa', 'weg', WEG, 20)])), h6 = [gooit(() => kin(b6, 'cxa', vreemd)), gooit(() => boomPlaats(boomVan(bosje()), 'mpa', vreemd)), T(st6) === T(ander)];
   const st8 = bosje(), b8 = boomVan(st8), l8 = wachtlaagVan(st8, gelezen([zet('mpa', 'weg', WEG, 20)])), een = boomPlaats(b8, 'lsa', l8), twee = boomPlaats(b8, 'lsa');
   const st9 = bosje(), b9 = boomVan(st9), l9 = wachtlaagVan(st9, gelezen([zet('mpa', 'weg', WEG, 20)])), m9 = wachtlaagVan(st9, gelezen([zet('mpb', 'weg', WEG, 21)])), h8 = [een, twee, boomPlaats(b9, 'lsa', l9), boomPlaats(b9, 'lsa', m9), boomPlaats(b9, 'mpb', m9), kin(b9, 'cxa', m9)];
   const geenLaag = [0, '', false, NaN, 'laag', {}, 7].map((x) => gooit(() => boomPlaats(b8, 'lsa', x))), welGeen = [boomPlaats(b8, 'lsa', null), boomPlaats(b8, 'lsa', undefined)];
@@ -1575,9 +1586,9 @@ controle('de boom: een keten van 6.000 weggegooide lijsten die via hun map naar 
   return gelijk(voor + ' ' + gooit(() => naRonde(st, [zet('mpa', 'weg', WEG, h++)])) + ' ' + gooit(() => boomPlaats(b, 'ita')) + ' ' + boomPlaats(b, 'ita'), '0mpa geen fout geen fout 00cxa');
 });
 controle('een stand is van zichzelf: standNieuw kopieert de Map die hij krijgt, zodat twee standen nooit records delen en een ronde op de ene de andere en zijn boom niet raakt (review 18, K2)', () => {
-  const bron = speel([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2)]), een = standNieuw(bron), twee = standNieuw(een.records), b2 = boomVan(twee); kin(b2, 'cxa');
+  const bron = speel([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2)]), een = standNieuw(bron), twee = standNieuw(R(een)), b2 = boomVan(twee); kin(b2, 'cxa');
   naRonde(een, [nieuw('mpb', 'map', { context: 'cxa' }, 5)]);
-  return gelijk([een.records !== bron, twee.records !== een.records, bron.size, een.records.size, twee.records.size, twee.telling, kin(b2, 'cxa'), kin(boomVan(een), 'cxa'), standNieuw().records.size].join(' | '), [true, true, 2, 3, 2, 0, '//mpa//-', '//mpa,mpb//-', 0].join(' | '));
+  return gelijk([R(een) !== bron, R(twee) !== R(een), bron.size, R(een).size, R(twee).size, T(twee), kin(b2, 'cxa'), kin(boomVan(een), 'cxa'), R(standNieuw()).size].join(' | '), [true, true, 2, 3, 2, 0, '//mpa//-', '//mpa,mpb//-', 0].join(' | '));
 });
 /* Willekeurige handelingen voor een bos: weinig ids per niveau, ouders die kloppen, niet kloppen, ?-ids (ook met twee
    nullen), weggooien en terugzetten, favoriet, prio, volgordes (ook hoge plekken), en met `zwaar` vaker een nieuw met
@@ -1655,16 +1666,16 @@ controle('de boom is van de kern en van één stand: iets anders dan een stand o
   const st = standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('mpb', 'map', { context: 'cxa' }, 3)]), b = boomVan(st), ander = standVan([nieuw('cxa', 'context', {}, 1)]), vreemd = wachtlaagVan(ander, []);
   const fouten = [gooit(() => boomVan(new Map())), gooit(() => boomVan(undefined)), gooit(() => boomVan({ records: new Map(), telling: 0 })), gooit(() => boomKinderen({}, '')), gooit(() => boomPlaats(null, 'cxa')), gooit(() => boomInBeeld(undefined, '000')), gooit(() => boomGeldigePlek(7, 'cxa')),
     gooit(() => boomKinderen({ stand: st, vuil: true }, '')), gooit(() => boomKinderen(b, '', vreemd)), gooit(() => boomKinderen(b, '', { stand: st, telling: 0, records: new Map() }))];
-  const voorRec = [...st.records.values()], k1 = boomKinderen(b, 'cxa'); k1.overige.push('zzz'); k1.overige.length = 0; k1.vraag = 'x';
-  return gelijk(fouten.concat([boomVan(st) === b, boomVan(ander) !== b, kindTekst(boomKinderen(b, 'cxa')), st.records.size, [...st.records.values()].every((r, i) => r === voorRec[i]), st.telling, Object.keys(st).sort().join(),
-    isLevend(st.records.get('cxa')), isLevend(undefined), isLevend(speel([zet('abc', 'prio', 'hoog', 1)]).get('abc')), isLevend(speel([nieuw('abc', 'item', { weg: WEG }, 1)]).get('abc'))]).join(' | '),
+  const voorRec = [...R(st).values()], k1 = boomKinderen(b, 'cxa'); k1.overige.push('zzz'); k1.overige.length = 0; k1.vraag = 'x';
+  return gelijk(fouten.concat([boomVan(st) === b, boomVan(ander) !== b, kindTekst(boomKinderen(b, 'cxa')), R(st).size, [...R(st).values()].every((r, i) => r === voorRec[i]), T(st), Object.keys(st).sort().join(),
+    isLevend(R(st).get('cxa')), isLevend(undefined), isLevend(speel([zet('abc', 'prio', 'hoog', 1)]).get('abc')), isLevend(speel([nieuw('abc', 'item', { weg: WEG }, 1)]).get('abc'))]).join(' | '),
     ['dit is geen stand van standNi', 'dit is geen stand van standNi', 'dit is geen stand van standNi', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'dit is geen boom van boomVan', 'de wachtlaag is verouderd: bo', 'dit is geen wachtlaag van wac',
-      true, true, '//mpa,mpb//-', 3, true, 1, 'records,telling', true, false, false, false].join(' | '));
+      true, true, '//mpa,mpb//-', 3, true, 1, '', true, false, false, false].join(' | ')); // een stand is van buiten een leeg kaartje
 });
 controle('een volgorde die niets verandert, raakt geen record: de ronde is leeg en de records blijven dezelfde (review 16, P2)', () => {
-  const st = standVan([nieuw('abc', 'lijst', {}, 1), nieuw('abd', 'lijst', {}, 2), vg('kk9', ['abd', 'abc'], 9)]), voor = [st.records.get('abc'), st.records.get('abd')], rd = rondeVan(st, gelezen([vg('kk9', ['abd', 'abc'], 9), vg('kk9', ['abc', 'abd'], 8)]));
+  const st = standVan([nieuw('abc', 'lijst', {}, 1), nieuw('abd', 'lijst', {}, 2), vg('kk9', ['abd', 'abc'], 9)]), voor = [R(st).get('abc'), R(st).get('abd')], rd = rondeVan(st, gelezen([vg('kk9', ['abd', 'abc'], 9), vg('kk9', ['abc', 'abd'], 8)]));
   standBijwerken(st, rd);
-  return gelijk([rd.records.size, rd.gewijzigd.length, st.records.get('abc') === voor[0], st.records.get('abd') === voor[1]].join(), '0,0,true,true');
+  return gelijk([R(rd).size, rd.gewijzigd.length, R(st).get('abc') === voor[0], R(st).get('abd') === voor[1]].join(), '0,0,true,true');
 });
 const bosRuw = (n) => {
   const ruw = [], nc = Math.max(1, n / 1000), nm = Math.max(1, n / 100), nl = Math.max(1, n / 10); let h = 1;
@@ -1676,16 +1687,16 @@ const bosRuw = (n) => {
 };
 controle('prestatienorm 7, de boom op 50.000 records (50 contexten, 500 mappen, 5.000 lijsten): opbouwen binnen 250 ms; 5.000 wijzigingen van een item (ook verhuizen en weggooien) in 100 rondes verwerken, met de boom erbij, binnen 200 ms; de kinderen van 1.000 knopen opvragen binnen 15 ms; een lijst weggooien en zijn kinderen opvragen binnen 1 ms (de beste van drie)', () => {
   const { standVan, standNieuw, gelezen, rondeVan, standBijwerken, boomVan, boomKinderen, boomPlaats } = LK; // de kern zoals de app hem laadt
-  const st = standVan(bosRuw(50000)), items = [...st.records.keys()].filter((id) => id.indexOf('it') === 0), lijsten = [...st.records.keys()].filter((id) => id.indexOf('ls') === 0), N = NORM ? 5000 : 200;
-  const tBouw = beste(5, () => boomKinderen(boomVan(standNieuw(st.records)), '')), boom = boomVan(st); boomKinderen(boom, '');
+  const st = standVan(bosRuw(50000)), items = [...R(st).keys()].filter((id) => id.indexOf('it') === 0), lijsten = [...R(st).keys()].filter((id) => id.indexOf('ls') === 0), N = NORM ? 5000 : 200;
+  const tBouw = beste(5, () => boomKinderen(boomVan(standNieuw(R(st))), '')), boom = boomVan(st); boomKinderen(boom, '');
   const hs = gelezen(Array.from({ length: N }, (_, i) => (i % 3 === 0 ? zet(items[i * 7 % items.length], 'lijst', lijsten[i * 13 % lijsten.length], 900000 + i) : i % 3 === 1 ? zet(items[i * 7 % items.length], 'weg', i % 2 ? WEG : '', 900000 + i) : zet(items[i * 7 % items.length], 'prio', 'laag', 900000 + i))));
   /* De norm staat op de rondes mét boom. Dezelfde rondes op een stand zonder boom staan erbij ter vergelijking; het
      verschil van die twee losse metingen schommelt te veel om er een norm op te zetten (review 18, K4). */
   const kaal = standVan(bosRuw(50000)), rondesVan = (s) => { const uit = []; for (let k = 0; k < N; k += 50) uit.push(hs.slice(k, k + 50)); const t0 = process.hrtime.bigint(); for (const deel of uit) standBijwerken(s, rondeVan(s, deel)); return Number(process.hrtime.bigint() - t0) / 1e6; };
   const tKaal = rondesVan(kaal), tMet = rondesVan(st), tItems = Math.max(0, tMet - tKaal); boomKinderen(boom, '');
-  const knopen = lijsten.slice(0, 900).concat(['', 'cxrs', 'mprs', '000'], [...st.records.keys()].filter((id) => id.indexOf('mp') === 0).slice(0, 96)); let kinderen = 0;
+  const knopen = lijsten.slice(0, 900).concat(['', 'cxrs', 'mprs', '000'], [...R(st).keys()].filter((id) => id.indexOf('mp') === 0).slice(0, 96)); let kinderen = 0;
   const tVraag = beste(5, () => { kinderen = 0; for (const k of knopen) { const u = boomKinderen(boom, k); kinderen += u.metPlek.length + u.zonderPlek.length + u.overige.length + u.prioLaag.length; } });
-  const zelfde = boomBeeldKort(boom, knopen, boomKinderen, boomPlaats) === boomBeeldKort(boomVan(standNieuw(new Map(st.records))), knopen, boomKinderen, boomPlaats);
+  const zelfde = boomBeeldKort(boom, knopen, boomKinderen, boomPlaats) === boomBeeldKort(boomVan(standNieuw(new Map(R(st)))), knopen, boomKinderen, boomPlaats);
   let tStruct = Infinity, naWeg = null; // de beste van drie lijsten: één meting kan net een opruimbeurt van de motor treffen
   for (let k = 5; k < 8; k++) { const t1 = process.hrtime.bigint(); standBijwerken(st, rondeVan(st, gelezen([zet(lijsten[k], 'weg', WEG, 990000 + k)]))); naWeg = boomKinderen(boom, lijsten[k]); tStruct = Math.min(tStruct, Number(process.hrtime.bigint() - t1) / 1e6); }
   if (process.env.METING) console.log('      meting 10: de boom op 50.000 records: opbouwen ' + tBouw.toFixed(1) + ' ms, ' + N + ' itemwijzigingen in rondes: ' + tMet.toFixed(1) + ' ms met boom, ' + tKaal.toFixed(1) + ' ms zonder (de boom: ' + tItems.toFixed(1) + ' ms), de kinderen van 1.000 knopen ' + tVraag.toFixed(1) + ' ms (' + kinderen + ' kinderen), een lijst weggooien en opvragen ' + tStruct.toFixed(3) + ' ms');
@@ -1701,7 +1712,7 @@ controle('de boom groeit niet mee met het totaal, ook in de mutatieloop: 20 item
     for (let i = 0; i < 10; i++) ruw.push(nieuw('mp' + i, 'map', { context: 'cxa' }, h++));
     for (let i = 0; i < n / 10; i++) ruw.push(nieuw('ls' + (i + 10000).toString(36), 'lijst', { map: 'mp' + (i % 10) }, h++));
     for (let i = 0; ruw.length < n; i++) ruw.push(nieuw('it' + (i + 100000).toString(36), 'item', { lijst: 'ls' + (i % (n / 10) + 10000).toString(36) }, h++));
-    const st = standVan(ruw), items = [...st.records.keys()].filter((id) => id.indexOf('it') === 0), boom = boomVan(st); boomPlaats(boom, items[0]); const b = [Infinity, Infinity, Infinity, Infinity];
+    const st = standVan(ruw), items = [...R(st).keys()].filter((id) => id.indexOf('it') === 0), boom = boomVan(st); boomPlaats(boom, items[0]); const b = [Infinity, Infinity, Infinity, Infinity];
     for (let keer = 0; keer < 3; keer++) {
       const rd = rondeVan(st, gelezen(Array.from({ length: 20 }, (_, i) => zet(items[(keer * 20 + i) * 7 % items.length], 'weg', (i + keer) % 2 ? WEG : '', 900000 + keer * 1000 + i)))); let t0 = process.hrtime.bigint();
       standBijwerken(st, rd); if (boomPlaats(boom, rd.gewijzigd[0]) === null) return null; b[0] = Math.min(b[0], Number(process.hrtime.bigint() - t0) / 1e6);
@@ -1788,7 +1799,7 @@ controle('afronden, de velden van het gedane item: wat altijd genoemd wordt (ook
 controle('afronden en sturen: alles wat de kern maakt, geldt bij het lezen; daarna is het gedane item afgerond en staat het in zijn lijst, en de actie herhaalt nog; twee profielen die dezelfde keer afronden, maken één gedaan item', () => {
   const st = actieMet({ notitie: 'tekst', 'link.aaaa': 'https://voorbeeld.example/a', linkvolgorde: 'aaaa' }), hs1 = af(st, 'abc', '2027-01-31', T1), hs2 = af(st, 'abc', '2027-01-31', T2, true);
   stuur(st, hs1, 100, P1); stuur(st, hs2, 200, P2);
-  const g = recordVan(st, null, 'abc.2026-12-31'), a = recordVan(st, null, 'abc'), items = [...st.records.keys()].filter((id) => id.indexOf('abc') === 0).join();
+  const g = recordVan(st, null, 'abc.2026-12-31'), a = recordVan(st, null, 'abc'), items = [...R(st).keys()].filter((id) => id.indexOf('abc') === 0).join();
   return gelijk([items, isAfgerond(g), herhaalt(g), herhaalt(a), isAfgerond(a), boomPlaats(boomVan(st), 'abc.2026-12-31'), velden(st, 'abc.2026-12-31', ['klaar', 'volg', 'van', 'herhaalde', 'maanddag', 'link.aaaa']), velden(st, 'abc', ['datum', 'klaar', 'maanddag'])].join(' | '),
     ['abc,abc.2026-12-31', true, false, true, false, 'lsa', 'klaar=' + T2 + ' volg=1 van=abc herhaalde=maand maanddag=31 link.aaaa=https://voorbeeld.example/a', 'datum=2027-01-31 klaar=' + T2 + ' maanddag='].join(' | '));
 });
@@ -1838,7 +1849,7 @@ controle('de grens van drie: een actie met al drie datums in het id rondt af als
   const hs = af(st, diep, '2027-02-28', T1, true), uit = [hkort(hs), hkort(af(st, diep, '2027-02-28', T1, false)), hkort(af(st, 'abd.2026.2026-K1.2026-W01', '2028', T1, true)), hkort(af(st, twee, '2027-02-28', T1)).split(' | ')[0]];
   stuur(st, hs, 100);
   const r = recordVan(st, null, diep);
-  return gelijk(uit.concat([isAfgerond(r), herhaalt(r), st.records.size, hkort(af(st, diep, '2027-02-28'))]).join(' / '),
+  return gelijk(uit.concat([isAfgerond(r), herhaalt(r), R(st).size, hkort(af(st, diep, '2027-02-28'))]).join(' / '),
     [diep + ':herhaal= | ' + diep + ':klaar=' + T1 + ' | ' + diep + ':volg=1 | ' + diep + ':uitgesteld=', diep + ':herhaal= | ' + diep + ':klaar=' + T1 + ' | ' + diep + ':uitgesteld=',
       'abd.2026.2026-K1.2026-W01:herhaal= | abd.2026.2026-K1.2026-W01:klaar=' + T1, twee + '.2027-01-31:nieuw', true, false, 3, ''].join(' / '));
 });
@@ -1897,7 +1908,7 @@ controle('een teruggetikte keer terugzetten uit de prullenbak: de keer staat dan
   stuur(st, af(st, 'abc', '2027-01-07', T1), 100); stuur(st, herhaalTerug(st, null, 'abc.2026-12-31', { weg: T2 }), 200); stuur(st, [zetV('abc.2026-12-31', 'weg', '')], 300);
   const dubbel = keerAlGedaan(st, null, 'abc'), aftikken = afVol(st, 'abc', '2027-01-07', T3), hs = herhaalTerug(st, null, 'abc.2026-12-31', { weg: T3 });
   stuur(st, hs, 400);
-  const open = [...st.records.keys()].filter((id) => id !== 'lsa' && veldWaarde(recordVan(st, null, id), 'weg') === '').join();
+  const open = [...R(st).keys()].filter((id) => id !== 'lsa' && veldWaarde(recordVan(st, null, id), 'weg') === '').join();
   return gelijk([dubbel, JSON.stringify(aftikken), hkort(hs), open, keerAlGedaan(st, null, 'abc'), velden(st, 'abc', ['datum', 'klaar'])].join(' / '), [true, '{"handelingen":[],"keer":""}', 'abc.2026-12-31:weg=' + T3, 'abc', false, 'datum=2026-12-31 klaar='].join(' / '));
 });
 controle('afronden geeft ook terug welke keer is afgerond: de datum van het gedane item, ook als de datum elders was verzet; leeg bij niets, bij een gewone afronding en bij de grens van drie. Met die keer als invoer geeft dezelfde aanroep na het toepassen niets', () => {
@@ -1981,7 +1992,7 @@ controle('twee apparaten ronden dezelfde keer af met sleutels die door elkaar lo
         const a = recordVan(st, null, 'abc'), g = recordVan(st, null, 'abc.2026-12-31'), p = [veldSleutel(g, 'klaar')[1], veldSleutel(a, 'klaar')[1], veldSleutel(a, 'datum')[1]].join();
         if (p !== [P1, P1, P1].join() && p !== [P2, P2, P2].join()) return 'schuif ' + schuif + ': de kop komt van twee apparaten: ' + p;
         if (veldWaarde(a, 'klaar') !== veldWaarde(g, 'klaar') || terug(st, 'abc.2026-12-31').indexOf(KOP('abc.2026-12-31', '2026-12-31')) !== 0) return 'schuif ' + schuif + ': terugtikken herkent de laatste keer niet';
-        beelden.push(kernStandTekst(st.records));
+        beelden.push(kernStandTekst(R(st)));
       }
       if (beelden[0] !== beelden[1]) return 'schuif ' + schuif + ': de volgorde van binnenkomst maakt verschil';
     }
@@ -2024,7 +2035,7 @@ controle('keer voor keer terug: na twee keer afronden zet de eerste terugtik de 
   const weg = actieMet({ herhaal: 'week' }); stuur(weg, af(weg, 'abc', '2027-01-07', T1), 100); stuur(weg, af(weg, 'abc', '2027-01-14', T2), 200); stuur(weg, [zetV('abc.2026-12-31', 'weg', T3)], 300);
   const stappen = [];
   for (const g of ['abc.2027-01-14', 'abc.2027-01-07', 'abc.2026-12-31']) { const hs = herhaalTerug(st, null, g, { weg: T2 }); stappen.push(hkort(hs)); stuur(st, hs, 400 + stappen.length * 10); }
-  const open = [...st.records.keys()].filter((id) => id !== 'lsa' && veldWaarde(recordVan(st, null, id), 'weg') === '').join();
+  const open = [...R(st).keys()].filter((id) => id !== 'lsa' && veldWaarde(recordVan(st, null, id), 'weg') === '').join();
   return gelijk(stappen.concat([velden(st, 'abc', ['datum', 'klaar', 'herhaal']) === voor, open, terug(weg, 'abc.2027-01-07')]).join(' / '),
     [KOP('abc.2027-01-14', '2027-01-14', T2), KOP('abc.2027-01-07', '2027-01-07', T1), KOP('abc.2026-12-31', '2026-12-31'), true, 'abc', KOP('abc.2027-01-07', '2027-01-07')].join(' / '));
 });
@@ -2052,7 +2063,7 @@ controle('een wachtende terugtik van een gedaan item waarvan de eigen wachtende 
   const vervallen = hkort(herhaalAfronden(st, null, 'abc', { datum: '2026-12-31', volgende: '2027-01-14', klaar: T1, volg: false }).handelingen), daarna = terug(st, 'abc.2027-01-07');
   for (let schuif = -3; schuif <= 3; schuif++) {
     const basis = () => actieMet({ herhaal: 'week' }), s0 = basis(), r1 = handelingenLees(metSleutel(af(s0, 'abc', '2027-01-07', T1), 100), P1).hs, r2 = handelingenLees(metSleutel(herhaalUit(s0, null, 'abc'), 100 + schuif), P2).hs, beelden = [];
-    for (const volgorde of [[r1, r2], [r2, r1]]) { const x = basis(); for (const hs of volgorde) standBijwerken(x, rondeVan(x, hs)); beelden.push(kernStandTekst(x.records)); }
+    for (const volgorde of [[r1, r2], [r2, r1]]) { const x = basis(); for (const hs of volgorde) standBijwerken(x, rondeVan(x, hs)); beelden.push(kernStandTekst(R(x))); }
     if (beelden[0] !== beelden[1]) return 'schuif ' + schuif + ': de volgorde van binnenkomst maakt verschil';
   }
   return gelijk(vervallen + ' / ' + daarna, ' / ');
@@ -2193,7 +2204,7 @@ controle('tijden die niet oplopen in een logbestand: de plek van elke handeling 
   const hs = [nieuw('abc', 'item', { prio: 'hoog' }, 5), zet('abc', 'fav', '1', 9), zet('abc', 'prio', 'laag', 7), zet('abc', 'kleur', 'groen', 8), zet('abc', 'kleur', 'paars', 8), zet('abc', 'tags', '#a', 2, P1), zet('abc', 'prio', 'onzin', 1), 'rommel', zet('abc', 'vast', '1', 9), zet('abc', 'inbox', '1', 3, P2), zet('abc', 'volg', '1', 10)];
   const l = logbestandLees(bestand(hs)), st = standNieuw(), goed = standNieuw();
   standBijwerken(st, rondeVan(st, l.hs)); standBijwerken(goed, rondeVan(goed, logbestandLees(bestand(hs.filter((x) => typeof x === 'object').slice().sort((a, b) => a.h - b.h))).hs));
-  return gelijk([l.toepasbaar, l.nietOplopend.join(), l.hs.length, kernStandTekst(st.records) === kernStandTekst(goed.records), veldWaarde(recordVan(st, null, 'abc'), 'prio'), logbestandLees(bestand([zet('abc', 'fav', '1', 5), zet('abc', 'fav', '', 5)])).nietOplopend.join(),
+  return gelijk([l.toepasbaar, l.nietOplopend.join(), l.hs.length, kernStandTekst(R(st)) === kernStandTekst(R(goed)), veldWaarde(recordVan(st, null, 'abc'), 'prio'), logbestandLees(bestand([zet('abc', 'fav', '1', 5), zet('abc', 'fav', '', 5)])).nietOplopend.join(),
     /* Een p die de handeling alleen erft, is geen eigen p: de handeling doet gewoon mee. */
     logbestandLees(bestand([zet('abc', 'fav', '1', 9), Object.assign(Object.create({ p: P2 }), zet('abc', 'fav', '', 5))])).nietOplopend.join()].join(' / '),
     [true, '2,4', 9, true, 'laag', '1', '1'].join(' / '));
@@ -2309,7 +2320,7 @@ controle('kern tegen de onafhankelijke referentie, een heel logbestand: op wille
     const zaad = ZAAD * 1000 + 42000 + i, r = toeval(zaad), b = genBestand(r), a = logbestandLees(b), ref = REF.leesBestand(b);
     if (a.toepasbaar !== ref.toepasbaar || a.reden !== ref.reden || a.nietOplopend.join() !== ref.nietOplopend.join()) return 'ZAAD=' + zaad + ': kern ' + leesKort(b) + ', referentie ' + ref.toepasbaar + ':' + ref.reden + ':' + ref.nietOplopend.join();
     tel[a.toepasbaar ? 'ja' : a.reden]++; if (a.nietOplopend.length) tel.nietOplopend++;
-    if (a.toepasbaar) { const st = standNieuw(); standBijwerken(st, rondeVan(st, a.hs)); if (kernStandTekst(st.records) !== REF.standTekst(REF.stand(ref.geldig))) return 'ZAAD=' + zaad + ': de stand verschilt'; }
+    if (a.toepasbaar) { const st = standNieuw(); standBijwerken(st, rondeVan(st, a.hs)); if (kernStandTekst(R(st)) !== REF.standTekst(REF.stand(ref.geldig))) return 'ZAAD=' + zaad + ': de stand verschilt'; }
     else if (a.hs.length || ref.geldig.length) return 'ZAAD=' + zaad + ': een tegengehouden bestand geeft handelingen';
     const x = [r.tot(2 * NU), r.tot(4 * UUR) - 2 * UUR, r() < 0.2 ? NOODREM - r.tot(3) : r.tot(2 * NU), r() < 0.2 ? NOODREM - 2 + r.tot(4) : r.tot(2 * NU)], vl = (fn) => { try { return fn(...x); } catch (e) { return 'fout:' + e.soort + ':' + e.oorzaak; } };
     if (vl(hlcVoorlopig) !== vl(REF.hlcVoorlopig)) return 'ZAAD=' + zaad + ': de voorlopige hlc verschilt bij ' + x.join();
@@ -2395,7 +2406,7 @@ controle('de index van de boom groeit niet mee met het aantal verhuizingen (revi
   const st = standVan([nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3), nieuw('ita', 'item', { lijst: 'lsa' }, 4), nieuw('itb', 'item', { lijst: 'lsa' }, 5)]), boom = boomVan(st);
   boomKinderen(boom, 'lsa');
   for (let i = 0; i < 2000; i++) naRonde(st, [zet('ita', 'lijst', 'weg' + i.toString(36), 5000 + i)]);
-  return gelijk([boomKinderen(boom, 'lsa').overige.join(), boomPlaats(boom, 'ita'), boom.wijst.size <= 5, boom.doel.size].join(' '), 'itb 00000 true 4');
+  return gelijk([boomKinderen(boom, 'lsa').overige.join(), boomPlaats(boom, 'ita'), peek(boom).wijst.size <= 5, peek(boom).doel.size].join(' '), 'itb 00000 true 4');
 });
 controle('prestatienorm 10, een grote wachtlaag (review 23, K14): met 2.000 wachtende wijzigingen kost een tik erbij met de kinderen van de lijst erna hooguit 15 ms (de beste van tien), en de boom plaatst daarbij hooguit twee records', () => {
   const TK = kernMetTellers(['boomIn']), ruw = [nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3)], idv = (i) => 'it' + i.toString(36).padStart(3, '0'), wacht = [];
@@ -2451,11 +2462,11 @@ controle('begrenzen eindigt altijd (review 24): een blok dat geen plek opschuift
   return blokTekst[2].indexOf(' && aantal >= 1;') === -1 ? 'de regel die het aantal nakijkt is niet gevonden' : gelijk([uit !== '', Date.now() - t0 < 2000, klokFout(() => LOS.begrens([{ klok: NU, gezien: 0, blok: 'a', aantal: 0 }], 0, NU, 0))].join(), 'true,true,FOUT');
 });
 controle('een stand begint leeg of met records van de kern, en een ronde vraagt een echte rij (review 24): een tekst, een rij, een Set, een gewoon object, een Map met iets wat geen record is of met een record onder een ander id zijn verkeerd gebruik; een Set van handelingen ook', () => {
-  const st = LOS.standNieuw(), echt = LK.standVan([nieuw('abc', 'item', {}, 5)]).records, h = LK.gelezen([zet('abc', 'prio', 'hoog', 9)]);
+  const st = LOS.standNieuw(), echt = R(LK.standVan([nieuw('abc', 'item', {}, 5)])), h = LK.gelezen([zet('abc', 'prio', 'hoog', 9)]);
   const s = (x) => foutSoort(() => LOS.standNieuw(x)), kopie = LOS.standNieuw(echt);
   return gelijk([s('abc'), s(['abc']), s([['abc', echt.get('abc')]]), s(new Set()), s({}), s(0), s(false), s(new Map([['abc', 5]])), s(new Map([['abc', {}]])), s(new Map([['abd', echt.get('abc')]])), s(echt), s(undefined),
     foutSoort(() => LOS.rondeVan(st, new Set(h))), foutSoort(() => LOS.wachtlaagVan(st, new Set(h))), foutSoort(() => LOS.wachtlaagErbij(st, LOS.wachtlaagVan(st, []), new Set(h))), foutSoort(() => LOS.rondeVan(st, h)),
-    kopie.records !== echt, kopie.records.get('abc') === echt.get('abc')].join(' '),
+    R(kopie) !== echt, R(kopie).get('abc') === echt.get('abc')].join(' '),
   'gebruik gebruik gebruik gebruik gebruik gebruik gebruik gebruik gebruik gebruik geen fout geen fout gebruik gebruik gebruik geen fout true true');
 });
 controle('de kern is één afgesloten ruimte (besluit 24-5): het blok geeft één bevroren `Synckern` met precies de namen onder "Geeft"; geen naam van de kern staat daarbuiten; een functie of waarde met dezelfde naam buiten het blok, ervoor of erna gemaakt, verandert niets aan wat de kern doet', () => {
@@ -2466,7 +2477,7 @@ controle('de kern is één afgesloten ruimte (besluit 24-5): het blok geeft éé
   const proef = vm.runInContext(`(function () { const S = Synckern, st = S.standNieuw(), lees = (x) => S.handelingLees(x, 'aaaaaaa1').h;
     S.standBijwerken(st, S.rondeVan(st, [lees({ a: 'nieuw', id: 'lsa', s: 'lijst', v: {}, h: 1 }), lees({ a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', prio: 'hoog', herhaal: 'week', datum: '2027-01-07' }, h: 2 })]));
     let fout = ''; try { S.standNieuw(5); } catch (e) { fout = e.soort; }
-    return [S.veldWaarde(st.records.get('abc'), 'prio'), S.herhaalt(st.records.get('abc')), S.herhaalUit(st, null, 'abc').length, S.herhaalUit(st, null, 'lsa').length, S.boomKinderen(S.boomVan(st), 'lsa').overige.join(), fout, Object.isFrozen(S), Object.keys(S).sort().join()].join(' '); })()`, ruimte);
+    return [S.veldWaarde(S.recordVan(st, null, 'abc'), 'prio'), S.herhaalt(S.recordVan(st, null, 'abc')), S.herhaalUit(st, null, 'abc').length, S.herhaalUit(st, null, 'lsa').length, S.boomKinderen(S.boomVan(st), 'lsa').overige.join(), fout, Object.isFrozen(S), Object.keys(S).sort().join()].join(' '); })()`, ruimte);
   const lek = vm.runInContext("['GELEZEN', 'SYNC_HLC_MAX', 'speelIn', 'begrens', 'boomIn', 'herhaalUitkomst', 'standNieuw'].filter(function (n) { try { return eval('typeof ' + n) !== 'undefined'; } catch (e) { return true; } }).join()", ruimte);
   return gelijk(proef + ' | ' + lek, 'hoog true 2 0 abc gebruik true ' + GEEFT.slice().sort().join() + ' | ');
 });
@@ -2504,7 +2515,7 @@ const maak = (ruw) => { let u; try { u = recordMaak(ruw); } catch (e) { return '
 controle('de vorm van een record ligt vast (AE1): id, v, en alleen als ze er zijn t en k; elk veld met zijn eigen sleutel; veldnamen oplopend; een tekstveld met zijn teksten van hoog naar laag en de genoemde sleutels; een onvolledig record heeft een lege v', () => {
   const st = standVan([nieuw('abc', 'item', { prio: 'hoog', lijst: 'lsa', constructor: 'x', naam: 'Eerst' }, 5), tz('abc', 'naam', 'Later', 9, [sk(5)]), tz('abc', 'naam', 'Ernaast', 7, [], P2), vk('abc', [['0123abcd', 2, 1], ['0123abcd', 1, 0]], 8),
     noem('abd', 'notitie', [sk(3)], 6), nieuw('lsa', 'lijst', {}, 4, P2)]);
-  return gelijk(['abc', 'abd', 'lsa'].map((id) => JSON.stringify(recordSchrijf(st.records.get(id)))).join('\n'),
+  return gelijk(['abc', 'abd', 'lsa'].map((id) => JSON.stringify(recordSchrijf(R(st).get(id)))).join('\n'),
     '{"id":"abc","v":{"constructor":["x",5,"' + P1 + '"],"lijst":["lsa",5,"' + P1 + '"],"prio":["hoog",5,"' + P1 + '"],"soort":["item",5,"' + P1 + '"]},"t":{"naam":{"o":[["Later",9,"' + P1 + '"],["Ernaast",7,"' + P2 + '"]],"g":["5.' + P1 + '"]}},"k":{"vink.0123abcd.1":["",8,"' + P1 + '"],"vink.0123abcd.2":["1",8,"' + P1 + '"]}}\n' +
     '{"id":"abd","v":{},"t":{"notitie":{"o":[],"g":["3.' + P1 + '"]}}}\n{"id":"lsa","v":{"soort":["lijst",4,"' + P2 + '"]}}');
 });
@@ -2551,25 +2562,25 @@ controle('de maakfunctie kijkt alles na en geeft de eerste reden (AE3): vorm, id
   return gelijk(uit.map((u, i) => i + ':' + u).join(' '), hoort.map((u, i) => i + ':' + u).join(' '));
 });
 controle('de tekst van een stuk (AE4): de records oplopend op id, zonder witruimte, in welke volgorde ze ook komen; lezen en weer schrijven geeft dezelfde tekst; een element dat niet klopt of niet hoger is dan het vorige komt in kapot met zijn plek en de rest laadt; wat geen rij is, is vorm; verkeerd gebruik van schrijven is een fout van de kern', () => {
-  const st = standVan(gen(toeval(ZAAD + 52000), 80)), recs = [...st.records.values()], tekstA = stukTekst(recs), tekstB = stukTekst(recs.slice().reverse()), gelezenS = stukLees(tekstA);
-  const ids = gelezenS.records.map((r) => r.id), ruw = JSON.parse(tekstA), stuk = (x) => { const u = stukLees(typeof x === 'string' ? x : JSON.stringify(x)); return u.reden + '/' + u.records.length + '/' + u.kapot.map((k) => k.plek + ':' + k.reden).join(','); };
+  const st = standVan(gen(toeval(ZAAD + 52000), 80)), recs = [...R(st).values()], tekstA = stukTekst(recs), tekstB = stukTekst(recs.slice().reverse()), gelezenS = stukLees(tekstA);
+  const ids = R(gelezenS).map((r) => r.id), ruw = JSON.parse(tekstA), stuk = (x) => { const u = stukLees(typeof x === 'string' ? x : JSON.stringify(x)); return u.reden + '/' + R(u).length + '/' + u.kapot.map((k) => k.plek + ':' + k.reden).join(','); };
   const kapot = jsonKopie(ruw); kapot[1].v.soort = ['doos', 5, P1]; const dubbel = [ruw[0], ruw[0], ruw[1]], om = [ruw[1], ruw[0], ruw[2]];
-  return gelijk([recs.length > 5, tekstA === tekstB, /\s/.test(tekstA.replace(/"(?:[^"\\]|\\.)*"/g, '')), gelezenS.reden + gelezenS.kapot.length, ids.join() === ids.slice().sort().join(), stukTekst(gelezenS.records) === tekstA, stukTekst([]), stuk('[]'),
+  return gelijk([recs.length > 5, tekstA === tekstB, /\s/.test(tekstA.replace(/"(?:[^"\\]|\\.)*"/g, '')), gelezenS.reden + gelezenS.kapot.length, ids.join() === ids.slice().sort().join(), stukTekst(R(gelezenS)) === tekstA, stukTekst([]), stuk('[]'),
     stuk(kapot) === '/' + (ruw.length - 1) + '/1:waarde', stuk(dubbel), stuk(om), stuk([ruw[0], 5, null, ruw[1]]), stuk('{"a":1}'), stuk('[1,'), stuk(''), stukLees(7).reden, stukLees(undefined).reden, stukLees(ruw).reden,
     foutSoort(() => stukTekst(null)), foutSoort(() => stukTekst(new Set(recs))), foutSoort(() => stukTekst([recs[0], recs[0]])), foutSoort(() => stukTekst([jsonKopie(recordSchrijf(recs[0]))])), foutSoort(() => recordSchrijf({})), foutSoort(() => recordSchrijf(undefined))].join(' '),
   'true true false 0 true true [] /0/ true /2/1:volgorde /2/1:volgorde /2/1:vorm,2:vorm vorm/0/ vorm/0/ vorm/0/ vorm vorm vorm gebruik gebruik gebruik gebruik gebruik gebruik');
 });
-controle('in welk stuk een record hoort (AE5): onvolledig; boom voor context, map en lijst; een afgerond item in het archief van de maand (UTC) van de hlc van klaar; elk ander item bij de map van zijn lijst, ook als lijst of map is weggegooid; anders open-0; de wachtlaag telt niet', () => {
+controle('in welk stuk een record hoort (AE5): onvolledig; boom voor context, map en lijst; een afgerond item in het archief van de maand (UTC) van de hlc van klaar; elk ander item bij de map van zijn lijst, ook als lijst of map is weggegooid; anders open-0; alleen voor een record dat in de stand staat (een record uit de wachtlaag is verkeerd gebruik)', () => {
   const jan = Date.UTC(2027, 0, 1), st = standNieuw(), ruw = [nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('mpw', 'map', { context: 'cxa', weg: WEG }, 3), nieuw('lsa', 'lijst', { map: 'mpa' }, 4), nieuw('lsw', 'lijst', { map: 'mpw', weg: WEG }, 5),
-    nieuw('lsx', 'lijst', { map: 'nix' }, 6), nieuw('lsm', 'lijst', { map: 'lsa' }, 7), nieuw('mpl', 'map', { context: 'cxa', map: 'mpa' }, 9), nieuw('itg', 'item', { lijst: 'mpl' }, 22), nieuw('iti', 'item', { lijst: 'ita', map: 'mpa' }, 23), zet('ita', 'map', 'mpa', 24), zet('half', 'prio', 'hoog', 8), nieuw('ita', 'item', { lijst: 'lsa' }, 10), nieuw('itw', 'item', { lijst: 'lsw', weg: WEG }, 11), nieuw('itx', 'item', { lijst: 'lsx' }, 12), nieuw('itm', 'item', { lijst: 'lsm' }, 13),
+    nieuw('lsx', 'lijst', { map: 'nix' }, 6), nieuw('lsm', 'lijst', { map: 'lsa' }, 7), nieuw('mpl', 'map', { context: 'cxa', map: 'mpa' }, 9), nieuw('itg', 'item', { lijst: 'mpl' }, 22), nieuw('itp', 'item', { map: 'lsa' }, 25), nieuw('iti', 'item', { lijst: 'ita', map: 'mpa' }, 23), zet('ita', 'map', 'mpa', 24), zet('half', 'prio', 'hoog', 8), nieuw('ita', 'item', { lijst: 'lsa' }, 10), nieuw('itw', 'item', { lijst: 'lsw', weg: WEG }, 11), nieuw('itx', 'item', { lijst: 'lsx' }, 12), nieuw('itm', 'item', { lijst: 'lsm' }, 13),
     nieuw('itn', 'item', { lijst: 'nix' }, 14), nieuw('itl', 'item', {}, 15), nieuw('ith', 'item', { lijst: 'half' }, 16), nieuw('itc', 'item', { lijst: 'mpa' }, 17), nieuw('ith2', 'item', { lijst: 'lsa', datum: '2027-01-07', herhaal: 'week', klaar: T1 }, 18),
     nieuw('itk', 'item', { lijst: 'lsa' }, 19), zet('itk', 'klaar', T1, jan - 1), nieuw('itj', 'item', { lijst: 'lsa' }, 20), zet('itj', 'klaar', T1, jan), nieuw('itf', 'item', { lijst: 'lsa', klaar: T1 }, Date.UTC(2028, 1, 29, 23, 59, 59, 999)),
     nieuw('itv', 'item', { lijst: 'lsa', klaar: T1 }, 21), nieuw('itz', 'item', { lijst: 'lsa', klaar: T1 }, NOODREM), nieuw('itq', 'item', { lijst: 'lsa', klaar: T1, weg: WEG }, Date.UTC(2000, 0, 1))];
   standBijwerken(st, rondeVan(st, gelezen(ruw)));
-  const s = (id) => stukVan(st, st.records.get(id)), laag = wachtlaagVan(st, gelezen([zet('ita', 'klaar', T1, jan + 5), zet('ita', 'lijst', 'lsw', jan + 6)]));
-  return gelijk([s('half'), s('cxa'), s('mpw'), s('lsx'), s('ita'), s('itw'), s('itx'), s('itm'), s('itn'), s('itl'), s('ith'), s('itc'), s('ith2'), s('itk'), s('itj'), s('itf'), s('itv'), s('itz'), s('itq'), s('itg'), s('iti'), stukVan(st, recordVan(st, laag, 'ita')),
-    foutSoort(() => stukVan(st, undefined)), foutSoort(() => stukVan(st, jsonKopie(recordSchrijf(st.records.get('ita'))))), foutSoort(() => stukVan({}, st.records.get('ita'))), foutSoort(() => stukVan(st.records, st.records.get('ita')))].join(' '),
-  'onvolledig boom boom boom open-mpa open-mpw open-0 open-0 open-0 open-0 open-0 open-0 open-mpa archief-2026-12 archief-2027-01 archief-2028-02 archief-1970-01 archief-2100-01 archief-2000-01 open-0 open-0 archief-2027-01 gebruik gebruik gebruik gebruik');
+  const s = (id) => stukVan(st, R(st).get(id)), laag = wachtlaagVan(st, gelezen([zet('ita', 'klaar', T1, jan + 5), zet('ita', 'lijst', 'lsw', jan + 6)]));
+  return gelijk([s('half'), s('cxa'), s('mpw'), s('lsx'), s('ita'), s('itw'), s('itx'), s('itm'), s('itn'), s('itl'), s('ith'), s('itc'), s('ith2'), s('itk'), s('itj'), s('itf'), s('itv'), s('itz'), s('itq'), s('itg'), s('iti'), s('itp'), foutSoort(() => stukVan(st, recordVan(st, laag, 'ita'))),
+    foutSoort(() => stukVan(st, undefined)), foutSoort(() => stukVan(st, jsonKopie(recordSchrijf(R(st).get('ita'))))), foutSoort(() => stukVan({}, R(st).get('ita'))), foutSoort(() => stukVan(R(st), R(st).get('ita')))].join(' '),
+  'onvolledig boom boom boom open-mpa open-mpw open-0 open-0 open-0 open-0 open-0 open-0 open-mpa archief-2026-12 archief-2027-01 archief-2028-02 archief-1970-01 archief-2100-01 archief-2000-01 open-0 open-0 open-0 gebruik gebruik gebruik gebruik gebruik');
 });
 controle('de maand van het archief klopt voor elke hlc (AE5): 4.000 willekeurige tijdstippen tussen 1970 en 2100 en elke maandgrens (de laatste milliseconde en de eerste) geven het jaar en de maand van UTC, in elke tijdzone van de machine', () => {
   const hlcs = [1, 86399999, 86400000, NOODREM, NOODREM - 1], r = toeval(ZAAD + 53000), ruw = [nieuw('lsa', 'lijst', {}, 1)];
@@ -2577,11 +2588,11 @@ controle('de maand van het archief klopt voor elke hlc (AE5): 4.000 willekeurige
   for (let i = 0; i < 4000; i++) hlcs.push(1 + Math.floor(r() * NOODREM));
   hlcs.forEach((h, i) => ruw.push(nieuw('it' + i.toString(36), 'item', { lijst: 'lsa', klaar: T1 }, h)));
   const st = standVan(ruw);
-  for (let i = 0; i < hlcs.length; i++) { const d = new Date(hlcs[i]), hoort = 'archief-' + d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'), kreeg = stukVan(st, st.records.get('it' + i.toString(36))); if (kreeg !== hoort) return 'hlc ' + hlcs[i] + ': ' + kreeg + ', hoort ' + hoort; }
+  for (let i = 0; i < hlcs.length; i++) { const d = new Date(hlcs[i]), hoort = 'archief-' + d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'), kreeg = stukVan(st, R(st).get('it' + i.toString(36))); if (kreeg !== hoort) return 'hlc ' + hlcs[i] + ': ' + kreeg + ', hoort ' + hoort; }
   return hlcs.length > 7000 || 'te weinig tijdstippen: ' + hlcs.length;
 });
 controle('lezen weigert wat niet van de kern is (AE6, besluit 24-4): elke vraag aan een record neemt niets of een record van de kern; een nagemaakt record, een kopie via JSON, de geschreven vorm of een andere waarde is verkeerd gebruik, geen verkeerd antwoord', () => {
-  const st = standVan([nieuw('abc', 'item', { prio: 'hoog', naam: 'N', notitie: '[ ] een', datum: '2027-01-07', herhaal: 'week' }, 5)]), echt = st.records.get('abc');
+  const st = standVan([nieuw('abc', 'item', { prio: 'hoog', naam: 'N', notitie: '[ ] een', datum: '2027-01-07', herhaal: 'week' }, 5)]), echt = R(st).get('abc');
   const vragen = { veldWaarde: (x) => veldWaarde(x, 'prio'), veldSleutel: (x) => veldSleutel(x, 'prio'), veldNamen, andereVersies: (x) => andereVersies(x, 'naam'), getoondeVersies: (x) => getoondeVersies(x, 'naam'), voortBijOpenen: (x) => voortBijOpenen(x, 'naam'),
     genoemdeSleutels: (x) => genoemdeSleutels(x, 'naam'), getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, isVolledig, isLevend, herhaalt, isAfgerond };
   const vreemd = [{ id: 'abc', velden: new Map([['prio', 'hoog']]), tekst: new Map(), vink: new Map() }, jsonKopie(echt), recordSchrijf(echt), Object.assign({}, echt), 0, '', false, 'abc', []], fout = [];
@@ -2596,14 +2607,14 @@ controle('prestatienorm 11, laden met nakijken (AE3, AE4): een stuk van 50.000 r
   for (let i = 0; i < 50; i++) ruw.push(nieuw('m' + i.toString(36).padStart(3, '0'), 'map', { context: 'cxa', naam: 'Map ' + i }, 2 + i));
   for (let i = 0; i < 500; i++) ruw.push(nieuw('l' + i.toString(36).padStart(3, '0'), 'lijst', { map: 'm' + (i % 50).toString(36).padStart(3, '0'), naam: 'Lijst ' + i }, 100 + i));
   for (let i = 0; i < 49449; i++) ruw.push(nieuw('i' + i.toString(36).padStart(4, '0'), 'item', Object.assign({ lijst: 'l' + (i % 500).toString(36).padStart(3, '0'), naam: 'Actie ' + i, datum: '2027-01-07' }, i % 2 ? { notitie: '[ ] een\n[x] twee\nregel ' + i } : {}, i % 3 ? { klaar: T1 } : {}), 1000 + i));
-  const st = TK.standVan(ruw), tekstS = TK.stukTekst([...st.records.values()]); let u, st2, lees = Infinity, bouw = Infinity;
+  const st = TK.standVan(ruw), tekstS = TK.stukTekst([...R(st).values()]); let u, st2, lees = Infinity, bouw = Infinity;
   for (let keer = 0; keer < 3; keer++) {
     TK.tel.recordMaak = 0; TK.tel.tekstMaak = 0;
     let t0 = process.hrtime.bigint(); u = TK.stukLees(tekstS); lees = Math.min(lees, Number(process.hrtime.bigint() - t0) / 1e6);
-    t0 = process.hrtime.bigint(); st2 = TK.standNieuw(new Map(u.records.map((r) => [r.id, r]))); TK.boomKinderen(TK.boomVan(st2), 'cxa'); bouw = Math.min(bouw, Number(process.hrtime.bigint() - t0) / 1e6);
+    t0 = process.hrtime.bigint(); st2 = TK.standNieuw(new Map(R(u).map((r) => [r.id, r]))); TK.boomKinderen(TK.boomVan(st2), 'cxa'); bouw = Math.min(bouw, Number(process.hrtime.bigint() - t0) / 1e6);
   }
   if (process.env.METING) console.log('      meting 18: een stuk van 50.000 records (' + (tekstS.length / 1e6).toFixed(1) + ' MB) lezen ' + lees.toFixed(0) + ' ms, stand en boom ' + bouw.toFixed(0) + ' ms');
-  if (u.records.length !== 50000 || u.kapot.length || TK.tel.recordMaak !== 50000 || TK.tel.tekstMaak !== 49999 + 24724 || TK.stukTekst(u.records) !== tekstS) return 'gelezen ' + u.records.length + ', kapot ' + u.kapot.length + ', gemaakt ' + TK.tel.recordMaak + ', tekstvelden ' + TK.tel.tekstMaak;
+  if (R(u).length !== 50000 || u.kapot.length || TK.tel.recordMaak !== 50000 || TK.tel.tekstMaak !== 49999 + 24724 || TK.stukTekst(R(u)) !== tekstS) return 'gelezen ' + R(u).length + ', kapot ' + u.kapot.length + ', gemaakt ' + TK.tel.recordMaak + ', tekstvelden ' + TK.tel.tekstMaak;
   return process.env.MUTATIE ? true : (lees <= 1500 && bouw <= 400) || 'lezen ' + lees.toFixed(0) + ' ms, stand en boom ' + bouw.toFixed(0) + ' ms';
 });
 controle('kern tegen de onafhankelijke referentie, de vorm op het toestel (AE): op 300 willekeurige standen geeft elk record dezelfde geschreven vorm, hetzelfde stuk en dezelfde tekst van een stuk; op 6.000 beschadigde vormen geeft de maakfunctie dezelfde reden; een beschadigd stuk geeft dezelfde plekken en redenen', () => {
@@ -2624,37 +2635,110 @@ controle('kern tegen de onafhankelijke referentie, de vorm op het toestel (AE): 
       else if (w < 0.65) st.o.reverse(); else if (w < 0.75) st.g.reverse(); else if (w < 0.85) x.t[n] = r.uit([null, 'x', [], { o: st.o }, { o: st.o, g: st.g, x: 1 }, { o: [], g: [] }]); else { st.o = []; st.g = []; } }
     return x;
   };
+  /* Wat de generator eerst nooit maakte (review 25): sleutels van het profiel omzet, hlc's van een verschillend aantal
+     cijfers, tekens buiten het basisvlak bij een gelijke sleutel, namen die op een tekstveld of vinkveld lijken, en
+     twee beschadigingen tegelijk. */
+  const rijk = (r, x) => {
+    const w = r(), d = r.uit(['v', 'k'].filter((y) => x[y])), namen = Object.keys(x[d]), tn = x.t ? Object.keys(x.t) : [];
+    if (w < 0.25 && namen.length) x[d][r.uit(namen)][2] = 'omzet';
+    else if (w < 0.5 && tn.length) { const st = x.t[r.uit(tn)]; st.g = r.uit([['10.' + P1, '9.' + P1], ['9.' + P1, '10.' + P1], ['100.omzet', '99.omzet'], ['5.omzet']]); if (r() < 0.5) st.o = st.o.concat([['z', r.uit([1, 9, 10, 100]), 'omzet']]); }
+    else if (w < 0.7 && tn.length) { const st = x.t[r.uit(tn)], h = r.uit([7, 70]); st.o = r() < 0.5 ? [['\u{1F600}', h, P1], ['\uFFFF', h, P1]] : [['\uFFFF', h, P1], ['\u{1F600}', h, P1]]; }
+    else if (w < 0.85) { x.t = x.t || {}; x.t[r.uit(['link.ab', 'link.ABCD', 'link.zzzz', 'naam2'])] = { o: [['https://a.example/', 5, P1]], g: [] }; }
+    else { x.k = x.k || {}; x.k[r.uit(['vink.0123abcd.0', 'vink.0123ABCD.1', 'vink.0123abcd.01', 'vink.ffffffff.999'])] = ['1', 5, 'omzet']; }
+    return x;
+  };
+  const sloopMeer = (r, x) => {
+    const w = r();
+    if (w < 0.25) { tel.rijk++; return rijk(r, x); }
+    const y = sloop(r, x);
+    if (w < 0.45) { try { tel.dubbel++; return sloop(r, y); } catch (e) { return y; } }
+    return y;
+  };
+  tel.rijk = 0; tel.dubbel = 0;
   for (let i = 0; i < 300; i++) {
     const zaad = ZAAD * 1000 + 54000 + i, r = toeval(zaad), ruw = gen(r, 60).concat(i % 3 ? [] : [nieuw('mpa', 'map', {}, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3)]), k = handelingenLees(ruw, P1), st = standNieuw();
     standBijwerken(st, rondeVan(st, k.hs));
-    const S = REF.stand(REF.leesLog(ruw, P1).geldig), ids = [...st.records.keys()];
+    const S = REF.stand(REF.leesLog(ruw, P1).geldig), ids = [...R(st).keys()];
     for (const id of ids) {
-      const rec = st.records.get(id), vorm = recordSchrijf(rec), a = JSON.stringify(vorm), b = JSON.stringify(REF.recordSchrijf(S, id));
+      const rec = R(st).get(id), vorm = recordSchrijf(rec), a = JSON.stringify(vorm), b = JSON.stringify(REF.recordSchrijf(S, id));
       if (a !== b) return 'ZAAD=' + zaad + ': de vorm van ' + id + ' verschilt: ' + a + ' / ' + b;
       const sk1 = stukVan(st, rec), sr = REF.stukVan(S, id); stukken.add(sk1.replace(/-.*/, ''));
       if (sk1 !== sr) return 'ZAAD=' + zaad + ': het stuk van ' + id + ': kern ' + sk1 + ', referentie ' + sr;
       tel.records++;
       for (let n = 0; n < 3; n++) {
-        const kapot = sloop(r, jsonKopie(vorm)), u = recordMaak(kapot), ref = REF.recordMaak(kapot), reden = u.reden || 'goed', rr = ref.goed ? 'goed' : ref.reden;
+        const kapot = sloopMeer(r, jsonKopie(vorm)), u = recordMaak(kapot), ref = REF.recordMaak(kapot), reden = u.reden || 'goed', rr = ref.goed ? 'goed' : ref.reden;
         if (reden !== rr) return 'ZAAD=' + zaad + ': de maakfunctie: kern ' + reden + ', referentie ' + rr + ' bij ' + JSON.stringify(kapot);
         if (u.record && JSON.stringify(recordSchrijf(u.record)) !== JSON.stringify(ref.vorm)) return 'ZAAD=' + zaad + ': een aangenomen vorm komt anders terug bij ' + JSON.stringify(kapot);
         tel[reden] = (tel[reden] || 0) + 1;
       }
     }
-    const tekstK = stukTekst(ids.map((id) => st.records.get(id))), tekstR = REF.stukTekst(S, ids);
+    const tekstK = stukTekst(ids.map((id) => R(st).get(id))), tekstR = REF.stukTekst(S, ids);
     if (tekstK !== tekstR) return 'ZAAD=' + zaad + ': de tekst van het stuk verschilt';
     const rij = JSON.parse(tekstK).map((x) => (r() < 0.15 ? sloop(r, x) : x)); if (rij.length > 2 && r() < 0.5) rij.splice(r.tot(rij.length), 0, rij[r.tot(rij.length)]);
     const beschadigd = r() < 0.05 ? r.uit(['{', '{"a":1}', '', '7']) : JSON.stringify(rij), lk = stukLees(beschadigd), lr = REF.stukLees(beschadigd), kort = (x) => x.reden + '/' + x.kapot.map((e) => e.plek + ':' + e.reden).join();
-    if (kort(lk) !== kort(lr) || lk.records.length !== lr.vormen.length || JSON.stringify(lk.records.map(recordSchrijf)) !== JSON.stringify(lr.vormen)) return 'ZAAD=' + zaad + ': een beschadigd stuk: kern ' + kort(lk) + ', referentie ' + kort(lr);
+    if (kort(lk) !== kort(lr) || R(lk).length !== lr.vormen.length || JSON.stringify(R(lk).map(recordSchrijf)) !== JSON.stringify(lr.vormen)) return 'ZAAD=' + zaad + ': een beschadigd stuk: kern ' + kort(lk) + ', referentie ' + kort(lr);
   }
   if (process.env.METING) console.log('      meting 19: de vorm tegen de referentie: ' + JSON.stringify(tel) + ' stukken ' + [...stukken].join());
   const mist = ['goed', 'vorm', 'id', 'veld', 'waarde', 'volgorde', 'tekst', 'leeg'].filter((x) => !(tel[x] >= 15));
   return mist.length || stukken.size < 4 ? 'te weinig gezien van: ' + mist.join() + ' ' + JSON.stringify(tel) + ' ' + [...stukken].join() : tel.records > 1500 || 'te weinig records';
 });
+/* ===== Na review 25: de kern is van buiten niet te beschrijven; de gaten in de tests van opslag deel 1 ===== */
+controle('de binnenkant is van buiten niet te bereiken (besluit 25-1): een record is een bevroren kaartje met alleen zijn id, een stand en een boom zijn lege bevroren kaartjes, een ronde en een wachtlaag dragen alleen bevroren lijsten van ids; via een record is de klasse niet te vinden en er is geen record mee te maken; wat de kern teruggeeft is een losse kopie', () => {
+  const ruimte = vm.createContext({});
+  vm.runInContext("'use strict';" + blokHeel, ruimte);
+  return gelijk(vm.runInContext(`(function () { const S = Synckern, st = S.standNieuw(), lees = (x) => S.handelingLees(x, 'aaaaaaa1').h, uit = [];
+    const ronde = S.rondeVan(st, [lees({ a: 'nieuw', id: 'lsa', s: 'lijst', v: {}, h: 1 }), lees({ a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', prio: 'hoog', naam: 'N' }, h: 2 }), lees({ a: 'nieuw', id: 'abd', s: 'item', v: { lijst: 'lsa' }, h: 3 })]);
+    S.standBijwerken(st, ronde);
+    const laag0 = S.wachtlaagVan(st, [lees({ a: 'zet', id: 'lsa', v: 'fav', w: '1', h: 8 }), lees({ a: 'zet', id: 'abd', v: 'prio', w: 'laag', h: 9 })]), laag = S.wachtlaagErbij(st, laag0, [lees({ a: 'zet', id: 'abc', v: 'fav', w: '1', h: 10 })]), r = S.recordVan(st, null, 'abc'), boom = S.boomVan(st), alles = (x) => Reflect.ownKeys(x).map(String).join('+') + (Object.isFrozen(x) ? ' vast' : ' los');
+    uit.push(alles(r), alles(st), alles(boom), alles(ronde), alles(laag), Object.isFrozen(ronde.gewijzigd) && Object.isFrozen(laag.gewijzigd), ronde.gewijzigd.join(), laag0.gewijzigd.join(), laag.gewijzigd.join(), S.wachtlaagIds(st, laag).join(), S.standTelling(st));
+    const proto = Object.getPrototypeOf(r); uit.push(proto.constructor === Object, Object.isFrozen(proto), Reflect.ownKeys(proto).length, typeof r.velden, typeof st.records, typeof boom.rec, typeof ronde.records, typeof laag.records);
+    let gemaakt = 'nee'; try { const K = proto.constructor; const nep = new K('abc', { velden: new Map() }); gemaakt = S.isVolledig(nep) === false ? 'ja' : 'ja'; } catch (e) { gemaakt = e.soort || 'fout'; }
+    const nep2 = Object.create(proto); let leest = 'nee'; try { S.veldWaarde(nep2, 'prio'); leest = 'ja'; } catch (e) { leest = e.soort; }
+    uit.push(gemaakt, leest);
+    const kopie = S.momentopname(st); kopie.delete('abc'); kopie.set('zzz', r); const ids = S.wachtlaagIds(st, laag); ids.push('x'); const kind = S.boomKinderen(boom, 'lsa'); kind.overige.length = 0;
+    const vorm = S.recordSchrijf(r); vorm.v.prio[0] = 'ROMMEL'; vorm.t.naam.o[0][0] = 'ROMMEL'; vorm.t.naam.g.push('1.aaaaaaa1'); vorm.v.erbij = ['x', 1, 'aaaaaaa1'];
+    uit.push(S.momentopname(st).size, S.recordVan(st, null, 'zzz') === undefined, S.wachtlaagIds(st, laag).join(), S.boomKinderen(boom, 'lsa').overige.join(), S.veldWaarde(r, 'prio'), S.veldWaarde(r, 'naam'), JSON.stringify(S.recordSchrijf(r)).length, S.genoemdeSleutels(r, 'naam').length, S.veldNamen(S.recordVan(st, null, 'abd')).join());
+    return uit.join(' | '); })()`, ruimte),
+  'id vast |  vast |  vast | gewijzigd+gelijkeSleutels vast | gewijzigd vast | true | lsa,abc,abd | lsa,abd | abc | abc,abd,lsa | 1 | true | true | 0 | undefined | undefined | undefined | undefined | undefined | gebruik | gebruik | 3 | true | abc,abd,lsa | abc,abd | hoog | N | 153 | 0 | lijst,soort');
+});
+controle('de gaten uit review 25 in de maakfunctie (AE3): een sleutel van het profiel omzet geldt; de genoemde sleutels lopen op als tekst, niet als getal; bij een gelijke sleutel staan teksten in codepunt-volgorde, ook buiten het basisvlak; een naam in t moet een geldige veldnaam zijn; een geërfd id, t of k telt niet; t wordt vóór k nagekeken; elke waarde wordt één keer gelezen; het record houdt niets van de aanroeper vast en alles is bevroren', () => {
+  const basis = () => ({ id: 'abc', v: { soort: ['item', 5, 'omzet'], prio: ['hoog', 5, 'omzet'] } }), m = (wijzig) => { const x = basis(); delete x.v.prio; const y = wijzig(x); return maak(y === undefined ? x : y); };
+  const geerfd = (proto, eigen) => Object.assign(Object.create(proto), eigen), hoog = '\u{1F600}', laagT = '\uFFFF';
+  const ruw = { id: 'abc', v: { prio: ['hoog', 5, P1], soort: ['item', 5, P1] }, t: { naam: { o: [['B', 9, P1], ['A', 7, P2]], g: ['5.' + P1] } }, k: { 'vink.0123abcd.1': ['1', 8, P1] } }, u = recordMaak(ruw), voor = JSON.stringify(recordSchrijf(u.record));
+  ruw.v.prio[0] = 'laag'; ruw.v.prio.push('x'); ruw.t.naam.o[0][0] = 'Z'; ruw.t.naam.o.push(['C', 1, P1]); ruw.t.naam.g.push('9999.' + P1); ruw.k['vink.0123abcd.1'][0] = ''; ruw.v.erbij = ['x', 5, P1];
+  let keer = 0; const wissel = ['hoog', 0, P1]; Object.defineProperty(wissel, 1, { enumerable: true, get() { return keer++ ? 'later anders' : 5; } });
+  const eenKeer = recordMaak({ id: 'abc', v: { prio: wissel } }), gelezen1 = keer;
+  const inh = I(u.record), st = inh.tekst.get('naam'), prio = inh.velden.get('prio'), vinkje = inh.vink.get('vink.0123abcd.1'); // deze regel zelf kijkt door het kijkgat of alles bevroren is
+  return gelijk([maak({ id: 'abc', v: { soort: ['item', 5, 'omzet'] }, t: { naam: { o: [['N', 5, 'omzet']], g: ['4.omzet'] } }, k: { 'vink.0123abcd.1': ['1', 5, 'omzet'] } }),
+    m((x) => { x.t = { naam: { o: [], g: ['10.' + P1, '3.' + P1] } }; }), m((x) => { x.t = { naam: { o: [], g: ['3.' + P1, '10.' + P1] } }; }), m((x) => { x.t = { naam: { o: [[hoog, 9, P1], [laagT, 9, P1]], g: [] } }; }), m((x) => { x.t = { naam: { o: [[laagT, 9, P1], [hoog, 9, P1]], g: [] } }; }),
+    m((x) => { x.t = { 'link.ab': { o: [['https://a.example/', 9, P1]], g: [] } }; }), m((x) => { x.t = { 'link.ABCD': { o: [['https://a.example/', 9, P1]], g: [] } }; }), m((x) => { x.t = { 'link.aaaa': { o: [['https://a.example/', 9, P1]], g: [] } }; }),
+    maak(geerfd({ id: 'abc' }, { v: { soort: ['item', 5, P1] } })), maak(geerfd({ t: 5, k: 5 }, { id: 'abc', v: { soort: ['item', 5, P1] } })), maak(geerfd({ v: { soort: ['item', 5, P1] } }, { id: 'abc' })),
+    m((x) => { x.t = { naam: { o: 'x', g: [] } }; x.k = { 'vink.0123abcd.1': ['ja', 8, P1] }; }), m((x) => { x.t = { naam: geerfd({ g: [] }, { o: [['N', 5, P1]], x: 1 }) }; }), m((x) => { x.t = { naam: geerfd({ g: [] }, { o: [['N', 5, P1]] }) }; }),
+    JSON.stringify(recordSchrijf(u.record)) === voor, eenKeer.reden + gelezen1 + JSON.stringify(recordSchrijf(eenKeer.record).v.prio), Object.isFrozen(u.record), Object.isFrozen(inh), Object.isFrozen(prio), Object.isFrozen(st), Object.isFrozen(st.over[0]), Object.isFrozen(vinkje)].join(' '),
+  'goed goed tekst goed tekst veld veld goed id goed vorm tekst tekst tekst true 1["hoog",5,"' + P1 + '"] true true true true true true');
+});
+controle('de gaten uit review 25 bij schrijven en bij een stuk (AE2, AE4, AE5): recordSchrijf geeft een losse waarde, ook de teksten en de genoemde sleutels; stukTekst laat de rij van de aanroeper zoals hij was en weigert iets wat geen record is; een stuk vol rommel geeft hooguit duizend meldingen en telt de rest; een kapot element komt mee terug; afronden noemt de links in een vaste volgorde, in welke volgorde ze ook binnenkwamen', () => {
+  const st = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa', naam: 'Eerst', prio: 'hoog' }, 5), tz('abc', 'naam', 'Later', 9, [sk(5)]), tz('abc', 'naam', 'Ernaast', 7, [], P2), nieuw('abb', 'item', { lijst: 'lsa' }, 6)]), r = R(st).get('abc');
+  const a = recordSchrijf(r), b = recordSchrijf(r); a.t.naam.o[0][0] = 'ROMMEL'; a.t.naam.o.push(['x', 1, P1]); a.t.naam.g.push('1.' + P1); a.v.prio[0] = 'ROMMEL';
+  const rij = [R(st).get('lsa'), R(st).get('abc'), R(st).get('abb')], volgorde = rij.map((x) => x.id).join(), tekstS = stukTekst(rij), rommel = stukLees('[' + Array(2500).fill('7').join(',') + ',' + tekstS.slice(1)), een = stukLees('[{"id":"abc","v":{"soort":["doos",5,"' + P1 + '"]}}]');
+  const links = (eerst, dan) => { const s2 = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa', datum: '2027-01-07', herhaal: 'week' }, 5), tz('abc', eerst, 'https://a.example/' + eerst, 6, []), tz('abc', dan, 'https://a.example/' + dan, 7, []), zet('abc', 'linkvolgorde', 'bbbb aaaa', 8)]);
+    return JSON.stringify(herhaalAfronden(s2, null, 'abc', { datum: '2027-01-07', volgende: '2027-01-14', klaar: T1, volg: false }).handelingen[0]).replace(/"h":\d+,?/g, ''); };
+  return gelijk([JSON.stringify(recordSchrijf(r)) === JSON.stringify(b), a !== b && a.v !== b.v && a.t.naam.o !== b.t.naam.o, genoemdeSleutels(r, 'naam').length, andereVersies(r, 'naam').length, rij.map((x) => x.id).join() === volgorde, volgorde,
+    foutSoort(() => stukTekst([null])), foutSoort(() => stukTekst([r, undefined])), foutSoort(() => stukTekst([r, {}])), rommel.reden + rommel.records.length, rommel.kapot.length, rommel.kapotAantal, rommel.kapot[0].plek + ':' + rommel.kapot[0].reden + ':' + rommel.kapot[0].ruw,
+    een.kapotAantal + ':' + een.kapot[0].reden + ':' + een.kapot[0].ruw.id, stukLees('7').kapotAantal, links('link.aaaa', 'link.bbbb') === links('link.bbbb', 'link.aaaa'), links('link.bbbb', 'link.aaaa').indexOf('"link.aaaa"') < links('link.bbbb', 'link.aaaa').indexOf('"link.bbbb"')].join(' '),
+  'true true 1 1 true lsa,abc,abb gebruik gebruik gebruik 3 1000 2500 0:vorm:7 1:waarde:abc 0 true true');
+});
+controle('lezen weigert zonder uitzondering (review 25, K3): de voort bij openen van een veld dat geen tekstveld is, toepassen op iets wat geen record is (0, een lege tekst, onwaar), en een wachtlaag of ronde die geen wachtlaag of ronde is', () => {
+  const st = standVan([nieuw('abc', 'item', { prio: 'hoog' }, 5)]), h = gelezen([zet('abc', 'prio', 'laag', 9)])[0], nep = { id: 'abc', velden: new Map() };
+  return gelijk([foutSoort(() => voortBijOpenen(nep, 'prio')), foutSoort(() => voortBijOpenen(nep, 'naam')), foutSoort(() => voortBijOpenen(undefined, 'prio')), foutSoort(() => regelToe(0, h)), foutSoort(() => regelToe('', h)), foutSoort(() => regelToe(false, h)), foutSoort(() => regelToe(null, h)),
+    foutSoort(() => recordVan(st, 0, 'abc')), foutSoort(() => recordVan(st, '', 'abc')), foutSoort(() => recordVan(st, false, 'abc')), foutSoort(() => recordVan(st, null, 'abc')), foutSoort(() => momentopname(st, 0)), foutSoort(() => momentopname(st, false)), foutSoort(() => momentopname(st, null)),
+    foutSoort(() => wachtlaagIds(st, {})), foutSoort(() => standTelling({})), foutSoort(() => standTelling(undefined))].join(' '),
+  'gebruik gebruik geen fout gebruik gebruik gebruik geen fout gebruik gebruik gebruik geen fout gebruik gebruik geen fout gebruik gebruik gebruik');
+});
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
-  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan'];
+  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds'];
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const buiten = js.replace(/\/\* == blok Synckern ==[\s\S]*?\/\* == einde Synckern == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

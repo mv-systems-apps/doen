@@ -2362,3 +2362,38 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   op een dubbele controle in de code (weggehaald, met de twee mutaties die erbij hoorden), twee op een gat in de
   tests (een tekststand waarvan `o` geen rij is; een item waarvan de lijst geen lijst is maar wel een map noemt);
   beide gedicht en opnieuw gedraaid.
+
+## 18jd — 1352966-004: synckern, de kern van buiten dicht (na review 25, 22 dec)
+- Review 25 (opslag deel 1) vond niets ernstigs; vijf besluiten (besluiten-review25.md). Gebouwd is besluit 25-1 en
+  wat zonder keuze kon; 25-2 tot 25-5 horen bij de opslagtabel en deel 2.
+- Besluit 25-1, de volledige afsluiting: wat de kern naar buiten geeft is een bevroren kaartje zonder inhoud. Een
+  record toont alleen zijn id; een stand en een boom zijn leeg; een ronde en een wachtlaag dragen alleen een
+  bevroren lijst van ids. De inhoud van een record staat in een eigen veld van een klasse (even snel als een
+  gewone eigenschap; een WeakMap maakte terugtikken van 3 naar ruim 5 ms en viel af), die van een stand, ronde,
+  wachtlaag en boom in een WeakMap. Via een record is de klasse niet te vinden. Twee functies erbij voor wat de
+  app eerst zelf uitlas: `standTelling` en `wachtlaagIds` (regeltabel 6.13, hoofdstuk AF).
+- Geen regel van de sync verandert. Nagerekend door de kern van vóór de afsluiting en de kern van nu dezelfde
+  willekeurige handelingen te geven en elk antwoord dat van buiten te vragen is te vergelijken: 3.000 runs op node
+  (484.107 vergeleken antwoorden) en 1.500 op bun, geen verschil (doen-ontwerp/afsluiting-bewijs). Wat wel anders
+  is: `stukVan` neemt alleen een record dat in de stand staat; `regelToe`, `recordVan`, `momentopname` en de boom
+  nemen alleen niets of null als "er is er geen" (0, een lege tekst en onwaar zijn een fout van de aanroeper);
+  `voortBijOpenen` weigert een nagemaakt record ook bij een gewoon veld.
+- De maakfunctie leest elke waarde één keer: wat nagekeken is, is wat bewaard wordt, en het record deelt niets met
+  wat binnenkwam. Een geërfde `o` of `g` telt niet meer.
+- `stukLees` geeft het kapotte element mee en noemt hooguit duizend meldingen (`kapotAantal` telt ze allemaal): een
+  stuk vol rommel kost geen geheugen meer.
+- `herhaalAfronden` noemt de links op naam: dezelfde afronding geeft voor en na het laden dezelfde handeling, teken
+  voor teken.
+- Een controle die niet meer te bereiken was, is weggehaald (in een stand kan van buiten niets meer gezet worden).
+- De tests kijken in de kern door een kijkgat dat alleen het testbestand toevoegt; de app heeft het niet. 308
+  controles (was 304): vier nieuwe, alle falen op de oude code; een paar honderd regels omgezet naar het kijkgat.
+  De achttien gaten die review 25 vond zijn gedicht, en de generator van beschadigde vormen maakt nu ook sleutels
+  van het profiel `omzet`, hlc's van een verschillend aantal cijfers, tekens buiten het basisvlak, namen die op
+  een tekstveld of vinkveld lijken en twee beschadigingen tegelijk; kern en onafhankelijke referentie blijven
+  gelijk.
+- Rechtgezet in het ontwerp: per dag ongeveer 17 kB over de lijn, niet 9; het merkteken kostte 22 tot 36 ns per
+  lezing, niet 7. Plan 5.2: stukken voluit en het archief per maand staan nu ook in hoofdstuk 4 en 6.
+- Gemeten (node, de bouwmachine, 50.000 records): een stuk lezen met alles nakijken 304 ms, stand en boom 65 ms,
+  de boom opbouwen 69 ms, terugtikken 3 tot 4,5 ms; oud naast nieuw binnen de ruis. Niet gemeten: de telefoon.
+- Mutaties van de kern: 930 (was 886): 106 herschreven omdat de code eronder veranderde, 3 vervallen (het
+  merkteken bestaat niet meer als los ding), 47 nieuw.
