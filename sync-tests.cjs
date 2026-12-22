@@ -26,7 +26,7 @@ const K = vm.createContext({});
    raken. */
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }, TelMap = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
 vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { __peek: (x) => (isSyncRecord(x) ? inhoud(x) : undefined) || STANDEN.get(x) || WACHTLAGEN.get(x) || RONDES.get(x) || BOMEN.get(x), ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE', 'SYNC_FOUTSOORTEN', 'SYNC_NOODREM_OORZAKEN']).join(', ') + ' };', K);
-const { standTelling, wachtlaagIds, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
+const { wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, standTelling, wachtlaagIds, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
   waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 const metTelling = (fn) => { vm.runInContext('Map = TelMap; kopieTel.groot = 0;', K); try { fn(); } finally { vm.runInContext('Map = EchteMap;', K); } return K.kopieTel.groot; };
@@ -2348,10 +2348,10 @@ controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodr
     foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
   'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
 });
-controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; één keer `noodrem`, één keer `tijd`, 35 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; één keer `noodrem`, één keer `tijd`, 43 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
   const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
   for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
-  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [37, 37, 1, 1, 35, 2, 1].join());
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [45, 45, 1, 1, 43, 2, 1].join());
 });
 controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
   const st = LOS.standNieuw();
@@ -2787,10 +2787,247 @@ controle('waar de afsluiting van de kern op rekent (review 26, B2, besluit 26-1)
   const goed = ['if (Object.prototype.hasOwnProperty.call(o, k)) Object.defineProperty(o, k, {});', "if (id === '__proto__') throw e;", 'const a = Array.prototype.slice.call(x); if (Math.max === y) z = Object.keys(q);'].filter((c) => zoek(c).length);
   return gelijk([script.slice(0, 14) === "'use strict';\n", zoek(script).join(), proef.join(), goed.join(), script.length > 100000].join(' | '), 'true |  |  |  | true');
 });
+/* ===== Opslag deel 2a: de wachtrij (regeltabel AH) ===== */
+const KT = 1767225600000 + 86400000, KS = Object.freeze({ correctie: 0, laatsteEigen: 100 });
+const wr = (nr, h, extra) => Object.assign({ nr, blok: 'b' + nr, aantal: 1, klok: KT + nr, gezien: 50, h }, extra || {});
+const wq = (regels, volgend) => ({ volgend: volgend || (regels.length ? regels[regels.length - 1].nr + 1 : 1), regels });
+const wachtrijLeesP = (ruw, laatsteEigen) => wachtrijLees(P1, ruw, laatsteEigen === undefined ? 1000 : laatsteEigen);
+const wLees = (ruw) => { const u = wachtrijLeesP(ruw); return u.reden || (u.apart ? u.apart.plek + ':' + u.apart.reden + ':' + u.apart.ruw.length + '/' + wachtrijAantal(u.wachtrij) : 'goed' + wachtrijAantal(u.wachtrij)); };
+const wN = { a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', naam: 'Een' } }, wZ = (w, vt) => Object.assign({ a: 'zet', id: 'abc', v: 'naam', w }, vt ? { vt } : {});
+controle('de wachtrij op het toestel (AH1, AH2, AH8): heen en terug in een vaste vorm; een voort eerst de sleutels en dan de verwijzingen, zonder dubbelen; de velden van een nieuw in de volgorde van binnenkomst en zijn voort op naam; wat geschreven wordt is een losse waarde en de wachtrij zelf een leeg bevroren kaartje', () => {
+  const ruw = wq([wr(1, { a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'Een', lijst: 'lsa', notitie: 'N', 'link.aaaa': 'https://a.example/' }, vt: { notitie: ['9.' + P2, '7.' + P2, '9.' + P2], naam: [], 'link.aaaa': ['3.' + P1] } }),
+    wr(4, wZ('Twee', ['#1', '8.' + P2, '#1', '10.' + P2])), wr(5, { a: 'noem', id: 'abc', v: 'naam', vt: ['#4', '#1'] }), wr(6, { a: 'vink', id: 'abc', k: [['0123abcd', 2, 1], ['0123abcd', 1, 0], ['0123abcd', 2, 0]] }),
+    wr(7, { a: 'volgorde', o: 'lsa', ids: ['abd', 'abc', 'abd'] }), wr(8, { a: 'zet', id: 'abc', v: 'prio', w: 'hoog' }, { aanroep: { id: 'abc', f: 'uit' } }), Object.assign(wr(9, wZ('Drie')), { blok: 'b9', aantal: 2, klok: 5, gezien: 0, aanroep: { f: 'af', id: 'abc', datum: '2027-W02', klaar: T1, volg: false } }),
+    Object.assign(wr(10, { a: 'zet', id: 'abc', v: 'notitie', w: 'x', vt: ['#1'] }), { blok: 'b9', aantal: 2, klok: 5, gezien: 0 })], 20);
+  const u = wachtrijLeesP(ruw), s1 = wachtrijSchrijf(u.wachtrij), tekst = JSON.stringify(s1), u2 = wachtrijLeesP(JSON.parse(tekst));
+  s1.regels[0].h.v.naam = 'ROMMEL'; s1.regels[1].h.vt.push('#99'); s1.regels[3].h.k[0][2] = 9; s1.regels[4].h.ids.push('zzz'); s1.regels[5].aanroep.id = 'zzz'; s1.regels.length = 1; s1.volgend = 1;
+  return gelijk([u.reden, u.apart, JSON.stringify(wachtrijSchrijf(u.wachtrij)) === tekst, JSON.stringify(wachtrijSchrijf(u2.wachtrij)) === tekst, wachtrijAantal(u.wachtrij), Reflect.ownKeys(u.wachtrij).length, Object.isFrozen(u.wachtrij), Object.isFrozen(u), tekst].join(' | '),
+    ' |  | true | true | 8 | 0 | true | true | ' + JSON.stringify({ volgend: 20, regels: [{ nr: 1, blok: 'b1', aantal: 1, klok: KT + 1, gezien: 50, h: { a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'Een', lijst: 'lsa', notitie: 'N', 'link.aaaa': 'https://a.example/' }, vt: { 'link.aaaa': ['3.' + P1], notitie: ['7.' + P2, '9.' + P2] } } },
+      { nr: 4, blok: 'b4', aantal: 1, klok: KT + 4, gezien: 50, h: { a: 'zet', id: 'abc', v: 'naam', w: 'Twee', vt: ['10.' + P2, '8.' + P2, '#1'] } }, { nr: 5, blok: 'b5', aantal: 1, klok: KT + 5, gezien: 50, h: { a: 'noem', id: 'abc', v: 'naam', vt: ['#1', '#4'] } },
+      { nr: 6, blok: 'b6', aantal: 1, klok: KT + 6, gezien: 50, h: { a: 'vink', id: 'abc', k: [['0123abcd', 1, 0], ['0123abcd', 2, 1]] } }, { nr: 7, blok: 'b7', aantal: 1, klok: KT + 7, gezien: 50, h: { a: 'volgorde', o: 'lsa', ids: ['abc', 'abd'] } },
+      { nr: 8, blok: 'b8', aantal: 1, klok: KT + 8, gezien: 50, h: { a: 'zet', id: 'abc', v: 'prio', w: 'hoog' }, aanroep: { f: 'uit', id: 'abc' } }, { nr: 9, blok: 'b9', aantal: 2, klok: 5, gezien: 0, h: { a: 'zet', id: 'abc', v: 'naam', w: 'Drie' }, aanroep: { f: 'af', id: 'abc', datum: '2027-W02', klaar: T1, volg: false } },
+      { nr: 10, blok: 'b9', aantal: 2, klok: 5, gezien: 0, h: { a: 'zet', id: 'abc', v: 'notitie', w: 'x', vt: ['#1'] } }] }));
+});
+controle('de wachtrij lezen (AH7, besluit 2 bij opslag deel 2): wat als geheel niet te lezen is heet vorm; anders gaat het eerste blok dat niet klopt met alles erna apart en laadt wat ervoor staat; per regel de redenen in de vaste volgorde vorm, nr, klok, blok, handeling, verwijzing, aanroep; nooit een fout, wat er ook binnenkomt', () => {
+  const goed = () => [wr(1, wN), wr(2, wZ('Twee', ['#1'])), wr(3, wZ('Drie', ['#2']))], met = (i, f) => { const r = goed(); const x = f(r[i], r); if (x !== undefined) r[i] = x; return wLees(wq(r, 9)); };
+  const heel = [null, undefined, 7, 'x', [], {}, { volgend: 1 }, { regels: [] }, { volgend: 0, regels: [] }, { volgend: 1.5, regels: [] }, { volgend: '1', regels: [] }, { volgend: 1, regels: {} }, { volgend: 1, regels: [], extra: 1 }, Object.create({ volgend: 1, regels: [] })].map(wLees).join();
+  const gooi = { volgend: 5 }; Object.defineProperty(gooi, 'regels', { enumerable: true, get() { throw new Error('kapot'); } });
+  const regelGooit = {}; Object.defineProperty(regelGooit, 'nr', { enumerable: true, get() { throw new Error('kapot'); } });
+  const perRegel = [met(1, () => null), met(1, () => 7), met(1, () => []), met(1, (x) => { x.extra = 1; }), met(1, (x) => { delete x.h; }), met(1, (x) => { delete x.gezien; }), met(1, () => regelGooit), met(1, () => Object.create(wr(2, wZ('x')))),
+    met(1, (x) => { x.nr = 1; }), met(1, (x) => { x.nr = 0; }), met(1, (x) => { x.nr = 2.5; }), met(1, (x) => { x.nr = '2'; }), met(2, (x) => { x.nr = 9; }), met(0, (x) => { x.nr = 2; }),
+    met(1, (x) => { x.klok = 'x'; }), met(1, (x) => { x.klok = 1.5; }), met(1, (x) => { x.gezien = -1; }), met(1, (x) => { x.klok = -5; }),
+    met(1, (x) => { x.blok = ''; }), met(1, (x) => { x.blok = 7; }), met(1, (x) => { x.aantal = 0; }), met(1, (x) => { x.aantal = 1.5; }), met(1, (x) => { x.blok = 'b9'; }), met(1, (x) => { x.blok = 'x2'; }), met(1, (x) => { x.aantal = 3; }), met(1, (x) => { x.aantal = 2; }),
+    met(1, (x) => { x.h = null; }), met(1, (x) => { x.h = { a: 'raar', id: 'abc' }; }), met(1, (x) => { x.h.vt = ['#3']; }), met(1, (x) => { x.h.vt = ['#1']; x.aanroep = { f: 'raar' }; }), met(1, (x) => { x.aanroep = null; }),
+    met(1, (x) => { x.nr = 0; x.klok = 'x'; x.blok = ''; x.h = null; }), met(1, (x) => { x.klok = 'x'; x.blok = ''; x.h = null; }), met(1, (x) => { x.blok = ''; x.h = null; }), met(1, (x) => { x.h = { a: 'zet' }; x.aanroep = 7; }), met(1, (x) => { x.h.vt = ['#7']; x.aanroep = 7; })].join();
+  const blok3 = (f) => { const r = [wr(1, wN)].concat([4, 5, 6].map((n) => Object.assign(wr(n, wZ('t' + n)), { blok: 'b4', aantal: 3, klok: 9, gezien: 2 })), [wr(7, wZ('na'))]); f(r); return wLees(wq(r, 9)); };
+  const blokken = [blok3(() => {}), blok3((r) => { r[2].h = null; }), blok3((r) => { r[3].klok = 10; }), blok3((r) => { r[2].gezien = 3; }), blok3((r) => { r[2].aantal = 2; }), blok3((r) => { r[2].blok = 'b5'; }), blok3((r) => { r[3].aanroep = { f: 'uit', id: 'abc' }; }),
+    blok3((r) => { r[1].aanroep = { f: 'uit', id: 'abc' }; }), blok3((r) => { r.length = 3; }), blok3((r) => { r.splice(2, 1); }), blok3((r) => { r[3].h.vt = ['#5']; }), blok3((r) => { r[1].aantal = r[2].aantal = r[3].aantal = 1e15; })].join();
+  const zelfde = wachtrijLeesP(wq(goed(), 9)), half = wachtrijLeesP(wq(goed().concat([7, wr(5, wZ('x'))]), 9));
+  return gelijk([heel, wLees(gooi), perRegel, blokken, JSON.stringify(half.apart.ruw) === JSON.stringify([7, wr(5, wZ('x'))]), JSON.stringify(wachtrijSchrijf(half.wachtrij)) === JSON.stringify(wachtrijSchrijf(zelfde.wachtrij)), foutSoort(() => wachtrijLees('FOUT', wq([]), 5)), foutSoort(() => wachtrijLees(undefined, wq([]), 5)), foutSoort(() => wachtrijLees(P1, wq([]))), foutSoort(() => wachtrijLees(P1, wq([]), -1)), foutSoort(() => wachtrijLees(P1, wq([]), 'x'))].join(' | '),
+    'vorm,vorm,vorm,vorm,vorm,vorm,vorm,vorm,vorm,vorm,vorm,vorm,vorm,vorm | vorm | 1:vorm:2/1,1:vorm:2/1,1:vorm:2/1,1:vorm:2/1,1:vorm:2/1,1:vorm:2/1,1:vorm:2/1,1:vorm:2/1,1:nr:2/1,1:nr:2/1,1:nr:2/1,1:nr:2/1,2:nr:1/2,0:blok:3/0,1:klok:2/1,1:klok:2/1,1:klok:2/1,goed3,'
+    + '1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:handeling:2/1,1:handeling:2/1,1:verwijzing:2/1,1:aanroep:2/1,1:aanroep:2/1,1:nr:2/1,1:klok:2/1,1:blok:2/1,1:handeling:2/1,1:verwijzing:2/1'
+    + ' | goed5,1:handeling:4/1,1:blok:4/1,1:blok:4/1,1:blok:4/1,1:blok:4/1,1:aanroep:4/1,goed5,1:blok:2/1,1:blok:3/1,goed5,1:blok:4/1 | true | true | gebruik | gebruik | gebruik | gebruik | gebruik');
+});
+controle('de handeling van een regel geldt in zijn geheel (AH3): alleen de eigenschappen van zijn actie, geen sleutel en geen profiel; niets mag vervallen of worden overgeslagen; een voort alleen bij tekst en alleen voor een tekstveld dat er staat; wat het lezen samenneemt mag', () => {
+  const h = (x) => wLees(wq([wr(1, x)], 5));
+  return gelijk([h(wN), h({ a: 'nieuw', id: 'abc', s: 'item' }), h({ a: 'nieuw', id: 'abc', s: 'item', v: {}, vt: {} }), h(wZ('x', [])), h(wZ('x', ['5.' + P2, '5.' + P2])), h({ a: 'zet', id: 'abc', v: 'onbekendveld', w: 'x' }), h({ a: 'vink', id: 'abc', k: [['0123abcd', 1, 1], ['0123abcd', 1, 0]] }), h({ a: 'volgorde', o: '0abc', ids: ['abc', 'abc'] }), h({ a: 'noem', id: 'abc', v: 'naam', vt: ['5.' + P2] }),
+    '|', h(Object.assign({ h: 5 }, wN)), h(Object.assign({ p: P1 }, wN)), h(Object.assign({ extra: 1 }, wN)), h(Object.assign({ w: 'x' }, wN)), h({ a: 'zet', id: 'abc', v: 'prio', w: 'hoog', vt: [] }), h({ a: 'zet', id: 'abc', v: 'prio', w: 'hoog', k: [] }), h({ a: 'noem', id: 'abc', v: 'naam', vt: ['5.' + P2], w: 'x' }), h({ a: 'volgorde', o: 'lsa', ids: ['abc'], id: 'abc' }),
+    h({ a: 'nieuw', id: 'abc', s: 'item', v: { prio: 'raar' } }), h({ a: 'nieuw', id: 'abc', s: 'doos', v: {} }), h({ a: 'nieuw', id: 'abc', s: 'item', v: { soort: 'item' } }), h({ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'x' }, vt: { notitie: [] } }), h({ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'x' }, vt: { prio: [] } }), h({ a: 'nieuw', id: 'abc', s: 'item', v: { prio: 'hoog' }, vt: { naam: undefined } }), h({ a: 'nieuw', id: 'abc', s: 'item', v: { prio: 'hoog' }, vt: { prio: undefined } }), h({ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'x' }, vt: [] }), h({ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'x' }, vt: { naam: 'x' } }),
+    h(wZ('x', ['geen sleutel'])), h(wZ('x', 'x')), h(wZ('x', [5])), h(wZ('x', ['#0'])), h(wZ('x', ['#01'])), h(wZ('x', ['#' + '9'.repeat(17)])), h(wZ('x', ['4102444800000.zzzzzzzz'])), h(wZ(7)), h(wZ('a\nb')), h({ a: 'zet', id: 'AB', v: 'naam', w: 'x' }), h({ a: 'zet', id: 'abc', v: 'soort', w: 'item' }),
+    h({ a: 'vink', id: 'abc', k: [['0123abcd', 1, 1], ['raar', 1, 1]] }), h({ a: 'vink', id: 'abc', k: [] }), h({ a: 'volgorde', o: 'lsa', ids: ['abc', 'AB'] }), h({ a: 'noem', id: 'abc', v: 'naam', vt: [] }), h({ a: 'noem', id: 'abc', v: 'prio', vt: ['5.' + P2] }), h(Object.create(wN)), h([]), h('zet'), h({ a: ['zet'], id: 'abc', v: 'prio', w: 'hoog' }), h({ a: 'constructor', id: 'abc' })].join(' '),
+    'goed1 goed1 goed1 goed1 goed1 goed1 goed1 goed1 goed1 | ' + Array(38).fill('0:handeling:1/0').join(' '));
+});
+controle('een verwijzing naar een wachtende tekst (AH4, besluit 23-4): geldt alleen naar een eerdere regel van dezelfde wachtrij met hetzelfde id die dat tekstveld zet, ook binnen het eigen blok; een sleutel in een voort ligt niet boven wat de regel gezien had; een noem met alleen verwijzingen geldt; anders is het de reden verwijzing', () => {
+  const na = (x, eerst) => wLees(wq((eerst || [wr(1, wN), wr(2, { a: 'zet', id: 'abc', v: 'notitie', w: 'N' }), wr(3, { a: 'nieuw', id: 'abd', s: 'item', v: { naam: 'Ander' } }), wr(4, { a: 'zet', id: 'abc', v: 'prio', w: 'hoog' }), wr(5, { a: 'noem', id: 'abc', v: 'naam', vt: ['#1'] })]).concat([wr(8, x)]), 20));
+  const blok = (a, b) => wLees(wq([wr(1, wN)].concat([a, b].map((x, i) => Object.assign(wr(4 + i, x), { blok: 'b4', aantal: 2, klok: 9, gezien: 2 }))), 20));
+  return gelijk([na(wZ('x', ['#1'])), na({ a: 'zet', id: 'abc', v: 'notitie', w: 'x', vt: ['#2'] }), na({ a: 'noem', id: 'abc', v: 'naam', vt: ['#1'] }), na({ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'x', notitie: 'y' }, vt: { naam: ['#1'], notitie: ['#2', '50.' + P2] } }), blok(wZ('a'), wZ('b', ['#4'])), blok({ a: 'nieuw', id: 'abd', s: 'item', v: { naam: 'n' } }, { a: 'zet', id: 'abd', v: 'naam', w: 'b', vt: ['#4'] }),
+    '|', na(wZ('x', ['#2'])), na(wZ('x', ['#3'])), na(wZ('x', ['#4'])), na(wZ('x', ['#5'])), na(wZ('x', ['#6'])), na(wZ('x', ['#8'])), na(wZ('x', ['#9'])), na({ a: 'zet', id: 'abd', v: 'naam', w: 'x', vt: ['#1'] }), na({ a: 'noem', id: 'abc', v: 'notitie', vt: ['#1'] }), na({ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'x', notitie: 'y' }, vt: { naam: ['#2'] } }), na(wZ('x', ['#1', '#2'])), na(wZ('x', ['51.' + P2])), na(wZ('x', ['#1', '50.' + P2, '51.' + P3])), na({ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'x', notitie: 'y' }, vt: { notitie: ['51.' + P2] } }),
+    blok(wZ('a', ['#5']), wZ('b')), blok({ a: 'zet', id: 'abc', v: 'notitie', w: 'a' }, wZ('b', ['#4']))].join(' '),
+    'goed6 goed6 goed6 goed6 goed3 goed3 | ' + Array(14).fill('5:verwijzing:1/5').join(' ') + ' 1:verwijzing:2/1 1:verwijzing:2/1');
+});
+controle('de aanroep van een regel (AH5): af met id, datum, klaar en volg; terug met id en weg; uit met id; precies die eigenschappen, elk geldig; alleen op de eerste regel van een blok', () => {
+  const a = (x) => wLees(wq([wr(1, wZ('x'), { aanroep: x })], 5));
+  return gelijk([a({ f: 'af', id: 'abc', datum: '2027-01-07', klaar: T1, volg: true }), a({ f: 'af', id: 'abc.2027-01-07', datum: '2027', klaar: T1, volg: false }), a({ f: 'af', id: 'abc', datum: '2027-K1', klaar: T1, volg: false }), a({ f: 'terug', id: 'abc', weg: T1 }), a({ f: 'uit', id: 'abc' }),
+    '|', a({ f: 'af', id: 'abc', datum: '2027-01-07', klaar: T1 }), a({ f: 'af', id: 'abc', datum: '2027-01-07', klaar: T1, volg: 1 }), a({ f: 'af', id: 'abc', datum: '2027-02-30', klaar: T1, volg: true }), a({ f: 'af', id: 'abc', datum: 7, klaar: T1, volg: true }), a({ f: 'af', id: 'abc', datum: '2027-01-07', klaar: '2027-01-07', volg: true }), a({ f: 'af', id: 'abc', datum: '2027-01-07', klaar: 7, volg: true }),
+    a({ f: 'af', id: 'AB', datum: '2027-01-07', klaar: T1, volg: true }), a({ f: 'af', id: 'abc', datum: '2027-01-07', klaar: T1, volg: true, volgende: '2027-01-14' }), a({ f: 'terug', id: 'abc' }), a({ f: 'terug', id: 'abc', weg: 'x' }), a({ f: 'terug', id: 'abc', weg: T1, volg: true }), a({ f: 'uit' }), a({ f: 'uit', id: 7 }), a({ f: 'uit', id: 'abc', weg: T1 }),
+    a({ f: 'af', id: 'abc', datum: '2027-01-07', klaar: { toString: () => T1, slice: (x, y) => T1.slice(x, y) }, volg: true }), a({ f: 'terug', id: 'abc', weg: { toString: () => T1, slice: (x, y) => T1.slice(x, y) } }), a(Object.assign(Object.create({ volg: true }), { f: 'af', id: 'abc', datum: '2027-01-07', klaar: T1 })), a(Object.assign(Object.create({ id: 'abc' }), { f: 'uit' })),
+    a({ f: 'raar', id: 'abc' }), a({ id: 'abc' }), a({ f: 'constructor', id: 'abc' }), a(null), a(undefined), a([]), a('uit'), a(Object.create({ f: 'uit', id: 'abc' }))].join(' '),
+    'goed1 goed1 goed1 goed1 goed1 | ' + Array(26).fill('0:aanroep:1/0').join(' '));
+});
+controle('de sleutels van de wachtende regels (AH9, AH10, besluit 23-8): zonder tijd van OneDrive de voorlopige hlc, regel na regel; met een tijd die van begrens; elke verwijzing wordt de sleutel die de regel dan heeft; de uitkomst is wat handelingLees zou geven en een ronde neemt hem aan; een fout van de klok komt ongewijzigd naar buiten', () => {
+  const ruw = wq([Object.assign(wr(1, wN), { klok: KT + 500, gezien: 300 }), Object.assign(wr(2, wZ('Twee', ['#1', '7.' + P2])), { klok: KT + 400, gezien: 300 }), Object.assign(wr(3, { a: 'noem', id: 'abc', v: 'naam', vt: ['#2', '#1'] }), { klok: KT + 900000, gezien: KT + 600 }),
+    Object.assign(wr(4, { a: 'nieuw', id: 'abd', s: 'item', v: { naam: 'n', prio: 'hoog' } }), { klok: KT + 900001, gezien: 5 })], 9), w = wachtrijLeesP(ruw).wachtrij;
+  const hl = (k) => wachtrijHandelingen(w, k).map((h) => h.h - KT + ':' + JSON.stringify(h.vt === undefined ? '-' : h.vt)).join(' ');
+  const los = wachtrijHandelingen(w, KS), viaLees = los.map((h, i) => { const x = JSON.parse(JSON.stringify(wachtrijSchrijf(w).regels[i].h).replace(/#(\d)/g, (m, n) => los[+n - 1].h + '.' + P1)); x.h = h.h; return handelingLees(x, P1); });
+  const voorlopig = []; let vorige = 100; for (const r of ruw.regels) { vorige = hlcVoorlopig(r.klok, 0, r.gezien, vorige); voorlopig.push(vorige); }
+  const st = standNieuw(); standBijwerken(st, rondeVan(st, los));
+  const fout = (k) => { try { wachtrijHandelingen(w, k); return 'geen fout'; } catch (e) { return e.soort + ':' + e.oorzaak; } };
+  return gelijk([hl(KS), hl({ correctie: 0, laatsteEigen: 100, tijdOneDrive: null }), hl({ correctie: -1000, laatsteEigen: KT + 5000 }), hl({ correctie: 0, laatsteEigen: 100, tijdOneDrive: KT + 1000 }),
+    los.map((h) => h.h).join() === voorlopig.join(), JSON.stringify(los) === JSON.stringify(viaLees.map((x) => x.h)), viaLees.every((x) => x.reden === '' && !x.overgeslagen), Object.isFrozen(los) && los.every((h) => Object.isFrozen(h) && (!h.vt || Object.isFrozen(h.vt))), veldWaarde(recordVan(st, null, 'abc'), 'naam'), genoemdeSleutels(recordVan(st, null, 'abc'), 'naam').length,
+    JSON.stringify(begrens(ruw.regels, 0, KT + 1000, 100)) === JSON.stringify(wachtrijHandelingen(w, { correctie: 0, laatsteEigen: 100, tijdOneDrive: KT + 1000 }).map((h) => h.h)),
+    fout({ correctie: 0, laatsteEigen: 100, tijdOneDrive: 5 }), fout({ correctie: 0, laatsteEigen: 100, tijdOneDrive: 'x' }), fout({ correctie: 0, laatsteEigen: NOODREM }), fout({ correctie: NOODREM, laatsteEigen: 100 }), fout({ correctie: 0, laatsteEigen: NOODREM, tijdOneDrive: KT }), fout({ correctie: 0 }), fout({ laatsteEigen: 5 }), fout({ correctie: 1.5, laatsteEigen: 5 }), fout(null), fout(undefined), fout(7),
+    foutSoort(() => wachtrijHandelingen({}, KS)), foutSoort(() => wachtrijAantal(null)), foutSoort(() => wachtrijSchrijf(wachtrijSchrijf(w)))].join(' | '),
+    [[500, 501, 900000, 900001], [500, 501, 900000, 900001], [5001, 5002, 899000, 899001], [399, 400, 300999, 301000]].map((x) => x[0] + ':{"naam":[]} ' + x[1] + ':["' + sk(KT + x[0]) + '","' + sk(7, P2) + '"] ' + x[2] + ':["' + sk(KT + x[0]) + '","' + sk(KT + x[1]) + '"] ' + x[3] + ':{"naam":[]}').join(' | ')
+    + ' | true | true | true | true |  | 3 | true | tijd:undefined | tijd:undefined | noodrem:eigen | noodrem:klok | noodrem:eigen | gebruik:undefined | gebruik:undefined | gebruik:undefined | gebruik:undefined | gebruik:undefined | gebruik:undefined | gebruik | gebruik | gebruik');
+});
+controle('een eigen handeling erbij (AH11): een nieuw blok met de volgende nummers; een eigen wachtende sleutel in de voort wordt een verwijzing en een eigen sleutel die de wachtrij niet kent is een fout (besluit 23-4); wat al verzegeld is of van een ander profiel is, blijft een sleutel; erbij is wat de hele rij voor die regels geeft; de oude wachtrij verandert nooit; wat niet in zijn geheel geldt is een luide fout', () => {
+  const st = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa', naam: 'Stond er' }, 90)]), K0 = { correctie: 0, laatsteEigen: 100 };
+  let w = wachtrijNieuw(P1), laag = wachtlaagVan(st, []);
+  const doe = (verzoek) => { const u = wachtrijErbij(w, Object.assign({ klok: KT + 10 * wachtrijAantal(w), gezien: 100 }, verzoek), K0); w = u.wachtrij; laag = u.opnieuw ? wachtlaagVan(st, wachtrijHandelingen(w, K0)) : wachtlaagErbij(st, laag, u.erbij); return u; };
+  const typ = (tekst) => doe({ handelingen: [wZ(tekst, voortBijOpenen(recordVan(st, laag, 'abc'), 'naam'))] });
+  const u1 = typ('Een'), w1 = w, u2 = typ('Twee'), u3 = typ('Drie'), geschreven = wachtrijSchrijf(w).regels.map((r) => r.nr + ':' + r.blok + ':' + JSON.stringify(r.h.vt)).join(' ');
+  const u4 = doe({ handelingen: [{ a: 'zet', id: 'abc', v: 'prio', w: 'hoog' }, wZ('Vier', voortBijOpenen(recordVan(st, laag, 'abc'), 'naam').concat([sk(90), sk(99, P2), sk(100, P2)])), { a: 'noem', id: 'abc', v: 'naam', vt: ['#5'] }], aanroep: { f: 'uit', id: 'abc' } });
+  const alles = wachtrijHandelingen(w, K0), voor = JSON.stringify(wachtrijSchrijf(w)), fout = (verzoek, k) => { try { wachtrijErbij(w, verzoek, k || K0); return 'geen fout'; } catch (e) { return e.soort + (JSON.stringify(wachtrijSchrijf(w)) === voor ? '' : ' EN GEWIJZIGD'); } };
+  const v = (h, extra) => Object.assign({ handelingen: [h], klok: KT + 99, gezien: 100 }, extra || {});
+  return gelijk([geschreven, veldWaarde(recordVan(st, laag, 'abc'), 'naam'), andereVersies(recordVan(st, laag, 'abc'), 'naam').length, wachtrijAantal(w1), wachtrijAantal(w), JSON.stringify(wachtrijSchrijf(w).regels.slice(3).map((r) => [r.nr, r.blok, r.aantal, r.h.vt, r.aanroep])),
+    JSON.stringify(u4.erbij) === JSON.stringify(alles.slice(3)), [u1, u2, u3, u4].map((u) => u.opnieuw + '/' + u.erbij.length + '/' + Object.isFrozen(u) + Object.isFrozen(u.erbij)).join(), wachtrijSchrijf(w).volgend,
+    fout(v(wZ('x', [sk(KT + 7)]))), fout(v(wZ('x', [sk(101)]))), fout(v(wZ('x', [sk(100)]))), fout(v(wZ('x', [sk(KT + 20)]))), fout(v(wZ('x', [sk(100, P2)]))), fout(v(wZ('x', [sk(101, P2)]))), fout(v(wZ('x', [sk(KT + 20, P2)]))), fout(v(wZ('x', [sk(100)]), { gezien: 99 })), fout(v({ a: 'zet', id: 'abd', v: 'naam', w: 'x', vt: [sk(KT + 20)] })), fout(v({ a: 'zet', id: 'abc', v: 'notitie', w: 'x', vt: [sk(KT + 20)] })),
+    fout(v({ a: 'zet', id: 'abc', v: 'prio', w: 'raar' })), fout(v(Object.assign({ h: 5 }, wZ('x')))), fout(v(wZ('x'), { aanroep: { f: 'raar' } })), fout(v(wZ('x'), { aanroep: undefined })), fout(v(wZ('x'), { klok: 'x' })), fout(v(wZ('x'), { gezien: -1 })), fout({ handelingen: [], klok: 1, gezien: 1 }), fout({ handelingen: 'x', klok: 1, gezien: 1 }), fout({ klok: 1, gezien: 1 }), fout(null), fout(7), fout(v(null)), fout(v(wZ('x', ['#99']))),
+    fout(v(wZ('x')), { correctie: 0, laatsteEigen: NOODREM }), fout(v(wZ('x')), 7), fout(v(wZ('x')), { correctie: 0, laatsteEigen: 100, tijdOneDrive: 'x' }), foutSoort(() => wachtrijErbij({}, v(wZ('x')), K0)), foutSoort(() => wachtrijErbij(wachtrijSchrijf(w), v(wZ('x')), K0)), foutSoort(() => wachtrijNieuw('FOUT'))].join(' | '),
+    '1:b1:["' + sk(90) + '"] 2:b2:["#1"] 3:b3:["#2"] |  | 0 | 1 | 6 | ' + JSON.stringify([[4, 'b4', 3, undefined, { f: 'uit', id: 'abc' }], [5, 'b4', 3, [sk(100, P2), sk(90), sk(99, P2), '#3'], undefined], [6, 'b4', 3, ['#5'], undefined]])
+    + ' | true | false/1/truetrue,false/1/truetrue,false/1/truetrue,false/3/truetrue | 7 | gebruik | gebruik | geen fout | geen fout | geen fout | gebruik | gebruik | geen fout | gebruik | gebruik | gebruik | gebruik | gebruik | geen fout | gebruik | gebruik | gebruik | gebruik | gebruik | gebruik | gebruik | gebruik | gebruik | noodrem | gebruik | tijd | gebruik | gebruik | gebruik');
+});
+controle('de wachtrij, de gaten uit de eerste mutatieronde (AH): een rij met eigenschappen is geen regel; een verwijzing is precies # en een veilig getal; verwijzingen staan op nummer; een sleutel ver boven duizend geldt; een nr dat niet bestaat is geen buurman; gezien en de klokstand worden altijd nagekeken; een lege voort wordt niet geschreven; een eigen verzegelde sleutel mag boven gezien liggen maar niet boven de laatst verzegelde, bij het lezen al niet', () => {
+  const eerst = () => [wr(1, wN), wr(4, wZ('Vier', ['#1']))], na = (x, extra) => wLees(wq(eerst().concat([wr(8, x, extra)]), 20));
+  const tien = wq([wr(1, wN)].concat([2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => wr(n, wZ('t' + n)))).concat([wr(11, wZ('x', ['#10', '#9', '#2']))]), 20);
+  const lees = (ruw) => wachtrijLeesP(ruw), sleutelFout = (ruw, k) => { try { wachtrijHandelingen(lees(ruw).wachtrij, k); return 'geen fout'; } catch (e) { return e.soort; } };
+  const eigen = wq([wr(1, wZ('x', ['500.' + P1, '40.' + P2]))], 5), leeg = wq([], 1), half = lees(wq(eerst().concat([7]), 20));
+  let st = standNieuw(), w = wachtrijNieuw(P1); const K0 = { correctie: 0, laatsteEigen: 100 };
+  let u = wachtrijErbij(w, { handelingen: [wN], klok: KT, gezien: 100 }, K0); w = u.wachtrij;
+  const laag = wachtlaagVan(st, wachtrijHandelingen(w, K0)), verzoek = { handelingen: [{ a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'Opnieuw' }, vt: { naam: voortBijOpenen(recordVan(st, laag, 'abc'), 'naam') } }], klok: KT + 5, gezien: 100 }, voor = JSON.stringify(verzoek);
+  u = wachtrijErbij(w, verzoek, K0);
+  return gelijk([wLees(wq([Object.assign([], wr(1, wN))], 5)), na(wZ('x', ['#1x'])), na(wZ('x', ['x#1'])), na(wZ('x', ['#9999999999999999'])), na(wZ('x', ['#' + '9'.repeat(30)])), na(wZ('x', ['#3'])), na(wZ('x', ['#2'])), na(wZ('x', ['#4'])),
+    JSON.stringify(wachtrijSchrijf(lees(tien).wachtrij).regels[10].h.vt), na(wZ('x', ['45.' + P2]), { gezien: 5000 }), na(wZ('x', ['4999.' + P2]), { gezien: 5000 }), na(wZ('x'), { gezien: 'x' }), na(wZ('x'), { gezien: 1.5 }), na(wZ('x'), { aanroep: { f: 'af', id: 'abc', datum: '2027-01-07', klaar: [T1], volg: true } }),
+    wLees({ volgend: 5, regels: 'xy' }), Object.isFrozen(half.apart), JSON.stringify(wachtrijSchrijf(lees(wq([wr(1, wZ('x', []))], 5)).wachtrij).regels[0].h),
+    sleutelFout(tien, { correctie: 0, laatsteEigen: 100, tijdOneDrive: 0 }), sleutelFout(leeg, { correctie: 'x', laatsteEigen: 100 }), sleutelFout(leeg, { correctie: 0, laatsteEigen: -1 }), sleutelFout(leeg, { correctie: 0, laatsteEigen: 100 }),
+    wLees(eigen), (() => { const x = wachtrijLeesP(eigen, 499); return x.apart.plek + ':' + x.apart.reden; })(), wLees(wq([wr(1, wZ('x', ['1000.' + P1]))], 5)), wLees(wq([wr(1, wZ('x', ['1001.' + P1]))], 5)), wLees(wq([wr(1, wZ('x', ['9.' + P1, '1001.' + P1]))], 5)), sleutelFout(eigen, { correctie: 0, laatsteEigen: 500 }), sleutelFout(eigen, { correctie: 0, laatsteEigen: 499 }), sleutelFout(eigen, { correctie: 0, laatsteEigen: 499, tijdOneDrive: 5 }),
+    wachtrijHandelingen(lees(wq([Object.assign(wr(1, wN), { klok: 5, gezien: 7000 }), Object.assign(wr(2, wZ('x')), { klok: 6, gezien: 9000 })], 5)).wachtrij, K0).map((h) => h.h).join(),
+    JSON.stringify(wachtrijSchrijf(u.wachtrij).regels[1].h.vt), JSON.stringify(verzoek) === voor].join(' | '),
+    '0:vorm:1/0 | 2:handeling:1/2 | 2:handeling:1/2 | 2:handeling:1/2 | 2:handeling:1/2 | 2:verwijzing:1/2 | 2:verwijzing:1/2 | goed3 | ["#2","#9","#10"] | goed3 | goed3 | 2:klok:1/2 | 2:klok:1/2 | 2:aanroep:1/2 | vorm | true | {"a":"zet","id":"abc","v":"naam","w":"x"}'
+    + ' | tijd | gebruik | gebruik | geen fout | goed1 | 0:verwijzing | goed1 | 0:verwijzing:1/0 | 0:verwijzing:1/0 | geen fout | gebruik | gebruik | 7001,9001 | {"naam":["#1"]} | true');
+});
+controle('een regel erbij die een eerdere regel opschuift (AH11): met een tijd van OneDrive en een klok die terugliep krijgt de eerdere regel een lagere hlc; dan is opnieuw waar en erbij leeg, en geeft de hele rij de nieuwe sleutels', () => {
+  const K1 = { correctie: 0, laatsteEigen: 100, tijdOneDrive: KT }; let w = wachtrijNieuw(P1);
+  const u1 = wachtrijErbij(w, { handelingen: [wN], klok: KT + 5000, gezien: 50 }, K1), u2 = wachtrijErbij(u1.wachtrij, { handelingen: [wZ('x')], klok: KT + 4000, gezien: 50 }, K1), u3 = wachtrijErbij(u2.wachtrij, { handelingen: [wZ('y')], klok: KT + 4500, gezien: 50 }, K1);
+  return gelijk([u1.opnieuw, u1.erbij[0].h - KT, u2.opnieuw, u2.erbij, wachtrijHandelingen(u2.wachtrij, K1).map((h) => h.h - KT).join(), u3.opnieuw, u3.erbij.length, wachtrijHandelingen(u3.wachtrij, K1).map((h) => h.h - KT).join()].join(' | '), 'false | 5000 | true |  | 3999,4000 | false | 1 | 3999,4000,4500');
+});
+controle('willekeurige wachtrijen (AH): 150 sessies van 40 stappen met echte voorten uit de wachtlaag, blokken en een klok die heen en weer loopt; na elke stap gaat de wachtrij heen en terug zonder verschil, geeft erbij hetzelfde als de hele rij, is elke handeling wat handelingLees zou geven, en staat een wachtende eigen tekst er nooit als sleutel; een beschadigde regel zet precies zijn blok en alles erna apart', () => {
+  const tel = { stappen: 0, geweigerd: 0, verwijzingen: 0, blokken: 0, opnieuw: 0, beschadigd: 0 };
+  for (let i = 0; i < 150; i++) {
+    const zaad = ZAAD * 1000 + 61000 + i, r = toeval(zaad), basis = gen(r, 30), st = standNieuw(); standBijwerken(st, rondeVan(st, handelingenLees(basis, P2).hs));
+    const metTijd = i % 3 === 0, K0 = () => ({ correctie: -500, laatsteEigen: 2000, tijdOneDrive: metTijd ? KT + klok + 2000 : null }); let klok = 0, w = wachtrijNieuw(P1), laag = wachtlaagVan(st, []); const gezienAl = Math.min(gezienNa(0, handelingenLees(basis, P2).hs), KT);
+    for (let stap = 0; stap < 40; stap++) {
+      klok += r() < 0.15 ? -r.tot(3000) : r.tot(2000);
+      const kies = () => { for (;;) { const x = gen(r, 1)[0]; if (x && typeof x === 'object' && !Array.isArray(x)) { const h = Object.assign({}, x); delete h.h; delete h.p; if (h.a === 'zet' && typeof h.id === 'string' && (h.v === 'naam' || h.v === 'notitie')) { try { h.vt = voortBijOpenen(recordVan(st, laag, h.id), h.v); } catch (e) { delete h.vt; } } return h; } } };
+      const typ = () => { const id = r.uit(['abc', 'abd', 'x1y2z3']), v = r.uit(['naam', 'notitie']); return { a: 'zet', id, v, w: 'T' + stap + r.tot(9), vt: voortBijOpenen(recordVan(st, laag, id), v) }; };
+      let u = null, hs = null;
+      for (let poging = 0; poging < 8 && !u; poging++) {
+        const een = () => (r() < 0.3 ? typ() : kies()); hs = r() < 0.15 ? [een(), een()] : [een()];
+        const verzoek = { handelingen: hs, klok: KT + klok, gezien: r() < 0.6 ? gezienAl : 1500 + r.tot(100) }; if (hs.length > 1 && r() < 0.5) verzoek.aanroep = { f: 'uit', id: 'abc' };
+        try { u = wachtrijErbij(w, verzoek, K0()); } catch (e) { if (e.soort !== 'gebruik') return 'ZAAD=' + zaad + ': ' + e.message; tel.geweigerd++; }
+      }
+      if (!u) continue;
+      tel.stappen++; if (hs.length > 1) tel.blokken++; if (u.opnieuw) tel.opnieuw++;
+      const alles = wachtrijHandelingen(u.wachtrij, K0()), n = hs.length;
+      if (!u.opnieuw && JSON.stringify(u.erbij) !== JSON.stringify(alles.slice(alles.length - n))) return 'ZAAD=' + zaad + ': erbij wijkt af van de hele rij';
+      laag = u.opnieuw ? wachtlaagVan(st, alles) : wachtlaagErbij(st, laag, u.erbij); w = u.wachtrij;
+      const vol = wachtlaagVan(st, alles), ids = wachtlaagIds(st, vol);
+      if (ids.join() !== wachtlaagIds(st, laag).join() || ids.some((id) => JSON.stringify(recordSchrijf(recordVan(st, vol, id))) !== JSON.stringify(recordSchrijf(recordVan(st, laag, id))))) return 'ZAAD=' + zaad + ': de wachtlaag via erbij wijkt af van de wachtlaag van de hele rij';
+      const s1 = wachtrijSchrijf(w), tekst = JSON.stringify(s1), terug = wachtrijLeesP(JSON.parse(tekst), 2000);
+      if (terug.reden || terug.apart || JSON.stringify(wachtrijSchrijf(terug.wachtrij)) !== tekst) return 'ZAAD=' + zaad + ': heen en terug verschilt: ' + tekst.slice(0, 300);
+      if (JSON.stringify(wachtrijHandelingen(terug.wachtrij, K0())) !== JSON.stringify(alles)) return 'ZAAD=' + zaad + ': na het laden andere handelingen';
+      tel.verwijzingen += (tekst.match(/"#\d+"/g) || []).length;
+      for (let j = 0; j < alles.length; j++) {
+        const x = JSON.parse(JSON.stringify(s1.regels[j].h).replace(/"#(\d+)"/g, (m, nr) => '"' + alles[s1.regels.findIndex((q) => q.nr === +nr)].h + '.' + P1 + '"')); x.h = alles[j].h;
+        const gl = handelingLees(x, P1);
+        if (gl.reden || gl.vervallen.length || gl.overgeslagen || JSON.stringify(gl.h) !== JSON.stringify(alles[j])) return 'ZAAD=' + zaad + ': regel ' + j + ' is niet wat handelingLees geeft: ' + JSON.stringify(alles[j]) + ' / ' + JSON.stringify(gl);
+        if (new RegExp('"(\\d+)\\.' + P1 + '"', 'g').test(JSON.stringify(s1.regels[j].h.vt || '').replace(new RegExp('"(\\d{1,4})\\.' + P1 + '"', 'g'), ''))) return 'ZAAD=' + zaad + ': een wachtende eigen sleutel staat als sleutel in de wachtrij';
+      }
+    }
+    const s1 = wachtrijSchrijf(w), n = s1.regels.length;
+    if (n > 2) {
+      const doel = r.tot(n), kapot = jsonKopie(s1), x = kapot.regels[doel], begin = kapot.regels.findIndex((q) => q.blok === x.blok), soort = r.tot(7);
+      if (soort === 0) delete x.h; else if (soort === 1) x.nr = 0; else if (soort === 2) x.klok = 'x'; else if (soort === 3) x.blok = 'zz'; else if (soort === 4) x.h.a = 'raar'; else if (soort === 5) x.extra = 1; else kapot.regels[doel] = null;
+      const u = wachtrijLeesP(kapot, 2000); tel.beschadigd++;
+      if (u.reden || !u.apart || u.apart.plek !== begin || u.apart.ruw.length !== n - begin || JSON.stringify(wachtrijSchrijf(u.wachtrij).regels) !== JSON.stringify(s1.regels.slice(0, begin))) return 'ZAAD=' + zaad + ': een beschadigde regel ' + doel + ' (soort ' + soort + '): ' + JSON.stringify(u.apart && [u.apart.plek, u.apart.reden]) + ', verwacht vanaf ' + begin;
+    }
+  }
+  if (process.env.METING) console.log('      meting 20: willekeurige wachtrijen: ' + JSON.stringify(tel));
+  return (tel.stappen > 2500 && tel.verwijzingen > 500 && tel.blokken > 100 && tel.opnieuw > 20 && tel.beschadigd > 100 && tel.geweigerd > 100) || 'te weinig gezien: ' + JSON.stringify(tel);
+});
+controle('prestatienorm 12, een tik met 2.000 wachtende regels (AH11): de regel maken, nakijken en bij de wachtlaag zetten kost hooguit 5 ms (de beste van twintig); alles opnieuw uit de wachtrij opbouwen hooguit 100 ms (de beste van vijf)', () => {
+  const st = LK.standNieuw(), K0 = { correctie: 0, laatsteEigen: 100 }; let w = LK.wachtrijNieuw(P1), laag = LK.wachtlaagVan(st, []);
+  const doe = (h, i) => { const u = LK.wachtrijErbij(w, { handelingen: [h], klok: KT + i, gezien: 50 }, K0); w = u.wachtrij; laag = LK.wachtlaagErbij(st, laag, u.erbij); };
+  for (let i = 0; i < 200; i++) doe({ a: 'nieuw', id: 'i' + i.toString(36).padStart(3, '0'), s: 'item', v: { lijst: 'lsa', naam: 'Actie ' + i } }, i);
+  for (let i = 200; i < 2000; i++) { const id = 'i' + (i % 200).toString(36).padStart(3, '0'); doe(i % 3 ? { a: 'zet', id, v: 'naam', w: 'Naam ' + i, vt: LK.voortBijOpenen(LK.recordVan(st, laag, id), 'naam') } : { a: 'zet', id, v: 'prio', w: i % 2 ? 'hoog' : '' }, i); }
+  let tik = Infinity, alles = Infinity; const w0 = w, laag0 = laag;
+  for (let keer = 0; keer < 20; keer++) { w = w0; laag = laag0; const t0 = process.hrtime.bigint(); doe({ a: 'zet', id: 'i007', v: 'naam', w: 'Tik ' + keer, vt: LK.voortBijOpenen(LK.recordVan(st, laag, 'i007'), 'naam') }, 3000 + keer); tik = Math.min(tik, Number(process.hrtime.bigint() - t0) / 1e6); }
+  for (let keer = 0; keer < 5; keer++) { const t0 = process.hrtime.bigint(); LK.wachtlaagVan(st, LK.wachtrijHandelingen(w0, K0)); alles = Math.min(alles, Number(process.hrtime.bigint() - t0) / 1e6); }
+  if (process.env.METING) console.log('      meting 21: een tik bij 2.000 wachtende regels ' + tik.toFixed(2) + ' ms, alles opnieuw opbouwen ' + alles.toFixed(1) + ' ms, de wachtrij op het toestel ' + (JSON.stringify(LK.wachtrijSchrijf(w0)).length / 1000).toFixed(0) + ' kB');
+  if (LK.wachtrijAantal(w0) !== 2000) return 'de wachtrij heeft ' + LK.wachtrijAantal(w0) + ' regels';
+  return process.env.MUTATIE ? true : (tik <= 5 && alles <= 100) || 'een tik ' + tik.toFixed(2) + ' ms, alles ' + alles.toFixed(1) + ' ms';
+});
+controle('kern tegen de onafhankelijke referentie, de wachtrij (AH): op 120 willekeurige sessies geven kern en referentie bij elke stap dezelfde nieuwe wachtrij, dezelfde handelingen met en zonder tijd van OneDrive en dezelfde fout; op beschadigde wachtrijen dezelfde regels, dezelfde plek en dezelfde reden', () => {
+  const tel = { goed: 0, fout: 0, opnieuw: 0, beschadigd: 0, apart: 0, vorm: 0, redenen: {} };
+  const kern = (f) => { try { return { u: f() }; } catch (e) { return { fout: /^synckern: /.test(e.message) ? e.soort : 'andere fout: ' + e.message, oorzaak: e.oorzaak }; } };
+  for (let i = 0; i < 120; i++) {
+    const zaad = ZAAD * 1000 + 62000 + i, r = toeval(zaad), basis = gen(r, 30), st = standNieuw(); standBijwerken(st, rondeVan(st, handelingenLees(basis, P2).hs));
+    const gezienAl = Math.min(gezienNa(0, handelingenLees(basis, P2).hs), KT); let klok = 0, w = wachtrijNieuw(P1), laag = wachtlaagVan(st, []);
+    const KS2 = (metTijd) => ({ correctie: -500, laatsteEigen: 2000, tijdOneDrive: metTijd ? KT + klok + 2000 : null });
+    for (let stap = 0; stap < 30; stap++) {
+      klok += r() < 0.15 ? -r.tot(3000) : r.tot(2000);
+      const K0 = r() < 0.05 ? r.uit([null, 7, { correctie: 'x', laatsteEigen: 5 }, { correctie: 0, laatsteEigen: 2000, tijdOneDrive: 5 }, { correctie: 0, laatsteEigen: NOODREM }, { correctie: 0, laatsteEigen: 1000 }]) : KS2(i % 3 === 0);
+      const kies = () => { for (;;) { const x = gen(r, 1)[0]; if (x && typeof x === 'object' && !Array.isArray(x)) { const h = Object.assign({}, x); if (r() < 0.97) { delete h.h; delete h.p; } return h; } } };
+      const typ = () => { const id = r.uit(['abc', 'abd', 'x1y2z3']), v = r.uit(['naam', 'notitie']); let vt; try { vt = voortBijOpenen(recordVan(st, laag, id), v); } catch (e) { vt = []; } if (r() < 0.1) vt = vt.concat(r.uit([['#1'], ['#' + (1 + r.tot(40))], [sk(2000)], [sk(2001)], [sk(1500, P3)], [sk(KT * 2, P3)], ['x'], [7]])); return { a: r() < 0.1 ? 'noem' : 'zet', id, v, w: 'T' + stap + r.tot(9), vt }; };
+      const een = () => (r() < 0.4 ? typ() : kies()), hs = r() < 0.15 ? [een(), een()] : r() < 0.03 ? r.uit([[], 'x', [null], [7]]) : [een()];
+      const verzoek = r() < 0.02 ? r.uit([null, 7, [], {}]) : { handelingen: hs, klok: r() < 0.03 ? r.uit(['x', 1.5, null]) : KT + klok, gezien: r() < 0.03 ? r.uit([-1, 'x', 1.5]) : r() < 0.6 ? gezienAl : 1500 + r.tot(100) };
+      if (verzoek && !Array.isArray(verzoek) && typeof verzoek === 'object' && r() < 0.2) verzoek.aanroep = r.uit([{ f: 'uit', id: 'abc' }, { f: 'af', id: 'abc', datum: '2027-01-07', klaar: T1, volg: true }, { f: 'terug', id: 'abc', weg: T1 }, { f: 'af', id: 'abc' }, { f: 'raar' }, null, 7, undefined]);
+      const ruwVoor = wachtrijSchrijf(w), k = kern(() => wachtrijErbij(w, verzoek, K0)), ref = REF.wachtrijErbij(P1, jsonKopie(ruwVoor), verzoek, K0), hier = 'ZAAD=' + zaad + ' stap ' + stap + ': ';
+      if (k.fout || ref.fout) {
+        if (k.fout !== ref.fout || k.oorzaak !== ref.oorzaak) return hier + 'erbij: kern ' + (k.fout ? k.fout + '/' + k.oorzaak : 'goed') + ', referentie ' + (ref.fout ? ref.fout + '/' + ref.oorzaak : 'goed') + ' bij ' + JSON.stringify(verzoek) + ' klokstand ' + JSON.stringify(K0);
+        tel.fout++; continue;
+      }
+      const u = k.u, ruwNa = wachtrijSchrijf(u.wachtrij);
+      if (JSON.stringify(ruwNa) !== JSON.stringify(ref.ruw)) return hier + 'de nieuwe wachtrij verschilt: ' + JSON.stringify(ruwNa.regels.slice(-2)) + ' / ' + JSON.stringify(ref.ruw.regels.slice(-2));
+      if (u.opnieuw !== ref.opnieuw || JSON.stringify(u.erbij) !== JSON.stringify(ref.erbij)) return hier + 'erbij verschilt: ' + u.opnieuw + ' ' + JSON.stringify(u.erbij) + ' / ' + ref.opnieuw + ' ' + JSON.stringify(ref.erbij);
+      for (const ks of [K0, KS2(true), KS2(false), { correctie: 0, laatsteEigen: 0 }]) {
+        const a = kern(() => wachtrijHandelingen(u.wachtrij, ks)), kort = REF.wachtrijLees(P1, ruwNa, ks.laatsteEigen).apart, b = kort ? { fout: 'gebruik', oorzaak: undefined } : REF.wachtrijHandelingen(P1, ruwNa, ks);
+        if ((a.fout || b.fout) ? (a.fout !== b.fout || a.oorzaak !== b.oorzaak) : JSON.stringify(a.u) !== JSON.stringify(b.hs)) return hier + 'de handelingen verschillen bij ' + JSON.stringify(ks) + ': ' + JSON.stringify(a.fout || a.u).slice(0, 300) + ' / ' + JSON.stringify(b.fout || b.hs).slice(0, 300);
+      }
+      tel.goed++; if (u.opnieuw) tel.opnieuw++;
+      laag = u.opnieuw || !u.erbij ? wachtlaagVan(st, wachtrijHandelingen(u.wachtrij, K0)) : wachtlaagErbij(st, laag, u.erbij); w = u.wachtrij;
+    }
+    const s1 = wachtrijSchrijf(w), n = s1.regels.length;
+    for (let keer = 0; keer < 6 && n > 1; keer++) {
+      const kapot = jsonKopie(s1), rommel = () => r.uit([null, 7, 'x', [], {}, -1, 1.5, '#1', true]);
+      for (let slag = r() < 0.3 ? 2 : 1; slag > 0; slag--) {
+        const doel = r.tot(kapot.regels.length), x = kapot.regels[doel], soort = r.tot(16);
+        if (!x || typeof x !== 'object') continue;
+        if (soort === 0) delete x[r.uit(['nr', 'blok', 'aantal', 'klok', 'gezien', 'h'])]; else if (soort === 1) x[r.uit(['nr', 'blok', 'aantal', 'klok', 'gezien', 'h', 'aanroep', 'extra'])] = rommel();
+        else if (soort === 2) kapot.regels.splice(doel, 1); else if (soort === 3) kapot.regels.splice(doel, 0, jsonKopie(x)); else if (soort === 4) kapot.regels[doel] = rommel();
+        else if (soort === 5 && x.h && typeof x.h === 'object') x.h[r.uit(['a', 'id', 'v', 'w', 'vt', 's', 'k', 'ids', 'o', 'h', 'p'])] = r.uit([null, 7, 'x', [], {}, 'naam', 'prio', ['#1'], ['#' + r.tot(60)], [sk(5)], [sk(KT * 2, P3)], [sk(KT * 2)], 'zet', 'nieuw', 'noem']);
+        else if (soort === 6) x.nr = r.uit([0, x.nr + 1, x.nr - 1, kapot.volgend, kapot.volgend - 1]); else if (soort === 7) x.blok = r.uit(['b' + x.nr, 'b1', 'x', '']); else if (soort === 8) x.aantal = r.uit([1, 2, 3, 0]);
+        else if (soort === 9) x.aanroep = r.uit([{ f: 'uit', id: 'abc' }, { id: 'abc', f: 'uit' }, { f: 'uit' }, { f: 'af', id: 'abc', datum: '2027', klaar: T1, volg: false }, { f: 'terug', id: 'abc', weg: 'x' }]);
+        else if (soort === 10) kapot.volgend = r.uit([0, 1, x.nr, 'x', 1.5]); else if (soort === 11) { x.gezien = r.uit([0, 5, 1000]); } else if (soort === 12) x.klok = r.uit([-5, 0, 'x']);
+        else if (soort === 13 && doel + 1 < kapot.regels.length) { kapot.regels[doel] = kapot.regels[doel + 1]; kapot.regels[doel + 1] = x; } else if (soort === 14) kapot.regels.length = doel; else if (x.h && Array.isArray(x.h.vt)) x.h.vt = x.h.vt.concat(r.uit([['#' + x.nr], ['#' + (x.nr + 1)], ['#1'], [sk(3, P2)], ['#01']]));
+      }
+      const heel = r() < 0.03 ? r.uit([null, [], { volgend: 1 }, { regels: [] }, 7]) : kapot, le = r.uit([2000, 2000, 2000, 1000, 5]), a = wachtrijLees(P1, heel, le), b = REF.wachtrijLees(P1, jsonKopie(heel), le), hier = 'ZAAD=' + zaad + ' beschadigd ' + keer + ': ';
+      tel.beschadigd++;
+      if (a.reden !== b.reden) return hier + 'reden kern ' + a.reden + ', referentie ' + b.reden;
+      if (a.reden) { tel.vorm++; continue; }
+      const ka = a.apart ? a.apart.plek + ':' + a.apart.reden + ':' + a.apart.ruw.length : 'heel', kb = b.apart ? b.apart.plek + ':' + b.apart.reden + ':' + b.apart.aantal : 'heel';
+      if (ka !== kb || JSON.stringify(wachtrijSchrijf(a.wachtrij).regels) !== JSON.stringify(b.regels) || wachtrijSchrijf(a.wachtrij).volgend !== b.volgend) return hier + 'kern ' + ka + ', referentie ' + kb + ' bij ' + JSON.stringify(heel).slice(0, 600);
+      if (a.apart) { tel.apart++; tel.redenen[a.apart.reden] = (tel.redenen[a.apart.reden] || 0) + 1; }
+    }
+  }
+  if (process.env.METING) console.log('      meting 22: de wachtrij tegen de referentie: ' + JSON.stringify(tel));
+  const mist = ['vorm', 'nr', 'klok', 'blok', 'handeling', 'verwijzing', 'aanroep'].filter((x) => !(tel.redenen[x] >= 8));
+  return (tel.goed > 1000 && tel.fout > 200 && tel.opnieuw > 10 && tel.apart > 300 && !mist.length) || 'te weinig gezien: ' + JSON.stringify(tel);
+});
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
-  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds'];
+  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij'];
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const buiten = js.replace(/\/\* == blok Synckern ==[\s\S]*?\/\* == einde Synckern == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

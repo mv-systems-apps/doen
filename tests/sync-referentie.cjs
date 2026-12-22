@@ -1,12 +1,13 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.12 (de hoofdstukken A tot
-   en met AE, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.15 (de hoofdstukken A tot
+   en met AH, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
    toepassen en de stand (A, P, Q, S, V), tekst opvragen (P, Q, R), vinkjes voor het scherm (S, T, U), de boom (W),
    herhalen (Z, AD1), de klok (AA4 tot en met AA7, AD2 tot en met AD5) en een record op het toestel (AE1 tot en met
-   AE5 en AE7; AE6 gaat over de merktekens van de kern en heeft hier geen tegenhanger).
+   AE5 en AE7; AE6 gaat over de merktekens van de kern en heeft hier geen tegenhanger), AF4 en AG4, en de wachtrij (AH1
+   tot en met AH11).
    Wat er niet in zit: de wachtlaag, de ronde en de merktekens (N, O1, O2, R1, AD6), het bevriezen van records (R2),
    samenpersen (I, AB), sorteren op naam (dat doet het scherm, W9), en alles van de opslagstap.
 
@@ -206,6 +207,39 @@
      stukVan(S, id)              'onvolledig', 'boom', 'archief-JJJJ-MM' of 'open-<map-id of 0>' (AE5); een id dat
                                  niet in S staat is gebruik
      recordUitVorm(vorm)         hulp: het record { id, velden, tekst } van dit bestand bij een goede vorm
+
+   Bijgewerkt naar AF en AG (versie 6.13 en 6.14):
+     stukLees(tekst)             geeft nu { reden, vormen, kapot, kapotAantal } (AF4): een melding in kapot is
+                                 { plek, reden, ruw } met ruw het element zoals het uit de JSON kwam; kapot noemt
+                                 de eerste duizend, kapotAantal telt ze allemaal. (In de kern heet `vormen` `records`.)
+     AG4                         iets anders dan een tekst is `gebruik` bij isTekstveld, regelHash, regelMetVakje,
+                                 vakjesVanTekst, utf8Bytes en cmpCodepunt (in de kern codepuntHoger); een veldnaam
+                                 die geen tekst is, is `gebruik` bij veldWaarde, veldSleutel, andereVersies,
+                                 getoondeAndereVersies, voortBijOpenen en genoemdeSleutels
+
+   De wachtrij (hoofdstuk AH), op gewone waarden. `ruw` is { volgend, regels } (AH1); `profiel` het profiel van de
+   wachtrij; `klokstand` is { correctie, laatsteEigen, tijdOneDrive } (AH9; tijdOneDrive niets of null: zonder).
+   Een ongeldig profiel of een laatsteEigen die geen geheel getal van 0 of hoger is, gooit bij wachtrijLees en
+   wachtrijSchrijf een Error met soort `gebruik` (de andere drie lezen de wachtrij met de laatsteEigen van de klokstand); de andere drie
+   geven elke fout van dit bestand terug als { fout: soort, oorzaak } (oorzaak undefined als er geen is).
+     wachtrijLees(profiel, ruw, laatsteEigen)  { goed, reden, regels, volgend, apart } (AH7): reden 'vorm' (dan goed false, regels
+                                 [], volgend null, apart null) of '' (goed true); regels de aangenomen regels in
+                                 de vaste schrijfvorm van AH8; apart null of { plek, reden, aantal } met plek de
+                                 eerste regel van het eerste blok dat niet klopt en aantal hoeveel elementen
+                                 apart gaan (alles vanaf plek)
+     wachtrijSchrijf(profiel, ruw, laatsteEigen)   { volgend, regels } in de vaste vorm van AH8, van wat wachtrijLees aanneemt;
+                                 null bij de reden 'vorm'
+     wachtrijSleutels(profiel, ruw, klokstand)      { hlcs: [hlc, …] } van de aangenomen regels (AH9), of { fout, oorzaak }
+     wachtrijHandelingen(profiel, ruw, klokstand)   { hs: [gelezen handeling, …] } (AH10), of { fout, oorzaak }. Een
+                                 gelezen handeling is een gewoon object met de eigenschappen in de volgorde a, id
+                                 (of o), s, v, w, vt, k, ids, h, p. Een nieuw heeft vt alleen als er een tekstveld
+                                 in v staat (dan per tekstveld een rij, in de volgorde van v, eventueel leeg); een
+                                 zet op een tekstveld heeft altijd vt, op een gewoon veld nooit
+     wachtrijErbij(profiel, ruw, verzoek, klokstand)   { goed: true, ruw, erbij, opnieuw } (AH11) of { fout, oorzaak }:
+                                 ruw de nieuwe wachtrij in de vaste vorm, erbij de gelezen handelingen van de nieuwe
+                                 regels (null als opnieuw waar is). `ruw` moet een wachtrij zijn die in zijn geheel klopt
+   AH12 (wachtrijNieuw, wachtrijAantal, de wachtrij als leeg bevroren object) heeft hier geen tegenhanger: de lege
+   wachtrij is { volgend: 1, regels: [] }.
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
@@ -1342,17 +1376,19 @@ function stukTekst(S, ids) {
   return JSON.stringify(ids.slice().sort(opTekst).map(id => vormVan(S.get(id))));
 }
 function stukLees(tekst) {
-  const uit = { reden: '', vormen: [], kapot: [] };
+  const uit = { reden: '', vormen: [], kapot: [], kapotAantal: 0 };
+  // AF4: elke melding draagt het element zelf (ruw); kapot noemt de eerste duizend, kapotAantal telt ze allemaal
+  const meld = (plek, reden, ruw) => { uit.kapotAantal++; if (uit.kapot.length < 1000) uit.kapot.push({ plek, reden, ruw }); };
   let rij;
   try { rij = isTekst(tekst) ? JSON.parse(tekst) : undefined; } catch (e) { rij = undefined; }
-  if (!Array.isArray(rij)) return { reden: 'vorm', vormen: [], kapot: [] };
+  if (!Array.isArray(rij)) return { reden: 'vorm', vormen: [], kapot: [], kapotAantal: 0 };
   let vorigId = null;
   for (let plek = 0; plek < rij.length; plek++) {
     const m = recordMaak(rij[plek]);
-    if (!m.goed) { uit.kapot.push({ plek, reden: m.reden }); continue; }
+    if (!m.goed) { meld(plek, m.reden, rij[plek]); continue; }
     // RAAD 185: "het vorige element dat klopte" = het vorige element dat in `vormen` is gekomen; een element dat om
     // zijn volgorde bij kapot kwam, telt niet als vorige. Zo lopen de ids in `vormen` altijd strikt op.
-    if (vorigId !== null && !(m.vorm.id > vorigId)) { uit.kapot.push({ plek, reden: 'volgorde' }); continue; }
+    if (vorigId !== null && !(m.vorm.id > vorigId)) { meld(plek, 'volgorde', rij[plek]); continue; }
     uit.vormen.push(m.vorm); vorigId = m.vorm.id;
   }
   return uit;
@@ -1399,14 +1435,351 @@ function standTekst(st) {
   }));
 }
 
-module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, profielGeldig, sleutelUitTekst, sleutelCmp,
+// ---- AG4 (versie 6.14): een verkeerde soort waarde is `gebruik`. De functies hierboven blijven zoals ze waren (ze
+// worden hierbinnen alleen met teksten aangeroepen); naar buiten gaat de strenge variant onder dezelfde naam.
+function eisTekst(wie, x) { if (!isTekst(x)) throw fout('gebruik', wie + ': geen tekst'); }
+const metTekst = (wie, f) => x => { eisTekst(wie, x); return f(x); };
+const metVeldnaam = (wie, f) => (st, id, veld) => { if (!isTekst(veld)) throw fout('gebruik', wie + ': de veldnaam is geen tekst'); return f(st, id, veld); };
+const AG4 = {
+  isTekstveld: metTekst('isTekstveld', isTekstveld), regelHash: metTekst('regelHash', regelHash),
+  regelMetVakje: metTekst('regelMetVakje', regelMetVakje), vakjesVanTekst: metTekst('vakjesVanTekst', vakjesVanTekst),
+  utf8Bytes: metTekst('utf8Bytes', utf8Bytes),
+  cmpCodepunt: (a, b) => { eisTekst('cmpCodepunt', a); eisTekst('cmpCodepunt', b); return cmpCodepunt(a, b); }, // in de kern: codepuntHoger
+  veldWaarde: metVeldnaam('veldWaarde', veldWaarde), veldSleutel: metVeldnaam('veldSleutel', veldSleutel),
+  andereVersies: metVeldnaam('andereVersies', andereVersies), getoondeAndereVersies: metVeldnaam('getoondeAndereVersies', getoondeAndereVersies),
+  voortBijOpenen: metVeldnaam('voortBijOpenen', voortBijOpenen), genoemdeSleutels: metVeldnaam('genoemdeSleutels', genoemdeSleutels),
+};
+
+// ---- de wachtrij: een regel, een verwijzing, lezen en erbij zetten (hoofdstuk AH, versie 6.15)
+// Alles hier werkt op gewone waarden: de wachtrij is het gewone object { volgend, regels } van AH1 (in de kern is hij
+// naar buiten een leeg, bevroren object, AH12; dat heeft hier geen tegenhanger).
+// RAAD 200: "een gewoon object" is, zoals in AE (RAAD 180), iets van het soort object dat niet niets en geen rij is.
+// AH12 (was RAAD 201): "eigen eigenschappen" zijn de eigen, opsombare eigenschappen met een tekst als naam (zoals AE8).
+// Een niet-opsombare eigenschap of een met een symbool als naam is er dus niet.
+const eigenNamen = x => Object.keys(x);
+const alleenUit = (x, toegestaan) => eigenNamen(x).every(n => typeof n === 'string' && toegestaan.includes(n));
+const heeftEigen = (x, n) => Object.prototype.propertyIsEnumerable.call(x, n); // eigen én opsombaar
+const nul = x => x + 0; // -0 wordt 0 (in de vaste vorm staat nooit -0)
+
+// AH4: de tekst `#` + een volgnummer. Geeft het nummer, of null als het geen verwijzing is.
+// RAAD 202: een volgnummer is 1 of hoger (AH2), dus `#0` is geen verwijzing (en dan ook geen sleutel: `handeling`).
+function verwijzingNr(x) {
+  if (!isTekst(x) || !/^#[1-9][0-9]{0,15}$/.test(x)) return null;
+  const n = Number(x.slice(1));
+  return Number.isSafeInteger(n) ? n : null;
+}
+const ACTIE_EIGEN = { nieuw: ['a', 'id', 's', 'v', 'vt'], zet: ['a', 'id', 'v', 'w', 'vt'], noem: ['a', 'id', 'v', 'vt'], vink: ['a', 'id', 'k'], volgorde: ['a', 'o', 'ids'] };
+
+// Een voort uit elkaar: de sleutels (als tekst, zonder dubbelen, oplopend als tekst) en de verwijzingen (nummers,
+// zonder dubbelen, oplopend). De rij is al nagekeken: elk element is een verwijzing of een geldige sleutel.
+function voortDelen(rij) {
+  const sleutels = new Set(), nrs = new Set();
+  for (const e of rij) { const n = verwijzingNr(e); if (n === null) sleutels.add(e); else nrs.add(n); }
+  return { sleutels: [...sleutels].sort(opTekst), nrs: [...nrs].sort((a, b) => a - b) };
+}
+
+// AH3: de handeling van een regel. Geeft null als hij niet in zijn geheel geldt, anders de ontlede handeling:
+//   { a:'nieuw', id, s, v: [[veld, waarde], …] in de volgorde van binnenkomst, voort: { tekstveld: { sleutels, nrs } } }
+//   { a:'zet', id, veld, w, voort: { sleutels, nrs } of null (geen tekstveld) }
+//   { a:'noem', id, veld, voort: { sleutels, nrs } }
+//   { a:'vink', id, k: [[regel, volgnr, stand], …] zoals het lezen ze ordent (S3) }
+//   { a:'volgorde', o, ids: [id, …] zoals het lezen ze geeft (V3) }
+function handelingOntleed(h, profiel) {
+  if (!isGewoonObject(h)) return null;
+  // elke waarde wordt één keer gelezen: eerst een losse kopie, daarna wordt alleen de kopie bekeken
+  const namen = eigenNamen(h);
+  if (!namen.every(n => typeof n === 'string')) return null;
+  const k = {};
+  for (const n of namen) k[n] = h[n];
+  if (!isTekst(k.a) || !heeftEigen(ACTIE_EIGEN, k.a)) return null;   // een onbekende actie
+  if (!namen.every(n => ACTIE_EIGEN[k.a].includes(n))) return null;   // een andere eigenschap, ook h of p
+  const a = k.a;
+  const rijKopie = x => Array.isArray(x) ? Array.from(x) : x;
+  // RAAD 203: "een vt bij een zet op een veld dat geen tekstveld is" = de eigen eigenschap vt bestaat, wat de waarde
+  // ook is (ook undefined)
+  if (a === 'zet' && namen.includes('vt') && !(isTekst(k.v) && isTekstveld(k.v))) return null;
+  if (a === 'zet' || a === 'noem') k.vt = rijKopie(k.vt);
+  if (a === 'nieuw') {
+    if (isGewoonObject(k.v)) { const v = {}; for (const n of Object.keys(k.v)) v[n] = k.v[n]; k.v = v; }
+    if (isGewoonObject(k.vt)) {
+      const vt = {};
+      for (const n of eigenNamen(k.vt)) {
+        // AH3: een vt van een nieuw mag alleen tekstvelden noemen die in v staan
+        if (typeof n !== 'string' || !isTekstveld(n) || !isGewoonObject(k.v) || !heeftEigen(k.v, n)) return null;
+        vt[n] = rijKopie(k.vt[n]);
+      }
+      k.vt = vt;
+    }
+  }
+  if (a === 'vink' && Array.isArray(k.k)) k.k = Array.from(k.k, e => rijKopie(e));
+  if (a === 'volgorde') k.ids = rijKopie(k.ids);
+  // AH4: bij het nakijken telt een verwijzing als een geldige sleutel: op zijn plek staat dan een sleutel die altijd
+  // lager is dan de sleutel waarmee gelezen wordt (de noodrem met het profiel van de wachtrij)
+  const stand_in = '1.' + profiel;
+  const metStandIn = rij => Array.isArray(rij) ? rij.map(e => verwijzingNr(e) === null ? e : stand_in) : rij;
+  const proef = Object.assign({}, k);
+  if (a === 'zet' || a === 'noem') proef.vt = metStandIn(k.vt);
+  if (a === 'nieuw' && isGewoonObject(k.vt)) { proef.vt = {}; for (const n of Object.keys(k.vt)) proef.vt[n] = metStandIn(k.vt[n]); }
+  proef.h = HLC_MAX; proef.p = profiel;
+  const r = leesElement(proef, profiel);
+  // in zijn geheel gelden: de handeling vervalt niet, geen veld, vakje of id vervalt, geen verwijzing overgeslagen
+  if (r.t !== 'geldt' || r.overgeslagen !== 0 || r.veldVervallen.length !== 0) return null;
+  if (a === 'vink') return r.vakVervallen.length === 0 ? { a, id: r.id, k: r.vakjes.map(x => x.slice()) } : null;
+  if (a === 'volgorde') return r.idVervallen.length === 0 ? { a, o: r.ouder, ids: r.ids.slice() } : null;
+  if (a === 'noem') return { a, id: r.id, veld: k.v, voort: voortDelen(k.vt) };
+  if (a === 'zet') return { a, id: r.id, veld: k.v, w: k.w, voort: isTekstveld(k.v) ? voortDelen(Array.isArray(k.vt) ? k.vt : []) : null };
+  const voort = {};
+  for (const [n] of r.velden) if (isTekstveld(n)) voort[n] = voortDelen(isGewoonObject(k.vt) && Array.isArray(k.vt[n]) ? k.vt[n] : []);
+  return { a, id: r.id, s: r.soort, v: r.velden.map(x => [x[0], x[1]]), voort };
+}
+// de voorts van een ontlede handeling als [[tekstveld, { sleutels, nrs }], …]
+function voortsVan(H) {
+  if (H.a === 'nieuw') return H.v.filter(x => isTekstveld(x[0])).map(x => [x[0], H.voort[x[0]]]);
+  if ((H.a === 'zet' && H.voort !== null) || H.a === 'noem') return [[H.veld, H.voort]];
+  return [];
+}
+// AH4: zet deze (ontlede) handeling dat tekstveld van dat id?
+function zetTekstveld(H, id, veld) {
+  if (H.id !== id) return false; // een volgorde heeft geen id
+  return (H.a === 'zet' && H.veld === veld) || (H.a === 'nieuw' && H.v.some(x => x[0] === veld));
+}
+// AH5: de aanroep. Geeft de aanroep in de vaste volgorde van AH5 en AH8 (f, id, dan datum, klaar, volg of weg), of null
+// als hij niet klopt.
+function aanroepOntleed(x) {
+  if (!isGewoonObject(x)) return null;
+  const namen = eigenNamen(x);
+  if (!namen.every(n => typeof n === 'string')) return null;
+  const k = {};
+  for (const n of namen) k[n] = x[n];
+  const precies = lijst => namen.length === lijst.length && lijst.every(n => namen.includes(n));
+  if (k.f === 'af') return precies(['f', 'id', 'datum', 'klaar', 'volg']) && isId(k.id) && isPeriode(k.datum) && isTijdstip(k.klaar) && (k.volg === true || k.volg === false) ? { f: 'af', id: k.id, datum: k.datum, klaar: k.klaar, volg: k.volg } : null;
+  if (k.f === 'terug') return precies(['f', 'id', 'weg']) && isId(k.id) && isTijdstip(k.weg) ? { f: 'terug', id: k.id, weg: k.weg } : null;
+  if (k.f === 'uit') return precies(['f', 'id']) && isId(k.id) ? { f: 'uit', id: k.id } : null;
+  return null;
+}
+// AH7, per regel op zichzelf: geeft { reden } of { reden: '', rij } met rij { nr, blok, aantal, klok, gezien, H, aanroep }.
+// `eerder` is de Map van nr naar ontlede handeling van de regels ervoor (ook die van hetzelfde blok).
+const REGEL_EIGEN = ['nr', 'blok', 'aantal', 'klok', 'gezien', 'h', 'aanroep'];
+function regelOntleed(x, profiel, vorigNr, volgend, eerder, laatsteEigen) {
+  // vorm
+  if (!isGewoonObject(x) || !alleenUit(x, REGEL_EIGEN)) return { reden: 'vorm' };
+  for (const n of ['nr', 'blok', 'aantal', 'klok', 'gezien', 'h']) if (!heeftEigen(x, n)) return { reden: 'vorm' };
+  const nr = x.nr, blok = x.blok, aantal = x.aantal, klok = x.klok, gezien = x.gezien, h = x.h; // elk één keer gelezen
+  const heeftAanroep = heeftEigen(x, 'aanroep'), aanroepRuw = heeftAanroep ? x.aanroep : undefined;
+  if (!isGeheel(nr) || nr < 1 || (vorigNr !== null && !(nr > vorigNr)) || !(nr < volgend)) return { reden: 'nr' };
+  if (!isGeheel(klok) || !isGeheel(gezien) || gezien < 0) return { reden: 'klok' };
+  if (!isTekst(blok) || blok === '' || !isGeheel(aantal) || aantal < 1) return { reden: 'blok' };
+  const H = handelingOntleed(h, profiel);
+  if (H === null) return { reden: 'handeling' };
+  for (const [veld, voort] of voortsVan(H)) for (const n of voort.nrs) {
+    const doel = eerder.get(n);
+    if (!doel || H.a === 'volgorde' || !zetTekstveld(doel, H.id, veld)) return { reden: 'verwijzing' };
+  }
+  // AH4, tweede alinea: een sleutel van een ANDER profiel in een voort was al gezien (nagekeken na de verwijzingen
+  // met #); een sleutel van het eigen profiel heeft die grens niet (daarvoor geldt AH9)
+  for (const [, voort] of voortsVan(H)) for (const sl of voort.sleutels) { const k = sleutelUitTekst(sl); if (k[1] !== profiel && k[0] > gezien) return { reden: 'verwijzing' }; }
+  // AH7: en na de rest van 4: een sleutel van het eigen profiel met een hlc boven laatsteEigen (hoort een verwijzing te zijn)
+  for (const [, voort] of voortsVan(H)) for (const sl of voort.sleutels) { const k = sleutelUitTekst(sl); if (k[1] === profiel && k[0] > laatsteEigen) return { reden: 'verwijzing' }; }
+  let aanroep = null;
+  if (heeftAanroep) { aanroep = aanroepOntleed(aanroepRuw); if (aanroep === null) return { reden: 'aanroep' }; }
+  return { reden: '', rij: { nr: nul(nr), blok, aantal: nul(aantal), klok: nul(klok), gezien: nul(gezien), H, aanroep } };
+}
+// AH7: de hele wachtrij. Geeft { reden: 'vorm' } of { reden: '', volgend, rijen, apart } met apart null of
+// { plek, reden, aantal }.
+function wachtrijOntleed(profiel, ruw, laatsteEigen) {
+  if (!profielGeldig(profiel)) throw fout('gebruik', 'wachtrij: geen geldig profiel'); // RAAD 204: `omzet` is een geldig profiel (G)
+  if (!isGeheel(laatsteEigen) || laatsteEigen < 0) throw fout('gebruik', 'wachtrij: laatsteEigen is geen geheel getal van 0 of hoger');
+  let volgend, regels, lengte;
+  try {
+    if (!isGewoonObject(ruw)) return { reden: 'vorm' };
+    const namen = eigenNamen(ruw);
+    if (namen.length !== 2 || !namen.includes('volgend') || !namen.includes('regels')) return { reden: 'vorm' };
+    volgend = ruw.volgend; regels = ruw.regels;
+    if (!isGeheel(volgend) || volgend < 1 || !Array.isArray(regels)) return { reden: 'vorm' };
+    lengte = regels.length;
+  } catch (e) { return { reden: 'vorm' }; } // nooit een fout om wat ruw is
+  const rijen = [], eerder = new Map();
+  let apart = null, vorigNr = null;
+  for (let i = 0; i < lengte && apart === null;) {
+    // één blok: de regels i tot i + aantal van de eerste regel
+    const blok = [];
+    let reden = '', eerste = null;
+    for (let j = i; reden === '' && (eerste === null || j < i + eerste.aantal); j++) {
+      if (j >= lengte) { reden = 'blok'; break; } // de rij houdt op voordat het blok heel is
+      let r;
+      // RAAD 205: geeft het uitlezen van een regel ergens een fout (ook diep in de handeling of de aanroep), dan is de reden `vorm`
+      try { r = regelOntleed(regels[j], profiel, vorigNr, volgend, eerder, laatsteEigen); } catch (e) { r = { reden: 'vorm' }; }
+      if (r.reden !== '') { reden = r.reden; break; }
+      const rij = r.rij;
+      // daarna, voor de regel in zijn blok
+      if (eerste === null) { if (rij.blok !== 'b' + rij.nr) { reden = 'blok'; break; } eerste = rij; }
+      else if (rij.blok !== eerste.blok || rij.aantal !== eerste.aantal || rij.klok !== eerste.klok || rij.gezien !== eerste.gezien) { reden = 'blok'; break; }
+      else if (rij.aanroep !== null) { reden = 'aanroep'; break; }
+      blok.push(rij); eerder.set(rij.nr, rij.H); vorigNr = rij.nr;
+    }
+    if (reden !== '') { apart = { plek: i, reden, aantal: lengte - i }; break; }
+    for (const rij of blok) rijen.push(rij);
+    i += blok.length;
+  }
+  return { reden: '', volgend: nul(volgend), rijen, apart };
+}
+// AH8: de vaste schrijfvorm
+function voortSchrijf(voort) { return voort.sleutels.concat(voort.nrs.map(n => '#' + n)); }
+function handelingSchrijf(H) {
+  if (H.a === 'nieuw') {
+    const v = {}; for (const [n, w] of H.v) v[n] = w;
+    const uit = { a: 'nieuw', id: H.id, s: H.s, v };
+    const met = Object.keys(H.voort).filter(n => H.voort[n].sleutels.length + H.voort[n].nrs.length > 0).sort(opTekst);
+    if (met.length) { uit.vt = {}; for (const n of met) uit.vt[n] = voortSchrijf(H.voort[n]); }
+    return uit;
+  }
+  if (H.a === 'zet') {
+    const uit = { a: 'zet', id: H.id, v: H.veld, w: H.w };
+    if (H.voort !== null && H.voort.sleutels.length + H.voort.nrs.length > 0) uit.vt = voortSchrijf(H.voort);
+    return uit;
+  }
+  if (H.a === 'noem') return { a: 'noem', id: H.id, v: H.veld, vt: voortSchrijf(H.voort) };
+  if (H.a === 'vink') return { a: 'vink', id: H.id, k: H.k.map(x => x.slice()) };
+  return { a: 'volgorde', o: H.o, ids: H.ids.slice() };
+}
+function regelSchrijf(rij) {
+  const uit = { nr: rij.nr, blok: rij.blok, aantal: rij.aantal, klok: rij.klok, gezien: rij.gezien, h: handelingSchrijf(rij.H) };
+  if (rij.aanroep !== null) uit.aanroep = Object.assign({}, rij.aanroep);
+  return uit;
+}
+function wachtrijLees(profiel, ruw, laatsteEigen) {
+  const o = wachtrijOntleed(profiel, ruw, laatsteEigen);
+  if (o.reden !== '') return { goed: false, reden: 'vorm', regels: [], volgend: null, apart: null };
+  return { goed: true, reden: '', regels: o.rijen.map(regelSchrijf), volgend: o.volgend, apart: o.apart };
+}
+function wachtrijSchrijf(profiel, ruw, laatsteEigen) {
+  const o = wachtrijOntleed(profiel, ruw, laatsteEigen);
+  return o.reden !== '' ? null : { volgend: o.volgend, regels: o.rijen.map(regelSchrijf) };
+}
+// AH9: de hlc's van de wachtende regels bij een klokstand. Gooit de fouten van AA4 en AA6 ongewijzigd.
+// De klokstand wordt altijd eerst nagekeken, ook bij een lege wachtrij (was RAAD 206). Andere eigenschappen van de
+// klokstand worden overgeslagen.
+function klokstandLees(klokstand) {
+  if (!isGewoonObject(klokstand)) throw fout('gebruik', 'wachtrij: de klokstand is geen gewoon object');
+  const eigen = n => heeftEigen(klokstand, n) ? klokstand[n] : undefined;
+  const ks = { correctie: eigen('correctie'), laatsteEigen: eigen('laatsteEigen'), tijdOneDrive: eigen('tijdOneDrive') };
+  if (!isGeheel(ks.correctie)) throw fout('gebruik', 'wachtrij: de correctie is geen geheel getal');
+  if (!isGeheel(ks.laatsteEigen) || ks.laatsteEigen < 0) throw fout('gebruik', 'wachtrij: laatsteEigen is geen geheel getal van 0 of hoger');
+  return ks;
+}
+function hlcsVan(rijen, ks, profiel) {
+  // vóór de klok: een sleutel van het eigen profiel in een voort met een hlc boven laatsteEigen is `gebruik`
+  for (const rij of rijen) for (const [, voort] of voortsVan(rij.H)) for (const sl of voort.sleutels) {
+    const k = sleutelUitTekst(sl);
+    if (k[1] === profiel && k[0] > ks.laatsteEigen) throw fout('gebruik', 'wachtrij: regel ' + rij.nr + ' noemt een eigen sleutel boven laatsteEigen (dat hoort een verwijzing te zijn)');
+  }
+  if (ks.tijdOneDrive === undefined || ks.tijdOneDrive === null) {
+    const uit = [];
+    let vorige = ks.laatsteEigen;
+    for (const rij of rijen) { vorige = hlcVoorlopig(rij.klok, ks.correctie, rij.gezien, vorige); uit.push(vorige); }
+    return uit;
+  }
+  return begrens(rijen.map(r => ({ klok: r.klok, gezien: r.gezien, blok: r.blok, aantal: r.aantal })), ks.correctie, ks.tijdOneDrive, ks.laatsteEigen);
+}
+// AH10: de gelezen handelingen bij de hlc's (hlcs loopt gelijk met rijen; `alle` zijn alle rijen van de wachtrij)
+function gelezenVan(rij, hlc, profiel, hlcVanNr) {
+  const H = rij.H;
+  const voort = d => { const s = new Set(d.sleutels); for (const n of d.nrs) s.add(sleutelTekst(hlcVanNr.get(n), profiel)); return [...s].sort(opTekst); };
+  let uit;
+  if (H.a === 'nieuw') {
+    const v = {}; for (const [n, w] of H.v) v[n] = w;
+    uit = { a: 'nieuw', id: H.id, s: H.s, v };
+    // RAAD 207: vt per tekstveld in de volgorde van de velden in v (zo geeft het lezen ze, AH10 laatste zin)
+    const tv = H.v.filter(x => isTekstveld(x[0])).map(x => x[0]);
+    if (tv.length) { uit.vt = {}; for (const n of tv) uit.vt[n] = voort(H.voort[n]); }
+  } else if (H.a === 'zet') { uit = { a: 'zet', id: H.id, v: H.veld, w: H.w }; if (H.voort !== null) uit.vt = voort(H.voort); }
+  else if (H.a === 'noem') uit = { a: 'noem', id: H.id, v: H.veld, vt: voort(H.voort) };
+  else if (H.a === 'vink') uit = { a: 'vink', id: H.id, k: H.k.map(x => x.slice()) };
+  else uit = { a: 'volgorde', o: H.o, ids: H.ids.slice() };
+  uit.h = hlc; uit.p = profiel;
+  return uit;
+}
+function gelezenAlle(rijen, hlcs, profiel, vanaf) {
+  const hlcVanNr = new Map(rijen.map((r, i) => [r.nr, hlcs[i]]));
+  return rijen.slice(vanaf).map((r, i) => gelezenVan(r, hlcs[vanaf + i], profiel, hlcVanNr));
+}
+// een fout van dit bestand (met zijn soort) wordt { fout, oorzaak }; iets anders gaat door als fout
+function alsUitkomst(f) {
+  try { return f(); } catch (e) {
+    if (e instanceof Error && isTekst(e.soort) && e.message.startsWith('synckern: ')) return { fout: e.soort, oorzaak: e.oorzaak };
+    throw e;
+  }
+}
+// de aangenomen regels van een wachtrij; RAAD 208: een `ruw` met reden `vorm` is geen wachtrij en dus `gebruik`
+function aangenomen(profiel, ruw, laatsteEigen) {
+  const o = wachtrijOntleed(profiel, ruw, laatsteEigen);
+  if (o.reden !== '') throw fout('gebruik', 'wachtrij: geen wachtrij');
+  return o;
+}
+function wachtrijSleutels(profiel, ruw, klokstand) {
+  // eerst de klokstand; dan wordt de wachtrij gelezen met de laatsteEigen van de klokstand
+  return alsUitkomst(() => { const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen); return { hlcs: hlcsVan(o.rijen, ks, profiel) }; });
+}
+function wachtrijHandelingen(profiel, ruw, klokstand) {
+  return alsUitkomst(() => { const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen); return { hs: gelezenAlle(o.rijen, hlcsVan(o.rijen, ks, profiel), profiel, 0) }; });
+}
+// AH11: één blok achteraan
+function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
+  return alsUitkomst(() => {
+    const ks = klokstandLees(klokstand); // is de klokstand niet geldig, dan eerst die fout
+    const o = aangenomen(profiel, ruw, ks.laatsteEigen);
+    if (o.apart !== null) throw fout('gebruik', 'wachtrijErbij: de wachtrij klopt niet in zijn geheel');
+    if (!isGewoonObject(verzoek)) throw fout('gebruik', 'wachtrijErbij: het verzoek is geen gewoon object');
+    const eigen = n => heeftEigen(verzoek, n) ? verzoek[n] : undefined;
+    const hsRuw = eigen('handelingen'), klok = eigen('klok'), gezien = eigen('gezien'), aanroep = eigen('aanroep');
+    if (!Array.isArray(hsRuw) || hsRuw.length === 0) throw fout('gebruik', 'wachtrijErbij: geen of een lege rij handelingen');
+    const hs = Array.from(hsRuw);
+    // 9, vóór het erbij zetten (de fouten komen ongewijzigd naar buiten)
+    const oud = hlcsVan(o.rijen, ks, profiel);
+    const nrVanHlc = new Map(o.rijen.map((r, i) => [oud[i], r.nr]));
+    // een eigen wachtende sleutel wordt een verwijzing
+    const om = rij => {
+      if (!Array.isArray(rij)) return rij;
+      return rij.map(e => {
+        const s = sleutelUitTekst(e);
+        if (s === null || s[1] !== profiel || !(s[0] > ks.laatsteEigen)) return e;
+        if (!nrVanHlc.has(s[0])) throw fout('gebruik', 'wachtrijErbij: een eigen sleutel die de wachtrij niet kent');
+        return '#' + nrVanHlc.get(s[0]);
+      });
+    };
+    const regels = o.rijen.map(regelSchrijf);
+    hs.forEach((h, i) => {
+      let hh = h;
+      if (isGewoonObject(h)) {
+        // een losse kopie met alleen de voort(s) omgezet; al het andere wordt hierna door AH7 nagekeken
+        hh = {};
+        for (const n of eigenNamen(h)) hh[n] = h[n];
+        if (hh.a === 'zet' || hh.a === 'noem') { if (heeftEigen(hh, 'vt')) hh.vt = om(hh.vt); }
+        else if (hh.a === 'nieuw' && isGewoonObject(hh.vt)) { const vt = {}; for (const n of eigenNamen(hh.vt)) vt[n] = om(hh.vt[n]); hh.vt = vt; }
+      }
+      const regel = { nr: o.volgend + i, blok: 'b' + o.volgend, aantal: hs.length, klok, gezien, h: hh };
+      if (i === 0 && aanroep !== undefined) regel.aanroep = aanroep; // AH11: een aanroep `undefined` telt als geen aanroep
+      regels.push(regel);
+    });
+    // daarna gelden 2 tot 6: de nieuwe wachtrij moet in zijn geheel gelezen worden
+    const nieuw = wachtrijOntleed(profiel, { volgend: o.volgend + hs.length, regels }, ks.laatsteEigen);
+    if (nieuw.reden !== '' || nieuw.apart !== null) throw fout('gebruik', 'wachtrijErbij: een nieuwe regel geldt niet');
+    const hlcs = hlcsVan(nieuw.rijen, ks, profiel);
+    const opnieuw = oud.some((h, i) => h !== hlcs[i]);
+    return { goed: true, ruw: { volgend: nieuw.volgend, regels: nieuw.rijen.map(regelSchrijf) },
+      erbij: opnieuw ? null : gelezenAlle(nieuw.rijen, hlcs, profiel, o.rijen.length), opnieuw };
+  });
+}
+
+module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt, hlcGeldig, profielGeldig, sleutelUitTekst, sleutelCmp,
   isDag, isWeek, isMaand, isKwartaal, isJaar, isPeriode, isTijdstip, isId, isVraagId, isVeldnaam, isNaam, isTags, isLink,
   isLinkvolgorde, veldOordeel, leesElement, leesLog, stand, standTekst, KLEUREN, TABEL, HERHAAL, SOORTEN, weken53,
-  isTekstveld, sleutelTekst, leesVoort, pasToe, nietGenoemd, geldendeTekst, andereVersies, getoondeAndereVersies,
-  genoemdeSleutels, sleutelsMetMeerTeksten, tekstveldenVan, veldVan, voortBijOpenen, veldWaarde, veldSleutel, veldNamen,
-  utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
+  isTekstveld: AG4.isTekstveld, sleutelTekst, leesVoort, pasToe, nietGenoemd, geldendeTekst, andereVersies: AG4.andereVersies, getoondeAndereVersies: AG4.getoondeAndereVersies,
+  genoemdeSleutels: AG4.genoemdeSleutels, sleutelsMetMeerTeksten, tekstveldenVan, veldVan, voortBijOpenen: AG4.voortBijOpenen, veldWaarde: AG4.veldWaarde, veldSleutel: AG4.veldSleutel, veldNamen,
+  utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
+  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

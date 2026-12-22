@@ -2431,3 +2431,33 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - 314 controles (was 308): zes nieuwe. Drie falen op de vorige code (B1, de echte Map, de soort van een fout); drie
   bewaken iets wat al goed was en zijn met mutaties nagelopen. Mutaties van de kern: 964 (was 930): 13 herschreven,
   34 nieuw.
+
+## 18jf — 1352967-001: synckern, opslag deel 2a: de wachtrij (23 dec)
+- Ontwerp (opslag-deel2.md) en drie besluiten (besluiten-opslag2.md): bouwen in vier stappen met een review na de
+  tweede en de vierde; een kapotte regel in de wachtrij zet zichzelf en alles erna apart, wat ervoor staat wordt
+  verstuurd; afronden en terugtikken vallen alleen tegen elkaar weg als er niets tussen staat.
+- Gebouwd in de kern, als zuivere functies (regeltabel 6.15, hoofdstuk AH): `wachtrijNieuw`, `wachtrijLees` (de
+  maakfunctie voor de wachtrij van het toestel), `wachtrijSchrijf`, `wachtrijAantal`, `wachtrijHandelingen` (de
+  wachtende handelingen met de sleutels die bij versturen zouden gelden, besluit 23-8) en `wachtrijErbij` (een
+  eigen handeling of een blok erbij; een eigen handeling die niet in zijn geheel geldt, is een luide fout).
+- Besluit 23-4: een tekst die voortbouwt op een wachtende eigen tekst, onthoudt het volgnummer van die regel
+  (`#41`), niet een sleutel die nog verandert. `wachtrijErbij` zet de sleutel die een scherm aanlevert zelf om; een
+  eigen sleutel die de wachtrij niet kent, is een fout.
+- Twee regels kwamen er bij het bouwen bij. Een sleutel van een ander toestel in een voort mag niet hoger zijn
+  dan wat de regel gezien had: een eigenschapstest vond dat hij anders bij een achterlopende klok stil zou
+  worden overgeslagen. En een eigen sleutel in een voort mag niet boven de laatst verzegelde liggen; de nabouwer
+  wees erop dat een beschadigde wachtrij anders in zijn geheel onbruikbaar zou worden, dus kijkt `wachtrijLees`
+  dat nu na en zet hij zo'n regel apart.
+- De onafhankelijke nabouwer bouwde hoofdstuk AH na zonder de kern te zien (43 opmerkingen over de tekst, verwerkt
+  in AH12). Naast elkaar gelegd op 120 willekeurige sessies en 720 beschadigde wachtrijen: gelijk, nadat één echte
+  fout in de kern was hersteld die de vergelijking vond (een voort die geen rij is, voor een veld dat er niet
+  staat, werd aangenomen).
+- 326 controles (was 314): twaalf nieuwe; de functies bestonden niet, dus alle falen op de oude code.
+- Gemeten (node, de bouwmachine): een tik bij 2.000 wachtende regels 0,2 ms (norm 5 ms); alles opnieuw opbouwen
+  uit de wachtrij 4 tot 6 ms (norm 100 ms); de wachtrij op het toestel 267 kB. Niet gemeten: de telefoon.
+- Nog niet: samenpersen (2b), opnieuw uitrekenen (2c), samenstellen (2d); het echte opslaan.
+- Mutaties van de kern: 1.105 (was 964): 141 nieuw voor de wachtrij. Die zijn in twee rondes gedraaid. De eerste
+  ronde liet 28 overlevers zien: een deel wees op code die niets deed (weggehaald), de rest op gaten in de tests
+  (gedicht, onder meer een voort met een verwijzing naar een nummer dat niet bestaat). Na de tweede ronde en het
+  opnieuw draaien van wat daarna nog veranderde, worden alle 141 gevangen. De andere 964 zijn niet opnieuw
+  gedraaid (afspraak: de volledige reeks één keer aan het eind van de opslagstap).
