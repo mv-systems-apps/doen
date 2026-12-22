@@ -2397,3 +2397,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   de boom opbouwen 69 ms, terugtikken 3 tot 4,5 ms; oud naast nieuw binnen de ruis. Niet gemeten: de telefoon.
 - Mutaties van de kern: 930 (was 886): 106 herschreven omdat de code eronder veranderde, 3 vervallen (het
   merkteken bestaat niet meer als los ding), 47 nieuw.
+- Alle 930 mutaties van de kern gedraaid op deze kern en gevangen; twee alleen door de tijdgrens (beide raken
+  alleen de snelheid). Van de nieuwe bleven er eerst twee over: één was gelijkwaardig (een getal in de
+  maandberekening dat tussen 1970 en 2100 niets uitmaakt; weggehaald), één wees op een gat in de tests (een waarde
+  die bij een tweede keer lezen iets anders geeft; gedicht).
+- Review 26 op deze ronde (doen-ontwerp/review26-afsluiting-20261222.md): niets ernstigs, drie belangrijke punten
+  en acht kleine; nog niet verwerkt.
