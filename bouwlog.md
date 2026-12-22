@@ -2299,3 +2299,30 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De regeltabel is 6.10: de kernhoofdstukken bevroren, een leeswijzer vooraan met de plekken die later vervangen
   zijn, X en Y weggehaald, hoofdstuk AC voor deze ronde. De regels voor de opslagstap komen in een eigen opslagtabel.
 - Niet gebouwd, hoort bij de opslagstap: de maakfunctie, de volgnummers, het opnieuw uitrekenen, de vensters.
+
+## 18jb — 1352966-001: synckern, tweede ronde na review 24 (22 dec)
+- Review 24 op de vorige ronde: de kern is klaar om de opslagstap op te ontwerpen, niets ernstigs; de uitkomst van
+  de kern was gelijk gebleven (ruim 4 miljoen vergelijkingen oud naast nieuw). Wel drie wijzigingen naar buiten die
+  in 18ja niet genoemd waren: een ronde en een wachtlaag nemen alleen nog een echte rij; `standNieuw(0)` en
+  `standNieuw(false)` zijn een fout; de boom geeft op een record dat niet van de kern komt een fout van de motor.
+  En: er waren 43 mutaties herschreven, niet 39.
+- Vijf besluiten van de gebruiker (besluiten-review24.md), waarvan vier nu gebouwd:
+  - wat geen item (meer) is, geeft bij afronden, terugtikken en herhalen uit niets in plaats van een fout: een ouder
+    bestand van een ander apparaat kan de soort veranderen terwijl de wijziging wacht;
+  - een tijd van OneDrive die geen bruikbaar getal is, heeft de soort `tijd`, niet `gebruik`;
+  - een noodrem zegt waardoor (`eigen`, `gezien` of `klok`), en bij meer redenen tegelijk gaat `gebruik` voor, dan
+    `tijd`, dan `noodrem`;
+  - de kern staat in één afgesloten ruimte (`Synckern`); de test op namen buiten het blok is daarmee vervallen.
+  Het vijfde (ook de leesfuncties weigeren een record zonder merkteken) hoort bij de maakfunctie in de opslagstap.
+- Verder: de klok van het toestel mag onder nul staan (geen fout in de code); de lus van begrenzen eindigt altijd,
+  ook als de controle op het aantal zou ontbreken; een stand begint leeg of met een Map van records van de kern,
+  elk onder zijn eigen id; mutaties.py toont bij de tijdgrens wat er tot dan rood was.
+- De onafhankelijke referentie is opnieuw uit de regeltabel (6.11) bijgewerkt, zonder de kern te zien; hij kon dat
+  zonder de weggehaalde hoofdstukken X en Y. Kern en referentie geven op 4.000 vijandige aanroepen van begrenzen en
+  4.000 van de voorlopige hlc dezelfde uitkomst, dezelfde soort en dezelfde oorzaak (in één keer gelijk).
+- 295 controles (was 286): tien nieuwe, één vervallen (de test op namen). Negen van de tien falen op de oude code
+  (één doordat de oude code daar blijft hangen); één is bewaking voor twee gaten in snelheid die de reviewer vond.
+  Zes bestaande controles zijn aangepast aan de
+  nieuwe regels. Snelheid oud naast nieuw op 50.000 records, node en bun: geen verschil buiten de ruis.
+- De regeltabel is 6.11 (hoofdstuk AD; de leeswijzer noemt nu ook de plekken die AD vervangt); het plan is 5.1
+  (hoofdstuk 5 en 14 volgen de besluiten over de vensters, het volledig laden en de omvang).

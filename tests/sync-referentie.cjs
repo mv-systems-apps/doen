@@ -1,19 +1,24 @@
 'use strict';
-/* Referentie voor de synckern, stap A2 en A3a (tekst, vinkjes, volgorde en de boom: lezen, toepassen en de functies
-   voor het scherm): een onafhankelijke uitwerking van de regeltabel versie 6.8, geschreven zonder de code van de kern
-   te kennen. Bewust simpel en traag. sync-tests.cjs vergelijkt de kern hiermee, vanaf de ruwe handelingen. Verandert
-   een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent. (Het verslag staat
-   bij het ontwerp.)
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.11 (de hoofdstukken A tot
+   en met AD, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+   Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
-   Opbouw: het eerste deel (hulpjes tot en met de veldtabel) komt letterlijk uit de referentie van stap A1; de
-   markeringen van die bouwer heten "A1-RAAD n". Mijn eigen markeringen: RAAD 1 tot en met 32 zijn van stap A2a
-   (grotendeels beslist in hoofdstuk Q en R), RAAD 40 tot en met 59 zijn van hoofdstuk R en S (grotendeels beslist
-   in hoofdstuk T), RAAD 60 tot en met 65 zijn van hoofdstuk T, RAAD 70 en hoger zijn nieuw bij hoofdstuk U
-   (versie 5.9; zie het verslag bij het ontwerp).
-   RAAD 80 en hoger zijn nieuw bij hoofdstuk V en U11 (versie 6.0; zie het verslag bij het ontwerp).
-   RAAD 90 en hoger zijn nieuw bij hoofdstuk W (de boom, versie 6.1; zie het verslag bij het ontwerp).
-   Niet in dit bestand: klad, samenpersen, klok, het sorteren op naam (dat doet het scherm, W9), de merktekens van
-   R1 en het bevriezen van R2.
+   Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
+   toepassen en de stand (A, P, Q, S, V), tekst opvragen (P, Q, R), vinkjes voor het scherm (S, T, U), de boom (W),
+   herhalen (Z, AD1) en de klok (AA4 tot en met AA7, AD2 tot en met AD5).
+   Wat er niet in zit: de wachtlaag, de ronde en de merktekens (N, O1, O2, R1, AD6), het bevriezen van records (R2),
+   samenpersen (I, AB), sorteren op naam (dat doet het scherm, W9), en alles van de opslagstap.
+
+   Fouten (AC1): elke fout die dit bestand gooit is een Error waarvan de tekst met "synckern: " begint, met een
+   eigenschap `soort`: 'gebruik', 'tijd' of 'noodrem'. Een fout met soort 'noodrem' heeft ook `oorzaak`: 'gezien',
+   'eigen' of 'klok' (AD4). 'tijd' en 'noodrem' komen alleen uit hlcVoorlopig en begrens.
+
+   Afwijkende namen en vormen ten opzichte van de kern (bewust gelijk gehouden met eerdere versies van dit bestand):
+   de groep kinderen met prio laag heet hier `laag` (W9; in de kern `prioLaag`, AC5); een record is hier
+   { id, velden, tekst } met de vinkvelden in `velden` (in de kern { id, velden, tekst, vink }, leeswijzer bij M6).
+
+   De opmerkingen "RAAD n" in de code wijzen naar plekken waar de regeltabel bij het schrijven liet raden; de
+   meeste zijn daarna in de tabel beslist. "A1-RAAD n" zijn die van de bouwer van het eerste deel (stap A1).
 
    ---- DE VORM VAN WAT DE FUNCTIES TERUGGEVEN ----
 
@@ -109,8 +114,6 @@
                                    0 en 1, zoals getoondeVakjes ze geeft, gelden ook (RAAD 80). Uitkomst
                                    [[regel, volgnr, omgekeerde stand als 0 of 1]], of null bij volgnr null.
                                    Een andere vorm gooit een Error
-     tikK(stand, id, regelnr)      hetzelfde, met het vakje aangewezen door zijn regelnummer (vanaf 0) in de geldende
-                                   notitie; null als daar geen vakje staat of het vakje geen volgnr heeft
      opslaanK(nieuweTekst, vakjes) de k bij een opslag van een bestaand record (S14, T6): vakjes is het deel `vakjes`
                                    van de vergelijkingsbasis. Uitkomst [[regel, volgnr, stand], …] van boven naar
                                    beneden van de nieuwe tekst; [] als er niets is (dan gaat er geen vink). Staat een
@@ -155,7 +158,7 @@
      herhaalt(record)            true of false (Z2); false voor iets wat geen record is
      isAfgerond(record)          true of false (Z2)
      keerGedaan(records, id, D)  true of false (Z2): de keer D van id is gedaan
-     afronden(records, id, invoer)     invoer { datum, volgende, klaar, volg } (Z3); geeft { handelingen, keer }.
+     afronden(records, id, invoer)     invoer { datum, volgende, klaar, volg } (Z3); geeft { handelingen, keer } (bevroren, AC3).
                                  De volgorde van de velden in v van
                                  de nieuw: naam, notitie, datum, klaar, weg, volg, van, herhaalde, herhaal, maanddag,
                                  dan (als gevuld) aard, lijst, gemaakt, linkvolgorde en de links op veldnaam
@@ -202,6 +205,13 @@
      - elk record heeft altijd drie delen, ook als een deel leeg is ([]). */
 
 const HLC_MAX = 4102444800000;
+// AC1: elke fout draagt zijn soort; AD4: een noodrem zegt waardoor
+function fout(soort, tekst, oorzaak) {
+  const e = new Error('synckern: ' + tekst);
+  e.soort = soort;
+  if (soort === 'noodrem') e.oorzaak = oorzaak;
+  return e;
+}
 
 // ---- hulpjes
 function isTekst(x) { return typeof x === 'string'; }
@@ -531,8 +541,9 @@ function leesElement(x, bestandsProfiel) {
   if (v !== undefined) {
     if (v === null || typeof v !== 'object' || Array.isArray(v)) return { t: 'vervalt', cat: 'vorm' };
     for (const n of Object.keys(v)) {
-      const o = veldOordeel(n, v[n]);
-      if (o === 'ok') velden.push([n, v[n]]); else veldVervallen.push([n, o]);
+      const w = v[n]; // AC4: elke waarde wordt één keer gelezen
+      const o = veldOordeel(n, w);
+      if (o === 'ok') velden.push([n, w]); else veldVervallen.push([n, o]);
     }
   }
   // P2: vt is een lijst van tekstveld naar rij. RAAD 20, beslist in Q5: "geen lijst van velden" = null, een rij,
@@ -623,6 +634,7 @@ function pasToe(st, g) {
   return st;
 }
 function stand(geldigen) {
+  if (!Array.isArray(geldigen)) throw fout('gebruik', 'stand: geen rij gelezen handelingen'); // AC2
   const st = new Map();
   for (const g of geldigen) pasToe(st, g);
   return st;
@@ -756,33 +768,28 @@ function vergelijkingsbasis(st, id) {
 // en false ook 0 en 1. De uitkomst draagt de stand altijd als 0 of 1 (de vorm van een vink, S2).
 // De vorm wordt altijd helemaal gecontroleerd, ook bij een vakje zonder volgnr.
 function tikVanVakje(vakje) {
-  if (vakje === null || typeof vakje !== 'object' || Array.isArray(vakje)) throw new Error('tikVanVakje: geen vakje');
+  if (vakje === null || typeof vakje !== 'object' || Array.isArray(vakje)) throw fout('gebruik', 'tikVanVakje: geen vakje');
   const regel = vakje.regel, volgnr = vakje.volgnr, st = vakje.stand;
-  if (!isTekst(regel) || !/^[0-9a-f]{8}$/.test(regel) || /\n/.test(regel)) throw new Error('tikVanVakje: regel is geen 8 hex-tekens');
+  if (!isTekst(regel) || !/^[0-9a-f]{8}$/.test(regel) || /\n/.test(regel)) throw fout('gebruik', 'tikVanVakje: regel is geen 8 hex-tekens');
   const geen = volgnr === null; // U11: ontbreken (undefined) is een fout
-  if (!geen && !(typeof volgnr === 'number' && Number.isInteger(volgnr) && volgnr >= 1 && volgnr <= 999)) throw new Error('tikVanVakje: volgnr is geen geheel getal van 1 t/m 999 en ook niet "geen"');
-  if (st !== 0 && st !== 1 && st !== true && st !== false) throw new Error('tikVanVakje: stand is geen 0 of 1');
+  if (!geen && !(typeof volgnr === 'number' && Number.isInteger(volgnr) && volgnr >= 1 && volgnr <= 999)) throw fout('gebruik', 'tikVanVakje: volgnr is geen geheel getal van 1 t/m 999 en ook niet "geen"');
+  if (st !== 0 && st !== 1 && st !== true && st !== false) throw fout('gebruik', 'tikVanVakje: stand is geen 0 of 1');
   if (geen) return null;
   return [[regel, volgnr, (st === 1 || st === true) ? 0 : 1]];
-}
-// De tik op regelnummer blijft bestaan en gebruikt dezelfde functie.
-function tikK(st, id, regelnr) {
-  const v = getoondeVakjes(st, id).find(x => x.regelnr === regelnr);
-  return v ? tikVanVakje(v) : null;
 }
 // S14, T9 (was RAAD 52): van boven naar beneden van de nieuwe tekst; staat een vakje twee keer in de basis, dan telt
 // de laatste. T13: nieuweTekst is de opgeschoonde tekst zoals hij opgeslagen wordt.
 // U5, U11 (was RAAD 72 en 73): de basis is een rij van drietallen in de vorm van S2 (regel 8 hex-tekens in kleine
 // letters, volgnr 1 t/m 999, stand 0 of 1); een nieuwe tekst die geen tekst is, is ook een fout.
 function opslaanK(nieuweTekst, vakjes) {
-  if (!isTekst(nieuweTekst)) throw new Error('opslaanK: de nieuwe tekst is geen tekst');
-  if (!Array.isArray(vakjes)) throw new Error('opslaanK: de vergelijkingsbasis is geen rij');
+  if (!isTekst(nieuweTekst)) throw fout('gebruik', 'opslaanK: de nieuwe tekst is geen tekst');
+  if (!Array.isArray(vakjes)) throw fout('gebruik', 'opslaanK: de vergelijkingsbasis is geen rij');
   const oud = new Map();
   for (let i = 0; i < vakjes.length; i++) {
     const b = vakjes[i];
-    if (!Array.isArray(b) || b.length !== 3) throw new Error('opslaanK: element ' + i + ' van de vergelijkingsbasis is geen drietal');
+    if (!Array.isArray(b) || b.length !== 3) throw fout('gebruik', 'opslaanK: element ' + i + ' van de vergelijkingsbasis is geen drietal');
     const regel = b[0], volgnr = b[1], st = b[2];
-    if (!isTekst(regel) || !/^[0-9a-f]{8}$/.test(regel) || /\n/.test(regel) || typeof volgnr !== 'number' || !Number.isInteger(volgnr) || volgnr < 1 || volgnr > 999 || (st !== 0 && st !== 1)) throw new Error('opslaanK: element ' + i + ' van de vergelijkingsbasis heeft een verkeerde vorm');
+    if (!isTekst(regel) || !/^[0-9a-f]{8}$/.test(regel) || /\n/.test(regel) || typeof volgnr !== 'number' || !Number.isInteger(volgnr) || volgnr < 1 || volgnr > 999 || (st !== 0 && st !== 1)) throw fout('gebruik', 'opslaanK: element ' + i + ' van de vergelijkingsbasis heeft een verkeerde vorm');
     oud.set(regel + '.' + volgnr, st);
   }
   const k = [];
@@ -798,14 +805,14 @@ function opslaanK(nieuweTekst, vakjes) {
 // U11 (was RAAD 74): "bestaat" = het id heeft een record in de stand, ook een onvolledig (dan is de basis leeg en
 // gaat elk vakje van de nieuwe tekst mee). Bestaat het id niet: [] (T6: geen vink).
 function nieuwOpBestaandK(st, id, nieuweTekst) {
-  if (!isTekst(nieuweTekst)) throw new Error('nieuwOpBestaandK: de nieuwe tekst is geen tekst');
+  if (!isTekst(nieuweTekst)) throw fout('gebruik', 'nieuwOpBestaandK: de nieuwe tekst is geen tekst');
   if (!st.has(id)) return [];
   return opslaanK(nieuweTekst, vergelijkingsbasis(st, id).vakjes);
 }
 // T7, U1: "alleen in de stand van vakjes verschillen". Alleen bij een vakje MET een volgnr (S10, per tekst apart
 // bepaald) wordt het teken tussen de haken een spatie; een vakje zonder volgnr telt als gewone tekst.
 function zonderStanden(tekst) {
-  if (!isTekst(tekst)) throw new Error('zonderStanden: geen tekst'); // U11
+  if (!isTekst(tekst)) throw fout('gebruik', 'zonderStanden: geen tekst'); // U11
   const regels = tekst.split('\n');
   for (const v of vakjesVanTekst(tekst)) {
     if (v.volgnr === null) continue;
@@ -816,7 +823,7 @@ function zonderStanden(tekst) {
 }
 // RAAD 61: de uitkomst is true als de teksten voor T7 "gelijk" zijn, dus ook als er helemaal niets verschilt.
 function alleenVakjesAnders(tekstA, tekstB) {
-  if (!isTekst(tekstA) || !isTekst(tekstB)) throw new Error('alleenVakjesAnders: geen twee teksten'); // U11
+  if (!isTekst(tekstA) || !isTekst(tekstB)) throw fout('gebruik', 'alleenVakjesAnders: geen twee teksten'); // U11
   return zonderStanden(tekstA) === zonderStanden(tekstB);
 }
 
@@ -919,12 +926,12 @@ function boomKinderen(S, knoop) {
   return uit;
 }
 
-// ---- herhalen (hoofdstuk X). De kern rekent geen datums uit; de functies geven handelingen zonder sleutel.
+// ---- herhalen (hoofdstuk Z, AD1, AC3). De kern rekent geen datums uit; de functies geven handelingen zonder sleutel.
 function periodeVorm(s) {
   if (!isTekst(s)) return null;
   return isDag(s) ? 'dag' : isWeek(s) ? 'week' : isMaand(s) ? 'maand' : isKwartaal(s) ? 'kwartaal' : isJaar(s) ? 'jaar' : null;
 }
-// X1: de tabel "past bij": bij de vorm van de datum de herhalingen die passen
+// Z1: de tabel "past bij": bij de vorm van de datum de herhalingen die passen
 const PAST_BIJ = {
   dag: ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'], week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar'],
   kwartaal: ['kwartaal', 'halfjaar', 'jaar'], jaar: ['jaar'],
@@ -933,7 +940,7 @@ const PAST_BIJ = {
 function isRecord(rec) { return rec !== null && typeof rec === 'object' && rec.velden instanceof Map && rec.tekst instanceof Map; }
 function recWaarde(rec, veld) { return veldWaarde(new Map([['x', rec]]), 'x', veld); }
 function recVolledig(rec) { return isRecord(rec) && recWaarde(rec, 'soort') !== ''; }
-// X2. RAAD 101: iets wat geen record is (bijvoorbeeld een onbekend id) herhaalt niet en is niet afgerond.
+// Z2. RAAD 101: iets wat geen record is (bijvoorbeeld een onbekend id) herhaalt niet en is niet afgerond.
 function herhaalt(rec) {
   if (!recVolledig(rec) || recWaarde(rec, 'soort') !== 'item') return false;
   const aard = recWaarde(rec, 'aard');
@@ -946,16 +953,16 @@ function isAfgerond(rec) {
 }
 const zetH = (id, v, w) => ({ a: 'zet', id, v, w });
 const dagVanMaand = dag => String(Number(dag.slice(8, 10))); // van een dag JJJJ-MM-DD, zonder voorloopnul
-// Z3, Z5, Z6: een volledig record dat geen item is, is een fout van de aanroeper; een record dat niet bestaat of
-// onvolledig is, geeft "niets" (de uitkomst hier is dan null).
-// RAAD 130: `records` dat geen Map is, is een fout. RAAD 131: een id dat geen tekst is, telt als "bestaat niet".
+// Z3, Z5, Z6 met AD1: een record dat niet bestaat, onvolledig is of geen item is, geeft "niets" (hier: null).
+// Een id dat geen tekst is, telt als "bestaat niet" (Z11). `records` dat geen Map is, is verkeerd gebruik.
 function itemOfNiets(records, id, wie) {
-  if (!(records instanceof Map)) throw new Error(wie + ': records is geen Map');
+  if (!(records instanceof Map)) throw fout('gebruik', wie + ': records is geen Map');
   const rec = isTekst(id) ? records.get(id) : undefined;
-  if (!recVolledig(rec)) return null;
-  if (recWaarde(rec, 'soort') !== 'item') throw new Error(wie + ': het record is geen item');
+  if (!recVolledig(rec) || recWaarde(rec, 'soort') !== 'item') return null;
   return rec;
 }
+// AC3, AD7: de uitkomst en de rij zijn bevroren, de handelingen in de rij niet
+const vries = rij => Object.freeze(rij);
 // Z2: "de keer D van a is gedaan"
 function keerGedaan(records, a, D) {
   if (!isTekst(a) || periodeVorm(D) === null) return false;
@@ -968,13 +975,14 @@ function volgEnUitgesteld(uit, A, id, volg) {
 }
 // Z3, in de volgorde van de regeltabel. De uitkomst is { handelingen, keer }.
 function afronden(records, id, invoer) {
-  const NIETS = () => ({ handelingen: [], keer: '' });
+  const klaar_ = (handelingen, keer) => Object.freeze({ handelingen: vries(handelingen), keer });
+  const NIETS = () => klaar_([], '');
   // 1. fouten van de aanroeper. RAAD 130: een invoer die geen object is, is ook een fout.
-  if (invoer === null || typeof invoer !== 'object') throw new Error('afronden: geen invoer');
+  if (invoer === null || typeof invoer !== 'object') throw fout('gebruik', 'afronden: geen invoer');
   const datum = invoer.datum, volgende = invoer.volgende, klaar = invoer.klaar, volg = invoer.volg;
-  if (!isTijdstip(klaar)) throw new Error('afronden: klaar is geen geldig tijdstip');
-  if (volg !== true && volg !== false) throw new Error('afronden: volg is geen waar of onwaar');
-  if (!isTekst(datum)) throw new Error('afronden: datum is geen tekst');
+  if (!isTijdstip(klaar)) throw fout('gebruik', 'afronden: klaar is geen geldig tijdstip');
+  if (volg !== true && volg !== false) throw fout('gebruik', 'afronden: volg is geen waar of onwaar');
+  if (!isTekst(datum)) throw fout('gebruik', 'afronden: datum is geen tekst');
   const A = itemOfNiets(records, id, 'afronden');
   // 2. niets. RAAD 134: is de invoer `datum` geen geldige datum, dan is die keer niet gedaan en gaat het verder.
   if (A === null || recWaarde(A, 'aard') === 'notitie' || keerGedaan(records, id, datum)) return NIETS();
@@ -984,20 +992,20 @@ function afronden(records, id, invoer) {
     if (recWaarde(A, 'klaar') !== '') return NIETS();
     uit.push(zetH(id, 'klaar', klaar));
     volgEnUitgesteld(uit, A, id, volg);
-    return { handelingen: uit, keer: '' };
+    return klaar_(uit, '');
   }
   // 4. A herhaalt: D is de datum waar A NU op staat (mag een andere zijn dan de invoer)
   const D = recWaarde(A, 'datum');
   // niets als de keer waar A nu op staat al gedaan is: een afronding gaat nooit over een bestaand gedaan item heen.
   // Dit gaat vóór de fout op `volgende`.
   if (keerGedaan(records, id, D)) return NIETS();
-  if (periodeVorm(volgende) === null || periodeVorm(volgende) !== periodeVorm(D) || volgende === D) throw new Error('afronden: volgende is geen geldige andere datum van dezelfde vorm');
+  if (periodeVorm(volgende) === null || periodeVorm(volgende) !== periodeVorm(D) || volgende === D) throw fout('gebruik', 'afronden: volgende is geen geldige andere datum van dezelfde vorm');
   // 5. de grens van drie
   if (id.split('.').length - 1 >= 3) {
     uit.push(zetH(id, 'herhaal', ''));
     uit.push(zetH(id, 'klaar', klaar));
     volgEnUitgesteld(uit, A, id, volg);
-    return { handelingen: uit, keer: '' }; // RAAD 150: bij de grens van drie komt er geen gedaan item, dus keer is leeg
+    return klaar_(uit, ''); // RAAD 150: bij de grens van drie komt er geen gedaan item, dus keer is leeg
   }
   // 6. anders
   const gid = id + '.' + D, bestaatG = records.has(gid); // G: volledig of niet
@@ -1024,7 +1032,7 @@ function afronden(records, id, invoer) {
   if (nieuweMaanddag !== recWaarde(A, 'maanddag')) uit.push(zetH(id, 'maanddag', nieuweMaanddag));
   // 6.6 uitgesteld
   if (recWaarde(A, 'uitgesteld') !== '') uit.push(zetH(id, 'uitgesteld', ''));
-  return { handelingen: uit, keer: D };
+  return klaar_(uit, D);
 }
 // Z4: de laatste keer en de keer ervoor van het afgeronde item G (id g). Eén keer door alle records.
 // uitkomst: { laatste: true of false, ervoor: id of null, klaren: Set van de waarden van `klaar` van de andere keren }
@@ -1048,16 +1056,16 @@ function keren(records, g) {
 // Z5
 function terugtikken(records, id, invoer) {
   // 1. fouten
-  if (invoer === null || typeof invoer !== 'object') throw new Error('terugtikken: geen invoer');
-  if (!isTijdstip(invoer.weg)) throw new Error('terugtikken: weg is geen geldig tijdstip');
+  if (invoer === null || typeof invoer !== 'object') throw fout('gebruik', 'terugtikken: geen invoer');
+  if (!isTijdstip(invoer.weg)) throw fout('gebruik', 'terugtikken: weg is geen geldig tijdstip');
   const G = itemOfNiets(records, id, 'terugtikken');
   // 2. niets
-  if (G === null || !isAfgerond(G) || !boomLevend(records, id)) return [];
+  if (G === null || !isAfgerond(G) || !boomLevend(records, id)) return vries([]);
   const van = recWaarde(G, 'van'), datumG = recWaarde(G, 'datum');
   const A = van !== '' ? records.get(van) : undefined;
   const actie = A !== undefined && boomLevend(records, van) && herhaalt(A); // `van` gevuld, A levend en herhalend
   // 3. de keer staat al open: alleen het gedane item gaat weg
-  if (actie && recWaarde(A, 'datum') === datumG) return [zetH(id, 'weg', invoer.weg)];
+  if (actie && recWaarde(A, 'datum') === datumG) return vries([zetH(id, 'weg', invoer.weg)]);
   // 4. de gewone tak. "Eerder" is de tekstvergelijking per teken.
   // RAAD 152: "klaar van A wijst naar geen keer meer" kijkt naar de ANDERE keren (niet G), op de waarde van klaar.
   if (actie) {
@@ -1070,19 +1078,19 @@ function terugtikken(records, id, invoer) {
         const nieuw = dagVanMaand(datumG) === mdG ? '' : mdG;
         if (nieuw !== recWaarde(A, 'maanddag')) uit.push(zetH(van, 'maanddag', nieuw));
       }
-      return uit;
+      return vries(uit);
     }
   }
   // 5. de andere tak
   const uit = [zetH(id, 'klaar', '')];
   if (van !== '') uit.push(zetH(id, 'van', ''));
-  return uit;
+  return vries(uit);
 }
 // Z6
 function herhalenUit(records, id) {
   const R = itemOfNiets(records, id, 'herhalenUit');
-  if (R === null || recWaarde(R, 'herhaal') === '') return [];
-  return [zetH(id, 'herhaal', ''), zetH(id, 'klaar', '')];
+  if (R === null || recWaarde(R, 'herhaal') === '') return vries([]);
+  return vries([zetH(id, 'herhaal', ''), zetH(id, 'klaar', '')]);
 }
 // Z7
 function alGedaan(records, id) {
@@ -1130,61 +1138,65 @@ function leesBestand(bestand) {
   }
   return { toepasbaar: true, reden: '', geldig: log.geldig, nietOplopend, vervallen: log.vervallen, rommel: log.rommel, overgeslagen: log.overgeslagen, overgeslagenBij: log.overgeslagenBij };
 }
-// AA4: de voorlopige hlc. Een uitkomst boven de noodrem is een fout: de kern geeft geen hlc af die hij bij het
-// lezen zelf laat vervallen.
+// AA4, AD4, AD5: de voorlopige hlc. `klok` mag elk geheel getal zijn (ook onder nul).
 function hlcVoorlopig(klok, correctie, gezien, laatsteEigen) {
-  if (!isGeheel(klok) || klok < 0 || !isGeheel(correctie) || !isGeheel(gezien) || gezien < 0 || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw new Error('hlcVoorlopig: verkeerde invoer');
+  if (!isGeheel(klok) || !isGeheel(correctie) || !isGeheel(gezien) || gezien < 0 || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw fout('gebruik', 'hlcVoorlopig: verkeerde invoer');
   const uit = Math.max(klok + correctie, gezien + 1, laatsteEigen + 1);
-  if (uit > HLC_MAX) throw new Error('hlcVoorlopig: de uitkomst ligt boven de noodrem');
+  // AD4: de oorzaak, in deze volgorde: eigen, dan gezien, anders klok
+  if (uit > HLC_MAX) throw fout('noodrem', 'hlcVoorlopig: de uitkomst ligt boven de noodrem', laatsteEigen + 1 > HLC_MAX ? 'eigen' : gezien + 1 > HLC_MAX ? 'gezien' : 'klok');
   return uit;
 }
-// AA5. RAAD 170: AA5 noemt als fout alleen `gezien` en "geen rij"; een element dat geen geheel getal van 0 of hoger
-// is, is hier ook een fout (anders is de uitkomst geen getal).
+// AA5. RAAD 170: een element dat geen geheel getal van 0 of hoger is, is ook verkeerd gebruik.
 function gezienNa(gezien, hlcs) {
-  if (!isGeheel(gezien) || gezien < 0) throw new Error('gezienNa: gezien is geen geheel getal van 0 of hoger');
-  if (!Array.isArray(hlcs)) throw new Error('gezienNa: de handelingen zijn geen rij');
+  if (!isGeheel(gezien) || gezien < 0) throw fout('gebruik', 'gezienNa: gezien is geen geheel getal van 0 of hoger');
+  if (!Array.isArray(hlcs)) throw fout('gebruik', 'gezienNa: de handelingen zijn geen rij');
   let uit = gezien;
-  for (let i = 0; i < hlcs.length; i++) { const h = hlcs[i]; if (!isGeheel(h) || h < 0) throw new Error('gezienNa: element ' + i + ' is geen geheel getal van 0 of hoger'); if (h > uit) uit = h; }
+  for (let i = 0; i < hlcs.length; i++) { const h = hlcs[i]; if (!isGeheel(h) || h < 0) throw fout('gebruik', 'gezienNa: element ' + i + ' is geen geheel getal van 0 of hoger'); if (h > uit) uit = h; }
   return uit;
 }
 const TIJD_MIN = 1767225600000; // AA6: tijdOneDrive ligt niet vóór dit getal
-// AA6 (H3) en AA7. RAAD 171: de fouten worden nagekeken in de volgorde waarin AA6 ze noemt; omdat elke fout
-// dezelfde uitkomst heeft (een Error, geen enkele hlc), maakt de volgorde alleen uit voor de tekst van de fout.
+// AA6, AA7, AD2 tot en met AD5. De volgorde bij meer redenen tegelijk (AD3): eerst alles van `gebruik` (geen rij; een
+// correctie of eigen laatste die niet klopt; een element of een blok dat niet klopt), dan `tijd`, dan `noodrem`.
 function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
-  if (!Array.isArray(wachtend)) throw new Error('begrens: wachtend is geen rij');
+  if (!Array.isArray(wachtend)) throw fout('gebruik', 'begrens: wachtend is geen rij');
+  if (!isGeheel(correctie) || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw fout('gebruik', 'begrens: correctie of laatsteEigen is niet goed');
   const k = wachtend.length;
   for (let i = 0; i < k; i++) {
     const e = wachtend[i];
-    // RAAD 172: "een gewoon object" = iets van het soort object dat niet niets en geen rij is; andere eigenschappen
-    // (zoals de handeling zelf) worden niet bekeken
-    if (e === null || typeof e !== 'object' || Array.isArray(e)) throw new Error('begrens: element ' + i + ' is geen object');
-    if (!isGeheel(e.klok) || e.klok < 0 || !isGeheel(e.gezien) || e.gezien < 0) throw new Error('begrens: element ' + i + ' heeft geen klok en gezien als gehele getallen van 0 of hoger');
+    // RAAD 172: "een gewoon object" = iets van het soort object dat niet niets en geen rij is
+    if (e === null || typeof e !== 'object' || Array.isArray(e)) throw fout('gebruik', 'begrens: element ' + i + ' is geen object');
+    // AD5: klok mag elk geheel getal zijn; gezien is 0 of hoger
+    if (!isGeheel(e.klok) || !isGeheel(e.gezien) || e.gezien < 0) throw fout('gebruik', 'begrens: element ' + i + ' heeft geen klok als geheel getal en gezien als geheel getal van 0 of hoger');
   }
-  if (!isGeheel(correctie) || !isGeheel(tijdOneDrive) || !isGeheel(laatsteEigen) || laatsteEigen < 0) throw new Error('begrens: correctie, tijdOneDrive of laatsteEigen is niet goed');
-  if (tijdOneDrive < TIJD_MIN || tijdOneDrive > HLC_MAX) throw new Error('begrens: tijdOneDrive ligt buiten het bereik');
-  // AA7: de blokken. Van voor naar achter: het eerste element van een blok zegt hoeveel er volgen.
-  // RAAD 173: een `blok` of `aantal` van de verkeerde soort (geen niet-lege tekst, geen geheel getal van 1 of hoger)
-  // valt onder "de blokken kloppen niet".
-  // RAAD 174: de naam hoeft alleen anders te zijn dan die van het blok ervoor en erna; dezelfde naam verderop in
-  // de rij (A, B, A) is een nieuw blok en geen fout.
+  // AA7: de blokken. Het eerste element van een blok zegt hoeveel er volgen; dezelfde naam mag verderop terugkomen
+  // (AA11), alleen het blok direct ervoor moet anders heten. AD8: elke stap gaat minstens één element verder.
   let vorigBlok = null;
   for (let i = 0; i < k;) {
     const eerste = wachtend[i], naam = eerste.blok, aantal = eerste.aantal;
-    if (!isTekst(naam) || naam === '' || !isGeheel(aantal) || aantal < 1) throw new Error('begrens: de blokken kloppen niet: blok of aantal van element ' + i);
-    if (naam === vorigBlok) throw new Error('begrens: de blokken kloppen niet: blok ' + naam + ' heeft meer elementen dan zijn aantal, of twee blokken na elkaar heten hetzelfde (element ' + i + ')');
-    if (i + aantal > k) throw new Error('begrens: de blokken kloppen niet: blok ' + naam + ' is niet compleet');
+    if (!isTekst(naam) || naam === '' || !isGeheel(aantal) || aantal < 1) throw fout('gebruik', 'begrens: de blokken kloppen niet: blok of aantal van element ' + i);
+    if (naam === vorigBlok) throw fout('gebruik', 'begrens: de blokken kloppen niet: blok ' + naam + ' heeft meer elementen dan zijn aantal (element ' + i + ')');
+    if (i + aantal > k) throw fout('gebruik', 'begrens: de blokken kloppen niet: blok ' + naam + ' is niet compleet');
     for (let j = i + 1; j < i + aantal; j++) {
       const e = wachtend[j];
-      if (e.blok !== naam || e.aantal !== aantal || e.klok !== eerste.klok || e.gezien !== eerste.gezien) throw new Error('begrens: de blokken kloppen niet: element ' + j + ' past niet in blok ' + naam);
+      if (e.blok !== naam || e.aantal !== aantal || e.klok !== eerste.klok || e.gezien !== eerste.gezien) throw fout('gebruik', 'begrens: de blokken kloppen niet: element ' + j + ' past niet in blok ' + naam);
     }
     vorigBlok = naam; i += aantal;
   }
+  // AD2: een tijd van OneDrive die geen bruikbaar getal is of buiten het bereik ligt, is `tijd` (ook bij een lege rij)
+  if (!isGeheel(tijdOneDrive) || tijdOneDrive < TIJD_MIN || tijdOneDrive > HLC_MAX) throw fout('tijd', 'begrens: de tijd van OneDrive kan niet kloppen');
   const grens = tijdOneDrive + 300000, n = new Array(k);
   for (let i = k - 1; i >= 0; i--) { const wens = wachtend[i].klok + correctie; n[i] = i === k - 1 ? Math.min(wens, grens) : Math.min(wens, n[i + 1] - 1); } // van achter naar voor
   let vorige = laatsteEigen;
   for (let i = 0; i < k; i++) { n[i] = Math.max(n[i], wachtend[i].gezien + 1, vorige + 1); vorige = n[i]; } // van voor naar achter
-  // een n_i boven de noodrem: geen enkele hlc. De rij loopt op, dus de laatste is de hoogste.
-  if (k > 0 && n[k - 1] > HLC_MAX) throw new Error('begrens: een uitkomst ligt boven de noodrem');
+  // een n_i boven de noodrem: geen enkele hlc. De rij loopt op, dus de laatste is de hoogste. AD4: de oorzaak.
+  if (k > 0 && n[k - 1] > HLC_MAX) {
+    // AD4: alleen de ondergrens, zonder klok: o_0 = laatsteEigen, o_i = max(gezien_i + 1, o_(i-1) + 1).
+    // eigen als laatsteEigen + het aantal elementen boven de noodrem ligt; anders gezien als de laatste o erboven
+    // ligt; anders klok.
+    let o = laatsteEigen;
+    for (let i = 0; i < k; i++) o = Math.max(wachtend[i].gezien + 1, o + 1);
+    throw fout('noodrem', 'begrens: een uitkomst ligt boven de noodrem', laatsteEigen + k > HLC_MAX ? 'eigen' : o > HLC_MAX ? 'gezien' : 'klok');
+  }
   return n;
 }
 
@@ -1211,7 +1223,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, prof
   isLinkvolgorde, veldOordeel, leesElement, leesLog, stand, standTekst, KLEUREN, TABEL, HERHAAL, SOORTEN, weken53,
   isTekstveld, sleutelTekst, leesVoort, pasToe, nietGenoemd, geldendeTekst, andereVersies, getoondeAndereVersies,
   genoemdeSleutels, sleutelsMetMeerTeksten, tekstveldenVan, veldVan, voortBijOpenen, veldWaarde, veldSleutel, veldNamen,
-  utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikK, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
+  utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,

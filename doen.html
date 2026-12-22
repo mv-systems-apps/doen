@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-k462xMuLTcS8WlNrHx6mwzmGQH5oAChPOx+OPSeih+Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ZESV7Fj08+7jAyJGUBv/EBKiV0sv1nWtd5I6H5xV380='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352965-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352966-001</div>
   </section>
 </main>
 
@@ -3169,6 +3169,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    { over, genoemd }: de niet-genoemde teksten en de genoemde sleutels (zie "Tekst" hieronder). Wie een veld leest,
    doet dat met veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies en genoemdeSleutels, niet
    rechtstreeks. Toepassen wijzigt nooit wat het kreeg.
+   Het blok is één afgesloten ruimte: de app bereikt alleen `Synckern.<naam>` voor de namen onder "Geeft", en een
+   naam elders in de app kan niets in de kern vervangen. De regels binnenin springen niet in.
    Het blok staat op zichzelf: het gebruikt niets van de rest van de app (de tests laden het los), geen DOM, geen
    opslag, geen klok, geen tijdzone, geen URL-ontleder en geen Unicode-tabellen. Daardoor valt geldigheid op elk
    apparaat en in elke browser gelijk uit. De schermen houden bij het invoeren hun eigen, strengere controle. De app
@@ -3186,15 +3188,19 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    heeft: een gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom; en per stand hooguit één
    boom (een WeakMap; de boom leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
    Een record dat niet van de kern komt, weigeren regelToe en rondeVan: de kern zou niet weten wat hij ervan mag
-   delen. standNieuw kopieert de Map die hij krijgt maar kijkt de records niet na, en in `records` van een stand mag
+   delen. standNieuw neemt alleen een Map met records van de kern aan en kopieert hem, en in `records` van een stand mag
    niemand van buiten schrijven: dan veroudert de boom; hetzelfde geldt voor `records` van een ronde, die met
    standBijwerken ongezien in de stand komt. (Records van schijf laden krijgt bij de opslagstap één
    maakfunctie hier; daarna neemt standNieuw geen Map van buiten meer aan.)
    Fouten: elke fout van de kern komt van syncFout en draagt een `soort` uit SYNC_FOUTSOORTEN; de app beslist daarop.
+   Een noodrem draagt ook een `oorzaak`. Wat van buiten komt (de klok van het toestel, de tijd van OneDrive, een
+   record dat door een ander apparaat van soort veranderde) is nooit `gebruik`.
    Volgorde: eerst de vaste waarden en de merktekens, dan lezen, de klok, toepassen, tekst en vakjes, de boom en
    herhalen. Een vaste waarde staat vóór de eerste regel die hem noemt (een test bewaakt dat).
    Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). De
    tests lezen de lijst "Geeft" hierboven om te weten wat het blok naar buiten geeft: houd hem bij. */
+const Synckern = (() => {
+/* -- binnen de Synckern: hieronder is niets van buiten bereikbaar, en niets hiervan is buiten zichtbaar -- */
 const SYNC_SOORTEN = ['context', 'map', 'lijst', 'item'], SYNC_ACTIES = ['nieuw', 'zet', 'noem', 'vink', 'volgorde'];
 const SYNC_MAX_BYTES = 100000, SYNC_MAX_NAAM = 1000, SYNC_MAX_LINK = 2000, SYNC_MAX_TAGS = 1000, SYNC_MAX_TAG = 50;
 const SYNC_MAX_ID = 45; // het langste geldige id: 12 tekens en drie keer een punt met een dag
@@ -3207,9 +3213,17 @@ const SYNC_MAX_VOLGORDE = SYNC_MAX_ID + 2 + 1 + String(SYNC_MAX_PLEK).length;
 const SYNC_LEEG = Object.freeze([]);
 /* Een fout van de kern draagt zijn soort: de app eromheen beslist op `soort`, nooit op de tekst. 'noodrem': de klok
    komt boven de noodrem uit; 'tijd': de tijd van OneDrive kan niet kloppen (bij beide is er niets stuk: de wijziging
-   blijft wachten); 'gebruik': de kern wordt verkeerd aangeroepen, een fout in de code eromheen. */
-const SYNC_FOUTSOORTEN = ['noodrem', 'tijd', 'gebruik'];
-function syncFout(soort, tekst) { const fout = new Error('synckern: ' + tekst); fout.soort = soort; throw fout; }
+   blijft wachten); 'gebruik': de kern wordt verkeerd aangeroepen, een fout in de code eromheen. Zijn er meer redenen
+   tegelijk, dan gaat 'gebruik' voor, daarna 'tijd', daarna 'noodrem': een fout in de code mag niet schuilgaan achter
+   "wacht even". Een noodrem zegt er in `oorzaak` bij waardoor: 'klok' (de klok van dit toestel of de tijd waartegen
+   begrensd wordt: gaat over als die weer klopt), 'gezien' (een hlc die al ontvangen is) of 'eigen' (de eigen
+   vorige hlc); die twee gaan niet vanzelf over. */
+const SYNC_FOUTSOORTEN = ['noodrem', 'tijd', 'gebruik'], SYNC_NOODREM_OORZAKEN = ['klok', 'gezien', 'eigen'];
+function syncFout(soort, tekst, oorzaak) {
+  const fout = new Error('synckern: ' + tekst); fout.soort = soort;
+  if (oorzaak) fout.oorzaak = oorzaak;
+  throw fout;
+}
 /* De merktekens waaraan de kern herkent wat hij zelf gemaakt heeft (zie Toestand in de kop). */
 const GELEZEN = new WeakSet(), RECORDS = new WeakSet(), STANDEN = new WeakSet(), RONDES = new WeakSet(), WACHTLAGEN = new WeakSet();
 /* De noodrem op de hlc: 1 januari 2100 (UTC) in milliseconden. Een vaste waarde, op elk apparaat gelijk; een hogere
@@ -3558,15 +3572,18 @@ function klokGetal(x, naam, magNegatief) {
   if (!Number.isSafeInteger(x) || (!magNegatief && x < 0)) syncFout('gebruik', 'de klok vraagt een geheel getal: ' + naam);
   return x;
 }
-function onderNoodrem(hlc) {
-  if (hlc > SYNC_HLC_MAX) syncFout('noodrem', 'de klok komt boven de noodrem uit');
-  return hlc;
+/* eigen en gezien zijn de ondergrens die de eigen vorige hlc en wat al gezien is samen opleggen: ligt een van die
+   twee al boven de noodrem, dan ligt het daaraan en niet aan de klok. */
+function onderNoodrem(hlc, eigen, gezien) {
+  if (hlc <= SYNC_HLC_MAX) return hlc;
+  return syncFout('noodrem', 'de klok komt boven de noodrem uit', eigen > SYNC_HLC_MAX ? 'eigen' : gezien > SYNC_HLC_MAX ? 'gezien' : 'klok');
 }
 /* De voorlopige hlc bij het maken van een handeling: de klok van het apparaat met de laatst bekende correctie, maar
-   later dan alles wat al gezien is en later dan de eigen vorige handeling. */
+   later dan alles wat al gezien is en later dan de eigen vorige handeling. De klok van een toestel mag elk geheel
+   getal zijn, ook een van vóór 1970: hoe een toestel zijn klok heeft staan, is geen fout in de code. */
 function hlcVoorlopig(klok, correctie, gezien, laatsteEigen) {
-  const wens = klokGetal(klok, 'klok') + klokGetal(correctie, 'correctie', true);
-  return onderNoodrem(Math.max(wens, klokGetal(gezien, 'gezien') + 1, klokGetal(laatsteEigen, 'laatsteEigen') + 1));
+  const wens = klokGetal(klok, 'klok', true) + klokGetal(correctie, 'correctie', true);
+  return onderNoodrem(Math.max(wens, klokGetal(gezien, 'gezien') + 1, klokGetal(laatsteEigen, 'laatsteEigen') + 1), laatsteEigen + 1, gezien + 1);
 }
 /* `gezien` na het toepassen van handelingen: de hoogste hlc die langskwam (ook van een handeling met een eigen p). */
 function gezienNa(gezien, hs) {
@@ -3588,7 +3605,7 @@ const SYNC_KLOK_SPELING = 300000, SYNC_KLOK_MIN = 1767225600000; // vijf minuten
 function blokKlopt(wachtend, begin) {
   const w = wachtend[begin], goed = w && typeof w === 'object' && !Array.isArray(w);
   if (!goed) syncFout('gebruik', 'begrenzen vraagt per handeling een klok en wat gezien was');
-  klokGetal(w.klok, 'klok'); klokGetal(w.gezien, 'gezien');
+  klokGetal(w.klok, 'klok', true); klokGetal(w.gezien, 'gezien');
   const blok = w.blok, aantal = w.aantal, vorige = begin ? wachtend[begin - 1].blok : '';
   const benoemd = typeof blok === 'string' && blok !== '' && blok !== vorige && Number.isSafeInteger(aantal) && aantal >= 1;
   if (!benoemd) syncFout('gebruik', 'begrenzen vraagt per handeling zijn blok en het aantal');
@@ -3600,15 +3617,23 @@ function blokKlopt(wachtend, begin) {
 }
 function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
   if (!Array.isArray(wachtend)) syncFout('gebruik', 'begrenzen vraagt een rij');
-  klokGetal(correctie, 'correctie', true); klokGetal(tijdOneDrive, 'tijdOneDrive'); klokGetal(laatsteEigen, 'laatsteEigen');
-  if (tijdOneDrive < SYNC_KLOK_MIN || tijdOneDrive > SYNC_HLC_MAX) syncFout('tijd', 'de tijd van OneDrive kan niet kloppen');
+  klokGetal(correctie, 'correctie', true); klokGetal(laatsteEigen, 'laatsteEigen');
   const aantal = wachtend.length, uit = new Array(aantal);
-  for (let i = 0; i < aantal;) i = blokKlopt(wachtend, i);
+  /* Elke stap gaat minstens één plek verder, wat blokKlopt ook teruggeeft: deze lus eindigt altijd. */
+  for (let i = 0; i < aantal;) i = Math.max(i + 1, blokKlopt(wachtend, i));
+  /* Pas na alles wat een fout van de aanroeper kan zijn: de tijd van OneDrive komt van buiten. Ook een tijd die
+     geen getal is (een antwoord zonder leesbare datum) is geen fout in de code. */
+  const tijdGoed = Number.isSafeInteger(tijdOneDrive) && tijdOneDrive >= SYNC_KLOK_MIN && tijdOneDrive <= SYNC_HLC_MAX;
+  if (!tijdGoed) syncFout('tijd', 'de tijd van OneDrive kan niet kloppen');
   let boven = tijdOneDrive + SYNC_KLOK_SPELING + 1;
   for (let i = aantal - 1; i >= 0; i--) boven = uit[i] = Math.min(wachtend[i].klok + correctie, boven - 1);
-  let onder = laatsteEigen;
-  for (let i = 0; i < aantal; i++) onder = uit[i] = Math.max(uit[i], wachtend[i].gezien + 1, onder + 1);
-  if (aantal) onderNoodrem(uit[aantal - 1]);
+  /* laagst: waar de laatste zonder klok al op uitkomt, alleen door de eigen vorige en door wat gezien is. */
+  let onder = laatsteEigen, laagst = laatsteEigen;
+  for (let i = 0; i < aantal; i++) {
+    onder = uit[i] = Math.max(uit[i], wachtend[i].gezien + 1, onder + 1);
+    laagst = Math.max(wachtend[i].gezien + 1, laagst + 1);
+  }
+  if (aantal) onderNoodrem(uit[aantal - 1], laatsteEigen + aantal, laagst);
   return uit;
 }
 /* Een veld van een record lezen: de waarde ('' als het veld of het record er niet is), de sleutel ([hlc, profiel] of
@@ -3822,9 +3847,15 @@ function regelToe(record, h) {
      wachtende handeling zijn definitieve sleutel, dan wordt de wachtlaag opnieuw opgebouwd met wachtlaagVan; een
      verouderde wachtlaag gebruiken geeft een fout. */
 function standNieuw(records) {
-  const rij = records === undefined || records === null || typeof records[Symbol.iterator] === 'function';
-  if (!rij) syncFout('gebruik', 'een stand begint leeg of met een Map van records');
-  const s = { records: new Map(records || []), telling: 0 }; STANDEN.add(s); return s;
+  const s = { records: new Map(), telling: 0 };
+  if (records !== undefined && records !== null) {
+    if (Object.prototype.toString.call(records) !== '[object Map]') syncFout('gebruik', 'een stand begint leeg of met een Map van records');
+    for (const [id, r] of records) {
+      if (!RECORDS.has(r) || r.id !== id) syncFout('gebruik', 'een stand neemt alleen records van de kern aan, elk onder zijn eigen id');
+      s.records.set(id, r);
+    }
+  }
+  STANDEN.add(s); return s;
 }
 function moetStand(stand) { if (!STANDEN.has(stand)) syncFout('gebruik', 'dit is geen stand van standNieuw'); }
 function moetWachtlaag(stand, laag) {
@@ -4277,13 +4308,12 @@ function keerAlGedaan(stand, laag, id) {
 }
 function dagVanMaand(dag) { return String(+dag.slice(8, 10)); }
 function zetVan(id, veld, waarde) { return { a: 'zet', id, v: veld, w: waarde }; }
-/* Het item waar een aanroep over gaat, of null als het er (nog) niet is: dan geeft de aanroep niets. Een volledig
-   record van een andere soort is een fout van de aanroeper. */
+/* Het item waar een aanroep over gaat, of null als het er (nog) niet is of geen item is: dan geeft de aanroep
+   niets. (Een ouder bestand van een ander apparaat kan van een id een andere soort maken terwijl de wijziging nog
+   wacht; dat is geen fout van de aanroeper.) */
 function syncItem(stand, laag, id) {
   const record = recordVan(stand, laag, id);
-  if (!isVolledig(record)) return null;
-  if (!isItem(record)) syncFout('gebruik', 'dit is geen item');
-  return record;
+  return isItem(record) ? record : null;
 }
 /* Wat bij elke afronding hoort, na de kop: volgen als dat gekozen is, en niet langer uitgesteld. */
 function herhaalUitkomst(handelingen, keer) { return Object.freeze({ handelingen: Object.freeze(handelingen), keer }); }
@@ -4399,6 +4429,18 @@ function herhaalUit(stand, laag, id) {
   const record = syncItem(stand, laag, id);
   return !record || gewoonVeld(record, 'herhaal') === '' ? SYNC_LEEG : Object.freeze([zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', '')]);
 }
+/* -- einde binnen de Synckern -- */
+return Object.freeze({
+  sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig,
+  vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm, waardeGeldig, handelingLees, handelingenLees, regelToe,
+  standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig,
+  veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash,
+  regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
+  vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
+  herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
+  gezienNa, begrens
+});
+})();
 /* == einde Synckern == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
