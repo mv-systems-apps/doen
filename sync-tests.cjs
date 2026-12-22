@@ -2538,7 +2538,7 @@ controle('de maakfunctie kijkt alles na en geeft de eerste reden (AE3): vorm, id
     m((x) => { x.v.prio = [7, 5, P1]; }), m((x) => { x.v.datum = ['2026-02-30', 5, P1]; }), m((x) => { x.v.soort = ['doos', 5, P1]; }), m((x) => { x.v = { soort: ['item', 5, P1], prio: ['hoog', 5, P1] }; }),
     m((x) => { x.v = { soort: ['item', 5, P1], prio: ['hoog', 0, P1] }; }), m((x) => { x.v = { soort: ['item', 5, P1], prio: [7, 5, P1] }; }),
     m((x) => { x.t = { prio: { o: [['a', 5, P1]], g: [] } }; }), m((x) => { x.t = { notitie: { o: [['a', 5, P1]], g: [] }, naam: { o: [['a', 5, P1]], g: [] } }; }), m((x) => { x.t.naam = 'B'; }), m((x) => { x.t.naam = { o: [['B', 9, P1]] }; }), m((x) => { x.t.naam.x = 1; }),
-    m((x) => { x.t.naam.o = 'B'; }), m((x) => { x.t.naam.g = [5]; }), m((x) => { x.t.naam.g = ['05.' + P1]; }), m((x) => { x.t.naam.g = ['5.' + P1, '5.' + P1]; }), m((x) => { x.t.naam.g = ['6.' + P1, '5.' + P1]; }), m((x) => { x.t.naam.o = [['A', 7, P2], ['B', 9, P1]]; }),
+    m((x) => { x.t.naam.o = 'B'; }), m((x) => { x.t.naam.o = {}; }), m((x) => { x.t.naam.g = {}; }), m((x) => { x.t.naam.g = [5]; }), m((x) => { x.t.naam.g = ['05.' + P1]; }), m((x) => { x.t.naam.g = ['5.' + P1, '5.' + P1]; }), m((x) => { x.t.naam.g = ['6.' + P1, '5.' + P1]; }), m((x) => { x.t.naam.o = [['A', 7, P2], ['B', 9, P1]]; }),
     m((x) => { x.t.naam.o = [['B', 9, P1], ['B', 9, P1]]; }), m((x) => { x.t.naam.o = [['A', 9, P1], ['B', 9, P1]]; }), m((x) => { x.t.naam.o = [['B', 9, P1], ['A', 9, P1]]; }), m((x) => { x.t.naam.o = [['B', 5, P1]]; }), m((x) => { x.t.naam.o = [['B\nC', 9, P1]]; }),
     m((x) => { x.t.naam.o = [['B', 9]]; }), m((x) => { x.t.naam = { o: [], g: [] }; }), m((x) => { x.t.naam = { o: [], g: ['5.' + P1] }; }),
     m((x) => { x.k = { prio: ['1', 8, P1] }; }), m((x) => { x.k = { 'vink.0123abcd.1000': ['1', 8, P1] }; }), m((x) => { x.k['vink.0123abcd.1'] = ['ja', 8, P1]; }), m((x) => { x.k['vink.0123abcd.1'] = ['', 8, P1]; }),
@@ -2546,7 +2546,7 @@ controle('de maakfunctie kijkt alles na en geeft de eerste reden (AE3): vorm, id
     m((x) => ({ id: 'abc', v: {} })), m((x) => ({ id: 'abc', v: {}, k: { 'vink.0123abcd.1': ['1', 8, P1] } })), m((x) => ({ k: x.k, t: x.t, v: x.v, id: x.id })), m(() => {})];
   const hoort = ['vorm', 'goed', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'id', 'id', 'id', 'id',
     'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'waarde', 'waarde', 'waarde', 'volgorde', 'veld', 'waarde',
-    'veld', 'volgorde', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'goed', 'tekst', 'tekst', 'tekst', 'tekst', 'goed',
+    'veld', 'volgorde', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'goed', 'tekst', 'tekst', 'tekst', 'tekst', 'goed',
     'veld', 'veld', 'waarde', 'goed', 'volgorde', 'veld', 'leeg', 'goed', 'goed', 'goed'];
   return gelijk(uit.map((u, i) => i + ':' + u).join(' '), hoort.map((u, i) => i + ':' + u).join(' '));
 });
@@ -2561,15 +2561,15 @@ controle('de tekst van een stuk (AE4): de records oplopend op id, zonder witruim
 });
 controle('in welk stuk een record hoort (AE5): onvolledig; boom voor context, map en lijst; een afgerond item in het archief van de maand (UTC) van de hlc van klaar; elk ander item bij de map van zijn lijst, ook als lijst of map is weggegooid; anders open-0; de wachtlaag telt niet', () => {
   const jan = Date.UTC(2027, 0, 1), st = standNieuw(), ruw = [nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('mpw', 'map', { context: 'cxa', weg: WEG }, 3), nieuw('lsa', 'lijst', { map: 'mpa' }, 4), nieuw('lsw', 'lijst', { map: 'mpw', weg: WEG }, 5),
-    nieuw('lsx', 'lijst', { map: 'nix' }, 6), nieuw('lsm', 'lijst', { map: 'lsa' }, 7), zet('half', 'prio', 'hoog', 8), nieuw('ita', 'item', { lijst: 'lsa' }, 10), nieuw('itw', 'item', { lijst: 'lsw', weg: WEG }, 11), nieuw('itx', 'item', { lijst: 'lsx' }, 12), nieuw('itm', 'item', { lijst: 'lsm' }, 13),
+    nieuw('lsx', 'lijst', { map: 'nix' }, 6), nieuw('lsm', 'lijst', { map: 'lsa' }, 7), nieuw('mpl', 'map', { context: 'cxa', map: 'mpa' }, 9), nieuw('itg', 'item', { lijst: 'mpl' }, 22), nieuw('iti', 'item', { lijst: 'ita', map: 'mpa' }, 23), zet('ita', 'map', 'mpa', 24), zet('half', 'prio', 'hoog', 8), nieuw('ita', 'item', { lijst: 'lsa' }, 10), nieuw('itw', 'item', { lijst: 'lsw', weg: WEG }, 11), nieuw('itx', 'item', { lijst: 'lsx' }, 12), nieuw('itm', 'item', { lijst: 'lsm' }, 13),
     nieuw('itn', 'item', { lijst: 'nix' }, 14), nieuw('itl', 'item', {}, 15), nieuw('ith', 'item', { lijst: 'half' }, 16), nieuw('itc', 'item', { lijst: 'mpa' }, 17), nieuw('ith2', 'item', { lijst: 'lsa', datum: '2027-01-07', herhaal: 'week', klaar: T1 }, 18),
     nieuw('itk', 'item', { lijst: 'lsa' }, 19), zet('itk', 'klaar', T1, jan - 1), nieuw('itj', 'item', { lijst: 'lsa' }, 20), zet('itj', 'klaar', T1, jan), nieuw('itf', 'item', { lijst: 'lsa', klaar: T1 }, Date.UTC(2028, 1, 29, 23, 59, 59, 999)),
     nieuw('itv', 'item', { lijst: 'lsa', klaar: T1 }, 21), nieuw('itz', 'item', { lijst: 'lsa', klaar: T1 }, NOODREM), nieuw('itq', 'item', { lijst: 'lsa', klaar: T1, weg: WEG }, Date.UTC(2000, 0, 1))];
   standBijwerken(st, rondeVan(st, gelezen(ruw)));
   const s = (id) => stukVan(st, st.records.get(id)), laag = wachtlaagVan(st, gelezen([zet('ita', 'klaar', T1, jan + 5), zet('ita', 'lijst', 'lsw', jan + 6)]));
-  return gelijk([s('half'), s('cxa'), s('mpw'), s('lsx'), s('ita'), s('itw'), s('itx'), s('itm'), s('itn'), s('itl'), s('ith'), s('itc'), s('ith2'), s('itk'), s('itj'), s('itf'), s('itv'), s('itz'), s('itq'), stukVan(st, recordVan(st, laag, 'ita')),
+  return gelijk([s('half'), s('cxa'), s('mpw'), s('lsx'), s('ita'), s('itw'), s('itx'), s('itm'), s('itn'), s('itl'), s('ith'), s('itc'), s('ith2'), s('itk'), s('itj'), s('itf'), s('itv'), s('itz'), s('itq'), s('itg'), s('iti'), stukVan(st, recordVan(st, laag, 'ita')),
     foutSoort(() => stukVan(st, undefined)), foutSoort(() => stukVan(st, jsonKopie(recordSchrijf(st.records.get('ita'))))), foutSoort(() => stukVan({}, st.records.get('ita'))), foutSoort(() => stukVan(st.records, st.records.get('ita')))].join(' '),
-  'onvolledig boom boom boom open-mpa open-mpw open-0 open-0 open-0 open-0 open-0 open-0 open-mpa archief-2026-12 archief-2027-01 archief-2028-02 archief-1970-01 archief-2100-01 archief-2000-01 archief-2027-01 gebruik gebruik gebruik gebruik');
+  'onvolledig boom boom boom open-mpa open-mpw open-0 open-0 open-0 open-0 open-0 open-0 open-mpa archief-2026-12 archief-2027-01 archief-2028-02 archief-1970-01 archief-2100-01 archief-2000-01 open-0 open-0 archief-2027-01 gebruik gebruik gebruik gebruik');
 });
 controle('de maand van het archief klopt voor elke hlc (AE5): 4.000 willekeurige tijdstippen tussen 1970 en 2100 en elke maandgrens (de laatste milliseconde en de eerste) geven het jaar en de maand van UTC, in elke tijdzone van de machine', () => {
   const hlcs = [1, 86399999, 86400000, NOODREM, NOODREM - 1], r = toeval(ZAAD + 53000), ruw = [nieuw('lsa', 'lijst', {}, 1)];

@@ -2331,7 +2331,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   mutatie die de kern eerder in een eindeloze lus bracht (een blok met aantal nul) valt nu binnen de tijd op een
   gewone controle.
 
-## 18jc — 1352966-002: synckern, opslag deel 1: de vorm op het toestel en de maakfunctie (22 dec)
+## 18jc — 1352966-003: synckern, opslag deel 1: de vorm op het toestel en de maakfunctie (22 dec)
 - Ontwerp (opslag-deel1.md) en twee besluiten (besluiten-opslag.md): een record wordt voluit weggeschreven, elk
   veld met zijn eigen sleutel (geen regel voor "de sleutel die het vaakst voorkomt": ongeveer de helft meer bytes,
   geen verschil in snelheid); het archief staat per maand in een stuk in plaats van per jaar (per dag ongeveer 9 kB

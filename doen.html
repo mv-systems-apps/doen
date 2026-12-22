@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AV5beGiBcSUBeqvu1g6Jqp0qWLJ/zvSjd+wpxirJDXQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IqcwQYdChrVM4zJZs9qZfytZIJb72Yiekg/Jk02ktFo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352966-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352966-003</div>
   </section>
 </main>
 
@@ -4471,7 +4471,8 @@ function deelMaak(bron, m, vink) {
   for (const veld of Object.keys(bron)) {
     const x = bron[veld];
     if (!veldnaamGeldig(veld) || isTekstveld(veld) || isVinkveld(veld) !== vink || !drietal(x)) return 'veld';
-    if (!waardeGeldig(veld, x[0]) || (vink && x[0] !== '' && x[0] !== '1')) return 'waarde';
+    /* waardeGeldig kent ook de vinkvelden: alleen '1' of leeg. */
+    if (!waardeGeldig(veld, x[0])) return 'waarde';
     if (!(veld > vorige)) return 'volgorde';
     vorige = veld;
     m.set(veld, Object.freeze([x[0], x[1], x[2]]));
