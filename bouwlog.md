@@ -2357,3 +2357,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   daarna 105 ms (node, de bouwmachine). De bestaande metingen oud naast nieuw op 50.000 records: binnen de ruis;
   terugtikken 3,3 naar 3,6 ms door het nakijken van het merkteken. Niet gemeten: IndexedDB, de telefoon.
 - Nog niet: het echte opslaan, de hash van een stuk, de wachtrij, de vensters, OneDrive.
+- Mutaties van de kern: 886 (was 805; 81 nieuw voor de vorm op het toestel). Alle gedraaid op deze kern en gevangen;
+  twee alleen door de tijdgrens (beide raken alleen de snelheid). Van de nieuwe bleven er eerst drie over: één wees
+  op een dubbele controle in de code (weggehaald, met de twee mutaties die erbij hoorden), twee op een gat in de
+  tests (een tekststand waarvan `o` geen rij is; een item waarvan de lijst geen lijst is maar wel een map noemt);
+  beide gedicht en opnieuw gedraaid.
