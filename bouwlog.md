@@ -2326,3 +2326,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nieuwe regels. Snelheid oud naast nieuw op 50.000 records, node en bun: geen verschil buiten de ruis.
 - De regeltabel is 6.11 (hoofdstuk AD; de leeswijzer noemt nu ook de plekken die AD vervangt); het plan is 5.1
   (hoofdstuk 5 en 14 volgen de besluiten over de vensters, het volledig laden en de omvang).
+- Mutaties van de kern: 805 (was 780: 25 nieuw, 33 herschreven omdat hun regel veranderde). Alle 805 op deze kern
+  gedraaid en gevangen. Twee daarvan alleen door de tijdgrens van vijf minuten; beide raken alleen de snelheid. De
+  mutatie die de kern eerder in een eindeloze lus bracht (een blok met aantal nul) valt nu binnen de tijd op een
+  gewone controle.
