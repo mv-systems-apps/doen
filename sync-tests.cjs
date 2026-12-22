@@ -26,7 +26,7 @@ const K = vm.createContext({});
    raken. */
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }, TelMap = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
 vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE', 'SYNC_FOUTSOORTEN', 'SYNC_NOODREM_OORZAKEN']).join(', ') + ' };', K);
-const { sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
+const { recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
   waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 const metTelling = (fn) => { vm.runInContext('Map = TelMap; kopieTel.groot = 0;', K); try { fn(); } finally { vm.runInContext('Map = EchteMap;', K); } return K.kopieTel.groot; };
@@ -1553,7 +1553,7 @@ controle('de boom na een fout: een ronde met iets erin dat geen record is, wordt
   const st2 = bosje(), b2 = boomVan(st2); kin(b2, 'cxa');
   const l = wachtlaagVan(st2, gelezen([zet('mpa', 'weg', WEG, 20), zet('mpb', 'prio', 'laag', 21)])); l.records.set('mpq', { rommel: 1 });
   const na2 = [gooit(() => kin(b2, 'cxa', l)).slice(0, 11), gooit(() => kin(b2, 'cxa')), kin(b2, 'cxa'), kin(b2, '0cxa')].join(' | ');
-  return gelijk(na1 + ' || ' + na2, 'geen fout | 2 | andere fout | geen fout | ///mpb/0cxa | //lsa//- || andere fout | geen fout | mpa//mpb//- | ////-');
+  return gelijk(na1 + ' || ' + na2, 'geen fout | 2 | dit is geen | geen fout | ///mpb/0cxa | //lsa//- || dit is geen | geen fout | mpa//mpb//- | ////-'); // een fout van de kern, geen fout van de motor (AE6)
 });
 controle('elke vraag aan de boom kijkt zelf door de genoemde wachtlaag, ook als eerste vraag met die laag en als eerste vraag aan een nieuwe boom; meteen daarna één vraag zonder laag of met een andere kijkt dáárdoor; een verouderde laag, een laag van een andere stand en iets wat geen laag is (0, een lege tekst, onwaar) zijn bij elke vraag een fout (H3, H4, H6, H8)', () => {
   const st = bosje(), b = boomVan(st), l = wachtlaagVan(st, gelezen([zet('mpa', 'weg', WEG, 20)])), h3 = [];
@@ -2337,10 +2337,10 @@ controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodr
     foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
   'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
 });
-controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; één keer `noodrem`, één keer `tijd`, 29 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; één keer `noodrem`, één keer `tijd`, 33 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
   const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
   for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
-  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [31, 31, 1, 1, 29, 2, 1].join());
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [35, 35, 1, 1, 33, 2, 1].join());
 });
 controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
   const st = LOS.standNieuw();
@@ -2498,10 +2498,163 @@ controle('kern tegen de onafhankelijke referentie, de fouten van de klok (review
   const mist = ['goed', 'gebruik:undefined', 'tijd:undefined', 'noodrem:klok', 'noodrem:gezien', 'noodrem:eigen'].filter((x) => !(tel[x] >= 20));
   return mist.length ? 'te weinig gezien van: ' + mist.join() + ' ' + JSON.stringify(tel) : Object.keys(tel).length === 6 || 'onverwachte uitkomst: ' + JSON.stringify(tel);
 });
+/* ===== Opslag deel 1 (regeltabel AE): de vorm van een record, de maakfunctie, de tekst van een stuk en de stukken ===== */
+const jsonKopie = (x) => JSON.parse(JSON.stringify(x));
+const maak = (ruw) => { let u; try { u = recordMaak(ruw); } catch (e) { return 'GOOIT ' + e.message; } return u.reden || (u.record ? 'goed' : 'geen record'); };
+controle('de vorm van een record ligt vast (AE1): id, v, en alleen als ze er zijn t en k; elk veld met zijn eigen sleutel; veldnamen oplopend; een tekstveld met zijn teksten van hoog naar laag en de genoemde sleutels; een onvolledig record heeft een lege v', () => {
+  const st = standVan([nieuw('abc', 'item', { prio: 'hoog', lijst: 'lsa', constructor: 'x', naam: 'Eerst' }, 5), tz('abc', 'naam', 'Later', 9, [sk(5)]), tz('abc', 'naam', 'Ernaast', 7, [], P2), vk('abc', [['0123abcd', 2, 1], ['0123abcd', 1, 0]], 8),
+    noem('abd', 'notitie', [sk(3)], 6), nieuw('lsa', 'lijst', {}, 4, P2)]);
+  return gelijk(['abc', 'abd', 'lsa'].map((id) => JSON.stringify(recordSchrijf(st.records.get(id)))).join('\n'),
+    '{"id":"abc","v":{"constructor":["x",5,"' + P1 + '"],"lijst":["lsa",5,"' + P1 + '"],"prio":["hoog",5,"' + P1 + '"],"soort":["item",5,"' + P1 + '"]},"t":{"naam":{"o":[["Later",9,"' + P1 + '"],["Ernaast",7,"' + P2 + '"]],"g":["5.' + P1 + '"]}},"k":{"vink.0123abcd.1":["",8,"' + P1 + '"],"vink.0123abcd.2":["1",8,"' + P1 + '"]}}\n' +
+    '{"id":"abd","v":{},"t":{"notitie":{"o":[],"g":["3.' + P1 + '"]}}}\n{"id":"lsa","v":{"soort":["lijst",4,"' + P2 + '"]}}');
+});
+controle('heen en terug (AE7) op 300 willekeurige standen: de maakfunctie neemt elke geschreven vorm aan; het gemaakte record geeft dezelfde vorm en dezelfde stand; verder werken op de gemaakte records geeft dezelfde uitkomst als op de oude; elke soort record komt voor', () => {
+  const tel = { records: 0, tekst: 0, genoemd: 0, vink: 0, onvolledig: 0, versies: 0 };
+  for (let i = 0; i < 300; i++) {
+    const zaad = ZAAD * 1000 + 51000 + i, r = toeval(zaad), oud = pas(new Map(), handelingenLees(gen(r, 60), P1).hs), nieuwM = new Map(), meer = handelingenLees(gen(r, 25), P2).hs;
+    for (const [id, rec] of oud) {
+      const vorm = recordSchrijf(rec), u = recordMaak(jsonKopie(vorm));
+      if (u.reden || !u.record) return 'ZAAD=' + zaad + ': ' + id + ' wordt geweigerd: ' + u.reden + ' ' + JSON.stringify(vorm);
+      if (JSON.stringify(recordSchrijf(u.record)) !== JSON.stringify(vorm) || u.record === rec) return 'ZAAD=' + zaad + ': ' + id + ' komt anders terug';
+      nieuwM.set(id, u.record); tel.records++;
+      if (vorm.t) { tel.tekst++; for (const v of Object.keys(vorm.t)) { if (vorm.t[v].g.length) tel.genoemd++; if (vorm.t[v].o.length > 1) tel.versies++; } }
+      if (vorm.k) tel.vink++; if (!vorm.v.soort) tel.onvolledig++;
+    }
+    if (tekst(nieuwM) !== tekst(oud)) return 'ZAAD=' + zaad + ': de stand verschilt na heen en terug';
+    if (tekst(pas(nieuwM, meer)) !== tekst(pas(oud, meer))) return 'ZAAD=' + zaad + ': verder werken geeft iets anders';
+  }
+  if (process.env.METING) console.log('      meting 17: heen en terug: ' + JSON.stringify(tel));
+  return (tel.records > 1500 && tel.tekst > 500 && tel.genoemd > 100 && tel.vink > 150 && tel.onvolledig > 50 && tel.versies > 100) || 'te weinig gezien: ' + JSON.stringify(tel);
+});
+controle('de maakfunctie kijkt alles na en geeft de eerste reden (AE3): vorm, id, veld, waarde, volgorde, tekst, leeg, in die volgorde van nakijken; hij geeft nooit een fout, wat hij ook krijgt', () => {
+  const goed = () => ({ id: 'abc', v: { prio: ['hoog', 5, P1], soort: ['item', 5, P1] }, t: { naam: { o: [['B', 9, P1], ['A', 7, P2]], g: ['5.' + P1] } }, k: { 'vink.0123abcd.1': ['1', 8, P1] } });
+  const m = (wijzig) => { const x = goed(); const y = wijzig(x); return maak(y === undefined ? x : y); }, geerfd = Object.create({ id: 'abc', v: { soort: ['item', 5, P1] } });
+  const uit = [
+    m(() => null), m(() => undefined && 0), m(() => 5), m(() => 'x'), m(() => []), m(() => [goed()]), maak(undefined), maak(geerfd), m((x) => { x.extra = 1; }), m((x) => { delete x.v; }), m((x) => { x.v = []; }), m((x) => { x.v = 'x'; }),
+    m((x) => { x.t = {}; }), m((x) => { x.k = {}; }), m((x) => { x.t = null; }), m((x) => { x.k = [1]; }), m((x) => { x.k = undefined; }), m((x) => { Object.defineProperty(x, 'v', { enumerable: true, get() { throw new Error('stuk'); } }); }), m(() => new Proxy({}, { ownKeys() { throw new Error('stuk'); } })), maak(JSON.parse('{"id":"abc","v":{"soort":["item",5,"' + P1 + '"]},"__proto__":{"a":1}}')),
+    m((x) => { x.id = 'AB'; }), m((x) => { delete x.id; }), m((x) => { x.id = 7; }), m((x) => { x.id = '0abc'; }),
+    m((x) => { x.v = { 'niet goed': ['x', 5, P1] }; }), m((x) => { x.v.naam = ['x', 5, P1]; }), m((x) => { x.v['vink.0123abcd.1'] = ['1', 5, P1]; }), m((x) => { x.v.prio = 'hoog'; }), m((x) => { x.v.prio = ['hoog', 5]; }), m((x) => { x.v.prio = ['hoog', 5, P1, 1]; }),
+    m((x) => { x.v.prio = ['hoog', 0, P1]; }), m((x) => { x.v.prio = ['hoog', NOODREM + 1, P1]; }), m((x) => { x.v.prio = ['hoog', '5', P1]; }), m((x) => { x.v.prio = ['hoog', 5, 'FOUT']; }), m((x) => { x.v.prio = { 0: 'hoog', 1: 5, 2: P1, length: 3 }; }),
+    m((x) => { x.v.prio = [7, 5, P1]; }), m((x) => { x.v.datum = ['2026-02-30', 5, P1]; }), m((x) => { x.v.soort = ['doos', 5, P1]; }), m((x) => { x.v = { soort: ['item', 5, P1], prio: ['hoog', 5, P1] }; }),
+    m((x) => { x.v = { soort: ['item', 5, P1], prio: ['hoog', 0, P1] }; }), m((x) => { x.v = { soort: ['item', 5, P1], prio: [7, 5, P1] }; }),
+    m((x) => { x.t = { prio: { o: [['a', 5, P1]], g: [] } }; }), m((x) => { x.t = { notitie: { o: [['a', 5, P1]], g: [] }, naam: { o: [['a', 5, P1]], g: [] } }; }), m((x) => { x.t.naam = 'B'; }), m((x) => { x.t.naam = { o: [['B', 9, P1]] }; }), m((x) => { x.t.naam.x = 1; }),
+    m((x) => { x.t.naam.o = 'B'; }), m((x) => { x.t.naam.g = [5]; }), m((x) => { x.t.naam.g = ['05.' + P1]; }), m((x) => { x.t.naam.g = ['5.' + P1, '5.' + P1]; }), m((x) => { x.t.naam.g = ['6.' + P1, '5.' + P1]; }), m((x) => { x.t.naam.o = [['A', 7, P2], ['B', 9, P1]]; }),
+    m((x) => { x.t.naam.o = [['B', 9, P1], ['B', 9, P1]]; }), m((x) => { x.t.naam.o = [['A', 9, P1], ['B', 9, P1]]; }), m((x) => { x.t.naam.o = [['B', 9, P1], ['A', 9, P1]]; }), m((x) => { x.t.naam.o = [['B', 5, P1]]; }), m((x) => { x.t.naam.o = [['B\nC', 9, P1]]; }),
+    m((x) => { x.t.naam.o = [['B', 9]]; }), m((x) => { x.t.naam = { o: [], g: [] }; }), m((x) => { x.t.naam = { o: [], g: ['5.' + P1] }; }),
+    m((x) => { x.k = { prio: ['1', 8, P1] }; }), m((x) => { x.k = { 'vink.0123abcd.1000': ['1', 8, P1] }; }), m((x) => { x.k['vink.0123abcd.1'] = ['ja', 8, P1]; }), m((x) => { x.k['vink.0123abcd.1'] = ['', 8, P1]; }),
+    m((x) => { x.k = { 'vink.0123abcd.2': ['1', 8, P1], 'vink.0123abcd.1': ['1', 8, P1] }; }), m((x) => { x.k['vink.0123abcd.1'] = ['1', 8]; }),
+    m((x) => ({ id: 'abc', v: {} })), m((x) => ({ id: 'abc', v: {}, k: { 'vink.0123abcd.1': ['1', 8, P1] } })), m((x) => ({ k: x.k, t: x.t, v: x.v, id: x.id })), m(() => {})];
+  const hoort = ['vorm', 'goed', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'vorm', 'id', 'id', 'id', 'id',
+    'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'veld', 'waarde', 'waarde', 'waarde', 'volgorde', 'veld', 'waarde',
+    'veld', 'volgorde', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'tekst', 'goed', 'tekst', 'tekst', 'tekst', 'tekst', 'goed',
+    'veld', 'veld', 'waarde', 'goed', 'volgorde', 'veld', 'leeg', 'goed', 'goed', 'goed'];
+  return gelijk(uit.map((u, i) => i + ':' + u).join(' '), hoort.map((u, i) => i + ':' + u).join(' '));
+});
+controle('de tekst van een stuk (AE4): de records oplopend op id, zonder witruimte, in welke volgorde ze ook komen; lezen en weer schrijven geeft dezelfde tekst; een element dat niet klopt of niet hoger is dan het vorige komt in kapot met zijn plek en de rest laadt; wat geen rij is, is vorm; verkeerd gebruik van schrijven is een fout van de kern', () => {
+  const st = standVan(gen(toeval(ZAAD + 52000), 80)), recs = [...st.records.values()], tekstA = stukTekst(recs), tekstB = stukTekst(recs.slice().reverse()), gelezenS = stukLees(tekstA);
+  const ids = gelezenS.records.map((r) => r.id), ruw = JSON.parse(tekstA), stuk = (x) => { const u = stukLees(typeof x === 'string' ? x : JSON.stringify(x)); return u.reden + '/' + u.records.length + '/' + u.kapot.map((k) => k.plek + ':' + k.reden).join(','); };
+  const kapot = jsonKopie(ruw); kapot[1].v.soort = ['doos', 5, P1]; const dubbel = [ruw[0], ruw[0], ruw[1]], om = [ruw[1], ruw[0], ruw[2]];
+  return gelijk([recs.length > 5, tekstA === tekstB, /\s/.test(tekstA.replace(/"(?:[^"\\]|\\.)*"/g, '')), gelezenS.reden + gelezenS.kapot.length, ids.join() === ids.slice().sort().join(), stukTekst(gelezenS.records) === tekstA, stukTekst([]), stuk('[]'),
+    stuk(kapot) === '/' + (ruw.length - 1) + '/1:waarde', stuk(dubbel), stuk(om), stuk([ruw[0], 5, null, ruw[1]]), stuk('{"a":1}'), stuk('[1,'), stuk(''), stukLees(7).reden, stukLees(undefined).reden, stukLees(ruw).reden,
+    foutSoort(() => stukTekst(null)), foutSoort(() => stukTekst(new Set(recs))), foutSoort(() => stukTekst([recs[0], recs[0]])), foutSoort(() => stukTekst([jsonKopie(recordSchrijf(recs[0]))])), foutSoort(() => recordSchrijf({})), foutSoort(() => recordSchrijf(undefined))].join(' '),
+  'true true false 0 true true [] /0/ true /2/1:volgorde /2/1:volgorde /2/1:vorm,2:vorm vorm/0/ vorm/0/ vorm/0/ vorm vorm vorm gebruik gebruik gebruik gebruik gebruik gebruik');
+});
+controle('in welk stuk een record hoort (AE5): onvolledig; boom voor context, map en lijst; een afgerond item in het archief van de maand (UTC) van de hlc van klaar; elk ander item bij de map van zijn lijst, ook als lijst of map is weggegooid; anders open-0; de wachtlaag telt niet', () => {
+  const jan = Date.UTC(2027, 0, 1), st = standNieuw(), ruw = [nieuw('cxa', 'context', {}, 1), nieuw('mpa', 'map', { context: 'cxa' }, 2), nieuw('mpw', 'map', { context: 'cxa', weg: WEG }, 3), nieuw('lsa', 'lijst', { map: 'mpa' }, 4), nieuw('lsw', 'lijst', { map: 'mpw', weg: WEG }, 5),
+    nieuw('lsx', 'lijst', { map: 'nix' }, 6), nieuw('lsm', 'lijst', { map: 'lsa' }, 7), zet('half', 'prio', 'hoog', 8), nieuw('ita', 'item', { lijst: 'lsa' }, 10), nieuw('itw', 'item', { lijst: 'lsw', weg: WEG }, 11), nieuw('itx', 'item', { lijst: 'lsx' }, 12), nieuw('itm', 'item', { lijst: 'lsm' }, 13),
+    nieuw('itn', 'item', { lijst: 'nix' }, 14), nieuw('itl', 'item', {}, 15), nieuw('ith', 'item', { lijst: 'half' }, 16), nieuw('itc', 'item', { lijst: 'mpa' }, 17), nieuw('ith2', 'item', { lijst: 'lsa', datum: '2027-01-07', herhaal: 'week', klaar: T1 }, 18),
+    nieuw('itk', 'item', { lijst: 'lsa' }, 19), zet('itk', 'klaar', T1, jan - 1), nieuw('itj', 'item', { lijst: 'lsa' }, 20), zet('itj', 'klaar', T1, jan), nieuw('itf', 'item', { lijst: 'lsa', klaar: T1 }, Date.UTC(2028, 1, 29, 23, 59, 59, 999)),
+    nieuw('itv', 'item', { lijst: 'lsa', klaar: T1 }, 21), nieuw('itz', 'item', { lijst: 'lsa', klaar: T1 }, NOODREM), nieuw('itq', 'item', { lijst: 'lsa', klaar: T1, weg: WEG }, Date.UTC(2000, 0, 1))];
+  standBijwerken(st, rondeVan(st, gelezen(ruw)));
+  const s = (id) => stukVan(st, st.records.get(id)), laag = wachtlaagVan(st, gelezen([zet('ita', 'klaar', T1, jan + 5), zet('ita', 'lijst', 'lsw', jan + 6)]));
+  return gelijk([s('half'), s('cxa'), s('mpw'), s('lsx'), s('ita'), s('itw'), s('itx'), s('itm'), s('itn'), s('itl'), s('ith'), s('itc'), s('ith2'), s('itk'), s('itj'), s('itf'), s('itv'), s('itz'), s('itq'), stukVan(st, recordVan(st, laag, 'ita')),
+    foutSoort(() => stukVan(st, undefined)), foutSoort(() => stukVan(st, jsonKopie(recordSchrijf(st.records.get('ita'))))), foutSoort(() => stukVan({}, st.records.get('ita'))), foutSoort(() => stukVan(st.records, st.records.get('ita')))].join(' '),
+  'onvolledig boom boom boom open-mpa open-mpw open-0 open-0 open-0 open-0 open-0 open-0 open-mpa archief-2026-12 archief-2027-01 archief-2028-02 archief-1970-01 archief-2100-01 archief-2000-01 archief-2027-01 gebruik gebruik gebruik gebruik');
+});
+controle('de maand van het archief klopt voor elke hlc (AE5): 4.000 willekeurige tijdstippen tussen 1970 en 2100 en elke maandgrens (de laatste milliseconde en de eerste) geven het jaar en de maand van UTC, in elke tijdzone van de machine', () => {
+  const hlcs = [1, 86399999, 86400000, NOODREM, NOODREM - 1], r = toeval(ZAAD + 53000), ruw = [nieuw('lsa', 'lijst', {}, 1)];
+  for (let j = 1970; j < 2100; j++) for (let m = 0; m < 12; m++) { const t = Date.UTC(j, m, 1); if (t > 1) hlcs.push(t, t - 1); }
+  for (let i = 0; i < 4000; i++) hlcs.push(1 + Math.floor(r() * NOODREM));
+  hlcs.forEach((h, i) => ruw.push(nieuw('it' + i.toString(36), 'item', { lijst: 'lsa', klaar: T1 }, h)));
+  const st = standVan(ruw);
+  for (let i = 0; i < hlcs.length; i++) { const d = new Date(hlcs[i]), hoort = 'archief-' + d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'), kreeg = stukVan(st, st.records.get('it' + i.toString(36))); if (kreeg !== hoort) return 'hlc ' + hlcs[i] + ': ' + kreeg + ', hoort ' + hoort; }
+  return hlcs.length > 7000 || 'te weinig tijdstippen: ' + hlcs.length;
+});
+controle('lezen weigert wat niet van de kern is (AE6, besluit 24-4): elke vraag aan een record neemt niets of een record van de kern; een nagemaakt record, een kopie via JSON, de geschreven vorm of een andere waarde is verkeerd gebruik, geen verkeerd antwoord', () => {
+  const st = standVan([nieuw('abc', 'item', { prio: 'hoog', naam: 'N', notitie: '[ ] een', datum: '2027-01-07', herhaal: 'week' }, 5)]), echt = st.records.get('abc');
+  const vragen = { veldWaarde: (x) => veldWaarde(x, 'prio'), veldSleutel: (x) => veldSleutel(x, 'prio'), veldNamen, andereVersies: (x) => andereVersies(x, 'naam'), getoondeVersies: (x) => getoondeVersies(x, 'naam'), voortBijOpenen: (x) => voortBijOpenen(x, 'naam'),
+    genoemdeSleutels: (x) => genoemdeSleutels(x, 'naam'), getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, isVolledig, isLevend, herhaalt, isAfgerond };
+  const vreemd = [{ id: 'abc', velden: new Map([['prio', 'hoog']]), tekst: new Map(), vink: new Map() }, jsonKopie(echt), recordSchrijf(echt), Object.assign({}, echt), 0, '', false, 'abc', []], fout = [];
+  for (const naam of Object.keys(vragen)) {
+    for (const x of [undefined, null, echt]) if (foutSoort(() => vragen[naam](x)) !== 'geen fout') fout.push(naam + ' weigert ' + (x === echt ? 'een echt record' : String(x)));
+    vreemd.forEach((x, i) => { const s = foutSoort(() => vragen[naam](x)); if (s !== 'gebruik') fout.push(naam + ' bij vreemd ' + i + ': ' + s); });
+  }
+  return gelijk([fout.join('; '), Object.keys(vragen).length, veldWaarde(echt, 'prio'), veldWaarde(undefined, 'prio'), isVolledig(null), herhaalt(echt)].join(' | '), ' | 15 | hoog |  | false | true');
+});
+controle('prestatienorm 11, laden met nakijken (AE3, AE4): een stuk van 50.000 records lezen (ontleden, elk record nakijken en maken) kost hooguit 1.500 ms en de stand met de boom daarna hooguit 400 ms (de beste van drie); elk record wordt één keer gemaakt', () => {
+  const TK = kernMetTellers(['recordMaak', 'tekstMaak']), ruw = [nieuw('cxa', 'context', {}, 1)];
+  for (let i = 0; i < 50; i++) ruw.push(nieuw('m' + i.toString(36).padStart(3, '0'), 'map', { context: 'cxa', naam: 'Map ' + i }, 2 + i));
+  for (let i = 0; i < 500; i++) ruw.push(nieuw('l' + i.toString(36).padStart(3, '0'), 'lijst', { map: 'm' + (i % 50).toString(36).padStart(3, '0'), naam: 'Lijst ' + i }, 100 + i));
+  for (let i = 0; i < 49449; i++) ruw.push(nieuw('i' + i.toString(36).padStart(4, '0'), 'item', Object.assign({ lijst: 'l' + (i % 500).toString(36).padStart(3, '0'), naam: 'Actie ' + i, datum: '2027-01-07' }, i % 2 ? { notitie: '[ ] een\n[x] twee\nregel ' + i } : {}, i % 3 ? { klaar: T1 } : {}), 1000 + i));
+  const st = TK.standVan(ruw), tekstS = TK.stukTekst([...st.records.values()]); let u, st2, lees = Infinity, bouw = Infinity;
+  for (let keer = 0; keer < 3; keer++) {
+    TK.tel.recordMaak = 0; TK.tel.tekstMaak = 0;
+    let t0 = process.hrtime.bigint(); u = TK.stukLees(tekstS); lees = Math.min(lees, Number(process.hrtime.bigint() - t0) / 1e6);
+    t0 = process.hrtime.bigint(); st2 = TK.standNieuw(new Map(u.records.map((r) => [r.id, r]))); TK.boomKinderen(TK.boomVan(st2), 'cxa'); bouw = Math.min(bouw, Number(process.hrtime.bigint() - t0) / 1e6);
+  }
+  if (process.env.METING) console.log('      meting 18: een stuk van 50.000 records (' + (tekstS.length / 1e6).toFixed(1) + ' MB) lezen ' + lees.toFixed(0) + ' ms, stand en boom ' + bouw.toFixed(0) + ' ms');
+  if (u.records.length !== 50000 || u.kapot.length || TK.tel.recordMaak !== 50000 || TK.tel.tekstMaak !== 49999 + 24724 || TK.stukTekst(u.records) !== tekstS) return 'gelezen ' + u.records.length + ', kapot ' + u.kapot.length + ', gemaakt ' + TK.tel.recordMaak + ', tekstvelden ' + TK.tel.tekstMaak;
+  return process.env.MUTATIE ? true : (lees <= 1500 && bouw <= 400) || 'lezen ' + lees.toFixed(0) + ' ms, stand en boom ' + bouw.toFixed(0) + ' ms';
+});
+controle('kern tegen de onafhankelijke referentie, de vorm op het toestel (AE): op 300 willekeurige standen geeft elk record dezelfde geschreven vorm, hetzelfde stuk en dezelfde tekst van een stuk; op 6.000 beschadigde vormen geeft de maakfunctie dezelfde reden; een beschadigd stuk geeft dezelfde plekken en redenen', () => {
+  const tel = { records: 0, goed: 0 }, stukken = new Set();
+  const sloop = (r, x) => {
+    const k = r(), delen = ['v', 't', 'k'].filter((d) => x[d]), d = r.uit(delen), namen = Object.keys(x[d]), n = namen.length ? r.uit(namen) : null, junk = () => r.uit([null, 7, 'x', [], {}, ['a'], ['a', 5], ['a', 5, 'FOUT'], ['a', 0, P1], [7, 5, P1], ['a', 5, P1, 1], true]);
+    if (k < 0.04) return { id: x.id, v: {} };
+    if (k < 0.08) return r.uit([null, 7, 'x', [], [x], true]);
+    if (k < 0.16) x[r.uit(['id', 'v', 't', 'k', 'extra'])] = junk();
+    else if (k < 0.22) delete x[r.uit(['id', 'v', 't', 'k'])];
+    else if (k < 0.3) x.id = r.uit(['AB', '0abc', 'ab', 7, 'abc.2026', 'abc.2026-02-30', 'a'.repeat(13)]);
+    else if (k < 0.4 && n) { const o = x[d]; x[d] = {}; for (const m of Object.keys(o).reverse()) x[d][m] = o[m]; }
+    else if (k < 0.5) x[d][r.uit(['naam', 'notitie', 'prio', 'vink.0123abcd.1', 'vink.0123abcd.1000', 'link.aaaa', 'Niet goed', 'soort', 'datum', 'x9'])] = r() < 0.5 ? junk() : r.uit([['hoog', 5, P1], ['1', 5, P1], ['', 5, P2], ['doos', 5, P1], ['2026-02-30', 5, P1], { o: [['a', 5, P1]], g: [] }, { o: [], g: ['5.' + P1] }, { o: [], g: [] }]);
+    else if (n && d !== 't') { const e = x[d][n]; if (Array.isArray(e)) e[r.tot(3)] = r.uit([7, null, '', 'x', 0, NOODREM + 1, 'FOUT', '1', 'doos', P2]); }
+    else if (n) { const st = x.t[n], w = r();
+      if (w < 0.25) st.g = st.g.concat(r.uit([[5], ['05.' + P1], st.g.slice(0, 1), ['1.' + P1], ['9999.' + P3], [st.o.length ? st.o[0][1] + '.' + st.o[0][2] : '5.' + P1]]));
+      else if (w < 0.5) st.o = st.o.concat(r.uit([[['zz', 1, P1]], [['aa', 9999, P3]], st.o.slice(0, 1), [['a\nb', 3, P1]], [['a', 3]], 'x'])).slice(0, 6);
+      else if (w < 0.65) st.o.reverse(); else if (w < 0.75) st.g.reverse(); else if (w < 0.85) x.t[n] = r.uit([null, 'x', [], { o: st.o }, { o: st.o, g: st.g, x: 1 }, { o: [], g: [] }]); else { st.o = []; st.g = []; } }
+    return x;
+  };
+  for (let i = 0; i < 300; i++) {
+    const zaad = ZAAD * 1000 + 54000 + i, r = toeval(zaad), ruw = gen(r, 60).concat(i % 3 ? [] : [nieuw('mpa', 'map', {}, 2), nieuw('lsa', 'lijst', { map: 'mpa' }, 3)]), k = handelingenLees(ruw, P1), st = standNieuw();
+    standBijwerken(st, rondeVan(st, k.hs));
+    const S = REF.stand(REF.leesLog(ruw, P1).geldig), ids = [...st.records.keys()];
+    for (const id of ids) {
+      const rec = st.records.get(id), vorm = recordSchrijf(rec), a = JSON.stringify(vorm), b = JSON.stringify(REF.recordSchrijf(S, id));
+      if (a !== b) return 'ZAAD=' + zaad + ': de vorm van ' + id + ' verschilt: ' + a + ' / ' + b;
+      const sk1 = stukVan(st, rec), sr = REF.stukVan(S, id); stukken.add(sk1.replace(/-.*/, ''));
+      if (sk1 !== sr) return 'ZAAD=' + zaad + ': het stuk van ' + id + ': kern ' + sk1 + ', referentie ' + sr;
+      tel.records++;
+      for (let n = 0; n < 3; n++) {
+        const kapot = sloop(r, jsonKopie(vorm)), u = recordMaak(kapot), ref = REF.recordMaak(kapot), reden = u.reden || 'goed', rr = ref.goed ? 'goed' : ref.reden;
+        if (reden !== rr) return 'ZAAD=' + zaad + ': de maakfunctie: kern ' + reden + ', referentie ' + rr + ' bij ' + JSON.stringify(kapot);
+        if (u.record && JSON.stringify(recordSchrijf(u.record)) !== JSON.stringify(ref.vorm)) return 'ZAAD=' + zaad + ': een aangenomen vorm komt anders terug bij ' + JSON.stringify(kapot);
+        tel[reden] = (tel[reden] || 0) + 1;
+      }
+    }
+    const tekstK = stukTekst(ids.map((id) => st.records.get(id))), tekstR = REF.stukTekst(S, ids);
+    if (tekstK !== tekstR) return 'ZAAD=' + zaad + ': de tekst van het stuk verschilt';
+    const rij = JSON.parse(tekstK).map((x) => (r() < 0.15 ? sloop(r, x) : x)); if (rij.length > 2 && r() < 0.5) rij.splice(r.tot(rij.length), 0, rij[r.tot(rij.length)]);
+    const beschadigd = r() < 0.05 ? r.uit(['{', '{"a":1}', '', '7']) : JSON.stringify(rij), lk = stukLees(beschadigd), lr = REF.stukLees(beschadigd), kort = (x) => x.reden + '/' + x.kapot.map((e) => e.plek + ':' + e.reden).join();
+    if (kort(lk) !== kort(lr) || lk.records.length !== lr.vormen.length || JSON.stringify(lk.records.map(recordSchrijf)) !== JSON.stringify(lr.vormen)) return 'ZAAD=' + zaad + ': een beschadigd stuk: kern ' + kort(lk) + ', referentie ' + kort(lr);
+  }
+  if (process.env.METING) console.log('      meting 19: de vorm tegen de referentie: ' + JSON.stringify(tel) + ' stukken ' + [...stukken].join());
+  const mist = ['goed', 'vorm', 'id', 'veld', 'waarde', 'volgorde', 'tekst', 'leeg'].filter((x) => !(tel[x] >= 15));
+  return mist.length || stukken.size < 4 ? 'te weinig gezien van: ' + mist.join() + ' ' + JSON.stringify(tel) + ' ' + [...stukken].join() : tel.records > 1500 || 'te weinig records';
+});
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
-  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens'];
+  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan'];
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const buiten = js.replace(/\/\* == blok Synckern ==[\s\S]*?\/\* == einde Synckern == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

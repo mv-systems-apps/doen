@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ZESV7Fj08+7jAyJGUBv/EBKiV0sv1nWtd5I6H5xV380='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AV5beGiBcSUBeqvu1g6Jqp0qWLJ/zvSjd+wpxirJDXQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352966-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352966-002</div>
   </section>
 </main>
 
@@ -3160,8 +3160,9 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    Doet: de regels van de nieuwe sync (regeltabel in het ontwerp), als zuivere functies: de sleutel (hlc, profiel), de
    patronen van id, veldnaam en waarde, het lezen van een logbestand (met formaat en regelversie), de klok (de
    voorlopige hlc en het begrenzen), en het toepassen van `nieuw`, `zet`, `noem`,
-   `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie, de boom (wat staat waar) en herhalen (de
-   handelingen van afronden en terugtikken).
+   `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie, de boom (wat staat waar), herhalen (de
+   handelingen van afronden en terugtikken) en de vorm waarin een record op het toestel staat (schrijven, en de
+   maakfunctie die bij het laden alles nakijkt).
    Een record is { id, velden, tekst, vink }. `velden` is een Map van veldnaam naar [waarde, hlc, profiel] voor de gewone
    velden; ook `soort` is zo'n veld. (Een Map en geen gewoon object: een veld dat `constructor` heet is dan gewoon
    een veld, en kopiëren is drie keer zo snel.) `vink` is net zo'n Map voor de vinkvelden (vink.<regel>.<nr>), apart
@@ -3183,20 +3184,21 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-   gezienNa, begrens.
+   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan.
    Toestand: geen gegevens van de gebruiker. Wel zes merktekens (WeakSet) waaraan de kern herkent wat hij zelf gemaakt
    heeft: een gelezen handeling, een record, een stand, een ronde, een wachtlaag en een boom; en per stand hooguit één
    boom (een WeakMap; de boom leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken.
    Een record dat niet van de kern komt, weigeren regelToe en rondeVan: de kern zou niet weten wat hij ervan mag
-   delen. standNieuw neemt alleen een Map met records van de kern aan en kopieert hem, en in `records` van een stand mag
+   delen; de vragen aan een record weigeren het ook. Een record van het toestel komt alleen binnen door de
+   maakfunctie (recordMaak). standNieuw neemt alleen een Map met records van de kern aan en kopieert hem, en in `records` van een stand mag
    niemand van buiten schrijven: dan veroudert de boom; hetzelfde geldt voor `records` van een ronde, die met
    standBijwerken ongezien in de stand komt. (Records van schijf laden krijgt bij de opslagstap één
    maakfunctie hier; daarna neemt standNieuw geen Map van buiten meer aan.)
    Fouten: elke fout van de kern komt van syncFout en draagt een `soort` uit SYNC_FOUTSOORTEN; de app beslist daarop.
    Een noodrem draagt ook een `oorzaak`. Wat van buiten komt (de klok van het toestel, de tijd van OneDrive, een
    record dat door een ander apparaat van soort veranderde) is nooit `gebruik`.
-   Volgorde: eerst de vaste waarden en de merktekens, dan lezen, de klok, toepassen, tekst en vakjes, de boom en
-   herhalen. Een vaste waarde staat vóór de eerste regel die hem noemt (een test bewaakt dat).
+   Volgorde: eerst de vaste waarden en de merktekens, dan lezen, de klok, toepassen, tekst en vakjes, de boom,
+   herhalen en de vorm op het toestel. Een vaste waarde staat vóór de eerste regel die hem noemt (een test bewaakt dat).
    Tests: sync-tests.cjs (vaste scenario's per regel, eigenschapstests, orakel, andere tijdzone, prestatienormen). De
    tests lezen de lijst "Geeft" hierboven om te weten wat het blok naar buiten geeft: houd hem bij. */
 const Synckern = (() => {
@@ -3640,8 +3642,15 @@ function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
    null) en de namen van de velden, gesorteerd. Bij een tekstveld is de waarde de geldende tekst en de sleutel die
    van de geldende tekst (geen sleutel als er geen niet-genoemde tekst is). Alleen deze functies kennen de vorm van
    `velden`, `tekst` en `vink` (en gewoonVeld bij de boom, voor een handvol gewone velden per record). */
+/* Wat een vraag krijgt, is niets (het record is er niet) of een record van de kern; iets anders is een fout van de
+   aanroeper. Zo toont een scherm nooit iets wat niet door de kern of de maakfunctie is gegaan. */
+function isRecord(record) {
+  if (record === undefined || record === null) return false;
+  if (!RECORDS.has(record)) syncFout('gebruik', 'dit is geen record van de kern');
+  return true;
+}
 function veldInhoud(record, veld) {
-  if (!record) return undefined;
+  if (!isRecord(record)) return undefined;
   if (isVinkveld(veld)) return record.vink.get(veld);
   if (!isTekstveld(veld)) return record.velden.get(veld);
   const st = record.tekst.get(veld);
@@ -3652,12 +3661,12 @@ function veldSleutel(record, veld) { const e = veldInhoud(record, veld); return 
 /* In een vaste volgorde, niet die van binnenkomst. Een tekstveld telt mee zodra er iets over bekend is, ook als er
    alleen genoemde sleutels zijn. */
 function veldNamen(record) {
-  return record ? Array.from(record.velden.keys()).concat(Array.from(record.tekst.keys()), Array.from(record.vink.keys())).sort() : [];
+  return isRecord(record) ? Array.from(record.velden.keys()).concat(Array.from(record.tekst.keys()), Array.from(record.vink.keys())).sort() : [];
 }
 /* De andere versies van een tekstveld: elke niet-genoemde tekst behalve de geldende, als [tekst, hlc, profiel], van de
    hoogste sleutel naar de laagste (bij een gelijke sleutel de hoogste tekst in codepunt-volgorde eerst). */
 function andereVersies(record, veld) {
-  const st = record && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
+  const st = isRecord(record) && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
   return st ? st.over.slice(1) : [];
 }
 /* De andere versies die een scherm toont: niet gelijk aan de geldende tekst, en niet leeg. Een regel van het scherm,
@@ -3683,10 +3692,10 @@ function voortBijOpenen(record, veld) {
 }
 /* De genoemde sleutels van een tekstveld (in tekst), in een vaste volgorde. */
 function genoemdeSleutels(record, veld) {
-  const st = record && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
+  const st = isRecord(record) && isTekstveld(veld) ? record.tekst.get(veld) : undefined;
   return st ? st.genoemd.slice() : [];
 }
-function isVolledig(record) { return !!record && record.velden.has('soort'); }
+function isVolledig(record) { return isRecord(record) && record.velden.has('soort'); }
 /* Wint een nieuwe waarde met sleutel (hlc, p) van wat er staat (e, of niets)? 0 nee, 1 ja, 2 ja bij een gelijke sleutel
    (kan alleen door een fout: dan wint de hoogste waarde in codepunt-volgorde), 3 nee bij een gelijke sleutel. Bij
    `soort` (laagste = true) wint de laagste sleutel in plaats van de hoogste. */
@@ -4429,6 +4438,141 @@ function herhaalUit(stand, laag, id) {
   const record = syncItem(stand, laag, id);
   return !record || gewoonVeld(record, 'herhaal') === '' ? SYNC_LEEG : Object.freeze([zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', '')]);
 }
+/* DE VORM OP HET TOESTEL (regeltabel AE). recordSchrijf maakt van een record de vaste vorm waarin het op het toestel
+   en in een stuk staat: { id, v, t, k }, elk veld met zijn eigen sleutel, de veldnamen oplopend. recordMaak, de
+   maakfunctie, is de enige weg terug: hij kijkt alles na en geeft { record, reden }; een fout geeft hij nooit, want
+   wat van het toestel komt is geen fout van de aanroeper. stukTekst en stukLees doen hetzelfde voor een heel stuk
+   (de tekst waarover de opslaglaag de hash rekent), stukVan zegt in welk stuk een record hoort. De redenen van de
+   maakfunctie, in de volgorde van nakijken: vorm, id, veld, waarde, volgorde, tekst, leeg. */
+function gewoonObject(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+function moetRecord(record) { if (!RECORDS.has(record)) syncFout('gebruik', 'dit is geen record van de kern'); }
+function deelSchrijf(m) {
+  const uit = {};
+  for (const veld of Array.from(m.keys()).sort()) { const e = m.get(veld); uit[veld] = [e[0], e[1], e[2]]; }
+  return uit;
+}
+function recordSchrijf(record) {
+  moetRecord(record);
+  const uit = { id: record.id, v: deelSchrijf(record.velden) };
+  if (record.tekst.size) {
+    uit.t = {};
+    for (const veld of Array.from(record.tekst.keys()).sort()) {
+      const st = record.tekst.get(veld);
+      uit.t[veld] = { o: st.over.map((e) => [e[0], e[1], e[2]]), g: st.genoemd.slice() };
+    }
+  }
+  if (record.vink.size) uit.k = deelSchrijf(record.vink);
+  return uit;
+}
+function drietal(x) { return Array.isArray(x) && x.length === 3 && hlcGeldig(x[1]) && profielGeldig(x[2]); }
+/* De gewone velden of de vinkvelden lezen, in de Map m. Geeft de reden, of '' als alles klopt. */
+function deelMaak(bron, m, vink) {
+  let vorige = '';
+  for (const veld of Object.keys(bron)) {
+    const x = bron[veld];
+    if (!veldnaamGeldig(veld) || isTekstveld(veld) || isVinkveld(veld) !== vink || !drietal(x)) return 'veld';
+    if (!waardeGeldig(veld, x[0]) || (vink && x[0] !== '' && x[0] !== '1')) return 'waarde';
+    if (!(veld > vorige)) return 'volgorde';
+    vorige = veld;
+    m.set(veld, Object.freeze([x[0], x[1], x[2]]));
+  }
+  return '';
+}
+/* De stand van één tekstveld, of null als hij niet klopt: eerst de genoemde sleutels, dan de teksten in de volgorde
+   van de kern; geen tekst waarvan de sleutel genoemd is. */
+function tekstMaak(veld, st) {
+  if (!gewoonObject(st) || Object.keys(st).length !== 2 || !Array.isArray(st.o) || !Array.isArray(st.g)) return null;
+  const genoemd = [], over = [];
+  for (let i = 0; i < st.g.length; i++) {
+    const g = st.g[i];
+    if (typeof g !== 'string' || !sleutelLees(g) || (i > 0 && !(g > genoemd[i - 1]))) return null;
+    genoemd.push(g);
+  }
+  for (let i = 0; i < st.o.length; i++) {
+    const e = st.o[i];
+    if (!drietal(e) || !waardeGeldig(veld, e[0])) return null;
+    if (i > 0 && !tekstVoor(over[i - 1][0], over[i - 1][1], over[i - 1][2], e)) return null;
+    if (rijZoek(genoemd, e[1] + '.' + e[2]) >= 0) return null;
+    over.push(Object.freeze([e[0], e[1], e[2]]));
+  }
+  return over.length || genoemd.length ? Object.freeze({ over, genoemd }) : null;
+}
+/* Wat bij het uitlezen zelf een fout geeft (dat kan niet uit JSON komen), heeft geen vorm. */
+function recordMaak(ruw) { try { return recordNakijken(ruw); } catch (e) { return { record: null, reden: 'vorm' }; } }
+function recordNakijken(ruw) {
+  const nee = (reden) => ({ record: null, reden });
+  if (!gewoonObject(ruw)) return nee('vorm');
+  const namen = Object.keys(ruw);
+  for (const naam of namen) if (naam !== 'id' && naam !== 'v' && naam !== 't' && naam !== 'k') return nee('vorm');
+  /* t en k: er niet zijn mag; staan ze er, dan als een gewoon object dat niet leeg is. */
+  const heeft = (naam) => namen.indexOf(naam) !== -1;
+  const deelGoed = (naam) => !heeft(naam) || (gewoonObject(ruw[naam]) && Object.keys(ruw[naam]).length > 0);
+  if (!heeft('v') || !gewoonObject(ruw.v) || !deelGoed('t') || !deelGoed('k')) return nee('vorm');
+  const v = ruw.v, t = heeft('t') ? ruw.t : null, k = heeft('k') ? ruw.k : null, id = heeft('id') ? ruw.id : undefined;
+  if (!idGeldig(id)) return nee('id');
+  const velden = new Map(), tekst = new Map(), vink = new Map();
+  let reden = deelMaak(v, velden, false), vorige = '';
+  if (reden) return nee(reden);
+  for (const veld of (t ? Object.keys(t) : SYNC_LEEG)) {
+    if (!veldnaamGeldig(veld) || !isTekstveld(veld)) return nee('veld');
+    if (!(veld > vorige)) return nee('volgorde');
+    const st = tekstMaak(veld, t[veld]);
+    if (!st) return nee('tekst');
+    vorige = veld;
+    tekst.set(veld, st);
+  }
+  reden = k ? deelMaak(k, vink, true) : '';
+  if (reden) return nee(reden);
+  if (!velden.size && !tekst.size && !vink.size) return nee('leeg');
+  const record = Object.freeze({ id, velden, tekst, vink });
+  RECORDS.add(record);
+  return { record, reden: '' };
+}
+/* De tekst van een stuk: de records oplopend op id, zonder witruimte. */
+function stukTekst(records) {
+  if (!Array.isArray(records)) syncFout('gebruik', 'een stuk vraagt een rij records');
+  const rij = records.slice();
+  rij.forEach(moetRecord);
+  rij.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (let i = 1; i < rij.length; i++) if (rij[i].id === rij[i - 1].id) syncFout('gebruik', 'een id staat twee keer in het stuk');
+  return '[' + rij.map((r) => JSON.stringify(recordSchrijf(r))).join(',') + ']';
+}
+/* Een stuk lezen: wat klopt laadt, wat niet klopt komt in `kapot` met zijn plek en de reden. */
+function stukLees(tekst) {
+  let ruw = null;
+  if (typeof tekst === 'string') { try { ruw = JSON.parse(tekst); } catch (e) { ruw = null; } }
+  if (!Array.isArray(ruw)) return { records: [], kapot: [], reden: 'vorm' };
+  const records = [], kapot = [];
+  let vorige = '';
+  for (let plek = 0; plek < ruw.length; plek++) {
+    const u = recordMaak(ruw[plek]);
+    if (u.record && !(u.record.id > vorige)) u.reden = 'volgorde';
+    if (u.reden) { kapot.push({ plek, reden: u.reden }); continue; }
+    vorige = u.record.id;
+    records.push(u.record);
+  }
+  return { records, kapot, reden: '' };
+}
+/* Het jaar en de maand (UTC) van een hlc, als JJJJ-MM: uitgerekend zonder de klok of de tijdzone van het toestel.
+   Dagen sinds 1 maart van het jaar 0, in tijdvakken van 400 jaar (146.097 dagen). */
+function hlcMaand(hlc) {
+  const dagen = Math.floor(hlc / 86400000) + 719468, tijdvak = Math.floor(dagen / 146097), dag = dagen - tijdvak * 146097;
+  const jaarIn = Math.floor((dag - Math.floor(dag / 1460) + Math.floor(dag / 36524) - Math.floor(dag / 146096)) / 365);
+  const dagInJaar = dag - (365 * jaarIn + Math.floor(jaarIn / 4) - Math.floor(jaarIn / 100)), m5 = Math.floor((5 * dagInJaar + 2) / 153);
+  const maand = m5 < 10 ? m5 + 3 : m5 - 9, jaar = jaarIn + tijdvak * 400 + (maand <= 2 ? 1 : 0);
+  return String(jaar).padStart(4, '0') + '-' + (maand < 10 ? '0' : '') + maand;
+}
+/* In welk stuk een record hoort (alleen de stand telt, geen wachtlaag). Of iets is weggegooid, maakt niet uit: zo
+   verhuist er niets van stuk als een lijst of map weggaat of terugkomt. */
+function stukVan(stand, record) {
+  moetStand(stand); moetRecord(record);
+  if (!isVolledig(record)) return 'onvolledig';
+  if (gewoonVeld(record, 'soort') !== 'item') return 'boom';
+  if (isAfgerond(record)) return 'archief-' + hlcMaand(record.velden.get('klaar')[1]);
+  const lijst = stand.records.get(gewoonVeld(record, 'lijst'));
+  const map = isVolledig(lijst) && gewoonVeld(lijst, 'soort') === 'lijst' ? stand.records.get(gewoonVeld(lijst, 'map')) : undefined;
+  return 'open-' + (isVolledig(map) && gewoonVeld(map, 'soort') === 'map' ? map.id : '0');
+}
 /* -- einde binnen de Synckern -- */
 return Object.freeze({
   sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig,
@@ -4438,7 +4582,7 @@ return Object.freeze({
   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-  gezienNa, begrens
+  gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan
 });
 })();
 /* == einde Synckern == */

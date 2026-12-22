@@ -1,11 +1,12 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.11 (de hoofdstukken A tot
-   en met AD, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.12 (de hoofdstukken A tot
+   en met AE, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
    toepassen en de stand (A, P, Q, S, V), tekst opvragen (P, Q, R), vinkjes voor het scherm (S, T, U), de boom (W),
-   herhalen (Z, AD1) en de klok (AA4 tot en met AA7, AD2 tot en met AD5).
+   herhalen (Z, AD1), de klok (AA4 tot en met AA7, AD2 tot en met AD5) en een record op het toestel (AE1 tot en met
+   AE5 en AE7; AE6 gaat over de merktekens van de kern en heeft hier geen tegenhanger).
    Wat er niet in zit: de wachtlaag, de ronde en de merktekens (N, O1, O2, R1, AD6), het bevriezen van records (R2),
    samenpersen (I, AB), sorteren op naam (dat doet het scherm, W9), en alles van de opslagstap.
 
@@ -187,6 +188,24 @@
                                  uitkomst is een rij hlc's, even lang (AA6, AA7). Een Error bij: een verkeerde invoer,
                                  een tijdOneDrive vóór 1767225600000 of boven de noodrem, blokken die niet kloppen,
                                  of een uitkomst boven de noodrem (dan komt er geen enkele hlc uit)
+
+   Een record op het toestel (hoofdstuk AE), in de gegevensvorm van dit bestand:
+     De VORM van een record (AE1) is een gewoon object { id, v, t, k } in die volgorde; t en k alleen als ze niet leeg
+     zijn. v: { veldnaam: [waarde, hlc, profiel] } voor elk gewoon veld (ook soort); t: { tekstveld: { o, g } } met o
+     de niet-genoemde teksten als [tekst, hlc, profiel] (hoogste sleutel eerst, bij een gelijke sleutel de hoogste
+     tekst in codepunt-volgorde eerst) en g de genoemde sleutels als tekst, oplopend ALS TEKST; k: de vinkvelden als
+     { veldnaam: [waarde, hlc, profiel] }. Binnen v, t en k de veldnamen oplopend als tekst.
+     recordSchrijf(S, id)        de vorm van het record met dat id in de stand S; undefined als het id er niet is
+     recordMaak(ruw)             { goed, reden, vorm }: goed true of false; reden '' of de eerste reden van AE3
+                                 ('vorm', 'id', 'veld', 'waarde', 'volgorde', 'tekst', 'leeg'); vorm bij goed: wat
+                                 recordSchrijf van het gemaakte record geeft (AE7), anders null. Gooit nooit
+     stukTekst(S, ids)           de tekst van AE4: de JSON van de rij vormen, oplopend op id, zonder witruimte.
+                                 ids geen rij, een id dat niet in S staat of twee keer hetzelfde id: gebruik
+     stukLees(tekst)             { reden, vormen, kapot }: reden '' of 'vorm'; vormen de vorm van elk element dat
+                                 klopt, in volgorde; kapot [{ plek, reden }, …] (plek vanaf 0). Gooit nooit
+     stukVan(S, id)              'onvolledig', 'boom', 'archief-JJJJ-MM' of 'open-<map-id of 0>' (AE5); een id dat
+                                 niet in S staat is gebruik
+     recordUitVorm(vorm)         hulp: het record { id, velden, tekst } van dit bestand bij een goede vorm
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
@@ -1200,6 +1219,168 @@ function begrens(wachtend, correctie, tijdOneDrive, laatsteEigen) {
   return n;
 }
 
+// ---- een record op het toestel: de vorm, de maakfunctie en de stukken (hoofdstuk AE)
+const opTekst = (a, b) => a < b ? -1 : a > b ? 1 : 0; // gewone tekstvergelijking per teken
+// AE1: de vorm van één record van dit bestand
+function vormVan(rec) {
+  const v = {}, k = {}, t = {};
+  for (const naam of [...rec.velden.keys()].sort(opTekst)) {
+    const d = rec.velden.get(naam);
+    (naam.startsWith('vink.') ? k : v)[naam] = [d[0], d[1], d[2]];
+  }
+  for (const naam of [...rec.tekst.keys()].sort(opTekst)) {
+    const d = rec.tekst.get(naam), o = [];
+    for (const [sl, waarden] of d.teksten) { const hp = sleutelUitTekst(sl); for (const w of waarden) o.push([w, hp[0], hp[1]]); }
+    o.sort((a, b) => -(sleutelCmp(a[1], a[2], b[1], b[2]) || cmpCodepunt(a[0], b[0]))); // de hoogste eerst (P, Q2)
+    const g = [...d.genoemd].sort(opTekst); // oplopend ALS TEKST (dus niet op de hlc als getal)
+    if (o.length || g.length) t[naam] = { o, g };
+  }
+  const uit = { id: rec.id, v };
+  if (Object.keys(t).length) uit.t = t;
+  if (Object.keys(k).length) uit.k = k;
+  return uit;
+}
+function recordSchrijf(S, id) {
+  if (!(S instanceof Map)) throw fout('gebruik', 'recordSchrijf: geen stand');
+  return S.has(id) ? vormVan(S.get(id)) : undefined;
+}
+// hulp: van een goede vorm naar het record van dit bestand
+function recordUitVorm(vorm) {
+  const rec = { id: vorm.id, velden: new Map(), tekst: new Map() };
+  for (const n of Object.keys(vorm.v)) rec.velden.set(n, vorm.v[n].slice());
+  for (const n of Object.keys(vorm.k || {})) rec.velden.set(n, vorm.k[n].slice());
+  for (const n of Object.keys(vorm.t || {})) {
+    const d = { teksten: new Map(), genoemd: new Set(vorm.t[n].g) };
+    for (const [w, h, p] of vorm.t[n].o) { const sl = sleutelTekst(h, p); if (!d.teksten.has(sl)) d.teksten.set(sl, new Set()); d.teksten.get(sl).add(w); }
+    rec.tekst.set(n, d);
+  }
+  return rec;
+}
+// AE3: de maakfunctie. De uitkomst hier is de reden ('' als alles klopt), in precies de volgorde van AE3.
+// RAAD 180: "een gewoon object" = van het soort object, niet niets en geen rij. "Eigen eigenschappen" = de eigen,
+// opsombare eigenschappen met een tekst als naam (wat JSON kan geven).
+function isGewoonObject(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+function drietalMetSleutel(d) { return Array.isArray(d) && d.length === 3 && hlcGeldig(d[1]) && profielGeldig(d[2]); }
+function redenVanRuw(ruw) {
+  // 1. vorm
+  if (!isGewoonObject(ruw)) return 'vorm';
+  const heeft = n => Object.prototype.hasOwnProperty.call(ruw, n);
+  for (const n of Object.keys(ruw)) if (!['id', 'v', 't', 'k'].includes(n)) return 'vorm';
+  if (!heeft('v') || !isGewoonObject(ruw.v)) return 'vorm';
+  // RAAD 181: "t of k is er wel" = de eigen eigenschap bestaat, wat zijn waarde ook is (ook null of undefined)
+  for (const n of ['t', 'k']) if (heeft(n) && (!isGewoonObject(ruw[n]) || Object.keys(ruw[n]).length === 0)) return 'vorm';
+  // 2. id. RAAD 182: een id dat ontbreekt is geen 'vorm' maar 'id'
+  if (!heeft('id') || !isId(ruw.id)) return 'id';
+  // 3. elk veld van v, in de volgorde van het object; per veld: veld, waarde, volgorde
+  let vorige = null;
+  for (const n of Object.keys(ruw.v)) {
+    const d = ruw.v[n];
+    if (!isVeldnaam(n) || isTekstveld(n) || n.startsWith('vink.') || !drietalMetSleutel(d)) return 'veld';
+    // RAAD 183: een waarde die geen tekst is, is 'waarde' (niet 'veld'); bij soort mag leeg niet
+    if (n === 'soort' ? !SOORTEN.includes(d[0]) : veldOordeel(n, d[0]) !== 'ok') return 'waarde';
+    if (vorige !== null && !(n > vorige)) return 'volgorde';
+    vorige = n;
+  }
+  // 4. elk tekstveld van t: veld, volgorde, tekst
+  vorige = null;
+  for (const n of (heeft('t') ? Object.keys(ruw.t) : [])) {
+    if (!isTekstveld(n)) return 'veld';
+    if (vorige !== null && !(n > vorige)) return 'volgorde';
+    vorige = n;
+    const st = ruw.t[n];
+    if (!isGewoonObject(st)) return 'tekst';
+    const namen = Object.keys(st);
+    if (namen.length !== 2 || !Object.prototype.hasOwnProperty.call(st, 'o') || !Object.prototype.hasOwnProperty.call(st, 'g') || !Array.isArray(st.o) || !Array.isArray(st.g)) return 'tekst';
+    // eerst heel g: elk een tekst die een geldige sleutel is, en hoger (als tekst) dan de vorige
+    const g = new Set();
+    for (let i = 0; i < st.g.length; i++) {
+      const sl = st.g[i];
+      if (sleutelUitTekst(sl) === null || (i > 0 && !(sl > st.g[i - 1]))) return 'tekst';
+      g.add(sl);
+    }
+    // dan o van voor naar achter
+    for (let i = 0; i < st.o.length; i++) {
+      const e = st.o[i];
+      if (!drietalMetSleutel(e) || veldOordeel(n, e[0]) !== 'ok') return 'tekst';
+      if (i > 0) { const v2 = st.o[i - 1]; const c = sleutelCmp(v2[1], v2[2], e[1], e[2]) || cmpCodepunt(v2[0], e[0]); if (c <= 0) return 'tekst'; } // niet ná het vorige (ook: gelijk)
+      if (g.has(sleutelTekst(e[1], e[2]))) return 'tekst';
+    }
+    if (st.o.length === 0 && st.g.length === 0) return 'tekst';
+  }
+  // 5. elk vinkveld van k: veld, waarde, volgorde
+  vorige = null;
+  for (const n of (heeft('k') ? Object.keys(ruw.k) : [])) {
+    const d = ruw.k[n];
+    if (!isVeldnaam(n) || !n.startsWith('vink.') || !drietalMetSleutel(d)) return 'veld';
+    if (d[0] !== '1' && d[0] !== '') return 'waarde';
+    if (vorige !== null && !(n > vorige)) return 'volgorde';
+    vorige = n;
+  }
+  // 6. leeg
+  if (Object.keys(ruw.v).length === 0 && !heeft('t') && !heeft('k')) return 'leeg';
+  return '';
+}
+function recordMaak(ruw) {
+  // RAAD 184: de functie gooit nooit: gaat het lezen van `ruw` zelf mis (een eigenschap die bij het uitlezen een
+  // fout geeft), dan is de reden 'vorm'
+  try {
+    const reden = redenVanRuw(ruw);
+    if (reden !== '') return { goed: false, reden, vorm: null };
+    return { goed: true, reden: '', vorm: vormVan(recordUitVorm(ruw)) };
+  } catch (e) { return { goed: false, reden: 'vorm', vorm: null }; }
+}
+// AE4: de tekst van een stuk
+function stukTekst(S, ids) {
+  if (!(S instanceof Map)) throw fout('gebruik', 'stukTekst: geen stand');
+  if (!Array.isArray(ids)) throw fout('gebruik', 'stukTekst: geen rij');
+  const gezien = new Set();
+  for (const id of ids) {
+    if (!S.has(id)) throw fout('gebruik', 'stukTekst: geen record met dit id in de stand');
+    if (gezien.has(id)) throw fout('gebruik', 'stukTekst: twee keer hetzelfde id');
+    gezien.add(id);
+  }
+  return JSON.stringify(ids.slice().sort(opTekst).map(id => vormVan(S.get(id))));
+}
+function stukLees(tekst) {
+  const uit = { reden: '', vormen: [], kapot: [] };
+  let rij;
+  try { rij = isTekst(tekst) ? JSON.parse(tekst) : undefined; } catch (e) { rij = undefined; }
+  if (!Array.isArray(rij)) return { reden: 'vorm', vormen: [], kapot: [] };
+  let vorigId = null;
+  for (let plek = 0; plek < rij.length; plek++) {
+    const m = recordMaak(rij[plek]);
+    if (!m.goed) { uit.kapot.push({ plek, reden: m.reden }); continue; }
+    // RAAD 185: "het vorige element dat klopte" = het vorige element dat in `vormen` is gekomen; een element dat om
+    // zijn volgorde bij kapot kwam, telt niet als vorige. Zo lopen de ids in `vormen` altijd strikt op.
+    if (vorigId !== null && !(m.vorm.id > vorigId)) { uit.kapot.push({ plek, reden: 'volgorde' }); continue; }
+    uit.vormen.push(m.vorm); vorigId = m.vorm.id;
+  }
+  return uit;
+}
+// AE5: in welk stuk een record hoort. Jaar en maand (UTC) van een hlc, met gewone rekenkunde, zonder klok.
+function jaarMaandVan(hlc) {
+  let dagen = Math.floor(hlc / 86400000), jaar = 1970;
+  const schrikkel = j => (j % 4 === 0 && j % 100 !== 0) || j % 400 === 0;
+  while (dagen >= (schrikkel(jaar) ? 366 : 365)) { dagen -= schrikkel(jaar) ? 366 : 365; jaar++; }
+  const lengtes = [31, schrikkel(jaar) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let maand = 0;
+  while (dagen >= lengtes[maand]) { dagen -= lengtes[maand]; maand++; }
+  return ('000' + jaar).slice(-4) + '-' + ('0' + (maand + 1)).slice(-2);
+}
+function stukVan(S, id) {
+  if (!(S instanceof Map)) throw fout('gebruik', 'stukVan: geen stand');
+  if (!S.has(id)) throw fout('gebruik', 'stukVan: geen record met dit id in de stand');
+  const soort = boomSoort(S, id);
+  if (soort === null) return 'onvolledig';
+  if (soort !== 'item') return 'boom';
+  if (isAfgerond(S.get(id))) return 'archief-' + jaarMaandVan(veldVan(S, id, 'klaar')[1]);
+  // open-<map>: via de lijst naar de map; weggegooid of niet maakt niet uit
+  const L = veldWaarde(S, id, 'lijst');
+  if (boomSoort(S, L) !== 'lijst') return 'open-0';
+  const M = veldWaarde(S, L, 'map');
+  return boomSoort(S, M) === 'map' ? 'open-' + M : 'open-0';
+}
+
 // ---- de canonieke tekst van de hele stand (vorm: zie bovenaan)
 function standTekst(st) {
   // RAAD 57: de genoemde sleutels blijven hier op sleutel gesorteerd (hlc als getal), anders dan de gelezen voort (R3)
@@ -1226,5 +1407,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt, hlcGeldig, prof
   utf8Bytes, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
+  recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

@@ -2330,3 +2330,30 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   gedraaid en gevangen. Twee daarvan alleen door de tijdgrens van vijf minuten; beide raken alleen de snelheid. De
   mutatie die de kern eerder in een eindeloze lus bracht (een blok met aantal nul) valt nu binnen de tijd op een
   gewone controle.
+
+## 18jc — 1352966-002: synckern, opslag deel 1: de vorm op het toestel en de maakfunctie (22 dec)
+- Ontwerp (opslag-deel1.md) en twee besluiten (besluiten-opslag.md): een record wordt voluit weggeschreven, elk
+  veld met zijn eigen sleutel (geen regel voor "de sleutel die het vaakst voorkomt": ongeveer de helft meer bytes,
+  geen verschil in snelheid); het archief staat per maand in een stuk in plaats van per jaar (per dag ongeveer 9 kB
+  over de lijn in plaats van ongeveer 105 kB bij 2.500 afgeronde items per jaar).
+- Ook besloten, uit de mockup van de rode stip: één blok bovenaan met één knop, zeven gevallen, de herstelknop
+  zonder bevestiging, de lijst heet Niet gelukt en een melding sluit je met een kruisje (besluiten-review24.md).
+- Gebouwd in de kern, als zuivere functies (regeltabel 6.12, hoofdstuk AE): `recordSchrijf` (de vaste vorm van een
+  record), `recordMaak` (de maakfunctie: kijkt alles na en geeft een record of de reden; nooit een fout),
+  `stukTekst` en `stukLees` (de tekst van een heel stuk; wat niet klopt komt apart met plek en reden, de rest
+  laadt), `stukVan` (boom, open per map, archief per maand van de hlc van `klaar`, onvolledig; de maand wordt
+  zonder klok of tijdzone uitgerekend).
+- Besluit 24-4: elke vraag aan een record weigert wat geen record van de kern is. Een nagemaakt record of een kopie
+  via JSON geeft nu een fout van de kern in plaats van een fout van de motor of stil een verkeerd antwoord; ook in
+  de boom.
+- De onafhankelijke referentie heeft hoofdstuk AE nagebouwd zonder de kern te zien. Op 300 willekeurige standen
+  geven kern en referentie van elk record dezelfde vorm, hetzelfde stuk en dezelfde tekst van een stuk, en op
+  ruim 6.700 beschadigde vormen dezelfde reden; in één keer gelijk. Zijn zeventien opmerkingen over de tabel staan in
+  AE8.
+- 304 controles (was 295): negen nieuwe, alle falen op de oude code (de functies bestonden niet; lezen nam een
+  nagemaakt record aan); twee bestaande aangepast. De maand van het archief is tegen de kalender van de motor
+  gelegd op elke maandgrens van 1970 tot 2100 en 4.000 willekeurige tijdstippen.
+- Gemeten: een stuk van 50.000 records (12,8 MB) lezen met alles nakijken 340 tot 370 ms, de stand met de boom
+  daarna 105 ms (node, de bouwmachine). De bestaande metingen oud naast nieuw op 50.000 records: binnen de ruis;
+  terugtikken 3,3 naar 3,6 ms door het nakijken van het merkteken. Niet gemeten: IndexedDB, de telefoon.
+- Nog niet: het echte opslaan, de hash van een stuk, de wachtrij, de vensters, OneDrive.
