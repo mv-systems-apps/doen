@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8IKeCVVdJRhU0rT2X31C41ZnBpw9bq4T691KuRP7aJc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-EH5bt2FOf9uEw/Xw6F7eUcjTG6ZSXCbZ2gMaR+P9ih4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352966-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352966-005</div>
   </section>
 </main>
 
@@ -3190,11 +3190,16 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    een gelezen handeling (een WeakSet), een record (een eigen veld van de klasse), en een stand, een ronde, een
    wachtlaag en een boom (elk een WeakMap van het kaartje naar de inhoud); en per stand hooguit één boom (de boom
    leeft zo lang als de stand). Een kopie (bijvoorbeeld via JSON) verliest het merkteken. Wat de kern naar buiten
-   geeft, is een bevroren kaartje zonder inhoud, of een losse kopie: van buiten is niets in de kern te wijzigen.
+   geeft, is een bevroren kaartje zonder inhoud, of een losse kopie. Dat beschermt tegen vergissingen van de app die
+   de kern aanroept: met alleen `Synckern.<naam>` is niets in de kern te wijzigen. Het beschermt niet tegen code die
+   een ingebouwde functie van de pagina vervangt (Map, WeakMap, Array, Object, JSON): de kern gebruikt die op het
+   moment van de aanroep. En het rekent op de strikte modus van het script (`'use strict'` bovenaan). Twee tests
+   bewaken dat: de strikte modus staat er, en de app vervangt nergens een ingebouwde functie.
    Een record dat niet van de kern komt, weigert elke functie die een record krijgt. Een record van het toestel
-   komt alleen binnen door de maakfunctie (recordMaak). standNieuw neemt alleen een Map met records van de kern aan
+   komt alleen binnen door de maakfunctie (recordMaak). standNieuw neemt alleen een echte Map met records van de kern aan
    en kopieert hem.
    Fouten: elke fout van de kern komt van syncFout en draagt een `soort` uit SYNC_FOUTSOORTEN; de app beslist daarop.
+   Ook een veldnaam of tekst die geen tekst is, is zo'n fout (`gebruik`).
    Een noodrem draagt ook een `oorzaak`. Wat van buiten komt (de klok van het toestel, de tijd van OneDrive, een
    record dat door een ander apparaat van soort veranderde) is nooit `gebruik`.
    Volgorde: eerst de vaste waarden en de merktekens, dan lezen, de klok, toepassen, tekst en vakjes, de boom,
@@ -3212,7 +3217,8 @@ const SYNC_MAX_ID = 45; // het langste geldige id: 12 tekens en drie keer een pu
    id), een spatie en de plek. */
 const SYNC_MAX_DIEP = 4, SYNC_MAX_PLEK = 9999, SYNC_MAX_VAKJES = 999, SYNC_MAX_LINKS = 9;
 const SYNC_MAX_VOLGORDE = SYNC_MAX_ID + 2 + 1 + String(SYNC_MAX_PLEK).length;
-const SYNC_LEEG = Object.freeze([]);
+const SYNC_LEEG = Object.freeze([]), SYNC_MAX_KAPOT = 1000; // hooguit zoveel meldingen uit één stuk (stukLees)
+const SYNC_MAP_ELK = Map.prototype.forEach, SYNC_NIETS_DOEN = () => {};
 /* Een fout van de kern draagt zijn soort: de app eromheen beslist op `soort`, nooit op de tekst. 'noodrem': de klok
    komt boven de noodrem uit; 'tijd': de tijd van OneDrive kan niet kloppen (bij beide is er niets stuk: de wijziging
    blijft wachten); 'gebruik': de kern wordt verkeerd aangeroepen, een fout in de code eromheen. Zijn er meer redenen
@@ -3229,7 +3235,7 @@ function syncFout(soort, tekst, oorzaak) {
 /* De merktekens waaraan de kern herkent wat hij zelf gemaakt heeft (zie Toestand in de kop). */
 const GELEZEN = new WeakSet(), STANDEN = new WeakMap(), RONDES = new WeakMap(), WACHTLAGEN = new WeakMap();
 /* Wat de kern naar buiten geeft van een record, een stand, een ronde, een wachtlaag of een boom is een bevroren
-   kaartje; de inhoud is van buiten niet te bereiken en dus niet te wijzigen. Van een stand, ronde, wachtlaag en
+   kaartje; de inhoud is met de functies van de kern niet te bereiken en dus niet te wijzigen. Van een stand, ronde, wachtlaag en
    boom staat de inhoud in een WeakMap hierboven en bij de boom. Een record draagt zijn inhoud ({ velden, tekst,
    vink }) zelf mee, in een eigen veld dat alleen deze klasse kan lezen: dat leest even snel als een gewone
    eigenschap (de kern doet het per record bij elke vraag), en een kopie of een nagemaakt record heeft het niet. */
@@ -3257,14 +3263,19 @@ const SYNC_HERHAAL = ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'];
 function profielGeldig(p) { return typeof p === 'string' && (p === 'omzet' || /^[a-z1-9][a-z0-9]{7}$/.test(p)); }
 function hlcGeldig(h) { return Number.isSafeInteger(h) && h > 0 && h <= SYNC_HLC_MAX; }
 function sleutelVan(hlc, profiel) { return [hlc, profiel]; }
-function sleutelTekst(s) { return s[0] + '.' + s[1]; }
+/* De zuivere hulpfuncties die de kern naar buiten geeft, vragen een tekst (of een sleutel als rij); iets anders is
+   een fout van de aanroeper, met een soort. */
+function moetTekst(x) { if (typeof x !== 'string') syncFout('gebruik', 'hier hoort een tekst'); }
+function moetSleutel(s) { if (!Array.isArray(s)) syncFout('gebruik', 'hier hoort een sleutel: [hlc, profiel]'); }
+function sleutelTekst(s) { moetSleutel(s); return s[0] + '.' + s[1]; }
 function sleutelLees(tekst) {
   const m = typeof tekst === 'string' && tekst.length <= 30 ? /^([1-9]\d{0,15})\.([a-z0-9]+)$/.exec(tekst) : null;
   return m && hlcGeldig(+m[1]) && profielGeldig(m[2]) ? [+m[1], m[2]] : null;
 }
-function sleutelHoger(a, b) { return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; }
+function sleutelHoger(a, b) { moetSleutel(a); moetSleutel(b); return a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]; }
 /* Tekst in codepunt-volgorde (niet per UTF-16-eenheid: tekens buiten het basisvlak staan dan verkeerd). */
 function codepuntHoger(a, b) {
+  moetTekst(a); moetTekst(b);
   for (let i = 0, j = 0; i < a.length && j < b.length;) {
     const x = a.codePointAt(i), y = b.codePointAt(j);
     if (x !== y) return x > y;
@@ -3276,6 +3287,7 @@ function codepuntHoger(a, b) {
    tekst is nooit geldig: twee verschillende losse halftekens geven dezelfde bytes, en dan ziet een hash het
    verschil niet). */
 function utf8Bytes(t) {
+  moetTekst(t);
   let n = 0;
   for (let i = 0; i < t.length; i++) {
     const c = t.charCodeAt(i);
@@ -3349,7 +3361,7 @@ function veldnaamGeldig(naam) {
   if (naam.indexOf('vink.') === 0) return /^vink\.[0-9a-f]{8}\.[1-9]\d*$/.test(naam) && +naam.slice(14) <= SYNC_MAX_VAKJES;
   return naam.indexOf('link.') !== 0 || /^link\.[a-z0-9]{4}$/.test(naam);
 }
-function isTekstveld(veld) { return veld === 'naam' || veld === 'notitie' || veld.indexOf('link.') === 0; }
+function isTekstveld(veld) { moetTekst(veld); return veld === 'naam' || veld === 'notitie' || veld.indexOf('link.') === 0; }
 /* De veldtabel: per veld of een waarde geldig is. Geldigheid hangt alleen van de veldnaam af, niet van de soort van het
    record. Leeg mag overal. Elke waarde is een welgevormde tekst van hooguit SYNC_MAX_BYTES; een onbekend veld is
    daarmee geldig: het wordt bewaard en niet getoond. */
@@ -3519,8 +3531,8 @@ const syncHeeft = Object.prototype.hasOwnProperty;
 function syncEigen(o, k) { return syncHeeft.call(o, k) ? o[k] : undefined; }
 /* Een gelezen handeling krijgt zijn merkteken en wordt bevroren, met zijn velden: wat gecontroleerd is, kan daarna
    niet meer veranderen. plek is de plek in het logbestand (i), als die er is. Ook een record en het drietal van een
-   veld zijn bevroren. Alleen de Maps van een record (`velden`, `tekst`, `vink`) kunnen dat niet zijn: die wijzigt buiten de
-   kern niemand. */
+   veld zijn bevroren. De Maps van een record (`velden`, `tekst`, `vink`) kunnen dat niet zijn; die zijn van buiten
+   niet te bereiken. */
 function merkGelezen(h, plek) {
   if (plek !== undefined) h.i = plek;
   if (h.a === 'nieuw') { Object.freeze(h.v); if (h.vt) Object.freeze(h.vt); } // de k van een vink en de ids van een volgorde zijn al bevroren
@@ -3668,6 +3680,7 @@ function isRecord(record) {
   return true;
 }
 function veldInhoud(record, veld) {
+  moetTekst(veld);
   if (!isRecord(record)) return undefined;
   const r = inhoud(record);
   if (isVinkveld(veld)) return r.vink.get(veld);
@@ -3687,6 +3700,7 @@ function veldNamen(record) {
 /* De andere versies van een tekstveld: elke niet-genoemde tekst behalve de geldende, als [tekst, hlc, profiel], van de
    hoogste sleutel naar de laagste (bij een gelijke sleutel de hoogste tekst in codepunt-volgorde eerst). */
 function andereVersies(record, veld) {
+  moetTekst(veld);
   const st = isRecord(record) && isTekstveld(veld) ? inhoud(record).tekst.get(veld) : undefined;
   return st ? st.over.slice(1) : [];
 }
@@ -3702,6 +3716,7 @@ function getoondeVersies(record, veld) {
    (Staan er twee teksten onder één sleutel, dan haalt die sleutel ze allebei weg; wat de app dan eerst doet, staat
    in de regeltabel, Q14.) */
 function voortBijOpenen(record, veld) {
+  moetTekst(veld);
   const k = isRecord(record) && isTekstveld(veld) ? veldSleutel(record, veld) : null;
   if (!k) return [];
   const getoond = new Set(getoondeVersies(record, veld)), uit = [k[0] + '.' + k[1]], gezien = new Set(uit);
@@ -3713,6 +3728,7 @@ function voortBijOpenen(record, veld) {
 }
 /* De genoemde sleutels van een tekstveld (in tekst), in een vaste volgorde. */
 function genoemdeSleutels(record, veld) {
+  moetTekst(veld);
   const st = isRecord(record) && isTekstveld(veld) ? inhoud(record).tekst.get(veld) : undefined;
   return st ? st.genoemd.slice() : [];
 }
@@ -3879,11 +3895,13 @@ function regelToe(record, h) {
 function standNieuw(records) {
   const s = { records: new Map(), telling: 0 }, stand = Object.freeze({});
   if (records !== undefined && records !== null) {
-    if (Object.prototype.toString.call(records) !== '[object Map]') syncFout('gebruik', 'een stand begint leeg of met een Map van records');
-    for (const [id, r] of records) {
+    /* Een echte Map, uitgelezen met de eigen functie van Map: een object dat zich als Map voordoet valt af, en een
+       onderklasse kan niet zelf bepalen wat er doorlopen wordt. */
+    try { SYNC_MAP_ELK.call(records, SYNC_NIETS_DOEN); } catch (e) { syncFout('gebruik', 'een stand begint leeg of met een Map van records'); }
+    SYNC_MAP_ELK.call(records, (r, id) => {
       if (!isSyncRecord(r) || r.id !== id) syncFout('gebruik', 'een stand neemt alleen records van de kern aan, elk onder zijn eigen id');
       s.records.set(id, r);
-    }
+    });
   }
   STANDEN.set(stand, s); return stand;
 }
@@ -3925,9 +3943,11 @@ function speelIn(onder, hs, boven) {
    gezien is (een aanwijzing voor de bewaking; het getal hangt van de volgorde af en hoort niet bij de stand). De
    records van de ronde zelf zijn te zien met momentopname(stand, ronde). */
 function rondeVan(stand, hs) {
-  const s = moetStand(stand), u = speelIn(s.records, hs, null);
+  /* De telling vóór het rekenen: loopt er tijdens het rekenen code van buiten mee die de stand bijwerkt (een rij
+     met een eigen manier van doorlopen), dan is deze ronde verouderd en wordt hij geweigerd. */
+  const s = moetStand(stand), telling = s.telling, u = speelIn(s.records, hs, null);
   const ronde = Object.freeze({ gewijzigd: Object.freeze(u.gewijzigd), gelijkeSleutels: u.gelijk });
-  RONDES.set(ronde, { stand, telling: s.telling, records: u.records });
+  RONDES.set(ronde, { stand, telling, records: u.records });
   return ronde;
 }
 /* Een ronde in de stand verwerken: de stand wordt op zijn plek bijgewerkt en de telling loopt één op. Alleen een ronde
@@ -3950,16 +3970,19 @@ function standBijwerken(stand, ronde) {
    elke verandering van de stand en na elke nieuwe sleutel van een wachtende handeling. `gewijzigd` noemt alleen de
    ids die de laatste aanroep anders maakte (bij wachtlaagVan dus alles, bij wachtlaagErbij alleen wat er toen
    bijkwam); wat er in zijn geheel nog wacht, zegt wachtlaagIds. */
-function wachtlaagMaak(stand, s, u) {
+function wachtlaagMaak(stand, telling, u) {
   const laag = Object.freeze({ gewijzigd: Object.freeze(u.gewijzigd) });
-  WACHTLAGEN.set(laag, { stand, telling: s.telling, records: u.records });
+  WACHTLAGEN.set(laag, { stand, telling, records: u.records });
   return laag;
 }
-function wachtlaagVan(stand, wachtend) { const s = moetStand(stand); return wachtlaagMaak(stand, s, speelIn(s.records, wachtend, null)); }
+function wachtlaagVan(stand, wachtend) {
+  const s = moetStand(stand), telling = s.telling; // de telling vóór het rekenen, zoals bij rondeVan
+  return wachtlaagMaak(stand, telling, speelIn(s.records, wachtend, null));
+}
 /* Een nieuwe eigen handeling bij de wachtlaag van dezelfde, onveranderde stand: een nieuwe wachtlaag. */
 function wachtlaagErbij(stand, laag, hs) {
-  const s = moetStand(stand), l = moetWachtlaag(stand, laag);
-  return wachtlaagMaak(stand, s, speelIn(s.records, hs, l.records));
+  const s = moetStand(stand), l = moetWachtlaag(stand, laag), telling = s.telling;
+  return wachtlaagMaak(stand, telling, speelIn(s.records, hs, l.records));
 }
 /* De ids van de records die in de wachtlaag afwijken van de stand: wat er nog wacht. Een nieuwe rij, op id. */
 function wachtlaagIds(stand, laag) { return Array.from(moetWachtlaag(stand, laag).records.keys()).sort(); }
@@ -3971,8 +3994,8 @@ function recordVan(stand, laag, id) {
 }
 /* Een momentopname van alle records, als nieuwe Map: de stand, eventueel met één ding erin: de wachtlaag (wat de
    gebruiker ziet) of een nog niet verwerkte ronde (de stand zoals hij na standBijwerken zou zijn). Niet allebei: een
-   wachtlaag is gebouwd op de stand zonder die ronde. Kopieert de hele stand: voor een momentopname en voor tests,
-   niet voor de gewone loop. */
+   wachtlaag is gebouwd op de stand zonder die ronde. Kopieert de hele stand: voor een nieuwe basis en voor tests,
+   niet na elke ronde (daar zegt `gewijzigd` van de ronde welke records anders zijn). */
 function momentopname(stand, boven) {
   const uit = new Map(moetStand(stand).records);
   if (boven === undefined || boven === null) return uit;
@@ -3984,6 +4007,7 @@ function momentopname(stand, boven) {
 /* FNV-1a met 32 bits over de UTF-8 bytes van een tekst, als 8 hex-tekens in kleine letters. Een los halfteken telt
    als U+FFFD. De stap staat uitgeschreven (geen binnenfunctie): dit loopt per byte van elke regel met een vakje. */
 function regelHash(tekst) {
+  moetTekst(tekst);
   let h = 2166136261;
   for (let i = 0; i < tekst.length; i++) {
     let c = tekst.charCodeAt(i);
@@ -4006,6 +4030,7 @@ function regelHash(tekst) {
    regeltekst (zonder spaties aan begin en eind, niet leeg). Alleen U+0020 telt als spatie. Geeft null, of
    { aan, tekst, plek }: plek is de plaats van het teken tussen de haken. */
 function regelMetVakje(regel) {
+  moetTekst(regel);
   let i = 0;
   while (regel.charCodeAt(i) === 32) i++;
   const c = regel[i + 1];
@@ -4019,6 +4044,7 @@ function regelMetVakje(regel) {
    regel de hash van de regeltekst, volgnr telt de vakjes met dezelfde hash vanaf 1 (null vanaf het duizendste: dat
    vakje heeft geen vinkveld), aan de stand in de tekst. */
 function vakjesVanTekst(tekst) {
+  moetTekst(tekst);
   const uit = [], tel = new Map(), regels = tekst.split('\n');
   for (let nr = 0; nr < regels.length; nr++) {
     const v = regelMetVakje(regels[nr]);
@@ -4587,7 +4613,6 @@ function stukTekst(records) {
 /* Een stuk lezen: wat klopt laadt, wat niet klopt komt in `kapot` met zijn plek, de reden en het element zelf (zodat
    de opslaglaag het apart kan bewaren zonder opnieuw te ontleden). `kapot` noemt er hooguit SYNC_MAX_KAPOT;
    kapotAantal telt ze allemaal: een stuk vol rommel kost zo geen geheugen. */
-const SYNC_MAX_KAPOT = 1000;
 function stukLees(tekst) {
   let ruw = null;
   if (typeof tekst === 'string') { try { ruw = JSON.parse(tekst); } catch (e) { ruw = null; } }

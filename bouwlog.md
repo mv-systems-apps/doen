@@ -2374,7 +2374,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   app eerst zelf uitlas: `standTelling` en `wachtlaagIds` (regeltabel 6.13, hoofdstuk AF).
 - Geen regel van de sync verandert. Nagerekend door de kern van vóór de afsluiting en de kern van nu dezelfde
   willekeurige handelingen te geven en elk antwoord dat van buiten te vragen is te vergelijken: 3.000 runs op node
-  (484.107 vergeleken antwoorden) en 1.500 op bun, geen verschil (doen-ontwerp/afsluiting-bewijs). Wat wel anders
+  (484.107 vergeleken antwoorden) en 1.500 op bun, geen verschil (doen-ontwerp/afsluiting-bewijs). (Rechtgezet
+  na review 26: dit script was smaller dan deze zin zegt: alleen geldige handelingen, één ronde en één wachtlaag
+  per run, en de velden van een afronding gesorteerd. De reviewer heeft het breder nagedaan, zie 18je.) Wat wel anders
   is: `stukVan` neemt alleen een record dat in de stand staat; `regelToe`, `recordVan`, `momentopname` en de boom
   nemen alleen niets of null als "er is er geen" (0, een lege tekst en onwaar zijn een fout van de aanroeper);
   `voortBijOpenen` weigert een nagemaakt record ook bij een gewoon veld.
@@ -2403,3 +2405,29 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   die bij een tweede keer lezen iets anders geeft; gedicht).
 - Review 26 op deze ronde (doen-ontwerp/review26-afsluiting-20261222.md): niets ernstigs, drie belangrijke punten
   en acht kleine; nog niet verwerkt.
+
+## 18je — 1352966-005: synckern, na review 26 (22 dec)
+- Review 26 op de afsluiting (doen-ontwerp/review26-afsluiting-20261222.md): niets ernstigs. Eigen vergelijking
+  van de reviewer, oud naast nieuw: 4.000 runs op node en 2.000 op bun, 3,6 miljoen antwoorden, ook met ongeldige
+  handelingen, de klok en logbestanden; geen onverwacht verschil. Snelheid en geheugen gelijk (gedeelde machine).
+- B1, een fout die er al zat: een ronde of wachtlaag die berekend werd terwijl de stand tussendoor werd bijgewerkt
+  (alleen mogelijk met een rij die zelf code uitvoert bij het doorlopen), werd aangenomen en kon een veld stil
+  laten verdwijnen. De kern legt de telling van de stand nu vast vóór het rekenen; zo'n ronde is verouderd.
+- Besluit 26-1 (keuze C): de kop en de regeltabel (6.14, hoofdstuk AG) zeggen eerlijk wat de afsluiting belooft
+  (een afweer tegen vergissingen van de app) en wat niet (code die een ingebouwde functie van de pagina vervangt;
+  zonder de strikte modus). Twee controles erbij: het script begint met de strikte modus, en de app vervangt
+  nergens een ingebouwde functie.
+- `standNieuw` neemt alleen een echte Map, uitgelezen met de eigen functie van Map.
+- Elke fout van de kern draagt nu een soort, ook bij een veldnaam, tekst of sleutel van de verkeerde soort
+  (veertien functies gaven dan een kale fout van de motor).
+- De tests testen nu ook wat de app werkelijk naar buiten geeft: het hele blok geladen, elke naam dezelfde functie
+  als de binnenkant, niets tussen het eindmerk en de uitgang. En dat de maakfunctie elke plek van de vorm precies
+  één keer leest (29 plekken geteld).
+- Resten opgeruimd: de grens van `stukLees` staat bij de andere grenzen, drie opmerkingen die het oude beschreven,
+  twee testregels die niets meer deden. De ondergrens van de browser staat in het ontwerp (Chromium of Edge 94,
+  Safari 16.4; uit de documentatie).
+- Blijft liggen (stapA3-vragen.md): de grote controle van de afsluiting opknippen; de lange regels in het
+  testbestand.
+- 314 controles (was 308): zes nieuwe. Drie falen op de vorige code (B1, de echte Map, de soort van een fout); drie
+  bewaken iets wat al goed was en zijn met mutaties nagelopen. Mutaties van de kern: 964 (was 930): 13 herschreven,
+  34 nieuw.

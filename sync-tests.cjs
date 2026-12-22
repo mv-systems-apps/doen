@@ -2348,10 +2348,10 @@ controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodr
     foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
   'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
 });
-controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; één keer `noodrem`, één keer `tijd`, 33 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; één keer `noodrem`, één keer `tijd`, 35 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
   const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
   for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
-  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [35, 35, 1, 1, 33, 2, 1].join());
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [37, 37, 1, 1, 35, 2, 1].join());
 });
 controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
   const st = LOS.standNieuw();
@@ -2473,7 +2473,7 @@ controle('de kern is één afgesloten ruimte (besluit 24-5): het blok geeft éé
   const ruimte = vm.createContext({});
   vm.runInContext("'use strict'; var isItem = function () { return true; }, SYNC_LEEG = 5; function syncFout() { return 0; }", ruimte);
   vm.runInContext("'use strict';" + blokHeel, ruimte);
-  vm.runInContext("function handelingLees() { throw new Error('van buiten'); } var veldWaarde = 7, keerTelt = null; RECORDS = null; this.isLevend = function () { return false; };", ruimte);
+  vm.runInContext("function handelingLees() { throw new Error('van buiten'); } var veldWaarde = 7, keerTelt = null; STANDEN = null; inhoud = null; this.isLevend = function () { return false; };", ruimte);
   const proef = vm.runInContext(`(function () { const S = Synckern, st = S.standNieuw(), lees = (x) => S.handelingLees(x, 'aaaaaaa1').h;
     S.standBijwerken(st, S.rondeVan(st, [lees({ a: 'nieuw', id: 'lsa', s: 'lijst', v: {}, h: 1 }), lees({ a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', prio: 'hoog', herhaal: 'week', datum: '2027-01-07' }, h: 2 })]));
     let fout = ''; try { S.standNieuw(5); } catch (e) { fout = e.soort; }
@@ -2692,7 +2692,7 @@ controle('de binnenkant is van buiten niet te bereiken (besluit 25-1): een recor
     const laag0 = S.wachtlaagVan(st, [lees({ a: 'zet', id: 'lsa', v: 'fav', w: '1', h: 8 }), lees({ a: 'zet', id: 'abd', v: 'prio', w: 'laag', h: 9 })]), laag = S.wachtlaagErbij(st, laag0, [lees({ a: 'zet', id: 'abc', v: 'fav', w: '1', h: 10 })]), r = S.recordVan(st, null, 'abc'), boom = S.boomVan(st), alles = (x) => Reflect.ownKeys(x).map(String).join('+') + (Object.isFrozen(x) ? ' vast' : ' los');
     uit.push(alles(r), alles(st), alles(boom), alles(ronde), alles(laag), Object.isFrozen(ronde.gewijzigd) && Object.isFrozen(laag.gewijzigd), ronde.gewijzigd.join(), laag0.gewijzigd.join(), laag.gewijzigd.join(), S.wachtlaagIds(st, laag).join(), S.standTelling(st));
     const proto = Object.getPrototypeOf(r); uit.push(proto.constructor === Object, Object.isFrozen(proto), Reflect.ownKeys(proto).length, typeof r.velden, typeof st.records, typeof boom.rec, typeof ronde.records, typeof laag.records);
-    let gemaakt = 'nee'; try { const K = proto.constructor; const nep = new K('abc', { velden: new Map() }); gemaakt = S.isVolledig(nep) === false ? 'ja' : 'ja'; } catch (e) { gemaakt = e.soort || 'fout'; }
+    let gemaakt = 'nee'; try { const K = proto.constructor; const nep = new K('abc', { velden: new Map() }); S.isVolledig(nep); gemaakt = 'ja'; } catch (e) { gemaakt = e.soort || 'fout'; }
     const nep2 = Object.create(proto); let leest = 'nee'; try { S.veldWaarde(nep2, 'prio'); leest = 'ja'; } catch (e) { leest = e.soort; }
     uit.push(gemaakt, leest);
     const kopie = S.momentopname(st); kopie.delete('abc'); kopie.set('zzz', r); const ids = S.wachtlaagIds(st, laag); ids.push('x'); const kind = S.boomKinderen(boom, 'lsa'); kind.overige.length = 0;
@@ -2734,6 +2734,58 @@ controle('lezen weigert zonder uitzondering (review 25, K3): de voort bij openen
     foutSoort(() => recordVan(st, 0, 'abc')), foutSoort(() => recordVan(st, '', 'abc')), foutSoort(() => recordVan(st, false, 'abc')), foutSoort(() => recordVan(st, null, 'abc')), foutSoort(() => momentopname(st, 0)), foutSoort(() => momentopname(st, false)), foutSoort(() => momentopname(st, null)),
     foutSoort(() => wachtlaagIds(st, {})), foutSoort(() => standTelling({})), foutSoort(() => standTelling(undefined))].join(' '),
   'gebruik gebruik geen fout gebruik gebruik gebruik geen fout gebruik gebruik gebruik geen fout gebruik gebruik geen fout gebruik gebruik gebruik');
+});
+/* ===== Na review 26 ===== */
+controle('een ronde of wachtlaag die berekend wordt terwijl de stand tussendoor wordt bijgewerkt, is verouderd (review 26, B1): een rij die bij het doorlopen een andere ronde laat verwerken, geeft een ronde en een wachtlaag die geweigerd worden; de stand houdt wat de andere ronde bracht', () => {
+  const proef = (maak) => {
+    const st = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa' }, 5)]), rondeB = rondeVan(st, gelezen([tz('abc', 'naam', 'Blijft staan', 9, [])]));
+    const hs = gelezen([zet('abc', 'fav', '1', 8)]), gewoon = hs[Symbol.iterator].bind(hs); let keer = 0;
+    hs[Symbol.iterator] = function () { if (!keer++) standBijwerken(st, rondeB); return gewoon(); };
+    const laag0 = maak === 'erbij' ? wachtlaagVan(st, []) : null, ding = maak === 'ronde' ? rondeVan(st, hs) : maak === 'laag' ? wachtlaagVan(st, hs) : wachtlaagErbij(st, laag0, hs);
+    const fout = maak === 'ronde' ? gooit(() => standBijwerken(st, ding)) : gooit(() => recordVan(st, ding, 'abc'));
+    return [keer, fout.slice(0, 22), veldWaarde(recordVan(st, null, 'abc'), 'naam'), standTelling(st)].join('/');
+  };
+  return gelijk([proef('ronde'), proef('laag'), proef('erbij')].join(' | '), '1/de ronde is verouderd:/Blijft staan/2 | 1/de wachtlaag is veroud/Blijft staan/2 | 1/de wachtlaag is veroud/Blijft staan/2');
+});
+controle('standNieuw neemt alleen een echte Map (review 26, K1): een object met het etiket Map en een eigen manier van doorlopen is een fout van de aanroeper; van een onderklasse van Map telt wat er echt in zit, niet wat zijn eigen doorloop opgeeft', () => {
+  const echt = speel([nieuw('abd', 'item', { naam: 'x' }, 5)]).get('abd'), nep = { [Symbol.toStringTag]: 'Map', size: 1, [Symbol.iterator]: function* () { yield ['abd', echt]; }, forEach(f) { f(echt, 'abd'); } };
+  const Eigen = vm.runInContext('(class extends Map { [Symbol.iterator]() { return [][Symbol.iterator](); } forEach() {} })', K), sub = new Eigen(); Map.prototype.set.call(sub, 'abd', echt);
+  const st = standNieuw(sub);
+  return gelijk([foutSoort(() => standNieuw(nep)), foutSoort(() => standNieuw({})), foutSoort(() => standNieuw([['abd', echt]])), foutSoort(() => standNieuw(new Set([echt]))), foutSoort(() => standNieuw(0)), momentopname(st).size, recordVan(st, null, 'abd') === echt].join(' '), 'gebruik gebruik gebruik gebruik gebruik 1 true');
+});
+controle('elke fout van de kern draagt een soort, ook als een veldnaam, een tekst of een sleutel geen tekst of rij is (review 26, K2): de zes vragen aan een record en de acht zuivere hulpfuncties geven `gebruik`, met en zonder record', () => {
+  const r = R(standVan([nieuw('abc', 'item', { naam: 'x', prio: 'hoog' }, 5)])).get('abc'), fout = [], rommel = [5, null, undefined, {}, ['naam'], true];
+  const metVeld = { veldWaarde, veldSleutel, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels };
+  for (const naam of Object.keys(metVeld)) for (const x of rommel) for (const rec of [r, undefined]) { const s = foutSoort(() => metVeld[naam](rec, x)); if (s !== 'gebruik') fout.push(naam + '(' + (rec ? 'record' : 'niets') + ', ' + String(x) + '): ' + s); }
+  const metTekst = { isTekstveld, regelHash, regelMetVakje, vakjesVanTekst, utf8Bytes, sleutelTekst, sleutelHoger: (x) => sleutelHoger(x, [5, P1]), sleutelHoger2: (x) => sleutelHoger([5, P1], x), codepuntHoger: (x) => codepuntHoger(x, 'a'), codepuntHoger2: (x) => codepuntHoger('a', x) };
+  for (const naam of Object.keys(metTekst)) for (const x of [5, null, undefined, {}, true]) { const s = foutSoort(() => metTekst[naam](x)); if (s !== 'gebruik') fout.push(naam + '(' + String(x) + '): ' + s); }
+  return gelijk([fout.join('; '), veldWaarde(r, 'prio'), isTekstveld('naam'), sleutelTekst([5, P1]), sleutelHoger([6, P1], [5, P1]), codepuntHoger('b', 'a'), utf8Bytes('é'), foutSoort(() => sleutelTekst('5.x')), foutSoort(() => isTekstveld(['naam']))].join(' | '), ' | hoog | true | 5.' + P1 + ' | true | true | 2 | gebruik | gebruik');
+});
+controle('de tests testen wat de app geeft (review 26, B3): het blok zoals de app het laadt geeft onder elke naam van "Geeft" dezelfde functie (dezelfde naam, dezelfde tekst) als de binnenkant die de tests laden; tussen het eindmerk en de uitgang staat niets; na de uitgang sluit het blok meteen', () => {
+  const app = new Function("'use strict';" + blokHeel + '; return Synckern;')(), los = new Function("'use strict';" + blokTekst[2] + '; return { ' + GEEFT.join(', ') + ' };')();
+  const anders = GEEFT.filter((n) => typeof app[n] !== 'function' || app[n].name !== n || String(app[n]) !== String(los[n]));
+  const staart = (/\/\* -- einde binnen de Synckern -- \*\/\n([\s\S]*?)return Object\.freeze\(\{([\s\S]*?)\}\);\n([\s\S]*?)\/\* == einde Synckern == \*\//.exec(html) || ['', '?', '?', '?']);
+  return gelijk([anders.join(), JSON.stringify(staart[1]), staart[2].split(/[\s,]+/).filter(Boolean).join() === GEEFT.join(), JSON.stringify(staart[3]), Object.keys(app).length === GEEFT.length].join(' | '), ' | "" | true | "})();\\n" | true');
+});
+controle('de maakfunctie leest elke plek van de vorm precies één keer (review 26, B3): het id, v, t en k, elk veld, elk drietal en elk deel ervan, o en g en elk element; een plek die bij een tweede keer lezen iets anders zou geven, komt in het record zoals hij de eerste keer was', () => {
+  const tel = {}, een = (naam, doel, sleutel, waarde) => { tel[naam] = 0; Object.defineProperty(doel, sleutel, { enumerable: true, configurable: true, get() { return tel[naam]++ ? 'TWEEDE KEER' : waarde; } }); };
+  const rij = (naam, waarden) => { const a = []; a.length = waarden.length; waarden.forEach((w, i) => een(naam + '[' + i + ']', a, i, w)); return a; };
+  const v = {}, t = {}, k = {}, naam = {}, ruw = {};
+  een('v.prio', v, 'prio', rij('v.prio', ['hoog', 5, P1])); een('v.soort', v, 'soort', rij('v.soort', ['item', 5, P1]));
+  een('o', naam, 'o', rij('o', [rij('o0', ['B', 9, P1]), rij('o1', ['A', 7, P2])])); een('g', naam, 'g', rij('g', ['5.' + P1, '6.' + P1])); een('t.naam', t, 'naam', naam);
+  een('k.vink', k, 'vink.0123abcd.1', rij('k.vink', ['1', 8, P1]));
+  een('id', ruw, 'id', 'abc'); een('v', ruw, 'v', v); een('t', ruw, 't', t); een('k', ruw, 'k', k);
+  const u = recordMaak(ruw), meer = Object.keys(tel).filter((n) => tel[n] !== 1).map((n) => n + ':' + tel[n]);
+  return gelijk([u.reden, meer.join(), Object.keys(tel).length, u.record && JSON.stringify(recordSchrijf(u.record))].join(' | '),
+    ' |  | 29 | ' + JSON.stringify({ id: 'abc', v: { prio: ['hoog', 5, P1], soort: ['item', 5, P1] }, t: { naam: { o: [['B', 9, P1], ['A', 7, P2]], g: ['5.' + P1, '6.' + P1] } }, k: { 'vink.0123abcd.1': ['1', 8, P1] } }));
+});
+controle('waar de afsluiting van de kern op rekent (review 26, B2, besluit 26-1): het script van de app begint met de strikte modus (zonder is de binnenkant van de kern met gewone code te pakken), en nergens in de app wordt een ingebouwde functie vervangen of aan een ingebouwd voorbeeld iets toegevoegd (de kern gebruikt Map, Array, Object en JSON zoals de pagina ze op dat moment heeft)', () => {
+  const script = (/<script>\n([\s\S]*?)<\/script>/.exec(html) || ['', ''])[1], IN = '(?:Map|WeakMap|Set|WeakSet|Array|Object|String|Number|Boolean|JSON|Reflect|Symbol|Function|Promise|Math|Date|RegExp|Error)';
+  const zoek = (code) => [new RegExp('\\b(?:(?:window|self|globalThis)\\.)?' + IN + '(?:\\.prototype)?(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]+\\])\\s*(?:[-+*/%&|^]|\\|\\||&&|\\?\\?)?=(?![=>])', 'g'), new RegExp('\\b(?:window|self|globalThis)\\.' + IN + '\\s*=(?![=>])', 'g'),
+    new RegExp('\\b(?:defineProperty|defineProperties|assign|setPrototypeOf)\\(\\s*' + IN + '(?:\\.prototype)?\\s*[,)]', 'g'), /\b__proto__\s*=(?![=>])/g, new RegExp('\\bdelete\\s+' + IN + '\\b', 'g')].reduce((n, re) => n.concat(code.match(re) || []), []);
+  const proef = ['Array.prototype.sort = f;', 'Map.prototype["get"] = f;', 'Object.freeze = (x) => x;', 'window.JSON = {};', 'Object.defineProperty(Array.prototype, "slice", {});', 'Object.assign(Map.prototype, {});', 'x.__proto__ = y;', 'JSON.parse ||= f;', 'delete Map.prototype.get;'].filter((c) => zoek(c).length !== 1);
+  const goed = ['if (Object.prototype.hasOwnProperty.call(o, k)) Object.defineProperty(o, k, {});', "if (id === '__proto__') throw e;", 'const a = Array.prototype.slice.call(x); if (Math.max === y) z = Object.keys(q);'].filter((c) => zoek(c).length);
+  return gelijk([script.slice(0, 14) === "'use strict';\n", zoek(script).join(), proef.join(), goed.join(), script.length > 100000].join(' | '), 'true |  |  |  | true');
 });
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
