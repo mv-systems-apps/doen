@@ -2626,3 +2626,32 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Open, genoteerd in stapA3-vragen.md: besluit 20-1 geeft bij een opnieuw uitgerekende afronding ook alles wat
   erachter in de wachtrij staat het tijdstip van synchroniseren; daar gaat tiktijd dus niet boven het
   sync-moment.
+
+## 18jl — 1352967-007: synckern, tikken gaat boven synchroniseren (23 dec)
+- Besluit 11 (keuze B van de eigenaar): bij opnieuw uitrekenen krijgt alleen een blok dat anders uitpakt, en wat
+  daarna op dezelfde records volgt, het tijdstip van synchroniseren. Al het andere houdt het tijdstip van tikken.
+  De wachtrij bestaat daardoor uit een deel dat blijft en een staart; nrs zijn uniek maar lopen niet meer op.
+- Besluit 12: de toets "wie het laatst tikte" vergelijkt niet meer de tijden van het scherm (`weg` en `klaar`),
+  maar de gecorrigeerde wereldtijd. Elke aanroep onthoudt daarvoor zijn `tik`; `wachtrijErbij` zet die zelf.
+  Fout van de bouwer in 18jk: daar werden de schermtijden van twee toestellen vergeleken, terwijl het
+  klokprobleem al was opgelost met de wereldtijd en de controle tegen OneDrive. De eigenaar wees daarop.
+- Een klok die met de correctie erbij op of boven de noodrem komt, geeft in `wachtrijErbij` een noodrem.
+- De nabouwer bouwde het in drie rondes na en vond telkens echte fouten in de regels van de bouwer:
+  - de toets en de sleutels gebruikten een andere correctie: een terugtik die wint gaat nu naar de staart;
+  - een verschoven volgorde sleepte een hele lijst mee, en na de eerste reparatie kon een eerdere sleep winnen
+    van een latere: nu onthoudt een verschoven volgorde alleen de items die hij een plek gaf, en gaat alleen mee
+    wat daarna hun plek zet;
+  - de bouwer had het nieuwe blok uit de meeschuivers gehaald ("maakt geen verschil"); daardoor kon getypte tekst
+    vóór de `nieuw` van zijn eigen item komen en in één geval stil op een record blijven dat niemand meer maakt.
+    Het nieuwe blok telt weer mee; de drie gevallen staan als vaste test in de reeks.
+- De willekeurige sessies toetsen nu ook: geen regel vóór de `nieuw` van zijn eigen record, en twee regels die
+  hetzelfde veld zetten wisselen niet van volgorde. Kern en nabouwer geven op vijf zaden precies hetzelfde.
+- Open, voorgelegd aan de eigenaar: rond je een actie twee keer af, typ je in het tweede gedane item, tik je het
+  eerste terug en verzette een ander toestel intussen de datum, dan komt de terugtik op het item met de tekst
+  terecht. De tekst staat dan in een weggetikt item, zonder melding.
+- Gemeten op de bouwmachine: opnieuw uitrekenen bij 2.000 wachtende regels met 40 afrondingen 60 tot 90 ms als er
+  niets verandert en 145 tot 190 ms als alles verandert (de eenvoudige variant: de wachtlaag wordt per aanroep
+  opnieuw gemaakt).
+- 365 controles (was 361). Mutaties van de kern: 1416; de 151 nieuwe en geraakte zijn gedraaid. Zes bleven
+  eerst overeind (de noodrem met correctie, drie rond de plek in een lijst, twee rond een blok dat meeschuift en
+  een regel verliest); daar zijn tests voor bijgekomen en ze worden nu gevangen.
