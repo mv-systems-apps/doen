@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.17 (de hoofdstukken A tot
-   en met AJ, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.18 (de hoofdstukken A tot
+   en met AK, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -160,7 +160,10 @@
      herhaalt(record)            true of false (Z2); false voor iets wat geen record is
      isAfgerond(record)          true of false (Z2)
      keerGedaan(records, id, D)  true of false (Z2): de keer D van id is gedaan
-     afronden(records, id, invoer)     invoer { datum, volgende, klaar, volg } (Z3); geeft { handelingen, keer } (bevroren, AC3).
+     herhaalVolgende(datum, herhaal, vandaag, maanddag, na)   de volgende keer (AK2): de tekst van de datum of '';
+                                 bij een fout van de aanroeper { fout: 'gebruik' } (geen Error). Eigen rekenwerk
+                                 met dagen, zonder Date
+     afronden(records, id, invoer)     invoer { datum, klaar, volg } (Z3, AK3: de volgende keer rekent afronden zelf uit; een volgende in de invoer telt niet); geeft { handelingen, keer } (bevroren, AC3).
                                  De volgorde van de velden in v van
                                  de nieuw: naam, notitie, datum, klaar, weg, volg, van, herhaalde, herhaal, maanddag,
                                  dan (als gevuld) aard, lijst, gemaakt, linkvolgorde en de links op veldnaam
@@ -325,7 +328,7 @@ function sleutelUitTekst(t) { // A1-RAAD 12: alleen canoniek decimaal, geen voor
 }
 function sleutelCmp(h1, p1, h2, p2) { return h1 !== h2 ? (h1 < h2 ? -1 : 1) : cmpCodepunt(p1, p2); }
 
-// ---- kalender (met Date in UTC, alleen als rekenhulp)
+// ---- kalender (eigen rekenwerk, zonder Date; zie ook hoofdstuk AK verderop)
 function jaarOk(j) { return j >= 1 && j <= 9999; }
 function dagBestaat(j, m, d) {
   if (!jaarOk(j) || m < 1 || m > 12 || d < 1) return false;
@@ -333,7 +336,8 @@ function dagBestaat(j, m, d) {
   const len = [31, schrikkel ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
   return d <= len;
 }
-function weekdagJan1(j) { const d = new Date(Date.UTC(2000, 0, 1)); d.setUTCFullYear(j, 0, 1); return d.getUTCDay(); }
+// de weekdag van 1 januari (0 = zondag … 6 = zaterdag), met eigen rekenwerk (AK: zonder Date; 1 januari 0001 is een maandag)
+function weekdagJan1(j) { const y = j - 1; return (1 + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400)) % 7; }
 function weken53(j) {
   const w = weekdagJan1(j), schrikkel = (j % 4 === 0 && j % 100 !== 0) || j % 400 === 0;
   return w === 4 || (schrikkel && w === 3);
@@ -1050,7 +1054,7 @@ function afronden(records, id, invoer) {
   const NIETS = () => klaar_([], '');
   // 1. fouten van de aanroeper. RAAD 130: een invoer die geen object is, is ook een fout.
   if (invoer === null || typeof invoer !== 'object') throw fout('gebruik', 'afronden: geen invoer');
-  const datum = invoer.datum, volgende = invoer.volgende, klaar = invoer.klaar, volg = invoer.volg;
+  const datum = invoer.datum, klaar = invoer.klaar, volg = invoer.volg; // AK3: een `volgende` in de invoer telt niet
   if (!isTijdstip(klaar)) throw fout('gebruik', 'afronden: klaar is geen geldig tijdstip');
   if (volg !== true && volg !== false) throw fout('gebruik', 'afronden: volg is geen waar of onwaar');
   if (!isTekst(datum)) throw fout('gebruik', 'afronden: datum is geen tekst');
@@ -1068,11 +1072,16 @@ function afronden(records, id, invoer) {
   // 4. A herhaalt: D is de datum waar A NU op staat (mag een andere zijn dan de invoer)
   const D = recWaarde(A, 'datum');
   // niets als de keer waar A nu op staat al gedaan is: een afronding gaat nooit over een bestaand gedaan item heen.
-  // Dit gaat vóór de fout op `volgende`.
   if (keerGedaan(records, id, D)) return NIETS();
-  if (periodeVorm(volgende) === null || periodeVorm(volgende) !== periodeVorm(D) || volgende === D) throw fout('gebruik', 'afronden: volgende is geen geldige andere datum van dezelfde vorm');
-  // 5. de grens van drie
-  if (id.split('.').length - 1 >= 3) {
+  // AK3: de kern rekent de volgende keer zelf uit, vanaf de dag van klaar (de eerste tien tekens)
+  let volgende = volgendeKeer(D, recWaarde(A, 'herhaal'), klaar.slice(0, 10), recWaarde(A, 'maanddag'), recWaarde(A, 'herhaalNa') === '1');
+  // AK3: een keer die al gedaan is, wordt overgeslagen: één stap verder in het vaste schema, zolang het nodig is.
+  // w is leeg als herhaalNa van A 1 is of de datum van A geen dag is; anders de maanddag van A, of de dag van de
+  // maand van de datum van A.
+  const w = recWaarde(A, 'herhaalNa') === '1' || periodeVorm(D) !== 'dag' ? '' : recWaarde(A, 'maanddag') !== '' ? recWaarde(A, 'maanddag') : dagVanMaand(D);
+  while (volgende !== '' && keerGedaan(records, id, volgende)) volgende = volgendeKeer(volgende, recWaarde(A, 'herhaal'), klaar.slice(0, 10), w, false);
+  // 5. de grens van drie; AK3: een lege volgende keer geeft hetzelfde
+  if (id.split('.').length - 1 >= 3 || volgende === '') {
     uit.push(zetH(id, 'herhaal', ''));
     uit.push(zetH(id, 'klaar', klaar));
     volgEnUitgesteld(uit, A, id, volg);
@@ -1104,6 +1113,99 @@ function afronden(records, id, invoer) {
   // 6.6 uitgesteld
   if (recWaarde(A, 'uitgesteld') !== '') uit.push(zetH(id, 'uitgesteld', ''));
   return klaar_(uit, D);
+}
+// ---- de volgende keer (hoofdstuk AK, versie 6.18). Rekenen met dagen van de gregoriaanse kalender, zonder Date,
+// zonder klok en zonder tijdzone. Een dag is hier een dagnummer: 0 is 1 januari 0001 (een maandag). Jaren boven 9999
+// kunnen tijdens het rekenen voorkomen; of iets "na het jaar 9999" valt, wordt aan het eind bekeken.
+const akSchrikkel = j => (j % 4 === 0 && j % 100 !== 0) || j % 400 === 0;
+const akMaandLengte = (j, m) => [31, akSchrikkel(j) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+const akJaarLengte = j => akSchrikkel(j) ? 366 : 365;
+function akNr(j, m, d) { // het dagnummer van een dag
+  const y = j - 1;
+  let n = 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400);
+  for (let k = 1; k < m; k++) n += akMaandLengte(j, k);
+  return n + d - 1;
+}
+function akDag(nr) { // van een dagnummer naar [jaar, maand, dag]; bewust stap voor stap
+  let j = Math.floor(nr / 366) + 1; // nooit te laat
+  while (akNr(j + 1, 1, 1) <= nr) j++;
+  let rest = nr - akNr(j, 1, 1), m = 1;
+  while (rest >= akMaandLengte(j, m)) { rest -= akMaandLengte(j, m); m++; }
+  return [j, m, rest + 1];
+}
+const ak2 = n => (n < 10 ? '0' : '') + n;
+const ak4 = n => ('000' + n).slice(-4);
+// AK1: een maand een aantal maanden verder: [jaar, maand]
+function akMaandVerder(j, m, aantal) { const t = (j * 12 + (m - 1)) + aantal; return [Math.floor(t / 12), t % 12 + 1]; }
+// AK1: een dag een aantal maanden verschuiven met een gewenste dag g: het dagnummer
+function akVerschuif(j, m, aantal, g) { const [j2, m2] = akMaandVerder(j, m, aantal); return akNr(j2, m2, Math.min(g, akMaandLengte(j2, m2))); }
+// AK1: de ISO-week van een dag: [jaar van de week, weeknummer, dagnummer van de maandag]
+function akWeekVan(nr) {
+  const maandag = nr - nr % 7, donderdag = maandag + 3, j = akDag(donderdag)[0];
+  return [j, Math.floor((donderdag - akNr(j, 1, 1)) / 7) + 1, maandag];
+}
+// de maandag van week w van jaar j: week 1 is de week met 4 januari
+function akMaandagVan(j, w) { const jan4 = akNr(j, 1, 4); return jan4 - jan4 % 7 + 7 * (w - 1); }
+// Een periode is { soort, jaar, tekst, eerste, laatste }: jaar is het jaar van de periode (bij een week het jaar van
+// de week), eerste en laatste zijn dagnummers. De tekst klopt alleen als jaar hooguit 9999 is.
+function akPeriodeVanDag(soort, nr) { // AK1: de periode van een soort waarin een dag valt
+  const [j, m, d] = akDag(nr);
+  if (soort === 'dag') return { soort, jaar: j, tekst: ak4(j) + '-' + ak2(m) + '-' + ak2(d), eerste: nr, laatste: nr };
+  if (soort === 'week') { const [wj, w, maandag] = akWeekVan(nr); return { soort, jaar: wj, tekst: ak4(wj) + '-W' + ak2(w), eerste: maandag, laatste: maandag + 6 }; }
+  if (soort === 'maand') return { soort, jaar: j, tekst: ak4(j) + '-' + ak2(m), eerste: akNr(j, m, 1), laatste: akNr(j, m, akMaandLengte(j, m)) };
+  if (soort === 'kwartaal') { const k = Math.floor((m - 1) / 3) + 1, m1 = 3 * k - 2; return { soort, jaar: j, tekst: ak4(j) + '-K' + k, eerste: akNr(j, m1, 1), laatste: akNr(j, m1 + 2, akMaandLengte(j, m1 + 2)) }; }
+  return { soort, jaar: j, tekst: ak4(j), eerste: akNr(j, 1, 1), laatste: akNr(j, 12, 31) };
+}
+function akPeriodeVanTekst(tekst) { // een geldige datum (Z1) als periode
+  const soort = periodeVorm(tekst), j = Number(tekst.slice(0, 4));
+  const eersteDag = soort === 'dag' ? akNr(j, Number(tekst.slice(5, 7)), Number(tekst.slice(8, 10))) : soort === 'week' ? akMaandagVan(j, Number(tekst.slice(6, 8)))
+    : soort === 'maand' ? akNr(j, Number(tekst.slice(5, 7)), 1) : soort === 'kwartaal' ? akNr(j, 3 * Number(tekst.slice(6, 7)) - 2, 1) : akNr(j, 1, 1);
+  return akPeriodeVanDag(soort, eersteDag);
+}
+const AK_STAP = { maand: 1, kwartaal: 3, halfjaar: 6, jaar: 12 }; // AK1: de stap in maanden (week is 7 dagen)
+// AK2, met fouten als Error met soort `gebruik`
+function volgendeKeer(datum, herhaal, vandaag, maanddag, na) {
+  // 1. fouten van de aanroeper, in deze volgorde
+  if (!isTekst(vandaag) || !isDag(vandaag)) throw fout('gebruik', 'herhaalVolgende: vandaag is geen geldige dag');
+  if (maanddag !== '' && !(isTekst(maanddag) && /^([1-9]|[12][0-9]|3[01])$/.test(maanddag))) throw fout('gebruik', 'herhaalVolgende: maanddag is niet leeg en geen getal van 1 tot en met 31');
+  if (na !== true && na !== false) throw fout('gebruik', 'herhaalVolgende: na is geen waar of onwaar');
+  // 2. leeg als datum geen geldige datum is of herhaal niet bij de vorm past
+  const vorm = periodeVorm(datum);
+  if (vorm === null || !isTekst(herhaal) || !PAST_BIJ[vorm].includes(herhaal)) return '';
+  const D = akPeriodeVanTekst(datum), V = akNr(Number(vandaag.slice(0, 4)), Number(vandaag.slice(5, 7)), Number(vandaag.slice(8, 10)));
+  const [dj, dm, dd] = akDag(D.eerste);
+  // 3. de gewenste dag
+  const gewenst = vorm === 'dag' && herhaal !== 'week' ? (maanddag !== '' ? Number(maanddag) : dd) : null;
+  // 4. de n-de keer na datum
+  const nde = n => {
+    if (vorm === 'dag') return akPeriodeVanDag('dag', herhaal === 'week' ? D.eerste + 7 * n : akVerschuif(dj, dm, n * AK_STAP[herhaal], gewenst));
+    if (vorm === 'week') return akPeriodeVanDag('week', D.eerste + 7 * n);
+    if (vorm === 'maand') { const [j, m] = akMaandVerder(dj, dm, n * AK_STAP[herhaal]); return akPeriodeVanDag('maand', akNr(j, m, 1)); }
+    if (vorm === 'kwartaal') { const [j, m] = akMaandVerder(dj, dm, 3 * n * (AK_STAP[herhaal] / 3)); return akPeriodeVanDag('kwartaal', akNr(j, m, 1)); }
+    return akPeriodeVanDag('jaar', akNr(dj + n, 1, 1));
+  };
+  // 5. voorbij op vandaag
+  const voorbij = p => p.soort === 'dag' ? p.eerste <= V : p.laatste < V;
+  // 6. het vaste schema: de kleinste n waarvoor de n-de keer niet voorbij is (stap voor stap)
+  const vast = () => { for (let n = 1; ; n++) { const p = nde(n); if (!voorbij(p)) return p; } };
+  let uit;
+  if (na) {
+    // 7. na afronden: S is de dag één stap na vandaag; K de periode van de soort van datum waarin S valt
+    const [vj, vm, vd] = akDag(V);
+    const S = herhaal === 'week' ? V + 7 : akVerschuif(vj, vm, AK_STAP[herhaal], vd);
+    const K = akPeriodeVanDag(vorm, S);
+    if (K.jaar > 9999) return '';
+    uit = K.eerste > D.eerste ? K : vast();
+  } else uit = vast(); // 8
+  // 9. na het jaar 9999: leeg
+  return uit.jaar > 9999 ? '' : uit.tekst;
+}
+// de export: de tekst van de datum of '', en bij een fout van de aanroeper { fout: 'gebruik' }
+function herhaalVolgende(datum, herhaal, vandaag, maanddag, na) {
+  try { return volgendeKeer(datum, herhaal, vandaag, maanddag, na); } catch (e) {
+    if (e instanceof Error && e.soort === 'gebruik') return { fout: 'gebruik' };
+    throw e;
+  }
 }
 // Z4: de laatste keer en de keer ervoor van het afgeronde item G (id g). Eén keer door alle records.
 // uitkomst: { laatste: true of false, ervoor: id of null, klaren: Set van de waarden van `klaar` van de andere keren }
@@ -1886,4 +1988,4 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
-  herhaalt, isAfgerond, keerGedaan, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };
+  herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

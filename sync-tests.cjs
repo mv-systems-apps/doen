@@ -1732,7 +1732,7 @@ controle('de boom groeit niet mee met het totaal, ook in de mutatieloop: 20 item
   return groot.every((t, i) => t <= 10 * klein[i] + 1) || klein.map((x) => x.toFixed(3)).join(' en ') + ' ms op 2.000, ' + groot.map((x) => x.toFixed(3)).join(' en ') + ' ms op 50.000';
 });
 /* == Herhalen (stap A3b; regeltabel Z) == */
-const { herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit } = K.uit;
+const { herhaalVolgende, herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit } = K.uit;
 /* De handelingen van de kern een sleutel geven en sturen zoals de app dat doet: oplopende sleutels in de volgorde
    van de kern, lezen (alles moet gelden, niets mag vervallen) en in één ronde in de stand. */
 const metSleutel = (hs, h0) => hs.map((x, i) => Object.assign({}, x, { h: h0 + i }));
@@ -1744,7 +1744,20 @@ function stuur(st, hs, h0, p) {
 const T1 = '2026-12-21T09:00', T2 = '2026-12-21T09:05', T3 = '2026-12-22T08:00';
 const actieMet = (v, meer) => standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', Object.assign({ naam: 'Planten water geven', lijst: 'lsa', datum: '2026-12-31', herhaal: 'maand' }, v), 2)].concat(meer || []));
 /* Afronden zoals het scherm het doet: met de datum waar de actie nu op staat. */
-const afVol = (st, id, volgende, klaar, volg, laag) => herhaalAfronden(st, laag, id, { datum: veldWaarde(recordVan(st, laag, id), 'datum'), volgende, klaar: klaar || T1, volg: !!volg });
+/* De kern rekent de volgende keer zelf uit vanaf de dag van `klaar`. Een test die een bepaalde volgende keer wil
+   en geen tijdstip geeft, krijgt T1 als de kern daar die keer bij geeft, en anders de dag vlak voor die keer (bij
+   een week, maand, kwartaal of jaar de eerste dag ervan): dan is de keer daarvoor net voorbij. Geeft de kern ook
+   dan iets anders, dan klopt de test niet. */
+const dagTekstUTC = (ms) => new Date(ms).toISOString().slice(0, 10);
+const eersteDagVan = (p) => { const j = +p.slice(0, 4), s = periodeVorm(p); if (s === 'dag') return Date.UTC(j, +p.slice(5, 7) - 1, +p.slice(8, 10)) - 86400000; if (s === 'maand') return Date.UTC(j, +p.slice(5, 7) - 1, 1); if (s === 'kwartaal') return Date.UTC(j, 3 * (+p.slice(6) - 1), 1); if (s === 'jaar') return Date.UTC(j, 0, 1); const jan4 = Date.UTC(j, 0, 4); return jan4 - ((new Date(jan4).getUTCDay() + 6) % 7) * 86400000 + (+p.slice(6) - 1) * 604800000; };
+const klaarVoor = (st, laag, id, volgende) => {
+  const r = recordVan(st, laag, id), geeft = (t) => herhaalVolgende(veldWaarde(r, 'datum'), veldWaarde(r, 'herhaal'), t.slice(0, 10), veldWaarde(r, 'maanddag'), veldWaarde(r, 'herhaalNa') === '1');
+  if (!r || !herhaalt(r) || !periodeVorm(volgende) || geeft(T1) === volgende) return T1;
+  const t = dagTekstUTC(eersteDagVan(volgende)) + 'T09:00';
+  if (geeft(t) !== volgende) throw new Error('de test vraagt als volgende keer ' + volgende + ', de kern geeft op ' + t + ' ' + geeft(t));
+  return t;
+};
+const afVol = (st, id, volgende, klaar, volg, laag) => herhaalAfronden(st, laag, id, { datum: veldWaarde(recordVan(st, laag, id), 'datum'), klaar: klaar || klaarVoor(st, laag, id, volgende), volg: !!volg });
 const af = (st, id, volgende, klaar, volg, laag) => afVol(st, id, volgende, klaar, volg, laag).handelingen;
 const velden = (st, id, namen) => namen.map((v) => v + '=' + veldWaarde(recordVan(st, null, id), v)).join(' ');
 const hkort = (hs) => hs.map((x) => (x.a === 'zet' ? x.id + ':' + x.v + '=' + x.w : x.a === 'vink' ? x.id + ':vink' + x.k.length : x.id + ':nieuw')).join(' | ');
@@ -1776,10 +1789,10 @@ controle('de tabel "past bij" van de kern is gelijk aan die van de schermen', ()
   return m ? gelijk(JSON.stringify(K.uit.SYNC_HERHAAL_BIJ), JSON.stringify(new Function('return ' + m[1])())) : 'HERHAAL_BIJ niet gevonden';
 });
 controle('afronden van een herhalende actie: een gedaan item met het id van de actie, een punt en de datum, en de actie naar de volgende keer; precies deze handelingen, met de vaste kop (gedaan item, klaar, datum) vooraan en zonder voort', () => {
-  const st = actieMet({ uitgesteld: '1' });
-  return gelijk(JSON.stringify(af(st, 'abc', '2027-02-28')), JSON.stringify([
-    { a: 'nieuw', id: 'abc.2026-12-31', s: 'item', v: { naam: 'Planten water geven', notitie: '', datum: '2026-12-31', klaar: T1, weg: '', volg: '', van: 'abc', herhaalde: 'maand', herhaal: '', maanddag: '31', lijst: 'lsa' } },
-    { a: 'zet', id: 'abc', v: 'klaar', w: T1 }, { a: 'zet', id: 'abc', v: 'datum', w: '2027-02-28' }, { a: 'zet', id: 'abc', v: 'maanddag', w: '31' }, { a: 'zet', id: 'abc', v: 'uitgesteld', w: '' }]));
+  const st = actieMet({ uitgesteld: '1' }), LAAT = '2027-02-27T09:00'; // te laat gedaan: de keer van 31 januari is dan ook voorbij
+  return gelijk(JSON.stringify(af(st, 'abc', '2027-02-28', LAAT)), JSON.stringify([
+    { a: 'nieuw', id: 'abc.2026-12-31', s: 'item', v: { naam: 'Planten water geven', notitie: '', datum: '2026-12-31', klaar: LAAT, weg: '', volg: '', van: 'abc', herhaalde: 'maand', herhaal: '', maanddag: '31', lijst: 'lsa' } },
+    { a: 'zet', id: 'abc', v: 'klaar', w: LAAT }, { a: 'zet', id: 'abc', v: 'datum', w: '2027-02-28' }, { a: 'zet', id: 'abc', v: 'maanddag', w: '31' }, { a: 'zet', id: 'abc', v: 'uitgesteld', w: '' }]));
 });
 controle('afronden, de gewenste dag: de maanddag van de actie gaat voor de dag van de datum; valt de volgende keer op een andere dag, dan onthoudt de actie de gewenste dag; na afronden (herhaalNa) en per week niet; een periode heeft geen gewenste dag', () => {
   const g = (v, volgende) => { const hs = af(actieMet(v), 'abc', volgende); return (hs[0].v.maanddag || '-') + ' ' + hkort(hs.slice(3)); };
@@ -1854,24 +1867,132 @@ controle('de grens van drie: een actie met al drie datums in het id rondt af als
       'abd.2026.2026-K1.2026-W01:herhaal= | abd.2026.2026-K1.2026-W01:klaar=' + T1, twee + '.2027-01-31:nieuw', true, false, 3, ''].join(' / '));
 });
 controle('afronden opnieuw uitgerekend tegen een nieuwe stand: is de keer die de gebruiker zag al gedaan, dan vervalt de afronding (ook als de actie niet meer herhaalt); is de datum alleen verzet (later of eerder), dan wordt de keer afgerond waar de actie nu op staat; herhaalt de actie niet meer, dan is het een gewone afronding; is hij al klaar of een notitie, dan niets', () => {
-  const inv = (o) => Object.assign({ datum: '2026-12-31', volgende: '2027-02-28', klaar: T1, volg: true }, o), a = (st, o, id) => ofMelding(() => hkort(herhaalAfronden(st, null, id || 'abc', inv(o)).handelingen));
-  const GEDAAN = nieuw('abc.2026-12-31', 'item', { klaar: T2, van: 'abc' }, 3), kop = (d) => 'abc.' + d + ':nieuw | abc:klaar=' + T1 + ' | abc:datum=2027-02-28';
+  const inv = (o) => Object.assign({ datum: '2026-12-31', klaar: T1, volg: true }, o), a = (st, o, id) => ofMelding(() => hkort(herhaalAfronden(st, null, id || 'abc', inv(o)).handelingen));
+  const GEDAAN = nieuw('abc.2026-12-31', 'item', { klaar: T2, van: 'abc' }, 3), kop = (d, volgende) => 'abc.' + d + ':nieuw | abc:klaar=' + T1 + ' | abc:datum=' + volgende;
   const gedaan = actieMet({ datum: '2027-01-31' }, [GEDAAN]), verzet = actieMet({ datum: '2027-01-31' }), eerder = actieMet({ datum: '2026-11-30' }), uit = actieMet({ herhaal: '', uitgesteld: '1' }), uitGedaan = actieMet({ herhaal: '', datum: '2027-01-31' }, [GEDAAN]);
   const uitKlaar = actieMet({ herhaal: '', klaar: T2 }), notitie = actieMet({ aard: 'notitie' }), notitieLos = actieMet({ aard: 'notitie', herhaal: '' }), volgt = actieMet({ herhaal: '', volg: '1' }), zonder = actieMet({ datum: '' });
   const nietGedaan = (v) => a(actieMet({ datum: '2027-01-31' }, [nieuw('abc.2026-12-31', 'item', Object.assign({ klaar: T2, van: 'abc' }, v), 3)])).split(' | ')[0];
-  return gelijk([a(gedaan), a(verzet).slice(0, kop('2027-01-31').length), a(eerder).slice(0, kop('2026-11-30').length), a(uit), a(uit, { volg: false }), a(uit, { volgende: 'onzin', datum: 'ook onzin' }), a(uitGedaan), a(uitKlaar), a(notitie), a(notitieLos), a(volgt), a(zonder),
+  return gelijk([a(gedaan), a(verzet).slice(0, kop('2027-01-31', '2027-02-28').length), a(eerder).slice(0, kop('2026-11-30', '2026-12-30').length), a(uit), a(uit, { volg: false }), a(uit, { volgende: 'onzin', datum: 'ook onzin' }), a(uitGedaan), a(uitKlaar), a(notitie), a(notitieLos), a(volgt), a(zonder),
     nietGedaan({ weg: T2 }), nietGedaan({ klaar: '' }), nietGedaan({ van: 'abd' }), nietGedaan({ van: '' }), nietGedaan({ herhaal: 'maand', datum: '2026-12-31' }), a(verzet, { datum: 'geen datum' }).split(' | ')[0], a(gedaan, { datum: '2026-12-3' }).split(' | ')[0]].join(' / '),
-  ['', kop('2027-01-31'), kop('2026-11-30'), 'abc:klaar=' + T1 + ' | abc:volg=1 | abc:uitgesteld=', 'abc:klaar=' + T1 + ' | abc:uitgesteld=', 'abc:klaar=' + T1 + ' | abc:volg=1 | abc:uitgesteld=', '', '', '', '', 'abc:klaar=' + T1, 'abc:klaar=' + T1 + ' | abc:volg=1',
+  ['', kop('2027-01-31', '2027-02-28'), kop('2026-11-30', '2026-12-30'), 'abc:klaar=' + T1 + ' | abc:volg=1 | abc:uitgesteld=', 'abc:klaar=' + T1 + ' | abc:uitgesteld=', 'abc:klaar=' + T1 + ' | abc:volg=1 | abc:uitgesteld=', '', '', '', '', 'abc:klaar=' + T1, 'abc:klaar=' + T1 + ' | abc:volg=1',
     'abc.2027-01-31:nieuw', 'abc.2027-01-31:nieuw', 'abc.2027-01-31:nieuw', 'abc.2027-01-31:nieuw', 'abc.2027-01-31:nieuw', 'abc.2027-01-31:nieuw', 'abc.2027-01-31:nieuw'].join(' / '));
+});
+/* ===== De volgende keer (regeltabel AK) ===== */
+const hv = (datum, herhaal, vandaag, maanddag, na) => { try { return herhaalVolgende(datum, herhaal, vandaag, maanddag || '', !!na) || 'leeg'; } catch (e) { return e.soort; } };
+controle('de volgende keer, het vaste schema (AK2.4 tot 2.6): de eerste keer na de datum die op de dag van afronden niet voorbij is; een vaste dag is ook vandaag voorbij, een periode die nog loopt niet; de 31e wordt in een korte maand de laatste dag en daarna weer de 31e; schrikkeldag, jaarwisseling en week 53', () => {
+  return gelijk([hv('2026-12-31', 'maand', '2026-12-21'), hv('2026-12-31', 'maand', '2027-01-30'), hv('2026-12-31', 'maand', '2027-01-31'), hv('2026-12-31', 'maand', '2027-02-27'), hv('2026-12-31', 'maand', '2027-02-28'), hv('2027-02-28', 'maand', '2027-02-28', '31'), hv('2027-02-28', 'maand', '2027-02-28'),
+    hv('2024-02-29', 'jaar', '2024-03-01'), hv('2024-02-29', 'jaar', '2027-12-31'), hv('2027-02-28', 'jaar', '2027-03-01', '29'), hv('2026-11-30', 'kwartaal', '2026-12-01'), hv('2026-08-31', 'halfjaar', '2026-09-01'), hv('2026-12-31', 'week', '2026-12-31'), hv('2026-12-31', 'week', '2027-01-06'), hv('2026-12-31', 'week', '2027-01-07'), hv('2026-12-31', 'week', '2020-01-01'),
+    hv('2026-W52', 'week', '2026-12-21'), hv('2026-W52', 'week', '2027-01-03'), hv('2026-W52', 'week', '2027-01-04'), hv('2026-W53', 'week', '2027-01-03'), hv('2020-W53', 'week', '2021-01-03'), hv('2020-W52', 'week', '2020-12-21'), hv('2027-W01', 'week', '2027-01-17'), hv('2027-W01', 'week', '2027-01-18'),
+    hv('2026-12', 'maand', '2026-12-21'), hv('2026-12', 'maand', '2027-01-31'), hv('2026-12', 'maand', '2027-02-01'), hv('2026-12', 'kwartaal', '2027-03-31'), hv('2026-12', 'kwartaal', '2027-04-01'), hv('2026-12', 'halfjaar', '2026-12-21'), hv('2026-12', 'jaar', '2028-01-01'),
+    hv('2026-K4', 'kwartaal', '2026-12-21'), hv('2026-K4', 'kwartaal', '2027-03-31'), hv('2026-K4', 'kwartaal', '2027-04-01'), hv('2026-K4', 'halfjaar', '2027-04-01'), hv('2026-K4', 'halfjaar', '2027-07-01'), hv('2026-K4', 'jaar', '2028-01-01'), hv('2026-K3', 'halfjaar', '2026-12-21'), hv('2026', 'jaar', '2026-12-21'), hv('2026', 'jaar', '2027-12-31'), hv('2026', 'jaar', '2028-01-01')].join(' '),
+  '2027-01-31 2027-01-31 2027-02-28 2027-02-28 2027-03-31 2027-03-31 2027-03-28 2025-02-28 2028-02-29 2028-02-29 2027-02-28 2027-02-28 2027-01-07 2027-01-07 2027-01-14 2027-01-07 2026-W53 2026-W53 2027-W01 2027-W01 2021-W01 2020-W53 2027-W02 2027-W03 2027-01 2027-01 2027-02 2027-03 2027-06 2027-06 2028-12 2027-K1 2027-K1 2027-K2 2027-K2 2027-K4 2028-K4 2027-K1 2027 2027 2028');
+});
+controle('de volgende keer, na afronden (AK2.7): één stap na de dag van afronden, en bij een periode de periode waarin die dag valt; de gewenste dag telt dan niet; te vroeg afgerond gaat de actie toch naar een latere keer (het vaste schema)', () => {
+  const n = (d, h, v, md) => hv(d, h, v, md, true);
+  return gelijk([n('2026-12-31', 'maand', '2026-12-21'), n('2026-12-31', 'maand', '2026-12-21', '30'), n('2026-12-31', 'maand', '2027-01-31'), n('2026-12-31', 'week', '2026-12-21'), n('2026-12-31', 'week', '2026-12-24'), n('2026-12-31', 'week', '2026-12-25'), n('2024-02-29', 'jaar', '2024-02-29'), n('2026-08-31', 'halfjaar', '2026-08-31'),
+    n('2026-12-31', 'maand', '2026-10-15'), n('2026-12-31', 'maand', '2026-11-30'), n('2026-12-31', 'maand', '2026-12-01'), n('2026-12-31', 'maand', '2026-10-15', '30'),
+    n('2026-W52', 'week', '2026-12-21'), n('2026-W52', 'week', '2026-12-14'), n('2026-W52', 'week', '2026-12-13'), n('2026-W52', 'week', '2027-02-01'), n('2027-03', 'maand', '2027-02-25'), n('2027-03', 'maand', '2027-03-25'), n('2027-03', 'maand', '2027-01-31'), n('2027-03', 'kwartaal', '2027-03-25'), n('2027-03', 'jaar', '2027-02-25'),
+    n('2027-K1', 'kwartaal', '2027-03-31'), n('2027-K1', 'kwartaal', '2026-12-31'), n('2027-K1', 'kwartaal', '2026-12-30'), n('2027-K1', 'halfjaar', '2027-01-01'), n('2027', 'jaar', '2026-03-01'), n('2027', 'jaar', '2027-03-01'), n('2027', 'jaar', '2025-03-01')].join(' '),
+  '2027-01-21 2027-01-21 2027-02-28 2027-01-07 2027-01-07 2027-01-01 2025-02-28 2027-02-28 2027-01-31 2027-01-31 2027-01-01 2027-01-30 2026-W53 2026-W53 2026-W53 2027-W06 2027-04 2027-04 2027-04 2027-06 2028-02 2027-K2 2027-K2 2027-K2 2027-K3 2028 2028 2028');
+});
+controle('de volgende keer, fouten en grenzen (AK2.1, 2.2, 2.9): een dag van afronden die geen dag is, een maanddag die niet leeg of 1 t/m 31 is en een na die geen waar of onwaar is zijn een fout van de aanroeper, in die volgorde; een datum en herhaling die niet bij elkaar passen geven leeg; na het jaar 9999 is er geen volgende keer', () => {
+  const f = (...a) => { try { return herhaalVolgende(...a) || 'leeg'; } catch (e) { return e.soort + ':' + e.message.slice(10, 28); } };
+  return gelijk([f('2026-12-31', 'maand', '2026-12', '', false), f('2026-12-31', 'maand', '2026-02-30', '', false), f('2026-12-31', 'maand', 20261221, '', false), f('2026-12-31', 'maand', '2026-12-21', '0', false), f('2026-12-31', 'maand', '2026-12-21', '32', false), f('2026-12-31', 'maand', '2026-12-21', '05', false), f('2026-12-31', 'maand', '2026-12-21', 5, false), f('2026-12-31', 'maand', '2026-12-21', undefined, false),
+    f('2026-12-31', 'maand', '2026-12-21', '', 1), f('2026-12-31', 'maand', '2026-12-21', '', undefined), f('x', 'maand', 'x', 'x', 'x'), f('x', 'maand', '2026-12-21', 'x', 'x'), f('x', 'maand', '2026-12-21', '', 'x'), f('2026-12-21', 'maand', '2026-12-21', '1', false), f('2026-12-21', 'maand', '2026-12-21', '31', true),
+    f('2026-12', 'week', '2026-12-21', '', false), f('2026-W52', 'maand', '2026-12-21', '', false), f('2026-K4', 'maand', '2026-12-21', '', false), f('2026', 'kwartaal', '2026-12-21', '', false), f('2026-12-31', 'dag', '2026-12-21', '', false), f('2026-12-31', '', '2026-12-21', '', false), f('', 'maand', '2026-12-21', '', false), f(null, 'maand', '2026-12-21', '', false), f('2026-12-32', 'maand', '2026-12-21', '', false), f('2026-12-31', 'constructor', '2026-12-21', '', false),
+    f('9999-12-31', 'week', '9999-12-01', '', false), f('9999-12-24', 'week', '9999-12-01', '', false), f('9999-12-25', 'week', '9999-12-25', '', true), f('9999-12-24', 'week', '9999-12-24', '', true), f('9999', 'jaar', '9999-01-01', '', false), f('9998', 'jaar', '9999-12-31', '', false), f('9999-12', 'maand', '9999-01-01', '', true), f('9999-K4', 'halfjaar', '2026-01-01', '', false), f('9999-W52', 'week', '2026-01-01', '', false), f('9999-W51', 'week', '2026-01-01', '', false),
+    f('0001-01-01', 'week', '0001-01-01', '', false), f('0001-01-01', 'jaar', '2026-12-21', '', false), f('2026-12-31', 'week', '0001-01-01', '', true)].join(' | '),
+  ['gebruik:de volgende keer v', 'gebruik:de volgende keer v', 'gebruik:de volgende keer v', 'gebruik:de dag van de maan', 'gebruik:de dag van de maan', 'gebruik:de dag van de maan', 'gebruik:de dag van de maan', 'gebruik:de dag van de maan', 'gebruik:na afronden is waa', 'gebruik:na afronden is waa', 'gebruik:de volgende keer v', 'gebruik:de dag van de maan', 'gebruik:na afronden is waa', '2027-01-01', '2027-01-21',
+    'leeg', 'leeg', 'leeg', 'leeg', 'leeg', 'leeg', 'leeg', 'leeg', 'leeg', 'leeg', 'leeg', '9999-12-31', 'leeg', '9999-12-31', 'leeg', '9999', 'leeg', 'leeg', 'leeg', '9999-W52', '0001-01-08', '2027-01-01', '2027-01-07'].join(' | '));
+});
+controle('de volgende keer tegen een eenvoudige uitwerking (AK2): op 20.000 willekeurige gevallen geeft de kern dezelfde datum als stap voor stap de eerste keer zoeken die niet voorbij is, en bij na afronden de periode van een stap na vandaag of, te vroeg gedaan, het vaste schema; de uitkomst heeft de vorm van de datum en ligt erna', () => {
+  const r = toeval(ZAAD * 1000 + 64000), p2 = (n) => String(n).padStart(2, '0'), tel = { vast: 0, na: 0, vroeg: 0, eerste: 0, verder: 0 }, DAG = 86400000, MND = { maand: 1, kwartaal: 3, halfjaar: 6, jaar: 12 };
+  const dag = () => { for (;;) { const d = (1990 + r.tot(120)) + '-' + p2(1 + r.tot(12)) + '-' + p2(r() < 0.3 ? 28 + r.tot(4) : 1 + r.tot(31)); if (periodeVorm(d) === 'dag') return d; } };
+  const periode = (soort) => { for (;;) { const j = 1990 + r.tot(120), d = soort === 'dag' ? dag() : soort === 'week' ? j + '-W' + p2(r() < 0.3 ? 50 + r.tot(4) : 1 + r.tot(53)) : soort === 'maand' ? j + '-' + p2(1 + r.tot(12)) : soort === 'kwartaal' ? j + '-K' + (1 + r.tot(4)) : '' + j; if (periodeVorm(d) === soort) return d; } };
+  const UTC = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), tekst = (ms) => new Date(ms).toISOString().slice(0, 10), begin = (p) => (periodeVorm(p) === 'dag' ? UTC(p) : eersteDagVan(p));
+  const weekTekst = (ms) => { const don = ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAG + 3 * DAG, j = new Date(don).getUTCFullYear(); return j + '-W' + p2(Math.floor((don - Date.UTC(j, 0, 1)) / (7 * DAG)) + 1); };
+  const inMaand = (j, m, wens) => tekst(Date.UTC(j, m, Math.min(wens, new Date(Date.UTC(j, m + 1, 0)).getUTCDate())));
+  const vanDag = (ms, soort) => { const t = tekst(ms); return soort === 'dag' ? t : soort === 'week' ? weekTekst(ms) : soort === 'maand' ? t.slice(0, 7) : soort === 'kwartaal' ? t.slice(0, 4) + '-K' + (Math.floor((+t.slice(5, 7) - 1) / 3) + 1) : t.slice(0, 4); };
+  const nde = (d, h, n, wens) => { const s = periodeVorm(d), j = +d.slice(0, 4); return s === 'dag' ? (h === 'week' ? tekst(UTC(d) + 7 * n * DAG) : inMaand(j, +d.slice(5, 7) - 1 + n * MND[h], wens)) : s === 'week' ? weekTekst(begin(d) + 7 * n * DAG) : vanDag(Date.UTC(j, new Date(begin(d)).getUTCMonth() + n * MND[h], 1), s); };
+  const laatste = (p) => { const s = periodeVorm(p), b = new Date(begin(p)); return s === 'dag' ? begin(p) : s === 'week' ? begin(p) + 6 * DAG : Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + (s === 'jaar' ? 12 : MND[s]), 0); };
+  const voorbij = (p, v) => (periodeVorm(p) === 'dag' ? UTC(p) <= UTC(v) : laatste(p) < UTC(v));
+  for (let i = 0; i < 20000; i++) {
+    const soort = r.uit(Object.keys(K.uit.SYNC_HERHAAL_BIJ)), d = periode(soort), h = r.uit(K.uit.SYNC_HERHAAL_BIJ[soort]), na = r() < 0.4, v0 = dag(), v = (+d.slice(0, 4) + r.tot(r() < 0.8 ? 3 : 14) - 1) + v0.slice(4); if (periodeVorm(v) !== 'dag') continue;
+    const md = soort === 'dag' && h !== 'week' && r() < 0.5 ? String(1 + r.tot(31)) : '', wens = +(md || d.slice(8, 10)), u = herhaalVolgende(d, h, v, md, na), hier = [d, h, v, md, na].join(' ');
+    let n = 1; while (voorbij(nde(d, h, n, wens), v)) n++;
+    const vast = nde(d, h, n, wens); let hoort = vast;
+    if (na) { const x = new Date(UTC(v)), s = h === 'week' ? UTC(v) + 7 * DAG : UTC(inMaand(x.getUTCFullYear(), x.getUTCMonth() + MND[h], x.getUTCDate())), k = vanDag(s, soort); if (begin(k) > begin(d)) { hoort = k; tel.na++; } else tel.vroeg++; } else { tel.vast++; if (n === 1) tel.eerste++; else tel.verder++; }
+    if (u !== hoort) return hier + ': de kern geeft ' + u + ', stap voor stap ' + hoort;
+    if (periodeVorm(u) !== soort || !(begin(u) > begin(d))) return hier + ': ' + u + ' heeft een andere vorm of ligt niet na de datum';
+  }
+  if (process.env.METING) console.log('      meting 25: de volgende keer: ' + JSON.stringify(tel));
+  return (tel.vast > 8000 && tel.na > 2000 && tel.vroeg > 1000 && tel.eerste > 2000 && tel.verder > 2000) || 'te weinig gezien: ' + JSON.stringify(tel);
+});
+controle('de volgende keer tegen de schermen van nu (AK5): op 20.000 willekeurige gevallen geeft de kern dezelfde datum als de rekensom van de app (volgendeKeer en naAfronden), behalve in de twee gevallen die AK5 noemt: na afronden te vroeg gedaan, en meer dan duizend stappen achter (per week negentien jaar, per maand drieëntachtig)', () => {
+  const stuk = (van, tot) => { const a = html.indexOf(van), b = html.indexOf(tot, a); if (a < 0 || b < 0) throw new Error('niet gevonden in de app: ' + van); return html.slice(a, b); };
+  const oud = new Function(stuk('function tweeCijfers(n)', '\n') + '\n' + stuk('function datumTekst(d)', '\n') + '\n' + stuk('const PERIODE = {', '\n') + '\n' + stuk('function periodeSoort(d)', '/* Te laat (periode voorbij)') + '; return { volgendeKeer, naAfronden, periodeSoort };')();
+  const r = toeval(ZAAD * 1000 + 65000), p2 = (n) => String(n).padStart(2, '0'), tel = { gelijk: 0, vroeg: 0, grens: 0 };
+  const dag = () => { for (;;) { const d = (1990 + r.tot(120)) + '-' + p2(1 + r.tot(12)) + '-' + p2(r() < 0.3 ? 28 + r.tot(4) : 1 + r.tot(31)); if (periodeVorm(d) === 'dag') return d; } };
+  const periode = (soort) => { for (;;) { const j = 1990 + r.tot(120), d = soort === 'dag' ? dag() : soort === 'week' ? j + '-W' + p2(r() < 0.3 ? 50 + r.tot(4) : 1 + r.tot(53)) : soort === 'maand' ? j + '-' + p2(1 + r.tot(12)) : soort === 'kwartaal' ? j + '-K' + (1 + r.tot(4)) : '' + j; if (periodeVorm(d) === soort) return d; } };
+  for (let i = 0; i < 20000; i++) {
+    const soort = r.uit(Object.keys(K.uit.SYNC_HERHAAL_BIJ)), d = periode(soort), h = r.uit(K.uit.SYNC_HERHAAL_BIJ[soort]), na = r() < 0.4; let v = dag(); if (r() < 0.7) { v = (+d.slice(0, 4) + r.tot(3) - 1) + v.slice(4); if (periodeVorm(v) !== 'dag') continue; }
+    if (oud.periodeSoort(d) !== soort || oud.periodeSoort(v) !== 'dag') return 'de app en de kern zijn het niet eens over wat een datum is: ' + d + ' ' + v;
+    const md = soort === 'dag' && h !== 'week' && r() < 0.5 ? String(1 + r.tot(31)) : '', wens = soort === 'dag' && h !== 'week' ? +(md || d.slice(8, 10)) : undefined;
+    const app = na ? oud.naAfronden(d, h, v) : oud.volgendeKeer(d, h, v, wens), kern = herhaalVolgende(d, h, v, md, na);
+    if (app === kern) { tel.gelijk++; continue; }
+    if (na && app <= d && kern === oud.volgendeKeer(d, h, v, wens)) { tel.vroeg++; continue; }
+    if (!na && +v.slice(0, 4) - +d.slice(0, 4) >= (h === 'week' ? 19 : h === 'maand' ? 83 : 9999) && app < kern) { tel.grens++; continue; }
+    return [d, h, v, md, na].join(' ') + ': de app geeft ' + app + ', de kern ' + kern;
+  }
+  if (process.env.METING) console.log('      meting 26: de volgende keer tegen de app: ' + JSON.stringify(tel));
+  return (tel.gelijk > 12000 && tel.vroeg > 1000 && tel.grens > 50) || 'te weinig gezien: ' + JSON.stringify(tel);
+});
+controle('afronden rekent de volgende keer zelf uit (AK3, AK4): vanaf de dag van klaar, met de maanddag en herhaalNa van de actie; een volgende in de invoer telt niet; dezelfde aanroep geeft tegen dezelfde stand steeds hetzelfde; is er geen volgende keer meer (na het jaar 9999), dan een gewone afronding en de actie herhaalt niet verder', () => {
+  const a = (v, klaar, extra) => { const st = actieMet(v); return hkort(herhaalAfronden(st, null, 'abc', Object.assign({ datum: veldWaarde(recordVan(st, null, 'abc'), 'datum'), klaar, volg: false }, extra)).handelingen).split(' | ').slice(1).join(' | '); };
+  const st = actieMet({}), inv = { datum: '2026-12-31', klaar: '2027-03-05T10:00', volg: false }, twee = JSON.stringify(herhaalAfronden(st, null, 'abc', inv)) === JSON.stringify(herhaalAfronden(st, null, 'abc', Object.assign({}, inv)));
+  return gelijk([a({}, T1), a({}, '2027-03-05T10:00'), a({}, T1, { volgende: '2030-01-31' }), a({}, T1, { volgende: 'onzin' }), a({ maanddag: '15' }, T1), a({ herhaalNa: '1' }, '2027-03-05T10:00'), a({ herhaalNa: '1', datum: '2027-03', herhaal: 'maand' }, '2027-02-25T10:00'), a({ herhaal: 'week' }, '2026-12-31T23:59'), a({ herhaal: 'week' }, '2026-12-30T23:59'),
+    hkort(herhaalAfronden(actieMet({ datum: '9999-12-31' }), null, 'abc', { datum: '9999-12-31', klaar: T1, volg: true }).handelingen), hkort(herhaalAfronden(actieMet({ datum: '9999', herhaal: 'jaar', uitgesteld: '1' }), null, 'abc', { datum: '9999', klaar: T1, volg: false }).handelingen), twee].join(' / '),
+  ['abc:klaar=' + T1 + ' | abc:datum=2027-01-31', 'abc:klaar=2027-03-05T10:00 | abc:datum=2027-03-31', 'abc:klaar=' + T1 + ' | abc:datum=2027-01-31', 'abc:klaar=' + T1 + ' | abc:datum=2027-01-31', 'abc:klaar=' + T1 + ' | abc:datum=2027-01-15 | abc:maanddag=', 'abc:klaar=2027-03-05T10:00 | abc:datum=2027-04-05', 'abc:klaar=2027-02-25T10:00 | abc:datum=2027-04', 'abc:klaar=2026-12-31T23:59 | abc:datum=2027-01-07', 'abc:klaar=2026-12-30T23:59 | abc:datum=2027-01-07',
+    'abc:herhaal= | abc:klaar=' + T1 + ' | abc:volg=1', 'abc:herhaal= | abc:klaar=' + T1 + ' | abc:uitgesteld=', true].join(' / '));
+});
+controle('de volgende keer, kern tegen de onafhankelijke referentie (AK2): op 30.000 willekeurige gevallen, met jaren van 1 tot 9999, ongeldige datums, herhalingen die niet passen en fouten van de aanroeper, geven kern en referentie dezelfde datum, hetzelfde "leeg" en dezelfde fout', () => {
+  const r = toeval(ZAAD * 1000 + 66000), p2 = (n) => String(n).padStart(2, '0'), p4 = (n) => String(n).padStart(4, '0'), tel = { datum: 0, leeg: 0, fout: 0, na: 0 };
+  const jaar = () => (r() < 0.6 ? 1990 + r.tot(60) : r() < 0.5 ? 1 + r.tot(9999) : r.uit([1, 2, 1900, 2000, 2100, 9998, 9999]));
+  const dag = () => p4(jaar()) + '-' + p2(1 + r.tot(12)) + '-' + p2(r() < 0.3 ? 28 + r.tot(4) : 1 + r.tot(31));
+  const periode = () => { const x = r(), j = p4(jaar()); return x < 0.4 ? dag() : x < 0.6 ? j + '-W' + p2(r() < 0.3 ? 50 + r.tot(4) : 1 + r.tot(53)) : x < 0.75 ? j + '-' + p2(1 + r.tot(12)) : x < 0.87 ? j + '-K' + (1 + r.tot(4)) : x < 0.97 ? j : r.uit(['', 'x', null, 7, '2026-13', '2026-W54', '2026-K5']); };
+  for (let i = 0; i < 30000; i++) {
+    const d = periode(), h = r() < 0.9 ? r.uit(K.uit.SYNC_HERHAAL_BIJ[periodeVorm(d)] || ['week']) : r.uit(['week', 'maand', 'kwartaal', 'halfjaar', 'jaar', '', 'dag', 'constructor', null]);
+    const dj = typeof d === 'string' && +d.slice(0, 4) >= 1 ? +d.slice(0, 4) : 2026; // de referentie zoekt stap voor stap: vandaag ligt daarom hooguit tachtig jaar na de datum
+    let v = p4(Math.min(9999, Math.max(1, dj + (r() < 0.85 ? r.tot(4) - 1 : r() < 0.5 ? r.tot(80) : -r.tot(3000))))) + dag().slice(4); if (r() < 0.02) v = r.uit(['', '2026-12', null, 20261221, '2026-02-30']);
+    const md = r() < 0.5 ? '' : r() < 0.95 ? String(1 + r.tot(31)) : r.uit(['0', '32', '05', 5, null, undefined, 'x']), na = r() < 0.03 ? r.uit([1, 0, null, undefined, 'ja']) : r() < 0.4;
+    let kern; try { kern = herhaalVolgende(d, h, v, md, na); } catch (e) { kern = /^synckern: /.test(e.message) ? { fout: e.soort } : { fout: 'andere fout: ' + e.message }; }
+    const ref = REF.herhaalVolgende(d, h, v, md, na);
+    if (JSON.stringify(kern) !== JSON.stringify(ref)) return 'ZAAD=' + ZAAD + ' ' + JSON.stringify([d, h, v, md, na]) + ': kern ' + JSON.stringify(kern) + ', referentie ' + JSON.stringify(ref);
+    if (typeof kern !== 'string') tel.fout++; else if (kern === '') tel.leeg++; else { tel.datum++; if (na === true) tel.na++; }
+  }
+  if (process.env.METING) console.log('      meting 27: de volgende keer tegen de referentie: ' + JSON.stringify(tel));
+  return (tel.datum > 15000 && tel.leeg > 1000 && tel.fout > 1000 && tel.na > 5000) || 'te weinig gezien: ' + JSON.stringify(tel);
+});
+controle('afronden slaat een keer over die al gedaan is (AK3, Z12): de actie gaat naar de eerste keer die niet voorbij en niet gedaan is, ook twee keer achter elkaar, met de gewenste dag, bij herhalen na afronden, bij een week en als het gedane item alleen in de wachtlaag staat; een gedaan item dat weg is of bij een andere actie hoort telt niet; is er daarna geen keer meer, dan herhaalt de actie niet verder', () => {
+  const G = (d, v) => nieuw('abc.' + d, 'item', Object.assign({ klaar: T2, van: 'abc' }, v), 3 + (+d.replace(/\D/g, '') % 50));
+  const a = (v, klaar, gedaan) => { const st = actieMet(v, gedaan); return hkort(herhaalAfronden(st, null, 'abc', { datum: veldWaarde(recordVan(st, null, 'abc'), 'datum'), klaar, volg: false }).handelingen).split(' | ').slice(2).join(' | '); };
+  const W = { herhaal: 'week', datum: '2026-12-16' }, D23 = '2026-12-23T10:00', stW = actieMet(W), laagW = wachtlaagVan(stW, gelezen([nieuw('abc.2026-12-30', 'item', { klaar: T2, van: 'abc' }, 50)]));
+  const inLaag = hkort(herhaalAfronden(stW, laagW, 'abc', { datum: '2026-12-16', klaar: D23, volg: false }).handelingen).split(' | ').slice(2).join(' | ');
+  return gelijk([a(W, D23, []), a(W, D23, [G('2026-12-30')]), a(W, D23, [G('2026-12-30'), G('2027-01-06')]), a(W, D23, [G('2027-01-06')]), a(W, D23, [G('2026-12-30', { weg: T2 })]), a(W, D23, [G('2026-12-30', { van: 'abd' })]), a(W, D23, [G('2026-12-30', { klaar: '' })]),
+    a({}, T1, [G('2027-01-31')]), a({}, T1, [G('2027-01-31'), G('2027-02-28')]), a({ maanddag: '15' }, T1, [G('2027-01-15')]), a({ herhaalNa: '1' }, T1, [G('2027-01-21')]), a({ herhaalNa: '1', maanddag: '5' }, T1, [G('2027-01-21'), G('2027-02-21')]),
+    a({ datum: '2026-W52', herhaal: 'week' }, T1, [G('2026-W53')]), a({ datum: '2026-12', herhaal: 'kwartaal', maanddag: '5' }, T1, [G('2027-03')]), a({ datum: '9998', herhaal: 'jaar' }, T1, [G('9999')]), a({ datum: '9998', herhaal: 'jaar' }, T1, []), inLaag].join(' / '),
+  ['abc:datum=2026-12-30', 'abc:datum=2027-01-06', 'abc:datum=2027-01-13', 'abc:datum=2026-12-30', 'abc:datum=2026-12-30', 'abc:datum=2026-12-30', 'abc:datum=2026-12-30',
+    'abc:datum=2027-02-28 | abc:maanddag=31', 'abc:datum=2027-03-31', 'abc:datum=2027-02-15 | abc:maanddag=', 'abc:datum=2027-02-21', 'abc:datum=2027-03-21 | abc:maanddag=',
+    'abc:datum=2027-W01', 'abc:datum=2027-06 | abc:maanddag=', '', 'abc:datum=9999', 'abc:datum=2027-01-06'].join(' / '));
 });
 controle('een weggegooide actie afronden gaat gewoon door, herhalend of niet: een afronding die elders al onderweg was, gaat zo niet verloren', () => {
   return gelijk(hkort(af(actieMet({ weg: T2 }), 'abc', '2027-01-31')) + ' / ' + hkort(af(actieMet({ weg: T2, herhaal: '' }), 'abc', '2027-01-31')), 'abc.2026-12-31:nieuw | abc:klaar=' + T1 + ' | abc:datum=2027-01-31 / abc:klaar=' + T1);
 });
-controle('afronden, fouten van de aanroeper en "niets": een tijdstip dat niet klopt, volgen dat geen waar of onwaar is, geen datum of geen invoer zijn altijd een fout (ook bij een actie die niet herhaalt of niet bestaat); een lijst, map of context geeft niets, net als een record dat er (nog) niet is of onvolledig is (besluit 24-1); bij een actie die herhaalt is een volgende datum die ongeldig is, een andere vorm heeft of gelijk is aan de datum een fout (ook bij de grens van drie)', () => {
+controle('afronden, fouten van de aanroeper en "niets": een tijdstip dat niet klopt, volgen dat geen waar of onwaar is, geen datum of geen invoer zijn altijd een fout (ook bij een actie die niet herhaalt of niet bestaat); een lijst, map of context geeft niets, net als een record dat er (nog) niet is of onvolledig is (besluit 24-1); een volgende datum in de invoer telt niet meer: de kern rekent hem zelf uit', () => {
   const st = actieMet({}, [nieuw('abe.2026.2026.2026', 'item', { datum: '2027', herhaal: 'jaar' }, 4), zet('abo', 'datum', '2026-12-31', 5), nieuw('abg', 'item', {}, 6), nieuw('mpa', 'map', {}, 7), nieuw('cxa', 'context', {}, 8)]);
-  const goed = { datum: '2026-12-31', volgende: '2027-01-31', klaar: T1, volg: false }, met = (o) => Object.assign({}, goed, o);
+  const goed = { datum: '2026-12-31', klaar: T1, volg: false }, met = (o) => Object.assign({}, goed, o);
   const f = (id, inv) => ofMelding(() => (herhaalAfronden(st, null, id, inv).handelingen.length ? 'iets' : 'niets'));
-  const DATUM = 'FOUT de volgende datum past niet bij de datum', TIJD = 'FOUT afronden vraagt een tijdstip', ITEM = 'niets', VOLG = 'FOUT volgen is waar of onwaar', KEER = 'FOUT afronden vraagt de datum van deze keer';
+  const DATUM = 'iets', TIJD = 'FOUT afronden vraagt een tijdstip', ITEM = 'niets', VOLG = 'FOUT volgen is waar of onwaar', KEER = 'FOUT afronden vraagt de datum van deze keer';
   return gelijk([f('nix', goed), f(undefined, goed), f('abo', goed), f('lsa', goed), f('mpa', goed), f('cxa', goed), f('abc', met({ klaar: '2026-12-21' })), f('abc', met({ klaar: 7 })), f('abc', met({ klaar: '2026-02-30T10:00' })), f('abc', met({ volg: 1 })), f('abc', met({ volg: undefined })),
     f('abc', met({ datum: undefined })), f('abc', met({ datum: 20261231 })), f('abg', met({ datum: 20261231 })), f('nix', met({ datum: 5 })), f('nix', met({ klaar: 'x' })), f('lsa', met({ volg: 'ja' })), f('abc'), f('abc', null), f('abc', 'x'),
     f('abc', met({ volgende: '2027-01' })), f('abc', met({ volgende: '2027-02-30' })), f('abc', met({ volgende: null })), f('abc', met({ volgende: ['2027-01-31'] })), f('abc', met({ volgende: '2026-12-31' })), f('abc', met({ datum: '2026-01-01', volgende: '2026-12-31' })),
@@ -1886,7 +2007,7 @@ controle('terugtikken van de laatste keer: het gedane item gaat weg en de actie 
   const uit = [];
   for (const [v, volgende] of [[{}, '2027-01-31'], [{}, '2027-02-28'], [{ maanddag: '31', datum: '2027-02-28' }, '2027-03-31'], [{ herhaal: 'week' }, '2027-01-07'], [{ datum: '2026-K4', herhaal: 'jaar' }, '2027-K4'], [{ herhaalNa: '1', maanddag: '30' }, '2027-01-21']]) {
     const st = actieMet(v), voor = velden(st, 'abc', ['datum', 'maanddag', 'klaar']), d = veldWaarde(recordVan(st, null, 'abc'), 'datum'), gid = 'abc.' + d;
-    stuur(st, af(st, 'abc', volgende, T1), 100);
+    stuur(st, af(st, 'abc', volgende), 100);
     const hs = herhaalTerug(st, null, gid, { weg: T2 });
     stuur(st, hs, 200);
     if (velden(st, 'abc', ['datum', 'maanddag', 'klaar']) !== voor || veldWaarde(recordVan(st, null, gid), 'weg') !== T2) return 'niet terug bij ' + JSON.stringify(v) + ': ' + velden(st, 'abc', ['datum', 'maanddag', 'klaar']);
@@ -2011,14 +2132,15 @@ controle('een apparaat dat achterloopt: na het binnenhalen opnieuw uitgerekend v
 controle('heen en terug, willekeurig: na afronden en terugtikken van de laatste keer staat de actie weer zoals ervoor, wat er ook op staat; alles wat de kern maakt, geldt bij het lezen', () => {
   const DATUMS = { dag: ['2026-12-31', '2027-01-15', '2027-02-28', '2028-02-29'], week: ['2026-W52', '2026-W53', '2027-W01'], maand: ['2026-12', '2027-01'], kwartaal: ['2026-K4', '2027-K1'], jaar: ['2026', '2027'] };
   for (let i = 0; i < 300; i++) {
-    const zaad = ZAAD * 1000 + 31000 + i, r = toeval(zaad), vorm = r.uit(Object.keys(DATUMS)), d = r.uit(DATUMS[vorm].slice(0, -1)), volgende = r.uit(DATUMS[vorm].filter((x) => x > d));
+    const zaad = ZAAD * 1000 + 31000 + i, r = toeval(zaad), vorm = r.uit(Object.keys(DATUMS)), d = r.uit(DATUMS[vorm].slice(0, -1)), klaar = r.uit([T1, T1, '2027-03-05T10:00', '2028-03-01T08:00', '2026-01-01T00:00']);
     const v = { datum: d, herhaal: r.uit(K.uit.SYNC_HERHAAL_BIJ[vorm]) };
     if (r() < 0.4) v.maanddag = String(1 + r.tot(31));
     if (r() < 0.3) v.herhaalNa = '1';
     if (r() < 0.3) v.uitgesteld = '1';
     if (r() < 0.5) v.notitie = '[' + r.uit([' ', 'x']) + '] een\n[ ] twee';
     const st = actieMet(v, r() < 0.5 ? [vk('abc', [[regelHash('twee'), 1, 1]], 9)] : []), voor = velden(st, 'abc', ['datum', 'maanddag', 'klaar', 'herhaal']), tekst0 = tekstMetGetoond(recordVan(st, null, 'abc'));
-    stuur(st, af(st, 'abc', volgende, T1, r() < 0.5), 100, r.uit([P1, P2]));
+    const volgende = herhaalVolgende(d, v.herhaal, klaar.slice(0, 10), v.maanddag || '', v.herhaalNa === '1'); if (!(volgende > d) || periodeVorm(volgende) !== vorm) return 'ZAAD=' + zaad + ': de volgende keer ' + volgende + ' ligt niet na ' + d;
+    stuur(st, af(st, 'abc', volgende, klaar, r() < 0.5), 100, r.uit([P1, P2]));
     const g = recordVan(st, null, 'abc.' + d);
     if (!isAfgerond(g) || tekstMetGetoond(g) !== tekst0 || veldWaarde(recordVan(st, null, 'abc'), 'datum') !== volgende || keerAlGedaan(st, null, 'abc')) return 'ZAAD=' + zaad + ': het gedane item klopt niet';
     stuur(st, herhaalTerug(st, null, 'abc.' + d, { weg: T2 }), 200, r.uit([P1, P2]));
@@ -2148,9 +2270,9 @@ function genHerhaal(r) {
   return { ruw, IDS: IDS.concat(['nix']) };
 }
 controle('kern tegen de onafhankelijke referentie, herhalen: herhaalt, isAfgerond, "al gedaan", afronden, terugtikken en herhalen uitzetten geven op willekeurige standen dezelfde uitkomst, dezelfde handelingen en dezelfde fouten', () => {
-  const INVOER = [{ volgende: '2027-01-31', klaar: T1, volg: false }, { volgende: '2027-02-28', klaar: T3, volg: true }, { volgende: '2027-W02', klaar: T1, volg: true }, { volgende: '2027-01', klaar: T1, volg: false },
-    { volgende: '2027-K1', klaar: T1, volg: false }, { volgende: '2027', klaar: T1, volg: true }, { volgende: '2027-01-31', klaar: 'x', volg: false }, { volgende: '2027-01-31', klaar: T1 }, { volgende: 7, klaar: T1, volg: true },
-    { datum: '2026-12-31', volgende: '2027-01-31', klaar: T1, volg: false }, { datum: 5, volgende: '2027-01-31', klaar: T1, volg: false }, null];
+  const INVOER = [{ klaar: T1, volg: false }, { klaar: T3, volg: true }, { klaar: '2027-03-05T10:00', volg: true }, { klaar: '2028-02-29T12:00', volg: false }, { klaar: '2026-01-01T00:00', volg: false }, { klaar: '2027-01-31T23:59', volg: true },
+    { klaar: '2031-06-30T23:59', volg: false }, { klaar: 'x', volg: false }, { klaar: T1 }, { volgende: 7, klaar: T1, volg: true }, { volgende: '2030-01-31', klaar: T1, volg: true },
+    { datum: '2026-12-31', klaar: T1, volg: false }, { datum: 5, klaar: T1, volg: false }, null];
   const tel = { af: 0, leeg: 0, gewoon: 0, anders: 0, uit: 0, vink: 0, gedaan: 0, vt: 0, open: 0 };
   for (let i = 0; i < 400; i++) {
     const zaad = ZAAD * 1000 + 32000 + i, g = genHerhaal(toeval(zaad)), st = standVan(g.ruw), rf = REF.stand(REF.leesLog(g.ruw, P1).geldig);
@@ -2348,10 +2470,10 @@ controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodr
     foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
   'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
 });
-controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 47 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 49 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
   const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
   for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
-  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [50, 50, 2, 1, 47, 2, 1].join());
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [52, 52, 2, 1, 49, 2, 1].join());
 });
 controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
   const st = LOS.standNieuw();
@@ -3136,7 +3258,7 @@ controle('samenpersen verandert de uitkomst niet (AB, AI9, AJ1): op 150 willekeu
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
-  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij', 'wachtrijPers', 'wachtrijVoort'];
+  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij', 'wachtrijPers', 'wachtrijVoort', 'herhaalVolgende'];
 controle('twee vinks en een vink van een ander toestel ertussen (AJ1, besluit 27-1): eerst het ene vakje, een dag later het andere; een ander toestel zet het eerste vakje daartussen aan en weer uit; de twee regels blijven twee en de uitkomst is die van regel voor regel', () => {
   const basis = [{ a: 'nieuw', id: 'lsa', s: 'lijst', v: {}, h: 1 }, { a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', naam: 'Paklijst', notitie: '[ ] paspoort\n[ ] oplader' }, h: 90 }], UUR = 3600000;
   const st0 = () => { const st = standNieuw(); standBijwerken(st, rondeVan(st, handelingenLees(basis, P2).hs)); return st; };

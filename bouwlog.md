@@ -2534,3 +2534,33 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   de eerste ronde liet er drie over (twee wezen op de overbodige telling, één op een overbodige vergelijking; de
   code is weg), daarna alle gevangen. De andere 964 zijn niet opnieuw gedraaid (afspraak: één keer aan het eind
   van de opslagstap).
+
+## 18ji — 1352967-004: synckern, stap 2c-1: de volgende keer in de kern (23 dec)
+- Besluit 4 van besluiten-opslag2.md (advies H1 van review 27, keuze C): de kern rekent de volgende keer van een
+  herhalende actie zelf uit, in plaats van hem van de app te krijgen. Opnieuw uitrekenen na het ophalen (stap 2c)
+  wordt daarmee één zuivere functie van de kern. Regeltabel 6.18, hoofdstuk AK.
+- Nieuw in de kern: `herhaalVolgende(datum, herhaal, vandaag, maanddag, na)`. Rekent met kale kalenderdagen (een
+  dag is een geheel getal), zonder de datumfunctie van de browser, zonder klok en zonder tijdzone. Rekent direct
+  uit hoeveel stappen er nodig zijn, niet stap voor stap.
+- Afronden vraagt geen volgende datum meer: de invoer is de datum die je zag, het tijdstip en volgen. "Vandaag" is
+  de dag van dat tijdstip, zodat dezelfde aanroep later en op een ander toestel dezelfde uitkomst geeft.
+- Een keer die al gedaan is, wordt overgeslagen. De regels vroegen dat al van de app (Z12); de nabouwer wees erop
+  dat het nu nergens meer gebeurde en de actie dan vast kwam te staan op een keer waar afronden niets doet.
+- Twee bewuste verschillen met de schermen van nu (die rekenen tot stap D zelf): bij herhalen na afronden, te
+  vroeg gedaan, gaf de app dezelfde of een eerdere periode; de kern gaat dan naar de volgende keer van het vaste
+  schema. En een actie die meer dan duizend stappen achterloopt krijgt in de app een datum in het verleden, in de
+  kern de eerste keer die niet voorbij is.
+- Bewijs dat de som klopt, drie keer onafhankelijk: tegen de rekensom van de app op 20.000 gevallen (16.291
+  gelijk, 3.348 keer het eerste verschil, 330 keer het tweede, geen ander verschil); tegen een eenvoudige
+  uitwerking in de test die stap voor stap zoekt (20.000 gevallen); en tegen de nabouwer, die alleen de regels
+  las en zonder datumfunctie bouwde (30.000 gevallen, jaren 1 tot 9999, ook ongeldige invoer en fouten). De
+  nabouwer vergeleek zijn uitwerking zelf nog met een tweede. Afronden: kern en nabouwer gelijk op 7.155
+  afrondingen.
+- De nabouwer gaf 21 opmerkingen (referentie-ak/verslag.md). Verwerkt: het overslaan, en vijf verduidelijkingen
+  in AK2. Niet veranderd, wel genoteerd: gedrag dat de app nu ook heeft (bij herhalen na afronden schuift de dag
+  van de maand mee met de dag waarop je afrondt; een dag van vandaag is voorbij, een week die loopt niet).
+- 345 controles (was 337): acht nieuw; negen aangepast, omdat een test de volgende datum niet meer kan opgeven.
+  Een test die een bepaalde volgende keer wil, kiest nu de dag van afronden die daarbij hoort.
+- Mutaties van de kern: 1.269 (was 1.184): 88 nieuw voor de rekensom en het overslaan; drie over de oude controle op de volgende
+  datum vervielen. De nieuwe en de 20 geraakte zijn gedraaid en gevangen (één nieuwe bleek geen verschil te maken
+  en is weggehaald); de rest is niet opnieuw gedraaid (afspraak).

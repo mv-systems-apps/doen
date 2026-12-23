@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-L/mqwBG/THcmFEbw0ImovP18tpsFcWz9XKT23twMWWs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-deHYZjc60/iJA14UdUnrXptCcircZgzTMWo/Ahxl6T8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352967-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352967-004</div>
   </section>
 </main>
 
@@ -3161,7 +3161,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    patronen van id, veldnaam en waarde, het lezen van een logbestand (met formaat en regelversie), de klok (de
    voorlopige hlc en het begrenzen), en het toepassen van `nieuw`, `zet`, `noem`,
    `vink` en `volgorde`, met de rekenregels voor vakjes in een notitie, de boom (wat staat waar), herhalen (de
-   handelingen van afronden en terugtikken), de vorm waarin een record op het toestel staat (schrijven, en de
+   handelingen van afronden en terugtikken, en de volgende keer, gerekend met kale kalenderdagen), de vorm
+   waarin een record op het toestel staat (schrijven, en de
    maakfunctie die bij het laden alles nakijkt) en de wachtrij: de eigen handelingen die nog niet verstuurd zijn
    (lezen, schrijven, een regel erbij, de voorlopige sleutels, en het samenpersen van regels die samen één
    handeling kunnen zijn).
@@ -3189,7 +3190,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
    gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
    wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
-   wachtrijVoort.
+   wachtrijVoort, herhaalVolgende.
    Toestand: geen gegevens van de gebruiker. Wel zeven merktekens waaraan de kern herkent wat hij zelf gemaakt heeft:
    een gelezen handeling (een WeakSet), een record (een eigen veld van de klasse), en een stand, een ronde, een
    wachtlaag, een boom en een wachtrij (elk een WeakMap van het kaartje naar de inhoud); en per stand hooguit één
@@ -4351,7 +4352,7 @@ function boomKinderen(kaart, knoop, laag) {
    De app roept zo'n functie opnieuw aan als er iets is binnengekomen terwijl de wijziging nog wachtte: de uitkomst
    hoort dan bij de nieuwe stand. Is de wijziging intussen niet meer nodig of niet meer mogelijk (de keer is al
    gedaan, het record is er nog niet), dan komt er een lege rij uit, geen fout. Een fout is er alleen voor wat de
-   aanroeper zelf verkeerd doet. De kern rekent geen datums uit: de volgende keer krijgt hij van de app. */
+   aanroeper zelf verkeerd doet. De volgende keer rekent de kern zelf uit (herhaalVolgende), met kale kalenderdagen. */
 /* Welke herhaling past bij welke vorm van de datum; gelijk aan HERHAAL_BIJ van de schermen (een kerntest bewaakt dat). */
 const SYNC_HERHAAL_BIJ = {
   dag: SYNC_HERHAAL,
@@ -4360,6 +4361,86 @@ const SYNC_HERHAAL_BIJ = {
   kwartaal: ['kwartaal', 'halfjaar', 'jaar'],
   jaar: ['jaar']
 };
+/* Rekenen met dagen zonder klok en zonder tijdzone: een dag is een geheel getal (0 = 1970-01-01, een donderdag).
+   dagNr en dagUitNr zijn elkaars omgekeerde voor elke dag van de gregoriaanse kalender vanaf het jaar 1. */
+function dagNr(j, m, d) {
+  const y = m <= 2 ? j - 1 : j, eeuw = Math.floor(y / 400), rest = y - eeuw * 400;
+  const inJaar = Math.floor((153 * (m > 2 ? m - 3 : m + 9) + 2) / 5) + d - 1;
+  return eeuw * 146097 + rest * 365 + Math.floor(rest / 4) - Math.floor(rest / 100) + inJaar - 719468;
+}
+function dagUitNr(nr) {
+  const z = nr + 719468, eeuw = Math.floor(z / 146097), d = z - eeuw * 146097;
+  const y = Math.floor((d - Math.floor(d / 1460) + Math.floor(d / 36524) - Math.floor(d / 146096)) / 365);
+  const inJaar = d - (365 * y + Math.floor(y / 4) - Math.floor(y / 100)), mp = Math.floor((5 * inJaar + 2) / 153);
+  const m = mp < 10 ? mp + 3 : mp - 9;
+  return [y + eeuw * 400 + (m <= 2 ? 1 : 0), m, inJaar - Math.floor((153 * mp + 2) / 5) + 1];
+}
+function dagNrVan(dag) { return dagNr(+dag.slice(0, 4), +dag.slice(5, 7), +dag.slice(8, 10)); }
+function cijfers(n, breedte) { return String(n).padStart(breedte, '0'); }
+function maandLaatste(j, m) { return m === 2 ? (schrikkel(j) ? 29 : 28) : [4, 6, 9, 11].indexOf(m) !== -1 ? 30 : 31; }
+/* De maandag van een dag, en de ISO-week waarin een dag valt (de week van de donderdag telt voor het jaar). */
+function maandagVan(nr) { return nr - (((nr + 3) % 7) + 7) % 7; }
+function weekVanNr(nr) {
+  const donderdag = maandagVan(nr) + 3, j = dagUitNr(donderdag)[0];
+  return cijfers(j, 4) + '-W' + cijfers(Math.floor((donderdag - dagNr(j, 1, 1)) / 7) + 1, 2);
+}
+/* Een maand als geheel getal (jaar keer 12 plus de maand vanaf 0), en de dag in die maand die het dichtst onder of
+   op de gewenste dag ligt: de 31e wordt in een korte maand de laatste dag. */
+function dagInMaand(maandNr, wens) {
+  const j = Math.floor(maandNr / 12), m = maandNr - j * 12 + 1;
+  return dagNr(j, m, Math.min(wens, maandLaatste(j, m)));
+}
+const SYNC_HERHAAL_MAANDEN = { maand: 1, kwartaal: 3, halfjaar: 6, jaar: 12 };
+/* De periode van een soort waarin een dag valt, als tekst; '' als het jaar boven 9999 komt. */
+function periodeVanDagNr(nr, soort) {
+  const [j, m, d] = dagUitNr(nr), maand = '-' + cijfers(m, 2), kwartaal = '-K' + (Math.floor((m - 1) / 3) + 1);
+  const rest = soort === 'jaar' ? '' : soort === 'kwartaal' ? kwartaal : soort === 'maand' ? maand : maand + '-' + cijfers(d, 2);
+  const tekst = soort === 'week' ? weekVanNr(nr) : cijfers(j, 4) + rest;
+  return periodeVorm(tekst) === soort ? tekst : '';
+}
+/* De eerste keer na `datum` in stappen van `herhaal` die op de dag `vandaag` niet al voorbij is. Een vaste dag is
+   ook vandaag voorbij (te laat gedaan komt hij niet meteen weer open te staan); een week, maand, kwartaal of jaar
+   die nog loopt niet. wens is de gewenste dag van de maand (alleen bij een dag die niet per week herhaalt). */
+function vasteKeer(soort, datum, herhaal, vandaag, wens) {
+  const na = (afstand, stap) => Math.max(1, Math.ceil(afstand / stap)), j = +datum.slice(0, 4);
+  if (soort === 'dag') {
+    const d = dagNrVan(datum);
+    if (herhaal === 'week') return periodeVanDagNr(d + 7 * na(vandaag + 1 - d, 7), 'dag');
+    const stap = SYNC_HERHAAL_MAANDEN[herhaal], van = j * 12 + +datum.slice(5, 7) - 1, v = dagUitNr(vandaag);
+    const n = na(v[0] * 12 + v[1] - 1 - van, stap), keer = dagInMaand(van + n * stap, wens);
+    return periodeVanDagNr(keer > vandaag ? keer : dagInMaand(van + (n + 1) * stap, wens), 'dag');
+  }
+  if (soort === 'week') {
+    const maandag = maandagVan(dagNr(j, 1, 4)) + 7 * (+datum.slice(6) - 1);
+    return periodeVanDagNr(maandag + 7 * na(vandaag - 6 - maandag, 7), 'week');
+  }
+  /* Een maand, kwartaal of jaar: tellen in maanden; de periode waarin vandaag valt is nog niet voorbij. */
+  const breed = soort === 'maand' ? 1 : soort === 'kwartaal' ? 3 : 12, v = dagUitNr(vandaag), stap = SYNC_HERHAAL_MAANDEN[herhaal];
+  const van = soort === 'maand' ? j * 12 + +datum.slice(5, 7) - 1 : soort === 'kwartaal' ? j * 12 + 3 * (+datum.slice(6) - 1) : j * 12;
+  const doel = Math.floor((v[0] * 12 + v[1] - 1) / breed) * breed;
+  return periodeVanDagNr(dagInMaand(van + na(doel - van, stap) * stap, 1), soort);
+}
+/* De volgende keer van een herhalende actie die op de dag `vandaag` wordt afgerond. datum en herhaal zijn die van
+   de actie, maanddag haar veld `maanddag` ('' of 1 t/m 31), na zegt of ze herhaalt vanaf het afronden (herhaalNa).
+   Vast schema: vasteKeer. Na afronden: één stap na vandaag, en bij een week, maand, kwartaal of jaar de periode
+   waarin die dag valt; ligt dat niet na `datum` (vroeg afgerond), dan het vaste schema, zodat de actie altijd
+   naar een latere keer gaat. Geeft '' als datum en herhaal niet bij elkaar passen, of als de volgende keer na het
+   jaar 9999 valt. */
+function herhaalVolgende(datum, herhaal, vandaag, maanddag, na) {
+  if (periodeVorm(vandaag) !== 'dag') syncFout('gebruik', 'de volgende keer vraagt de dag van afronden');
+  const dagGoed = maanddag === '' || (typeof maanddag === 'string' && /^([1-9]|[12]\d|3[01])$/.test(maanddag));
+  if (!dagGoed) syncFout('gebruik', 'de dag van de maand is leeg of 1 t/m 31');
+  if (typeof na !== 'boolean') syncFout('gebruik', 'na afronden is waar of onwaar');
+  const soort = periodeVorm(datum), passend = SYNC_HERHAAL_BIJ[soort];
+  if (!passend || passend.indexOf(herhaal) === -1) return '';
+  const v = dagNrVan(vandaag), wens = soort === 'dag' && herhaal !== 'week' ? +(maanddag || datum.slice(8, 10)) : 0;
+  if (na) {
+    const [j, m, d] = dagUitNr(v), stap = herhaal === 'week' ? v + 7 : dagInMaand(j * 12 + m - 1 + SYNC_HERHAAL_MAANDEN[herhaal], d);
+    const keer = periodeVanDagNr(stap, soort);
+    if (keer === '' || keer > datum) return keer;
+  }
+  return vasteKeer(soort, datum, herhaal, v, wens);
+}
 function isItem(record) { return isVolledig(record) && gewoonVeld(record, 'soort') === 'item'; }
 /* Een lege herhaling past bij geen enkele vorm, en een ongeldige datum heeft geen vorm. */
 function herhaalt(record) {
@@ -4397,8 +4478,8 @@ function afrondStaart(uit, actie, volg) {
   return herhaalUitkomst(uit, '');
 }
 const SYNC_NIETS = herhaalUitkomst(SYNC_LEEG, '');
-/* Een actie afronden. invoer: { datum, volgende, klaar, volg }; datum is de keer die de gebruiker zag, volgende de
-   volgende datum voor de keer waar de actie nu op staat. Is de keer die de gebruiker zag al gedaan (elders
+/* Een actie afronden. invoer: { datum, klaar, volg }; datum is de keer die de gebruiker zag. De volgende keer
+   rekent de kern uit (herhaalVolgende) voor de keer waar de actie nu op staat, vanaf de dag van `klaar`. Is de keer die de gebruiker zag al gedaan (elders
    afgerond), dan vervalt de afronding. Herhaalt de actie, dan komt er een gedaan item met het id van de actie, een
    punt en de datum waar de actie nu op staat (is de datum elders verzet, dan is dat de keer die afgerond wordt), en
    gaat de actie naar de volgende keer. Twee profielen die dezelfde keer afronden, maken hetzelfde id. Staat de
@@ -4417,11 +4498,19 @@ function herhaalAfronden(stand, laag, id, invoer) {
   if (!herhaalt(actie)) return gewoonVeld(actie, 'klaar') === '' ? afrondStaart([zetVan(id, 'klaar', inv.klaar)], actie, inv.volg) : SYNC_NIETS;
   const datum = gewoonVeld(actie, 'datum'), herhaal = gewoonVeld(actie, 'herhaal');
   if (keerGedaan(stand, laag, id, datum)) return SYNC_NIETS;
-  if (periodeVorm(inv.volgende) !== periodeVorm(datum) || inv.volgende === datum) syncFout('gebruik', 'de volgende datum past niet bij de datum');
-  /* Geen plaats meer voor nog een datum in het id: een gewone afronding, en het item herhaalt niet verder. */
-  if (id.split('.').length === SYNC_MAX_DIEP) return afrondStaart([zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', inv.klaar)], actie, inv.volg);
+  const maanddagNu = gewoonVeld(actie, 'maanddag'), na = gewoonVeld(actie, 'herhaalNa') === '1', dagKlaar = inv.klaar.slice(0, 10);
+  let volgende = herhaalVolgende(datum, herhaal, dagKlaar, maanddagNu, na);
+  /* Een keer die al gedaan is, wordt overgeslagen (dat kan als de datum eerder vooruit en weer terug is gezet):
+     anders bleef de actie staan op een keer waar afronden niets meer doet. Telkens één stap verder; bij een vast
+     schema met de gewenste dag, bij herhalen na afronden met de dag van de keer zelf. */
+  const stapWens = na || periodeVorm(datum) !== 'dag' ? '' : maanddagNu || dagVanMaand(datum);
+  while (volgende !== '' && keerGedaan(stand, laag, id, volgende)) volgende = herhaalVolgende(volgende, herhaal, dagKlaar, stapWens, false);
+  /* Geen plaats meer voor nog een datum in het id, of geen volgende keer meer (na het jaar 9999): een gewone
+     afronding, en het item herhaalt niet verder. */
+  const stopt = id.split('.').length === SYNC_MAX_DIEP || volgende === '';
+  if (stopt) return afrondStaart([zetVan(id, 'herhaal', ''), zetVan(id, 'klaar', inv.klaar)], actie, inv.volg);
   /* De gewenste dag van de maand: alleen op een dag en niet per week. Het gedane item onthoudt hem voor terugtikken. */
-  const wens = periodeVorm(datum) === 'dag' && herhaal !== 'week' ? gewoonVeld(actie, 'maanddag') || dagVanMaand(datum) : '';
+  const wens = periodeVorm(datum) === 'dag' && herhaal !== 'week' ? maanddagNu || dagVanMaand(datum) : '';
   const gedaanId = id + '.' + datum, gedaan = recordVan(stand, laag, gedaanId), notitie = tekstMetGetoond(actie);
   const v = { naam: veldWaarde(actie, 'naam'), notitie, datum, klaar: inv.klaar, weg: '', volg: inv.volg ? '1' : '', van: id };
   v.herhaalde = herhaal; v.herhaal = ''; v.maanddag = wens;
@@ -4436,13 +4525,13 @@ function herhaalAfronden(stand, laag, id, invoer) {
      vorige afronding neerzette verdwijnt, en wat de gebruiker zelf op het gedane item schreef, blijft als andere
      versie staan. */
   if (vorige) { nieuw.vt = {}; for (const veld of Object.keys(v)) if (isTekstveld(veld)) nieuw.vt[veld] = [sleutelTekst(vorige)]; }
-  const uit = [nieuw, zetVan(id, 'klaar', inv.klaar), zetVan(id, 'datum', inv.volgende)];
+  const uit = [nieuw, zetVan(id, 'klaar', inv.klaar), zetVan(id, 'datum', volgende)];
   if (gedaan) {
     const k = vinkBijOpslaan(notitie, vakjesBasis(gedaan));
     for (let i = 0; i < k.length; i += SYNC_MAX_VAKJES) uit.push({ a: 'vink', id: gedaanId, k: k.slice(i, i + SYNC_MAX_VAKJES) });
   }
-  const maanddag = wens && gewoonVeld(actie, 'herhaalNa') !== '1' && dagVanMaand(inv.volgende) !== wens ? wens : '';
-  if (maanddag !== gewoonVeld(actie, 'maanddag')) uit.push(zetVan(id, 'maanddag', maanddag));
+  const maanddag = wens && gewoonVeld(actie, 'herhaalNa') !== '1' && dagVanMaand(volgende) !== wens ? wens : '';
+  if (maanddag !== maanddagNu) uit.push(zetVan(id, 'maanddag', maanddag));
   if (gewoonVeld(actie, 'uitgesteld')) uit.push(zetVan(id, 'uitgesteld', ''));
   return herhaalUitkomst(uit, datum);
 }
@@ -5066,7 +5155,7 @@ return Object.freeze({
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
-  wachtrijVoort
+  wachtrijVoort, herhaalVolgende
 });
 })();
 /* == einde Synckern == */
