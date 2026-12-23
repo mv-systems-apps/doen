@@ -2564,3 +2564,47 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Mutaties van de kern: 1.269 (was 1.184): 88 nieuw voor de rekensom en het overslaan; drie over de oude controle op de volgende
   datum vervielen. De nieuwe en de 20 geraakte zijn gedraaid en gevangen (één nieuwe bleek geen verschil te maken
   en is weggehaald); de rest is niet opnieuw gedraaid (afspraak).
+
+## 18jj — 1352967-005: synckern, stap 2c: opnieuw uitrekenen (23 dec)
+- Gebouwd in de kern (regeltabel 6.19, hoofdstuk AL; werkt Z10 uit, met de besluiten 3, 5, 6 en 7 van
+  besluiten-opslag2.md): `wachtrijOpnieuw` rekent na het ophalen elke wachtende afronding, terugtik en "herhalen
+  uit" opnieuw uit tegen de stand plus wat ervoor wacht. Wat verandert en alles erachter krijgt de klok van het
+  moment van synchroniseren (besluit 20-1); wat ervoor staat blijft precies zo.
+- Wat de gebruiker ervan merkt. Is de datum elders verzet, dan geldt de afronding voor de keer waar de actie nu
+  op staat. Is dezelfde keer elders al afgerond, dan verdwijnt de eigen afronding en komt wat je in het gedane
+  item typte op het item van het andere toestel, als andere versie. Wordt het gedane item niet meer gemaakt, dan
+  komt wat erin getypt is in `nietGelukt`, met de tekst erbij (besluit 6 en 23-5). Afronden en terugtikken met
+  niets ertussen vallen weg (besluit 3).
+- De nrs van de wachtrij hoeven niet meer op te lopen (besluit 5): een regel die blijft houdt zijn nr, een extra
+  regel krijgt een nieuw nr achteraan. De volgorde van de wachtrij is die van de rij.
+- Nieuw: `wachtrijVorm`, de handelingen van afronden, terugtikken en herhalen uit in de vorm voor
+  `wachtrijErbij`. De `datum` van een aanroep mag leeg zijn (een actie zonder datum).
+- De nabouwer vond in mijn eerste versie van de regels zes echte problemen; alle zes zijn opgelost en staan als
+  test vast: nog eens uitrekenen gaf weer iets nieuws (nu wordt de gang herhaald tot er niets verandert); een
+  wachtrij die ongeldig werd doordat een regel verwees naar een `nieuw` die een link niet meer zette; tekst die
+  op een onzichtbaar, onvolledig record terechtkwam als een volgorde dat record noemde; een terugtik die bleef of
+  verdween naar gelang wat er toevallig tussen stond (nu vervalt de terugtik van een afronding die verviel altijd
+  mee); een afronding die stil verdween terwijl het item geen actie meer was (nu gemeld); en, buiten deze stap:
+  afronden, een link op de actie zetten, terugtikken en weer afronden werd door `wachtrijErbij` geweigerd.
+  De eigen eigenschapstest had de eerste al gevonden; de andere vijf niet, omdat de generator geen links en geen
+  volgorde met een gedaan item had. Die zitten er nu in.
+- Een keuze van de bouwer waar de eigenaar iets van kan vinden: rondde een ander toestel dezelfde keer ook af,
+  en tikte je de eigen afronding daarna terug, dan vervallen de eigen afronding en de terugtik allebei en blijft
+  de keer gedaan (het afvinken van het andere toestel staat). Zonder melding.
+- Bewijs. Op 300 willekeurige sessies (ruim 2.200 keer opnieuw uitrekenen, 232 keer met een verandering): de
+  wachtrij blijft geldig, nog eens uitrekenen geeft niets nieuws, alles vóór de eerste verandering staat er
+  precies zo, geen gewone regel verdwijnt stil, geen regel komt op een record dat er niet is; en de nabouwer geeft
+  elke keer precies dezelfde wachtrij en dezelfde `nietGelukt`. De nabouwer draaide zelf ruim 37.000 toneeltjes
+  zonder tegenvoorbeeld.
+- Snelheid, gemeten (node, de bouwmachine; niet de telefoon), 2.000 wachtende regels waaronder 40 afrondingen:
+  60 tot 90 ms als er niets verandert, rond 145 ms als alles opnieuw moet; zonder afronding in de wachtrij 0,1 ms.
+  Dit is bewust de eenvoudige variant: per wachtende afronding wordt de wachtende laag opnieuw opgebouwd. Bij een
+  gewone wachtrij (tientallen regels) is dat een paar milliseconden per ronde. Prestatienorm 14 bewaakt 400 ms.
+- 360 controles (was 345): vijftien nieuw. Eén tijdnorm viel één keer om op bun terwijl de machine ook mutaties
+  draaide; opnieuw gedraaid groen.
+- Mutaties van de kern: 1.372 (was 1.269): 101 nieuw voor opnieuw uitrekenen en de vorm; de wachtrij 156 (was
+  154). Gedraaid: 133 in de eerste ronde, 30 bleven over. Elf wezen op code die niets deed (een bijgehouden
+  verzameling nrs die niemand las, drie controles die altijd waar waren) of op een fout zonder verschil; die code
+  en die mutaties zijn weg. Voor de andere negentien zijn tests bijgekomen. Tweede ronde 37: twee over, beide
+  zonder verschil in uitkomst (weg, met een vereenvoudiging). Derde ronde: alle gevangen. De rest van de kern is
+  niet opnieuw gedraaid (afspraak).
