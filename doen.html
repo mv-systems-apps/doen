@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-v9FKclxdg1uOM267P2KS0ES45cDy14UgNDChreP03Es='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-dIGV4yJsPM4QqQQ7eOukQh+nZRC2h50lp+OI5pTvHPo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352967-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352967-008</div>
   </section>
 </main>
 
@@ -3190,7 +3190,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
    gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
    wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
-   wachtrijVoort, herhaalVolgende, wachtrijOpnieuw, wachtrijVorm.
+   wachtrijVoort, herhaalVolgende, wachtrijOpnieuw, wachtrijVorm, wachtrijTerugtik.
    Toestand: geen gegevens van de gebruiker. Wel zeven merktekens waaraan de kern herkent wat hij zelf gemaakt heeft:
    een gelezen handeling (een WeakSet), een record (een eigen veld van de klasse), en een stand, een ronde, een
    wachtlaag, een boom en een wachtrij (elk een WeakMap van het kaartje naar de inhoud); en per stand hooguit één
@@ -4488,6 +4488,16 @@ const SYNC_NIETS = herhaalUitkomst(SYNC_LEEG, '');
    Geeft { handelingen, keer }: keer is de datum van de keer waarvoor een gedaan item is gemaakt, anders ''. De
    wachtrij onthoudt die in plaats van de datum die de gebruiker zag: dezelfde aanroep geeft dan een tweede keer
    niets. */
+/* De keer waar een actie na het afronden van de keer `datum` op komt te staan ('' als er geen meer is). Een keer
+   die al gedaan is, wordt overgeslagen (dat kan als de datum eerder vooruit en weer terug is gezet): anders bleef
+   de actie staan op een keer waar afronden niets meer doet. Telkens één stap verder; bij een vast schema met de
+   gewenste dag, bij herhalen na afronden met de dag van de keer zelf. */
+function keerNa(stand, laag, id, datum, herhaal, dagKlaar, maanddagNu, na) {
+  let volgende = herhaalVolgende(datum, herhaal, dagKlaar, maanddagNu, na);
+  const stapWens = na || periodeVorm(datum) !== 'dag' ? '' : maanddagNu || dagVanMaand(datum);
+  while (volgende !== '' && keerGedaan(stand, laag, id, volgende)) volgende = herhaalVolgende(volgende, herhaal, dagKlaar, stapWens, false);
+  return volgende;
+}
 function herhaalAfronden(stand, laag, id, invoer) {
   const inv = invoer && typeof invoer === 'object' ? invoer : {};
   if (typeof inv.klaar !== 'string' || !tijdstipGeldig(inv.klaar)) syncFout('gebruik', 'afronden vraagt een tijdstip');
@@ -4499,12 +4509,7 @@ function herhaalAfronden(stand, laag, id, invoer) {
   const datum = gewoonVeld(actie, 'datum'), herhaal = gewoonVeld(actie, 'herhaal');
   if (keerGedaan(stand, laag, id, datum)) return SYNC_NIETS;
   const maanddagNu = gewoonVeld(actie, 'maanddag'), na = gewoonVeld(actie, 'herhaalNa') === '1', dagKlaar = inv.klaar.slice(0, 10);
-  let volgende = herhaalVolgende(datum, herhaal, dagKlaar, maanddagNu, na);
-  /* Een keer die al gedaan is, wordt overgeslagen (dat kan als de datum eerder vooruit en weer terug is gezet):
-     anders bleef de actie staan op een keer waar afronden niets meer doet. Telkens één stap verder; bij een vast
-     schema met de gewenste dag, bij herhalen na afronden met de dag van de keer zelf. */
-  const stapWens = na || periodeVorm(datum) !== 'dag' ? '' : maanddagNu || dagVanMaand(datum);
-  while (volgende !== '' && keerGedaan(stand, laag, id, volgende)) volgende = herhaalVolgende(volgende, herhaal, dagKlaar, stapWens, false);
+  const volgende = keerNa(stand, laag, id, datum, herhaal, dagKlaar, maanddagNu, na);
   /* Geen plaats meer voor nog een datum in het id, of geen volgende keer meer (na het jaar 9999): een gewone
      afronding, en het item herhaalt niet verder. */
   const stopt = id.split('.').length === SYNC_MAX_DIEP || volgende === '';
@@ -4569,9 +4574,14 @@ function keerErvoor(stand, laag, gedaan, klaarVanActie) {
    item een gewone open actie, zonder herkomst, en blijft de rest onaangeroerd. Is het item intussen al open of
    weggegooid, dan vervalt de terugtik. */
 function herhaalTerug(stand, laag, id, invoer) { return Object.freeze(terugRij(stand, laag, id, invoer)); }
-function terugRij(stand, laag, id, invoer) {
+/* Het tijdstip van een terugtik uit de invoer { weg }; iets anders is een fout van de aanroeper. */
+function terugTijdstip(invoer) {
   const weg = invoer && typeof invoer === 'object' ? invoer.weg : undefined;
   if (typeof weg !== 'string' || !tijdstipGeldig(weg)) syncFout('gebruik', 'terugtikken vraagt een tijdstip');
+  return weg;
+}
+function terugRij(stand, laag, id, invoer) {
+  const weg = terugTijdstip(invoer);
   const gedaan = syncItem(stand, laag, id);
   if (!isAfgerond(gedaan) || !isLevend(gedaan)) return [];
   const van = gewoonVeld(gedaan, 'van'), actie = recordVan(stand, laag, van), datum = gewoonVeld(gedaan, 'datum');
@@ -5268,6 +5278,66 @@ function wachtrijOpnieuw(wachtrij, stand, klokstand, nu) {
   if (!anders) return Object.freeze({ wachtrij, veranderd: false, nietGelukt: SYNC_LEEG });
   return Object.freeze({ wachtrij: wachtrijKaart(profiel, nu1.volgend, nu1.regels), veranderd: true, nietGelukt: Object.freeze(nietGelukt) });
 }
+/* TERUGTIKKEN, EENVOUDIG (regeltabel AM, besluit 13). Een afgevinkte keer terugtikken maakt er een losse open actie
+   van; de herhalende actie loopt door. Eén uitzondering, het vangnet voor per ongeluk afvinken. Het toestel beslist
+   op het moment van tikken, met wat het dan ziet; bij synchroniseren wordt een terugtik niet opnieuw uitgerekend.
+   Het vangnet geldt als het gedane item de laatst afgevinkte keer van een levende herhalende actie is, de actie nog
+   staat waar dat afvinken hem neerzette (herhaling, datum en maanddag), en op het gedane item sinds dat afvinken
+   niets gezet is (geen veld met een hogere sleutel dan `herhaalde`, dat alleen het afvinken zet). Vakjes tellen
+   daarbij niet: afvinken zet ze zelf, na `herhaalde`, als het gedane item er al was. Geeft de actie, of null. */
+function terugVangnet(stand, laag, id, gedaan) {
+  const van = gewoonVeld(gedaan, 'van'), datum = gewoonVeld(gedaan, 'datum'), actie = recordVan(stand, laag, van);
+  if (!isLevend(actie) || !herhaalt(actie) || id !== van + '.' + datum) return null;
+  const herhaal = gewoonVeld(actie, 'herhaal'), klaar = gewoonVeld(gedaan, 'klaar'), gezet = veldSleutel(gedaan, 'herhaalde');
+  if (!gezet || gewoonVeld(gedaan, 'herhaalde') !== herhaal || gewoonVeld(actie, 'klaar') !== klaar) return null;
+  /* Het gedane item onthoudt de gewenste dag van die keer; voor de volgende keer is dat hetzelfde als de maanddag
+     die de actie toen had (die was leeg als de datum zelf op die dag viel). */
+  const wens = gewoonVeld(gedaan, 'maanddag'), na = gewoonVeld(actie, 'herhaalNa') === '1';
+  const volgende = keerNa(stand, laag, van, datum, herhaal, klaar.slice(0, 10), wens, na);
+  const maanddag = wens && !na && volgende && dagVanMaand(volgende) !== wens ? wens : '';
+  if (volgende === '' || gewoonVeld(actie, 'datum') !== volgende || gewoonVeld(actie, 'maanddag') !== maanddag) return null;
+  const later = (veld) => { const s = isVinkveld(veld) ? null : veldSleutel(gedaan, veld); return !!s && sleutelHoger(s, gezet); };
+  if (veldNamen(gedaan).some(later)) return null;
+  return actie;
+}
+/* Het blok van het afvinken dat het gedane item `id` maakte (het blok met een aanroep `af` dat met dat item begint),
+   als dat nog wacht en er zonder gevolgen uit kan: geen
+   latere regel staat op het gedane item of op de actie (een volgorde die het gedane item noemt zet zijn plek, en
+   dan geldt het vangnet al niet). Geeft de wachtrij zonder dat blok (de regels die blijven houden hun nr), of null. */
+function zonderAfvinken(w, id, van) {
+  const blokken = blokkenVan(w.regels);
+  let b = blokken.length - 1;
+  while (b >= 0 && !(blokken[b][0].aanroep && blokken[b][0].aanroep.f === 'af' && blokGedaanId(blokken[b]) === id)) b--;
+  if (b < 0) return null;
+  const raakt = (r) => r.mal.id === id || r.mal.id === van;
+  for (let i = b + 1; i < blokken.length; i++) if (blokken[i].some(raakt)) return null;
+  return wachtrijKaart(w.profiel, w.volgend, [].concat(...blokken.slice(0, b), ...blokken.slice(b + 1)));
+}
+/* Geeft { soort, wachtrij, handelingen }. soort: `niets` (het item is niet afgevinkt of is weg), `geschrapt` (het
+   vangnet, en het afvinken wachtte nog: de wachtrij zonder dat afvinken, er is niets gebeurd), `herhaling` (het
+   vangnet: het gedane item weg, de actie terug op die keer), `dubbel` (de actie staat al open op die keer: alleen
+   het gedane item weg) of `los` (een losse open actie, de herhaling loopt door). De handelingen zijn gewone
+   handelingen: de aanroeper zet ze zonder aanroep in de wachtrij. invoer: { weg }, het tijdstip. */
+function wachtrijTerugtik(wachtrij, stand, klokstand, id, invoer) {
+  const w = moetWachtrij(wachtrij);
+  if (w.isGeperst) syncFout('gebruik', 'terugtikken gaat over de wachtrij zelf, niet over de samengeperste');
+  const weg = terugTijdstip(invoer);
+  const laag = wachtlaagVan(stand, wachtrijHandelingen(wachtrij, klokstand)), gedaan = syncItem(stand, laag, id);
+  const uit = (soort, handelingen, zonder) => Object.freeze({ soort, wachtrij: zonder || wachtrij, handelingen: Object.freeze(handelingen) });
+  if (!isAfgerond(gedaan) || !isLevend(gedaan)) return uit('niets', []);
+  const van = gewoonVeld(gedaan, 'van'), datum = gewoonVeld(gedaan, 'datum'), actie = terugVangnet(stand, laag, id, gedaan);
+  if (actie) {
+    const zonder = zonderAfvinken(w, id, van);
+    if (zonder) return uit('geschrapt', [], zonder);
+    const hs = [zetVan(id, 'weg', weg), zetVan(van, 'klaar', ''), zetVan(van, 'datum', datum)], wens = gewoonVeld(gedaan, 'maanddag');
+    const maanddag = wens && dagVanMaand(datum) !== wens ? wens : '';
+    if (maanddag !== gewoonVeld(actie, 'maanddag')) hs.push(zetVan(van, 'maanddag', maanddag));
+    return uit('herhaling', hs);
+  }
+  const open = recordVan(stand, laag, van);
+  if (isLevend(open) && herhaalt(open) && gewoonVeld(open, 'datum') === datum) return uit('dubbel', [zetVan(id, 'weg', weg)]);
+  return uit('los', van ? [zetVan(id, 'klaar', ''), zetVan(id, 'van', '')] : [zetVan(id, 'klaar', '')]);
+}
 /* Eén gang door de wachtrij: geeft { profiel, volgend, regels } als er iets veranderde, anders null. */
 function opnieuwStap(w, stand, klokstand, klok, gezien, nietGelukt) {
   if (!w.regels.some((r) => r.aanroep)) return null;
@@ -5407,7 +5477,7 @@ return Object.freeze({
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
-  wachtrijVoort, herhaalVolgende, wachtrijOpnieuw, wachtrijVorm
+  wachtrijVoort, herhaalVolgende, wachtrijOpnieuw, wachtrijVorm, wachtrijTerugtik
 });
 })();
 /* == einde Synckern == */

@@ -2655,3 +2655,27 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - 365 controles (was 361). Mutaties van de kern: 1416; de 151 nieuwe en geraakte zijn gedraaid. Zes bleven
   eerst overeind (de noodrem met correctie, drie rond de plek in een lijst, twee rond een blok dat meeschuift en
   een regel verliest); daar zijn tests voor bijgekomen en ze worden nu gevangen.
+
+## 18jm — 1352967-008: synckern, terugtikken eenvoudig, stap 1 (23 dec)
+- Besluit 13 (keuze van de eigenaar): herhalende acties werden te ingewikkeld en daardoor risicovol. Een
+  afgevinkte keer terugtikken maakt er voortaan een losse open actie van; de herhalende actie loopt door. Eén
+  uitzondering, het vangnet voor per ongeluk afvinken: de laatst afgevinkte keer, waarbij de actie nog staat
+  waar het afvinken hem neerzette en op het afgevinkte item niets gezet is, gaat terug met behoud van de
+  herhaling. Ontwerp in terugtik-eenvoudig.md, regels in regeltabel AM.
+- Het ontwerp "weggetikt" (een melding voor tekst in een item dat door een verschoven terugtik werd weggetikt) is
+  gebouwd en dezelfde avond weggegooid, niet vastgelegd: met de nieuwe regel bestaat dat geval niet meer.
+- Nieuw in de kern: `wachtrijTerugtik`. Het toestel beslist op het moment van tikken. Wacht het afvinken nog,
+  dan gaat het uit de wachtrij en is er niets gebeurd; anders komen er gewone handelingen, zonder aanroep.
+  De volgende keer wordt nagerekend met dezelfde functie als bij afvinken (`keerNa`, uit `herhaalAfronden`
+  gehaald).
+- Bewust de eenvoudige weg: bij elke terugtik wordt de wachtlaag van de hele wachtrij gemaakt. Terugtikken doet
+  de gebruiker zelf en zelden.
+- De oude weg (`herhaalTerug`, de aanroep `terug`, wegvallen tegen elkaar, wie het laatst tikte, de tiktijd in
+  de aanroep) staat er nog en gaat er in stap 2 uit.
+- De nabouwer bouwde AM na en vond: het vangnet werkte de tweede keer niet bij een notitie met vakjes (afvinken
+  zet die zelf op een gedaan item dat er al was). Vakjes tellen daarom niet als "iets gezet". Zijn andere
+  vondsten staan in AM9 als bekend.
+- Kern en nabouwer geven op alle voorbeelden en op 690 gevallen (elke herhaling, soort datum, maanddag, vast of
+  na afronden, op tijd of te laat) precies hetzelfde: afvinken en meteen terugtikken geeft de regels van ervoor.
+- 368 controles (was 365). Mutaties van de kern: 1465; de 56 nieuwe en geraakte zijn gedraaid. Tien bleven eerst
+  overeind: drie wezen op overbodige code (weg), voor zeven zijn tests bijgekomen. Alle 56 worden nu gevangen.

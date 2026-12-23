@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.20 (de hoofdstukken A tot
-   en met AL, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.21 (de hoofdstukken A tot
+   en met AM, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -2222,6 +2222,83 @@ function wachtrijOpnieuw(profiel, ruw, stand, klokstand, nu) { return opnieuw(pr
 // gangen) en `geraakt` (de ids die in V kwamen, over alle gangen)
 function wachtrijOpnieuwUitleg(profiel, ruw, stand, klokstand, nu) { return opnieuw(profiel, ruw, stand, klokstand, nu, true); }
 
+// ---- terugtikken, eenvoudig (hoofdstuk AM, versie 6.21; besluit 13)
+// De stand van nu: de stand met daarop de wachtlaag van de samengeperste wachtrij (zoals standNu in wachtrijOpnieuw).
+function standMetWachtlaag(stand, rijen, ks, profiel) {
+  const St = kopieStand(stand), pers = persRijen(rijen), hlcs = hlcsVan(pers, ks, profiel);
+  for (let keer = 0; keer < 2; keer++) for (const h of gelezenAlle(pers, hlcs, profiel, 0)) { const r = leesElement(h, profiel); if (r.t === 'geldt') pasToe(St, r); }
+  return St;
+}
+// AM3: geldt het vangnet? Geeft null (nee) of { van, D, M0 } (ja; M0 is alleen voor de handeling van 3.2). St is de stand van nu, G het record met id `id`.
+function amVangnet(St, id) {
+  const G = St.get(id), van = recWaarde(G, 'van'), D = recWaarde(G, 'datum');
+  const A = van !== '' ? St.get(van) : undefined;
+  // a. A is een volledig, levend item dat herhaalt
+  if (A === undefined || !boomLevend(St, van) || !herhaalt(A)) return null;
+  // b. het id van G is van + . + D
+  if (id !== van + '.' + D) return null;
+  // c. G heeft een sleutel op het veld herhaalde, en de waarde is de herhaal van A
+  const kH = veldVan(St, id, 'herhaalde');
+  if (kH === null || kH[0] !== recWaarde(A, 'herhaal')) return null;
+  // d. klaar van A is klaar van G (de laatst afgevinkte keer)
+  if (recWaarde(A, 'klaar') !== recWaarde(G, 'klaar')) return null;
+  // e. A staat waar het afvinken hem neerzette
+  const W = recWaarde(G, 'maanddag'), na = recWaarde(A, 'herhaalNa') === '1', isDagD = periodeVorm(D) === 'dag';
+  // "de dag van de maand" van een datum die geen dag is, is nooit gelijk aan W (AM3)
+  const M0 = W !== '' && !(isDagD && dagVanMaand(D) === W) ? W : ''; // AM3.2
+  const herhaal = recWaarde(A, 'herhaal'), dagKlaar = recWaarde(G, 'klaar').slice(0, 10);
+  let V = volgendeKeer(D, herhaal, dagKlaar, W, na); // met W als maanddag
+  const w = na || !isDagD ? '' : W !== '' ? W : dagVanMaand(D); // de w van het overslaan, met D en W
+  while (V !== '' && keerGedaan(St, van, V)) V = volgendeKeer(V, herhaal, dagKlaar, w, false);
+  if (V === '' || recWaarde(A, 'datum') !== V) return null;
+  const mdHoort = W !== '' && !na && !(periodeVorm(V) === 'dag' && dagVanMaand(V) === W) ? W : '';
+  if (recWaarde(A, 'maanddag') !== mdHoort) return null;
+  // f. op G is sinds dat afvinken niets gezet: geen gewoon veld of tekstveld met een hogere sleutel dan die van
+  // herhaalde. Vinkvelden (vink.<regel>.<volgnr>) tellen niet mee; een tekstveld heeft de sleutel van de geldende tekst.
+  for (const veld of veldNamen(St, id)) { if (veld.startsWith('vink.')) continue; const k = veldVan(St, id, veld); if (k !== null && sleutelCmp(k[1], k[2], kH[1], kH[2]) > 0) return null; }
+  return { van, D, M0 };
+}
+function wachtrijTerugtik(profiel, ruw, stand, klokstand, id, invoer) {
+  return alsUitkomst(() => {
+    // AM1: de fouten (allemaal `gebruik`; de klokstand is nodig om de wachtrij te lezen en gaat daarom eerst)
+    const ks = klokstandLees(klokstand);
+    const o = geheel(profiel, ruw, ks.laatsteEigen, 'wachtrijTerugtik');
+    if (!(stand instanceof Map)) throw fout('gebruik', 'wachtrijTerugtik: geen stand');
+    if (!isGewoonObject(invoer) || !heeftEigen(invoer, 'weg') || !isTijdstip(invoer.weg)) throw fout('gebruik', 'wachtrijTerugtik: de invoer heeft geen geldige weg');
+    const weg = invoer.weg;
+    const St = standMetWachtlaag(stand, o.rijen, ks, profiel); // de fouten van AH9 komen ongewijzigd naar buiten
+    const zelf = () => ({ volgend: o.volgend, regels: o.rijen.map(regelSchrijf) });
+    const klaar = (soort, q, handelingen) => Object.freeze({ soort, ruw: q, handelingen: vries(handelingen) });
+    // AM2: niets
+    const G = isTekst(id) ? St.get(id) : undefined;
+    if (!recVolledig(G) || recWaarde(G, 'soort') !== 'item' || !boomLevend(St, id) || !isAfgerond(G)) return klaar('niets', zelf(), []);
+    const van = recWaarde(G, 'van'), D = recWaarde(G, 'datum');
+    // AM3: het vangnet
+    const net = amVangnet(St, id);
+    if (net !== null) {
+      // 3.1 geschrapt: van achter naar voren het blok met een aanroep af waarvan de eerste regel het id van G heeft
+      const blokken = blokkenVan(o.rijen);
+      let b = blokken.length - 1;
+      while (b >= 0 && !(blokken[b][0].aanroep !== null && blokken[b][0].aanroep.f === 'af' && blokken[b][0].H.a !== 'volgorde' && blokken[b][0].H.id === id)) b--;
+      if (b >= 0 && !blokken.slice(b + 1).some(bl => bl.some(rij => rij.H.a !== 'volgorde' && (rij.H.id === id || rij.H.id === van)))) {
+        const over = []; blokken.forEach((bl, i) => { if (i !== b) for (const rij of bl) over.push(regelSchrijf(rij)); });
+        return klaar('geschrapt', { volgend: o.volgend, regels: over }, []);
+      }
+      // 3.2 herhaling
+      const hs = [zetH(id, 'weg', weg), zetH(van, 'klaar', ''), zetH(van, 'datum', D)];
+      if (net.M0 !== recWaarde(St.get(van), 'maanddag')) hs.push(zetH(van, 'maanddag', net.M0));
+      return klaar('herhaling', zelf(), hs);
+    }
+    // AM4: dubbel (de actie staat al open op die keer)
+    const A = van !== '' ? St.get(van) : undefined;
+    if (A !== undefined && boomLevend(St, van) && herhaalt(A) && recWaarde(A, 'datum') === D) return klaar('dubbel', zelf(), [zetH(id, 'weg', weg)]);
+    // AM5: los
+    const hs = [zetH(id, 'klaar', '')];
+    if (van !== '') hs.push(zetH(id, 'van', ''));
+    return klaar('los', zelf(), hs);
+  });
+}
+
 module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt, hlcGeldig, profielGeldig, sleutelUitTekst, sleutelCmp,
   isDag, isWeek, isMaand, isKwartaal, isJaar, isPeriode, isTijdstip, isId, isVraagId, isVeldnaam, isNaam, isTags, isLink,
   isLinkvolgorde, veldOordeel, leesElement, leesLog, stand, standTekst, KLEUREN, TABEL, HERHAAL, SOORTEN, weken53,
@@ -2231,6 +2308,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
-  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijOpnieuw, wachtrijOpnieuwUitleg, wachtrijVorm,
+  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijOpnieuw, wachtrijOpnieuwUitleg, wachtrijVorm, wachtrijTerugtik,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };
