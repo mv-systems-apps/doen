@@ -2608,3 +2608,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   en die mutaties zijn weg. Voor de andere negentien zijn tests bijgekomen. Tweede ronde 37: twee over, beide
   zonder verschil in uitkomst (weg, met een vereenvoudiging). Derde ronde: alle gevangen. De rest van de kern is
   niet opnieuw gedraaid (afspraak).
+
+## 18jk — 1352967-006: synckern, wie het laatst tikte wint (23 dec)
+- Besluit 10 van besluiten-opslag2.md (keuze van de eigenaar; vervangt de keuze van de bouwer in 18jj). Rondde een
+  ander toestel dezelfde keer ook af en tikte je de eigen afronding terug, dan beslist het tijdstip van tikken:
+  is de terugtik later getikt dan die afronding, dan staat de keer weer open; anders blijft hij gedaan. Het maakt
+  niet uit of er tussen de eigen afronding en terugtik iets stond. Regeltabel AL4, AL5.2 en AL7.
+- Vergeleken worden de tijdstippen `weg` (van de terugtik) en `klaar` (van het gedane item), als tekst, op de
+  minuut. Bekende grenzen: het zijn de klokken van twee toestellen zonder tijdzone of correctie (loopt een klok
+  minuten voor, of staat een toestel in een andere tijdzone, dan kan de verkeerde winnen), en in dezelfde minuut
+  blijft de keer gedaan.
+- De nabouwer bouwde het na: op ruim 37.000 toneeltjes geen tegenvoorbeeld; kern en nabouwer geven op de eigen
+  sessies (ruim 2.200 keer opnieuw uitrekenen) weer precies dezelfde uitkomst. Twee voorwaarden bleken geen
+  verschil te maken en zijn uit de code.
+- 361 controles (was 360). Mutaties van de kern: 1.379 (was 1.372); de 25 nieuwe en geraakte zijn gedraaid en
+  gevangen.
+- Open, genoteerd in stapA3-vragen.md: besluit 20-1 geeft bij een opnieuw uitgerekende afronding ook alles wat
+  erachter in de wachtrij staat het tijdstip van synchroniseren; daar gaat tiktijd dus niet boven het
+  sync-moment.

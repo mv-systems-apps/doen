@@ -2059,16 +2059,17 @@ function wachtrijOpnieuw(profiel, ruw, stand, klokstand, nu) {
     const gang = (rijen, volgendBegin) => {
       const blokken = blokkenVan(rijen);
       // AL4: wat tegen elkaar wegvalt
-      const weggevallen = new Set(); // plekken in `blokken`
+      // (derde ronde) A valt weg en T is "aangewezen": T krijgt in 5.2 de toets "wie het laatst tikte"
+      const weggevallen = new Set(), aangewezen = new Set(); // plekken in `blokken`
       blokken.forEach((T, t) => {
         if (T[0].aanroep === null || T[0].aanroep.f !== 'terug') return;
         const geraakt = new Set();
         for (let a = t - 1; a >= 0; a--) {
-          if (weggevallen.has(a)) continue;
+          if (weggevallen.has(a) || aangewezen.has(a)) continue;
           const A = blokken[a];
           if (A[0].aanroep !== null && A[0].aanroep.f === 'af' && (A[0].H.a === 'nieuw' ? A[0].H.id : A[0].aanroep.id) === T[0].aanroep.id) {
             // RAAD 240: "geraakt" zijn de ids van de blokken TUSSEN A en T (waar je langs kwam), niet die van A of T zelf
-            if (!geraakt.has(A[0].aanroep.id) && !geraakt.has(T[0].aanroep.id)) { weggevallen.add(a); weggevallen.add(t); }
+            if (!geraakt.has(A[0].aanroep.id) && !geraakt.has(T[0].aanroep.id)) { weggevallen.add(a); aangewezen.add(t); }
             return;
           }
           for (const rij of A) for (const id of raaktIds(rij.H)) geraakt.add(id);
@@ -2091,12 +2092,19 @@ function wachtrijOpnieuw(profiel, ruw, stand, klokstand, nu) {
         const aanroep = blok[0].aanroep;
         if (aanroep !== null) { // 5.2
           let id = aanroep.id;
-          if (aanroep.f === 'terug' && M.has(aanroep.id)) {
-            // de terugtik van een afronding die verviel, vervalt mee, zonder melding; M vergeet dat id
-            if (M.get(aanroep.id) === AL_VERVALLEN) { M.delete(aanroep.id); blokWeg(blok); return; }
-            id = M.get(aanroep.id);
-          }
           const { S, pers, hlcs } = standNu();
+          if (aanroep.f === 'terug') {
+            const vervallen = M.get(aanroep.id) === AL_VERVALLEN;
+            if (vervallen) M.delete(aanroep.id); // M vergeet dat id
+            if (aangewezen.has(b) || vervallen) {
+              // de toets "wie het laatst tikte": is er een volledig item met het id van de aanroep dat levend en
+              // afgerond is (een ander toestel rondde het ook af), en is weg van de aanroep later dan klaar van dat
+              // item (als tekst; gelijk telt niet), dan wordt de terugtik gewoon uitgerekend met het id van de aanroep.
+              // Anders gaat het blok weg zoals in 1, zonder melding.
+              const item = S.get(aanroep.id);
+              if (!(isItem(S, aanroep.id) && boomLevend(S, aanroep.id) && isAfgerond(item) && aanroep.weg > recWaarde(item, 'klaar'))) { blokWeg(blok); return; }
+            } else if (M.has(aanroep.id)) id = M.get(aanroep.id);
+          }
           let handelingen, keer = '';
           if (aanroep.f === 'af') { const u = afronden(S, id, { datum: aanroep.datum, klaar: aanroep.klaar, volg: aanroep.volg }); handelingen = u.handelingen; keer = u.keer; }
           else if (aanroep.f === 'terug') handelingen = terugtikken(S, id, { weg: aanroep.weg });

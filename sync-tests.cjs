@@ -3444,6 +3444,14 @@ controle('de vorm voor de wachtrij (AL10): de handelingen van afronden, terugtik
     f(() => wachtrijVorm({}, t.K, hs)), f(() => wachtrijVorm(t.w, null, hs)), f(() => wachtrijVorm(t.w, t.K, 'x')), f(() => wachtrijVorm(t.w, t.K, [{ a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [(KT + 99999) + '.' + P1] }])), JSON.stringify(wachtrijVorm(t.w, t.K, [{ a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: ['40.' + P2, '100.' + P1, '5000.' + P2, wachtrijHandelingen(t.w, t.K)[0].h + '.' + P2] }])[0].vt).replace(/\d{10,}/g, 'S'), wachtrijVorm(t.w, t.K, []).length].join(' | '),
     '{"naam":["S.' + P1 + '"],"notitie":["S.' + P1 + '"],"link.aaaa":["S.' + P1 + '"]} | {"naam":["#1"],"notitie":["#1"],"link.aaaa":[]} | true | true | true | true | 10 | gebruik | gebruik | gebruik | gebruik | ["40.' + P2 + '","100.' + P1 + '","5000.' + P2 + '","S.' + P2 + '"] | 0');
 });
+controle('opnieuw uitrekenen, wie het laatst tikte wint (AL4, AL5.2, besluit 10): een ander toestel rondde dezelfde keer ook af en je tikte je eigen afronding terug; is de terugtik later getikt dan die afronding, dan staat de keer weer open, anders blijft hij gedaan; dezelfde minuut telt niet als later; het maakt niet uit of er tussen je afronding en je terugtik iets stond; zonder ander toestel doen de twee samen niets', () => {
+  const LATER = '2026-12-23T10:00', proef = (weg, tussen, ander) => { const t = toestel({ notitie: 'elke week' }); t.af('abc'); if (tussen) t.typ('abc.2026-12-31', 'notitie', 'getypt'); t.terug('abc.2026-12-31', weg); if (ander) t.haalOp(elders({ notitie: 'elke week' }));
+    const u = t.opnieuw(); return u + ' ' + t.rij().replace(/abc\.2026-12-31/g, 'G') + ' > ' + t.zie('abc', ['datum', 'klaar']) + ' ' + t.zie('abc.2026-12-31', ['klaar', 'weg']) + ' ' + t.heel() + ' ' + t.opnieuw(); };
+  const OPEN = (nrs, extra) => 'anders ' + extra + nrs[0] + ':G.weg=' + LATER + '!terug | ' + nrs[1] + ':abc.klaar= | ' + nrs[2] + ':abc.datum=2026-12-31 > datum=2026-12-31 klaar= klaar=' + T3 + ' weg=' + LATER + ' true zelfde';
+  const DICHT = (extra) => 'anders ' + extra + ' > datum=2027-01-31 klaar=' + T3 + ' klaar=' + T3 + ' weg= true zelfde';
+  return gelijk([proef(LATER, false, true), proef(LATER, true, true), proef(T2, false, true), proef(T2, true, true), proef(T3, false, true), proef(T3, true, true), proef(LATER, false, false), proef(LATER, true, false).split(' > ')[0].split(' | ').length].join(' // '),
+    [OPEN([4, 5, 6], ''), OPEN([5, 6, 7], '4:G.notitie=getypt | '), DICHT(''), DICHT('4:G.notitie=getypt'), DICHT(''), DICHT('4:G.notitie=getypt'), 'anders  > datum=2026-12-31 klaar= er niet true zelfde', 7].join(' // '));
+});
 controle('opnieuw uitrekenen, de randen (AL2, AL4, AL5): een afronding van een actie zonder datum; twee afrondingen van hetzelfde item met twee terugtikken vallen elk tegen de dichtstbijzijnde weg, twee terugtikken zonder afronding niet (de tweede geeft dan niets en verdwijnt); een tweede terugtik na een afronding die verviel wordt gewoon uitgerekend; herhalen uit volgt de tabel niet en kijkt naar wat ervoor wacht; een aanroep die de datum zag in plaats van de keer wordt bijgewerkt', () => {
   const uit = [], kort = (t) => t.rij().replace(/abc\.2026-12-31/g, 'G');
   { const t = toestel({ datum: '', herhaal: '' }); t.af('abc'); t.zet('abc', 'prio', 'hoog'); uit.push(JSON.stringify(wachtrijSchrijf(t.w).regels[0].aanroep.datum) + ' ' + t.heel() + ' ' + t.opnieuw()); }
@@ -3484,7 +3492,7 @@ controle('opnieuw uitrekenen op willekeurige sessies (AL8): 300 toestellen die t
       const x = r(), id = r.uit(['abc', 'abd']);
       try {
         if (x < 0.2) t.af(id, r.uit([T1, T3, '2027-01-20T10:00']), r() < 0.3);
-        else if (x < 0.32) t.terug(r.uit(gedaan()));
+        else if (x < 0.32) t.terug(r.uit(gedaan()), r.uit([T2, T3, '2026-12-23T10:00', '2027-02-01T08:00']));
         else if (x < 0.38) t.uit(id);
         else if (x < 0.55) { const veld = r.uit(['naam', 'notitie', 'link.aaaa']); t.typ(r.uit(gedaan().concat(['abd'])), veld, veld === 'link.aaaa' ? r.uit(['', 'https://voorbeeld.example/' + stap]) : 'T' + stap); }
         else if (x < 0.65) t.zet(r.uit(gedaan().concat(['abd'])), 'prio', r.uit(['', 'hoog']));

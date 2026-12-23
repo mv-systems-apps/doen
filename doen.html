@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-hthTnN7osBuDh5n6Xvq7cECXePcpLGaxWyShfla2LJY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-151Z3pMCDu0/DK4E7hQWULiGd3gw5onMDovzaHfYi2g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352967-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352967-006</div>
   </section>
 </main>
 
@@ -5200,9 +5200,10 @@ function blokkenVan(regels) {
 function blokGedaanId(blok) { return blok[0].mal.id; }
 /* Een afronding en de terugtik van datzelfde item vallen tegen elkaar weg als er tussen de twee niets op de actie
    of op dat item staat, en geen volgorde die een van de twee noemt (besluit 3 en 7 bij opslag deel 2). Geeft de
-   plekken van de blokken die wegvallen. */
+   plekken van de afrondingen die wegvallen (weg) en van hun terugtikken (toets): zo'n terugtik vervalt ook,
+   tenzij een ander toestel dat item afrondde en de terugtik later getikt is (besluit 10). */
 function blokkenWeg(blokken) {
-  const weg = new Set();
+  const weg = new Set(), toets = new Set();
   for (let t = 0; t < blokken.length; t++) {
     const terug = blokken[t][0].aanroep;
     if (!terug || terug.f !== 'terug') continue;
@@ -5211,7 +5212,7 @@ function blokkenWeg(blokken) {
       if (weg.has(j)) continue;
       const af = blokken[j][0].aanroep;
       if (af && af.f === 'af' && blokGedaanId(blokken[j]) === terug.id) {
-        if (!geraakt.has(af.id) && !geraakt.has(terug.id)) { weg.add(j); weg.add(t); }
+        if (!geraakt.has(af.id) && !geraakt.has(terug.id)) { weg.add(j); toets.add(t); }
         break;
       }
       for (const r of blokken[j]) {
@@ -5221,7 +5222,7 @@ function blokkenWeg(blokken) {
       }
     }
   }
-  return weg;
+  return { weg, toets };
 }
 /* Waar een regel in zijn blok voor staat: een opnieuw uitgerekende regel op dezelfde plek houdt zijn nr. */
 function regelPlek(h) { return h.a + ' ' + (h.a === 'volgorde' ? h.o : h.id) + ' ' + (h.a === 'zet' || h.a === 'noem' ? h.v : ''); }
@@ -5265,7 +5266,8 @@ function wachtrijOpnieuw(wachtrij, stand, klokstand, nu) {
 function opnieuwStap(w, stand, klokstand, klok, gezien, nietGelukt) {
   if (!w.regels.some((r) => r.aanroep)) return null;
   const profiel = w.profiel, laatsteEigen = klokstand.laatsteEigen;
-  const blokken = blokkenVan(w.regels), weg = blokkenWeg(blokken), wegIds = new Set(), idNaar = new Map();
+  const blokken = blokkenVan(w.regels), wegEnToets = blokkenWeg(blokken), weg = wegEnToets.weg, toets = wegEnToets.toets;
+  const wegIds = new Set(), idNaar = new Map();
   const regels = [], opNr = new Map(), zetErbij = (r) => { regels.push(r); opNr.set(r.nr, r); };
   let volgend = w.volgend, veranderd = false, beeld = null, beeldBij = -1;
   /* De stand met wat er tot nu toe in de nieuwe wachtrij staat: { laag, geperst, sleutels }, opnieuw gemaakt als
@@ -5292,9 +5294,18 @@ function opnieuwStap(w, stand, klokstand, klok, gezien, nietGelukt) {
     const blok = blokken[b], aan = blok[0].aanroep;
     if (weg.has(b)) { valtAf(blok, ''); continue; }
     if (aan) {
-      const laag = nuBeeld().laag, id = aan.f === 'terug' && idNaar.has(aan.id) ? idNaar.get(aan.id) : aan.id;
-      /* De terugtik van een afronding die verviel, vervalt mee: samen deden ze niets (zoals bij wegvallen). */
-      if (id === '') { idNaar.delete(aan.id); valtAf(blok, ''); continue; }
+      const laag = nuBeeld().laag;
+      let id = aan.f === 'terug' && idNaar.has(aan.id) ? idNaar.get(aan.id) : aan.id;
+      /* De terugtik van een afronding die wegviel of verviel, vervalt mee: samen deden ze niets. Tenzij een ander
+         toestel dat item ook afrondde en de terugtik later getikt is dan die afronding: wie het laatst tikte,
+         wint (besluit 10). De tijdstippen zijn die van het tikken (`weg` en `klaar`), niet die van synchroniseren. */
+      if (id === '' || toets.has(b)) {
+        const gedaan = syncItem(stand, laag, aan.id);
+        idNaar.delete(aan.id);
+        /* Is het item er wel maar niet (meer) afgerond, dan geeft terugtikken hieronder zelf niets. */
+        if (!(gedaan && aan.weg > gewoonVeld(gedaan, 'klaar'))) { valtAf(blok, ''); continue; }
+        id = aan.id;
+      }
       const u = aan.f === 'af' ? herhaalAfronden(stand, laag, id, { datum: aan.datum, klaar: aan.klaar, volg: aan.volg })
         : herhaalUitkomst(aan.f === 'terug' ? herhaalTerug(stand, laag, id, { weg: aan.weg }) : herhaalUit(stand, laag, id), '');
       if (!u.handelingen.length) {
