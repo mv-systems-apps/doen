@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.15 (de hoofdstukken A tot
-   en met AH, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.16 (de hoofdstukken A tot
+   en met AI, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -238,8 +238,18 @@
      wachtrijErbij(profiel, ruw, verzoek, klokstand)   { goed: true, ruw, erbij, opnieuw } (AH11) of { fout, oorzaak }:
                                  ruw de nieuwe wachtrij in de vaste vorm, erbij de gelezen handelingen van de nieuwe
                                  regels (null als opnieuw waar is). `ruw` moet een wachtrij zijn die in zijn geheel klopt
-   AH12 (wachtrijNieuw, wachtrijAantal, de wachtrij als leeg bevroren object) heeft hier geen tegenhanger: de lege
+   AH13 (wachtrijNieuw, wachtrijAantal, de wachtrij als leeg bevroren object) heeft hier geen tegenhanger: de lege
    wachtrij is { volgend: 1, regels: [] }.
+
+   Samenpersen (hoofdstuk AI):
+     wachtrijPers(profiel, ruw, laatsteEigen)   de samengeperste wachtrij in de vaste vorm { volgend, regels } van AH8;
+                                 `ruw` moet in zijn geheel kloppen, anders { fout: 'gebruik' } (ook bij een ongeldig
+                                 profiel of een ongeldige laatsteEigen)
+     AI8                         wachtrijSleutels en wachtrijHandelingen rekenen over de samengeperste wachtrij (van de
+                                 aangenomen regels); wachtrijErbij geeft erbij en opnieuw volgens AI8, en als `ruw`
+                                 de NIET samengeperste nieuwe wachtrij
+     wachtrijHandelingenLos(profiel, ruw, klokstand)   { hs } of { fout, oorzaak }: de gelezen handelingen van ALLE
+                                 regels zonder samenpersen, met de hlc's van AH9 over alle regels
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
@@ -1716,27 +1726,106 @@ function aangenomen(profiel, ruw, laatsteEigen) {
   if (o.reden !== '') throw fout('gebruik', 'wachtrij: geen wachtrij');
   return o;
 }
+// ---- samenpersen, precies (hoofdstuk AI, versie 6.16)
+// De samengeperste rijen van een wachtrij die in zijn geheel klopt. De invoer verandert niet.
+const isLos = rij => rij.aantal === 1 && rij.aanroep === null; // AI2
+const voortKopie = v => ({ sleutels: v.sleutels.slice(), nrs: v.nrs.slice() });
+function hKopie(H) {
+  if (H.a === 'nieuw') { const voort = {}; for (const n of Object.keys(H.voort)) voort[n] = voortKopie(H.voort[n]); return { a: H.a, id: H.id, s: H.s, v: H.v.map(x => x.slice()), voort }; }
+  if (H.a === 'zet') return { a: H.a, id: H.id, veld: H.veld, w: H.w, voort: H.voort === null ? null : voortKopie(H.voort) };
+  if (H.a === 'noem') return { a: H.a, id: H.id, veld: H.veld, voort: voortKopie(H.voort) };
+  if (H.a === 'vink') return { a: H.a, id: H.id, k: H.k.map(x => x.slice()) };
+  return { a: H.a, o: H.o, ids: H.ids.slice() };
+}
+function persRijen(rijen) {
+  const uit = [];
+  let raakt = new Map(); // id -> de regels (in `uit`) die dat record raken sinds de laatste grens, de laatste achteraan
+  // AI4b: verwijst deze regel (los of niet) naar regel n? Geteld wordt per regel, niet per #.
+  const verwijst = (rij, n) => voortsVan(rij.H).some(x => x[1].nrs.includes(n));
+  const weg = rij => { uit.splice(uit.indexOf(rij), 1); };
+  for (let plek = 0; plek < rijen.length; plek++) {
+    const bron = rijen[plek];
+    const R = { nr: bron.nr, blok: bron.blok, aantal: bron.aantal, klok: bron.klok, gezien: bron.gezien, H: hKopie(bron.H), aanroep: bron.aanroep };
+    const H = R.H;
+    if (!isLos(R)) { uit.push(R); raakt = new Map(); continue; } // AI2: een grens, die zelf ook niets opneemt
+    if (H.a === 'volgorde') {
+      // AI7: de losse volgorde direct ervoor, met dezelfde ouder en alleen ids die ook in deze staan, verdwijnt;
+      // daarna opnieuw naar de regel die er dan direct voor staat
+      for (;;) {
+        const E = uit[uit.length - 1];
+        if (!E || !isLos(E) || E.H.a !== 'volgorde' || E.H.o !== H.o || !E.H.ids.every(id => H.ids.includes(id))) break;
+        uit.pop();
+      }
+      uit.push(R); raakt = new Map(); // AI2: elke volgorde is een grens
+      continue;
+    }
+    const stapel = raakt.get(H.id) || [];
+    raakt.set(H.id, stapel);
+    // AI2: alleen de laatste eerdere regel die dit record raakt; na het opnemen opnieuw kijken
+    for (;;) {
+      const E = stapel[stapel.length - 1];
+      if (!E) break;
+      let gaatOp = false;
+      if (H.a === 'zet' && E.H.a === 'zet' && E.H.veld === H.veld) {
+        if (H.voort === null) gaatOp = true; // AI3: een gewoon veld
+        else {
+          // AI4: (a) L verwijst naar E, en (b) L is op dat moment de enige regel die naar E verwijst: geen regel die
+          // al doorlopen is en er nog staat (met zijn voort van dat moment), en geen regel die nog komt (zoals hij
+          // in de wachtrij staat)
+          if (H.voort.nrs.includes(E.nr) && !uit.some(x => verwijst(x, E.nr)) && !rijen.slice(plek + 1).some(x => verwijst(x, E.nr))) {
+            const sleutels = new Set(H.voort.sleutels.concat(E.H.voort.sleutels)), nrs = new Set(H.voort.nrs.filter(n => n !== E.nr).concat(E.H.voort.nrs));
+            H.voort = { sleutels: [...sleutels].sort(opTekst), nrs: [...nrs].sort((x, y) => x - y) };
+            gaatOp = true;
+          }
+        }
+      } else if (H.a === 'vink' && E.H.a === 'vink') { // AI6
+        const samen = new Map();
+        for (const x of E.H.k) samen.set(x[0] + '.' + x[1], x);
+        for (const x of H.k) samen.set(x[0] + '.' + x[1], x);
+        if (samen.size <= 999) { H.k = [...samen.values()].map(x => x.slice()).sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]); gaatOp = true; }
+      }
+      if (!gaatOp) break;
+      R.gezien = Math.max(R.gezien, E.gezien); // de hoogste gezien van de twee
+      stapel.pop(); weg(E);
+    }
+    uit.push(R); stapel.push(R);
+  }
+  return uit;
+}
+function geheel(profiel, ruw, laatsteEigen, wie) {
+  const o = aangenomen(profiel, ruw, laatsteEigen);
+  if (o.apart !== null) throw fout('gebruik', wie + ': de wachtrij klopt niet in zijn geheel');
+  return o;
+}
+function wachtrijPers(profiel, ruw, laatsteEigen) {
+  return alsUitkomst(() => { const o = geheel(profiel, ruw, laatsteEigen, 'wachtrijPers'); return { volgend: o.volgend, regels: persRijen(o.rijen).map(regelSchrijf) }; });
+}
+// AI8: de sleutels en de gelezen handelingen gaan over de samengeperste wachtrij
 function wachtrijSleutels(profiel, ruw, klokstand) {
   // eerst de klokstand; dan wordt de wachtrij gelezen met de laatsteEigen van de klokstand
-  return alsUitkomst(() => { const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen); return { hlcs: hlcsVan(o.rijen, ks, profiel) }; });
+  return alsUitkomst(() => { const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen); return { hlcs: hlcsVan(persRijen(o.rijen), ks, profiel) }; });
 }
 function wachtrijHandelingen(profiel, ruw, klokstand) {
+  return alsUitkomst(() => { const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen), pers = persRijen(o.rijen); return { hs: gelezenAlle(pers, hlcsVan(pers, ks, profiel), profiel, 0) }; });
+}
+// zonder samenpersen: de gelezen handelingen van alle regels, elk met zijn eigen sleutel (AH9 over alle regels; AI9)
+function wachtrijHandelingenLos(profiel, ruw, klokstand) {
   return alsUitkomst(() => { const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen); return { hs: gelezenAlle(o.rijen, hlcsVan(o.rijen, ks, profiel), profiel, 0) }; });
 }
-// AH11: één blok achteraan
+// AH11 met AI8: één blok achteraan
 function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
   return alsUitkomst(() => {
     const ks = klokstandLees(klokstand); // is de klokstand niet geldig, dan eerst die fout
-    const o = aangenomen(profiel, ruw, ks.laatsteEigen);
-    if (o.apart !== null) throw fout('gebruik', 'wachtrijErbij: de wachtrij klopt niet in zijn geheel');
+    const o = geheel(profiel, ruw, ks.laatsteEigen, 'wachtrijErbij');
     if (!isGewoonObject(verzoek)) throw fout('gebruik', 'wachtrijErbij: het verzoek is geen gewoon object');
     const eigen = n => heeftEigen(verzoek, n) ? verzoek[n] : undefined;
     const hsRuw = eigen('handelingen'), klok = eigen('klok'), gezien = eigen('gezien'), aanroep = eigen('aanroep');
     if (!Array.isArray(hsRuw) || hsRuw.length === 0) throw fout('gebruik', 'wachtrijErbij: geen of een lege rij handelingen');
     const hs = Array.from(hsRuw);
-    // 9, vóór het erbij zetten (de fouten komen ongewijzigd naar buiten)
-    const oud = hlcsVan(o.rijen, ks, profiel);
-    const nrVanHlc = new Map(o.rijen.map((r, i) => [oud[i], r.nr]));
+    // 9 over de samengeperste bestaande wachtrij (AI8; de fouten komen ongewijzigd naar buiten)
+    const oudPers = persRijen(o.rijen);
+    const oud = hlcsVan(oudPers, ks, profiel);
+    const nrVanHlc = new Map(oudPers.map((r, i) => [oud[i], r.nr]));
     // een eigen wachtende sleutel wordt een verwijzing
     const om = rij => {
       if (!Array.isArray(rij)) return rij;
@@ -1764,10 +1853,17 @@ function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
     // daarna gelden 2 tot 6: de nieuwe wachtrij moet in zijn geheel gelezen worden
     const nieuw = wachtrijOntleed(profiel, { volgend: o.volgend + hs.length, regels }, ks.laatsteEigen);
     if (nieuw.reden !== '' || nieuw.apart !== null) throw fout('gebruik', 'wachtrijErbij: een nieuwe regel geldt niet');
-    const hlcs = hlcsVan(nieuw.rijen, ks, profiel);
-    const opnieuw = oud.some((h, i) => h !== hlcs[i]);
+    // 9 over de samengeperste nieuwe wachtrij
+    const nieuwPers = persRijen(nieuw.rijen);
+    const hlcs = hlcsVan(nieuwPers, ks, profiel);
+    // AI8: opnieuw als de samengeperste nieuwe wachtrij niet precies de samengeperste oude is met de nieuwe regels
+    // erachter, of als een eerdere regel een andere hlc kreeg.
+    // RAAD 222: vergeleken wordt het deel vóór de laatste regels (zoveel als er handelingen waren) met de
+    // samengeperste oude wachtrij, in de vaste vorm.
+    const vanaf = nieuwPers.length - hs.length;
+    const opnieuw = vanaf !== oudPers.length || JSON.stringify(nieuwPers.slice(0, Math.max(vanaf, 0)).map(regelSchrijf)) !== JSON.stringify(oudPers.map(regelSchrijf)) || oud.some((h, i) => h !== hlcs[i]);
     return { goed: true, ruw: { volgend: nieuw.volgend, regels: nieuw.rijen.map(regelSchrijf) },
-      erbij: opnieuw ? null : gelezenAlle(nieuw.rijen, hlcs, profiel, o.rijen.length), opnieuw };
+      erbij: opnieuw ? null : gelezenAlle(nieuwPers, hlcs, profiel, vanaf), opnieuw };
   });
 }
 
@@ -1780,6 +1876,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
-  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij,
+  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

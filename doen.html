@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-x75hRBTI8a4E8rDvBl4ZGvERe+bOnIlDxbnejtETers='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ZTQ/IXi6WkToxmh61Qh2BT/Pq87yqeQWHatlG4aEtfo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352967-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352967-002</div>
   </section>
 </main>
 
@@ -3186,7 +3186,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
    gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
-   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij.
+   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers.
    Toestand: geen gegevens van de gebruiker. Wel zes merktekens waaraan de kern herkent wat hij zelf gemaakt heeft:
    een gelezen handeling (een WeakSet), een record (een eigen veld van de klasse), en een stand, een ronde, een
    wachtlaag en een boom (elk een WeakMap van het kaartje naar de inhoud); en per stand hooguit één boom (de boom
@@ -4872,6 +4872,80 @@ function wachtrijSchrijf(wachtrij) {
     return uit;
   }) };
 }
+/* SAMENPERSEN (regeltabel I, AB en AI; opslag deel 2b). Van een wachtrij de samengeperste wachtrij maken: wat er
+   verstuurd gaat worden. Twee losse regels die samen één uitkomst hebben, worden één regel op de plek van de
+   laatste. De wachtrij op het toestel blijft zoals hij is (het klad en een open bewerkscherm verwijzen naar zijn
+   volgnummers); de sleutels van de wachtende regels zijn altijd die van de samengeperste wachtrij, zodat wat de
+   wachtlaag toont gelijk is aan wat er verstuurd wordt. Per wachtrij één keer uitgerekend en onthouden. */
+/* Twee delen van een voort samennemen: sleutels en volgnummers elk oplopend en zonder dubbelen. */
+function voortSamen(a, b) {
+  const s = a.s.concat(b.s).sort(), n = a.n.concat(b.n).sort((x, y) => x - y);
+  return { s: s.filter((x, i) => i === 0 || x !== s[i - 1]), n: n.filter((x, i) => i === 0 || x !== n[i - 1]) };
+}
+/* Mag de losse regel l opgaan in de latere losse regel r (zelfde record, niets ertussen dat het record raakt)?
+   Geeft de samengenomen regel, of null. verwezen telt per nr hoeveel regels ernaar verwijzen, zoals de regels er
+   op dat moment staan (een opgegane regel telt niet meer): een tekst gaat alleen op als de latere de enige is die
+   naar hem verwijst, zodat er nooit een verwijzing overblijft naar een regel die er niet meer is. */
+function regelsSamen(l, r, profiel, verwezen) {
+  const a = l.mal, b = r.mal;
+  const basis = { nr: r.nr, blok: r.blok, aantal: 1, klok: r.klok, gezien: Math.max(l.gezien, r.gezien), aanroep: null, raakt: r.raakt };
+  if (a.a === 'zet' && b.a === 'zet' && a.v === b.v) {
+    if (!isTekstveld(b.v)) return Object.assign(basis, { mal: b, voort: null, eigen: 0 });
+    if (!r.voort || r.voort.n.indexOf(l.nr) === -1 || verwezen.get(l.nr) !== 1) return null;
+    const leeg = { s: SYNC_LEEG, n: SYNC_LEEG };
+    const voort = voortSamen({ s: r.voort.s, n: r.voort.n.filter((x) => x !== l.nr) }, l.voort || leeg);
+    return Object.assign(basis, { mal: b, voort, eigen: Math.max(l.eigen, r.eigen) });
+  }
+  if (a.a === 'vink' && b.a === 'vink') {
+    const later = new Set(b.k.map((x) => x[0] + '.' + x[1])), k = a.k.filter((x) => !later.has(x[0] + '.' + x[1])).concat(b.k);
+    if (k.length > SYNC_MAX_VAKJES) return null;
+    return Object.assign(basis, { mal: handelingLees({ a: 'vink', id: b.id, k, h: SYNC_HLC_MAX }, profiel).h, voort: null, eigen: 0 });
+  }
+  return null;
+}
+function wachtrijGeperst(w) {
+  if (w.geperst) return w.geperst;
+  const uit = [], stapels = new Map(), verwezen = new Map();
+  for (const r of w.regels) {
+    if (!r.voort) continue;
+    for (const d of (r.mal.a === 'nieuw' ? r.voort.values() : [r.voort])) for (const nr of d.n) verwezen.set(nr, (verwezen.get(nr) || 0) + 1);
+  }
+  let volgordes = 0; // hoeveel losse volgordes er sinds de laatste grens zijn; een andere regel aan het eind van uit houdt opnemen zelf tegen
+  for (const r of w.regels) {
+    const a = r.mal.a, los = r.aantal === 1 && !r.aanroep;
+    if (!los || a === 'volgorde') {
+      /* Een blok, een aanroep en een volgorde zijn een grens voor al het andere. Een losse volgorde neemt elke
+         losse volgorde direct ervoor op met dezelfde ouder waarvan hij alle ids heeft, zolang dat kan. */
+      const op = (v) => v.mal.o === r.mal.o && v.mal.ids.every((id) => r.mal.ids.indexOf(id) !== -1);
+      if (!los) volgordes = 0;
+      while (volgordes > 0 && op(uit[uit.length - 1])) { uit.pop(); volgordes--; }
+      uit.push(r); stapels.clear(); volgordes = los ? volgordes + 1 : 0;
+      continue;
+    }
+    /* De stapel van een record: de losse regels op dat record sinds de laatste grens, de laatste bovenop. De
+       nieuwe regel neemt de bovenste op zolang dat kan (een regel waarin er al een is opgegaan, kan er nog een
+       opnemen); zo verandert nog eens samenpersen niets. */
+    const id = r.mal.id, stapel = stapels.get(id) || [];
+    let nu = r;
+    while (stapel.length) {
+      const l = uit[stapel[stapel.length - 1]], samen = regelsSamen(l, nu, w.profiel, verwezen);
+      if (!samen) break;
+      /* Waar de opgenomen regel en de opnemende allebei naar verwezen, heeft nu één verwijzer minder. */
+      if (l.voort && nu.voort && l.mal.a === 'zet') for (const nr of l.voort.n) if (nu.voort.n.indexOf(nr) !== -1) verwezen.set(nr, verwezen.get(nr) - 1);
+      uit[stapel.pop()] = null; nu = samen;
+    }
+    stapel.push(uit.length); stapels.set(id, stapel); uit.push(nu);
+  }
+  w.geperst = { profiel: w.profiel, volgend: w.volgend, regels: uit.filter((r) => r !== null) };
+  w.geperst.geperst = w.geperst;
+  return w.geperst;
+}
+/* De samengeperste wachtrij als wachtrij: voor de opslaglaag bij het samenstellen, en voor tests. */
+function wachtrijPers(wachtrij) {
+  const p = wachtrijGeperst(moetWachtrij(wachtrij));
+  if (!p.kaart) { p.kaart = Object.freeze({}); WACHTRIJEN.set(p.kaart, p); }
+  return p.kaart;
+}
 function wachtrijAantal(wachtrij) { return moetWachtrij(wachtrij).regels.length; }
 /* De stand van de klok waarmee de wachtende regels hun sleutel krijgen: { correctie, laatsteEigen, tijdOneDrive }.
    laatsteEigen is de hoogste eigen hlc die verzegeld is. Met een tijd van OneDrive zijn het de sleutels die
@@ -4907,20 +4981,20 @@ function wachtGelezen(w, i, sleutels) {
   for (const veld of Object.keys(m.vt)) vt[veld] = samen(r.voort ? r.voort.get(veld) : null);
   return merkGelezen({ a: 'nieuw', id: m.id, s: m.s, v: m.v, vt, h: hlc, p });
 }
-/* Alle wachtende handelingen, gelezen en met de sleutels van deze klokstand: voor wachtlaagVan. */
+/* De handelingen van de samengeperste wachtrij, gelezen en met de sleutels van deze klokstand: voor wachtlaagVan. */
 function wachtrijHandelingen(wachtrij, klokstand) {
-  const w = moetWachtrij(wachtrij), sleutels = wachtSleutels(w.regels, klokstand);
+  const w = wachtrijGeperst(moetWachtrij(wachtrij)), sleutels = wachtSleutels(w.regels, klokstand);
   return Object.freeze(w.regels.map((r, i) => wachtGelezen(w, i, sleutels)));
 }
 /* In een voort die een scherm aanlevert, staat een wachtende eigen tekst met zijn sleutel van nu (zo geeft
    voortBijOpenen hem). Die wordt een verwijzing naar het volgnummer (besluit 23-4): de sleutel verandert nog, het
    volgnummer niet. Een eigen sleutel boven de laatst verzegelde die bij geen wachtende regel hoort, blijft staan:
    het nakijken van de nieuwe regel weigert hem (wachtRegel). */
-function voortNaarNr(ruwVoort, w, sleutels, laatsteEigen) {
+function voortNaarNr(ruwVoort, w, sleutels) {
   if (!Array.isArray(ruwVoort)) return ruwVoort;
   return ruwVoort.map((x) => {
     const sl = sleutelLees(x);
-    if (!sl || sl[1] !== w.profiel || sl[0] <= laatsteEigen) return x;
+    if (!sl || sl[1] !== w.profiel) return x; // een verzegelde eigen sleutel is geen sleutel van een wachtende regel en blijft staan
     let a = 0, b = sleutels.length;
     while (a < b) { const m = (a + b) >> 1; if (sleutels[m] < sl[0]) a = m + 1; else b = m; }
     return sleutels[a] === sl[0] ? '#' + w.regels[a].nr : x; // geen regel met die hlc: de sleutel blijft staan en regelsLees weigert hem
@@ -4936,10 +5010,10 @@ function wachtrijErbij(wachtrij, verzoek, klokstand) {
   const w = moetWachtrij(wachtrij), v = gewoonObject(verzoek) ? verzoek : syncFout('gebruik', 'een eigen handeling vraagt een verzoek');
   const hs = v.handelingen, klok = v.klok, gezien = v.gezien, aanroep = v.aanroep, metAanroep = aanroep !== undefined;
   if (!Array.isArray(hs) || !hs.length) syncFout('gebruik', 'een eigen handeling vraagt minstens één handeling');
-  const oud = wachtSleutels(w.regels, klokstand), laatsteEigen = klokstand.laatsteEigen, aantal = hs.length, ruwe = [];
+  const pOud = wachtrijGeperst(w), oud = wachtSleutels(pOud.regels, klokstand), laatsteEigen = klokstand.laatsteEigen, aantal = hs.length, ruwe = [];
   for (let j = 0; j < aantal; j++) {
     const b = hs[j], h = gewoonObject(b) ? Object.assign({}, b) : b;
-    const naarNr = (ruwVoort) => voortNaarNr(ruwVoort, w, oud, laatsteEigen);
+    const naarNr = (ruwVoort) => voortNaarNr(ruwVoort, pOud, oud);
     if (gewoonObject(h) && syncHeeft.call(h, 'vt')) {
       if (h.a !== 'nieuw') h.vt = naarNr(h.vt);
       else if (gewoonObject(h.vt)) { const bron = h.vt; h.vt = {}; for (const veld of Object.keys(bron)) h.vt[veld] = naarNr(bron[veld]); }
@@ -4950,11 +5024,14 @@ function wachtrijErbij(wachtrij, verzoek, klokstand) {
   }
   const u = regelsLees(ruwe, w.profiel, w.regels, w.volgend + aantal, laatsteEigen);
   if (u.reden) syncFout('gebruik', 'een eigen handeling klopt niet: ' + u.reden);
-  const nieuw = { profiel: w.profiel, volgend: w.volgend + aantal, regels: u.regels }, sleutels = wachtSleutels(u.regels, klokstand);
-  let opnieuw = false;
+  const kaart = wachtrijKaart(w.profiel, w.volgend + aantal, u.regels), pNieuw = wachtrijGeperst(WACHTRIJEN.get(kaart));
+  const sleutels = wachtSleutels(pNieuw.regels, klokstand);
+  /* Ging een eerdere regel op in een nieuwe, of schoof een sleutel op, dan klopt de oude wachtlaag niet meer. Een
+     nieuwe regel kan een eerdere alleen veranderen door hem op te nemen: dan is de samengeperste rij korter. */
+  let opnieuw = pNieuw.regels.length !== oud.length + aantal;
   for (let i = 0; i < oud.length && !opnieuw; i++) opnieuw = sleutels[i] !== oud[i];
-  const erbij = opnieuw ? null : Object.freeze(ruwe.map((r, j) => wachtGelezen(nieuw, oud.length + j, sleutels)));
-  return Object.freeze({ wachtrij: wachtrijKaart(nieuw.profiel, nieuw.volgend, nieuw.regels), erbij, opnieuw });
+  const erbij = opnieuw ? null : Object.freeze(ruwe.map((r, j) => wachtGelezen(pNieuw, oud.length + j, sleutels)));
+  return Object.freeze({ wachtrij: kaart, erbij, opnieuw });
 }
 /* -- einde binnen de Synckern -- */
 return Object.freeze({
@@ -4966,7 +5043,7 @@ return Object.freeze({
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
-  wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij
+  wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers
 });
 })();
 /* == einde Synckern == */

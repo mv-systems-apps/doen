@@ -2461,3 +2461,34 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (gedicht, onder meer een voort met een verwijzing naar een nummer dat niet bestaat). Na de tweede ronde en het
   opnieuw draaien van wat daarna nog veranderde, worden alle 141 gevangen. De andere 964 zijn niet opnieuw
   gedraaid (afspraak: de volledige reeks één keer aan het eind van de opslagstap).
+
+## 18jg — 1352967-002: synckern, opslag deel 2b: samenpersen (23 dec)
+- Gebouwd in de kern (regeltabel 6.16, hoofdstuk AI; voert I en AB uit): `wachtrijPers` geeft de samengeperste
+  wachtrij. Twee losse zets op hetzelfde gewone veld worden één; een tekst gaat op in de tekst die erop voortbouwt;
+  twee vinks worden één (hooguit 999 vakjes); een volgorde gaat op in een volgorde direct erna die al zijn ids
+  heeft. Een blok, een regel met een aanroep en een volgorde zijn een grens. Een regel op een ander record mag
+  ertussen staan.
+- Een keuze die anders uitpakte dan in het ontwerp stond. Het ontwerp zei: samenpersen alleen bij het versturen.
+  De wachtrij op het toestel blijft inderdaad zoals hij is (het klad en een open bewerkscherm verwijzen naar zijn
+  volgnummers), maar de sleutels van de wachtende regels zijn nu altijd die van de samengeperste wachtrij, ook
+  voor wat je ziet. Reden: samenpersen verschuift de sleutels van de regels erna een paar duizendsten van een
+  seconde; rekende het scherm met de niet samengeperste rij, dan kon wat je ziet in een zeldzaam geval anders zijn
+  dan wat er verstuurd wordt (besluit 23-8 wil dat die twee gelijk zijn).
+- Wat het kost, gemeten (node, de bouwmachine, 2.000 wachtende regels die niet samen te persen zijn): een gewone
+  tik 0,24 ms; een tik die opgaat in de vorige (typen in hetzelfde veld) bouwt de wachtlaag opnieuw op: 6,4 ms.
+  Dat is de zwaardere variant, bewust gekozen omdat hij eenvoudig en altijd goed is; bij een gewone wachtrij van
+  een paar tientallen regels is het niet te meten. Niet gemeten: de telefoon.
+- De nabouwer vond drie keer een tegenvoorbeeld in de regels zoals ik ze eerst schreef: een `noem` die zonder
+  voort overbleef, een sleutel boven wat de regel gezien had, en een wachtrij die bij nog eens samenpersen verder
+  kromp. De regel is daarom eenvoudiger geworden: een tekst gaat alleen op als de latere op dat moment de enige
+  is die naar hem verwijst; verwijzingen worden nooit vervangen. Daarna vond hij op een half miljoen willekeurige
+  wachtrijen geen tegenvoorbeeld meer.
+- De eigenschappen, elk een test op willekeurige wachtrijen: de uitkomst is gelijk (117 sessies, 1.768 opgegane
+  regels: dezelfde waarden, vakjes, geldende teksten en andere versies als regel voor regel, met en zonder tijd
+  van OneDrive); de samengeperste wachtrij is zelf een geldige wachtrij; nog eens samenpersen verandert niets.
+  Kern en nabouwer geven op 120 sessies dezelfde samengeperste wachtrij.
+- 330 controles (was 326): vier nieuwe; vier van stap 2a aangepast aan de nieuwe sleutels.
+- Mutaties van de kern: 1.164 (was 1.105): 62 nieuw voor het samenpersen; drie van de wachtrij vervielen omdat
+  de code eronder overbodig bleek. Alle 200 mutaties van de wachtrij en het samenpersen zijn gedraaid: de eerste
+  ronde liet er 11 over (vier wezen op overbodige code, die is weggehaald; zeven op gaten in de tests, gedicht),
+  daarna alle gevangen. De andere 964 zijn niet opnieuw gedraaid (afspraak).
