@@ -2492,3 +2492,45 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   de code eronder overbodig bleek. Alle 200 mutaties van de wachtrij en het samenpersen zijn gedraaid: de eerste
   ronde liet er 11 over (vier wezen op overbodige code, die is weggehaald; zeven op gaten in de tests, gedicht),
   daarna alle gevangen. De andere 964 zijn niet opnieuw gedraaid (afspraak).
+
+## 18jh — 1352967-003: synckern, de ronde na review 27 (23 dec)
+- Review 27 (onafhankelijk, op 1352967-002) vond één ernstig punt, vijf belangrijke en zes kleine. Verwerkt in
+  regeltabel 6.17, hoofdstuk AJ; twee keuzes zijn van de eigenaar (besluiten 27-1 en 27-2).
+- E1, twee vinks (besluit 27-1). Twee tikken op verschillende vakjes werden één handeling met het tijdstip van de
+  tweede. Een vakje dat alleen de eerste noemde, won daardoor van wat er op een ander toestel tussendoor mee
+  gebeurde. Nu gaat een vink alleen op in een latere die al zijn vakjes ook noemt.
+- B3, een scherm bewaart volgnummers (besluit 27-2). Nieuw: `wachtrijVoort` zet de voort van het scherm om naar
+  volgnummers. `wachtrijErbij` zet niets meer om en weigert een eigen wachtende sleutel: een sleutel van een
+  wachtende tekst verandert bij een latere tik, een volgnummer niet.
+- B1, mijn fout. In stap 2b haalde ik bij `opnieuw` de vergelijking van het volgnummer per plek weg, omdat ik hem
+  overbodig vond. Dat was hij niet: komt er één regel terug en gaat er één op, dan klopt het aantal en kunnen de
+  sleutels per plek gelijk zijn, terwijl er andere regels staan. Het scherm toonde dan iets anders dan er
+  verstuurd werd. De vergelijking staat terug, met een vaste test voor dat geval. Daarna bleek de telling van het
+  aantal zelf overbodig (de nieuwe regel staat altijd achteraan, dus op een oude plek); die is weg.
+- B2: de voort van een samengenomen tekst is nu bevroren. Een test probeert alles wat de wachtrij teruggeeft te
+  wijzigen, tot op de bodem.
+- B4, snelheid, gemeten (node, de bouwmachine; niet de telefoon). Een tik op iets anders terwijl er veel wacht dat
+  samen te persen is: 100 keer slepen in een lijst van 300 en 500 vinkjes 0,3 ms (was 46 ms); 100 keer slepen in
+  een lijst van 1.000 acties 0,03 ms (was 101 ms). Hoe: of een volgorde in een latere opgaat wordt per paar regels
+  onthouden, en de vakjes en ids worden als verzameling vergeleken. Nieuwe prestatienorm 13. Niet opgelost in deze
+  ronde: een tik die opgaat in de vorige bouwt de wachtlaag opnieuw op (4 ms bij 2.000 wachtende regels, rond
+  40 ms bij 10.000); dat hoort bij stap 2c.
+- B5, de tests. De eigenschap "de uitkomst is gelijk" sloot precies het geval van E1 uit. Nu krijgt elke sessie
+  twaalf handelingen van een ander toestel erbij, gemikt vlak na een eigen regel op hetzelfde vakje, veld of
+  dezelfde ouder; de helft van de sessies heeft een klok die gewoon loopt. Met de oude vinkregel teruggezet valt
+  de test om. Waar samenpersen een sleutel verschuift (de klok liep terug of stond stil), kan de uitkomst anders
+  zijn dan regel voor regel; dat stond al in AJ7 en de nabouwer vond hetzelfde: in zijn proef geen enkel verschil
+  dat niet door een verschoven sleutel komt. Verder vaste tests voor de voorbeelden van de review (paklijst, twee
+  vensters op één notitie, een verwijzing vanuit een blok).
+- K1 tot K3: de actie en de soort van een aanroep worden één keer gelezen; meer dan een miljoen regels is `vorm`;
+  een klok of gezien op of boven de noodrem zet de regel apart, en bij een nieuwe tik is het een noodrem. K5: de
+  kop van het blok en opslag-deel2.md bijgewerkt. K6: bij de samengeperste wachtrij komt geen regel (`gebruik`).
+- De nabouwer bouwde AJ na (referentie-aj, 14 opmerkingen). Kern en nabouwer geven op 120 sessies dezelfde
+  wachtrij, dezelfde samengeperste wachtrij en dezelfde voort (3.666 keer `wachtrijVoort` vergeleken). Eén
+  opmerking is niet opgelost en staat in AJ8: een regel met een gezien één onder de noodrem mag nog en legt de
+  wachtrij dan stil met een noodrem.
+- 337 controles (was 330): zeven nieuw, negen aangepast aan de nieuwe regels.
+- Mutaties van de kern: 1.184 (was 1.164): 154 voor de wachtrij, 66 voor het samenpersen. Alle 220 zijn gedraaid:
+  de eerste ronde liet er drie over (twee wezen op de overbodige telling, één op een overbodige vergelijking; de
+  code is weg), daarna alle gevangen. De andere 964 zijn niet opnieuw gedraaid (afspraak: één keer aan het eind
+  van de opslagstap).

@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.16 (de hoofdstukken A tot
-   en met AI, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.17 (de hoofdstukken A tot
+   en met AJ, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -250,6 +250,14 @@
                                  de NIET samengeperste nieuwe wachtrij
      wachtrijHandelingenLos(profiel, ruw, klokstand)   { hs } of { fout, oorzaak }: de gelezen handelingen van ALLE
                                  regels zonder samenpersen, met de hlc's van AH9 over alle regels
+
+   Na review 27 (hoofdstuk AJ): twee vinks gaan alleen op als de latere elk vakje van de eerdere noemt (AJ1);
+   wachtrijErbij zet niets meer om (AJ2), `opnieuw` volgens AJ3, de grenzen van AJ4.
+     wachtrijVoort(profiel, ruw, klokstand, voort)   { voort: [...] } of { fout, oorzaak } (AJ2): voort is een rij
+                                 sleutels; een sleutel van het eigen profiel boven laatsteEigen wordt '#' + het nr
+                                 van de regel van de samengeperste wachtrij met die hlc (geen zo'n regel: gebruik);
+                                 elke andere sleutel blijft staan; dezelfde volgorde
+   AJ5 (het kaartje van wachtrijPers) en het bevriezen van AJ6 hebben hier geen tegenhanger.
 
    standTekst(stand) geeft één regel JSON (JSON.stringify zonder opmaak) van deze vorm:
      [ [ id,
@@ -1577,7 +1585,8 @@ function regelOntleed(x, profiel, vorigNr, volgend, eerder, laatsteEigen) {
   const nr = x.nr, blok = x.blok, aantal = x.aantal, klok = x.klok, gezien = x.gezien, h = x.h; // elk één keer gelezen
   const heeftAanroep = heeftEigen(x, 'aanroep'), aanroepRuw = heeftAanroep ? x.aanroep : undefined;
   if (!isGeheel(nr) || nr < 1 || (vorigNr !== null && !(nr > vorigNr)) || !(nr < volgend)) return { reden: 'nr' };
-  if (!isGeheel(klok) || !isGeheel(gezien) || gezien < 0) return { reden: 'klok' };
+  // AJ4: een gezien of een klok van de noodrem of hoger is ongeldig
+  if (!isGeheel(klok) || !isGeheel(gezien) || gezien < 0 || gezien >= HLC_MAX || klok >= HLC_MAX) return { reden: 'klok' };
   if (!isTekst(blok) || blok === '' || !isGeheel(aantal) || aantal < 1) return { reden: 'blok' };
   const H = handelingOntleed(h, profiel);
   if (H === null) return { reden: 'handeling' };
@@ -1607,6 +1616,7 @@ function wachtrijOntleed(profiel, ruw, laatsteEigen) {
     volgend = ruw.volgend; regels = ruw.regels;
     if (!isGeheel(volgend) || volgend < 1 || !Array.isArray(regels)) return { reden: 'vorm' };
     lengte = regels.length;
+    if (lengte > 1000000) return { reden: 'vorm' }; // AJ4
   } catch (e) { return { reden: 'vorm' }; } // nooit een fout om wat ruw is
   const rijen = [], eerder = new Map();
   let apart = null, vorigNr = null;
@@ -1778,11 +1788,10 @@ function persRijen(rijen) {
             gaatOp = true;
           }
         }
-      } else if (H.a === 'vink' && E.H.a === 'vink') { // AI6
-        const samen = new Map();
-        for (const x of E.H.k) samen.set(x[0] + '.' + x[1], x);
-        for (const x of H.k) samen.set(x[0] + '.' + x[1], x);
-        if (samen.size <= 999) { H.k = [...samen.values()].map(x => x.slice()).sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]); gaatOp = true; }
+      } else if (H.a === 'vink' && E.H.a === 'vink') {
+        // AJ1 (vervangt AI6): alleen als elk vakje van de eerdere (regel en volgnr) ook in de latere staat; de
+        // latere blijft zoals hij is
+        gaatOp = E.H.k.every(x => H.k.some(y => y[0] === x[0] && y[1] === x[1]));
       }
       if (!gaatOp) break;
       R.gezien = Math.max(R.gezien, E.gezien); // de hoogste gezien van de twee
@@ -1812,7 +1821,23 @@ function wachtrijHandelingen(profiel, ruw, klokstand) {
 function wachtrijHandelingenLos(profiel, ruw, klokstand) {
   return alsUitkomst(() => { const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen); return { hs: gelezenAlle(o.rijen, hlcsVan(o.rijen, ks, profiel), profiel, 0) }; });
 }
-// AH11 met AI8: één blok achteraan
+// AJ2: de voort van een scherm (sleutels) wordt een voort met volgnummers voor wachtende eigen teksten
+function wachtrijVoort(profiel, ruw, klokstand, voort) {
+  return alsUitkomst(() => {
+    const ks = klokstandLees(klokstand), o = aangenomen(profiel, ruw, ks.laatsteEigen);
+    // RAAD 230: de vorm van de voort (een rij van sleutels) wordt vóór de klok nagekeken (`gebruik` gaat voor, AD3)
+    if (!Array.isArray(voort)) throw fout('gebruik', 'wachtrijVoort: de voort is geen rij');
+    const sleutels = Array.from(voort, e => { const k = sleutelUitTekst(e); if (k === null) throw fout('gebruik', 'wachtrijVoort: een element is geen sleutel'); return k; });
+    const pers = persRijen(o.rijen), hlcs = hlcsVan(pers, ks, profiel);
+    const nrVanHlc = new Map(pers.map((r, i) => [hlcs[i], r.nr]));
+    return { voort: sleutels.map(k => {
+      if (k[1] !== profiel || !(k[0] > ks.laatsteEigen)) return sleutelTekst(k[0], k[1]);
+      if (!nrVanHlc.has(k[0])) throw fout('gebruik', 'wachtrijVoort: een eigen sleutel die de wachtrij niet kent');
+      return '#' + nrVanHlc.get(k[0]);
+    }) };
+  });
+}
+// AH11 met AI8 en AJ2 tot en met AJ4: één blok achteraan
 function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
   return alsUitkomst(() => {
     const ks = klokstandLees(klokstand); // is de klokstand niet geldig, dan eerst die fout
@@ -1825,28 +1850,13 @@ function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
     // 9 over de samengeperste bestaande wachtrij (AI8; de fouten komen ongewijzigd naar buiten)
     const oudPers = persRijen(o.rijen);
     const oud = hlcsVan(oudPers, ks, profiel);
-    const nrVanHlc = new Map(oudPers.map((r, i) => [oud[i], r.nr]));
-    // een eigen wachtende sleutel wordt een verwijzing
-    const om = rij => {
-      if (!Array.isArray(rij)) return rij;
-      return rij.map(e => {
-        const s = sleutelUitTekst(e);
-        if (s === null || s[1] !== profiel || !(s[0] > ks.laatsteEigen)) return e;
-        if (!nrVanHlc.has(s[0])) throw fout('gebruik', 'wachtrijErbij: een eigen sleutel die de wachtrij niet kent');
-        return '#' + nrVanHlc.get(s[0]);
-      });
-    };
+    // AJ4: een klok (een geheel getal) van de noodrem of hoger is `noodrem` met oorzaak `klok`, na 9 over de
+    // bestaande wachtrij en vóór de regels zelf
+    if (isGeheel(klok) && klok >= HLC_MAX) throw fout('noodrem', 'wachtrijErbij: de klok ligt op of boven de noodrem', 'klok');
     const regels = o.rijen.map(regelSchrijf);
+    // AJ2: er wordt niets meer omgezet; een eigen sleutel boven laatsteEigen in het verzoek is `verwijzing` (AH7), dus `gebruik`
     hs.forEach((h, i) => {
-      let hh = h;
-      if (isGewoonObject(h)) {
-        // een losse kopie met alleen de voort(s) omgezet; al het andere wordt hierna door AH7 nagekeken
-        hh = {};
-        for (const n of eigenNamen(h)) hh[n] = h[n];
-        if (hh.a === 'zet' || hh.a === 'noem') { if (heeftEigen(hh, 'vt')) hh.vt = om(hh.vt); }
-        else if (hh.a === 'nieuw' && isGewoonObject(hh.vt)) { const vt = {}; for (const n of eigenNamen(hh.vt)) vt[n] = om(hh.vt[n]); hh.vt = vt; }
-      }
-      const regel = { nr: o.volgend + i, blok: 'b' + o.volgend, aantal: hs.length, klok, gezien, h: hh };
+      const regel = { nr: o.volgend + i, blok: 'b' + o.volgend, aantal: hs.length, klok, gezien, h };
       if (i === 0 && aanroep !== undefined) regel.aanroep = aanroep; // AH11: een aanroep `undefined` telt als geen aanroep
       regels.push(regel);
     });
@@ -1856,12 +1866,10 @@ function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
     // 9 over de samengeperste nieuwe wachtrij
     const nieuwPers = persRijen(nieuw.rijen);
     const hlcs = hlcsVan(nieuwPers, ks, profiel);
-    // AI8: opnieuw als de samengeperste nieuwe wachtrij niet precies de samengeperste oude is met de nieuwe regels
-    // erachter, of als een eerdere regel een andere hlc kreeg.
-    // RAAD 222: vergeleken wordt het deel vóór de laatste regels (zoveel als er handelingen waren) met de
-    // samengeperste oude wachtrij, in de vaste vorm.
+    // AJ3: opnieuw als de samengeperste nieuwe wachtrij niet zoveel regels heeft als de samengeperste oude plus het
+    // aantal nieuwe, of als op een plek van de oude een regel met een ander nr of een andere hlc staat
     const vanaf = nieuwPers.length - hs.length;
-    const opnieuw = vanaf !== oudPers.length || JSON.stringify(nieuwPers.slice(0, Math.max(vanaf, 0)).map(regelSchrijf)) !== JSON.stringify(oudPers.map(regelSchrijf)) || oud.some((h, i) => h !== hlcs[i]);
+    const opnieuw = nieuwPers.length !== oudPers.length + hs.length || oudPers.some((r, i) => nieuwPers[i].nr !== r.nr || hlcs[i] !== oud[i]);
     return { goed: true, ruw: { volgend: nieuw.volgend, regels: nieuw.rijen.map(regelSchrijf) },
       erbij: opnieuw ? null : gelezenAlle(nieuwPers, hlcs, profiel, vanaf), opnieuw };
   });
@@ -1876,6 +1884,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
-  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos,
+  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };
