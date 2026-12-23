@@ -2679,3 +2679,30 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   na afronden, op tijd of te laat) precies hetzelfde: afvinken en meteen terugtikken geeft de regels van ervoor.
 - 368 controles (was 365). Mutaties van de kern: 1465; de 56 nieuwe en geraakte zijn gedraaid. Tien bleven eerst
   overeind: drie wezen op overbodige code (weg), voor zeven zijn tests bijgekomen. Alle 56 worden nu gevangen.
+
+## 18jn — 1352967-009: synckern, stap 2: niets wordt meer opnieuw uitgerekend (23 dec)
+- Besluit 14 (keuze A van de eigenaar): ook afvinken wordt bij synchroniseren niet meer opnieuw uitgerekend. Het
+  toestel beslist op het moment van tikken; bij een botsing wint per veld de laatste tik. De eigenaar vroeg of er
+  meer gezochte constructies in de kern zaten; dit was de grootste. Het opnieuw uitrekenen was bedacht toen het
+  tijdstip van synchroniseren nog telde, en diende één zeldzaam geval.
+- Uit de kern: `wachtrijOpnieuw` met alles eronder (de staart, wat meeschuift, tegen elkaar wegvallen, wie het
+  laatst tikte), de aanroep in de wachtrij met de tiktijd, `nietGelukt`, en het oude `herhaalTerug` (keer voor
+  keer terug). Ruim 1.300 regels minder in kern, tests en opzettelijke fouten samen. Het werk van 18jj tot en
+  met 18jl (versies 005 tot en met 007) is daarmee grotendeels vervangen; het staat in git.
+- Nieuw: staat een herhalende actie op een keer die al gedaan is (twee toestellen vinkten door elkaar af), dan
+  schuift afvinken hem alleen door naar de volgende open keer. Zag de gebruiker een keer die al gedaan is terwijl
+  de actie ergens anders staat (het scherm liep achter), dan gebeurt er niets.
+- Het wachtende afvinken wordt voor het vangnet herkend aan het blok dat begint met de `nieuw` van het gedane
+  item. Een regel in de wachtrij met een aanroep is ongeldig (vorm).
+- Regeltabel 6.22: hoofdstuk AN, dat vóór alles gaat; de leeswijzer zegt dat bovenaan.
+- De nabouwer haalde hetzelfde uit zijn versie en vond: een actie die niet meer herhaalt en op een gedane keer
+  stond, was niet af te vinken. Hersteld. Twee uitkomsten met twee toestellen die uit "de laatste tik wint"
+  volgen, staan nu in AN10 als bekend.
+- Review 28 (onafhankelijk, rapport in review-28.md): niets blokkerends, vijf belangrijke en negen kleine punten.
+  Verwerkt: (I1) vinkten twee toestellen dezelfde keer af en tikte je terug terwijl het eigen afvinken nog
+  wachtte, dan deed de eerste tik niets; er wordt nu alleen geschrapt als het gedane item er uitsluitend door
+  dat wachtende afvinken is. (K1) er wordt alleen geschrapt als het blok niets voor een ander record bevat.
+  (I3) de test van het vangnet sloeg door een tikfout alle kwartalen over. (I4) de willekeurige vergelijking
+  met de nabouwer bereikte het vangnet nooit. Verouderd commentaar en testtitels bijgewerkt. Voor de eigenaar
+  blijven liggen: I2 (twee stille uitkomsten, nu in AN10), K2, K3 en de twee kandidaten voor verdere
+  vereenvoudiging.

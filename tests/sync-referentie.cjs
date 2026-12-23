@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.21 (de hoofdstukken A tot
-   en met AM, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.22 (de hoofdstukken A tot
+   en met AN; AN gaat vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -148,7 +148,7 @@
    (de stand zoals de laag hem toont); een `record` is één waarde uit die Map ({ id, velden, tekst }). De sleutel van
    een veld (voor Z4 die van `klaar`, voor Z3 die van `herhaalde`) komt uit veldVan(records, id, veld) =
    [waarde, hlc, profiel].
-   terugtikken en herhalenUit geven een rij handelingen ZONDER h en p, in de volgorde waarin ze in één logbestand
+   herhalenUit geeft een rij handelingen ZONDER h en p, in de volgorde waarin ze in één logbestand
    gaan; de rij kan leeg zijn ("niets"). afronden geeft { handelingen, keer }: handelingen is zo'n rij, keer is de
    datum van de keer waarvoor een gedaan item is gemaakt (alleen in Z3.6), anders ''; "niets" is
    { handelingen: [], keer: '' }. De vormen van de handelingen (hoofdstuk L):
@@ -168,7 +168,6 @@
                                  de nieuw: naam, notitie, datum, klaar, weg, volg, van, herhaalde, herhaal, maanddag,
                                  dan (als gevuld) aard, lijst, gemaakt, linkvolgorde en de links op veldnaam
                                  (RAAD 132). Een fout van de aanroeper gooit een Error
-     terugtikken(records, id, invoer)  invoer { weg } (Z5, Z4); een fout van de aanroeper gooit een Error
      herhalenUit(records, id)    (Z6); een fout van de aanroeper gooit een Error
      alGedaan(records, id)       true of false (Z7): deze keer staat al als gedaan
      periodeVorm(tekst)          hulp: 'dag', 'week', 'maand', 'kwartaal', 'jaar' of null
@@ -262,22 +261,16 @@
                                  elke andere sleutel blijft staan; dezelfde volgorde
    AJ5 (het kaartje van wachtrijPers) en het bevriezen van AJ6 hebben hier geen tegenhanger.
 
-   Opnieuw uitrekenen (hoofdstuk AL, versie 6.20): een nr is van één regel en hoeft niet op te lopen (AL1); de datum
-   van een aanroep `af` mag leeg zijn, en elke aanroep heeft `tik` (AL2: in een regel verplicht; in het verzoek van
-   wachtrijErbij verboden, die zet hem zelf: klok van het verzoek plus correctie, minstens 0). Bij opnieuw uitrekenen
-   blijft wat niet verandert waar het stond met zijn eigen klok (B); wat anders uitpakt en wat daarna dezelfde records
-   raakt, schuift naar achteren met de klok van nu (S) (AL5, besluit 11).
-     wachtrijOpnieuwUitleg(...)  alleen voor de proeven: als wachtrijOpnieuw, met erbij `staart` (de nrs die in een
-                                 staart kwamen), `geraakt` (de ids die in V kwamen) en `plekken` (VP), over alle gangen
-     wachtrijOpnieuw(profiel, ruw, stand, klokstand, nu)   { ruw, veranderd, nietGelukt } of { fout, oorzaak } (AL3 tot
-                                 en met AL6). stand is een Map van id naar record zoals `stand` hem geeft (hij
-                                 verandert niet); nu is { klok, gezien }. ruw in de uitkomst is de nieuwe wachtrij
-                                 in de vaste vorm (bij veranderd onwaar: de oude, in de vaste vorm). nietGelukt is
-                                 een rij van { nr, reden, h } met h in de vorm van AH8, en op de eerste regel van een
-                                 blok met een aanroep ook `aanroep`. De gang wordt herhaald tot er niets meer
-                                 verandert (AL6)
+   Zonder opnieuw uitrekenen (hoofdstuk AN, versie 6.22): er is geen aanroep meer in de wachtrij (een regel met een
+   eigenschap aanroep is ongeldig, reden vorm; in het verzoek van wachtrijErbij wordt hij niet gelezen), een regel is
+   los als zijn aantal 1 is, en wachtrijOpnieuw en terugtikken (Z5) bestaan niet meer. Een nr is van één regel en
+   hoeft niet op te lopen (AL1). Afronden volgt AN4 (4.2: het scherm liep achter; 4.4: alleen doorschuiven).
+     wachtrijTerugtik(profiel, ruw, stand, klokstand, id, invoer)   { soort, ruw, handelingen } (bevroren) of
+                                 { fout, oorzaak } (AM met AN6). invoer is { weg }. soort is niets, geschrapt,
+                                 herhaling, dubbel of los; ruw is de wachtrij na afloop in de vaste vorm (bij
+                                 geschrapt zonder het blok waarvan de eerste regel de nieuw van het gedane item is)
      wachtrijVorm(profiel, ruw, klokstand, handelingen)   { handelingen } of { fout, oorzaak } (AL10): de handelingen
-                                 van afronden, terugtikken of herhalen uit in de vorm voor het verzoek van
+                                 van afronden in de vorm voor het verzoek van
                                  wachtrijErbij: een eigen sleutel boven laatsteEigen wordt '#' + het nr van de regel
                                  van de samengeperste wachtrij met die hlc als die regel dat veld van dat record
                                  zet, en valt anders weg; is er geen regel met die hlc: gebruik
@@ -1079,8 +1072,12 @@ function afronden(records, id, invoer) {
   if (volg !== true && volg !== false) throw fout('gebruik', 'afronden: volg is geen waar of onwaar');
   if (!isTekst(datum)) throw fout('gebruik', 'afronden: datum is geen tekst');
   const A = itemOfNiets(records, id, 'afronden');
-  // 2. niets. RAAD 134: is de invoer `datum` geen geldige datum, dan is die keer niet gedaan en gaat het verder.
-  if (A === null || recWaarde(A, 'aard') === 'notitie' || keerGedaan(records, id, datum)) return NIETS();
+  // AN4.1: A is er niet, is geen item of is een notitie: niets
+  if (A === null || recWaarde(A, 'aard') === 'notitie') return NIETS();
+  // AN4.2: is de datum van de invoer een andere dan de datum van A, en is de keer van de invoer gedaan: niets (het
+  // scherm liep achter). Staat A op de keer die de gebruiker zag, dan gaat het verder, ook als die keer al gedaan is.
+  // Is de invoer `datum` geen geldige datum, dan is die keer niet gedaan (Z11).
+  if (recWaarde(A, 'datum') !== datum && keerGedaan(records, id, datum)) return NIETS();
   const uit = [];
   // 3. A herhaalt niet
   if (!herhaalt(A)) {
@@ -1091,8 +1088,6 @@ function afronden(records, id, invoer) {
   }
   // 4. A herhaalt: D is de datum waar A NU op staat (mag een andere zijn dan de invoer)
   const D = recWaarde(A, 'datum');
-  // niets als de keer waar A nu op staat al gedaan is: een afronding gaat nooit over een bestaand gedaan item heen.
-  if (keerGedaan(records, id, D)) return NIETS();
   // AK3: de kern rekent de volgende keer zelf uit, vanaf de dag van klaar (de eerste tien tekens)
   let volgende = volgendeKeer(D, recWaarde(A, 'herhaal'), klaar.slice(0, 10), recWaarde(A, 'maanddag'), recWaarde(A, 'herhaalNa') === '1');
   // AK3: een keer die al gedaan is, wordt overgeslagen: één stap verder in het vaste schema, zolang het nodig is.
@@ -1100,6 +1095,16 @@ function afronden(records, id, invoer) {
   // maand van de datum van A.
   const w = recWaarde(A, 'herhaalNa') === '1' || periodeVorm(D) !== 'dag' ? '' : recWaarde(A, 'maanddag') !== '' ? recWaarde(A, 'maanddag') : dagVanMaand(D);
   while (volgende !== '' && keerGedaan(records, id, volgende)) volgende = volgendeKeer(volgende, recWaarde(A, 'herhaal'), klaar.slice(0, 10), w, false);
+  // AN4.4: staat A op een keer die al gedaan is, dan schuift A alleen door: de datum, en de maanddag als die anders
+  // wordt (Z3.6.5). Geen gedaan item, geen klaar, geen volg, geen uitgesteld; keer is leeg. Geen volgende keer: niets.
+  if (keerGedaan(records, id, D)) {
+    if (volgende === '') return NIETS();
+    uit.push(zetH(id, 'datum', volgende));
+    const gw = periodeVorm(D) === 'dag' && recWaarde(A, 'herhaal') !== 'week' ? (recWaarde(A, 'maanddag') !== '' ? recWaarde(A, 'maanddag') : dagVanMaand(D)) : null;
+    const md = gw !== null && recWaarde(A, 'herhaalNa') !== '1' && dagVanMaand(volgende) !== gw ? gw : '';
+    if (md !== recWaarde(A, 'maanddag')) uit.push(zetH(id, 'maanddag', md));
+    return klaar_(uit, '');
+  }
   // 5. de grens van drie; AK3: een lege volgende keer geeft hetzelfde
   if (id.split('.').length - 1 >= 3 || volgende === '') {
     uit.push(zetH(id, 'herhaal', ''));
@@ -1227,58 +1232,7 @@ function herhaalVolgende(datum, herhaal, vandaag, maanddag, na) {
     throw e;
   }
 }
-// Z4: de laatste keer en de keer ervoor van het afgeronde item G (id g). Eén keer door alle records.
-// uitkomst: { laatste: true of false, ervoor: id of null, klaren: Set van de waarden van `klaar` van de andere keren }
-// Een andere keer met precies dezelfde sleutel als G telt niet als later en niet als ervoor. Hebben twee andere
-// keren dezelfde lagere sleutel (kan alleen door een fout), dan is de keer ervoor die met het hoogste id.
-function keren(records, g) {
-  const van = recWaarde(records.get(g), 'van'), kG = veldVan(records, g, 'klaar');
-  let laatste = true, ervoor = null, kE = null;
-  const klaren = new Set();
-  for (const [xid, X] of records) {
-    if (xid === g || !boomLevend(records, xid) || !isAfgerond(X) || recWaarde(X, 'van') !== van) continue;
-    klaren.add(recWaarde(X, 'klaar'));
-    const kX = veldVan(records, xid, 'klaar'), tegenG = sleutelCmp(kX[1], kX[2], kG[1], kG[2]);
-    if (tegenG > 0) laatste = false;
-    if (tegenG >= 0) continue; // alleen een lagere sleutel kan de keer ervoor zijn
-    const c = kE === null ? 1 : sleutelCmp(kX[1], kX[2], kE[1], kE[2]);
-    if (c > 0 || (c === 0 && xid > ervoor)) { ervoor = xid; kE = kX; }
-  }
-  return { laatste, ervoor, klaren };
-}
-// Z5
-function terugtikken(records, id, invoer) {
-  // 1. fouten
-  if (invoer === null || typeof invoer !== 'object') throw fout('gebruik', 'terugtikken: geen invoer');
-  if (!isTijdstip(invoer.weg)) throw fout('gebruik', 'terugtikken: weg is geen geldig tijdstip');
-  const G = itemOfNiets(records, id, 'terugtikken');
-  // 2. niets
-  if (G === null || !isAfgerond(G) || !boomLevend(records, id)) return vries([]);
-  const van = recWaarde(G, 'van'), datumG = recWaarde(G, 'datum');
-  const A = van !== '' ? records.get(van) : undefined;
-  const actie = A !== undefined && boomLevend(records, van) && herhaalt(A); // `van` gevuld, A levend en herhalend
-  // 3. de keer staat al open: alleen het gedane item gaat weg
-  if (actie && recWaarde(A, 'datum') === datumG) return vries([zetH(id, 'weg', invoer.weg)]);
-  // 4. de gewone tak. "Eerder" is de tekstvergelijking per teken.
-  // RAAD 152: "klaar van A wijst naar geen keer meer" kijkt naar de ANDERE keren (niet G), op de waarde van klaar.
-  if (actie) {
-    const datumA = recWaarde(A, 'datum'), klaarA = recWaarde(A, 'klaar'), k = keren(records, id);
-    if (periodeVorm(datumG) !== null && periodeVorm(datumG) === periodeVorm(datumA) && datumG < datumA && k.laatste &&
-        (klaarA === recWaarde(G, 'klaar') || !k.klaren.has(klaarA))) {
-      const uit = [zetH(id, 'weg', invoer.weg), zetH(van, 'klaar', k.ervoor === null ? '' : recWaarde(records.get(k.ervoor), 'klaar')), zetH(van, 'datum', datumG)];
-      const mdG = recWaarde(G, 'maanddag');
-      if (mdG !== '' && periodeVorm(datumG) === 'dag') {
-        const nieuw = dagVanMaand(datumG) === mdG ? '' : mdG;
-        if (nieuw !== recWaarde(A, 'maanddag')) uit.push(zetH(van, 'maanddag', nieuw));
-      }
-      return vries(uit);
-    }
-  }
-  // 5. de andere tak
-  const uit = [zetH(id, 'klaar', '')];
-  if (van !== '') uit.push(zetH(id, 'van', ''));
-  return vries(uit);
-}
+// Z4 en Z5 (de laatste keer, de keer ervoor, terugtikken) zijn vervallen (AN1); terugtikken is wachtrijTerugtik (AM, AN6).
 // Z6
 function herhalenUit(records, id) {
   const R = itemOfNiets(records, id, 'herhalenUit');
@@ -1683,32 +1637,15 @@ function zetTekstveld(H, id, veld) {
   if (H.id !== id) return false; // een volgorde heeft geen id
   return (H.a === 'zet' && H.veld === veld) || (H.a === 'nieuw' && H.v.some(x => x[0] === veld));
 }
-// AH5: de aanroep. Geeft de aanroep in de vaste volgorde van AH5 en AH8 (f, id, dan datum, klaar, volg of weg), of null
-// als hij niet klopt.
-function aanroepOntleed(x) {
-  if (!isGewoonObject(x)) return null;
-  const namen = eigenNamen(x);
-  if (!namen.every(n => typeof n === 'string')) return null;
-  const k = {};
-  for (const n of namen) k[n] = x[n];
-  const precies = lijst => namen.length === lijst.length && lijst.every(n => namen.includes(n));
-  // AL2 (versie 6.20): elke aanroep heeft `tik`, een geheel getal van 0 of hoger en lager dan de noodrem
-  if (!(isGeheel(k.tik) && k.tik >= 0 && k.tik < HLC_MAX)) return null;
-  const tik = nul(k.tik);
-  if (k.f === 'af') return precies(['f', 'id', 'datum', 'klaar', 'volg', 'tik']) && isId(k.id) && (k.datum === '' || isPeriode(k.datum)) && isTijdstip(k.klaar) && (k.volg === true || k.volg === false) ? { f: 'af', id: k.id, datum: k.datum, klaar: k.klaar, volg: k.volg, tik } : null;
-  if (k.f === 'terug') return precies(['f', 'id', 'weg', 'tik']) && isId(k.id) && isTijdstip(k.weg) ? { f: 'terug', id: k.id, weg: k.weg, tik } : null;
-  if (k.f === 'uit') return precies(['f', 'id', 'tik']) && isId(k.id) ? { f: 'uit', id: k.id, tik } : null;
-  return null;
-}
-// AH7, per regel op zichzelf: geeft { reden } of { reden: '', rij } met rij { nr, blok, aantal, klok, gezien, H, aanroep }.
+// AH7, per regel op zichzelf: geeft { reden } of { reden: '', rij } met rij { nr, blok, aantal, klok, gezien, H }.
+// AN2: een regel heeft precies nr, blok, aantal, klok, gezien en h; een eigenschap aanroep is een extra eigenschap (vorm).
 // `eerder` is de Map van nr naar ontlede handeling van de regels ervoor (ook die van hetzelfde blok).
-const REGEL_EIGEN = ['nr', 'blok', 'aantal', 'klok', 'gezien', 'h', 'aanroep'];
+const REGEL_EIGEN = ['nr', 'blok', 'aantal', 'klok', 'gezien', 'h'];
 function regelOntleed(x, profiel, volgend, eerder, laatsteEigen) {
   // vorm
   if (!isGewoonObject(x) || !alleenUit(x, REGEL_EIGEN)) return { reden: 'vorm' };
   for (const n of ['nr', 'blok', 'aantal', 'klok', 'gezien', 'h']) if (!heeftEigen(x, n)) return { reden: 'vorm' };
   const nr = x.nr, blok = x.blok, aantal = x.aantal, klok = x.klok, gezien = x.gezien, h = x.h; // elk één keer gelezen
-  const heeftAanroep = heeftEigen(x, 'aanroep'), aanroepRuw = heeftAanroep ? x.aanroep : undefined;
   // AL1 (wijzigt AH2): een nr is van één regel; de nrs hoeven niet op te lopen
   if (!isGeheel(nr) || nr < 1 || !(nr < volgend) || eerder.has(nr)) return { reden: 'nr' };
   // AJ4: een gezien of een klok van de noodrem of hoger is ongeldig
@@ -1725,9 +1662,7 @@ function regelOntleed(x, profiel, volgend, eerder, laatsteEigen) {
   for (const [, voort] of voortsVan(H)) for (const sl of voort.sleutels) { const k = sleutelUitTekst(sl); if (k[1] !== profiel && k[0] > gezien) return { reden: 'verwijzing' }; }
   // AH7: en na de rest van 4: een sleutel van het eigen profiel met een hlc boven laatsteEigen (hoort een verwijzing te zijn)
   for (const [, voort] of voortsVan(H)) for (const sl of voort.sleutels) { const k = sleutelUitTekst(sl); if (k[1] === profiel && k[0] > laatsteEigen) return { reden: 'verwijzing' }; }
-  let aanroep = null;
-  if (heeftAanroep) { aanroep = aanroepOntleed(aanroepRuw); if (aanroep === null) return { reden: 'aanroep' }; }
-  return { reden: '', rij: { nr: nul(nr), blok, aantal: nul(aantal), klok: nul(klok), gezien: nul(gezien), H, aanroep } };
+  return { reden: '', rij: { nr: nul(nr), blok, aantal: nul(aantal), klok: nul(klok), gezien: nul(gezien), H } };
 }
 // AH7: de hele wachtrij. Geeft { reden: 'vorm' } of { reden: '', volgend, rijen, apart } met apart null of
 // { plek, reden, aantal }.
@@ -1760,7 +1695,6 @@ function wachtrijOntleed(profiel, ruw, laatsteEigen) {
       // daarna, voor de regel in zijn blok
       if (eerste === null) { if (rij.blok !== 'b' + rij.nr) { reden = 'blok'; break; } eerste = rij; }
       else if (rij.blok !== eerste.blok || rij.aantal !== eerste.aantal || rij.klok !== eerste.klok || rij.gezien !== eerste.gezien) { reden = 'blok'; break; }
-      else if (rij.aanroep !== null) { reden = 'aanroep'; break; }
       blok.push(rij); eerder.set(rij.nr, rij.H);
     }
     if (reden !== '') { apart = { plek: i, reden, aantal: lengte - i }; break; }
@@ -1790,7 +1724,6 @@ function handelingSchrijf(H) {
 }
 function regelSchrijf(rij) {
   const uit = { nr: rij.nr, blok: rij.blok, aantal: rij.aantal, klok: rij.klok, gezien: rij.gezien, h: handelingSchrijf(rij.H) };
-  if (rij.aanroep !== null) uit.aanroep = Object.assign({}, rij.aanroep);
   return uit;
 }
 function wachtrijLees(profiel, ruw, laatsteEigen) {
@@ -1864,7 +1797,7 @@ function aangenomen(profiel, ruw, laatsteEigen) {
 }
 // ---- samenpersen, precies (hoofdstuk AI, versie 6.16)
 // De samengeperste rijen van een wachtrij die in zijn geheel klopt. De invoer verandert niet.
-const isLos = rij => rij.aantal === 1 && rij.aanroep === null; // AI2
+const isLos = rij => rij.aantal === 1; // AI2 met AN2
 const voortKopie = v => ({ sleutels: v.sleutels.slice(), nrs: v.nrs.slice() });
 function hKopie(H) {
   if (H.a === 'nieuw') { const voort = {}; for (const n of Object.keys(H.voort)) voort[n] = voortKopie(H.voort[n]); return { a: H.a, id: H.id, s: H.s, v: H.v.map(x => x.slice()), voort }; }
@@ -1881,7 +1814,7 @@ function persRijen(rijen) {
   const weg = rij => { uit.splice(uit.indexOf(rij), 1); };
   for (let plek = 0; plek < rijen.length; plek++) {
     const bron = rijen[plek];
-    const R = { nr: bron.nr, blok: bron.blok, aantal: bron.aantal, klok: bron.klok, gezien: bron.gezien, H: hKopie(bron.H), aanroep: bron.aanroep };
+    const R = { nr: bron.nr, blok: bron.blok, aantal: bron.aantal, klok: bron.klok, gezien: bron.gezien, H: hKopie(bron.H) };
     const H = R.H;
     if (!isLos(R)) { uit.push(R); raakt = new Map(); continue; } // AI2: een grens, die zelf ook niets opneemt
     if (H.a === 'volgorde') {
@@ -1970,7 +1903,7 @@ function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
     const o = geheel(profiel, ruw, ks.laatsteEigen, 'wachtrijErbij');
     if (!isGewoonObject(verzoek)) throw fout('gebruik', 'wachtrijErbij: het verzoek is geen gewoon object');
     const eigen = n => heeftEigen(verzoek, n) ? verzoek[n] : undefined;
-    const hsRuw = eigen('handelingen'), klok = eigen('klok'), gezien = eigen('gezien'), aanroep = eigen('aanroep');
+    const hsRuw = eigen('handelingen'), klok = eigen('klok'), gezien = eigen('gezien'); // AN3: een aanroep in het verzoek wordt niet gelezen
     if (!Array.isArray(hsRuw) || hsRuw.length === 0) throw fout('gebruik', 'wachtrijErbij: geen of een lege rij handelingen');
     const hs = Array.from(hsRuw);
     // 9 over de samengeperste bestaande wachtrij (AI8; de fouten komen ongewijzigd naar buiten)
@@ -1984,15 +1917,6 @@ function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
     // AJ2: er wordt niets meer omgezet; een eigen sleutel boven laatsteEigen in het verzoek is `verwijzing` (AH7), dus `gebruik`
     hs.forEach((h, i) => {
       const regel = { nr: o.volgend + i, blok: 'b' + o.volgend, aantal: hs.length, klok, gezien, h };
-      if (i === 0 && aanroep !== undefined) { // AH11: een aanroep `undefined` telt als geen aanroep
-        // AL2: wachtrijErbij zet tik zelf (klok van het verzoek plus correctie, minstens 0); een aanroep met een
-        // eigen tik, of die geen gewoon object is, is `gebruik`
-        if (!isGewoonObject(aanroep) || heeftEigen(aanroep, 'tik')) throw fout('gebruik', 'wachtrijErbij: de aanroep is geen gewoon object of heeft al een tik');
-        const metTik = {};
-        for (const n of eigenNamen(aanroep)) metTik[n] = aanroep[n];
-        metTik.tik = Math.max(0, klok + ks.correctie);
-        regel.aanroep = metTik;
-      }
       regels.push(regel);
     });
     // daarna gelden 2 tot 6: de nieuwe wachtrij moet in zijn geheel gelezen worden
@@ -2023,7 +1947,7 @@ function kopieStand(stand) { // een losse kopie van een stand in de vorm van dit
 }
 function blokkenVan(rijen) { const uit = []; for (let i = 0; i < rijen.length; i += rijen[i].aantal) uit.push(rijen.slice(i, i + rijen[i].aantal)); return uit; }
 const raaktIds = H => H.a === 'volgorde' ? [H.o].concat(H.ids) : [H.id]; // AL4: de ids die een regel raakt
-const plekVan = h => h.a + '|' + (h.a === 'volgorde' ? h.o : h.id) + (h.a === 'zet' || h.a === 'noem' ? '|' + h.v : ''); // AL5.2: "dezelfde plek" (h in de vorm van AH8)
+// (vervallen met AL5) const plekVan = h => h.a + '|' + (h.a === 'volgorde' ? h.o : h.id) + (h.a === 'zet' || h.a === 'noem' ? '|' + h.v : ''); // AL5.2: "dezelfde plek" (h in de vorm van AH8)
 // AL10: de vorm van de wachtrij voor handelingen die de kern maakte, tegen samengeperste rijen met hun hlc's
 function vormVoor(pers, hlcs, ks, profiel, handelingen) {
   const rijVanHlc = new Map(pers.map((r, i) => [hlcs[i], r]));
@@ -2055,172 +1979,7 @@ function wachtrijVorm(profiel, ruw, klokstand, handelingen) {
     return { handelingen: vormVoor(pers, hlcsVan(pers, ks, profiel), ks, profiel, handelingen) };
   });
 }
-const AL_VERVALLEN = Symbol('vervallen'); // AL5.2: M stuurt een id naar een ander id of naar "vervallen"
-// AL3 tot en met AL6 (versie 6.20, besluit 11: tikken gaat boven synchroniseren). `metUitleg` geeft erbij welke nrs in
-// een staart kwamen en welke ids in V (alleen voor de proeven van AL8).
-function opnieuw(profiel, ruw, stand, klokstand, nu, metUitleg) {
-  return alsUitkomst(() => {
-    // AL3, de fouten. De klokstand is nodig om de wachtrij te lezen; hij wordt daarom eerst nagekeken (ook `gebruik`).
-    const ks = klokstandLees(klokstand);
-    const o = geheel(profiel, ruw, ks.laatsteEigen, 'wachtrijOpnieuw');
-    if (!(stand instanceof Map)) throw fout('gebruik', 'wachtrijOpnieuw: geen stand');
-    hlcsVan(persRijen(o.rijen), ks, profiel); // de fouten van AH9 over de wachtrij zoals hij is
-    if (!isGewoonObject(nu)) throw fout('gebruik', 'wachtrijOpnieuw: nu is geen gewoon object');
-    const nuKlok = heeftEigen(nu, 'klok') ? nu.klok : undefined, nuGezien = heeftEigen(nu, 'gezien') ? nu.gezien : undefined;
-    if (!isGeheel(nuKlok) || !isGeheel(nuGezien) || nuGezien < 0 || nuGezien >= HLC_MAX) throw fout('gebruik', 'wachtrijOpnieuw: klok of gezien van nu klopt niet');
-    if (nuKlok >= HLC_MAX) throw fout('noodrem', 'wachtrijOpnieuw: de klok van nu ligt op of boven de noodrem', 'klok');
-    if (o.rijen.some(r => nuGezien < r.gezien)) throw fout('gebruik', 'wachtrijOpnieuw: gezien van nu is lager dan de gezien van een regel');
-    const uitleg = { staart: new Set(), geraakt: new Set(), plekken: new Set() };
-    const klaar = u => { if (metUitleg) { u.staart = [...uitleg.staart]; u.geraakt = [...uitleg.geraakt].sort(); u.plekken = [...uitleg.plekken].sort(); } return u; };
-    const zelf = () => klaar({ ruw: { volgend: o.volgend, regels: o.rijen.map(regelSchrijf) }, veranderd: false, nietGelukt: [] });
-    if (!o.rijen.some(r => r.aanroep !== null)) return zelf();
-    const nietGelukt = [];
-    const isItem = (S, id) => isTekst(id) && recVolledig(S.get(id)) && recWaarde(S.get(id), 'soort') === 'item';
-    // één gang (AL4 en AL5) over een rij regels; geeft { rijen, volgend, veranderd }
-    const gang = (rijen, volgendBegin) => {
-      const blokken = blokkenVan(rijen);
-      // AL4: wat tegen elkaar wegvalt: A valt weg en T is "aangewezen"
-      const weggevallen = new Set(), aangewezen = new Set(); // plekken in `blokken`
-      blokken.forEach((T, t) => {
-        if (T[0].aanroep === null || T[0].aanroep.f !== 'terug') return;
-        const geraakt = new Set();
-        for (let a = t - 1; a >= 0; a--) {
-          if (weggevallen.has(a) || aangewezen.has(a)) continue;
-          const A = blokken[a];
-          if (A[0].aanroep !== null && A[0].aanroep.f === 'af' && (A[0].H.a === 'nieuw' ? A[0].H.id : A[0].aanroep.id) === T[0].aanroep.id) {
-            // RAAD 240: "geraakt" zijn de ids van de blokken TUSSEN A en T (waar je langs kwam), niet die van A of T zelf
-            if (!geraakt.has(A[0].aanroep.id) && !geraakt.has(T[0].aanroep.id)) { weggevallen.add(a); aangewezen.add(t); }
-            return;
-          }
-          for (const rij of A) for (const id of raaktIds(rij.H)) geraakt.add(id);
-        }
-      });
-      // AL5: blok voor blok. B blijft waar het stond (eigen klok en gezien), S is de staart (klok en gezien van nu).
-      // V: de ids waar iets op staat dat naar achteren schoof; VP: de ids van items die een verschoven volgorde een plek gaf
-      const B = [], S = [], R = new Set(), M = new Map(), V = new Set(), VP = new Set();
-      let veranderd = false, volgend = volgendBegin;
-      // een regel raakt V als zijn id in V zit, of als zijn id in VP zit en hij het veld volgorde zet (een zet van
-      // volgorde, of een nieuw die volgorde noemt); een volgorde als een van zijn ids in V of in VP zit
-      const zetVolgorde = H => (H.a === 'zet' && H.veld === 'volgorde') || (H.a === 'nieuw' && H.v.some(([veld]) => veld === 'volgorde'));
-      const raaktV = H => H.a === 'volgorde' ? H.ids.some(id => V.has(id) || VP.has(id)) : V.has(H.id) || (VP.has(H.id) && zetVolgorde(H));
-      // V aanvullen met een regel: zijn id in V; van een volgorde komen zijn ids in VP
-      const vulV = H => { if (H.a === 'volgorde') { for (const id of H.ids) { VP.add(id); uitleg.plekken.add(id); } } else { V.add(H.id); uitleg.geraakt.add(H.id); } };
-      const standNu = () => { // de stand van dat moment: de stand met daarop de wachtlaag van B met daarachter S
-        const St = kopieStand(stand), pers = persRijen(B.concat(S)), hlcs = hlcsVan(pers, ks, profiel);
-        for (const h of gelezenAlle(pers, hlcs, profiel, 0)) { const r = leesElement(h, profiel); if (r.t === 'geldt') pasToe(St, r); }
-        return { St, pers, hlcs };
-      };
-      const blokWeg = blok => { for (const rij of blok) if (rij.H.a === 'nieuw') R.add(rij.H.id); veranderd = true; };
-      const meld = (blok, reden) => blok.forEach((rij, i) => { const m = { nr: rij.nr, reden, h: handelingSchrijf(rij.H) }; if (i === 0 && rij.aanroep !== null) m.aanroep = Object.assign({}, rij.aanroep); nietGelukt.push(m); });
-      const naarS = rs => rs.forEach((rij, i) => { S.push({ nr: rij.nr, blok: 'b' + rs[0].nr, aantal: rs.length, klok: nuKlok, gezien: nuGezien, H: rij.H, aanroep: i === 0 ? rij.aanroep : null }); uitleg.staart.add(rij.nr); });
-      const itemVan = rs => rs[0].H.a === 'nieuw' ? rs[0].H.id : rs[0].aanroep.id; // AL4: het afgeronde item van een blok met aanroep af
-      blokken.forEach((blok, b) => {
-        if (weggevallen.has(b)) { blokWeg(blok); return; } // 5.1
-        const aanroep = blok[0].aanroep;
-        if (aanroep !== null) { // 5.2
-          let id = aanroep.id;
-          const { St, pers, hlcs } = standNu();
-          let wonToets = false;
-          if (aanroep.f === 'terug') {
-            const vervallen = M.get(aanroep.id) === AL_VERVALLEN;
-            if (vervallen) M.delete(aanroep.id); // M vergeet dat id
-            if (aangewezen.has(b) || vervallen) {
-              // de toets "wie het laatst tikte" (besluit 10 en 12): is er een volledig item met het id van de aanroep
-              // waarvan het veld klaar een sleutel heeft, en is tik van de aanroep hoger dan de hlc van die sleutel,
-              // dan wordt de terugtik gewoon uitgerekend met het id van de aanroep. Anders weg zoals in 1, zonder melding.
-              const sleutel = isItem(St, aanroep.id) ? veldVan(St, aanroep.id, 'klaar') : null;
-              if (!(sleutel !== null && aanroep.tik > sleutel[1])) { blokWeg(blok); return; }
-              wonToets = true; // hij wordt gewoon uitgerekend en gaat mee naar S
-            } else if (M.has(aanroep.id)) id = M.get(aanroep.id);
-          }
-          let handelingen, keer = '';
-          if (aanroep.f === 'af') { const u = afronden(St, id, { datum: aanroep.datum, klaar: aanroep.klaar, volg: aanroep.volg }); handelingen = u.handelingen; keer = u.keer; }
-          else if (aanroep.f === 'terug') handelingen = terugtikken(St, id, { weg: aanroep.weg });
-          else handelingen = herhalenUit(St, id);
-          if (handelingen.length === 0) {
-            // niets: weg zoals in 1. Bij af stuurt M het afgeronde item van het oude blok naar "vervallen". Zonder
-            // melding als er een volledig item is met het id waarmee gerekend is (bij af: en geen notitie); anders
-            // kon het niet: reden aanroep.
-            if (aanroep.f === 'af') M.set(itemVan(blok), AL_VERVALLEN);
-            if (!(isItem(St, id) && (aanroep.f !== 'af' || recWaarde(St.get(id), 'aard') !== 'notitie'))) meld(blok, 'aanroep');
-            blokWeg(blok); return;
-          }
-          // de nieuwe aanroep; tik blijft steeds wat hij was
-          const nieuweAanroep = aanroep.f === 'af' ? { f: 'af', id: aanroep.id, datum: keer !== '' ? keer : aanroep.datum, klaar: aanroep.klaar, volg: aanroep.volg, tik: aanroep.tik }
-            : aanroep.f === 'terug' ? { f: 'terug', id, weg: aanroep.weg, tik: aanroep.tik } : { f: 'uit', id: aanroep.id, tik: aanroep.tik };
-          const hs = vormVoor(pers, hlcs, ks, profiel, handelingen); // AL10, tegen de samengeperste rij van B met daarachter S
-          // de nrs: het nr van de eerste nog niet gebruikte regel van het oude blok op dezelfde plek, anders volgend
-          const volgendVoor = volgend, gebruikt = new Set();
-          const oudePlekken = blok.map(rij => plekVan(handelingSchrijf(rij.H)));
-          const nrs = hs.map(h => { const i = oudePlekken.findIndex((pl, j) => !gebruikt.has(j) && pl === plekVan(h)); if (i >= 0) { gebruikt.add(i); return blok[i].nr; } return volgend++; });
-          const kandidaat = hs.map((h, i) => { const r = { nr: nrs[i], blok: 'b' + nrs[0], aantal: hs.length, klok: nuKlok, gezien: nuGezien, h }; if (i === 0) r.aanroep = nieuweAanroep; return r; });
-          // het nieuwe blok nakijken volgens AH (2 tot 6), tegen de regels die al in B en S staan
-          const eerder = new Map(B.concat(S).map(r => [r.nr, r.H])), nieuw = [];
-          let reden = '';
-          for (const k of kandidaat) {
-            let r;
-            try { r = regelOntleed(k, profiel, volgend, eerder, ks.laatsteEigen); } catch (e) { r = { reden: 'vorm' }; }
-            if (r.reden !== '') { reden = r.reden; break; }
-            nieuw.push(r.rij); eerder.set(r.rij.nr, r.rij.H);
-          }
-          if (reden !== '') {
-            // het nieuwe blok is volgens AH ongeldig (hoort niet te kunnen): het oude blok naar nietGelukt met die reden.
-            // RAAD 241: "zoals in 3 hieronder": ook het id van een nieuw in R, en veranderd wordt waar.
-            meld(blok, reden); blokWeg(blok); volgend = volgendVoor; return;
-          }
-          // gaat het mee naar achteren? Als een regel van het oude blok V raakt, of als het een terugtik is die de toets won
-          const gaatMee = wonToets || blok.some(rij => raaktV(rij.H));
-          const gelijk = nieuw.length === blok.length && nieuw.every((r, i) => r.nr === blok[i].nr && JSON.stringify(handelingSchrijf(r.H)) === JSON.stringify(handelingSchrijf(blok[i].H))) && JSON.stringify(nieuweAanroep) === JSON.stringify(aanroep);
-          if (!gaatMee && gelijk) { for (const rij of blok) B.push(rij); volgend = volgendVoor; return; }
-          veranderd = true;
-          naarS(nieuw);
-          for (const rij of blok) if (rij.H.a === 'nieuw') R.add(rij.H.id); // maakt het nieuwe blok het weer, dan bestaat het gewoon
-          if (aanroep.f === 'af' && itemVan(nieuw) !== itemVan(blok)) M.set(itemVan(blok), itemVan(nieuw));
-          for (const rij of blok) vulV(rij.H); // V wordt aangevuld met elke regel van het oude blok
-          for (const rij of nieuw) vulV(rij.H); // en met elke regel van het nieuwe blok
-          return;
-        }
-        // 5.3: een blok zonder aanroep. "Bestaat" is: er is een volledig record.
-        if (R.size > 0 && blok.some(rij => rij.H.a !== 'nieuw' && R.has(rij.H.id))) {
-          const St = standNu().St;
-          if (blok.some(rij => rij.H.a !== 'nieuw' && R.has(rij.H.id) && !recVolledig(St.get(rij.H.id)))) { meld(blok, 'record'); blokWeg(blok); return; }
-        }
-        // de verwijzingen die niet meer kloppen verdwijnen: naar een nr dat niet in B of S staat en ook niet van een
-        // eerdere regel van dit blok is die blijft, of naar een regel die dat veld niet (meer) zet
-        const doelen = new Map(B.concat(S).map(r => [r.nr, r.H])), over = [];
-        for (const rij of blok) {
-          const H = hKopie(rij.H);
-          const schoon = (v, veld) => ({ sleutels: v.sleutels, nrs: v.nrs.filter(n => doelen.has(n) && zetTekstveld(doelen.get(n), H.id, veld)) });
-          if (H.a === 'nieuw') for (const n of Object.keys(H.voort)) H.voort[n] = schoon(H.voort[n], n);
-          else if ((H.a === 'zet' && H.voort !== null) || H.a === 'noem') H.voort = schoon(H.voort, H.veld);
-          if (H.a === 'noem' && H.voort.sleutels.length + H.voort.nrs.length === 0) continue; // een noem met een lege voort vervalt
-          over.push({ nr: rij.nr, blok: rij.blok, aantal: rij.aantal, klok: rij.klok, gezien: rij.gezien, H, aanroep: null });
-          doelen.set(rij.nr, H);
-        }
-        if (over.length === 0) return;
-        if (over.some(rij => raaktV(rij.H))) { naarS(over); for (const rij of over) vulV(rij.H); return; } // raakt V: naar de staart
-        // anders naar B met zijn eigen klok en gezien; vervielen er regels, dan met een nieuwe naam en aantal
-        if (over.length !== blok.length) over.forEach(rij => { rij.blok = 'b' + over[0].nr; rij.aantal = over.length; });
-        for (const rij of over) B.push(rij);
-      });
-      return { rijen: B.concat(S), volgend, veranderd };
-    };
-    // AL6: een nieuwe gang na elke gang waarin iets veranderde, tot een gang niets verandert
-    let rijen = o.rijen, volgend = o.volgend, ooit = false;
-    for (let keer = 0; ; keer++) {
-      if (keer > o.rijen.length + 10) throw new Error('wachtrijOpnieuw: de gangen houden niet op'); // hoort niet te kunnen
-      const g = gang(rijen, volgend);
-      if (!g.veranderd) break;
-      ooit = true; rijen = g.rijen; volgend = g.volgend;
-    }
-    if (!ooit) return zelf();
-    return klaar({ ruw: { volgend, regels: rijen.map(regelSchrijf) }, veranderd: true, nietGelukt });
-  });
-}
-function wachtrijOpnieuw(profiel, ruw, stand, klokstand, nu) { return opnieuw(profiel, ruw, stand, klokstand, nu, false); }
-// alleen voor de proeven van AL8: dezelfde uitkomst met erbij `staart` (de nrs die in een staart kwamen, over alle
-// gangen) en `geraakt` (de ids die in V kwamen, over alle gangen)
-function wachtrijOpnieuwUitleg(profiel, ruw, stand, klokstand, nu) { return opnieuw(profiel, ruw, stand, klokstand, nu, true); }
+// AL3 tot en met AL9 (wachtrijOpnieuw) zijn vervallen (AN1).
 
 // ---- terugtikken, eenvoudig (hoofdstuk AM, versie 6.21; besluit 13)
 // De stand van nu: de stand met daarop de wachtlaag van de samengeperste wachtrij (zoals standNu in wachtrijOpnieuw).
@@ -2276,11 +2035,16 @@ function wachtrijTerugtik(profiel, ruw, stand, klokstand, id, invoer) {
     // AM3: het vangnet
     const net = amVangnet(St, id);
     if (net !== null) {
-      // 3.1 geschrapt: van achter naar voren het blok met een aanroep af waarvan de eerste regel het id van G heeft
+      // 3.1 geschrapt met AN6: het laatste blok waarvan de eerste regel een nieuw is met het id van G
       const blokken = blokkenVan(o.rijen);
       let b = blokken.length - 1;
-      while (b >= 0 && !(blokken[b][0].aanroep !== null && blokken[b][0].aanroep.f === 'af' && blokken[b][0].H.a !== 'volgorde' && blokken[b][0].H.id === id)) b--;
-      if (b >= 0 && !blokken.slice(b + 1).some(bl => bl.some(rij => rij.H.a !== 'volgorde' && (rij.H.id === id || rij.H.id === van)))) {
+      while (b >= 0 && !(blokken[b][0].H.a === 'nieuw' && blokken[b][0].H.id === id)) b--;
+      // AN6, aangevuld: (1) alleen schrappen als G in de stand ZONDER wachtlaag niet een volledig, levend, afgerond item is
+      // (anders vinkte een ander toestel dezelfde keer ook af en zou schrappen de keer gedaan laten); (2) alleen als elke
+      // regel van het blok een handeling met het id van G of van A heeft. Anders herhaling.
+      const G0 = stand.get(id), elders = recVolledig(G0) && recWaarde(G0, 'soort') === 'item' && boomLevend(stand, id) && isAfgerond(G0);
+      const zuiver = b >= 0 && blokken[b].every(rij => rij.H.a !== 'volgorde' && (rij.H.id === id || rij.H.id === van));
+      if (b >= 0 && !elders && zuiver && !blokken.slice(b + 1).some(bl => bl.some(rij => rij.H.a !== 'volgorde' && (rij.H.id === id || rij.H.id === van)))) {
         const over = []; blokken.forEach((bl, i) => { if (i !== b) for (const rij of bl) over.push(regelSchrijf(rij)); });
         return klaar('geschrapt', { volgend: o.volgend, regels: over }, []);
       }
@@ -2308,6 +2072,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
-  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijOpnieuw, wachtrijOpnieuwUitleg, wachtrijVorm, wachtrijTerugtik,
+  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijTerugtik,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
-  herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };
+  herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };
