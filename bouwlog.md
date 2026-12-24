@@ -2874,3 +2874,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   gevangen, op twee na die alleen trager of gelijkwaardig zijn. Een testreeks die geen enkele controle draait,
   is nu een fout (K6).
 - Nog open voor de eigenaar: I7 (een verzegeld bestand versturen terwijl er iets apart staat).
+
+## 18jy — 1352968-00B: de schil na de nacontrole van review 31 (24 dec)
+- De reviewer keek de herstelronde na (review-31b.md): alles van review 31 is dicht, niets nieuws blokkerends, één
+  nieuw belangrijk punt en acht kleine.
+- Nieuw I1: de wekker van een mislukte overname nam drie tellen later over van het venster waarin de gebruiker
+  intussen werkte. Nu probeert een mislukte overname het alleen vanzelf opnieuw als het venster vooraan staat.
+- Kleine punten: de stip gaat weer uit zodra een nacontrole lukt; loslaten sluit de oude verbinding; na de melding
+  versie krijgt wie op bewaard() wacht antwoord; één wekker probeert pomp en overname allebei; van twee lezingen
+  door elkaar telt de laatste; de gebeurtenis "verbinding gesloten door de browser" heeft een test.
+- Besloten door de eigenaar (I7, keuze A): een bestand dat al klaarstond mag nog naar OneDrive als er daarna iets
+  apart ging; nieuwe bestanden niet. Vastgelegd in AR6, met een test.
+- Schiltests 19 controles; opzettelijke fouten voor de schil 92, voor de toestelopslag 121, alle gevangen.

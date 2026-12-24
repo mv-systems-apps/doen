@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Zb+3/390IoqLzPht17n1Uw7wCQl2YS0kh8tW+SakUYI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-bQMNEFqlkc9rHRARTKFw33tdmUeI/iqajD86Oxi6B34='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-00B</div>
   </section>
 </main>
 
@@ -5617,17 +5617,21 @@ async function kvDel(sleutel) {
 const Syncschil = (() => {
 const SCHIL_DB = 'doen-sync', SCHIL_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart'], SCHIL_KLAD = 'klad';
 const SCHIL_OPNIEUW_MS = 3000, SCHIL_VERVERS_MS = 1000;
-let schilVerbinding = null;
-/* De verbinding loslaten: de volgende lees- of schrijfactie opent opnieuw. Na elke fout, en als de browser of een
-   nieuwere versie van de app de verbinding sluit. */
-function schilLos() { schilVerbinding = null; }
+let schilVerbinding = null, schilOpen = null;
+/* De verbinding loslaten en sluiten: de volgende lees- of schrijfactie opent opnieuw. Na elke fout, en als de
+   browser of een nieuwere versie van de app de verbinding sluit. */
+function schilLos() {
+  const d = schilOpen;
+  schilVerbinding = null; schilOpen = null;
+  try { if (d) d.close(); } catch (e) { /* hij was al dicht */ }
+}
 function schilDb() {
   if (schilVerbinding) return schilVerbinding;
   const belofte = new Promise((resolve, reject) => {
     const req = indexedDB.open(SCHIL_DB, 1);
     /* Alleen maken wat er nog niet is: zo kan een latere versie er een vak bij zetten. */
     req.onupgradeneeded = () => { for (const vak of SCHIL_VAKKEN.concat(SCHIL_KLAD)) if (!req.result.objectStoreNames.contains(vak)) req.result.createObjectStore(vak); };
-    req.onsuccess = () => { const d = req.result; d.onversionchange = () => { d.close(); schilLos(); }; d.onclose = schilLos; resolve(d); };
+    req.onsuccess = () => { const d = req.result; schilOpen = d; d.onversionchange = schilLos; d.onclose = schilLos; resolve(d); };
     req.onerror = () => reject(req.error);
   });
   schilVerbinding = belofte;
@@ -5693,13 +5697,14 @@ function schilIsBaas(kenmerk) {
    gebeurde: 'geladen', 'ververst', 'overgenomen' (een ander venster is de baas; aantal: hoeveel opdrachten
    daardoor niet bewaard zijn), 'nietBewaard', 'bewaard', 'staat' (het toestel is niet te lezen), 'versie' (een
    nieuwere versie van de app heeft de opslag veranderd: herladen). kenmerk() geeft bij elk laden een nieuw,
-   uniek kenmerk; straks(f, ms) is de wekker; zichtbaar() zegt of het venster te zien is. */
+   uniek kenmerk; straks(f, ms) is de wekker; zichtbaar() zegt of het venster te zien is, vooraan() of erin gewerkt
+   wordt (de focus): alleen dan probeert een mislukte overname het vanzelf opnieuw. */
 function schilVenster(keuze) {
-  const k = keuze || {}, straks = k.straks || ((f, ms) => setTimeout(f, ms)), zichtbaar = k.zichtbaar || (() => true);
+  const k = keuze || {}, straks = k.straks || ((f, ms) => setTimeout(f, ms)), zichtbaar = k.zichtbaar || (() => true), vooraan = k.vooraan || (() => true);
   const kenmerk = k.kenmerk || (() => crypto.randomUUID());
   let kanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel(SCHIL_DB) : null;
   const v = { toestel: null, baas: false, kenmerk: '', rij: [], bezig: false, gestoord: false, wekker: false, wachters: [], komt: null };
-  v.sein = 0;
+  v.sein = 0; v.lezing = 0; v.opnieuw = [];
   /* Een melding of een seintje dat gooit, mag het bewaren nooit raken. */
   const meld = (wat, aantal) => { try { if (k.meld) k.meld(wat, aantal); } catch (e) { /* zie hierboven */ } };
   const sein = () => { try { if (kanaal) kanaal.postMessage(Synctoestel.toestelStaat(v.toestel).beurt); } catch (e) { /* zie hierboven */ } };
@@ -5715,10 +5720,15 @@ function schilVenster(keuze) {
   /* Een fout van de opslag: melden en later opnieuw proberen (keuze 1A). Een nieuwere versie van de app in een
      ander venster is geen storing die overgaat: dan alleen melden dat herladen nodig is. */
   const storing = (e, opnieuw) => {
-    if (e && e.name === 'VersionError') { meld('versie'); return; }
+    if (e && e.name === 'VersionError') { meld('versie'); verloren(); return; }
     if (!v.gestoord) { v.gestoord = true; meld('nietBewaard'); }
-    if (!v.wekker) { v.wekker = true; straks(() => { v.wekker = false; opnieuw(); }, SCHIL_OPNIEUW_MS); }
+    if (v.opnieuw.indexOf(opnieuw) === -1) v.opnieuw.push(opnieuw);
+    if (!v.wekker) { v.wekker = true; straks(() => { const wat = v.opnieuw; v.wekker = false; v.opnieuw = []; for (const f of wat) f(); }, SCHIL_OPNIEUW_MS); }
   };
+  /* Een mislukte overname opnieuw proberen, maar alleen als er nog in dit venster gewerkt wordt: anders pakt de
+     wekker de beurt af van het venster waar de gebruiker intussen in zit. */
+  const weerNaarVoren = () => { if (vooraan()) naarVoren().catch(() => {}); };
+  const hersteld = () => { if (v.gestoord && !v.rij.length) { v.gestoord = false; meld('bewaard'); } };
   /* De rij in volgorde schrijven; stopt bij de eerste die mislukt (die blijft vooraan staan) of geweigerd wordt. */
   async function pomp() {
     if (v.bezig) return;
@@ -5731,7 +5741,7 @@ function schilVenster(keuze) {
         if (!ok) { verloren(); break; }
         v.rij.shift();
         sein();
-        if (v.gestoord && !v.rij.length) { v.gestoord = false; meld('bewaard'); }
+        hersteld();
       }
     } finally { v.bezig = false; }
     klaar();
@@ -5743,15 +5753,15 @@ function schilVenster(keuze) {
     if (v.komt) return v.komt;
     v.komt = (async () => {
       try {
-        if (v.baas && await schilIsBaas(v.kenmerk)) return true;
+        if (v.baas && await schilIsBaas(v.kenmerk)) { hersteld(); return true; }
         verloren();
         const eigen = kenmerk(), u = await schilNeemOver((inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: k.profiel, venster: eigen }));
         if (!u.toestel) { meld('staat'); return false; }
         v.toestel = u.toestel; v.kenmerk = eigen; v.baas = true; v.rij = [];
-        if (v.gestoord) { v.gestoord = false; meld('bewaard'); }
+        hersteld();
         sein(); meld('geladen');
         return true;
-      } catch (e) { storing(e, () => { naarVoren().catch(() => {}); }); return false; } finally { v.komt = null; }
+      } catch (e) { storing(e, weerNaarVoren); return false; } finally { v.komt = null; }
     })();
     return v.komt;
   }
@@ -5771,12 +5781,12 @@ function schilVenster(keuze) {
     const u = doe((t) => Synctoestel.toestelSamenstel(t, tijdOneDrive));
     return (await bewaard()) ? Object.freeze({ bestand: u.bestand, reden: u.reden }) : Object.freeze({ bestand: null, reden: 'overgenomen' });
   }
-  /* Meeverversen: alleen lezen. Werd het venster intussen de baas (of is het aan het overnemen), dan telt wat
-     hier gelezen is niet. */
+  /* Meeverversen: alleen lezen. Werd het venster intussen de baas (of is het aan het overnemen), of is er intussen
+     opnieuw gelezen, dan telt wat hier gelezen is niet. */
   async function ververs() {
     if (v.baas || v.komt) return;
-    const u = Synctoestel.toestelLaad(await schilLees(), { profiel: k.profiel, lezen: true });
-    if (v.baas || v.komt) return;
+    const nr = ++v.lezing, u = Synctoestel.toestelLaad(await schilLees(), { profiel: k.profiel, lezen: true });
+    if (v.baas || v.komt || nr !== v.lezing) return; // een latere lezing gaat voor
     if (u.toestel) { v.toestel = u.toestel; meld('ververst'); } else meld('staat');
   }
   /* Een seintje van de baas (zijn beurt). Is dit venster zelf de baas en noemt het seintje een hogere beurt, dan

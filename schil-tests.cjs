@@ -205,7 +205,7 @@ controle('meeverversen, de randen (review 31, I11 en I10): een venster dat niet 
   const lees = l.v.ververs(), komt = l.v.naarVoren(); await lees; await komt; const sl = l.v.staat(); tik(l, [nieuw('abd')]); const b = await l.v.bewaard();
   const r = p.venster([]); p.leesStuk = true; let fout = 'geen fout'; try { await r.v.ververs(); } catch (e) { fout = 'fout'; } p.leesStuk = false; await r.v.ververs(); const zietR = zicht(r, r.v.staat().toestel).indexOf('abd{') !== -1;
   r.v.sluit(); tik(l, [nieuw('abe')]); await l.v.bewaard(); await rust(); const naSluit = r.wekkers.length;
-  return gelijk([mo.join(), onzichtbaar.v.staat().toestel, ms, keren, meldingen, ml.join(), sl.baas, l.ST.toestelStaat(sl.toestel).baas, b, fout, zietR, naSluit].join(' // '), ' //  // 1000,1000 // 2 // ververst,ververst,ververst // ververst,ververst,ververst,geladen // true // true // true // fout // true // 0');
+  return gelijk([mo.join(), onzichtbaar.v.staat().toestel, ms, keren, meldingen, ml.join(), sl.baas, l.ST.toestelStaat(sl.toestel).baas, b, fout, zietR, naSluit].join(' // '), ' //  // 1000,1000 // 2 // ververst,ververst // ververst,ververst,geladen // true // true // true // fout // true // 0');
 });
 controle('de opslag kan groeien (review 31, I8): er is een vak voor het klad; heeft een nieuwere versie van de app de opslag veranderd, dan meldt het venster `versie` en probeert het niet eindeloos opnieuw', async () => {
   const p = profiel(), x = p.venster([]); await x.v.naarVoren();
@@ -214,6 +214,21 @@ controle('de opslag kan groeien (review 31, I8): er is een vak voor het klad; he
   await new Promise((resolve, reject) => { const req = q.fabriek.open('doen-sync', 2); req.onupgradeneeded = () => { for (const vak of ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart', 'klad', 'nieuw']) req.result.createObjectStore(vak); }; req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
   const ok = await y.v.naarVoren();
   return gelijk([vakken, ok, mq.join(), y.wekkers.length, y.v.staat().gestoord].join(' // '), 'apart,klad,laag,staat,stukken,verzegeld,wachtrij // false // versie // 0 // false');
+});
+controle('na review 31b: de wekker van een mislukte overname pakt de beurt niet af van het venster waarin intussen gewerkt wordt (alleen een venster dat vooraan staat probeert het opnieuw); sluit de browser zelf de verbinding, dan wordt hij losgelaten en gaat de volgende tik zonder storing; na een leesfout bij het nakijken gaat de stip weer uit zodra het lukt; mislukken pomp en overname allebei, dan probeert één wekker beide; na `versie` hoort wie op bewaard() wacht nee; van twee lezingen door elkaar telt de laatste', async () => {
+  const p = profiel(), ma = [], mb = [], a = p.venster(ma, false, { vooraan: () => a.voor }), b = p.venster(mb); a.voor = true;
+  p.stuk = true; const n1 = await a.v.naarVoren(); p.stuk = false; a.voor = false; await b.v.naarVoren(); tik(b, [nieuw('abc')]); await b.v.bewaard();
+  await wek(a); const nietAfgepakt = [n1, a.v.staat().baas, b.v.staat().baas].join(); tik(b, [nieuw('abd')]); const bBewaard = await b.v.bewaard(); a.voor = true; await a.v.naarVoren();
+  const q = profiel(), mq = [], x = q.venster(mq); await x.v.naarVoren(); tik(x, [nieuw('abc')]); await x.v.bewaard();
+  const d = q.dbs[q.dbs.length - 1], heeftSluit = typeof d.onclose === 'function'; d.close(); if (heeftSluit) d.onclose(); tik(x, [nieuw('abd')]); const b1 = await x.v.bewaard(), zonderStoring = mq.indexOf('nietBewaard') === -1;
+  q.leesStuk = true; const n2 = await x.v.naarVoren(), s2 = x.v.staat(); q.leesStuk = false; const n3 = await x.v.naarVoren(), s3 = x.v.staat();
+  q.stuk = true; q.leesStuk = true; tik(x, [nieuw('abe')]); await rust(); const n4 = await x.v.naarVoren(), wekkers = x.wekkers.length; q.stuk = false; q.leesStuk = false; await wek(x); const s4 = x.v.staat(), b4 = await x.v.bewaard();
+  const open = q.dbs.filter((y) => { try { y.transaction(['staat']); return true; } catch (e) { return false; } }).length;
+  const r = profiel(), mr = [], z = r.venster(mr); await z.v.naarVoren(); for (const y of r.dbs) y.close();
+  await new Promise((resolve, reject) => { const req = r.fabriek.open('doen-sync', 2); req.onupgradeneeded = () => req.result.createObjectStore('nieuw'); req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
+  tik(z, [nieuw('abc')]); await wek(z); const b5 = await z.v.bewaard();
+  const l = p.venster([]), eerst = l.v.ververs(); tik(a, [nieuw('abx')]); await a.v.bewaard(); const tweede = l.v.ververs(); await eerst; await tweede; const zietL = zicht(l, l.v.staat().toestel).indexOf('abx{') !== -1;
+  return gelijk([nietAfgepakt, bBewaard, heeftSluit, b1, zonderStoring, open, n2, s2.gestoord, n3, s3.gestoord, n4, wekkers, s4.gestoord, s4.teSchrijven, b4, b5, mr.join(), zietL, ma.join(), mq.join()].join(' // '), 'false,false,true // true // true // true // true // 1 // false // true // true // false // false // 1 // false // 0 // true // false // geladen,nietBewaard,versie,overgenomen:1 // true // nietBewaard,ververst,bewaard,geladen // geladen,nietBewaard,bewaard,nietBewaard,bewaard');
 });
 controle('de module gebruikt van de rest van de app alleen Synctoestel, en geen localStorage', async () => {
   const code = stuk('/* == module Toestelopslag van de nieuwe sync ==', '/* == einde module Toestelopslag van de nieuwe sync == */').replace(/\/\*[\s\S]*?\*\//g, '');

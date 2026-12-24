@@ -285,13 +285,14 @@ controle('een tik die een eerdere regel laat opgaan (AR5): het beeld klopt ook d
   return gelijk([opdrachtTekst(t.schrijf), direct, directGelijk, zicht(l.t).replace(/\n/g, ' | '), toestelStaat(l.t).wachtend, beeld].join(' // '), '1 zet staat.volgend,wachtrij.3 weg  // abc{lijst="lsa",naam="Actie abc",prio="",soort="item"} // true // abc{kleur="",lijst="lsa",naam="Actie abc",prio="",soort="item"} // 3 // stand,laag,wachtrij,klokstand true 3 ["#5"] true een twee');
 });
 
-controle('randen die review 31 zonder test vond: wat uit de wachtrij weg moet staat op nr en daarna op tekst; het profiel van het toestel gaat voor dat van de keuze; een venster dat alleen leest telt ook wat er al apart stond; het geladen verzegelde bestand is bevroren', () => {
+controle('randen die review 31 zonder test vond: wat uit de wachtrij weg moet staat op nr en daarna op tekst; het profiel van het toestel gaat voor dat van de keuze; een venster dat alleen leest telt ook wat er al apart stond; het geladen verzegelde bestand is bevroren; een bestand dat al klaarstond wordt nog gegeven als er daarna iets apart ging (keuze na review 31, I7)', () => {
   const w = winkel(), v = venster(w); v.open(); v.tik([nieuw('abc')]); v.tik([nieuw('abd')]); v.stel();
   const nr = (n) => ({ nr: n, blok: 'b' + n, aantal: 1, klok: KT, gezien: 0, h: zet('abc', 'fav', '1') }), volgend = w.staat.get('volgend');
   w.wachtrij.set(volgend, nr(volgend + 9)); w.wachtrij.set('b', nr(1)); w.wachtrij.set('#a', nr(2)); w.staat.set('volgend', volgend + 1);
   const u = toestelLaad(w.inhoud(), { profiel: P2, venster: 'vb' }), s = toestelSamenstel(u.toestel, KT + 900000), eerder = w.inhoud(); eerder.apart = ['laag:zzz', 'stuk:h9']; eerder.wachtrij = [];
   const lezer = toestelLaad(eerder, { lezen: true });
-  return gelijk([opdrachtTekst(u.schrijf), toestelStaat(u.toestel).profiel === P1, s.reden, toestelStaat(lezer.toestel).apart, Object.isFrozen(toestelSamenstel(toestelLaad(eerder, VB).toestel, KT).bestand)].join(' // '), '1 neemt over zet staat.beurt,staat.venster,apart.wachtrij:3 weg wachtrij.3,wachtrij.#a,wachtrij.b // true //  // 2 // true');
+  const st = toestelStaat(u.toestel), klaarstaand = [st.apart, st.verzegeld, s.bestand && s.bestand.nr, s.schrijf].join();
+  return gelijk([opdrachtTekst(u.schrijf), toestelStaat(u.toestel).profiel === P1, s.reden, klaarstaand, toestelStaat(lezer.toestel).apart, Object.isFrozen(toestelSamenstel(toestelLaad(eerder, VB).toestel, KT).bestand)].join(' // '), '1 neemt over zet staat.beurt,staat.venster,apart.wachtrij:3 weg wachtrij.3,wachtrij.#a,wachtrij.b // true //  // 1,true,1, // 2 // true');
 });
 controle('de correctie van de klok telt mee (review 31): met een correctie op het toestel krijgt een tik een sleutel van de klok plus de correctie, in het beeld en in het bestand', () => {
   const w = winkel(), v = venster(w); v.open(); w.staat.set('correctie', 5000000);
