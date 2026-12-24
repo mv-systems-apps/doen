@@ -2840,3 +2840,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Opzettelijke fouten voor dit blok: 105, alle gevangen. mutaties.py kiest opslag-tests.cjs voor deze groep.
 - Niet afgemaakt: de controle van de opzettelijke fouten in de niet-aangeraakte delen van de kern (120 van 751
   gedaan, alle gevangen; de loop valt stil als de sessie pauzeert). Blijft staan voor de volledige ronde vóór live.
+
+## 18jw — 1352968-009: de schil om de toestelopslag (opslag deel 4b) (24 dec)
+- Nieuwe module "Toestelopslag van de nieuwe sync" (nog niet aangesloten): een eigen IndexedDB met zes vakken,
+  lezen in één transactie, een schrijfopdracht in één transactie (strikt), en per venster een rij opdrachten die
+  in volgorde geschreven wordt. De bestaande opslag van de app blijft zoals hij is.
+- Mislukt het schrijven, dan meldt het venster dat, blijft het werk in het geheugen en probeert het opnieuw (bij
+  elke handeling en om de drie tellen), altijd in volgorde.
+- Een venster dat naar voren komt neemt over. De oude baas hoort dat via een seintje met de beurt en stopt meteen;
+  hoort hij het niet, dan wordt zijn volgende opdracht geweigerd. Een seintje van een eerdere baas doet niets.
+- Meeverversen: een kwart tel na een seintje één keer lezen, zonder te schrijven.
+- Tests in schil-tests.cjs (9 controles, met fake-indexeddb; ook in de DOM-taak op GitHub). Opzettelijke fouten: 55,
+  alle gevangen. De testreeks meldt het nu ook als een belofte nooit terugkomt.
+- Niet gemeten: echte tijden van IndexedDB (kan alleen in een browser). Niet nagebouwd door de nabouwer.

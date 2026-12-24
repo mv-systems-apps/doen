@@ -53,6 +53,8 @@ jobs:
           node-version: '22'
       - name: testgereedschap
         run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
+      - name: tests van de schil om de toestelopslag (fake-indexeddb, twee vensters, uitval van het schrijven)
+        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node schil-tests.cjs
       - name: DOM-tests
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" ONDERWERP=alles TEGELIJK=4 node doen-dom.cjs  # vier kernen op GitHub (review 15 dec)
 
