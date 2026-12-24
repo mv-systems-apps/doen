@@ -2712,3 +2712,20 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   terugtikken opnieuw gedraaid. Vijf bleven eerst overeind (hun test was mee weggehaald, of het geval door de
   wachtlaag ontbrak); daar zijn tests voor bijgekomen en ze worden nu gevangen. De volledige ronde over de hele
   kern blijft staan voor vóór de overstap, zoals afgesproken.
+
+## 18jo — 1352968-001: synckern, terugtikken zonder uitzondering (24 dec)
+- Besluit 15 (keuze van de eigenaar): ook het vangnet gaat eruit. De eigenaar begreep de twee stille uitkomsten
+  met twee toestellen die bij het vangnet hoorden pas na een tweede uitleg, en vond de hele uitzondering daarna te
+  ingewikkeld. Terugtikken van een afgevinkt item maakt er altijd een losse open actie van; de herhalende actie
+  loopt door. Er wordt nooit iets weggegooid. Ook de kleine uitzondering "de actie staat al open op die keer" is
+  weg: de keer staat dan twee keer open en de gebruiker gooit er zelf één weg.
+- Uit de kern: `wachtrijTerugtik`, het vangnet (narekenen waar de actie hoort te staan), het schrappen van een
+  wachtend afvinken en het tijdstip bij terugtikken. In de plaats: `herhaalTerug(stand, laag, id)`, vier regels.
+  Het werk van 18jm (stap 1) en de herstellingen I1 en K1 van review 28 zijn daarmee vervangen.
+- Regeltabel 6.23, hoofdstuk AO; AM vervalt helemaal.
+- De nabouwer bouwde het na: kern en nabouwer geven hetzelfde. Hij vond één gevolg dat nog aan de eigenaar wordt
+  voorgelegd (AO5): het losse item houdt het id van de keer, dus wie die keer later opnieuw afvinkt, vinkt het
+  losse item mee af.
+- 334 controles (was 336), goed op vier proefreeksen. Opzettelijke fouten van de kern: 1239. De 159 van herhalen,
+  afvinken en de nieuwe functie zijn gedraaid: één bleef overeind en wees op een overbodige vraag in de code
+  (wat geen item is, is ook niet afgerond); die is eruit. Alles wordt gevangen.

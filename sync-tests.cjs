@@ -26,7 +26,7 @@ const K = vm.createContext({});
    raken. */
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }, TelMap = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
 vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { __peek: (x) => (isSyncRecord(x) ? inhoud(x) : undefined) || STANDEN.get(x) || WACHTLAGEN.get(x) || RONDES.get(x) || BOMEN.get(x), ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE', 'SYNC_FOUTSOORTEN', 'SYNC_NOODREM_OORZAKEN']).join(', ') + ' };', K);
-const { wachtrijTerugtik, wachtrijVorm, wachtrijVoort, wachtrijPers, wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, standTelling, wachtlaagIds, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
+const { wachtrijVorm, wachtrijVoort, wachtrijPers, wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, standTelling, wachtlaagIds, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
   waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 const metTelling = (fn) => { vm.runInContext('Map = TelMap; kopieTel.groot = 0;', K); try { fn(); } finally { vm.runInContext('Map = EchteMap;', K); } return K.kopieTel.groot; };
@@ -1732,7 +1732,7 @@ controle('de boom groeit niet mee met het totaal, ook in de mutatieloop: 20 item
   return groot.every((t, i) => t <= 10 * klein[i] + 1) || klein.map((x) => x.toFixed(3)).join(' en ') + ' ms op 2.000, ' + groot.map((x) => x.toFixed(3)).join(' en ') + ' ms op 50.000';
 });
 /* == Herhalen (stap A3b; regeltabel Z) == */
-const { herhaalVolgende, herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalUit } = K.uit;
+const { herhaalVolgende, herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit } = K.uit;
 /* De handelingen van de kern een sleutel geven en sturen zoals de app dat doet: oplopende sleutels in de volgorde
    van de kern, lezen (alles moet gelden, niets mag vervallen) en in één ronde in de stand. */
 const metSleutel = (hs, h0) => hs.map((x, i) => Object.assign({}, x, { h: h0 + i }));
@@ -1763,12 +1763,9 @@ const velden = (st, id, namen) => namen.map((v) => v + '=' + veldWaarde(recordVa
 const hkort = (hs) => hs.map((x) => (x.a === 'zet' ? x.id + ':' + x.v + '=' + x.w : x.a === 'vink' ? x.id + ':vink' + x.k.length : x.id + ':nieuw')).join(' | ');
 const zetV = (id, v, w) => ({ a: 'zet', id, v, w });
 const ofMelding = (f) => { try { return f(); } catch (e) { return e.message.replace('synckern: ', 'FOUT '); } };
-/* Terugtikken zonder wachtrij (alles is verstuurd): wat wachtrijTerugtik zegt, als { soort, handelingen }. */
-const tikKaal = (st, id, weg) => wachtrijTerugtik(wachtrijNieuw(P1), st, { correctie: 0, laatsteEigen: 4000000000000 }, id, { weg: weg || T2 });
-const terug = (st, id) => ofMelding(() => { const u = tikKaal(st, id); return u.soort + ': ' + hkort(u.handelingen); });
+const terug = (st, id, laag) => ofMelding(() => hkort(herhaalTerug(st, laag, id)));
 /* Het gedane item weggegooid en de actie met de hand teruggezet op die keer (zo kwam een gedaan item vroeger terug). */
 const zetTerug = (st, g) => { const r = recordVan(st, null, g), van = veldWaarde(r, 'van'); return [zetV(g, 'weg', T2), zetV(van, 'klaar', ''), zetV(van, 'datum', veldWaarde(r, 'datum'))]; };
-const KOP = (g, d, klaar) => g + ':weg=' + T2 + ' | abc:klaar=' + (klaar || '') + ' | abc:datum=' + d;
 
 controle('herhaalt en isAfgerond: de herhaling moet passen bij de vorm van de datum; een notitie, een lijst, een onvolledig record en een actie zonder (geldige) datum herhalen niet; afgerond is klaar zonder te herhalen', () => {
   const datums = ['2026-12-31', '2026-W52', '2026-12', '2026-K4', '2026', ''], uit = [];
@@ -2007,13 +2004,13 @@ controle('afronden kijkt door de wachtlaag: een actie die alleen in de laag herh
   const st = actieMet({ herhaal: '', notitie: '[x] een' }), laag = wachtlaagVan(st, gelezen([zet('abc', 'herhaal', 'maand', 50), nieuw('abc.2026-12-31', 'item', { naam: 'oud' }, 51)]));
   return gelijk([hkort(af(st, 'abc', '2027-01-31')), hkort(af(st, 'abc', '2027-01-31', T1, false, laag))].join(' / '), 'abc:klaar=' + T1 + ' / abc.2026-12-31:nieuw | abc:klaar=' + T1 + ' | abc:datum=2027-01-31 | abc.2026-12-31:vink1');
 });
-controle('een keer staat open én gedaan (een weggegooid gedaan item terug uit de prullenbak, of twee toestellen door elkaar; AN4.4, AM4): afvinken schuift de actie alleen door naar de volgende open keer, zonder tweede gedaan item en zonder klaar; terugtikken haalt alleen het gedane item weg, zodat de keer weer één keer open staat', () => {
+controle('een keer staat open én gedaan (een weggegooid gedaan item terug uit de prullenbak, of twee toestellen door elkaar; AN4.4, AO): afvinken schuift de actie alleen door naar de volgende open keer, zonder tweede gedaan item en zonder klaar; terugtikken maakt ook hier van het gedane item een losse open actie: de keer staat dan twee keer open en er is niets weggegooid (AO4)', () => {
   const st = actieMet({ herhaal: 'week' });
   stuur(st, af(st, 'abc', '2027-01-07', T1), 100); stuur(st, zetTerug(st, 'abc.2026-12-31'), 200); stuur(st, [zetV('abc.2026-12-31', 'weg', '')], 300);
-  const dubbel = keerAlGedaan(st, null, 'abc'), aftikken = afVol(st, 'abc', '2027-01-07', T3), tik = tikKaal(st, 'abc.2026-12-31', T3), hs = tik.handelingen;
+  const dubbel = keerAlGedaan(st, null, 'abc'), aftikken = afVol(st, 'abc', '2027-01-07', T3), hs = herhaalTerug(st, null, 'abc.2026-12-31');
   stuur(st, hs, 400);
   const open = [...R(st).keys()].filter((id) => id !== 'lsa' && veldWaarde(recordVan(st, null, id), 'weg') === '').join();
-  return gelijk([dubbel, JSON.stringify(aftikken), tik.soort + ' ' + hkort(hs), open, keerAlGedaan(st, null, 'abc'), velden(st, 'abc', ['datum', 'klaar'])].join(' / '), [true, '{"handelingen":[{"a":"zet","id":"abc","v":"datum","w":"2027-01-07"}],"keer":""}', 'dubbel abc.2026-12-31:weg=' + T3, 'abc', false, 'datum=2026-12-31 klaar='].join(' / '));
+  return gelijk([dubbel, JSON.stringify(aftikken), hkort(hs), open, keerAlGedaan(st, null, 'abc'), velden(st, 'abc', ['datum', 'klaar'])].join(' / '), [true, '{"handelingen":[{"a":"zet","id":"abc","v":"datum","w":"2027-01-07"}],"keer":""}', 'abc.2026-12-31:klaar= | abc.2026-12-31:van=', 'abc,abc.2026-12-31', false, 'datum=2026-12-31 klaar='].join(' / '));
 });
 controle('afronden geeft ook terug welke keer is afgerond: de datum van het gedane item, ook als de datum elders was verzet; leeg bij niets, bij een gewone afronding en bij de grens van drie. Met die keer als invoer geeft dezelfde aanroep na het toepassen niets', () => {
   const st = actieMet({ herhaal: 'week', datum: '2026-12-30' }), inv = { datum: '2026-12-28', volgende: '2027-01-06', klaar: T1, volg: false }, eerste = herhaalAfronden(st, null, 'abc', inv);
@@ -2037,7 +2034,7 @@ controle('"deze keer staat al als gedaan": waar als de actie leeft en herhaalt e
   return gelijk([k(), k([zet(G, 'weg', T2, 50)]), k([zet(G, 'klaar', '', 50)]), k([zet(G, 'herhaal', 'week', 50), zet(G, 'datum', '2026-12-31', 51)]), k([zet('abc', 'weg', T2, 50)]), k([zet('abc', 'herhaal', '', 50)]), k([zet('abc', 'datum', '2027-01-07', 50)]),
     k(null, 'abd'), k([zet('abd', 'datum', '2026-12-24', 50)], 'abd'), k(null, 'nix'), k(null, 'lsa'), k(null, G), k(null, 'abe'), k([zet('abe.2026-12-31', 'van', 'abe', 50)], 'abe'), k([zet('abe.2026-12-31', 'van', 'abc', 50)], 'abe')].join(), 'ja,nee,nee,nee,nee,nee,nee,nee,ja,nee,nee,nee,nee,ja,nee');
 });
-controle('twee apparaten ronden dezelfde keer af met sleutels die door elkaar lopen: door de vaste kop komen het gedane item, klaar en datum van de actie altijd van hetzelfde apparaat, in elke volgorde van binnenkomst; terugtikken herkent daarna de laatste keer (het vangnet geldt)', () => {
+controle('twee apparaten ronden dezelfde keer af met sleutels die door elkaar lopen: door de vaste kop komen het gedane item, klaar en datum van de actie altijd van hetzelfde apparaat, in elke volgorde van binnenkomst; terugtikken maakt er daarna een losse actie van', () => {
   for (let schuif = -4; schuif <= 4; schuif++) {
     for (const v of [{}, { uitgesteld: '1', maanddag: '15', notitie: '[x] een' }]) {
       const basis = () => actieMet(v, [nieuw('abc.2026-12-31', 'item', { notitie: '[ ] een' }, 3)]), s0 = basis();
@@ -2047,7 +2044,7 @@ controle('twee apparaten ronden dezelfde keer af met sleutels die door elkaar lo
         for (const hs of volgorde) standBijwerken(st, rondeVan(st, hs));
         const a = recordVan(st, null, 'abc'), g = recordVan(st, null, 'abc.2026-12-31'), p = [veldSleutel(g, 'klaar')[1], veldSleutel(a, 'klaar')[1], veldSleutel(a, 'datum')[1]].join();
         if (p !== [P1, P1, P1].join() && p !== [P2, P2, P2].join()) return 'schuif ' + schuif + ': de kop komt van twee apparaten: ' + p;
-        if (veldWaarde(a, 'klaar') !== veldWaarde(g, 'klaar') || terug(st, 'abc.2026-12-31').indexOf('herhaling: ' + KOP('abc.2026-12-31', '2026-12-31')) !== 0) return 'schuif ' + schuif + ': terugtikken herkent de laatste keer niet';
+        if (veldWaarde(a, 'klaar') !== veldWaarde(g, 'klaar') || terug(st, 'abc.2026-12-31') !== 'abc.2026-12-31:klaar= | abc.2026-12-31:van=') return 'schuif ' + schuif + ': terugtikken maakt er geen losse actie van';
         beelden.push(kernStandTekst(R(st)));
       }
       if (beelden[0] !== beelden[1]) return 'schuif ' + schuif + ': de volgorde van binnenkomst maakt verschil';
@@ -2058,7 +2055,7 @@ controle('twee apparaten ronden dezelfde keer af met sleutels die door elkaar lo
 controle('een map en een context zijn geen item: ze herhalen niet, zijn niet afgerond, en terugtikken en herhalen uit geven er niets voor (besluit 24-1); een weggegooid item met klaar is wel afgerond', () => {
   const st = standVan([nieuw('mpa', 'map', { datum: '2026-12-31', herhaal: 'week', klaar: T1 }, 1), nieuw('cxa', 'context', { datum: '2026-12-31', herhaal: 'week', klaar: T1 }, 2), nieuw('abw', 'item', { klaar: T1, weg: T2 }, 3)]), r = (id) => recordVan(st, null, id);
   return gelijk([herhaalt(r('mpa')), isAfgerond(r('mpa')), herhaalt(r('cxa')), isAfgerond(r('cxa')), terug(st, 'mpa'), terug(st, 'cxa'), ofMelding(() => hkort(herhaalUit(st, null, 'mpa'))), ofMelding(() => hkort(herhaalUit(st, null, 'cxa'))), isAfgerond(r('abw'))].join(' / '),
-    'false / false / false / false / niets:  / niets:  /  /  / true');
+    'false / false / false / false /  /  /  /  / true');
 });
 controle('"de keer is gedaan" eist een geldige datum en precies deze herkomst (abcd bij abc telt niet, en andersom ook niet); staat de actie op een keer die al gedaan is, dan schuift een afronding hem alleen door naar de volgende open keer, ook als de gebruiker een andere keer zag (AN4.4)', () => {
   const st = actieMet({ herhaal: 'week' }, [nieuw('abc.2026-12-31', 'item', { klaar: T1, van: 'abcd', naam: 'stand toen' }, 3), nieuw('abcd', 'item', { datum: '2026-12-31', herhaal: 'week' }, 4), nieuw('abcd.2026-12-31', 'item', { klaar: T1, van: 'abc' }, 5),
@@ -2072,7 +2069,7 @@ controle('de datum is elders verzet: het gedane item krijgt in zijn id én in zi
   /* eslint-disable-next-line no-new-wrappers */
   const obj = new String(T1), f = (g) => ofMelding(() => { g(); return 'geen fout'; });
   return gelijk([n.id, n.v.datum, hkort(herhaalUit(st, null, 'abc')), f(() => herhaalAfronden(st, null, 'abc', { datum: '2026-12-28', volgende: '2027-01-06', klaar: obj, volg: false })), f(() => herhaalAfronden(st, null, 'nix', { datum: '', volgende: '', klaar: [T1], volg: false })),
-    f(() => tikKaal(st, 'abc', obj))].join(' / '), 'abc.2026-12-30 / 2026-12-30 / abc:herhaal= | abc:klaar= / FOUT afronden vraagt een tijdstip / FOUT afronden vraagt een tijdstip / FOUT terugtikken vraagt een tijdstip');
+    ].join(' / '), 'abc.2026-12-30 / 2026-12-30 / abc:herhaal= | abc:klaar= / FOUT afronden vraagt een tijdstip / FOUT afronden vraagt een tijdstip');
 });
 /* Kern tegen de onafhankelijke referentie (geschreven vanuit de regeltabel, zonder de kern te zien): dezelfde
    handelingen, dezelfde fouten. De volgorde van de velden in een `nieuw` ligt niet vast: die wordt gesorteerd. */
@@ -2130,19 +2127,16 @@ controle('kern tegen de onafhankelijke referentie, herhalen: herhaalt, isAfgeron
         if (a !== b) return 'ZAAD=' + zaad + ' afronden ' + id + ' ' + JSON.stringify(inv) + ': kern ' + a + ', referentie ' + b;
         if (a === '[]') tel.leeg++; else if (a !== 'fout') { tel.af++; if (a.indexOf('"a":"vink"') !== -1) tel.vink++; if (a.indexOf('"vt"') !== -1) tel.vt++; }
       }
-      for (const inv of [{ weg: T2 }, { weg: 'x' }, undefined]) {
-        const KS = { correctie: 0, laatsteEigen: 4000000000000 }, a = ofFout(() => { const u = wachtrijTerugtik(wachtrijNieuw(P1), st, KS, id, inv); return [u.soort, u.handelingen]; });
-        const b = ofFout(() => { const u = REF.wachtrijTerugtik(P1, { volgend: 1, regels: [] }, rf, KS, id, inv); if (u.fout) throw new Error(u.fout); return [u.soort, u.handelingen]; });
+      { const a = ofFout(() => herhaalTerug(st, null, id)), b = ofFout(() => REF.terugtikken(rf, id));
         if (a !== b) return 'ZAAD=' + zaad + ' terugtikken ' + id + ': kern ' + a + ', referentie ' + b;
-        if (a !== 'fout' && a.indexOf('"niets"') === -1) tel[a.indexOf('"los"') !== -1 ? 'anders' : a.indexOf('"dubbel"') !== -1 ? 'open' : 'gewoon']++;
-      }
+        if (a !== 'fout' && a !== '[]') tel[a.indexOf('"van"') === -1 ? 'open' : 'anders']++; }
       const a = ofFout(() => herhaalUit(st, null, id)), b = ofFout(() => REF.herhalenUit(rf, id));
       if (a !== b) return 'ZAAD=' + zaad + ' herhalen uit ' + id + ': kern ' + a + ', referentie ' + b;
       if (a !== 'fout' && a !== '[]') tel.uit++;
     }
   }
   if (process.env.METING) console.log('      meting 13: herhalen tegen de referentie: ' + JSON.stringify(tel));
-  return (tel.af >= 300 && tel.leeg >= 50 && tel.gewoon >= 20 && tel.anders >= 100 && tel.uit >= 300 && tel.vink >= 5 && tel.gedaan >= 5 && tel.vt >= 5 && tel.open >= 5) || 'de generator raakt te weinig: ' + JSON.stringify(tel);
+  return (tel.af >= 300 && tel.leeg >= 50 && tel.anders >= 100 && tel.uit >= 300 && tel.vink >= 5 && tel.gedaan >= 5 && tel.vt >= 5 && tel.open >= 5) || 'de generator raakt te weinig: ' + JSON.stringify(tel);
 });
 /* == De klok en een heel logbestand (stap A3c; regeltabel H en AA) == */
 const { logbestandLees, hlcVoorlopig, gezienNa, begrens, SYNC_FORMAAT, SYNC_REGELVERSIE } = K.uit;
@@ -2311,14 +2305,14 @@ controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodr
   const st = LOS.standNieuw(), wacht = los([{ klok: NU, gezien: 0 }]);
   return gelijk([foutSoort(() => LOS.hlcVoorlopig(NOODREM, 1, 0, 0)), foutSoort(() => LOS.begrens(los([{ klok: NU, gezien: NOODREM }]), 0, NU, 0)),
     foutSoort(() => LOS.begrens(wacht, 0, 5, 0)), foutSoort(() => LOS.begrens(wacht, 0, NOODREM + 1, 0)),
-    foutSoort(() => LOS.hlcVoorlopig('x', 0, 0, 0)), foutSoort(() => LOS.begrens('x', 0, NU, 0)), foutSoort(() => LOS.boomKinderen({}, '')), foutSoort(() => LOS.wachtrijTerugtik(LOS.wachtrijNieuw(P1), st, { correctie: 0, laatsteEigen: 0 }, 'abc', {})),
+    foutSoort(() => LOS.hlcVoorlopig('x', 0, 0, 0)), foutSoort(() => LOS.begrens('x', 0, NU, 0)), foutSoort(() => LOS.boomKinderen({}, '')), foutSoort(() => LOS.herhaalTerug({}, null, 'abc')),
     foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
   'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
 });
-controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 52 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 50 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
   const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
   for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
-  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [55, 55, 2, 1, 52, 2, 1].join());
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [53, 53, 2, 1, 50, 2, 1].join());
 });
 controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
   const st = LOS.standNieuw();
@@ -2332,13 +2326,13 @@ controle('een nieuw leest elke waarde één keer (review 23, K1): wat nagekeken 
   const r = LOS.handelingLees({ a: 'nieuw', id: 'abc', s: 'item', v, h: 5 }, P1);
   return gelijk([gelezen, typeof r.h.v.prio, r.h.v.prio].join(), '1,string,hoog');
 });
-controle('elke uitkomst van herhalen is bevroren, ook de lege (review 23, K5): afronden geeft een bevroren { handelingen, keer } met een bevroren rij, herhalen uit een bevroren rij, terugtikken een bevroren uitkomst met een bevroren rij; terugtikken vraagt vijf dingen (wachtrij, stand, klokstand, id, invoer); de handelingen in de rij zijn los: de app zet er de sleutel op', () => {
+controle('elke uitkomst van herhalen is bevroren, ook de lege (review 23, K5): afronden geeft een bevroren { handelingen, keer } met een bevroren rij, terugtikken en herhalen uit een bevroren rij; terugtikken vraagt drie dingen (stand, wachtlaag, id); de handelingen in de rij zijn los: de app zet er de sleutel op', () => {
   const st = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa', datum: '2027-01-07', herhaal: 'week' }, 2), nieuw('abd', 'item', { lijst: 'lsa' }, 3), nieuw('abe', 'item', { lijst: 'lsa', klaar: T1 }, 4),
     nieuw('abc.2026-12-31', 'item', { lijst: 'lsa', klaar: T1, van: 'abc', datum: '2026-12-31' }, 5), zet('abc', 'klaar', T1, 6)]);
   const af = herhaalAfronden(st, null, 'abc', { datum: '2027-01-07', volgende: '2027-01-14', klaar: T2, volg: false }), niets = herhaalAfronden(st, null, 'nix', { datum: '', volgende: '', klaar: T2, volg: false });
-  const rijen = [tikKaal(st, 'abe').handelingen, tikKaal(st, 'abd').handelingen, tikKaal(st, 'abc.2026-12-31').handelingen, herhaalUit(st, null, 'abc'), herhaalUit(st, null, 'abd')];
+  const rijen = [herhaalTerug(st, null, 'abe'), herhaalTerug(st, null, 'abd'), herhaalTerug(st, null, 'abc.2026-12-31'), herhaalUit(st, null, 'abc'), herhaalUit(st, null, 'abd')];
   return gelijk([Object.isFrozen(af), Object.isFrozen(af.handelingen), af.handelingen.length > 2, Object.isFrozen(niets), Object.isFrozen(niets.handelingen), niets.handelingen.length,
-    rijen.map((r) => (Array.isArray(r) && Object.isFrozen(r) ? r.length : 'los')).join(), wachtrijTerugtik.length, Object.isFrozen(af.handelingen[0]) || Object.isFrozen(rijen[0][0])].join(' '), 'true true true true true 0 1,0,2,2,0 5 false');
+    rijen.map((r) => (Array.isArray(r) && Object.isFrozen(r) ? r.length : 'los')).join(), herhaalTerug.length, Object.isFrozen(af.handelingen[0]) || Object.isFrozen(rijen[0][0])].join(' '), 'true true true true true 0 1,0,2,2,0 3 false');
 });
 controle('de grenzen staan één keer in het blok (review 23, K8, K10): geen patroon herhaalt het getal van SYNC_MAX_PLEK, SYNC_MAX_VAKJES, SYNC_MAX_DIEP of SYNC_MAX_LINKS; er is één lege bevroren rij; en de grenzen zelf zijn onveranderd', () => {
   const dubbel = ['{0,3}', '{0,2}', '{0,8}', '<= 44', 'd.length <= 4', 'SYNC_MAX_ID + 7', 'SYNC_GEEN_VOORT'].filter((x) => blokTekst[2].indexOf(x) !== -1), leeg = (blokTekst[2].match(/Object\.freeze\(\[\]\)/g) || []).length;
@@ -2394,11 +2388,11 @@ controle('prestatienorm 10, een grote wachtlaag (review 23, K14): met 2.000 wach
 const foutKort = (f) => { try { f(); return 'geen fout'; } catch (e) { return /^synckern: /.test(e.message) ? e.soort + (e.oorzaak === undefined ? '' : ':' + e.oorzaak) : 'andere fout: ' + e.message; } };
 controle('een wachtende wijziging op iets wat intussen geen item meer is, geeft niets (besluit 24-1): een ouder bestand van een ander apparaat maakt van het id een lijst; afronden, terugtikken en herhalen uit geven daarna niets en geen fout, ook door de wachtlaag; een fout in de invoer blijft een fout', () => {
   const st = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa', datum: '2027-01-07', herhaal: 'week' }, 100), nieuw('abe', 'item', { lijst: 'lsa', klaar: T1 }, 101)]);
-  const inv = { datum: '2027-01-07', volgende: '2027-01-14', klaar: T2, volg: false }, voor = herhaalAfronden(st, null, 'abc', inv).handelingen.length + tikKaal(st, 'abe').handelingen.length + herhaalUit(st, null, 'abc').length;
+  const inv = { datum: '2027-01-07', volgende: '2027-01-14', klaar: T2, volg: false }, voor = herhaalAfronden(st, null, 'abc', inv).handelingen.length + herhaalTerug(st, null, 'abe').length + herhaalUit(st, null, 'abc').length;
   naRonde(st, gelezen([nieuw('abc', 'lijst', {}, 50), nieuw('abe', 'map', {}, 51)], P2));
   const laag = wachtlaagVan(st, gelezen([zet('abc', 'prio', 'hoog', 900)])), af = herhaalAfronden(st, null, 'abc', inv), afL = herhaalAfronden(st, laag, 'abc', inv);
-  return gelijk([voor > 5, veldWaarde(recordVan(st, null, 'abc'), 'soort'), af.handelingen.length, af.keer, Object.isFrozen(af), afL.handelingen.length, tikKaal(st, 'abe').handelingen.length, herhaalUit(st, null, 'abc').length, herhaalUit(st, laag, 'abc').length,
-    keerAlGedaan(st, null, 'abc'), foutKort(() => herhaalAfronden(st, null, 'abc', Object.assign({}, inv, { klaar: 'x' }))), foutKort(() => wachtrijTerugtik(wachtrijNieuw(P1), st, { correctie: 0, laatsteEigen: 4000000000000 }, 'abe', {}))].join(' '), 'true lijst 0  true 0 0 0 0 false gebruik gebruik');
+  return gelijk([voor > 5, veldWaarde(recordVan(st, null, 'abc'), 'soort'), af.handelingen.length, af.keer, Object.isFrozen(af), afL.handelingen.length, herhaalTerug(st, null, 'abe').length, herhaalUit(st, null, 'abc').length, herhaalUit(st, laag, 'abc').length,
+    keerAlGedaan(st, null, 'abc'), foutKort(() => herhaalAfronden(st, null, 'abc', Object.assign({}, inv, { klaar: 'x' }))), foutKort(() => herhaalTerug({}, null, 'abe'))].join(' '), 'true lijst 0  true 0 0 0 0 false gebruik gebruik');
 });
 controle('de tijd van OneDrive die geen bruikbaar getal is, is `tijd` en geen fout in de code (besluit 24-2): niets, een tekst, geen getal, oneindig, een gebroken of negatief getal, te vroeg, te laat; ook bij een lege rij', () => {
   const wacht = los([{ klok: NU, gezien: 0 }]), t = (tijd, rij) => foutKort(() => LOS.begrens(rij || wacht, 0, tijd, 0));
@@ -3087,7 +3081,7 @@ controle('samenpersen verandert de uitkomst niet (AB, AI9, AJ1): op 150 willekeu
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
-  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij', 'wachtrijPers', 'wachtrijVoort', 'herhaalVolgende', 'wachtrijVorm', 'wachtrijTerugtik'];
+  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij', 'wachtrijPers', 'wachtrijVoort', 'herhaalVolgende', 'wachtrijVorm'];
 controle('twee vinks en een vink van een ander toestel ertussen (AJ1, besluit 27-1): eerst het ene vakje, een dag later het andere; een ander toestel zet het eerste vakje daartussen aan en weer uit; de twee regels blijven twee en de uitkomst is die van regel voor regel', () => {
   const basis = [{ a: 'nieuw', id: 'lsa', s: 'lijst', v: {}, h: 1 }, { a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', naam: 'Paklijst', notitie: '[ ] paspoort\n[ ] oplader' }, h: 90 }], UUR = 3600000;
   const st0 = () => { const st = standNieuw(); standBijwerken(st, rondeVan(st, handelingenLees(basis, P2).hs)); return st; };
@@ -3174,10 +3168,7 @@ const toestel = (v, meer) => {
   o.zet = (id, veld, w) => o.erbij([{ a: 'zet', id, v: veld, w }]);
   o.af = (id, klaar, volg) => { const inv = { datum: veldWaarde(recordVan(o.st, o.laag(), id), 'datum'), klaar: klaar || T1, volg: !!volg }, u = herhaalAfronden(o.st, o.laag(), id, inv); return u.handelingen.length ? o.erbij(vorm(u.handelingen)) : null; };
   o.uit = (id) => o.erbij(herhaalUit(o.st, o.laag(), id).slice());
-  /* Terugtikken zoals het toestel het doet (AM): de kern zegt wat er moet gebeuren, de handelingen gaan zonder aanroep de wachtrij in. */
-  o.tik = (id, weg) => { const voor = wachtrijSchrijf(o.w), u = wachtrijTerugtik(o.w, o.st, o.K, id, { weg: weg || T2 }), ref = REF.wachtrijTerugtik(P1, voor, o.refStand(), o.K, id, { weg: weg || T2 });
-    if (ref.fout || ref.soort !== u.soort || JSON.stringify(ref.handelingen) !== JSON.stringify(u.handelingen) || JSON.stringify(ref.ruw) !== JSON.stringify(wachtrijSchrijf(u.wachtrij))) throw new Error('wachtrijTerugtik: kern en referentie verschillen: ' + u.soort + ' ' + JSON.stringify(u.handelingen) + ' / ' + JSON.stringify(ref).slice(0, 400));
-    o.w = u.wachtrij; if (u.handelingen.length) o.erbij(vorm(u.handelingen.slice())); return u.soort; };
+  o.tik = (id) => { const hs = herhaalTerug(o.st, o.laag(), id); return hs.length ? o.erbij(hs.slice()) : null; };
   /* Alles wat wacht is verstuurd en verzegeld: het staat in de stand en de wachtrij is leeg. */
   o.verstuur = () => { const hs = wachtrijHandelingen(o.w, o.K); logs.push([P1, wachtrijSchrijf(wachtrijPers(o.w)).regels.length ? hs.map((h) => JSON.parse(JSON.stringify(h))) : []]); standBijwerken(o.st, rondeVan(o.st, hs)); for (const h of hs) o.K.laatsteEigen = Math.max(o.K.laatsteEigen, h.h); o.w = wachtrijNieuw(P1); };
   o.haalOp = (hs, p) => { logs.push([p || P2, hs]); standBijwerken(o.st, rondeVan(o.st, gelezen(hs, p || P2))); for (const h of hs) o.gz = Math.max(o.gz, h.h); };
@@ -3188,14 +3179,14 @@ const toestel = (v, meer) => {
   o.heel = () => { const ruwQ = wachtrijSchrijf(o.w), u = wachtrijLees(P1, ruwQ, 100); return !u.apart && JSON.stringify(wachtrijSchrijf(u.wachtrij)) === JSON.stringify(ruwQ); };
   return o;
 };
-controle('de vorm voor de wachtrij (AL10, AN5): de handelingen van afronden gaan zo in een verzoek; de sleutel van een wachtende eigen regel wordt zijn nr, en valt weg als die regel dat veld niet zet: afronden, een link op de actie, terugtikken en weer afronden kan gewoon; wat terugkomt is bevroren en een kopie', () => {
-  const t = toestel({}); t.zet('lsa', 'naam', 'Lijst'); t.af('abc'); t.typ('abc', 'link.aaaa', 'https://voorbeeld.example/a'); t.tik('abc.2026-12-31');
+controle('de vorm voor de wachtrij (AL10, AN5): de handelingen van afronden gaan zo in een verzoek; de sleutel van een wachtende eigen regel wordt zijn nr, en valt weg als die regel dat veld niet zet: afronden, een link op de actie, het gedane item weggooien, de datum terugzetten en weer afronden kan gewoon; wat terugkomt is bevroren en een kopie', () => {
+  const t = toestel({}); t.zet('lsa', 'naam', 'Lijst'); t.af('abc'); t.typ('abc', 'link.aaaa', 'https://voorbeeld.example/a'); t.zet('abc.2026-12-31', 'weg', T2); t.zet('abc', 'datum', '2026-12-31');
   const hs = herhaalAfronden(t.st, t.laag(), 'abc', { datum: '2026-12-31', klaar: T3, volg: false }).handelingen, v = wachtrijVorm(t.w, t.K, hs), voor = JSON.stringify(hs);
   t.af('abc', T3);
   const f = (g) => { try { g(); return 'geen fout'; } catch (e) { return e.soort; } };
   return gelijk([JSON.stringify(hs[0].vt).replace(/\d{10,}/g, 'S'), JSON.stringify(v[0].vt), Object.isFrozen(v) && Object.isFrozen(v[0]) && Object.isFrozen(v[0].vt) && Object.isFrozen(v[0].vt.naam) && Object.isFrozen(v[1]), v[1] !== hs[1], JSON.stringify(hs) === voor, t.heel(), wachtrijAantal(t.w),
     f(() => wachtrijVorm({}, t.K, hs)), f(() => wachtrijVorm(t.w, null, hs)), f(() => wachtrijVorm(t.w, t.K, 'x')), f(() => wachtrijVorm(t.w, t.K, [{ a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [(KT + 99999) + '.' + P1] }])), JSON.stringify(wachtrijVorm(t.w, t.K, [{ a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: ['40.' + P2, '100.' + P1, '5000.' + P2, wachtrijHandelingen(t.w, t.K)[0].h + '.' + P2] }])[0].vt).replace(/\d{10,}/g, 'S'), wachtrijVorm(t.w, t.K, []).length].join(' | '),
-    '{"naam":["S.' + P1 + '"],"notitie":["S.' + P1 + '"],"link.aaaa":["S.' + P1 + '"]} | {"naam":["#2"],"notitie":["#2"],"link.aaaa":[]} | true | true | true | true | 11 | gebruik | gebruik | gebruik | gebruik | ["40.' + P2 + '","100.' + P1 + '","5000.' + P2 + '","S.' + P2 + '"] | 0');
+    '{"naam":["S.' + P1 + '"],"notitie":["S.' + P1 + '"],"link.aaaa":["S.' + P1 + '"]} | {"naam":["#2"],"notitie":["#2"],"link.aaaa":[]} | true | true | true | true | 10 | gebruik | gebruik | gebruik | gebruik | ["40.' + P2 + '","100.' + P1 + '","5000.' + P2 + '","S.' + P2 + '"] | 0');
 });
 controle('afvinken op een keer die al gedaan is schuift alleen door (AN4): naar de volgende open keer, ook over meer gedane keren heen; de maanddag gaat mee zoals bij gewoon afvinken; er komt geen gedaan item, geen klaar, geen volgen en uitgesteld blijft; is er geen volgende keer meer, dan gebeurt er niets; zag de gebruiker een keer die al gedaan is terwijl de actie ergens anders staat, dan gebeurt er niets; een actie die niet (meer) herhaalt en op een gedane keer staat is gewoon af te vinken, maar niet als de gebruiker een andere, gedane keer zag', () => {
   const g = (id, d, h) => nieuw(id + '.' + d, 'item', { naam: 'x', datum: d, klaar: T1, van: id, herhaalde: 'maand' }, h);
@@ -3206,12 +3197,27 @@ controle('afvinken op een keer die al gedaan is schuift alleen door (AN4): naar 
   return gelijk([a('abc', '2026-12-31'), a('abc', '2027-06-30'), a('abd', '2027-01-30'), a('abe', '9999-12-31'), a('abf', '2026-12-31'), a('abf', '2027-01-31').split(' | ')[0], a('abg', '2026-12-31'), a('abg', '2026-11-30')].join(' / '),
     'abc:datum=2027-02-28 | abc:maanddag=31> / abc:datum=2027-02-28 | abc:maanddag=31> / abd:datum=2027-02-28> / > / > / abf.2027-01-31:nieuw / abg:klaar=' + T3 + ' | abg:volg=1> / >');
 });
-controle('afvinken en terugtikken kijken door wat nog wacht (AN4, AN6): een actie die in de wachtrij is afgevinkt en daarna teruggezet op dezelfde keer staat op een gedane keer, en schuift bij afvinken alleen door; zag de gebruiker een keer die alleen in de wachtrij al gedaan is terwijl de actie verder staat, dan gebeurt er niets; wachten er twee keer afvinken van hetzelfde item, dan gaat bij schrappen het laatste weg', () => {
-  const uit = [], G = 'abc.2026-12-31';
+controle('terugtikken zonder uitzondering (AO, besluit 15): een afgevinkt item wordt een losse open actie, zonder herkomst; de herhalende actie blijft staan waar hij staat, ook als hij nog op de volgende keer staat, al open staat op dezelfde keer, of het afvinken nog wacht; er wordt niets weggegooid en wat in het item getypt is blijft; een gewoon afgevinkt item gaat alleen weer open; wat niet afgevinkt, weg of geen item is geeft niets; het kijkt door wat nog wacht', () => {
+  const uit = [], G = 'abc.2026-12-31', toon = (t) => t.rij().split(' | ').slice(-2).join(' | ') + ' ' + t.zie('abc', ['datum', 'klaar', 'herhaal']) + ' / ' + t.zie(G, ['klaar', 'van', 'weg', 'notitie']);
+  { const t = toestel({}); t.af('abc'); const n = t.rij().split(' | ').length; t.tik(G); uit.push((t.rij().split(' | ').length - n) + ' ' + toon(t) + ' ' + t.heel()); }
+  { const t = toestel({}); t.af('abc'); t.typ(G, 'notitie', 'getypt'); t.verstuur(); t.tik(G); uit.push(toon(t)); }
+  { const t = toestel({}, [nieuw(G, 'item', { naam: 'x', datum: '2026-12-31', klaar: T1, van: 'abc', herhaalde: 'maand' }, 3)]); t.tik(G); uit.push(toon(t) + ' ' + keerAlGedaan(t.st, t.laag(), 'abc')); }
+  { const t = toestel({}, [nieuw('abd', 'item', { naam: 'Los', lijst: 'lsa', klaar: T1 }, 3), nieuw('abe', 'item', { naam: 'Open', lijst: 'lsa' }, 4), nieuw('abf', 'item', { naam: 'Weg', lijst: 'lsa', klaar: T1, weg: T2 }, 5)]);
+    uit.push([hkort(herhaalTerug(t.st, null, 'abd')), herhaalTerug(t.st, null, 'abe').length, herhaalTerug(t.st, null, 'abf').length, herhaalTerug(t.st, null, 'bestaatniet').length, herhaalTerug(t.st, null, 'lsa').length, herhaalTerug(t.st, null, 'abc').length,
+      Object.isFrozen(herhaalTerug(t.st, null, 'abd')), herhaalTerug(t.st, null, 'abe') === herhaalTerug(t.st, null, 'lsa')].join(' '));
+    t.zet('abd', 'weg', T3); t.zet('abe', 'klaar', T3); uit.push(herhaalTerug(t.st, t.laag(), 'abd').length + ' ' + hkort(herhaalTerug(t.st, t.laag(), 'abe')) + ' ' + herhaalTerug(t.st, null, 'abe').length); }
+  return gelijk(uit.join('\n'), [
+    '2 4:abc.2026-12-31.klaar= | 5:abc.2026-12-31.van= datum=2027-01-31 klaar=' + T1 + ' herhaal=maand / klaar= van= weg= notitie= true',
+    '1:abc.2026-12-31.klaar= | 2:abc.2026-12-31.van= datum=2027-01-31 klaar=' + T1 + ' herhaal=maand / klaar= van= weg= notitie=getypt',
+    '1:abc.2026-12-31.klaar= | 2:abc.2026-12-31.van= datum=2026-12-31 klaar= herhaal=maand / klaar= van= weg= notitie= false',
+    'abd:klaar= 0 0 0 0 0 true true',
+    '0 abe:klaar= 0'].join('\n'));
+});
+controle('afvinken kijkt door wat nog wacht (AN4): een actie die in de wachtrij is afgevinkt en daarna teruggezet op dezelfde keer staat op een gedane keer, en schuift bij afvinken alleen door; zag de gebruiker een keer die alleen in de wachtrij al gedaan is terwijl de actie verder staat, dan gebeurt er niets', () => {
+  const uit = [];
   { const t = toestel({}); t.af('abc'); t.zet('abc', 'datum', '2026-12-31'); const voor = t.rij().split(' | ').length; t.af('abc', T3); uit.push(t.rij().split(' | ').slice(voor).join(' | ') + ' ' + t.zie('abc', ['datum', 'klaar'])); }
   { const t = toestel({}); t.af('abc'); const u = herhaalAfronden(t.st, t.laag(), 'abc', { datum: '2026-12-31', klaar: T3, volg: false }), zonder = herhaalAfronden(t.st, null, 'abc', { datum: '2026-12-31', klaar: T3, volg: false }); uit.push(u.handelingen.length + ' ' + (zonder.handelingen.length > 0)); }
-  { const t = toestel({}); t.af('abc'); t.zet('abc', 'prio', 'hoog'); const s1 = t.tik(G); t.af('abc', T3); const voor = t.rij(), s2 = t.tik(G); uit.push(s1 + ' ' + s2 + ' ' + (voor.indexOf(t.rij() + ' | ') === 0) + ' ' + t.rij().split(' | ').length + ' ' + t.heel() + ' ' + t.zie('abc', ['datum'])); }
-  return gelijk(uit.join(' / '), '5:abc.datum=2027-01-31 datum=2027-01-31 klaar=2026-12-21T09:00 / 0 true / herhaling geschrapt true 7 true datum=2026-12-31');
+  return gelijk(uit.join(' / '), '5:abc.datum=2027-01-31 datum=2027-01-31 klaar=' + T1 + ' / 0 true');
 });
 controle('twee toestellen, zonder opnieuw uitrekenen (AN8, besluit 14): de telefoon vinkt zonder bereik een keer af; (1) zette de laptop de datum eerder, dan telt het afvinken voor de oude keer en staat de actie op de keer daarna; zette de laptop hem later, dan is de oude keer gedaan en staat de actie waar de laptop hem zette; (2) vinkte de laptop intussen twee keren af en tikte de telefoon daarna nog de eerste, dan staat de actie op een keer die al gedaan is, en schuift afvinken hem door naar de volgende open keer', () => {
   const uit = [], G = 'abc.2026-12-31', LATER = KT + 100000000;
@@ -3221,81 +3227,6 @@ controle('twee toestellen, zonder opnieuw uitrekenen (AN8, besluit 14): de telef
     t.af('abc', T3); t.haalOp(l1.concat(l2)); t.verstuur(); const dubbel = keerAlGedaan(t.st, null, 'abc'), sta = t.zie('abc', ['datum']); t.af('abc', T3); t.verstuur();
     uit.push(sta + ' ' + dubbel + ' ' + t.zie('abc', ['datum']) + ' ' + keerAlGedaan(t.st, null, 'abc') + ' ' + [...R(t.st).keys()].filter((id) => id.indexOf('abc.') === 0).join()); }
   return gelijk(uit.join(' / '), 'datum=2027-01-31 klaar=' + T1 + ' klaar=' + T1 + ' false / datum=2027-01-15 klaar=' + T1 + ' klaar=' + T1 + ' false / datum=2027-01-31 true datum=2027-02-28 false abc.2026-12-31,abc.2027-01-31');
-});
-controle('terugtikken, eenvoudig (AM1 tot AM4, besluit 13): per ongeluk afgevinkt en meteen teruggetikt terwijl het afvinken nog wacht, dan is er niets gebeurd; is het al verstuurd, dan staat de actie weer open op die keer, met herhaling; verzette je daarna de datum, typte je in het afgevinkte item of is het een oudere keer, dan wordt het een losse open actie en loopt de herhaling door; staat de actie al open op die keer, dan gaat alleen het afgevinkte item weg; een item dat niet afgevinkt is geeft niets', () => {
-  const uit = [], G = 'abc.2026-12-31', toon = (t, soort) => soort + ' [' + t.rij() + '] ' + t.zie('abc', ['datum', 'klaar', 'herhaal']) + ' / ' + t.zie(G, ['klaar', 'van', 'weg', 'notitie']);
-  { const t = toestel({}); t.zet('abd', 'prio', 'hoog'); t.af('abc'); t.zet('abd', 'fav', '1'); uit.push(toon(t, t.tik(G)) + ' ' + t.heel()); }
-  { const t = toestel({}); t.af('abc'); t.verstuur(); uit.push(toon(t, t.tik(G)) + ' ' + t.heel()); }
-  { const t = toestel({}); t.af('abc'); t.zet('abc', 'prio', 'hoog'); uit.push(toon(t, t.tik(G)).replace(/^.*\| 4:/, '4:')); }
-  { const t = toestel({}); t.af('abc'); t.erbij([{ a: 'volgorde', o: 'lsa', ids: [G, 'abc'] }]); uit.push(toon(t, t.tik(G)).replace(/^.*\| 4:/, '4:')); }
-  { const t = toestel({}); t.af('abc'); t.zet('abc', 'datum', '2027-02-10'); uit.push(toon(t, t.tik(G)).replace(/^.*\| 4:/, '4:')); }
-  { const t = toestel({}); t.af('abc'); t.typ(G, 'notitie', 'getypt'); uit.push(toon(t, t.tik(G)).replace(/^.*\| 4:/, '4:')); }
-  { const t = toestel({}); t.af('abc'); t.zet(G, 'prio', 'hoog'); t.verstuur(); uit.push(toon(t, t.tik(G))); }
-  { const t = toestel({}); t.af('abc'); t.af('abc', T3); uit.push(toon(t, t.tik(G)).replace(/^.*\| 7:/, '7:') + ' ' + t.zie('abc.2027-01-31', ['klaar', 'van']) + ' daarna ' + t.tik('abc.2027-01-31') + ' ' + t.zie('abc', ['datum', 'klaar'])); }
-  { const t = toestel({}, [nieuw(G, 'item', { naam: 'x', datum: '2026-12-31', klaar: T1, van: 'abc', herhaalde: 'maand' }, 3)]); uit.push(toon(t, t.tik(G))); }
-  { const t = toestel({}, [nieuw('abd', 'item', { naam: 'Los', lijst: 'lsa', klaar: T1 }, 3), nieuw('abe', 'item', { naam: 'Open', lijst: 'lsa' }, 4), nieuw('abf', 'item', { naam: 'Weg', lijst: 'lsa', klaar: T1, weg: T2 }, 5)]);
-    uit.push([t.tik('abd'), t.zie('abd', ['klaar']), t.tik('abe'), t.tik('abf'), t.tik('bestaatniet'), t.tik('lsa'), t.tik('abc'), t.rij()].join(' ')); }
-  return gelijk(uit.join('\n'), [
-    'geschrapt [1:abd.prio=hoog | 5:abd.fav=1] datum=2026-12-31 klaar= herhaal=maand / er niet true',
-    'herhaling [1:abc.2026-12-31.weg=2026-12-21T09:05 | 2:abc.klaar= | 3:abc.datum=2026-12-31] datum=2026-12-31 klaar= herhaal=maand / klaar=2026-12-21T09:00 van=abc weg=2026-12-21T09:05 notitie= true',
-    '4:abc.prio=hoog | 5:abc.2026-12-31.weg=2026-12-21T09:05 | 6:abc.klaar= | 7:abc.datum=2026-12-31] datum=2026-12-31 klaar= herhaal=maand / klaar=2026-12-21T09:00 van=abc weg=2026-12-21T09:05 notitie=',
-    '4:volgorde lsa | 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van=] datum=2027-01-31 klaar=2026-12-21T09:00 herhaal=maand / klaar= van= weg= notitie=',
-    '4:abc.datum=2027-02-10 | 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van=] datum=2027-02-10 klaar=2026-12-21T09:00 herhaal=maand / klaar= van= weg= notitie=',
-    '4:abc.2026-12-31.notitie=getypt["#1"] | 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van=] datum=2027-01-31 klaar=2026-12-21T09:00 herhaal=maand / klaar= van= weg= notitie=getypt',
-    'los [1:abc.2026-12-31.klaar= | 2:abc.2026-12-31.van=] datum=2027-01-31 klaar=2026-12-21T09:00 herhaal=maand / klaar= van= weg= notitie=',
-    '7:abc.maanddag=31 | 8:abc.2026-12-31.klaar= | 9:abc.2026-12-31.van=] datum=2027-02-28 klaar=2026-12-22T08:00 herhaal=maand / klaar= van= weg= notitie= klaar=2026-12-22T08:00 van=abc daarna geschrapt datum=2027-01-31 klaar=2026-12-21T09:00',
-    'dubbel [1:abc.2026-12-31.weg=2026-12-21T09:05] datum=2026-12-31 klaar= herhaal=maand / klaar=2026-12-21T09:00 van=abc weg=2026-12-21T09:05 notitie=',
-    'los klaar= niets niets niets niets niets 1:abd.klaar=',
-  ].join('\n'));
-});
-controle('terugtikken, wanneer het vangnet niet geldt en de randen (AM2, AM5): de herhaling of de maanddag van de actie is sinds het afvinken veranderd, de actie is weg, een notitie geworden of bestaat niet, het afgevinkte item heeft niet het id van die keer of weet niet welke herhaling er gold: een losse actie, ook als de actie toevallig op dezelfde datum uitkomt; een keer die al gedaan was telt mee bij het narekenen, ook als hij nog wacht; alleen het afvinken van dit item gaat uit de wachtrij, geen ander blok dat toevallig met dit item begint; vakjes die het afvinken zelf zette breken het vangnet niet; vinkte een ander toestel dezelfde keer ook af, of staat er in het blok van het afvinken nog iets voor een ander record, dan wordt er niet geschrapt maar teruggezet; wacht het afvinken nog maar staat er daarna iets op het afgevinkte item dat geen veld zet, dan gaat het afvinken niet uit de wachtrij maar komen er gewone handelingen bij; een maanddag komt terug zoals hij was; zonder tijdstip of op de samengeperste wachtrij is het een fout', () => {
-  const uit = [], G = 'abc.2026-12-31', kort = (t, soort) => soort + ' ' + t.rij().split(' | ').slice(-2).join(' | ') + ' ' + t.zie('abc', ['datum', 'maanddag']);
-  { const t = toestel({}); t.af('abc'); t.zet('abc', 'herhaal', 'jaar'); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({}); t.af('abc'); t.zet('abc', 'maanddag', '15'); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({}); t.af('abc'); t.zet('abc', 'weg', T3); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({}, [nieuw('abx.2026-12-31', 'item', { naam: 'x', datum: '2026-12-31', klaar: T1, van: 'abx', herhaalde: 'maand' }, 3)]); uit.push(kort(t, t.tik('abx.2026-12-31'))); }
-  { const t = toestel({ datum: '2026-12-30', klaar: T1 }, [nieuw(G, 'item', { naam: 'x', datum: '2026-11-30', klaar: T1, van: 'abc', herhaalde: 'maand' }, 3)]); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({ datum: '2027-01-31', klaar: T1 }, [nieuw(G, 'item', { naam: 'x', datum: '2026-12-31', klaar: T1, van: 'abc' }, 3)]); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({ datum: '2027-01-31', klaar: T1 }, [nieuw(G, 'item', { naam: 'x', datum: '2026-12-31', klaar: T1, van: 'abc', herhaalde: 'maand' }, 3)]); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({}); t.af('abc'); t.metDeHand((q) => { q.regels.push({ nr: 4, blok: 'b4', aantal: 1, klok: KT + 5000, gezien: 100, h: { a: 'noem', id: G, v: 'notitie', vt: ['90.' + P2] } }); q.volgend = 5; }); uit.push(t.tik(G) + ' ' + t.rij().split(' | ').length + ' ' + t.zie('abc', ['datum', 'klaar']) + ' ' + t.heel()); }
-  { const t = toestel({ datum: '2027-01-30', maanddag: '31' }); t.af('abc', '2027-01-30T10:00'); const na = t.zie('abc', ['datum', 'maanddag']); t.verstuur(); uit.push(na + ' ' + kort(t, t.tik('abc.2027-01-30'))); }
-  { const t = toestel({}); t.af('abc'); t.zet('abc', 'aard', 'notitie'); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({}, ['2027-01-31', '2027-02-28'].map((d, i) => nieuw('abc.' + d, 'item', { naam: 'x', datum: d, klaar: T3, van: 'abc', herhaalde: 'maand' }, 3 + i))); t.af('abc'); const na = t.zie('abc', ['datum']); t.zet('abc', 'herhaal', 'kwartaal'); uit.push(na + ' ' + kort(t, t.tik(G))); }
-  { const t = toestel({}); t.zet('abc', 'datum', '2027-01-31'); t.af('abc', T3); t.zet('abc', 'datum', '2026-12-31'); t.af('abc'); const na = t.zie('abc', ['datum']), n = t.rij().split(' | ').length; uit.push(na + ' ' + t.tik(G) + ' ' + (n - t.rij().split(' | ').length) + ' ' + t.zie('abc', ['datum', 'klaar']) + ' ' + t.heel()); }
-  { const t = toestel({}, [nieuw('abd', 'item', { naam: 'Tweede', lijst: 'lsa', datum: '2026-W52', herhaal: 'week' }, 3)]); t.af('abc'); t.af('abd'); t.uit('abd'); uit.push(t.tik(G) + ' ' + t.rij().replace(/=[^ ]*/g, '') + ' ' + t.heel()); }
-  { const t = toestel({}); t.af('abc'); t.verstuur(); t.metDeHand((q) => { q.regels.push({ nr: q.volgend, blok: 'b' + q.volgend, aantal: 1, klok: KT + 9000, gezien: 100, h: { a: 'noem', id: G, v: 'notitie', vt: ['90.' + P2] } }); q.volgend++; }); uit.push(t.tik(G) + ' ' + t.rij().split(' | ').length); }
-  { const t = toestel({ datum: '2026-12-31', weg: T3 }, [nieuw(G, 'item', { naam: 'x', datum: '2026-12-31', klaar: T1, van: 'abc', herhaalde: 'maand' }, 3)]); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({ datum: '2026-12-31', herhaal: '' }, [nieuw(G, 'item', { naam: 'x', datum: '2026-12-31', klaar: T1, van: 'abc', herhaalde: 'maand' }, 3)]); uit.push(kort(t, t.tik(G))); }
-  { const t = toestel({ notitie: '[ ] een\\n[ ] twee' }); t.af('abc'); t.verstuur(); const s1 = t.tik(G); t.verstuur(); t.typ('abc', 'notitie', '[x] een\\n[ ] twee'); t.verstuur(); t.af('abc'); const vink = /vink/.test(t.rij()), s2 = t.tik(G), leeg = t.rij();
-    t.af('abc'); t.verstuur(); uit.push([s1, vink, s2, leeg === '', t.tik(G), t.zie('abc', ['datum', 'klaar'])].join(' ')); }
-  /* Review 28, I1: een ander toestel vinkte dezelfde keer ook af; het eigen afvinken wacht nog. Schrappen zou het item afgevinkt laten. */
-  { const t = toestel({}), tw = actieMet({}); t.af('abc'); t.haalOp(af(tw, 'abc', '2027-01-31', T3).map((x, i) => Object.assign({}, x, { h: 500 + i }))); const soort = t.tik(G); t.verstuur(); uit.push(soort + ' ' + t.zie('abc', ['datum', 'klaar']) + ' ' + t.zie(G, ['weg'])); }
-  /* Review 28, K1: staat er in het blok van het afvinken ook iets voor een ander record, dan gaat het blok niet weg. */
-  { const t = toestel({}, [nieuw('abd', 'item', { naam: 'Ander', lijst: 'lsa' }, 3)]), hs = herhaalAfronden(t.st, t.laag(), 'abc', { datum: '2026-12-31', klaar: T1, volg: false }).handelingen.slice();
-    t.erbij(hs.concat([{ a: 'zet', id: 'abd', v: 'prio', w: 'hoog' }])); const soort = t.tik(G); uit.push(soort + ' ' + t.rij().split(' | ').length + ' ' + t.zie('abd', ['prio']) + ' ' + t.zie('abc', ['datum']) + ' ' + t.heel()); }
-  { const t = toestel({}); t.af('abc'); const f = (g) => { try { g(); return 'geen fout'; } catch (e) { return e.soort; } };
-    uit.push([f(() => wachtrijTerugtik(t.w, t.st, t.K, G, {})), f(() => wachtrijTerugtik(t.w, t.st, t.K, G, null)), f(() => wachtrijTerugtik(t.w, t.st, t.K, G, { weg: 'gisteren' })), f(() => wachtrijTerugtik(wachtrijPers(t.w), t.st, t.K, G, { weg: T2 })),
-      f(() => wachtrijTerugtik({}, t.st, t.K, G, { weg: T2 })), f(() => wachtrijTerugtik(t.w, {}, t.K, G, { weg: T2 })), f(() => wachtrijTerugtik(t.w, t.st, {}, G, { weg: T2 })), Object.isFrozen(wachtrijTerugtik(t.w, t.st, t.K, G, { weg: T2 }).handelingen), Object.isFrozen(wachtrijTerugtik(t.w, t.st, t.K, G, { weg: T2 })), t.rij().split(' | ').length].join(' ')); }
-  return gelijk(uit.join('\n'), 'los 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van= datum=2027-01-31 maanddag=\nlos 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van= datum=2027-01-31 maanddag=15\nlos 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van= datum=2027-01-31 maanddag=\nlos 1:abx.2026-12-31.klaar= | 2:abx.2026-12-31.van= datum=2026-12-31 maanddag=\nlos 1:abc.2026-12-31.klaar= | 2:abc.2026-12-31.van= datum=2026-12-30 maanddag=\nlos 1:abc.2026-12-31.klaar= | 2:abc.2026-12-31.van= datum=2027-01-31 maanddag=\nherhaling 2:abc.klaar= | 3:abc.datum=2026-12-31 datum=2026-12-31 maanddag=\nherhaling 7 datum=2026-12-31 klaar= true\ndatum=2027-02-28 maanddag=31 herhaling 2:abc.klaar= | 3:abc.datum=2027-01-30 datum=2027-01-30 maanddag=31\nlos 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van= datum=2027-01-31 maanddag=\ndatum=2027-03-31 los 5:abc.2026-12-31.klaar= | 6:abc.2026-12-31.van= datum=2027-03-31 maanddag=\ndatum=2027-02-28 geschrapt 3 datum=2026-12-31 klaar=2026-12-22T08:00 true\ngeschrapt 4:nieuw abd.2026-W52 | 5:abd.klaar | 6:abd.datum | 7:abd.herhaal | 8:abd.klaar true\nherhaling 4\nlos 1:abc.2026-12-31.klaar= | 2:abc.2026-12-31.van= datum=2026-12-31 maanddag=\nlos 1:abc.2026-12-31.klaar= | 2:abc.2026-12-31.van= datum=2026-12-31 maanddag=\nherhaling true geschrapt true herhaling datum=2026-12-31 klaar=\nherhaling datum=2026-12-31 klaar= weg=2026-12-21T09:05\nherhaling 7 prio=hoog datum=2026-12-31 true\ngebruik gebruik gebruik gebruik gebruik gebruik gebruik true true 3');
-});
-controle('terugtikken, het vangnet op alle soorten herhaling (AM2): voor elke herhaling, elke soort datum, met en zonder gewenste dag van de maand, vast of na afronden, op tijd of te laat afgevinkt: afvinken en meteen terugtikken geeft de wachtrij van ervoor terug; en is het afvinken al verstuurd, dan staan datum, herhaling en maanddag van de actie weer precies zoals ervoor, is het afgevinkte item weg en geeft nog eens afvinken hetzelfde als de eerste keer', () => {
-  const tel = { gevallen: 0, dag: 0, week: 0, maand: 0, kwartaal: 0, jaar: 0 }, mis = [];
-  const data = { dag: ['2026-12-31', '2027-01-30', '2027-02-28', '2028-02-29', '2026-12-07', '2027-03-15'], week: ['2026-W52', '2026-W53', '2027-W01'], maand: ['2026-12', '2027-01'], kwartaal: ['2026-K4', '2027-K1'], jaar: ['2026', '2027'] };
-  for (const vorm of Object.keys(data)) for (const herhaal of K.uit.SYNC_HERHAAL_BIJ[vorm]) for (const datum of data[vorm]) for (const na of ['', '1']) for (const md of vorm === 'dag' ? ['', '31', '30', '15'] : ['']) for (const klaar of ['2026-12-01T08:00', datum.slice(0, 4) + '-12-30T23:59', '2029-06-15T12:00']) {
-    const v = Object.assign({ datum, herhaal }, na ? { herhaalNa: '1' } : {}, md ? { maanddag: md } : {}), naam = JSON.stringify(v) + ' ' + klaar;
-    if (herhaal === 'week' && md) continue; // per week wist afvinken een achtergebleven maanddag: die komt met terugtikken niet terug
-    const velden = ['datum', 'herhaal', 'maanddag', 'herhaalNa'];
-    { const t = toestel(v); t.zet('lsa', 'naam', 'Lijst'); const voor = JSON.stringify(wachtrijSchrijf(t.w).regels), ervoor = t.zie('abc', velden); t.af('abc', klaar); const g = 'abc.' + datum;
-      if (!recordVan(t.st, t.laag(), g)) continue;
-      tel.gevallen++; tel[vorm]++;
-      const soort = t.tik(g); if (soort !== 'geschrapt' || JSON.stringify(wachtrijSchrijf(t.w).regels) !== voor || t.zie('abc', velden) !== ervoor) mis.push(naam + ': wachtend ' + soort + ' ' + t.zie('abc', velden)); }
-    /* Een maanddag die gelijk is aan de dag van de datum zelf zegt niets: terugtikken laat hem leeg. */
-    { const t = toestel(v), zelfde = vorm === 'dag' && md === String(+datum.slice(8, 10)), ervoor = t.zie('abc', velden).replace(zelfde ? 'maanddag=' + md : '\n', 'maanddag='); t.af('abc', klaar); const eerst = t.rij(); t.verstuur(); const g = 'abc.' + datum, soort = t.tik(g);
-      if (soort !== 'herhaling' || t.zie('abc', velden.concat(['klaar'])) !== ervoor + ' klaar=' || t.zie(g, ['weg']) !== 'weg=' + T2 || !t.heel()) { mis.push(naam + ': verstuurd ' + soort + ' ' + t.zie('abc', velden.concat(['klaar'])) + ' was ' + ervoor); continue; }
-      const kaal = (x) => (zelfde ? x.replace(/ \| \d+:abc\.maanddag=\d*/, '') : x);
-      t.verstuur(); t.af('abc', klaar); if (kaal(t.rij()) !== kaal(eerst)) mis.push(naam + ': nog eens afvinken geeft ' + t.rij() + ' en eerst ' + eerst); }
-  }
-  return gelijk(mis.slice(0, 4).join('\n') + ' ' + mis.length + ' ' + new Set(mis.map((m) => m.split('"herhaal":')[1].slice(0, 12))).size + ' ' + Object.keys(data).filter((x) => tel[x] < 10).join() + ' ' + (tel.gevallen > 690), ' 0 0  true');
 });
 controle('het blok Synckern: alles wat het zegt te geven bestaat, en de lijst WACHTEND klopt met wat de app buiten het blok nog niet aanroept', () => {
   const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
