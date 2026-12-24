@@ -1,5 +1,5 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.36 (de hoofdstukken A tot
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.38 (de hoofdstukken A tot
    en met AR; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
@@ -2265,14 +2265,14 @@ function toestelOpgehaald(toestel, binnen) {
       if (!telt(w.profiel)) continue;
       const klopt = isGewoonObject(w.ruw) && heeftEigen(w.ruw, 'nr') && isGeheel(w.ruw.nr) && w.ruw.nr >= 0 && isTekst(w.etag);
       if (!klopt) { gemeld.push({ profiel: w.profiel, nr: 0, reden: 'wijzer' }); continue; }
-      const g = van(w.profiel); g.tot = Math.max(w.ruw.nr, g.nr, g.tot); g.etag = w.etag; // tot zakt nooit (versie 6.36)
+      const g = van(w.profiel); g.tot = Math.max(w.ruw.nr, g.nr); g.etag = w.etag; // de laatste wijzer telt (versie 6.38): tot mag zakken, nooit onder nr
     }
     // de bestanden, per profiel oplopend, aaneengesloten vanaf het eerste nr na gelezen
     const perProfiel = new Map();
     for (const b of binnen.bestanden) { if (!telt(b.profiel) || !isGeheel(b.nr)) continue; if (!perProfiel.has(b.profiel)) perProfiel.set(b.profiel, new Map()); const m = perProfiel.get(b.profiel); if (!m.has(b.nr)) m.set(b.nr, b); } // RAAD 282: twee keer hetzelfde nr: de eerste
-    const geldigen = [], vastNu = new Map(); // vastNu: profiel -> stopte dit profiel op een bestand?
+    const geldigen = [], vastNu = new Map(), nrVoor = new Map(); // vastNu: profiel -> stopte dit profiel op een bestand?
     for (const profiel of [...perProfiel.keys()].sort(opTekst)) {
-      vastNu.set(profiel, false);
+      vastNu.set(profiel, false); nrVoor.set(profiel, van(profiel).nr);
       const m = perProfiel.get(profiel), g = van(profiel), hoogste = Math.max(...m.keys());
       for (let nr = g.nr + 1; ; nr++) {
         const b = m.get(nr);
@@ -2288,7 +2288,8 @@ function toestelOpgehaald(toestel, binnen) {
           else if (b.bestand.p !== profiel) reden = 'profiel';
           // versie 6.36: het bestand heeft geen eigen nr of een ander: een logbestand op OneDrive draagt altijd zijn nr
           else if (!heeftEigen(b.bestand, 'nr') || b.bestand.nr !== nr) reden = 'nr';
-          else if (typeof b.gemaakt === 'number' && l.geldig.some(x => x.hlc > b.gemaakt + AR_DAG)) reden = 'klok';
+          // versie 6.38: gemaakt is verplicht: geen eindig getal is ook reden klok
+          else if (!(typeof b.gemaakt === 'number' && Number.isFinite(b.gemaakt)) || l.geldig.some(x => x.hlc > b.gemaakt + AR_DAG)) reden = 'klok';
         }
         if (reden !== '') { gemeld.push({ profiel, nr, reden }); vastNu.set(profiel, true); break; }
         for (const x of l.geldig) geldigen.push(x);
@@ -2300,10 +2301,10 @@ function toestelOpgehaald(toestel, binnen) {
     const zet = gewijzigd.map(id => ['laag', id, vormVan(toestel.stand.get(id))]);
     if (hoogsteHlc > s.gezien) { s.gezien = hoogsteHlc; zet.push(['staat', 'gezien', hoogsteHlc]); }
     for (const [profiel, g] of nieuw) { const was = toestel.gelezen.get(profiel); if (!was || was.nr !== g.nr || was.tot !== g.tot || was.etag !== g.etag) { toestel.gelezen.set(profiel, g); zet.push(['gelezen', profiel, { nr: g.nr, tot: g.tot, etag: g.etag }]); } }
-    // AR12, een profiel dat vastzit: het stopte deze keer op een bestand; het vervalt zodra het profiel bij een
-    // toestelOpgehaald niet meer op een bestand stopt. RAAD 286: een profiel waarvan deze keer geen bestand binnenkwam,
-    // blijft zoals het was. Alleen in het geheugen (na laden vergeten).
-    for (const [profiel, vast] of vastNu) { if (vast) toestel.vast.add(profiel); else toestel.vast.delete(profiel); }
+    // AR12, een profiel dat vastzit (versie 6.38): vanaf een toestelOpgehaald waarin van dat profiel een bestand zat en
+    // het op een bestand stopte; niet meer na de eerste waarin gelezen van dat profiel vooruitging en het nergens op
+    // stopte; anders blijft het zoals het was. Alleen in het geheugen (na laden vergeten).
+    for (const [profiel, vast] of vastNu) { if (vast) toestel.vast.add(profiel); else if (nieuw.get(profiel).nr > nrVoor.get(profiel)) toestel.vast.delete(profiel); }
     gemeld.sort((a, b) => opTekst(a.profiel, b.profiel) || a.nr - b.nr);
     return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), gemeld });
   });
@@ -2329,9 +2330,10 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
       const g = toestel.gelezen.get(p) || { nr: 0, tot: 0 };
       let doel = g.tot, laatste = null;
       for (const w of wijzers) if (isGewoonObject(w) && w.profiel === p) laatste = w; // van twee wijzers van hetzelfde profiel geldt de laatste
-      if (laatste !== null && wKlopt(laatste) && laatste.ruw.nr > doel) doel = laatste.ruw.nr;
-      // een profiel dat vastzit: alleen dat ene bestand (het volgende na gelezen)
-      if (toestel.vast.has(p)) { if (bestanden.length < 200) bestanden.push({ profiel: p, nr: g.nr + 1 }); continue; }
+      // klopt de (laatste) wijzer van dat profiel in wijzers, dan is het doel het hoogste van zijn nr en het nr van gelezen
+      if (laatste !== null && wKlopt(laatste)) doel = Math.max(laatste.ruw.nr, g.nr);
+      // een profiel dat vastzit: alleen het ene bestand na gelezen, en ook dat niet als het boven het doel ligt
+      if (toestel.vast.has(p)) { if (g.nr + 1 <= doel && bestanden.length < 200) bestanden.push({ profiel: p, nr: g.nr + 1 }); continue; }
       for (let nr = g.nr + 1; nr <= doel && bestanden.length < 200; nr++) bestanden.push({ profiel: p, nr });
     }
     return diepVries({ wijzers: lees, bestanden });

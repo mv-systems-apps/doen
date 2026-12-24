@@ -2887,7 +2887,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   apart ging; nieuwe bestanden niet. Vastgelegd in AR6, met een test.
 - Schiltests 19 controles; opzettelijke fouten voor de schil 92, voor de toestelopslag 121, alle gevangen.
 
-## 18jz — : ophalen als rekenlaag (OneDrive stap 5a, deel 1) (24 dec)
+## 18jz — 1352968-00C: ophalen als rekenlaag (OneDrive stap 5a, deel 1) (24 dec)
 - De eigenaar koos de volgorde (keuze A): OneDrive in vier stappen, elk met een eigen review. Stap 5a (het verkeer
   als rekenlaag) gaat in vier delen; dit is deel 1, het ophalen. Er is nog geen verkeer met OneDrive.
 - Nieuw in het blok Synctoestel: toestelOphaalPlan (welke wijzers en bestanden zijn nodig) en een nieuwe vorm van
@@ -2905,3 +2905,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Open voor de volgende delen: de eigen wijzer en wat daarin gemeld wordt, de klokcorrectie, de waarschuwing na
   een dag (deel 2); een nieuw profiel na een kloon (deel 3); de weg terug uit apart (deel 4). De schil levert
   straks de hash-controle en het maakmoment van een bestand aan (stap 5b).
+
+## 18ka — 1352968-00D: ophalen na review 32 (24 dec)
+- Review 32 (review-32.md): niets blokkerends, vijf belangrijke en zeven kleine punten. Geen geval waarin werk
+  van een ander toestel verloren gaat, dubbel telt of in de verkeerde volgorde komt (12.000 rondes).
+- Besloten door de eigenaar (besluit 20): een bestand zonder maakmoment wordt niet toegepast (reden klok); en de
+  laatste teller telt, zodat een teller die ooit te hoog was niet voorgoed "ontbreekt" geeft.
+- Mijn fout (I5): het vak gelezen kwam erbij zonder de versie van de database op te hogen; een opslag die al
+  bestond liep daarop vast. Nu versie 2, met een test die een opslag van versie 1 opent.
+- Vastzitten: een profiel komt pas los als gelezen vooruitgaat, en vraagt niets boven het doel.
+- Tests: tien fouten van de reviewer die bleven staan hebben nu een test, ook de drie die alleen de referentie
+  ving; de nagebootste OneDrive geeft een echt maakmoment. Opslag-tests 29 controles; opzettelijke fouten voor
+  de toestelopslag 201, voor de schil 94.
+- Voor stap 5b vastgelegd in AR12: een ontbrekend bestand meegeven als null, in porties toepassen, de ronde
+  afbreken bij een onvolledige lijst. De nabouwer vond daarbij: stopt een profiel in een portie, dan de rest
+  van dat profiel uit de latere porties laten.
+- Niet gedaan (K4): vastzitten wordt na opnieuw laden vergeten; laten tot het in het echt stoort.

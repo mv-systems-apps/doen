@@ -207,13 +207,16 @@ controle('meeverversen, de randen (review 31, I11 en I10): een venster dat niet 
   r.v.sluit(); tik(l, [nieuw('abe')]); await l.v.bewaard(); await rust(); const naSluit = r.wekkers.length;
   return gelijk([mo.join(), onzichtbaar.v.staat().toestel, ms, keren, meldingen, ml.join(), sl.baas, l.ST.toestelStaat(sl.toestel).baas, b, fout, zietR, naSluit].join(' // '), ' //  // 1000,1000 // 2 // ververst,ververst // ververst,ververst,geladen // true // true // true // fout // true // 0');
 });
-controle('de opslag kan groeien (review 31, I8): er is een vak voor het klad; heeft een nieuwere versie van de app de opslag veranderd, dan meldt het venster `versie` en probeert het niet eindeloos opnieuw', async () => {
+controle('de opslag kan groeien (review 31, I8): er is een vak voor het klad; heeft een nieuwere versie van de app de opslag veranderd, dan meldt het venster `versie` en probeert het niet eindeloos opnieuw; een opslag van een eerdere versie zonder het vak gelezen krijgt dat vak erbij en werkt gewoon (review 32, I5)', async () => {
   const p = profiel(), x = p.venster([]); await x.v.naarVoren();
   const vakken = Array.from(p.dbs[0].objectStoreNames).sort().join();
   const q = profiel(), mq = [], y = q.venster(mq);
-  await new Promise((resolve, reject) => { const req = q.fabriek.open('doen-sync', 2); req.onupgradeneeded = () => { for (const vak of ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart', 'klad', 'nieuw']) req.result.createObjectStore(vak); }; req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
+  await new Promise((resolve, reject) => { const req = q.fabriek.open('doen-sync', 3); req.onupgradeneeded = () => { for (const vak of ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart', 'klad', 'nieuw']) req.result.createObjectStore(vak); }; req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
   const ok = await y.v.naarVoren();
-  return gelijk([vakken, ok, mq.join(), y.wekkers.length, y.v.staat().gestoord].join(' // '), 'apart,gelezen,klad,laag,staat,stukken,verzegeld,wachtrij // false // versie // 0 // false');
+  const o = profiel(), mo = [], z = o.venster(mo);
+  await new Promise((resolve, reject) => { const req = o.fabriek.open('doen-sync', 1); req.onupgradeneeded = () => { for (const vak of ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart', 'klad']) req.result.createObjectStore(vak); }; req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
+  const oud = await z.v.naarVoren(), oudVakken = Array.from(o.dbs[0].objectStoreNames).sort().join();
+  return gelijk([vakken, ok, mq.join(), y.wekkers.length, y.v.staat().gestoord, oud, mo.join(), oudVakken === vakken].join(' // '), 'apart,gelezen,klad,laag,staat,stukken,verzegeld,wachtrij // false // versie // 0 // false // true // geladen // true');
 });
 controle('na review 31b: de wekker van een mislukte overname pakt de beurt niet af van het venster waarin intussen gewerkt wordt (alleen een venster dat vooraan staat probeert het opnieuw); sluit de browser zelf de verbinding, dan wordt hij losgelaten en gaat de volgende tik zonder storing; na een leesfout bij het nakijken gaat de stip weer uit zodra het lukt; mislukken pomp en overname allebei, dan probeert één wekker beide; na `versie` hoort wie op bewaard() wacht nee; van twee lezingen door elkaar telt de laatste', async () => {
   const p = profiel(), ma = [], mb = [], a = p.venster(ma, false, { vooraan: () => a.voor }), b = p.venster(mb); a.voor = true;
@@ -225,7 +228,7 @@ controle('na review 31b: de wekker van een mislukte overname pakt de beurt niet 
   q.stuk = true; q.leesStuk = true; tik(x, [nieuw('abe')]); await rust(); const n4 = await x.v.naarVoren(), wekkers = x.wekkers.length; q.stuk = false; q.leesStuk = false; await wek(x); const s4 = x.v.staat(), b4 = await x.v.bewaard();
   const open = q.dbs.filter((y) => { try { y.transaction(['staat']); return true; } catch (e) { return false; } }).length;
   const r = profiel(), mr = [], z = r.venster(mr); await z.v.naarVoren(); for (const y of r.dbs) y.close();
-  await new Promise((resolve, reject) => { const req = r.fabriek.open('doen-sync', 2); req.onupgradeneeded = () => req.result.createObjectStore('nieuw'); req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
+  await new Promise((resolve, reject) => { const req = r.fabriek.open('doen-sync', 3); req.onupgradeneeded = () => req.result.createObjectStore('nieuw'); req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
   tik(z, [nieuw('abc')]); await wek(z); const b5 = await z.v.bewaard();
   const l = p.venster([]), eerst = l.v.ververs(); tik(a, [nieuw('abx')]); await a.v.bewaard(); const tweede = l.v.ververs(); await eerst; await tweede; const zietL = zicht(l, l.v.staat().toestel).indexOf('abx{') !== -1;
   return gelijk([nietAfgepakt, bBewaard, heeftSluit, b1, zonderStoring, open, n2, s2.gestoord, n3, s3.gestoord, n4, wekkers, s4.gestoord, s4.teSchrijven, b4, b5, mr.join(), zietL, ma.join(), mq.join()].join(' // '), 'false,false,true // true // true // true // true // 1 // false // true // true // false // false // 1 // false // 0 // true // false // geladen,nietBewaard,versie,overgenomen:1 // true // nietBewaard,ververst,bewaard,geladen // geladen,nietBewaard,bewaard,nietBewaard,bewaard');

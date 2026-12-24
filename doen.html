@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-b/FAUnafIVr0umS1P/5v3AHwqqpgUYfZNKhNGzSOSP0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ZySHJM8VvSoh9dIwcN8JuRD2cNMS7UGW3sNhLwo9l0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-00C</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-00D</div>
   </section>
 </main>
 
@@ -5303,9 +5303,10 @@ function toestelGelezenKlopt(profiel, g, eigen) {
   if (!SK.profielGeldig(profiel) || profiel === eigen || !toestelObject(g) || Object.keys(g).length !== 3) return false;
   return heel(g.nr) && heel(g.tot) && g.tot >= g.nr && typeof g.etag === 'string';
 }
-/* Het nr van een wijzer; onder nul als de wijzer niet klopt. */
-function toestelWijzerNr(ruw) {
-  return toestelObject(ruw) && Object.prototype.hasOwnProperty.call(ruw, 'nr') && Number.isSafeInteger(ruw.nr) ? ruw.nr : -1;
+/* Het nr van een gelezen wijzer { profiel, etag, ruw }; onder nul als de wijzer niet klopt. */
+function toestelWijzerNr(w) {
+  const ruw = w.ruw;
+  return typeof w.etag === 'string' && toestelObject(ruw) && Object.prototype.hasOwnProperty.call(ruw, 'nr') && Number.isSafeInteger(ruw.nr) ? ruw.nr : -1;
 }
 function toestelAnder(t, profiel) { return SK.profielGeldig(profiel) && profiel !== t.staat.profiel; }
 function toestelKlok(t) { return { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }; }
@@ -5439,8 +5440,9 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
     if ((!g || g.etag !== etags.get(profiel)) && !vers) teLezen.push(profiel);
     /* Een profiel waarvan het volgende bestand de vorige ronde niet kon, vraagt alleen dat ene bestand opnieuw:
        zo houdt één onleesbaar bestand de andere profielen niet buiten de grens (alleen in het geheugen). */
-    const vanaf = g ? g.nr : 0, tot = Math.max(g ? g.tot : 0, w ? toestelWijzerNr(w.ruw) : 0), doel = t.vast.has(profiel) ? vanaf + 1 : tot;
-    for (let nr = vanaf + 1; nr <= doel && bestanden.length < TOESTEL_OPHAAL_MAX; nr++) bestanden.push({ profiel, nr });
+    const vanaf = g ? g.nr : 0, nr = w ? toestelWijzerNr(w) : -1, tot = nr < 0 ? (g ? g.tot : 0) : nr;
+    const doel = t.vast.has(profiel) ? Math.min(vanaf + 1, tot) : tot;
+    for (let n = vanaf + 1; n <= doel && bestanden.length < TOESTEL_OPHAAL_MAX; n++) bestanden.push({ profiel, nr: n });
   }
   return toestelBevroren({ wijzers: teLezen, bestanden });
 }
@@ -5451,7 +5453,7 @@ function toestelBestandReden(b, l) {
   if (!l.toepasbaar) return l.reden === 'kop' ? 'vorm' : 'bijwerken';
   if (b.bestand.p !== b.profiel) return 'profiel';
   if (b.bestand.nr !== b.nr) return 'nr';
-  if (typeof b.gemaakt === 'number' && l.hs.some((h) => h.h > b.gemaakt + TOESTEL_DAG)) return 'klok';
+  if (!Number.isFinite(b.gemaakt) || l.hs.some((h) => h.h > b.gemaakt + TOESTEL_DAG)) return 'klok';
   return '';
 }
 function toestelOpgehaald(toestel, binnen) {
@@ -5460,9 +5462,9 @@ function toestelOpgehaald(toestel, binnen) {
   const stand = (profiel) => nieuw.get(profiel) || t.gelezen.get(profiel) || { nr: 0, tot: 0, etag: '' };
   for (const w of binnen.wijzers) {
     if (!toestelObject(w) || !toestelAnder(t, w.profiel)) continue;
-    const nr = toestelWijzerNr(w.ruw), g = stand(w.profiel);
-    if (nr < 0 || typeof w.etag !== 'string') { gemeld.push({ profiel: w.profiel, nr: 0, reden: 'wijzer' }); continue; }
-    nieuw.set(w.profiel, { nr: g.nr, tot: Math.max(nr, g.nr, g.tot), etag: w.etag });
+    const nr = toestelWijzerNr(w), g = stand(w.profiel);
+    if (nr < 0) { gemeld.push({ profiel: w.profiel, nr: 0, reden: 'wijzer' }); continue; }
+    nieuw.set(w.profiel, { nr: g.nr, tot: Math.max(nr, g.nr), etag: w.etag }); // de laatste wijzer telt: tot mag zakken, niet onder gelezen
   }
   for (const b of binnen.bestanden) {
     if (!toestelObject(b) || !toestelAnder(t, b.profiel) || !Number.isSafeInteger(b.nr)) continue;
@@ -5482,7 +5484,7 @@ function toestelOpgehaald(toestel, binnen) {
       for (const h of l.hs) hs.push(h);
       nr++;
     }
-    if (nr < hoogste) t.vast.add(profiel); else t.vast.delete(profiel);
+    if (nr < hoogste) t.vast.add(profiel); else if (nr > g.nr) t.vast.delete(profiel);
     if (nr !== g.nr) nieuw.set(profiel, { nr, tot: Math.max(g.tot, nr), etag: g.etag });
   }
   const zet = hs.length ? toestelRonde(t, hs) : [], gezien = SK.gezienNa(t.staat.gezien, hs);
@@ -5698,7 +5700,7 @@ async function kvDel(sleutel) {
    Geeft (als Syncschil.<naam>): schilLees, schilVoer, schilNeemOver, schilVenster.
    Tests: schil-tests.cjs (met fake-indexeddb: twee vensters, uitval van het schrijven, meeverversen). */
 const Syncschil = (() => {
-const SCHIL_DB = 'doen-sync', SCHIL_VAKKEN = Synctoestel.toestelVakken, SCHIL_KLAD = 'klad';
+const SCHIL_DB = 'doen-sync', SCHIL_VERSIE = 2, SCHIL_VAKKEN = Synctoestel.toestelVakken, SCHIL_KLAD = 'klad';
 const SCHIL_OPNIEUW_MS = 3000, SCHIL_VERVERS_MS = 1000;
 let schilVerbinding = null, schilOpen = null;
 /* De verbinding loslaten en sluiten: de volgende lees- of schrijfactie opent opnieuw. Na elke fout, en als de
@@ -5711,8 +5713,9 @@ function schilLos() {
 function schilDb() {
   if (schilVerbinding) return schilVerbinding;
   const belofte = new Promise((resolve, reject) => {
-    const req = indexedDB.open(SCHIL_DB, 1);
-    /* Alleen maken wat er nog niet is: zo kan een latere versie er een vak bij zetten. */
+    const req = indexedDB.open(SCHIL_DB, SCHIL_VERSIE);
+    /* Alleen maken wat er nog niet is. Komt er een vak bij, dan moet SCHIL_VERSIE omhoog: anders krijgt een opslag
+       die al bestond het vak niet. */
     req.onupgradeneeded = () => { for (const vak of SCHIL_VAKKEN.concat(SCHIL_KLAD)) if (!req.result.objectStoreNames.contains(vak)) req.result.createObjectStore(vak); };
     req.onsuccess = () => { const d = req.result; schilOpen = d; d.onversionchange = schilLos; d.onclose = schilLos; resolve(d); };
     req.onerror = () => reject(req.error);
