@@ -2706,3 +2706,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   met de nabouwer bereikte het vangnet nooit. Verouderd commentaar en testtitels bijgewerkt. Voor de eigenaar
   blijven liggen: I2 (twee stille uitkomsten, nu in AN10), K2, K3 en de twee kandidaten voor verdere
   vereenvoudiging.
+- Controle: 336 controles (was 368; 35 van het opnieuw uitrekenen en het oude terugtikken eruit, nieuwe erbij),
+  goed op zes proefreeksen en in een andere tijdzone. Opzettelijke fouten van de kern: 1283 (was 1.447). Omdat er
+  veel tests zijn weggehaald, zijn alle 533 fouten van herhalen, de wachtrij, samenpersen, de volgende keer en
+  terugtikken opnieuw gedraaid. Vijf bleven eerst overeind (hun test was mee weggehaald, of het geval door de
+  wachtlaag ontbrak); daar zijn tests voor bijgekomen en ze worden nu gevangen. De volledige ronde over de hele
+  kern blijft staan voor vóór de overstap, zoals afgesproken.
