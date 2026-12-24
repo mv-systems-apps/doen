@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Ruy6daXsA/Z3JdGstod1YeTEsUZxWT1ykxxO5rTpzQs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-lovvoucVd5JcDE5wsZsfHie1iivacYg4BD/dDzCZUE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-002</div>
   </section>
 </main>
 
@@ -4554,13 +4554,31 @@ function herhaalAfronden(stand, laag, id, invoer) {
   if (gewoonVeld(actie, 'uitgesteld')) uit.push(zetVan(id, 'uitgesteld', ''));
   return herhaalUitkomst(uit, datum);
 }
-/* Een afgevinkt item terugtikken (regeltabel AO, besluit 15): het wordt een losse open actie, zonder herkomst. De
-   herhalende actie waar het van kwam blijft onaangeroerd en loopt door; er wordt nooit iets weggegooid en er is
-   geen uitzondering. Is het item niet (meer) afgevinkt of is het weg, dan gebeurt er niets. */
-function herhaalTerug(stand, laag, id) {
-  const gedaan = recordVan(stand, laag, id); // wat geen item is, is ook niet afgerond
+/* Een afgevinkt item terugtikken (regeltabel AO, besluiten 15 en 16). invoer: { nieuwId, weg }: een id dat nog niet
+   bestaat en het tijdstip. Kwam het item van een herhalende actie (het heeft een herkomst), dan komt er een nieuwe
+   losse open actie met dat nieuwe id en alles wat op het item stond, en gaat het item zelf weg: het id van het
+   item is dat van de keer, en wie die keer later opnieuw afvinkt, zou de losse actie anders mee afvinken. De
+   herhalende actie blijft onaangeroerd en loopt door; er is geen uitzondering. Een gewoon afgevinkt item gaat
+   alleen weer open. Is het item niet (meer) afgevinkt of is het weg, dan gebeurt er niets. */
+/* Wat niet meegaat naar de losse actie: wat bij de afgevinkte keer hoort, en de soort (die staat in de `nieuw` zelf).
+   `weg` hoeft er niet bij: het item is levend, dus dat veld is leeg. */
+const SYNC_NIET_MEE = ['klaar', 'van', 'herhaal', 'herhaalNa', 'herhaalde', 'maanddag', 'volg', 'volgorde', 'soort'];
+function herhaalTerug(stand, laag, id, invoer) {
+  const inv = invoer && typeof invoer === 'object' ? invoer : {}, nieuwId = inv.nieuwId, weg = inv.weg;
+  if (typeof weg !== 'string' || !tijdstipGeldig(weg)) syncFout('gebruik', 'terugtikken vraagt een tijdstip');
+  if (!idGeldig(nieuwId) || recordVan(stand, laag, nieuwId)) syncFout('gebruik', 'terugtikken vraagt een id dat nog niet bestaat');
+  /* Wat geen item is, is ook niet afgerond. */
+  const gedaan = recordVan(stand, laag, id);
   if (!isAfgerond(gedaan) || !isLevend(gedaan)) return SYNC_LEEG;
-  return Object.freeze(gewoonVeld(gedaan, 'van') ? [zetVan(id, 'klaar', ''), zetVan(id, 'van', '')] : [zetVan(id, 'klaar', '')]);
+  if (!gewoonVeld(gedaan, 'van')) return Object.freeze([zetVan(id, 'klaar', '')]);
+  const v = {};
+  for (const veld of veldNamen(gedaan)) {
+    if (isVinkveld(veld) || SYNC_NIET_MEE.indexOf(veld) !== -1) continue;
+    /* De notitie met de vakjes zoals ze nu getoond worden: het nieuwe item begint zonder losse vinken. */
+    const w = veld === 'notitie' ? tekstMetGetoond(gedaan) : veldWaarde(gedaan, veld);
+    if (w) v[veld] = w;
+  }
+  return Object.freeze([{ a: 'nieuw', id: nieuwId, s: 'item', v }, zetVan(id, 'weg', weg)]);
 }
 /* Herhalen uitzetten: een afgeronde keer zou anders ineens als gedaan gelden, dus `klaar` gaat altijd mee leeg (ook
    als het hier leeg is: een ander apparaat kan intussen hebben afgerond). */

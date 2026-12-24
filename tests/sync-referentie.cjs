@@ -1,5 +1,5 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.23 (de hoofdstukken A tot
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.24 (de hoofdstukken A tot
    en met AO; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
@@ -265,8 +265,8 @@
    eigenschap aanroep is ongeldig, reden vorm; in het verzoek van wachtrijErbij wordt hij niet gelezen), een regel is
    los als zijn aantal 1 is, en wachtrijOpnieuw en het terugtikken van Z5 en AM bestaan niet meer (AO). Een nr is van één regel en
    hoeft niet op te lopen (AL1). Afronden volgt AN4 (4.2: het scherm liep achter; 4.4: alleen doorschuiven).
-     terugtikken(records, id)    (AO2) de rij handelingen: klaar van het item leeg en, als van gevuld is, van leeg;
-                                 een lege rij als het item er niet is, geen item is, niet levend of niet afgerond is
+     terugtikken(records, id, invoer)  invoer { nieuwId, weg } (AO2, versie 6.24). Een fout van de aanroeper gooit een
+                                 Error. Een lege rij; of klaar leeg (gewoon item); of een nieuw met nieuwId en weg op het item
      wachtrijVorm(profiel, ruw, klokstand, handelingen)   { handelingen } of { fout, oorzaak } (AL10): de handelingen
                                  van afronden in de vorm voor het verzoek van
                                  wachtrijErbij: een eigen sleutel boven laatsteEigen wordt '#' + het nr van de regel
@@ -1231,15 +1231,31 @@ function herhaalVolgende(datum, herhaal, vandaag, maanddag, na) {
   }
 }
 // Z4 en Z5 (de laatste keer, de keer ervoor, terugtikken) zijn vervallen (AN1); terugtikken is nu dat van AO2.
-// AO2: terugtikken zonder uitzondering. `records` is de stand met de wachtlaag. Geen invoer, geen fout van de
-// aanroeper behalve die van de stand zelf. Het afgevinkte item wordt een losse open actie; de herhalende actie waar
-// het van kwam blijft onaangeroerd. Er wordt nooit iets weggegooid.
-function terugtikken(records, id) {
+// AO2 (versie 6.24, besluit 16): terugtikken. `records` is de stand met de wachtlaag; invoer is { nieuwId, weg }.
+// Een gewoon afgevinkt item gaat weer open. Een gedaan item van een herhalende actie gaat weg, en er komt een losse
+// open actie met een eigen id (een kopie van de gevulde velden); de herhalende actie blijft onaangeroerd.
+const AO_NIET_MEE = ['klaar', 'van', 'weg', 'herhaal', 'herhaalde', 'herhaalNa', 'maanddag', 'volg', 'volgorde'];
+function terugtikken(records, id, invoer) {
+  if (!(records instanceof Map)) throw fout('gebruik', 'terugtikken: records is geen Map');
+  // 2.1 de invoer
+  if (!isGewoonObject(invoer)) throw fout('gebruik', 'terugtikken: geen invoer');
+  const weg = invoer.weg, nieuwId = invoer.nieuwId;
+  if (!isTijdstip(weg)) throw fout('gebruik', 'terugtikken: weg is geen geldig tijdstip');
+  if (!isId(nieuwId) || records.has(nieuwId)) throw fout('gebruik', 'terugtikken: nieuwId is geen geldig id of bestaat al');
+  // 2.2 niets
   const G = itemOfNiets(records, id, 'terugtikken');
   if (G === null || !boomLevend(records, id) || !isAfgerond(G)) return vries([]);
-  const uit = [zetH(id, 'klaar', '')];
-  if (recWaarde(G, 'van') !== '') uit.push(zetH(id, 'van', ''));
-  return vries(uit);
+  // 2.3 een gewoon afgevinkt item
+  if (recWaarde(G, 'van') === '') return vries([zetH(id, 'klaar', '')]);
+  // 2.4 G kwam van een herhalende actie: een nieuw item met een eigen id, en G gaat weg.
+  // `soort` gaat niet mee (AO2.4 sluit het uit; het is de s van de nieuw).
+  const v = {};
+  for (const veld of veldNamen(records, id)) {
+    if (veld === 'soort' || veld.startsWith('vink.') || AO_NIET_MEE.includes(veld)) continue;
+    const w = veld === 'notitie' ? tekstMetGetoond(records, id) : recWaarde(G, veld);
+    if (w !== '') v[veld] = w;
+  }
+  return vries([{ a: 'nieuw', id: nieuwId, s: 'item', v }, zetH(id, 'weg', weg)]);
 }
 // Z6
 function herhalenUit(records, id) {

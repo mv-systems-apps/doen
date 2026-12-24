@@ -2729,3 +2729,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - 334 controles (was 336), goed op vier proefreeksen. Opzettelijke fouten van de kern: 1239. De 159 van herhalen,
   afvinken en de nieuwe functie zijn gedraaid: één bleef overeind en wees op een overbodige vraag in de code
   (wat geen item is, is ook niet afgerond); die is eruit. Alles wordt gevangen.
+
+## 18jp — 1352968-002: synckern, de losse actie krijgt een eigen id (24 dec)
+- Besluit 16 (keuze B van de eigenaar). De nabouwer vond bij 18jo: de losse actie hield het id van de keer, dus
+  wie die keer later opnieuw afvinkte (een toestel dat achterliep, of na het terugzetten van de herhalende actie)
+  vinkte de losse actie mee af en overschreef naam en datum.
+- `herhaalTerug(stand, laag, id, { nieuwId, weg })`: kwam het afgevinkte item van een herhalende actie, dan komt
+  er een nieuwe actie met het nieuwe id en alles wat op het item stond, en gaat het item zelf naar de prullenbak.
+  Niet mee: wat bij de afgevinkte keer hoort (klaar, herkomst, herhaling, maanddag, volgen, plek). Een gewoon
+  afgevinkt item gaat alleen weer open.
+- Aanvaard en in AO4 vastgelegd: het item van de keer staat in de prullenbak; twee toestellen die allebei
+  terugtikken geven twee losse acties; wat een ander toestel intussen in het afgevinkte item typte en nog niet
+  binnen was, staat alleen in het item in de prullenbak.
+- Regeltabel 6.24. Kern en nabouwer geven hetzelfde. 334 controles, goed op vier proefreeksen. Opzettelijke
+  fouten van de kern: 1257; de 28 van terugtikken zijn gedraaid. Twee bleven eerst overeind: één wees op een
+  overbodig veld in de lijst (weg), voor de ander kwam een test bij. Tussendoor maakte de bouwer een fout bij het
+  opschonen (een veld lezen van een item dat er niet is); de bestaande test ving die meteen.
