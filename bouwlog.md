@@ -2775,3 +2775,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   volgorde van belangrijk en vastgezet, en een nieuw id dat alleen in de wachtrij bestaat); daar zijn tests voor
   bijgekomen.
 - Nog open: de volledige ronde met alle opzettelijke fouten over de hele kern.
+
+## 18js — 1352968-005: synckern, belangrijk en vastgezet toch niet mee; volgen wel (24 dec)
+- Besluit 18 (keuze van de eigenaar; vervangt besluit 17 van een uur eerder): belangrijk en vastgezet gaan bij
+  afvinken niet mee naar het gedane item. Die bekijk je bij het maken van een actie, dus ook bij de losse actie
+  na terugtikken. Volgen gaat bij terugtikken wel mee naar de losse actie. Permanent wordt later ontworpen.
+- De eis "een nieuw id zonder punt", de drie tests van I2 en het bijgewerkte commentaar uit 18jr blijven.
+- Regeltabel 6.27. Kern en nabouwer geven hetzelfde. 335 controles, goed op vier proefreeksen. Opzettelijke
+  fouten van de kern: 1267; de 44 van afvinken en terugtikken zijn gedraaid en gevangen.

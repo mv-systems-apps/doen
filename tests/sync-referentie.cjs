@@ -1,5 +1,5 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.26 (de hoofdstukken A tot
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.27 (de hoofdstukken A tot
    en met AP; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
@@ -1117,8 +1117,8 @@ function afronden(records, id, invoer) {
   // 6.1 de nieuw. RAAD 132: de volgorde van de velden in v.
   const notitie = tekstMetGetoond(records, id);
   const v = { naam: recWaarde(A, 'naam'), notitie, datum: D, klaar, weg: '', volg: volg ? '1' : '', van: id, herhaalde: recWaarde(A, 'herhaal'), herhaal: '', maanddag: gewenst === null ? '' : gewenst };
-  // AO6 (versie 6.26, wijzigt Z3.6.1): na linkvolgorde en vóór de links ook prio en vast van A, als ze gevuld zijn
-  for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde', 'prio', 'vast']) if (recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
+  // (AO6 is vervallen, versie 6.27: prio en vast gaan niet mee; Z3.6.1 zoals het was)
+  for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde']) if (recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
   for (const veld of [...A.tekst.keys()].sort()) if (veld.startsWith('link.') && recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
   const nieuw = { a: 'nieuw', id: gid, s: 'item', v };
   // de voort: heeft G een veld `herhaalde` (ook leeg), dan voor elk genoemd tekstveld precies die ene sleutel.
@@ -1235,7 +1235,8 @@ function herhaalVolgende(datum, herhaal, vandaag, maanddag, na) {
 // AO2 (versie 6.24, besluit 16): terugtikken. `records` is de stand met de wachtlaag; invoer is { nieuwId, weg }.
 // Een gewoon afgevinkt item gaat weer open. Een gedaan item van een herhalende actie gaat weg, en er komt een losse
 // open actie met een eigen id (een kopie van de gevulde velden); de herhalende actie blijft onaangeroerd.
-const AO_NIET_MEE = ['klaar', 'van', 'weg', 'herhaal', 'herhaalde', 'herhaalNa', 'maanddag', 'volg', 'volgorde'];
+// versie 6.27: volg gaat wel mee. `weg` hoeft niet genoemd: het is leeg, want G is levend. `soort` staat in s.
+const AO_NIET_MEE = ['klaar', 'van', 'herhaal', 'herhaalNa', 'herhaalde', 'maanddag', 'volgorde'];
 function terugtikken(records, id, invoer) {
   if (!(records instanceof Map)) throw fout('gebruik', 'terugtikken: records is geen Map');
   // 2.1 de invoer
