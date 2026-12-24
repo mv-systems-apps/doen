@@ -222,8 +222,8 @@ controle('meeverversen (AR3, AR4): een venster dat alleen leest krijgt geen opdr
 controle('de staat klopt niet (AR3): elke afwijking geeft geen toestel, de reden `staat` en geen opdracht', () => {
   const goedeStaat = { beurt: 3, venster: 'va', profiel: P1, laatsteEigen: 10, correctie: 0, gezien: 5, volgend: 1, bestandNr: 0 }, met = (x) => Object.assign({}, goedeStaat, x), zonder = (n) => { const s = met({}); delete s[n]; return s; };
   const gevallen = [met({}), met({ beurt: -1 }), met({ beurt: 1.5 }), met({ beurt: '3' }), met({ profiel: 'X' }), met({ laatsteEigen: -1 }), met({ laatsteEigen: 4102444800001 }), met({ gezien: 1.5 }), met({ gezien: 4102444800001 }),
-    met({ correctie: 0.5 }), met({ correctie: -5000 }), met({ volgend: 0 }), met({ bestandNr: -1 }), met({ extra: 1 }), zonder('gezien'), zonder('beurt'), met({ venster: 5 }), zonder('venster'), met({ venster: '' }), [], 'tekst', 5, met({ laatsteEigen: 4102444800000, gezien: 4102444800000 })];
-  return gelijk(gevallen.map((staat) => { const u = toestelLaad({ staat, stukken: [], laag: [], wachtrij: [], verzegeld: null, apart: [] }, { profiel: P1, venster: 'vb' }); return (u.toestel ? 'laadt' : u.reden) + (u.schrijf ? '' : '-') + u.apart.length; }).join(' '), 'laadt0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 laadt0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 laadt0 staat-0 staat-0 staat-0 laadt0');
+    met({ correctie: 0.5 }), met({ correctie: -5000 }), met({ volgend: 0 }), met({ bestandNr: -1 }), met({ extra: 1 }), zonder('gezien'), zonder('beurt'), met({ venster: 5 }), zonder('venster'), met({ beurt: 2 ** 53 }), met({ volgend: 2 ** 53 }), met({ bestandNr: 2 ** 53 }), met({ correctie: 2 ** 53 }), met({ venster: '' }), [], 'tekst', 5, met({ laatsteEigen: 4102444800000, gezien: 4102444800000 })];
+  return gelijk(gevallen.map((staat) => { const u = toestelLaad({ staat, stukken: [], laag: [], wachtrij: [], verzegeld: null, apart: [] }, { profiel: P1, venster: 'vb' }); return (u.toestel ? 'laadt' : u.reden) + (u.schrijf ? '' : '-') + u.apart.length; }).join(' '), 'laadt0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 laadt0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 staat-0 laadt0 staat-0 staat-0 staat-0 laadt0');
 });
 controle('kapotte inhoud gaat apart en de rest laadt (AR3, besluit 25-3): een stuk dat niet leest gaat apart en weg; een kapot record in een stuk gaat apart en het stuk blijft; een kapot record in de laag en een record onder de verkeerde sleutel gaan apart en weg, en dat id is ook uit de stand weg; een kapotte regel in de wachtrij gaat met alles erna apart en weg; een verzegeld bestand dat niet klopt gaat apart en weg; daarna stelt het toestel niets samen (reden `apart`), ook na opnieuw laden', () => {
   const w = winkel(), v = venster(w);
@@ -237,12 +237,13 @@ controle('kapotte inhoud gaat apart en de rest laadt (AR3, besluit 25-3): een st
   return gelijk([ok, u.apart.map((x) => x[0] + '=' + (x[1].reden || 'ruw') + (x[1].kapot ? '/' + x[1].kapot.length : '')).join(), opdrachtTekst(u.schrijf), s.apart, s.wachtend, s.verzegeld, zicht(l.t).replace(/\n/g, ' | '),
     stel.reden, stel.bestand, stel.schrijf, toestelStaat(her.t).apart, toestelSamenstel(her.t, KT + 900000).reden, her.laatste.apart.map((x) => x[0]).join(), opdrachtTekst(her.laatste.schrijf), zicht(her.t) === zicht(l.t), zicht(her.t).replace(/\n/g, ' | ')].join(' // '), 'true // laag:abd=vorm,laag:zzz=sleutel,stuk:h2=vorm,stuk:h3=records/2,verzegeld:1=ruw,wachtrij:5=klok // 1 neemt over zet staat.beurt,staat.venster,apart.laag:abd,apart.laag:zzz,apart.stuk:h2,apart.stuk:h3,apart.verzegeld:1,apart.wachtrij:5 weg stukken.h2,wachtrij.5,wachtrij.6,verzegeld.bestand // 6 // 1 // false // abc{lijst="lsa",naam="Actie abc",prio="hoog",soort="item"} | abe{lijst="lsa",naam="Actie abe",soort="item"} // apart //  //  // 6 // apart // laag:abd,laag:zzz,stuk:h3 // 2 neemt over zet staat.beurt,staat.venster weg  // true // abc{lijst="lsa",naam="Actie abc",prio="hoog",soort="item"} | abe{lijst="lsa",naam="Actie abe",soort="item"}');
 });
-controle('het verzegelde bestand wordt nagekeken (AR3): een ander nr, geen tekst, geen JSON, een ander profiel, geen handelingen, een laatste hlc die niet de laatsteEigen is, of geen rij sleutels: apart en weg; het goede bestand laadt en telt mee in het beeld', () => {
+controle('het verzegelde bestand wordt nagekeken (AR3): een ander nr, geen tekst, geen JSON, een ander profiel, geen handelingen, een laatste hlc die niet de laatsteEigen is, een vervallen veld, een overgeslagen sleutel, of sleutels die geen rij van { nr, sleutel } zijn: apart en weg; het goede bestand laadt en telt mee in het beeld', () => {
   const w = winkel(), v = venster(w); v.open(); v.tik([nieuw('abc')]); v.stel();
   const goedV = w.verzegeld.get('bestand'), b = JSON.parse(goedV.tekst), met = (x) => Object.assign({}, goedV, x), tekst = (f) => { const k = kopie(b); f(k); return JSON.stringify(k); };
   const gevallen = [goedV, met({ nr: 2 }), met({ tekst: 5 }), met({ tekst: '{' }), met({ tekst: tekst((k) => { k.p = P2; }) }), met({ tekst: tekst((k) => { k.hs = []; }) }), met({ tekst: tekst((k) => { k.hs[0].h += 1; }) }),
-    met({ tekst: tekst((k) => { k.f = 9; }) }), met({ sleutels: 'x' }), 'tekst', met({ tekst: tekst((k) => { k.hs.push(kopie(k.hs[0])); }) })];
-  return gelijk(gevallen.map((g) => { w.verzegeld.set('bestand', kopie(g)); const u = toestelLaad(w.inhoud(), { lezen: true }); return (toestelStaat(u.toestel).verzegeld ? 'laadt' : 'apart') + ':' + u.apart.map((x) => x[0]).join() + ':' + (zicht(u.toestel).indexOf('abc') !== -1); }).join(' '), 'laadt::true apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false');
+    met({ tekst: tekst((k) => { k.f = 9; }) }), met({ sleutels: 'x' }), 'tekst', met({ tekst: tekst((k) => { k.hs.push(kopie(k.hs[0])); }) }),
+    met({ tekst: tekst((k) => { k.hs[0].v.kleur = 'geen kleur'; }) }), met({ tekst: tekst((k) => { k.hs[0].vt = { naam: [(k.hs[0].h + 5) + '.' + P1] }; }) }), met({ sleutels: [5] }), met({ sleutels: [{ nr: 1.5, sleutel: 'x' }] }), met({ sleutels: [{ nr: 1 }] }), met({ sleutels: [] })];
+  return gelijk(gevallen.map((g) => { w.verzegeld.set('bestand', kopie(g)); const u = toestelLaad(w.inhoud(), { lezen: true }); return (toestelStaat(u.toestel).verzegeld ? 'laadt' : 'apart') + ':' + u.apart.map((x) => x[0]).join() + ':' + (zicht(u.toestel).indexOf('abc') !== -1); }).join(' '), 'laadt::true apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false apart:verzegeld:1:false laadt::true');
 });
 
 controle('stukken en laag samen (AR3): de records van de stukken laden, een record in de laag vervangt dat van het stuk, en een id dat in twee stukken staat telt alleen de eerste keer (de stukken op hash, hoe de opslag ze ook aanlevert); een regel met een nr dat niet kan gaat met alles erna apart; een wachtrij die als geheel niet leest (meer dan een miljoen regels) gaat helemaal apart en is daarna leeg, en een tik werkt dan gewoon; een sleutel in de wachtrij die geen getal is komt achteraan, en regels die door elkaar uit de opslag komen laden op nr; een regel die niet onder zijn eigen nr staat gaat met alles erna apart (reden `sleutel`)', () => {
@@ -284,6 +285,30 @@ controle('een tik die een eerdere regel laat opgaan (AR5): het beeld klopt ook d
   return gelijk([opdrachtTekst(t.schrijf), direct, directGelijk, zicht(l.t).replace(/\n/g, ' | '), toestelStaat(l.t).wachtend, beeld].join(' // '), '1 zet staat.volgend,wachtrij.3 weg  // abc{lijst="lsa",naam="Actie abc",prio="",soort="item"} // true // abc{kleur="",lijst="lsa",naam="Actie abc",prio="",soort="item"} // 3 // stand,laag,wachtrij,klokstand true 3 ["#5"] true een twee');
 });
 
+controle('randen die review 31 zonder test vond: wat uit de wachtrij weg moet staat op nr en daarna op tekst; het profiel van het toestel gaat voor dat van de keuze; een venster dat alleen leest telt ook wat er al apart stond; het geladen verzegelde bestand is bevroren', () => {
+  const w = winkel(), v = venster(w); v.open(); v.tik([nieuw('abc')]); v.tik([nieuw('abd')]); v.stel();
+  const nr = (n) => ({ nr: n, blok: 'b' + n, aantal: 1, klok: KT, gezien: 0, h: zet('abc', 'fav', '1') }), volgend = w.staat.get('volgend');
+  w.wachtrij.set(volgend, nr(volgend + 9)); w.wachtrij.set('b', nr(1)); w.wachtrij.set('#a', nr(2)); w.staat.set('volgend', volgend + 1);
+  const u = toestelLaad(w.inhoud(), { profiel: P2, venster: 'vb' }), s = toestelSamenstel(u.toestel, KT + 900000), eerder = w.inhoud(); eerder.apart = ['laag:zzz', 'stuk:h9']; eerder.wachtrij = [];
+  const lezer = toestelLaad(eerder, { lezen: true });
+  return gelijk([opdrachtTekst(u.schrijf), toestelStaat(u.toestel).profiel === P1, s.reden, toestelStaat(lezer.toestel).apart, Object.isFrozen(toestelSamenstel(toestelLaad(eerder, VB).toestel, KT).bestand)].join(' // '), '1 neemt over zet staat.beurt,staat.venster,apart.wachtrij:3 weg wachtrij.3,wachtrij.#a,wachtrij.b // true //  // 2 // true');
+});
+controle('de correctie van de klok telt mee (review 31): met een correctie op het toestel krijgt een tik een sleutel van de klok plus de correctie, in het beeld en in het bestand', () => {
+  const w = winkel(), v = venster(w); v.open(); w.staat.set('correctie', 5000000);
+  const l = venster(w); l.open(); l.klok = KT + 100000; l.tik([nieuw('abc')]); const b = toestelBeeld(l.t), inBeeld = SK.veldSleutel(SK.recordVan(b.stand, b.laag, 'abc'), 'lijst');
+  l.klok = KT + 6000000; l.stel(); const inBestand = JSON.parse(l.laatste.bestand.tekst).hs[0].h;
+  return gelijk([JSON.stringify(inBeeld), inBestand - KT, b.klokstand.correctie].join(' // '), '[1767317101000,"aaaaaaa1"] // 5101000 // 5000000');
+});
+controle('samenstellen met een klok die voorloopt op OneDrive (review 31, T20): het bestand krijgt lagere sleutels dan het scherm toonde; het beeld wordt daarna opnieuw opgebouwd, zodat doortypen in dezelfde notitie voortbouwt op de sleutel uit het bestand en geen fout geeft', () => {
+  const w = winkel(), v = venster(w); v.open(); v.tik([nieuw('abc')]); v.stel(); v.bevestig();
+  v.klok = KT + 9000000; v.tik([{ a: 'zet', id: 'abc', v: 'notitie', w: 'een', vt: [] }]);
+  const voor = SK.voortBijOpenen(SK.recordVan(toestelBeeld(v.t).stand, toestelBeeld(v.t).laag, 'abc'), 'notitie');
+  const u = beide('samenstellen', () => toestelSamenstel(v.t, KT + 1000000), () => REF.toestelSamenstel(v.r, KT + 1000000), () => v.t, () => v.r); w.voer(u.schrijf);
+  const b = toestelBeeld(v.t), na = SK.voortBijOpenen(SK.recordVan(b.stand, b.laag, 'abc'), 'notitie'), ok = v.tik([{ a: 'zet', id: 'abc', v: 'notitie', w: 'een twee', vt: SK.wachtrijVoort(b.wachtrij, b.klokstand, na) }]);
+  const l = venster(w); l.open(true);
+  return gelijk([JSON.stringify(voor) !== JSON.stringify(na), JSON.stringify(na) === JSON.stringify([u.bestand.sleutels[0].sleutel]), ok, SK.tekstMetGetoond(SK.recordVan(toestelBeeld(v.t).stand, toestelBeeld(v.t).laag, 'abc')), zicht(l.t) === zicht(v.t)].join(' // '), 'true // true // true // een twee // true');
+});
+
 /* == Fouten en grenzen == */
 controle('verkeerd gebruik (AR4, AR7): iets dat geen toestel is, een tik zonder verzoek, ophalen zonder rij en bevestigen zonder verzegeld bestand zijn `gebruik`; overnemen zonder kenmerk van het venster ook; een fout van de kern in een tik gaat door en laat het toestel zoals het was', () => {
   const w = winkel(), v = venster(w); v.open(); v.tik([nieuw('abc')]);
@@ -317,5 +342,6 @@ controle('het blok Synctoestel is zuiver en gebruikt van de kern alleen wat die 
 
 controle('kern en onafhankelijke referentie zijn bij elke aanroep van een venster vergeleken (de opdracht letter voor letter, het beeld en de staat)', () => (tel2.vergeleken > 5000 || process.env.ALLEEN ? true : 'te weinig vergeleken: ' + tel2.vergeleken));
 
+if (!goed && !fout) { fout++; console.log('FOUT  geen enkele controle gedraaid (ALLEEN=' + process.env.ALLEEN + ')'); }
 console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (opslag, ' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + ', ZAAD=' + ZAAD + ')');
 process.exit(fout ? 1 : 0);

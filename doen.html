@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Eq0yKsoeLr4KVOnTUkQXaHXa0jobEMtSIhbiEwydB9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Zb+3/390IoqLzPht17n1Uw7wCQl2YS0kh8tW+SakUYI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-00A</div>
   </section>
 </main>
 
@@ -5241,8 +5241,8 @@ return Object.freeze({
    helemaal niet, en alleen als de beurt op het toestel nog die van de opdracht is en (buiten het overnemen) het
    venster op het toestel dat van de opdracht. Zo schrijft er nooit meer dan één venster, kan een venster dat in
    slaap viel niets terugschrijven, en kunnen twee vensters die tegelijk laden niet allebei de baas worden. Na een uitval telt alleen wat geschreven is: het
-   toestel wordt dan opnieuw geladen. Het echte schrijven en het opnieuw proberen doet de schil (nog niet
-   gebouwd); de app gebruikt dit nog niet.
+   toestel wordt dan opnieuw geladen. Het echte schrijven en het opnieuw proberen doet de schil (de module
+   Toestelopslag van de nieuwe sync); de app gebruikt dit nog niet.
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
@@ -5288,10 +5288,12 @@ function toestelStaatKlopt(s) {
 /* Het verzegelde bestand van het toestel nakijken. Geeft de gelezen handelingen, of null. */
 function toestelVerzegeldLees(v, staat) {
   if (!toestelObject(v) || v.nr !== staat.bestandNr || typeof v.tekst !== 'string' || !Array.isArray(v.sleutels)) return null;
+  if (!v.sleutels.every((x) => toestelObject(x) && Number.isSafeInteger(x.nr) && typeof x.sleutel === 'string')) return null;
   let ruw = null;
   try { ruw = JSON.parse(v.tekst); } catch (e) { return null; }
   const l = SK.logbestandLees(ruw);
-  if (!l.toepasbaar || l.reden || l.vervallen.length || l.overgeslagen || l.nietOplopend.length || !l.hs.length) return null;
+  /* Een bestand dat niet toepasbaar is, heeft geen handelingen: dat vangt de laatste toets. */
+  if (l.vervallen.length || l.overgeslagen || l.nietOplopend.length || !l.hs.length) return null;
   return ruw.p === staat.profiel && l.hs[l.hs.length - 1].h === staat.laatsteEigen ? l.hs : null;
 }
 function toestelKlok(t) { return { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }; }
@@ -5594,105 +5596,166 @@ async function kvDel(sleutel) {
 
 /* == module Toestelopslag van de nieuwe sync ==
    Doet: de schil om het blok Synctoestel (regeltabel AR; opslag deel 4 in het ontwerp): een eigen IndexedDB
-   ("doen-sync") met de zes vakken, en per venster het schrijven van de schrijfopdrachten. De app gebruikt dit nog
-   niet: de oude sync blijft tot de overstap.
+   ("doen-sync") met de zes vakken en een vak voor het klad, en per venster het schrijven van de schrijfopdrachten.
+   De app gebruikt dit nog niet: de oude sync blijft tot de overstap.
    - schilLees leest de hele inhoud van het toestel in één transactie; schilVoer voert één schrijfopdracht uit in
      één transactie (strikt weggeschreven): eerst de beurt en het venster nakijken, dan alles of niets.
-   - schilVenster houdt één venster bij. naarVoren neemt over (lezen, laden, de beurt en het kenmerk schrijven).
-     doe rekent in het geheugen (het scherm wacht nergens op) en zet de opdracht in de rij; de rij wordt in
-     volgorde geschreven. Mislukt het schrijven, dan staat `gestoord` aan en wordt het opnieuw geprobeerd, bij
-     elke volgende handeling en om de paar tellen; er gaat niets voor zijn beurt. Wordt een opdracht geweigerd,
-     dan is een ander venster de baas: dit venster stopt met schrijven en laadt opnieuw als het naar voren komt.
-   - Na elke geschreven opdracht krijgen de andere vensters een seintje; een venster dat de baas niet is, leest
-     kort daarna één keer opnieuw (meeverversen), hoeveel seintjes er ook kwamen, en schrijft daarbij niets.
-   Wat nog niet bewaard is, staat alleen in het geheugen: bewaard() zegt wanneer alles geschreven is (pas daarna
-   mag er iets naar OneDrive).
-   Geeft (als Syncschil.<naam>): schilLees, schilVoer, schilVenster.
+   - schilNeemOver doet het overnemen in één transactie: lezen, laden en de opdracht schrijven. Zo kan een ander
+     venster niets schrijven tussen het lezen en het overnemen, en zijn er nooit twee overnames tegelijk.
+   - schilVenster houdt één venster bij. naarVoren neemt over; denkt het venster al de baas te zijn, dan kijkt het
+     dat eerst na op het toestel. doe rekent in het geheugen (het scherm wacht nergens op) en zet de opdracht in
+     de rij; de rij wordt in volgorde geschreven. Mislukt het schrijven, dan staat `gestoord` aan en wordt het
+     opnieuw geprobeerd, bij elke volgende handeling en om de paar tellen; er gaat niets voor zijn beurt. Wordt
+     een opdracht geweigerd of komt er een seintje met een hogere beurt, dan is een ander venster de baas: dit
+     venster stopt met schrijven en meldt hoeveel opdrachten daardoor niet bewaard zijn.
+   - Na elke geschreven opdracht krijgen de andere vensters een seintje; een venster dat de baas niet is en
+     zichtbaar is, leest een tel na het laatste seintje één keer opnieuw (meeverversen) en schrijft daarbij niets.
+   - stelSamen geeft het verzegelde bestand pas als het op het toestel staat: alleen dat mag naar OneDrive.
+   Een melding of een seintje dat mislukt, raakt het bewaren nooit.
+   Geeft (als Syncschil.<naam>): schilLees, schilVoer, schilNeemOver, schilVenster.
    Tests: schil-tests.cjs (met fake-indexeddb: twee vensters, uitval van het schrijven, meeverversen). */
 const Syncschil = (() => {
-const SCHIL_DB = 'doen-sync', SCHIL_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart'], SCHIL_OPNIEUW_MS = 3000, SCHIL_VERVERS_MS = 250;
+const SCHIL_DB = 'doen-sync', SCHIL_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart'], SCHIL_KLAD = 'klad';
+const SCHIL_OPNIEUW_MS = 3000, SCHIL_VERVERS_MS = 1000;
 let schilVerbinding = null;
+/* De verbinding loslaten: de volgende lees- of schrijfactie opent opnieuw. Na elke fout, en als de browser of een
+   nieuwere versie van de app de verbinding sluit. */
+function schilLos() { schilVerbinding = null; }
 function schilDb() {
   if (schilVerbinding) return schilVerbinding;
-  schilVerbinding = new Promise((resolve, reject) => {
+  const belofte = new Promise((resolve, reject) => {
     const req = indexedDB.open(SCHIL_DB, 1);
-    req.onupgradeneeded = () => { for (const vak of SCHIL_VAKKEN) req.result.createObjectStore(vak); };
-    req.onsuccess = () => { const d = req.result; d.onversionchange = () => { d.close(); schilVerbinding = null; }; resolve(d); };
-    req.onerror = () => { schilVerbinding = null; reject(req.error); };
+    /* Alleen maken wat er nog niet is: zo kan een latere versie er een vak bij zetten. */
+    req.onupgradeneeded = () => { for (const vak of SCHIL_VAKKEN.concat(SCHIL_KLAD)) if (!req.result.objectStoreNames.contains(vak)) req.result.createObjectStore(vak); };
+    req.onsuccess = () => { const d = req.result; d.onversionchange = () => { d.close(); schilLos(); }; d.onclose = schilLos; resolve(d); };
+    req.onerror = () => reject(req.error);
   });
-  return schilVerbinding;
+  schilVerbinding = belofte;
+  belofte.catch(() => { if (schilVerbinding === belofte) schilLos(); });
+  return belofte;
 }
-/* De inhoud van het toestel zoals toestelLaad hem vraagt (AR1), uit één transactie: een samenhangend beeld. */
-async function schilLees() {
+/* Eén transactie over de vakken. werk(t, klaar) zet de verzoeken klaar; de belofte geeft wat klaar(x) kreeg zodra
+   de transactie rond is. Elke fout laat de verbinding los en komt als fout terug: er is dan niets geschreven. */
+async function schilTransactie(schrijven, werk) {
   const d = await schilDb();
   return new Promise((resolve, reject) => {
-    const t = d.transaction(SCHIL_VAKKEN), uit = {};
-    for (const vak of SCHIL_VAKKEN) {
-      const st = t.objectStore(vak), sleutels = st.getAllKeys(), waarden = st.getAll();
-      waarden.onsuccess = () => { uit[vak] = sleutels.result.map((s, i) => [s, waarden.result[i]]); };
-    }
-    t.oncomplete = () => resolve({ staat: uit.staat.length ? Object.fromEntries(uit.staat) : null, stukken: uit.stukken, laag: uit.laag, wachtrij: uit.wachtrij,
-      verzegeld: uit.verzegeld.length ? uit.verzegeld[0][1] : null, apart: uit.apart.map((p) => p[0]) });
-    t.onerror = t.onabort = () => reject(t.error || new Error('lezen van het toestel is afgebroken'));
+    let uit, t;
+    const mis = (e) => { schilLos(); reject(e || new Error('de opslag van het toestel gaf een fout')); };
+    try {
+      t = schrijven ? d.transaction(SCHIL_VAKKEN, 'readwrite', { durability: 'strict' }) : d.transaction(SCHIL_VAKKEN);
+      t.oncomplete = () => resolve(uit);
+      t.onerror = t.onabort = () => mis(t.error);
+      werk(t, (x) => { uit = x; });
+    } catch (e) { mis(e); }
   });
+}
+/* De inhoud van het toestel zoals toestelLaad hem vraagt (AR1), binnen een transactie; dan(inhoud) loopt in die
+   transactie, na de laatste lezing. */
+function schilInhoud(t, dan) {
+  const uit = {};
+  SCHIL_VAKKEN.forEach((vak, n) => {
+    const st = t.objectStore(vak), sleutels = st.getAllKeys(), waarden = st.getAll();
+    waarden.onsuccess = () => {
+      uit[vak] = sleutels.result.map((s, i) => [s, waarden.result[i]]);
+      if (n === SCHIL_VAKKEN.length - 1) dan({ staat: uit.staat.length ? Object.fromEntries(uit.staat) : null, stukken: uit.stukken, laag: uit.laag,
+        wachtrij: uit.wachtrij, verzegeld: uit.verzegeld.length ? uit.verzegeld[0][1] : null, apart: uit.apart.map((p) => p[0]) });
+    };
+  });
+}
+function schilSchrijf(t, opdracht) {
+  for (const z of opdracht.zet) t.objectStore(z[0]).put(z[2], z[1]);
+  for (const g of opdracht.weg) t.objectStore(g[0]).delete(g[1]);
+}
+function schilLees() { return schilTransactie(false, (t, klaar) => schilInhoud(t, klaar)); }
+/* Overnemen in één transactie: lezen, laden (laad rekent, zonder te wachten) en de opdracht van het overnemen
+   schrijven. Geeft wat laad gaf. */
+function schilNeemOver(laad) {
+  return schilTransactie(true, (t, klaar) => schilInhoud(t, (inhoud) => { const u = laad(inhoud); klaar(u); if (u.toestel && u.schrijf) schilSchrijf(t, u.schrijf); }));
 }
 /* Eén schrijfopdracht (AR2). Geeft true als hij geschreven is, false als hij geweigerd is (de beurt of het venster
    op het toestel is anders); een fout als het schrijven zelf mislukt: dan is er niets geschreven. */
-async function schilVoer(opdracht) {
-  const d = await schilDb();
-  return new Promise((resolve, reject) => {
-    const t = d.transaction(SCHIL_VAKKEN, 'readwrite', { durability: 'strict' }), staat = t.objectStore('staat');
-    const beurt = staat.get('beurt'), venster = staat.get('venster');
-    let geschreven = false;
+function schilVoer(opdracht) {
+  return schilTransactie(true, (t, klaar) => {
+    const staat = t.objectStore('staat'), beurt = staat.get('beurt'), venster = staat.get('venster');
+    klaar(false);
     venster.onsuccess = () => {
       if ((beurt.result === undefined ? 0 : beurt.result) !== opdracht.beurt || (opdracht.venster !== null && venster.result !== opdracht.venster)) return;
-      for (const z of opdracht.zet) t.objectStore(z[0]).put(z[2], z[1]);
-      for (const g of opdracht.weg) t.objectStore(g[0]).delete(g[1]);
-      geschreven = true;
+      schilSchrijf(t, opdracht);
+      klaar(true);
     };
-    t.oncomplete = () => resolve(geschreven);
-    t.onerror = t.onabort = () => reject(t.error || new Error('schrijven naar het toestel is afgebroken'));
   });
 }
-/* Eén venster. keuze: { profiel, meld, kenmerk, straks }. meld(wat) vertelt de schermen wat er gebeurde: 'geladen',
-   'ververst', 'overgenomen' (een ander venster is de baas), 'nietBewaard', 'bewaard', 'staat' (het toestel is
-   niet te lezen). kenmerk() geeft bij elk laden een nieuw, uniek kenmerk; straks(f, ms) is de wekker. */
+/* Is dit venster op het toestel nog de baas? Eén kleine lezing; het kenmerk is bij elk overnemen nieuw. */
+function schilIsBaas(kenmerk) {
+  return schilTransactie(false, (t, klaar) => { const v = t.objectStore('staat').get('venster'); v.onsuccess = () => klaar(v.result === kenmerk); });
+}
+/* Eén venster. keuze: { profiel, meld, kenmerk, straks, zichtbaar }. meld(wat, aantal) vertelt de schermen wat er
+   gebeurde: 'geladen', 'ververst', 'overgenomen' (een ander venster is de baas; aantal: hoeveel opdrachten
+   daardoor niet bewaard zijn), 'nietBewaard', 'bewaard', 'staat' (het toestel is niet te lezen), 'versie' (een
+   nieuwere versie van de app heeft de opslag veranderd: herladen). kenmerk() geeft bij elk laden een nieuw,
+   uniek kenmerk; straks(f, ms) is de wekker; zichtbaar() zegt of het venster te zien is. */
 function schilVenster(keuze) {
-  const k = keuze || {}, meld = k.meld || (() => {}), straks = k.straks || ((f, ms) => setTimeout(f, ms));
-  const kenmerk = k.kenmerk || (() => crypto.randomUUID()), kanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel(SCHIL_DB) : null;
-  const v = { toestel: null, baas: false, rij: [], bezig: false, gestoord: false, wekker: false, wachters: [], verversen: false, nogEens: false, ververswekker: false };
+  const k = keuze || {}, straks = k.straks || ((f, ms) => setTimeout(f, ms)), zichtbaar = k.zichtbaar || (() => true);
+  const kenmerk = k.kenmerk || (() => crypto.randomUUID());
+  let kanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel(SCHIL_DB) : null;
+  const v = { toestel: null, baas: false, kenmerk: '', rij: [], bezig: false, gestoord: false, wekker: false, wachters: [], komt: null };
+  v.sein = 0;
+  /* Een melding of een seintje dat gooit, mag het bewaren nooit raken. */
+  const meld = (wat, aantal) => { try { if (k.meld) k.meld(wat, aantal); } catch (e) { /* zie hierboven */ } };
+  const sein = () => { try { if (kanaal) kanaal.postMessage(Synctoestel.toestelStaat(v.toestel).beurt); } catch (e) { /* zie hierboven */ } };
   const klaar = () => { if (!v.rij.length || !v.baas) { const w = v.wachters; v.wachters = []; for (const f of w) f(v.baas); } };
-  const sein = () => { if (kanaal) kanaal.postMessage(Synctoestel.toestelStaat(v.toestel).beurt); };
+  /* Dit venster is de baas niet meer: wat nog in de rij stond, is niet bewaard en wordt het ook niet meer. */
+  const verloren = () => {
+    if (!v.baas) return;
+    const aantal = v.rij.length;
+    v.baas = false; v.rij = []; v.gestoord = false;
+    meld('overgenomen', aantal);
+    klaar();
+  };
+  /* Een fout van de opslag: melden en later opnieuw proberen (keuze 1A). Een nieuwere versie van de app in een
+     ander venster is geen storing die overgaat: dan alleen melden dat herladen nodig is. */
+  const storing = (e, opnieuw) => {
+    if (e && e.name === 'VersionError') { meld('versie'); return; }
+    if (!v.gestoord) { v.gestoord = true; meld('nietBewaard'); }
+    if (!v.wekker) { v.wekker = true; straks(() => { v.wekker = false; opnieuw(); }, SCHIL_OPNIEUW_MS); }
+  };
   /* De rij in volgorde schrijven; stopt bij de eerste die mislukt (die blijft vooraan staan) of geweigerd wordt. */
   async function pomp() {
     if (v.bezig) return;
     v.bezig = true;
-    while (v.rij.length && v.baas) {
-      let ok;
-      try { ok = await schilVoer(v.rij[0]); } catch (e) {
-        if (!v.gestoord) { v.gestoord = true; meld('nietBewaard'); }
-        if (!v.wekker) { v.wekker = true; straks(() => { v.wekker = false; pomp(); }, SCHIL_OPNIEUW_MS); }
-        break;
+    try {
+      while (v.rij.length && v.baas) {
+        let ok;
+        try { ok = await schilVoer(v.rij[0]); } catch (e) { storing(e, pomp); break; }
+        if (!v.baas) break; // intussen overgenomen (een seintje): de rij is al leeg
+        if (!ok) { verloren(); break; }
+        v.rij.shift();
+        sein();
+        if (v.gestoord && !v.rij.length) { v.gestoord = false; meld('bewaard'); }
       }
-      if (!ok) { v.baas = false; v.rij = []; v.gestoord = false; meld('overgenomen'); break; }
-      v.rij.shift();
-      sein();
-      if (v.gestoord && !v.rij.length) { v.gestoord = false; meld('bewaard'); }
-    }
-    v.bezig = false;
+    } finally { v.bezig = false; }
     klaar();
   }
-  /* Overnemen: lezen, laden en de beurt met het kenmerk schrijven. Wint een ander venster net, dan nog een keer. */
-  async function naarVoren() {
-    if (v.baas) return true;
-    for (let poging = 0; poging < 5; poging++) {
-      const u = Synctoestel.toestelLaad(await schilLees(), { profiel: k.profiel, venster: kenmerk() });
-      if (!u.toestel) { meld('staat'); return false; }
-      if (await schilVoer(u.schrijf)) { v.toestel = u.toestel; v.baas = true; v.rij = []; sein(); meld('geladen'); return true; }
-    }
-    return false;
+  /* Naar voren komen. Eén tegelijk: een tweede aanroep krijgt de lopende belofte. Denkt het venster de baas te
+     zijn, dan kijkt het dat na op het toestel (een seintje kan gemist zijn). Anders overnemen, in één transactie;
+     het toestel in het geheugen wisselt pas als dat geschreven is. */
+  function naarVoren() {
+    if (v.komt) return v.komt;
+    v.komt = (async () => {
+      try {
+        if (v.baas && await schilIsBaas(v.kenmerk)) return true;
+        verloren();
+        const eigen = kenmerk(), u = await schilNeemOver((inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: k.profiel, venster: eigen }));
+        if (!u.toestel) { meld('staat'); return false; }
+        v.toestel = u.toestel; v.kenmerk = eigen; v.baas = true; v.rij = [];
+        if (v.gestoord) { v.gestoord = false; meld('bewaard'); }
+        sein(); meld('geladen');
+        return true;
+      } catch (e) { storing(e, () => { naarVoren().catch(() => {}); }); return false; } finally { v.komt = null; }
+    })();
+    return v.komt;
   }
-  /* Een handeling van de baas: f(toestel) is een functie van Synctoestel-vorm en geeft { schrijf, ... }. */
+  /* Een handeling van de baas: f(toestel) is een functie van Synctoestel en geeft { schrijf, ... }. */
   function doe(f) {
     if (!v.baas) throw new Error('syncschil: dit venster is de baas niet');
     const u = f(v.toestel);
@@ -5700,35 +5763,35 @@ function schilVenster(keuze) {
     pomp();
     return u;
   }
-  /* Meeverversen: alleen lezen. Seintjes die tijdens het lezen komen, geven daarna nog één keer lezen. */
-  async function ververs() {
-    if (v.baas) return;
-    if (v.verversen) { v.nogEens = true; return; }
-    v.verversen = true;
-    try {
-      do {
-        v.nogEens = false;
-        const u = Synctoestel.toestelLaad(await schilLees(), { profiel: k.profiel, lezen: true });
-        if (v.baas) break;
-        if (u.toestel) { v.toestel = u.toestel; meld('ververst'); }
-      } while (v.nogEens);
-    } finally { v.verversen = false; }
+  const bewaard = () => new Promise((resolve) => { v.wachters.push(resolve); if (!v.bezig) klaar(); });
+  /* Samenstellen voor OneDrive: geeft { bestand, reden } pas als het bestand op het toestel staat. Is het venster
+     de baas niet (meer), dan geen bestand, met reden 'overgenomen'. */
+  async function stelSamen(tijdOneDrive) {
+    if (!v.baas) return Object.freeze({ bestand: null, reden: 'overgenomen' });
+    const u = doe((t) => Synctoestel.toestelSamenstel(t, tijdOneDrive));
+    return (await bewaard()) ? Object.freeze({ bestand: u.bestand, reden: u.reden }) : Object.freeze({ bestand: null, reden: 'overgenomen' });
   }
-  /* Een seintje van de baas (zijn beurt): even wachten en dan één keer lezen, hoeveel seintjes er in die tijd ook
-     komen. Is dit venster zelf de baas en noemt het seintje een hogere beurt, dan heeft een ander overgenomen:
-     dit venster stopt meteen met schrijven. Een seintje van een eerdere baas (een lagere beurt) zegt niets. */
+  /* Meeverversen: alleen lezen. Werd het venster intussen de baas (of is het aan het overnemen), dan telt wat
+     hier gelezen is niet. */
+  async function ververs() {
+    if (v.baas || v.komt) return;
+    const u = Synctoestel.toestelLaad(await schilLees(), { profiel: k.profiel, lezen: true });
+    if (v.baas || v.komt) return;
+    if (u.toestel) { v.toestel = u.toestel; meld('ververst'); } else meld('staat');
+  }
+  /* Een seintje van de baas (zijn beurt). Is dit venster zelf de baas en noemt het seintje een hogere beurt, dan
+     heeft een ander overgenomen: dit venster stopt meteen met schrijven. Een seintje van een eerdere baas (een
+     lagere beurt) zegt niets. Meeverversen: een tel na het laatste seintje, en alleen als het venster te zien is. */
   if (kanaal) kanaal.onmessage = (e) => {
-    if (v.baas) { if (!(e.data > Synctoestel.toestelStaat(v.toestel).beurt)) return; v.baas = false; v.rij = []; v.gestoord = false; meld('overgenomen'); klaar(); }
-    if (v.ververswekker) return;
-    v.ververswekker = true;
-    straks(() => { v.ververswekker = false; ververs().catch(() => {}); }, SCHIL_VERVERS_MS);
+    if (v.baas) { if (!(e.data > Synctoestel.toestelStaat(v.toestel).beurt)) return; verloren(); }
+    const nr = ++v.sein;
+    straks(() => { if (nr === v.sein && zichtbaar()) ververs().catch(() => {}); }, SCHIL_VERVERS_MS);
   };
-  return Object.freeze({ naarVoren, doe, ververs,
-    bewaard: () => new Promise((resolve) => { v.wachters.push(resolve); if (!v.bezig) klaar(); }),
+  return Object.freeze({ naarVoren, doe, ververs, bewaard, stelSamen,
     staat: () => Object.freeze({ baas: v.baas, gestoord: v.gestoord, teSchrijven: v.rij.length, toestel: v.toestel }),
-    sluit: () => { if (kanaal) kanaal.close(); } });
+    sluit: () => { if (kanaal) { kanaal.onmessage = null; kanaal.close(); kanaal = null; } } });
 }
-return Object.freeze({ schilLees, schilVoer, schilVenster });
+return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilVenster });
 })();
 /* == einde module Toestelopslag van de nieuwe sync == */
 

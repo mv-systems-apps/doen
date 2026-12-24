@@ -25,7 +25,7 @@ function controle(naam, fn) { if (!process.env.ALLEEN || naam.indexOf(process.en
 function gelijk(a, b) { return a === b ? true : 'verwacht ' + JSON.stringify(b) + ', kreeg ' + JSON.stringify(a); }
 const P1 = 'aaaaaaa1', P2 = 'bbbbbbb2', KT = 1767312000000;
 const even = () => new Promise((r) => setImmediate(r));
-const rust = async () => { for (let i = 0; i < 20; i++) await even(); };
+const rust = async () => { for (let i = 0; i < 80; i++) await even(); };
 /* Alle wekkers van een venster laten aflopen (opnieuw proberen, meeverversen). */
 const wek = async (x) => { await rust(); while (x.wekkers.length) { x.wekkers.shift()(); await rust(); } };
 
@@ -37,17 +37,19 @@ function profiel() {
     postMessage(data) { for (const k of p.kanalen) if (k !== this) setImmediate(() => { if (k.onmessage && p.kanalen.has(k)) k.onmessage({ data }); }); }
     close() { p.kanalen.delete(this); }
   }
-  /* De opslag zoals één venster hem ziet: dezelfde fabriek, maar een schrijftransactie mislukt als het profiel stuk is. */
+  /* De opslag zoals één venster hem ziet: dezelfde fabriek, maar openen, lezen of schrijven mislukt als het profiel
+     dat zegt (`openStuk`, `leesStuk`, `stuk`). p.dbs houdt de verbindingen bij, om er een met de hand te sluiten. */
+  p.dbs = [];
   const opslag = { open: (naam, versie) => {
-    const req = p.fabriek.open(naam, versie), eigen = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(req), 'result') || Object.getOwnPropertyDescriptor(req, 'result');
-    void eigen;
-    const zet = (d) => { const echt = d.transaction.bind(d); d.transaction = (vakken, soort, keuze) => { if (soort === 'readwrite') { p.strikt = keuze && keuze.durability; if (p.stuk) throw new Error('de opslag is vol'); } else p.gelezen++; return echt(vakken, soort, keuze); }; };
-    req.addEventListener('success', () => zet(req.result));
+    if (p.openStuk) throw new Error('de opslag opent niet');
+    const req = p.fabriek.open(naam, versie);
+    req.addEventListener('success', () => { const d = req.result, echt = d.transaction.bind(d); p.dbs.push(d);
+      d.transaction = (vakken, soort, keuze) => { if (soort === 'readwrite') { p.strikt = keuze && keuze.durability; if (p.stuk) throw new Error('de opslag is vol'); } else { if (p.leesStuk) throw new Error('lezen lukt niet'); p.gelezen++; } return echt(vakken, soort, keuze); }; });
     return req;
   } };
-  p.venster = (meldingen, zonderKanaal) => {
+  p.venster = (meldingen, zonderKanaal, keuze) => {
     const m = laad(opslag, zonderKanaal ? undefined : Kanaal, { randomUUID: () => 'kenmerk-' + (++p.vensters) + '-' + Math.random().toString(36).slice(2) }, setTimeout), wekkers = [];
-    const v = m.Syncschil.schilVenster({ profiel: P1, meld: (wat) => meldingen.push(wat), straks: (f) => wekkers.push(f) });
+    const v = m.Syncschil.schilVenster(Object.assign({ profiel: P1, meld: (wat, aantal) => meldingen.push(wat + (aantal === undefined ? '' : ':' + aantal)), straks: (f, ms) => wekkers.push(Object.assign(f, { ms })) }, keuze));
     return { m, v, wekkers, SK: m.Synckern, ST: m.Synctoestel, lees: m.Syncschil.schilLees, voer: m.Syncschil.schilVoer };
   };
   return p;
@@ -89,7 +91,7 @@ controle('twee vensters zonder seintjes (AR4; ook als de browser geen kanaal tus
   let weigert = 'geen fout'; try { tik(a, [nieuw('abf')]); } catch (e) { weigert = 'fout'; }
   const terug = await a.v.naarVoren(), k3 = (await a.lees()).staat.venster, zietA = zicht(a, a.v.staat().toestel); tik(a, [nieuw('abg')]); const b2 = await a.v.bewaard();
   tik(b, [nieuw('abh')]); const b3 = await b.v.bewaard(), eind = await opToestel(p);
-  return gelijk([okB, zietB, bewaardA, sa.baas, sa.teSchrijven, t.zicht, weigert, terug, zietA, b2, b3, b.v.staat().baas, eind.zicht, ma.join(), mb.join(), k1 !== k3 && k1.length > 5].join(' // '), 'true // abc{lijst=lsa,naam=Actie abc,soort=item} // false // false // 0 // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} // fout // true // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} // true // false // false // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} abg{lijst=lsa,naam=Actie abg,soort=item} // geladen,overgenomen,geladen // geladen,overgenomen // true');
+  return gelijk([okB, zietB, bewaardA, sa.baas, sa.teSchrijven, t.zicht, weigert, terug, zietA, b2, b3, b.v.staat().baas, eind.zicht, ma.join(), mb.join(), k1 !== k3 && k1.length > 5].join(' // '), 'true // abc{lijst=lsa,naam=Actie abc,soort=item} // false // false // 0 // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} // fout // true // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} // true // false // false // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} abg{lijst=lsa,naam=Actie abg,soort=item} // geladen,overgenomen:1,geladen // geladen,overgenomen:1 // true');
 });
 controle('twee vensters met seintjes: neemt een ander venster over, dan hoort de oude baas dat meteen: hij meldt `overgenomen`, schrijft niets meer (een handeling is een fout tot hij weer naar voren komt) en ververst daarna mee; een seintje van een eerdere baas (een lagere beurt) maakt de nieuwe baas niet onzeker', async () => {
   const p = profiel(), ma = [], mb = [], a = p.venster(ma), b = p.venster(mb);
@@ -98,7 +100,7 @@ controle('twee vensters met seintjes: neemt een ander venster over, dan hoort de
   tik(b, [nieuw('abd')]); await b.v.bewaard(); await wek(a); const meeA = zicht(a, a.v.staat().toestel);
   for (const k of p.kanalen) if (k.onmessage) k.onmessage({ data: 1 });
   await rust(); const sb = b.v.staat(); tik(b, [nieuw('abf')]); const b2 = await b.v.bewaard(), t = await opToestel(p);
-  return gelijk([sa.baas, weigert, meeA, sb.baas, b2, t.zicht.indexOf('abf{') !== -1, t.zicht.indexOf('abe{') === -1, ma.join(), mb.join()].join(' // '), 'false // fout // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} // true // true // true // true // geladen,overgenomen,ververst // geladen');
+  return gelijk([sa.baas, weigert, meeA, sb.baas, b2, t.zicht.indexOf('abf{') !== -1, t.zicht.indexOf('abe{') === -1, ma.join(), mb.join()].join(' // '), 'false // fout // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} // true // true // true // true // geladen,overgenomen:0,ververst // geladen');
 });
 controle('twee vensters komen tegelijk naar voren: beide nemen over, de een na de ander (wie geweigerd wordt probeert het opnieuw); er is daarna precies één baas op het toestel; het andere venster krijgt niets meer geschreven, wat het in het geheugen ook denkt; geen tik van de baas raakt zoek', async () => {
   const uit = [];
@@ -130,11 +132,88 @@ controle('meeverversen (keuze B bij opslag deel 3): een venster dat de baas niet
   await a.v.bewaard(); await wek(l); const keren = p.gelezen - voor, t = await opToestel(p), sl = l.v.staat(), gelezenBaas = p.gelezen; await a.v.ververs(); await wek(a);
   return gelijk([leeg, nogNiet, na1, zicht(l, sl.toestel) === zicht(a, a.v.staat().toestel), l.ST.toestelStaat(sl.toestel).baas, sl.baas, a.v.staat().baas, t.i.staat.beurt, keren, p.gelezen === gelezenBaas, a.wekkers.length, ml.indexOf('ververst') !== -1, ma.join()].join(' // '), ' //  // abc{lijst=lsa,naam=Actie abc,soort=item} // true // false // false // true // 1 // 1 // true // 0 // true // geladen');
 });
-controle('een toestel dat niet te lezen is: naar voren komen lukt niet, meldt `staat`, en schrijft niets', async () => {
+controle('een toestel dat niet te lezen is: naar voren komen lukt niet, meldt `staat`, en schrijft niets; meeverversen meldt het ook', async () => {
   const p = profiel(), meld = [], x = p.venster(meld);
   await x.voer({ beurt: 0, venster: null, zet: [['staat', 'beurt', 3], ['staat', 'venster', 'va']], weg: [] });
-  const voor = JSON.stringify(await x.lees()), ok = await x.v.naarVoren();
-  return gelijk([ok, x.v.staat().baas, meld.join(), JSON.stringify(await x.lees()) === voor].join(' '), 'false false staat true');
+  const voor = JSON.stringify(await x.lees()), ok = await x.v.naarVoren(), ml = [], l = p.venster(ml); await l.v.ververs();
+  return gelijk([ok, x.v.staat().baas, meld.join(), JSON.stringify(await x.lees()) === voor, ml.join(), l.v.staat().toestel].join(' '), 'false false staat true staat ');
+});
+controle('overnemen terwijl de oude baas nog schrijft (review 31, B1): het lezen en het overnemen zijn één geheel; wat de oude baas vlak daarvoor of daarna doet, staat óf op het toestel en in het geheugen van de nieuwe baas, óf is geweigerd en zo gemeld; nooit bewaard bij de een en zoek bij de ander; ook een blok van twee regels blijft heel en er gaat niets apart', async () => {
+  const uit = [];
+  for (let wacht = 0; wacht < 8; wacht++) {
+    const p = profiel(), ma = [], a = p.venster(ma, true), b = p.venster([], true);
+    await a.v.naarVoren(); tik(a, [nieuw('abc')]); await a.v.bewaard();
+    const komt = b.v.naarVoren(); for (let i = 0; i < wacht; i++) await even();
+    let gooide = false; try { tik(a, wacht % 2 ? [nieuw('abd'), nieuw('abx')] : [nieuw('abd')]); } catch (e) { gooide = true; }
+    const aBewaard = gooide ? false : await a.v.bewaard(); await komt;
+    const zietB = zicht(b, b.v.staat().toestel).indexOf('abd{') !== -1; tik(b, [nieuw('abe')]); const bBewaard = await b.v.bewaard(), t = await opToestel(p), opToestelAbd = t.zicht.indexOf('abd{') !== -1;
+    uit.push([aBewaard === zietB, aBewaard === opToestelAbd, bBewaard, t.zicht.indexOf('abe{') !== -1, t.staat.apart === 0, aBewaard || gooide || ma.join().indexOf('overgenomen') !== -1].every(Boolean));
+  }
+  return gelijk(uit.join(), Array(8).fill(true).join());
+});
+controle('twee keer naar voren komen in hetzelfde venster (review 31, B2): de tweede aanroep krijgt dezelfde belofte en neemt niet nog eens over; een tik daarna blijft in beeld en op het toestel; een baas die nog de baas is laadt niet opnieuw, maar kijkt dat wel na op het toestel', async () => {
+  const p = profiel(), meld = [], x = p.venster(meld), een = x.v.naarVoren(), twee = x.v.naarVoren(), zelfde = een === twee;
+  await een; tik(x, [nieuw('abc')]); await twee; const z1 = zicht(x, x.v.staat().toestel); await x.v.bewaard();
+  const voor = p.gelezen, weer = await x.v.naarVoren(), lezingen = p.gelezen - voor, z2 = zicht(x, x.v.staat().toestel), t = await opToestel(p);
+  return gelijk([zelfde, z1, weer, z2 === z1, lezingen, t.i.staat.beurt, t.zicht === z1, meld.join()].join(' // '), 'true // abc{lijst=lsa,naam=Actie abc,soort=item} // true // true // 1 // 1 // true // geladen');
+});
+controle('een gemist seintje (review 31, I1): komt de oude baas weer naar voren zonder dat hij iets hoorde, dan ziet hij op het toestel dat hij de baas niet meer is, neemt opnieuw over en laadt het werk van de ander; zijn tik daarna wordt bewaard', async () => {
+  const p = profiel(), ma = [], a = p.venster(ma, true), b = p.venster([], true);
+  await a.v.naarVoren(); tik(a, [nieuw('abc')]); await a.v.bewaard(); await b.v.naarVoren(); tik(b, [nieuw('abd')]); await b.v.bewaard();
+  const dacht = a.v.staat().baas, ok = await a.v.naarVoren(), ziet = zicht(a, a.v.staat().toestel); tik(a, [nieuw('abe')]); const bewaard = await a.v.bewaard(), t = await opToestel(p);
+  return gelijk([dacht, ok, ziet, bewaard, t.zicht, t.i.staat.beurt, ma.join()].join(' // '), 'true // true // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} // true // abc{lijst=lsa,naam=Actie abc,soort=item} abd{lijst=lsa,naam=Actie abd,soort=item} abe{lijst=lsa,naam=Actie abe,soort=item} // 3 // geladen,overgenomen:0,geladen');
+});
+controle('een melding of een seintje dat gooit raakt het bewaren niet (review 31, I2): alles wordt geschreven, bewaard() antwoordt, ook na sluit(); een handeling zonder opdracht (ophalen zonder nieuws) is meteen bewaard', async () => {
+  const p = profiel(), x = p.venster([], false, { meld: () => { throw new Error('de stip tekenen mislukt'); } });
+  const ok = await x.v.naarVoren(); tik(x, [nieuw('abc')]); tik(x, [nieuw('abd')]); const b1 = await x.v.bewaard();
+  p.stuk = true; tik(x, [nieuw('abe')]); await rust(); p.stuk = false; await wek(x); const b2 = await x.v.bewaard();
+  for (const k of p.kanalen) k.postMessage = () => { throw new Error('het kanaal is dicht'); };
+  tik(x, [nieuw('abf')]); const b3 = await x.v.bewaard(); x.v.sluit(); tik(x, [nieuw('abg')]); const b4 = await x.v.bewaard();
+  const niets = x.v.doe((t) => x.ST.toestelOpgehaald(t, [])), b5 = await x.v.bewaard(), t = await opToestel(p);
+  return gelijk([ok, b1, b2, b3, b4, niets.schrijf, b5, x.v.staat().teSchrijven, t.zicht.match(/\b\w+\{/g).join(''), p.kanalen.size].join(' // '), 'true // true // true // true // true //  // true // 0 // abc{abd{abe{abf{abg{ // 0');
+});
+controle('de verbinding valt weg (review 31, I3 en I5): sluit de browser de verbinding, dan meldt het venster `nietBewaard`, opent het bij de wekker (na drie tellen) opnieuw en schrijft het alsnog; opent de opslag niet bij het naar voren komen, dan lukt dat niet, wordt het gemeld en bij de wekker opnieuw geprobeerd; ook als het overnemen zelf niet geschreven kan worden', async () => {
+  const p = profiel(), meld = [], x = p.venster(meld);
+  await x.v.naarVoren(); tik(x, [nieuw('abc')]); await x.v.bewaard();
+  for (const d of p.dbs) d.close(); tik(x, [nieuw('abd')]); await rust(); const s1 = x.v.staat(), ms = x.wekkers.map((w) => w.ms).join(); await wek(x); const b1 = await x.v.bewaard(), t1 = await opToestel(p);
+  const q = profiel(), mq = [], y = q.venster(mq); q.openStuk = true; const n1 = await y.v.naarVoren(), sy = y.v.staat(), wekkers = y.wekkers.length; let gooit = 'geen fout'; try { tik(y, [nieuw('abc')]); } catch (e) { gooit = 'fout'; }
+  q.openStuk = false; await wek(y); const sy2 = y.v.staat(); tik(y, [nieuw('abc')]); const b2 = await y.v.bewaard();
+  const r = profiel(), mr = [], z = r.venster(mr); r.stuk = true; const n2 = await z.v.naarVoren(); r.stuk = false; await wek(z); const sz = z.v.staat();
+  return gelijk([s1.gestoord, s1.teSchrijven, ms, b1, t1.zicht.indexOf('abd{') !== -1, meld.join(), n1, sy.baas, sy.gestoord, wekkers, gooit, sy2.baas, sy2.gestoord, b2, mq.join(), n2, sz.baas, sz.gestoord, mr.join()].join(' // '), 'true // 1 // 3000 // true // true // geladen,nietBewaard,bewaard // false // false // true // 1 // fout // true // false // true // nietBewaard,bewaard,geladen // false // true // false // nietBewaard,bewaard,geladen');
+});
+controle('niet bewaard en dan overgenomen (review 31, I4): het venster meldt bij `overgenomen` hoeveel opdrachten daardoor niet bewaard zijn (hier twee), de stip gaat uit, wie op bewaard() wacht hoort nee, en de wekker schrijft daarna niets meer; een gewone wissel meldt nul', async () => {
+  const p = profiel(), ma = [], mb = [], a = p.venster(ma), b = p.venster(mb);
+  await a.v.naarVoren(); tik(a, [nieuw('abc')]); await a.v.bewaard();
+  p.stuk = true; tik(a, [nieuw('abd')]); tik(a, [nieuw('abe')]); await rust(); const sa = a.v.staat(); let antwoord = 'wacht'; a.v.bewaard().then((x) => { antwoord = x; });
+  p.stuk = false; await b.v.naarVoren(); await rust(); const sa2 = a.v.staat(); await wek(a); const t = await opToestel(p);
+  await a.v.naarVoren(); await rust();
+  return gelijk([sa.gestoord, sa.teSchrijven, sa2.baas, sa2.gestoord, sa2.teSchrijven, antwoord, t.zicht.indexOf('abd{') === -1, ma.join(), mb.join()].join(' // '), 'true // 2 // false // false // 0 // false // true // geladen,nietBewaard,overgenomen:2,ververst,geladen // geladen,overgenomen:0');
+});
+controle('samenstellen voor OneDrive (review 31, I6): stelSamen antwoordt pas als het bestand op het toestel staat; lukt het schrijven even niet, dan wacht het (op het toestel staat dan nog het vorige); is het venster intussen overgenomen of de baas niet, dan komt er geen bestand (reden `overgenomen`); een tweede keer geeft hetzelfde bestand', async () => {
+  const p = profiel(), x = p.venster([]), b = p.venster([]);
+  await x.v.naarVoren(); tik(x, [nieuw('abc')]); const s1 = await x.v.stelSamen(klok + 60000), t1 = await opToestel(p), s2 = await x.v.stelSamen(klok + 90000);
+  x.v.doe((t) => x.ST.toestelBevestigd(t)); tik(x, [nieuw('abd')]); p.stuk = true; let klaar = null; const belofte = x.v.stelSamen(klok + 60000).then((u) => { klaar = u; }); await rust(); const t2 = await opToestel(p), wachtte = klaar === null;
+  p.stuk = false; await wek(x); await belofte; const t3 = await opToestel(p);
+  x.v.doe((t) => x.ST.toestelBevestigd(t)); tik(x, [nieuw('abe')]); p.stuk = true; const laat = x.v.stelSamen(klok + 60000); await rust(); p.stuk = false; await b.v.naarVoren(); const s4 = await laat, s5 = await x.v.stelSamen(klok + 60000);
+  return gelijk([s1.bestand.nr, s1.reden, t1.i.verzegeld.nr, t1.i.verzegeld.tekst === s1.bestand.tekst, s2.bestand.tekst === s1.bestand.tekst, wachtte, t2.i.verzegeld.nr, klaar.bestand.nr, t3.i.verzegeld.nr, Object.isFrozen(s1),
+    JSON.stringify(s4), JSON.stringify(s5)].join(' // '), '1 //  // 1 // true // true // true // 1 // 2 // 2 // true // {"bestand":null,"reden":"overgenomen"} // {"bestand":null,"reden":"overgenomen"}');
+});
+controle('meeverversen, de randen (review 31, I11 en I10): een venster dat niet te zien is leest niet; de wekker van het meeverversen staat op een tel; twee keer vragen is twee keer lezen; komt het venster tijdens het lezen naar voren, dan telt het gelezene niet en is het daarna gewoon de baas; lukt het lezen niet, dan komt de fout terug en werkt het de keer daarna weer; na sluit() luistert het venster niet meer', async () => {
+  const p = profiel(), a = p.venster([]), mo = [], onzichtbaar = p.venster(mo, false, { zichtbaar: () => false }), ml = [], l = p.venster(ml);
+  await a.v.naarVoren(); tik(a, [nieuw('abc')]); await a.v.bewaard(); await rust(); const ms = l.wekkers.map((w) => w.ms).join(); await wek(onzichtbaar); await wek(l);
+  const voor = p.gelezen, een = l.v.ververs(), twee = l.v.ververs(); await een; await twee; const keren = p.gelezen - voor, meldingen = ml.join();
+  const lees = l.v.ververs(), komt = l.v.naarVoren(); await lees; await komt; const sl = l.v.staat(); tik(l, [nieuw('abd')]); const b = await l.v.bewaard();
+  const r = p.venster([]); p.leesStuk = true; let fout = 'geen fout'; try { await r.v.ververs(); } catch (e) { fout = 'fout'; } p.leesStuk = false; await r.v.ververs(); const zietR = zicht(r, r.v.staat().toestel).indexOf('abd{') !== -1;
+  r.v.sluit(); tik(l, [nieuw('abe')]); await l.v.bewaard(); await rust(); const naSluit = r.wekkers.length;
+  return gelijk([mo.join(), onzichtbaar.v.staat().toestel, ms, keren, meldingen, ml.join(), sl.baas, l.ST.toestelStaat(sl.toestel).baas, b, fout, zietR, naSluit].join(' // '), ' //  // 1000,1000 // 2 // ververst,ververst,ververst // ververst,ververst,ververst,geladen // true // true // true // fout // true // 0');
+});
+controle('de opslag kan groeien (review 31, I8): er is een vak voor het klad; heeft een nieuwere versie van de app de opslag veranderd, dan meldt het venster `versie` en probeert het niet eindeloos opnieuw', async () => {
+  const p = profiel(), x = p.venster([]); await x.v.naarVoren();
+  const vakken = Array.from(p.dbs[0].objectStoreNames).sort().join();
+  const q = profiel(), mq = [], y = q.venster(mq);
+  await new Promise((resolve, reject) => { const req = q.fabriek.open('doen-sync', 2); req.onupgradeneeded = () => { for (const vak of ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart', 'klad', 'nieuw']) req.result.createObjectStore(vak); }; req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
+  const ok = await y.v.naarVoren();
+  return gelijk([vakken, ok, mq.join(), y.wekkers.length, y.v.staat().gestoord].join(' // '), 'apart,klad,laag,staat,stukken,verzegeld,wachtrij // false // versie // 0 // false');
 });
 controle('de module gebruikt van de rest van de app alleen Synctoestel, en geen localStorage', async () => {
   const code = stuk('/* == module Toestelopslag van de nieuwe sync ==', '/* == einde module Toestelopslag van de nieuwe sync == */').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -146,6 +225,7 @@ let afgemaakt = false;
 process.on('exit', () => { if (!afgemaakt) { console.log('FOUT  de reeks is niet afgemaakt: een belofte kwam nooit terug'); process.exitCode = 1; } });
 (async () => {
   let goed = 0, fout = 0;
+  if (!controles.length) { fout++; console.log('FOUT  geen enkele controle gedraaid (ALLEEN=' + process.env.ALLEEN + ')'); }
   for (const [naam, fn] of controles) {
     try { const r = await fn(); if (r === true) goed++; else { fout++; console.log('FOUT  ' + naam + (r === false || r === undefined ? '' : ' — ' + r)); } } catch (e) { fout++; console.log('FOUT  ' + naam + ' — ' + (e && e.message)); }
   }

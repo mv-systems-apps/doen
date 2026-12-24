@@ -2853,3 +2853,24 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests in schil-tests.cjs (9 controles, met fake-indexeddb; ook in de DOM-taak op GitHub). Opzettelijke fouten: 55,
   alle gevangen. De testreeks meldt het nu ook als een belofte nooit terugkomt.
 - Niet gemeten: echte tijden van IndexedDB (kan alleen in een browser). Niet nagebouwd door de nabouwer.
+
+## 18jx — 1352968-00A: herstelronde op de schil na review 31 (24 dec)
+- Review 31 (onafhankelijk; review-31.md in het ontwerp): de rekenlaag in orde, twee blokkerende punten in de
+  schil, elf belangrijke, negen kleine. De schil was nergens op aangesloten.
+- B1: overnemen las en schreef in twee transacties; wat de oude baas daartussen bewaarde, raakte de nieuwe kwijt
+  en werd overschreven. Nu één transactie (schilNeemOver); de lus van vijf pogingen is weg.
+- B2: twee keer naar voren komen tegelijk in één venster verving het geheugen. Nu krijgt de tweede aanroep de
+  lopende belofte.
+- I1: een baas kijkt bij het naar voren komen op het toestel of hij het nog is. I2: meldingen en seintjes kunnen
+  het bewaren niet meer raken. I3: een dode verbinding wordt losgelaten. I4: overgenomen noemt het aantal niet
+  bewaarde opdrachten. I5: naar voren komen meldt een storing en probeert opnieuw. I6: stelSamen geeft het bestand
+  pas als het geschreven is. I8: het vak klad, herhaalbaar aanmaken, de melding versie. I9: in AR11.
+  I11: meeverversen een tel na het laatste seintje en alleen als het venster te zien is.
+- Vereenvoudigd waar een opzettelijke fout liet zien dat iets dubbel was: één toets op het kenmerk in plaats van
+  beurt en kenmerk bij "ben ik nog de baas", geen vlaggen meer bij het meeverversen, twee overbodige toetsen bij
+  het verzegelde bestand weg. Erbij: de sleutels van het verzegelde bestand worden nagekeken (K8).
+- I10: de schiltests van 9 naar 18 controles, opslag-tests van 17 naar 20. Opzettelijke fouten: schil 85 (was
+  55), toestelopslag 120 (was 105), alle gevangen. De eigen fouten van de reviewer voor de toestelopslag worden nu
+  gevangen, op twee na die alleen trager of gelijkwaardig zijn. Een testreeks die geen enkele controle draait,
+  is nu een fout (K6).
+- Nog open voor de eigenaar: I7 (een verzegeld bestand versturen terwijl er iets apart staat).
