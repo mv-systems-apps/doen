@@ -2076,7 +2076,7 @@ function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxHandelingen, maxTe
 const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart'];
 const AR_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 // versie 6.39: de staat mag ook wijzerNr, wijzerEtag en gestopt hebben; in een opdracht staan ze na bestandNr, in deze volgorde
-const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt']);
+const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']); // versie 6.42: gestoptReden erbij
 const arToestellen = new WeakSet();
 function arStandKopie(stand) { const uit = new Map(); for (const [id, rec] of stand) uit.set(id, recordUitVorm(vormVan(rec))); return uit; }
 // AR2: de vaste volgorde van zet en weg: op vak; binnen staat de volgorde van AR1; binnen wachtrij oplopend op nr als
@@ -2132,16 +2132,16 @@ function toestelLaad(inhoud, keuze) {
     let staat, leeg = false;
     if (inhoud.staat === null) {
       if (!profielGeldig(keuze.profiel)) return niets;
-      staat = { beurt: 0, venster: '', profiel: keuze.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0 }; leeg = true;
+      staat = { beurt: 0, venster: '', profiel: keuze.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }; leeg = true;
     } else {
       const s = inhoud.staat, hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX;
       // versie 6.39: de acht eigenschappen zijn er alle (als eigen eigenschap); andere namen worden niet bekeken
       if (!isGewoonObject(s) || !AR_STAAT.every(n => heeftEigen(s, n))) return niets;
       const nat0 = x => isGeheel(x) && x >= 0;
-      if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag))) return niets;
+      if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag)) || (heeftEigen(s, 'gestoptReden') && !isTekst(s.gestoptReden))) return niets;
       if (!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster)) return niets;
       staat = {}; for (const n of AR_STAAT) staat[n] = s[n];
-      staat.wijzerNr = heeftEigen(s, 'wijzerNr') ? s.wijzerNr : 0; staat.wijzerEtag = heeftEigen(s, 'wijzerEtag') ? s.wijzerEtag : ''; staat.gestopt = heeftEigen(s, 'gestopt') ? s.gestopt : 0;
+      staat.wijzerNr = heeftEigen(s, 'wijzerNr') ? s.wijzerNr : 0; staat.wijzerEtag = heeftEigen(s, 'wijzerEtag') ? s.wijzerEtag : ''; staat.gestopt = heeftEigen(s, 'gestopt') ? s.gestopt : 0; staat.gestoptReden = heeftEigen(s, 'gestoptReden') ? s.gestoptReden : '';
     }
     // de staat is eerst nagekeken (versie 6.35); nu het kenmerk van het venster: een niet-lege tekst, anders gebruik
     if (keuze.lezen !== true && !(isTekst(keuze.venster) && keuze.venster !== '')) throw fout('gebruik', 'toestelLaad: overnemen zonder kenmerk van het venster');
@@ -2226,6 +2226,8 @@ function toestelSamenstel(toestel, tijdOneDrive) {
   return alsUitkomst(() => {
     arBaas(toestel, 'toestelSamenstel');
     const s = toestel.staat;
+    // versie 6.42: is er gestopt, dan geen bestand, ook als er een verzegeld bestand staat
+    if (s.gestopt > 0) return { bestand: null, reden: 'gestopt', schrijf: null };
     if (toestel.verzegeld !== null) return { bestand: diepVries({ nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, sleutels: toestel.verzegeld.sleutels }), reden: '', schrijf: null };
     if (toestel.apartAantal > 0) return { bestand: null, reden: 'apart', schrijf: null };
     if (toestel.wachtrij.regels.length === 0) return { bestand: null, reden: '', schrijf: null };
@@ -2274,13 +2276,13 @@ function toestelOpgehaald(toestel, binnen) {
     // bestandNr: staat.gestopt wordt dat nr (als er nog niet gestopt is) en { profiel, nr, reden: 'teller' } wordt gemeld
     // (RAAD 287: gemeld wordt er ook als er al gestopt was); anders worden wijzerEtag en wijzerNr die van de wijzer (ook
     // als het nr lager is dan wat er stond). Meer eigen wijzers gaan in volgorde. Niets in gelezen.
-    const eigenNu = { wijzerNr: s.wijzerNr, wijzerEtag: s.wijzerEtag, gestopt: s.gestopt };
+    const eigenNu = { wijzerNr: s.wijzerNr, wijzerEtag: s.wijzerEtag, gestopt: s.gestopt, gestoptReden: s.gestoptReden };
     for (const w of binnen.wijzers) {
       if (!profielGeldig(w.profiel)) continue;
       const klopt = isGewoonObject(w.ruw) && heeftEigen(w.ruw, 'nr') && isGeheel(w.ruw.nr) && w.ruw.nr >= 0 && isTekst(w.etag);
       if (!klopt) { gemeld.push({ profiel: w.profiel, nr: 0, reden: 'wijzer' }); continue; }
       if (w.profiel === s.profiel) {
-        if (w.ruw.nr > s.bestandNr) { if (eigenNu.gestopt === 0) eigenNu.gestopt = w.ruw.nr; gemeld.push({ profiel: w.profiel, nr: w.ruw.nr, reden: 'teller' }); }
+        if (w.ruw.nr > s.bestandNr) { if (eigenNu.gestopt === 0) { eigenNu.gestopt = w.ruw.nr; eigenNu.gestoptReden = 'teller'; } gemeld.push({ profiel: w.profiel, nr: w.ruw.nr, reden: 'teller' }); }
         else { eigenNu.wijzerEtag = w.etag; eigenNu.wijzerNr = w.ruw.nr; }
         continue;
       }
@@ -2319,7 +2321,7 @@ function toestelOpgehaald(toestel, binnen) {
     const gewijzigd = arRonde(toestel.stand, geldigen), hoogsteHlc = Math.max(s.gezien, ...geldigen.map(x => x.hlc));
     const zet = gewijzigd.map(id => ['laag', id, vormVan(toestel.stand.get(id))]);
     if (hoogsteHlc > s.gezien) { s.gezien = hoogsteHlc; zet.push(['staat', 'gezien', hoogsteHlc]); }
-    for (const n of ['wijzerNr', 'wijzerEtag', 'gestopt']) if (eigenNu[n] !== s[n]) { s[n] = eigenNu[n]; zet.push(['staat', n, s[n]]); }
+    for (const n of ['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) if (eigenNu[n] !== s[n]) { s[n] = eigenNu[n]; zet.push(['staat', n, s[n]]); }
     for (const [profiel, g] of nieuw) { const was = toestel.gelezen.get(profiel); if (!was || was.nr !== g.nr || was.tot !== g.tot || was.etag !== g.etag) { toestel.gelezen.set(profiel, g); zet.push(['gelezen', profiel, { nr: g.nr, tot: g.tot, etag: g.etag }]); } }
     // AR12, een profiel dat vastzit (versie 6.38): vanaf een toestelOpgehaald waarin van dat profiel een bestand zat en
     // het op een bestand stopte; niet meer na de eerste waarin gelezen van dat profiel vooruitging en het nergens op
@@ -2373,8 +2375,8 @@ function toestelVerstuurPlan(toestel, nu) {
     const s = toestel.staat, teller = nr => '{"nr":' + nr + '}';
     // versie 6.40: het bevestigde nr is bestandNr, of bestandNr - 1 als het verzegelde bestand met dat nr apart staat
     const bevestigd = toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr;
-    if (s.gestopt > 0) return Object.freeze({ stap: 'gestopt', reden: s.gestopt > s.bestandNr ? 'teller' : 'ander', nr: s.gestopt });
-    if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr) });
+    if (s.gestopt > 0) return Object.freeze({ stap: 'gestopt', reden: s.gestoptReden === 'teller' ? 'teller' : 'ander', nr: s.gestopt });
+    if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr), etag: s.wijzerEtag });
     if (s.wijzerNr < bevestigd) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
     if (toestel.wachtrij.regels.length === 0) return Object.freeze({ stap: 'niets' });
     if (toestel.apartAantal > 0) return Object.freeze({ stap: 'gestopt', reden: 'apart' });
@@ -2397,7 +2399,9 @@ function toestelVerstuurd(toestel, antwoord) {
     if (antwoord.soort === 'bestand') {
       if (!isGeheel(antwoord.nr) || !['gemaakt', 'gelijk', 'anders', 'mislukt'].includes(uitkomst)) throw fout('gebruik', 'toestelVerstuurd: het antwoord op een bestand klopt niet');
       if (toestel.verzegeld === null || toestel.verzegeld.nr !== antwoord.nr || uitkomst === 'mislukt') return Object.freeze({ schrijf: null }); // een laat of dubbel antwoord, of mislukt
-      if (uitkomst === 'anders') { if (s.gestopt === antwoord.nr) return Object.freeze({ schrijf: null }); s.gestopt = antwoord.nr; return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, [['staat', 'gestopt', s.gestopt]], []) }); }
+      if (uitkomst === 'anders') { // versie 6.42: gestopt op het nr en gestoptReden op ander, alleen als er nog niet gestopt is (het eerste nr en de eerste reden blijven)
+        const zetA = []; if (s.gestopt === 0) { s.gestopt = antwoord.nr; s.gestoptReden = 'ander'; zetA.push(['staat', 'gestopt', s.gestopt], ['staat', 'gestoptReden', 'ander']); }
+        return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zetA, []) }); }
       // gemaakt en gelijk: wat toestelBevestigd doet; bij gemaakt met de meting, in dezelfde opdracht
       const zet = []; metCorrectie(zet);
       const gewijzigd = arRonde(toestel.stand, leesBestand(JSON.parse(toestel.verzegeld.tekst)).geldig);
@@ -2412,7 +2416,7 @@ function toestelVerstuurd(toestel, antwoord) {
       // wijzerEtag die eTag en wijzerNr dat nr (klopt ruw niet: alleen de eTag). Meet niet.
       if (!isTekst(antwoord.etag)) throw fout('gebruik', 'toestelVerstuurd: gewijzigd zonder etag');
       const ruw = antwoord.ruw, klopt = isGewoonObject(ruw) && heeftEigen(ruw, 'nr') && nat(ruw.nr), zetG = [];
-      if (klopt && ruw.nr > s.bestandNr) { if (s.gestopt !== ruw.nr) { s.gestopt = ruw.nr; zetG.push(['staat', 'gestopt', s.gestopt]); } }
+      if (klopt && ruw.nr > s.bestandNr) { if (s.gestopt === 0) { s.gestopt = ruw.nr; s.gestoptReden = 'teller'; zetG.push(['staat', 'gestopt', s.gestopt], ['staat', 'gestoptReden', 'teller']); } } // versie 6.42: alleen als er nog niet gestopt is
       else {
         if (klopt && s.wijzerNr !== ruw.nr) { s.wijzerNr = ruw.nr; zetG.push(['staat', 'wijzerNr', s.wijzerNr]); }
         if (s.wijzerEtag !== antwoord.etag) { s.wijzerEtag = antwoord.etag; zetG.push(['staat', 'wijzerEtag', s.wijzerEtag]); }

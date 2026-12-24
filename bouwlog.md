@@ -2971,3 +2971,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   dichtklappen komt dat antwoord meestal niet binnen; dat zou bijna dagelijks vals alarm geven.
 - Tests: opslag-tests 39 controles, waaronder twee klonen die allebei doorwerken (hooguit één blijft versturen,
   de tekst van een bestand verandert nooit) en een teruggezette opslag. Opzettelijke fouten 295, alle gevangen.
+
+## 18ke — 1352968-011: het herkennen na review 34 (24 dec)
+- Review 34 (review-34.md): niets blokkerends, drie belangrijke en vier kleine punten. De afwijking van het
+  plan (twee toetsen op nummers) is houdbaar: in 600 reeksen geen vals alarm, bij twee klonen altijd precies
+  één gestopt, een teruggezet toestel altijd gestopt.
+- Mijn gat (I1): een gestopt toestel kon nog bestanden samenstellen onder zijn verloren id; alleen het plan
+  stopte. Nu geeft toestelSamenstel bij gestopt niets, ook niet het bestand dat al klaarstond.
+- De stap bestand van het plan geeft de eTag voor de teller mee (voor het versturen bij verbergen).
+- De reden van het stoppen staat nu als eigen naam op het toestel (gestoptReden) in plaats van afgeleid uit de
+  nrs: dat was te slim en zou bij de nieuwe id niet meer kloppen.
+- Voor stap 3b vastgelegd in onedrive-deel3.md: eerst vergelijken met wat er al op OneDrive staat, de oude id
+  doorlezen tot het eerste nr dat ontbreekt, en een eenvoudiger weg dan sleutels omzetten in de kern.
+- Tests: opslag-tests 40 controles; opzettelijke fouten 304.

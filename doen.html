@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-eBTe+80cYtWgeVaCIVEKqq5AMK72R0y+2UmxFSsBVBc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-iOtc7p9aBEQ2r6pSJ4bgaCODZpLuaEmz9xC/OwmXB5E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-011</div>
   </section>
 </main>
 
@@ -5255,7 +5255,7 @@ const TOESTEL_VAKKEN = Object.freeze(['staat', 'stukken', 'laag', 'wachtrij', 'v
 const TOESTEL_OPHAAL_MAX = 200, TOESTEL_DAG = 86400000;
 const TOESTEL_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 /* Wat er later bij kwam: een toestel van daarvoor heeft ze niet en begint dan op deze waarden. */
-const TOESTEL_STAAT_ERBIJ = Object.freeze({ wijzerNr: 0, wijzerEtag: '', gestopt: 0 });
+const TOESTEL_STAAT_ERBIJ = Object.freeze({ wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' });
 const TOESTEL_STAAT_ORDE = TOESTEL_STAAT.concat(Object.keys(TOESTEL_STAAT_ERBIJ));
 function toestelFout(tekst) { const fout = new Error('synctoestel: ' + tekst); fout.soort = 'gebruik'; throw fout; }
 function toestelVan(toestel, baas) {
@@ -5288,7 +5288,7 @@ function toestelStaatKlopt(s) {
   if (!toestelObject(s) || TOESTEL_STAAT.some((n) => !heeft(n))) return false;
   /* Andere namen worden niet bekeken: zo kan de staat groeien zonder dat een venster met oudere code vastloopt. */
   if ((heeft('wijzerNr') && !heel(s.wijzerNr, 0)) || (heeft('gestopt') && !heel(s.gestopt, 0))) return false;
-  if (heeft('wijzerEtag') && typeof s.wijzerEtag !== 'string') return false;
+  if ((heeft('wijzerEtag') && typeof s.wijzerEtag !== 'string') || (heeft('gestoptReden') && typeof s.gestoptReden !== 'string')) return false;
   return heel(s.beurt, 0) && heel(s.bestandNr, 0) && heel(s.volgend, 1) && SK.profielGeldig(s.profiel) && hlc(s.laatsteEigen) && hlc(s.gezien) &&
     Number.isSafeInteger(s.correctie) && typeof s.venster === 'string';
 }
@@ -5320,12 +5320,14 @@ function toestelZetStaat(t, zet, naam, waarde) {
   t.staat[naam] = waarde; zet.push(['staat', naam, waarde]);
   return true;
 }
+/* Stoppen: dit toestel is niet (meer) de enige schrijver van zijn profiel (AR15). reden: 'ander' of 'teller'. */
+function toestelStop(t, zet, nr, reden) { toestelZetStaat(t, zet, 'gestopt', nr); toestelZetStaat(t, zet, 'gestoptReden', reden); }
 /* De eigen wijzer zoals hij op OneDrive staat (AR15). Noemt hij meer dan dit toestel heeft, dan is dit toestel niet
    (meer) de enige schrijver van zijn profiel: gestopt. Anders is het de eigen wijzer: zijn eTag en nr overnemen.
    nr: toestelWijzerNr van die wijzer (onder nul: hij klopt niet). Zegt of er gestopt is. */
 function toestelEigenWijzer(t, zet, nr, etag) {
   const s = t.staat;
-  if (nr > s.bestandNr) { if (!s.gestopt) toestelZetStaat(t, zet, 'gestopt', nr); return true; }
+  if (nr > s.bestandNr) { if (!s.gestopt) toestelStop(t, zet, nr, 'teller'); return true; }
   toestelZetStaat(t, zet, 'wijzerEtag', etag);
   if (nr >= 0) toestelZetStaat(t, zet, 'wijzerNr', nr);
   return false;
@@ -5420,6 +5422,8 @@ function toestelTik(toestel, verzoek) {
 }
 function toestelSamenstel(toestel, tijdOneDrive) {
   const t = toestelVan(toestel, true), uit = (bestand, reden, schrijf) => Object.freeze({ bestand, reden, schrijf });
+  /* Wie gestopt is, maakt en verstuurt niets meer onder dit profiel, ook geen bestand dat al klaarstond. */
+  if (t.staat.gestopt) return uit(null, 'gestopt', null);
   if (t.verzegeld) return uit(t.verzegeld, '', null);
   if (t.apart) return uit(null, 'apart', null);
   if (!SK.wachtrijAantal(t.wachtrij)) return uit(null, '', null);
@@ -5466,8 +5470,9 @@ function toestelVerstuurPlan(toestel, nu) {
      het niet, anders wachten lezers er voorgoed op. */
   const bevestigd = s.bestandNr - (t.verzegeldApart ? 1 : 0);
   const teller = () => ({ stap: 'teller', nr: bevestigd, tekst: toestelTeller(bevestigd), etag: s.wijzerEtag });
-  if (s.gestopt) return Object.freeze({ stap: 'gestopt', reden: s.gestopt > s.bestandNr ? 'teller' : 'ander', nr: s.gestopt });
-  if (t.verzegeld) return Object.freeze({ stap: 'bestand', nr: t.verzegeld.nr, tekst: t.verzegeld.tekst, teller: toestelTeller(t.verzegeld.nr) });
+  if (s.gestopt) return Object.freeze({ stap: 'gestopt', reden: s.gestoptReden === 'teller' ? 'teller' : 'ander', nr: s.gestopt });
+  const klaar = t.verzegeld;
+  if (klaar) return Object.freeze({ stap: 'bestand', nr: klaar.nr, tekst: klaar.tekst, teller: toestelTeller(klaar.nr), etag: s.wijzerEtag });
   if (s.wijzerNr < bevestigd) return Object.freeze(teller());
   if (!SK.wachtrijAantal(t.wachtrij)) return Object.freeze({ stap: 'niets' });
   if (t.apart) return Object.freeze({ stap: 'gestopt', reden: 'apart' });
@@ -5494,7 +5499,7 @@ function toestelVerstuurd(toestel, antwoord) {
   const meet = () => { if (zetStaat('correctie', correctie)) beeld = true; };
   if (bestand) {
     if (!t.verzegeld || t.verzegeld.nr !== a.nr || a.uitkomst === 'mislukt') return Object.freeze({ schrijf: null });
-    if (a.uitkomst === 'anders') zetStaat('gestopt', a.nr);
+    if (a.uitkomst === 'anders') { if (!s.gestopt) toestelStop(t, zet, a.nr, 'ander'); }
     else { for (const z of toestelBevestig(t)) zet.push(z); weg.push(['verzegeld', 'bestand']); beeld = true; if (a.uitkomst === 'gemaakt') meet(); }
   } else if (a.uitkomst === 'gezet') {
     if (!heel(a.nr) || a.nr > s.bestandNr || typeof a.etag !== 'string') toestelFout('een gezette teller noemt zijn nr en eTag');
