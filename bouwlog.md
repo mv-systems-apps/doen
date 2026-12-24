@@ -2942,3 +2942,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   zoekgeraakte antwoorden en uitval. Opzettelijke fouten voor de toestelopslag 262.
 - Niet in dit deel: de teller noemt alleen het nr (regelversie, naam en backupdag later); "kapot" melden en een
   beschadigd bestand opnieuw neerzetten gaat naar deel 4.
+
+## 18kc — 1352968-00F: versturen na review 33 (24 dec)
+- Review 33 (review-33.md): niets blokkerends, vier belangrijke en zes kleine punten; in 48.000 stappen geen
+  werk verloren, dubbel of blijven hangen.
+- Mijn fout (I1): een antwoord verwerken kon vastlopen nadat het geheugen al was bijgewerkt (bij een klok die
+  tientallen jaren verkeerd stond); daarna kon een bestand overschreven worden. Nu wordt de nieuwe klokstand
+  eerst geprobeerd op wat wacht; kan dat niet, dan telt de meting niet en gaat de rest gewoon door.
+- Een verzegeld bestand dat apart ging wordt niet meer door de teller genoemd (anders wachten lezers er
+  voorgoed op); de echte uitweg is deel 4.
+- Een laat antwoord zet het nr van de teller niet terug. wachtSinds is minstens 1 zolang er iets wacht.
+- Voor deel 3, deel 4 en stap 5b vastgelegd in AR1 en AR14 en in onedrive-deel2.md (hoofdstuk 9).
+- Tests: opslag-tests 36 controles; opzettelijke fouten voor de toestelopslag 272. Kern en nabouw
+  (referentie-aw) letter voor letter gelijk.

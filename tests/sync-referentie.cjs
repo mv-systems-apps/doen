@@ -1,5 +1,5 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.39 (de hoofdstukken A tot
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.40 (de hoofdstukken A tot
    en met AR; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
@@ -2196,7 +2196,7 @@ function toestelLaad(inhoud, keuze) {
     const lezen = keuze.lezen === true;
     // het aantal dat apart staat: de verschillende sleutels van AR1 samen met die van dit laden
     const stond = new Set(inhoud.apart);
-    const toestel = { baas: !lezen, staat, stand, wachtrij, verzegeld, gelezen, vast: new Set(), apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
+    const toestel = { baas: !lezen, staat, stand, wachtrij, verzegeld, gelezen, vast: new Set(), apartSleutels: new Set(inhoud.apart.concat(apart.map(a => a[0]))), apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
     if (!lezen) { toestel.staat.beurt = staat.beurt + 1; toestel.staat.venster = keuze.venster; }
     arBeeld(toestel); // het beeld moet te maken zijn (een fout van de kern gaat ongewijzigd door)
     apart.sort((a, b) => opTekst(a[0], b[0]));
@@ -2355,12 +2355,14 @@ function toestelVerstuurPlan(toestel, nu) {
     arBaas(toestel, 'toestelVerstuurPlan');
     if (!isGewoonObject(nu) || !isGeheel(nu.klok) || nu.klok < 0) throw fout('gebruik', 'toestelVerstuurPlan: geen klok');
     const s = toestel.staat, teller = nr => '{"nr":' + nr + '}';
+    // versie 6.40: het bevestigde nr is bestandNr, of bestandNr - 1 als het verzegelde bestand met dat nr apart staat
+    const bevestigd = toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr;
     if (s.gestopt > 0) return Object.freeze({ stap: 'gestopt', reden: 'ander', nr: s.gestopt });
     if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr) });
-    if (s.wijzerNr < s.bestandNr) return Object.freeze({ stap: 'teller', nr: s.bestandNr, tekst: teller(s.bestandNr) });
+    if (s.wijzerNr < bevestigd) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd) });
     if (toestel.wachtrij.regels.length === 0) return Object.freeze({ stap: 'niets' });
     if (toestel.apartAantal > 0) return Object.freeze({ stap: 'gestopt', reden: 'apart' });
-    if (nu.vers !== true) return Object.freeze({ stap: 'teller', nr: s.bestandNr, tekst: teller(s.bestandNr) });
+    if (nu.vers !== true) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd) });
     return Object.freeze({ stap: 'samenstel', tijdOneDrive: nu.klok + s.correctie });
   });
 }
@@ -2369,11 +2371,13 @@ function toestelVerstuurd(toestel, antwoord) {
   return alsUitkomst(() => {
     arBaas(toestel, 'toestelVerstuurd');
     if (!isGewoonObject(antwoord) || (antwoord.soort !== 'bestand' && antwoord.soort !== 'teller')) throw fout('gebruik', 'toestelVerstuurd: geen antwoord');
-    const s = toestel.staat, uitkomst = antwoord.uitkomst, nat = x => isGeheel(x) && x >= 0;
-    // de meting: alleen bij gemaakt of gezet, met een tijdOneDrive en een klok die veilige gehele getallen vanaf 0 zijn
-    const meting = (uitkomst === 'gemaakt' || uitkomst === 'gezet') && nat(antwoord.tijdOneDrive) && nat(antwoord.klok) ? antwoord.tijdOneDrive - antwoord.klok : null;
-    // de nieuwe correctie moet een wachtlaag geven: zo niet, dan gaat de fout van de kern door en verandert er niets
-    const metCorrectie = zet => { if (meting === null || meting === s.correctie) return; const hs = wachtrijHandelingen(s.profiel, toestel.wachtrij, { correctie: meting, laatsteEigen: s.laatsteEigen }); if (hs.fout) throw fout(hs.fout, 'toestelVerstuurd: met deze correctie is de wachtlaag niet te maken', hs.oorzaak); zet.push(['staat', 'correctie', meting]); };
+    const s = toestel.staat, uitkomst = antwoord.uitkomst, nat = x => isGeheel(x) && x >= 0, tijd = x => nat(x) && x <= HLC_MAX;
+    // de meting (versie 6.40): alleen bij gemaakt of gezet, met een tijdOneDrive en een klok die veilige gehele getallen
+    // van 0 tot en met de hoogste hlc zijn; en hij telt ook niet als de kern met de nieuwe correctie de sleutels van wat
+    // wacht niet kan maken. Dat wordt hier eerst geprobeerd, vóór er iets verandert: er wordt nooit gegooid om de meting.
+    let meting = (uitkomst === 'gemaakt' || uitkomst === 'gezet') && tijd(antwoord.tijdOneDrive) && tijd(antwoord.klok) ? antwoord.tijdOneDrive - antwoord.klok : null;
+    if (meting !== null && meting !== s.correctie && wachtrijHandelingen(s.profiel, toestel.wachtrij, { correctie: meting, laatsteEigen: s.laatsteEigen }).fout) meting = null;
+    const metCorrectie = zet => { if (meting === null || meting === s.correctie) return; zet.push(['staat', 'correctie', meting]); };
     if (antwoord.soort === 'bestand') {
       if (!isGeheel(antwoord.nr) || !['gemaakt', 'gelijk', 'anders', 'mislukt'].includes(uitkomst)) throw fout('gebruik', 'toestelVerstuurd: het antwoord op een bestand klopt niet');
       if (toestel.verzegeld === null || toestel.verzegeld.nr !== antwoord.nr || uitkomst === 'mislukt') return Object.freeze({ schrijf: null }); // een laat of dubbel antwoord, of mislukt
@@ -2389,7 +2393,8 @@ function toestelVerstuurd(toestel, antwoord) {
     if (uitkomst === 'mislukt') return Object.freeze({ schrijf: null });
     if (!nat(antwoord.nr) || antwoord.nr > s.bestandNr || !isTekst(antwoord.etag)) throw fout('gebruik', 'toestelVerstuurd: nr of etag van de teller klopt niet');
     const zet = []; metCorrectie(zet); if (zet.length) s.correctie = meting;
-    if (s.wijzerNr !== antwoord.nr) { s.wijzerNr = antwoord.nr; zet.push(['staat', 'wijzerNr', s.wijzerNr]); }
+    // versie 6.40: wijzerNr wordt het hoogste van wat er stond en het nr van het antwoord (een laat antwoord zet hem niet terug)
+    if (antwoord.nr > s.wijzerNr) { s.wijzerNr = antwoord.nr; zet.push(['staat', 'wijzerNr', s.wijzerNr]); }
     if (s.wijzerEtag !== antwoord.etag) { s.wijzerEtag = antwoord.etag; zet.push(['staat', 'wijzerEtag', s.wijzerEtag]); }
     return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []) });
   });
@@ -2400,7 +2405,9 @@ function toestelStaat(toestel) {
     const n = toestel.wachtrij.regels.length;
     // wachtSinds: de hlc van de eerste handeling van het verzegelde bestand als dat er is, anders klok van de eerste regel
     // van de wachtrij plus de correctie, anders 0
-    const wachtSinds = toestel.verzegeld !== null ? JSON.parse(toestel.verzegeld.tekst).hs[0].h : n > 0 ? toestel.wachtrij.regels[0].klok + toestel.staat.correctie : 0;
+    // versie 6.40: wacht er iets, dan minstens 1 (0 betekent altijd: er wacht niets)
+    const ruwSinds = toestel.verzegeld !== null ? JSON.parse(toestel.verzegeld.tekst).hs[0].h : n > 0 ? toestel.wachtrij.regels[0].klok + toestel.staat.correctie : 0;
+    const wachtSinds = toestel.verzegeld !== null || n > 0 ? Math.max(1, ruwSinds) : 0;
     return Object.freeze({ baas: toestel.baas, beurt: toestel.staat.beurt, profiel: toestel.staat.profiel, wachtend: n, veel: n >= 2000, verzegeld: toestel.verzegeld !== null, apart: toestel.apartAantal, gestopt: toestel.staat.gestopt > 0, wachtSinds });
   });
 }
