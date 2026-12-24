@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.24 (de hoofdstukken A tot
-   en met AO; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.25 (de hoofdstukken A tot
+   en met AP; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -263,8 +263,8 @@
 
    Zonder opnieuw uitrekenen (hoofdstuk AN, versie 6.22): er is geen aanroep meer in de wachtrij (een regel met een
    eigenschap aanroep is ongeldig, reden vorm; in het verzoek van wachtrijErbij wordt hij niet gelezen), een regel is
-   los als zijn aantal 1 is, en wachtrijOpnieuw en het terugtikken van Z5 en AM bestaan niet meer (AO). Een nr is van één regel en
-   hoeft niet op te lopen (AL1). Afronden volgt AN4 (4.2: het scherm liep achter; 4.4: alleen doorschuiven).
+   los als zijn aantal 1 is, en wachtrijOpnieuw en het terugtikken van Z5 en AM bestaan niet meer (AO). De nrs lopen weer
+   op (AP, versie 6.25; AL1 is vervallen). Afronden volgt AN4 (4.2: het scherm liep achter; 4.4: alleen doorschuiven).
      terugtikken(records, id, invoer)  invoer { nieuwId, weg } (AO2, versie 6.24). Een fout van de aanroeper gooit een
                                  Error. Een lege rij; of klaar leeg (gewoon item); of een nieuw met nieuwId en weg op het item
      wachtrijVorm(profiel, ruw, klokstand, handelingen)   { handelingen } of { fout, oorzaak } (AL10): de handelingen
@@ -1670,8 +1670,9 @@ function regelOntleed(x, profiel, volgend, eerder, laatsteEigen) {
   if (!isGewoonObject(x) || !alleenUit(x, REGEL_EIGEN)) return { reden: 'vorm' };
   for (const n of ['nr', 'blok', 'aantal', 'klok', 'gezien', 'h']) if (!heeftEigen(x, n)) return { reden: 'vorm' };
   const nr = x.nr, blok = x.blok, aantal = x.aantal, klok = x.klok, gezien = x.gezien, h = x.h; // elk één keer gelezen
-  // AL1 (wijzigt AH2): een nr is van één regel; de nrs hoeven niet op te lopen
-  if (!isGeheel(nr) || nr < 1 || !(nr < volgend) || eerder.has(nr)) return { reden: 'nr' };
+  // AP (versie 6.25; AL1 vervalt, AH2 en AH7 gelden weer): het nr is hoger dan dat van de regel ervoor (de eerste:
+  // hoger dan 0) en lager dan volgend; gaten mogen. `eerder.laatste` is het nr van de regel ervoor.
+  if (!isGeheel(nr) || !(nr > (eerder.laatste || 0)) || !(nr < volgend)) return { reden: 'nr' };
   // AJ4: een gezien of een klok van de noodrem of hoger is ongeldig
   if (!isGeheel(klok) || !isGeheel(gezien) || gezien < 0 || gezien >= HLC_MAX || klok >= HLC_MAX) return { reden: 'klok' };
   if (!isTekst(blok) || blok === '' || !isGeheel(aantal) || aantal < 1) return { reden: 'blok' };
@@ -1719,7 +1720,7 @@ function wachtrijOntleed(profiel, ruw, laatsteEigen) {
       // daarna, voor de regel in zijn blok
       if (eerste === null) { if (rij.blok !== 'b' + rij.nr) { reden = 'blok'; break; } eerste = rij; }
       else if (rij.blok !== eerste.blok || rij.aantal !== eerste.aantal || rij.klok !== eerste.klok || rij.gezien !== eerste.gezien) { reden = 'blok'; break; }
-      blok.push(rij); eerder.set(rij.nr, rij.H);
+      blok.push(rij); eerder.set(rij.nr, rij.H); eerder.laatste = rij.nr;
     }
     if (reden !== '') { apart = { plek: i, reden, aantal: lengte - i }; break; }
     for (const rij of blok) rijen.push(rij);

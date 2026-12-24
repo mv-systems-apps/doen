@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-lovvoucVd5JcDE5wsZsfHie1iivacYg4BD/dDzCZUE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AMWNbdrMK8wYSLqyYWZOgYfrGnyWA4Y/0KBt85AbO4k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-003</div>
   </section>
 </main>
 
@@ -4831,15 +4831,14 @@ function voortSleutels(rest, profiel) { return voortLees(rest, SYNC_HLC_MAX, pro
 /* Eén regel nakijken. Geeft de regel, of de reden: vorm, nr, klok, blok, handeling, verwijzing (in die
    volgorde; een eigen sleutel boven de laatst verzegelde is ook verwijzing). Of de regel in zijn blok past, kijkt
    regelsLees na. */
-function wachtRegel(ruw, profiel, eerder, volgend, laatsteEigen) {
+function wachtRegel(ruw, profiel, eerder, vorigeNr, volgend, laatsteEigen) {
   const namen = alleenNamen(ruw, SYNC_REGEL_NAMEN), r = {};
   if (!namen) return 'vorm';
   for (const naam of namen) r[naam] = ruw[naam];
   if (namen.length !== SYNC_REGEL_NAMEN.length) return 'vorm';
-  /* Een nr is van één regel: de volgorde van de wachtrij is die van de rij, niet die van de nrs (de kern deelt ze
-     zelf oplopend uit; dat ze oplopen wordt hier niet geëist). Een klok of gezien voorbij de noodrem zou de
-     hele wachtrij stilleggen; zo'n regel gaat apart. */
-  if (!Number.isSafeInteger(r.nr) || r.nr < 1 || r.nr >= volgend || eerder(r.nr)) return 'nr';
+  /* De nrs lopen op (de kern deelt ze zo uit). vorigeNr is 0 of hoger: een nr van nul of lager valt daarmee ook af.
+     Een klok of gezien voorbij de noodrem zou de hele wachtrij stilleggen; zo'n regel gaat apart. */
+  if (!Number.isSafeInteger(r.nr) || r.nr <= vorigeNr || r.nr >= volgend) return 'nr';
   if (!Number.isSafeInteger(r.klok) || !Number.isSafeInteger(r.gezien) || r.gezien < 0 || r.gezien >= SYNC_HLC_MAX || r.klok >= SYNC_HLC_MAX) return 'klok';
   if (typeof r.blok !== 'string' || r.blok === '' || !Number.isSafeInteger(r.aantal) || r.aantal < 1) return 'blok';
   const h = wachtHandeling(r.h, profiel, eerder, r.gezien);
@@ -4847,22 +4846,18 @@ function wachtRegel(ruw, profiel, eerder, volgend, laatsteEigen) {
   if (h.eigen > laatsteEigen) return 'verwijzing'; // een eigen sleutel boven de laatst verzegelde
   return { nr: r.nr, blok: r.blok, aantal: r.aantal, klok: r.klok, gezien: r.gezien, mal: h.mal, voort: h.voort, eigen: h.eigen, raakt: h.raakt };
 }
-/* De plek van elke regel op zijn nr, per rij regels één keer gemaakt en onthouden (de rij verandert daarna niet). */
-const PLEK_OP_NR = new WeakMap();
-function plekOpNr(regels) {
-  let plek = PLEK_OP_NR.get(regels);
-  if (!plek) { plek = new Map(); for (let i = 0; i < regels.length; i++) plek.set(regels[i].nr, i); PLEK_OP_NR.set(regels, plek); }
-  return plek;
+/* Een regel zoeken op zijn nr (de regels staan op nr): de plek, of -1. */
+function rijZoekGetal(regels, nr) {
+  let a = 0, b = regels.length;
+  while (a < b) { const m = (a + b) >> 1; if (regels[m].nr < nr) a = m + 1; else b = m; }
+  return a < regels.length && regels[a].nr === nr ? a : -1;
 }
 /* Een rij regels nakijken achter de regels die er al zijn, blok voor blok. Geeft { regels, plek, reden }: de regels die kloppen, en
    als er iets niet klopt de plek van het begin van het blok waarin dat zit, met de reden. Een blok is ondeelbaar:
    klopt er één regel niet, of is het blok niet heel, dan valt het hele blok af, met alles erna. */
 function regelsLees(ruwe, profiel, al, volgend, laatsteEigen) {
   const regels = al.slice(), aantal = ruwe.length;
-  /* Zoeken op nr: pas als een regel het vraagt worden de regels die er al waren op nr gezet; de nieuwe komen
-     erbij zodra ze kloppen. */
-  let opNr = null;
-  const eerder = (nr) => { if (!opNr) { opNr = new Map(); for (const r of regels) opNr.set(r.nr, r); } return opNr.get(nr) || null; };
+  const eerder = (nr) => { const i = rijZoekGetal(regels, nr); return i < 0 ? null : regels[i]; };
   let plek = 0;
   while (plek < aantal) {
     const begin = regels.length;
@@ -4870,12 +4865,13 @@ function regelsLees(ruwe, profiel, al, volgend, laatsteEigen) {
     for (let j = 0; j < lengte && !reden; j++) {
       if (plek + j >= aantal) { reden = 'blok'; break; }
       let r;
-      try { r = wachtRegel(ruwe[plek + j], profiel, eerder, volgend, laatsteEigen); } catch (e) { r = 'vorm'; }
+      const vorigeNr = regels.length ? regels[regels.length - 1].nr : 0;
+      try { r = wachtRegel(ruwe[plek + j], profiel, eerder, vorigeNr, volgend, laatsteEigen); } catch (e) { r = 'vorm'; }
       if (typeof r === 'string') { reden = r; break; }
       const eerste = j ? regels[begin] : r;
       if (j === 0) { lengte = r.aantal; if (r.blok !== 'b' + r.nr) reden = 'blok'; }
       else if (r.blok !== eerste.blok || r.aantal !== eerste.aantal || r.klok !== eerste.klok || r.gezien !== eerste.gezien) reden = 'blok';
-      if (!reden) { regels.push(r); if (opNr) opNr.set(r.nr, r); }
+      if (!reden) regels.push(r);
     }
     if (reden) { regels.length = begin; return { regels, plek, reden }; }
     plek += lengte;
@@ -5046,8 +5042,7 @@ function wachtGelezen(w, i, sleutels) {
     if (!d.n.length) return d.s;
     /* Geen dubbelen mogelijk: een verwijzing wordt een eigen sleutel boven de laatst verzegelde, en zo een staat
        er niet als sleutel (wachtSleutels). */
-    const plek = plekOpNr(w.regels);
-    return Object.freeze(d.s.concat(d.n.map((nr) => sleutels[plek.get(nr)] + '.' + p)).sort());
+    return Object.freeze(d.s.concat(d.n.map((nr) => sleutels[rijZoekGetal(w.regels, nr)] + '.' + p)).sort());
   };
   if (m.a === 'volgorde') return merkGelezen({ a: 'volgorde', o: m.o, ids: m.ids, h: hlc, p });
   if (m.a === 'vink') return merkGelezen({ a: 'vink', id: m.id, k: m.k, h: hlc, p });

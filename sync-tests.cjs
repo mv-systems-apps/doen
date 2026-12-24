@@ -2790,6 +2790,12 @@ controle('de wachtrij lezen (AH7, besluit 2 bij opslag deel 2): wat als geheel n
     + '1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:blok:2/1,1:handeling:2/1,1:handeling:2/1,1:verwijzing:2/1,1:vorm:2/1,1:vorm:2/1,1:nr:2/1,1:klok:2/1,1:blok:2/1,1:handeling:2/1,1:verwijzing:2/1'
     + ' | goed5,1:handeling:4/1,1:blok:4/1,1:blok:4/1,1:blok:4/1,1:blok:4/1,1:vorm:4/1,1:vorm:4/1,1:blok:2/1,1:blok:3/1,goed5,1:blok:4/1 | true | true | gebruik | gebruik | gebruik | gebruik | gebruik');
 });
+controle('de nrs van de wachtrij lopen op (AP, review 28): een regel met een nr dat niet hoger is dan dat van de regel ervoor gaat met alles erna apart, ook als het nr verder nergens voorkomt; gaten mogen; een verwijzing naar een eerdere regel vindt die regel ook in een lange wachtrij met gaten, en een verwijzing naar een nr in een gat, naar de regel zelf of naar een latere regel niet', () => {
+  const rij = (nrs) => wLees(wq(nrs.map((n, i) => wr(n, i ? wZ('t' + n) : wN)), 50));
+  const maak = (mis) => wq([wr(1, wN)].concat(Array.from({ length: 40 }, (x, i) => wr(3 + 2 * i, wZ('t' + i, [i === 30 && mis ? '#' + mis : '#' + (1 + 2 * i)])))), 99), lang = maak(0);
+  return gelijk([rij([1, 2, 3]), rij([1, 3, 2]), rij([2, 1]), rij([1, 5, 9]), rij([1, 5, 5]), rij([3, 7, 4, 8]), wLees(lang), wLees(maak(1)), wLees(maak(4)), wLees(maak(63)), wLees(maak(65))].join(' | '),
+    'goed3 | 2:nr:1/2 | 1:nr:1/1 | goed3 | 2:nr:1/2 | 2:nr:2/2 | goed41 | goed41 | 31:verwijzing:10/31 | 31:verwijzing:10/31 | 31:verwijzing:10/31');
+});
 controle('de handeling van een regel geldt in zijn geheel (AH3): alleen de eigenschappen van zijn actie, geen sleutel en geen profiel; niets mag vervallen of worden overgeslagen; een voort alleen bij tekst en alleen voor een tekstveld dat er staat; wat het lezen samenneemt mag', () => {
   const h = (x) => wLees(wq([wr(1, x)], 5));
   return gelijk([h(wN), h({ a: 'nieuw', id: 'abc', s: 'item' }), h({ a: 'nieuw', id: 'abc', s: 'item', v: {}, vt: {} }), h(wZ('x', [])), h(wZ('x', ['5.' + P2, '5.' + P2])), h({ a: 'zet', id: 'abc', v: 'onbekendveld', w: 'x' }), h({ a: 'vink', id: 'abc', k: [['0123abcd', 1, 1], ['0123abcd', 1, 0]] }), h({ a: 'volgorde', o: '0abc', ids: ['abc', 'abc'] }), h({ a: 'noem', id: 'abc', v: 'naam', vt: ['5.' + P2] }),

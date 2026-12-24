@@ -2745,3 +2745,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   fouten van de kern: 1257; de 28 van terugtikken zijn gedraaid. Twee bleven eerst overeind: één wees op een
   overbodig veld in de lijst (weg), voor de ander kwam een test bij. Tussendoor maakte de bouwer een fout bij het
   opschonen (een veld lezen van een item dat er niet is); de bestaande test ving die meteen.
+
+## 18jq — 1352968-003: synckern, de nrs van de wachtrij lopen weer op (24 dec)
+- Review 28, tweede kandidaat voor eenvoud. "Een nr is van één regel, de nrs hoeven niet op te lopen" was er
+  voor het opnieuw uitrekenen en is weg. Een nr moet weer hoger zijn dan dat van de regel ervoor; anders gaat de
+  regel met alles erna apart. Een regel op nr zoeken gaat weer met zoeken in de gesorteerde rij in plaats van
+  met een bijgehouden tabel. Regeltabel 6.25, hoofdstuk AP.
+- De eerste kandidaat (afvinken in één stap) is door de eigenaar naar stap D verwezen; genoteerd in
+  stapA3-vragen.md.
+- Kern en nabouwer geven hetzelfde. 335 controles, goed op vier proefreeksen. Opzettelijke fouten van de kern:
+  1261; de 16 van dit onderdeel zijn gedraaid en gevangen. Bij het opschonen van de lijst gooide de bouwer eerst
+  zes fouten weg die alleen een nieuw aangrijpingspunt nodig hadden; die zijn teruggezet.
