@@ -2984,3 +2984,31 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Voor stap 3b vastgelegd in onedrive-deel3.md: eerst vergelijken met wat er al op OneDrive staat, de oude id
   doorlezen tot het eerste nr dat ontbreekt, en een eenvoudiger weg dan sleutels omzetten in de kern.
 - Tests: opslag-tests 40 controles; opzettelijke fouten 304.
+
+## 18kf — 1352968-012: de nieuwe id (OneDrive stap 5a, deel 3b) (24 dec)
+- De nacontrole van review 34 (review-34b.md): alles dicht.
+- Besloten door de eigenaar (besluit 21): het bestand dat klaarstond wordt hernoemd tot bestand 1 van de nieuwe
+  id, met dezelfde inhoud en tijdstempels. De weg "terugzetten naar wachtend" viel af: ook die moet
+  verwijzingen omzetten in de kern, en raakt meer.
+- Nieuw in de kern (regeltabel AS): voortVerhuis zet in een handeling de verwijzingen naar sleutels van de oude
+  id om naar de nieuwe. Verder verandert de kern niet.
+- Nieuw in de toestelopslag (AR16): toestelNieuweId. In één opdracht: de nieuwe id, de oude id als ander
+  profiel (gelezen tot het bevestigde nr, te lezen tot het hoogste bestand dat er staat), het bestand hernoemd,
+  de wachtrij mee, gestopt uit. Alles wordt eerst uitgerekend en nagekeken.
+- Het plan: wie gestopt is krijgt de stap nieuweId. Stond er een bestand klaar en was de reden de teller, dan
+  gaat dat bestand eerst nog onder de oude id (zonder teller), zodat bekend is of het er al staat.
+- Gevonden bij het bouwen: de kern laat een wachtende regel alleen verwijzen naar sleutels van anderen tot en
+  met zijn "gezien". Na het wisselen zijn de eigen oude sleutels van een ander; gezien gaat daarom mee tot de
+  laatste eigen sleutel.
+- De oude id wordt gelezen tot het laatste bestand dat er staat, niet alleen tot de teller (het geval van de
+  nabouwer uit 18kd).
+- Tests: opslag-tests 43 controles, waaronder twee klonen tot het eind met typen aan dezelfde tekst: beide gaan
+  door, beide en een derde toestel tonen hetzelfde, en er ontstaat geen andere versie door het wisselen.
+- Gevonden door de nabouwer: (1) geen ander toestel zag het laatste bestand van de oude id als diens teller
+  achterliep, want niemand schrijft die teller nog; de schil schrijft hem daarom bij vóór het wisselen (regel in
+  AR16); (2) een laat antwoord van vóór de nieuwe id kon het hernoemde bestand raken; elk antwoord draagt nu de
+  id waaronder het verzoek ging, en een antwoord van een andere id verandert niets. De nabouwer liep ook op de
+  "gezien"-regel vast, onafhankelijk van mij.
+- Opzettelijke fouten: toestelopslag 348, kern (de nieuwe functie en de geraakte uitgangen) 19, alle gevangen.
+  Kern en nabouw (referentie-az) letter voor letter gelijk; bij de nabouwer halen 400 van 400 klonen en 400 van
+  400 teruggezette toestellen het eind, en een lezer toont steeds hetzelfde.

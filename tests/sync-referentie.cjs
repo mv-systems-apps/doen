@@ -2375,7 +2375,14 @@ function toestelVerstuurPlan(toestel, nu) {
     const s = toestel.staat, teller = nr => '{"nr":' + nr + '}';
     // versie 6.40: het bevestigde nr is bestandNr, of bestandNr - 1 als het verzegelde bestand met dat nr apart staat
     const bevestigd = toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr;
-    if (s.gestopt > 0) return Object.freeze({ stap: 'gestopt', reden: s.gestoptReden === 'teller' ? 'teller' : 'ander', nr: s.gestopt });
+    // versie 6.43: gestopt: het verzegelde bestand eerst onder de oude id proberen bij reden teller (zonder teller en
+    // etag: er gaat geen wijzer mee); anders de stap nieuweId met vanaf = het bevestigde nr (stap 3) plus 1
+    if (s.gestopt > 0) {
+      const reden = s.gestoptReden === 'teller' ? 'teller' : 'ander';
+      if (toestel.verzegeld !== null && reden === 'teller') return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst });
+      // het bevestigde nr is hier bestandNr, of één lager als er een verzegeld bestand staat of dat apart ging; nooit onder 0
+      return Object.freeze({ stap: 'nieuweId', reden, nr: s.gestopt, oud: s.profiel, vanaf: Math.max(0, toestel.verzegeld !== null ? s.bestandNr - 1 : bevestigd) + 1 });
+    }
     if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr), etag: s.wijzerEtag });
     if (s.wijzerNr < bevestigd) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
     if (toestel.wachtrij.regels.length === 0) return Object.freeze({ stap: 'niets' });
@@ -2390,6 +2397,10 @@ function toestelVerstuurd(toestel, antwoord) {
     arBaas(toestel, 'toestelVerstuurd');
     if (!isGewoonObject(antwoord) || (antwoord.soort !== 'bestand' && antwoord.soort !== 'teller')) throw fout('gebruik', 'toestelVerstuurd: geen antwoord');
     const s = toestel.staat, uitkomst = antwoord.uitkomst, nat = x => isGeheel(x) && x >= 0, tijd = x => nat(x) && x <= HLC_MAX;
+    // versie 6.43: een antwoord met een profiel dat niet het profiel van het toestel is (een verzoek van vóór de nieuwe id)
+    // verandert niets, na de toets op de vorm (RAAD 298: de vorm is hier soort, uitkomst en bij een bestand het nr; nr en
+    // etag van gezet en de etag van gewijzigd worden bij een ander profiel niet meer nagekeken)
+    const anderProfiel = heeftEigen(antwoord, 'profiel') && antwoord.profiel !== undefined && antwoord.profiel !== s.profiel;
     // de meting (versie 6.40): alleen bij gemaakt of gezet, met een tijdOneDrive en een klok die veilige gehele getallen
     // van 0 tot en met de hoogste hlc zijn; en hij telt ook niet als de kern met de nieuwe correctie de sleutels van wat
     // wacht niet kan maken. Dat wordt hier eerst geprobeerd, vóór er iets verandert: er wordt nooit gegooid om de meting.
@@ -2398,9 +2409,10 @@ function toestelVerstuurd(toestel, antwoord) {
     const metCorrectie = zet => { if (meting === null || meting === s.correctie) return; zet.push(['staat', 'correctie', meting]); };
     if (antwoord.soort === 'bestand') {
       if (!isGeheel(antwoord.nr) || !['gemaakt', 'gelijk', 'anders', 'mislukt'].includes(uitkomst)) throw fout('gebruik', 'toestelVerstuurd: het antwoord op een bestand klopt niet');
+      if (anderProfiel) return Object.freeze({ schrijf: null });
       if (toestel.verzegeld === null || toestel.verzegeld.nr !== antwoord.nr || uitkomst === 'mislukt') return Object.freeze({ schrijf: null }); // een laat of dubbel antwoord, of mislukt
-      if (uitkomst === 'anders') { // versie 6.42: gestopt op het nr en gestoptReden op ander, alleen als er nog niet gestopt is (het eerste nr en de eerste reden blijven)
-        const zetA = []; if (s.gestopt === 0) { s.gestopt = antwoord.nr; s.gestoptReden = 'ander'; zetA.push(['staat', 'gestopt', s.gestopt], ['staat', 'gestoptReden', 'ander']); }
+      if (uitkomst === 'anders') { // versie 6.43: gestopt op het nr en gestoptReden op ander, ook als er al gestopt was (het bestand dat klaarstaat is dan zeker niet gepubliceerd)
+        const zetA = []; if (s.gestopt !== antwoord.nr) { s.gestopt = antwoord.nr; zetA.push(['staat', 'gestopt', s.gestopt]); } if (s.gestoptReden !== 'ander') { s.gestoptReden = 'ander'; zetA.push(['staat', 'gestoptReden', 'ander']); }
         return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zetA, []) }); }
       // gemaakt en gelijk: wat toestelBevestigd doet; bij gemaakt met de meting, in dezelfde opdracht
       const zet = []; metCorrectie(zet);
@@ -2410,6 +2422,7 @@ function toestelVerstuurd(toestel, antwoord) {
       return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, [['verzegeld', 'bestand']]) });
     }
     if (uitkomst !== 'gezet' && uitkomst !== 'gewijzigd' && uitkomst !== 'mislukt') throw fout('gebruik', 'toestelVerstuurd: het antwoord op een teller klopt niet');
+    if (anderProfiel) return Object.freeze({ schrijf: null });
     if (uitkomst === 'mislukt') return Object.freeze({ schrijf: null });
     if (uitkomst === 'gewijzigd') {
       // versie 6.41 (AR15): de voorwaarde hield niet. Noemt ruw een nr boven bestandNr: gestopt wordt dat nr; anders
@@ -2428,6 +2441,81 @@ function toestelVerstuurd(toestel, antwoord) {
     // versie 6.40: wijzerNr wordt het hoogste van wat er stond en het nr van het antwoord (een laat antwoord zet hem niet terug)
     if (antwoord.nr > s.wijzerNr) { s.wijzerNr = antwoord.nr; zet.push(['staat', 'wijzerNr', s.wijzerNr]); }
     if (s.wijzerEtag !== antwoord.etag) { s.wijzerEtag = antwoord.etag; zet.push(['staat', 'wijzerEtag', s.wijzerEtag]); }
+    return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []) });
+  });
+}
+// AS (versie 6.43): verwijzingen verhuizen naar een nieuwe id. Geeft een nieuwe handeling in dezelfde ruwe vorm.
+// RAAD 293: fouten als { fout, oorzaak } zoals de wachtrij- en toestelfuncties. RAAD 294: valt er in de hele handeling
+// niets om te zetten, dan is de uitkomst gelijk aan de handeling (ook de volgorde in de rijen); anders wordt elke rij
+// waarin iets is omgezet geordend (eerst alles zonder #, oplopend als tekst en elk één keer, dan de # in hun oude
+// volgorde) en blijft een rij waarin niets is omgezet zoals hij was. RAAD 295: een rij met een element dat geen tekst
+// is, is "een vt van een onverwachte soort" en blijft letterlijk.
+function voortVerhuisKern(handeling, van, naar, hlcSet) {
+  const los = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+  const omRij = rij => {
+    if (!Array.isArray(rij) || !rij.every(isTekst)) return los(rij);
+    let iets = false;
+    const om = rij.map(t => { if (t.startsWith('#')) return t; const i = t.indexOf('.'); if (i < 1 || t.slice(i + 1) !== van) return t; const hlc = Number(t.slice(0, i)); if (!isGeheel(hlc) || String(hlc) !== t.slice(0, i) || !hlcSet.has(hlc)) return t; iets = true; return hlc + '.' + naar; });
+    if (!iets) return rij.slice();
+    return [...new Set(om.filter(t => !t.startsWith('#')))].sort(opTekst).concat(om.filter(t => t.startsWith('#')));
+  };
+  const uit = {};
+  for (const n of Object.keys(handeling)) {
+    if (n !== 'vt') { uit[n] = los(handeling[n]); continue; }
+    const vt = handeling.vt;
+    if (handeling.a === 'zet' || handeling.a === 'noem') uit.vt = omRij(vt);
+    else if (handeling.a === 'nieuw' && isGewoonObject(vt)) { uit.vt = {}; for (const veld of Object.keys(vt)) uit.vt[veld] = omRij(vt[veld]); }
+    else uit.vt = los(vt);
+  }
+  return uit;
+}
+function voortVerhuis(handeling, van, naar, hlcs) {
+  return alsUitkomst(() => {
+    if (!isGewoonObject(handeling) || !profielGeldig(van) || !profielGeldig(naar) || !Array.isArray(hlcs) || !hlcs.every(isGeheel)) throw fout('gebruik', 'voortVerhuis: de handeling, van, naar of hlcs klopt niet');
+    return voortVerhuisKern(handeling, van, naar, new Set(hlcs));
+  });
+}
+// AR16 (versie 6.43): het toestel gaat verder onder een nieuwe id; alleen de baas. Alles wordt eerst uitgerekend en
+// nagekeken; pas daarna verandert het toestel.
+function toestelNieuweId(toestel, keuze) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelNieuweId');
+    const s = toestel.staat, oud = s.profiel;
+    if (!isGewoonObject(keuze)) throw fout('gebruik', 'toestelNieuweId: geen keuze');
+    const naar = keuze.profiel, reden = s.gestoptReden === 'teller' ? 'teller' : 'ander';
+    if (s.gestopt === 0) throw fout('gebruik', 'toestelNieuweId: er is niet gestopt');
+    if (toestel.verzegeld !== null && reden === 'teller') throw fout('gebruik', 'toestelNieuweId: het verzegelde bestand moet eerst geprobeerd worden');
+    if (!profielGeldig(naar) || naar === oud || toestel.gelezen.has(naar) || !isGeheel(keuze.hoogste) || keuze.hoogste < 0 || !isTekst(keuze.etag)) throw fout('gebruik', 'toestelNieuweId: profiel, hoogste of etag klopt niet');
+    // het bevestigde nr: bestandNr, of één lager als er een verzegeld bestand staat of dat apart ging (RAAD 296: nooit onder 0)
+    const bevestigd = Math.max(0, toestel.verzegeld !== null || toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr);
+    const gelezenOud = { nr: bevestigd, tot: Math.max(bevestigd, keuze.hoogste), etag: keuze.etag };
+    // het verzegelde bestand wordt bestand 1 van de nieuwe id, met dezelfde handelingen en hlc's
+    let verzegeld = null, hlcSet = new Set();
+    if (toestel.verzegeld !== null) {
+      const b = JSON.parse(toestel.verzegeld.tekst); hlcSet = new Set(b.hs.map(h => h.h));
+      const staart = '.' + oud;
+      verzegeld = { nr: 1, tekst: JSON.stringify({ f: b.f, rv: b.rv, p: naar, nr: 1, hs: b.hs.map(h => voortVerhuisKern(h, oud, naar, hlcSet)) }),
+        sleutels: toestel.verzegeld.sleutels.map(k => ({ nr: k.nr, sleutel: k.sleutel.endsWith(staart) ? k.sleutel.slice(0, -staart.length) + '.' + naar : k.sleutel })) };
+      if (arVerzegeldLees(verzegeld, { bestandNr: 1, profiel: naar, laatsteEigen: s.laatsteEigen }) === null) throw fout('gebruik', 'toestelNieuweId: het hernoemde bestand leest niet als een geldig verzegeld bestand');
+    }
+    // de wachtrij gaat mee: voortVerhuis over elke handeling, en opnieuw lezen voor de nieuwe id
+    // en gezien wordt het hoogste van wat er stond en laatsteEigen (wat het toestel onder de oude id maakte, heeft het gezien)
+    const regels = toestel.wachtrij.regels.map(r => Object.assign({}, r, { gezien: Math.max(r.gezien, s.laatsteEigen), h: voortVerhuisKern(r.h, oud, naar, hlcSet) }));
+    let lees; try { lees = wachtrijLees(naar, { volgend: toestel.wachtrij.volgend, regels }, s.laatsteEigen); } catch (e) { throw fout('gebruik', 'toestelNieuweId: de wachtrij leest niet onder de nieuwe id', e); }
+    if (!lees.goed || lees.apart !== null || lees.regels.length !== regels.length) throw fout('gebruik', 'toestelNieuweId: de wachtrij leest niet zonder iets apart onder de nieuwe id');
+    const nieuweStaat = Object.assign({}, s, { profiel: naar, bestandNr: verzegeld !== null ? 1 : 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '', gezien: Math.max(s.gezien, s.laatsteEigen) });
+    const gelezen = new Map(toestel.gelezen); gelezen.set(oud, gelezenOud);
+    const proef = { baas: true, staat: nieuweStaat, stand: toestel.stand, wachtrij: { volgend: lees.volgend, regels: lees.regels }, verzegeld, gelezen };
+    try { arBeeld(proef); } catch (e) { throw fout('gebruik', 'toestelNieuweId: het beeld is onder de nieuwe id niet te maken', e); }
+    // tot hier is het toestel niet veranderd
+    const zet = [];
+    for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) if (s[n] !== nieuweStaat[n]) zet.push(['staat', n, nieuweStaat[n]]);
+    zet.push(['gelezen', oud, gelezenOud]);
+    if (verzegeld !== null) zet.push(['verzegeld', 'bestand', verzegeld]);
+    const was = new Map(toestel.wachtrij.regels.map(r => [r.nr, JSON.stringify(r)]));
+    for (const r of lees.regels) if (was.get(r.nr) !== JSON.stringify(r)) zet.push(['wachtrij', r.nr, r]);
+    for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) s[n] = nieuweStaat[n];
+    toestel.gelezen = gelezen; toestel.verzegeld = verzegeld; toestel.wachtrij = proef.wachtrij; toestel.vast.delete(oud);
     return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []) });
   });
 }
@@ -2473,6 +2561,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
-  toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd,
+  toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

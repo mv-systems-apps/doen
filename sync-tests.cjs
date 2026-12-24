@@ -2311,10 +2311,10 @@ controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodr
     foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
   'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
 });
-controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 54 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 55 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
   const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
   for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
-  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [57, 57, 2, 1, 54, 2, 1].join());
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [58, 58, 2, 1, 55, 2, 1].join());
 });
 controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
   const st = LOS.standNieuw();
@@ -3086,7 +3086,29 @@ controle('samenpersen verandert de uitkomst niet (AB, AI9, AJ1): op 150 willekeu
   if (process.env.METING) console.log('      meting 23: samenpersen, de uitkomst: ' + JSON.stringify(tel));
   return (tel.sessies > 80 && tel.opgegaan > 600 && tel.regels > 3 * tel.opgegaan / 2 && tel.tussen > 700 && tel.erboven > 300) || 'te weinig gezien: ' + JSON.stringify(tel);
 });
-const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
+controle('verwijzingen verhuizen naar een nieuwe id (AS): in vt van een zet en een noem, en per veld in vt van een nieuw, wordt een sleutel <hlc>.<van> met de hlc in de rij <hlc>.<naar>; andere sleutels, verwijzingen met # en al het andere blijven; daarna staan de sleutels oplopend als tekst en elk één keer, de #-verwijzingen erachter in hun oude volgorde; zonder vt of zonder iets om te zetten komt dezelfde handeling terug; de gegeven handeling verandert niet; verkeerd gebruik is een fout; de referentie geeft hetzelfde', () => {
+  const V = K.uit.voortVerhuis, N = 'nnnnnnn9', k = (h, p) => h + '.' + p, hlcs = [100, 300, 12];
+  const gevallen = [
+    { a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [k(100, P1), k(200, P1), k(300, P1), '#4', '#2'], h: 400 },
+    { a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [k(12, P1), k(100, P2), k(100, P1)] },
+    { a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [k(100, P1), k(100, N)] },
+    { a: 'noem', id: 'abc', v: 'notitie', vt: ['#1', k(300, P1)] },
+    { a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'A', notitie: 'B' }, vt: { naam: [k(300, P1)], notitie: [k(200, P1)], link: 'geen rij' } },
+    { a: 'nieuw', id: 'abc', s: 'item', v: { naam: 'A' }, vt: [k(100, P1)] },
+    { a: 'zet', id: 'abc', v: 'naam', w: k(100, P1), vt: [k(200, P1)] },
+    { a: 'zet', id: 'abc', v: 'prio', w: 'hoog' },
+    { a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: k(100, P1) },
+    { a: 'vink', id: 'abc', k: [['r', 1, true]], vt: [k(100, P1)] },
+    { a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [k(100, P1) + 'x', ' ' + k(100, P1), 100, null, k(1000, P1)] },
+    { a: 'volgorde', o: 'lsa', ids: [k(100, P1)] },
+    { a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [k(300, P1), 5, k(100, P1)] },
+    { a: 'zet', id: 'abc', v: 'naam', w: 'x', vt: [k(900, P1), k(200, P1), k(200, P1), '#1'] }];
+  const uit = gevallen.map((g) => { const voor = JSON.stringify(g), u = V(g, P1, N, hlcs), r = REF.voortVerhuis ? REF.voortVerhuis(JSON.parse(voor), P1, N, hlcs.slice()) : u;
+    return JSON.stringify(u).split(P1).join('P').split(N).join('N') + (JSON.stringify(g) === voor ? '' : ' GEWIJZIGD') + (JSON.stringify(u) === voor ? (u === g ? ' zelfde' : ' kopie') : '') + (JSON.stringify(r) === JSON.stringify(u) ? '' : ' REF: ' + JSON.stringify(r)); });
+  const fouten = [[null, P1, N, hlcs], [[], P1, N, hlcs], ['x', P1, N, hlcs], [gevallen[0], 'X', N, hlcs], [gevallen[0], P1, 'X', hlcs], [gevallen[0], P1, N, null], [gevallen[0], P1, N, [1.5]], [gevallen[0], P1, N, ['100']], [gevallen[0], P1, N, [2 ** 53]]].map((a) => { try { V.apply(null, a); return 'geen fout'; } catch (e) { return e.soort; } }).join();
+  return gelijk(uit.join('\n') + '\n' + fouten + '\n' + JSON.stringify(V(gevallen[0], P1, N, [])) + (V(gevallen[0], P1, P1, hlcs) === gevallen[0]), '{"a":"zet","id":"abc","v":"naam","w":"x","vt":["100.N","200.P","300.N","#4","#2"],"h":400}\n{"a":"zet","id":"abc","v":"naam","w":"x","vt":["100.bbbbbbb2","100.N","12.N"]}\n{"a":"zet","id":"abc","v":"naam","w":"x","vt":["100.N"]}\n{"a":"noem","id":"abc","v":"notitie","vt":["300.N","#1"]}\n{"a":"nieuw","id":"abc","s":"item","v":{"naam":"A","notitie":"B"},"vt":{"naam":["300.N"],"notitie":["200.P"],"link":"geen rij"}}\n{"a":"nieuw","id":"abc","s":"item","v":{"naam":"A"},"vt":["100.P"]} zelfde\n{"a":"zet","id":"abc","v":"naam","w":"100.P","vt":["200.P"]} zelfde\n{"a":"zet","id":"abc","v":"prio","w":"hoog"} zelfde\n{"a":"zet","id":"abc","v":"naam","w":"x","vt":"100.P"} zelfde\n{"a":"vink","id":"abc","k":[["r",1,true]],"vt":["100.P"]} zelfde\n{"a":"zet","id":"abc","v":"naam","w":"x","vt":["100.Px"," 100.P",100,null,"1000.P"]} zelfde\n{"a":"volgorde","o":"lsa","ids":["100.P"]} zelfde\n{"a":"zet","id":"abc","v":"naam","w":"x","vt":["300.P",5,"100.P"]} zelfde\n{"a":"zet","id":"abc","v":"naam","w":"x","vt":["900.P","200.P","200.P","#1"]} zelfde\ngebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik\n{"a":"zet","id":"abc","v":"naam","w":"x","vt":["100.aaaaaaa1","200.aaaaaaa1","300.aaaaaaa1","#4","#2"],"h":400}false');
+});
+const WACHTEND = ['voortVerhuis', 'sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
   'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij', 'wachtrijPers', 'wachtrijVoort', 'herhaalVolgende', 'wachtrijVorm', 'wachtrijSamenstel'];
