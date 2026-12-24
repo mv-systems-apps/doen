@@ -2395,12 +2395,13 @@ function toestelVerstuurPlan(toestel, nu) {
 function toestelVerstuurd(toestel, antwoord) {
   return alsUitkomst(() => {
     arBaas(toestel, 'toestelVerstuurd');
-    if (!isGewoonObject(antwoord) || (antwoord.soort !== 'bestand' && antwoord.soort !== 'teller')) throw fout('gebruik', 'toestelVerstuurd: geen antwoord');
+    // versie 6.44: profiel (de id waaronder het verzoek ging; een tekst) hoort erbij, anders gebruik
+    if (!isGewoonObject(antwoord) || (antwoord.soort !== 'bestand' && antwoord.soort !== 'teller') || !isTekst(antwoord.profiel)) throw fout('gebruik', 'toestelVerstuurd: geen antwoord');
     const s = toestel.staat, uitkomst = antwoord.uitkomst, nat = x => isGeheel(x) && x >= 0, tijd = x => nat(x) && x <= HLC_MAX;
     // versie 6.43: een antwoord met een profiel dat niet het profiel van het toestel is (een verzoek van vóór de nieuwe id)
     // verandert niets, na de toets op de vorm (RAAD 298: de vorm is hier soort, uitkomst en bij een bestand het nr; nr en
     // etag van gezet en de etag van gewijzigd worden bij een ander profiel niet meer nagekeken)
-    const anderProfiel = heeftEigen(antwoord, 'profiel') && antwoord.profiel !== undefined && antwoord.profiel !== s.profiel;
+    const anderProfiel = antwoord.profiel !== s.profiel;
     // de meting (versie 6.40): alleen bij gemaakt of gezet, met een tijdOneDrive en een klok die veilige gehele getallen
     // van 0 tot en met de hoogste hlc zijn; en hij telt ook niet als de kern met de nieuwe correctie de sleutels van wat
     // wacht niet kan maken. Dat wordt hier eerst geprobeerd, vóór er iets verandert: er wordt nooit gegooid om de meting.
@@ -2490,9 +2491,9 @@ function toestelNieuweId(toestel, keuze) {
     const bevestigd = Math.max(0, toestel.verzegeld !== null || toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr);
     const gelezenOud = { nr: bevestigd, tot: Math.max(bevestigd, keuze.hoogste), etag: keuze.etag };
     // het verzegelde bestand wordt bestand 1 van de nieuwe id, met dezelfde handelingen en hlc's
-    let verzegeld = null, hlcSet = new Set();
+    let verzegeld = null, hlcSet = new Set(), verhuisdHlcs = [];
     if (toestel.verzegeld !== null) {
-      const b = JSON.parse(toestel.verzegeld.tekst); hlcSet = new Set(b.hs.map(h => h.h));
+      const b = JSON.parse(toestel.verzegeld.tekst); verhuisdHlcs = b.hs.map(h => h.h); hlcSet = new Set(verhuisdHlcs);
       const staart = '.' + oud;
       verzegeld = { nr: 1, tekst: JSON.stringify({ f: b.f, rv: b.rv, p: naar, nr: 1, hs: b.hs.map(h => voortVerhuisKern(h, oud, naar, hlcSet)) }),
         sleutels: toestel.verzegeld.sleutels.map(k => ({ nr: k.nr, sleutel: k.sleutel.endsWith(staart) ? k.sleutel.slice(0, -staart.length) + '.' + naar : k.sleutel })) };
@@ -2516,7 +2517,8 @@ function toestelNieuweId(toestel, keuze) {
     for (const r of lees.regels) if (was.get(r.nr) !== JSON.stringify(r)) zet.push(['wachtrij', r.nr, r]);
     for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) s[n] = nieuweStaat[n];
     toestel.gelezen = gelezen; toestel.verzegeld = verzegeld; toestel.wachtrij = proef.wachtrij; toestel.vast.delete(oud);
-    return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []) });
+    // versie 6.44: verhuisd = { van, naar, hlcs }: de oude id, de nieuwe, en de hlc's van het hernoemde bestand (leeg zonder bestand)
+    return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), verhuisd: { van: oud, naar, hlcs: verhuisdHlcs } });
   });
 }
 function toestelStaat(toestel) {

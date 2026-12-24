@@ -3012,3 +3012,18 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Opzettelijke fouten: toestelopslag 348, kern (de nieuwe functie en de geraakte uitgangen) 19, alle gevangen.
   Kern en nabouw (referentie-az) letter voor letter gelijk; bij de nabouwer halen 400 van 400 klonen en 400 van
   400 teruggezette toestellen het eind, en een lezer toont steeds hetzelfde.
+
+## 18kg — 1352969-001: de nieuwe id na review 35 (25 dec)
+- Review 35 (review-35.md): niets blokkerends, twee belangrijke en vijf kleine punten. Hernoemen met dezelfde
+  tijdstempels is veilig: in 300 reeksen weigerde het wisselen nooit, toonde elk toestel hetzelfde en ging
+  niets verloren.
+- Besloten door de eigenaar (besluit 22): na een kloon of een teruggezet toestel kan dezelfde tekst twee keer
+  gepubliceerd zijn; de toestellen tonen dan een andere versie met dezelfde inhoud. Dat wordt aanvaard en bij
+  de schermen verborgen, op de ene plek in de kern die de getoonde versies bepaalt; bij bewaren worden ook de
+  verborgen versies genoemd. Niet bij het wisselen voorkomen. Moet af zijn vóór live.
+- toestelNieuweId geeft nu ook terug wat verhuisd is (van, naar, de hlc's), voor een bewerkscherm dat openstond.
+- Een antwoord moet de id dragen waaronder het verzoek ging; ontbreekt die, dan is dat een fout (een schil die
+  het vergeet valt zo meteen op).
+- Wat er apart staat blijft na het wisselen in het geheugen hetzelfde als na opnieuw laden.
+- Tests: opslag-tests 44 controles (erbij: noem en een nieuw met voort over het wisselen heen; het bekende
+  geval van besluit 22 ligt vast).

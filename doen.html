@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-730P/IsEnRqNMxMoCoTSkg7Kj+5+r2IJBfqHpPOFd7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-jrPfGApnpRnWvIOkVqLWVGJV6xmHaoyz2d/Xio+KK98='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352969-001</div>
   </section>
 </main>
 
@@ -5417,6 +5417,7 @@ function toestelLaad(inhoud, keuze) {
   const t = { baas: !lezen, staat, stand: SK.standNieuw(records), wachtrij, verzegeld, verzegeldHs, laag: null, apart: stond.size };
   t.gelezen = gelezenTot; t.vast = new Set(); // vast: de profielen waarvan het volgende bestand de vorige keer niet kon
   t.sinds = toestelSinds(SK.wachtrijSchrijf(wachtrij).regels); // de klok van de eerste regel die wacht (0: er wacht niets)
+  t.apartSleutels = stond; // wat er apart staat, op sleutel
   t.verzegeldApart = stond.has('verzegeld:' + staat.bestandNr); // het bestand met het laatste nr ging apart en is nooit bevestigd
   toestelWachtlaag(t);
   apart.sort(tekstOrde);
@@ -5511,10 +5512,10 @@ function toestelVerstuurd(toestel, antwoord) {
   const t = toestelVan(toestel, true), s = t.staat, a = toestelObject(antwoord) ? antwoord : {}, heel = (n) => Number.isSafeInteger(n) && n >= 0;
   const bestand = a.soort === 'bestand', zet = [], weg = [];
   const kan = bestand ? ['gemaakt', 'gelijk', 'anders', 'mislukt'] : ['gezet', 'gewijzigd', 'mislukt'];
-  if ((!bestand && a.soort !== 'teller') || kan.indexOf(a.uitkomst) < 0 || (bestand && !Number.isSafeInteger(a.nr)))
-    toestelFout('een antwoord is { soort, uitkomst } van een bestand of de teller');
+  if ((!bestand && a.soort !== 'teller') || kan.indexOf(a.uitkomst) < 0 || (bestand && !Number.isSafeInteger(a.nr)) || typeof a.profiel !== 'string')
+    toestelFout('een antwoord is { soort, uitkomst, profiel } van een bestand of de teller');
   /* Een antwoord op een verzoek van voor een nieuwe id telt niet meer. */
-  if (typeof a.profiel === 'string' && a.profiel !== s.profiel) return Object.freeze({ schrijf: null });
+  if (a.profiel !== s.profiel) return Object.freeze({ schrijf: null });
   const zetStaat = (naam, waarde) => toestelZetStaat(t, zet, naam, waarde);
   let beeld = false;
   /* De meting: de tijd van OneDrive uit het antwoord tegen de klok van het apparaat op dat moment. Hij telt niet
@@ -5654,9 +5655,9 @@ function toestelNieuweId(toestel, keuze) {
   if (verzegeld) zet.push(['verzegeld', 'bestand', verzegeld]);
   for (const naam of TOESTEL_STAAT_ORDE) toestelZetStaat(t, zet, naam, staat[naam]);
   t.gelezen.set(oud, Object.freeze(gelezen)); t.verzegeld = verzegeld ? toestelBevroren(verzegeld) : null; t.verzegeldHs = verzegeldHs; t.wachtrij = u.wachtrij;
-  t.verzegeldApart = false; t.vast.delete(oud);
+  t.verzegeldApart = t.apartSleutels.has('verzegeld:' + s.bestandNr); t.vast.delete(oud);
   toestelWachtlaag(t);
-  return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []) });
+  return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []), verhuisd: toestelBevroren({ van: oud, naar: nieuw, hlcs }) });
 }
 function toestelStaat(toestel) {
   const t = toestelVan(toestel, false), wachtend = SK.wachtrijAantal(t.wachtrij);

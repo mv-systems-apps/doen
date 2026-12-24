@@ -17,7 +17,13 @@ const html = fs.readFileSync(APP, 'utf8');
 const blok = (naam) => (new RegExp('/\\* == blok ' + naam + ' ==\\n[\\s\\S]*?\\*/\\n([\\s\\S]*?)/\\* == einde ' + naam + ' == \\*/').exec(html) || ['', ''])[1];
 const geladen = new Function("'use strict';" + blok('Synckern') + blok('Synctoestel') + '; return { Synckern, Synctoestel };')();
 const SK = geladen.Synckern, ST = geladen.Synctoestel;
-const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld } = ST;
+const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld } = ST;
+/* Een antwoord draagt de id waaronder het verzoek ging. Waar een test die niet noemt, is het de id van het toestel
+   (een lezer of iets dat geen toestel is krijgt het antwoord zoals het is). */
+function toestelVerstuurd(toestel, antwoord) {
+  let profiel; try { profiel = toestelStaat(toestel).profiel; } catch (e) { return ST.toestelVerstuurd(toestel, antwoord); }
+  return ST.toestelVerstuurd(toestel, antwoord !== null && typeof antwoord === 'object' && !Array.isArray(antwoord) && !('profiel' in antwoord) ? Object.assign({ profiel }, antwoord) : antwoord);
+}
 const REF = require('./tests/sync-referentie.cjs');
 
 let goed = 0, fout = 0;
@@ -641,7 +647,30 @@ controle('een nieuwe id na de reden teller (AR13 stap 1, AR16): staat er een bes
   log.push('gebruik:' + nietGestopt + ',' + metBestand + ',' + probeer(lezer, goed) + ',' + fouten + ':' + (voorG === kg.tekst()) + (zicht(s2.t) === z0) + ':' + JSON.stringify(laag.schrijf.zet.filter((z) => z[0] === 'gelezen').map((z) => z[2])) + ':' + toestelStaat(s2.t).profiel);
   return gelijk(log.join(' | '), 'gelijk:["stap","nr","tekst"]>gelijk:false | nieuweIdteller:2 zet staat.profiel,staat.gezien,staat.bestandNr,staat.wijzerNr,staat.wijzerEtag,staat.gestopt,staat.gestoptReden,gelezen.aaaaaaa1 weg :{"nr":2,"tot":3,"etag":ETAG} | true | anders:["stap","nr","tekst"]teller3 | andersander2 | nieuweIdander:true1 | achter:{"nr":1}niets | niets:truetrue:{"nr":2,"tot":2,"etag":ETAG} | derde:true{"nr":2} | laat:nullfalsenull | gebruik:gebruik,gebruiktrue,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik:truetrue:[{"nr":1,"tot":1,"etag":"e"}]:nnnnnnn9');
 });
-controle('twee klonen tot het eind (AR16, eigenschap i): met tikken, typen aan dezelfde tekst, mislukte en zoekgeraakte antwoorden; wie stopt neemt een nieuwe id en gaat door; de tekst van een bestand op OneDrive verandert nooit en geen wijzer wijst voorbij een bestand; aan het eind zijn beide klaar, tonen beide en een derde toestel hetzelfde, staat elk getikt item er, en heeft geen tekst een andere versie die alleen door het wisselen kwam (een derde toestel ziet er evenveel als het toestel zelf)', () => {
+controle('de nieuwe id na review 35 (AR14, AR16): een antwoord zonder profiel is een fout; toestelNieuweId zegt wat verhuisd is (van, naar, de hlc\'s van het hernoemde bestand; bevroren); een noem en een nieuw met een voort naar het bestand dat klaarstond verhuizen mee; stond er een verzegeld bestand apart, dan zegt het plan na het wisselen hetzelfde als na opnieuw laden; bekend (besluit 22): ontstaat de kloon terwijl er tekst wacht, dan tonen alle toestellen daarna dezelfde tekst met één andere versie die gelijk is', () => {
+  const log = [], probeer = (f) => { try { f(); return 'geen fout'; } catch (e) { return e.soort; } };
+  const w = winkel(), a = venster(w), d = w.drive; a.open(); a.tik([nieuw('abc')]); for (let n = 0; n < 4; n++) a.stuur();
+  log.push([{ soort: 'teller', uitkomst: 'mislukt' }, { soort: 'teller', uitkomst: 'mislukt', profiel: 5 }, { soort: 'bestand', nr: 1, uitkomst: 'mislukt' }].map((x) => probeer(() => ST.toestelVerstuurd(a.t, x))).join() + ':' + probeer(() => ST.toestelVerstuurd(a.t, { soort: 'teller', uitkomst: 'mislukt', profiel: P1 })));
+  const wk = kloon(w), b = venster(wk); b.open(); b.klok += 500; a.tik([nieuw('aaa')]); for (let n = 0; n < 4; n++) a.stuur();
+  b.tik([nieuw('bbb')]); b.stuur(); const beeld = toestelBeeld(b.t), vt = SK.wachtrijVoort(beeld.wachtrij, beeld.klokstand, SK.voortBijOpenen(SK.recordVan(beeld.stand, beeld.laag, 'bbb'), 'naam'));
+  b.tik([{ a: 'noem', id: 'bbb', v: 'naam', vt }]); b.tik([{ a: 'nieuw', id: 'bbb', s: 'item', v: { naam: 'Opnieuw' }, vt: { naam: vt } }]); b.stuur();
+  const kn = { profiel: 'nnnnnnn8', hoogste: 2, etag: d.wijzers.get(P1).etag }, u = toestelNieuweId(b.t, kn); wk.voer(u.schrijf); if (b.r) REF.toestelNieuweId(b.r, kopie(kn)); const hs = JSON.parse(wk.verzegeld.get('bestand').tekst).hs.map((h) => h.h);
+  log.push(JSON.stringify(u.verhuisd).replace(/\d{13}/g, 'H') + ':' + (JSON.stringify(u.verhuisd.hlcs) === JSON.stringify(hs)) + [u, u.verhuisd, u.verhuisd.hlcs].every(Object.isFrozen) + ':' + JSON.stringify(Array.from(wk.wachtrij.values()).map((r) => r.h.vt)).replace(/\d{13}/g, 'H'));
+  b.metId = true; for (let n = 0; n < 6; n++) { b.stuur(); b.ronde(); } for (let n = 0; n < 3; n++) a.ronde(); log.push(b.stap.stap + ':' + (zicht(a.t) === zicht(b.t)) + ':' + versies(a.t, 'bbb') + '=' + versies(b.t, 'bbb'));
+  /* Een verzegeld bestand dat apart ging, over het wisselen heen. */
+  const wa = winkel(), c = venster(wa); c.open(); c.tik([nieuw('abc')]); c.stuur(); wa.verzegeld.set('bestand', { nr: 1, tekst: 'kapot', sleutels: [] }); const c2 = toestelLaad(wa.inhoud(), { profiel: P1, venster: 'vc' }); wa.voer(c2.schrijf);
+  const g = toestelOpgehaald(c2.toestel, { wijzers: [{ profiel: P1, etag: 'x', ruw: { nr: 5 } }], bestanden: [] }); wa.voer(g.schrijf); const n2 = toestelNieuweId(c2.toestel, { profiel: 'nnnnnnn7', hoogste: 5, etag: 'x' }); wa.voer(n2.schrijf);
+  const na = JSON.stringify(toestelVerstuurPlan(c2.toestel, { klok: KT, vers: true })), her = toestelLaad(wa.inhoud(), { profiel: P1, venster: 'vd' }); wa.voer(her.schrijf);
+  log.push('apart:' + na + (na === JSON.stringify(toestelVerstuurPlan(her.toestel, { klok: KT, vers: true }))) + JSON.stringify(wa.gelezen.get(P1)) + JSON.stringify(n2.verhuisd));
+  /* Bekend: de kloon ontstaat terwijl er tekst wacht. */
+  const wb = winkel(), e = venster(wb); e.open(); e.tik([nieuw('abc')]); for (let n = 0; n < 4; n++) e.stuur(); typ(e, 'abc', 'Eerste versie');
+  const wf = kloon(wb), f = venster(wf); f.open(); f.klok += 700; f.metId = true; for (let n = 0; n < 4; n++) e.stuur(); f.tik([nieuw('fff')]); for (let n = 0; n < 8; n++) { f.stuur(); f.ronde(); } for (let n = 0; n < 3; n++) e.ronde();
+  const wz = winkel(); wz.drive = wb.drive; const z = venster(wz, { profiel: P3 }); z.open(); for (let n = 0; n < 3; n++) z.ronde();
+  log.push('bekend:' + [e, f, z].map((v) => versies(v.t, 'abc')).join(' / ') + ':' + (zicht(e.t) === zicht(f.t) && zicht(f.t) === zicht(z.t)));
+  return gelijk(log.join(' | '), 'gebruik,gebruik,gebruik:geen fout | {"van":"aaaaaaa1","naar":"nnnnnnn8","hlcs":[H]}:truetrue:[["H.nnnnnnn8"],{"naam":["H.nnnnnnn8"]}] | niets:true:Opnieuw+0=Opnieuw+0 | apart:{"stap":"niets"}true{"nr":0,"tot":5,"etag":"x"}{"van":"aaaaaaa1","naar":"nnnnnnn7","hlcs":[]} | bekend:Eerste versie+1 / Eerste versie+1 / Eerste versie+1:true');
+});
+
+controle('twee klonen tot het eind (AR16, eigenschap i): met tikken, typen aan dezelfde tekst, mislukte en zoekgeraakte antwoorden; wie stopt neemt een nieuwe id en gaat door; de tekst van een bestand op OneDrive verandert nooit en geen wijzer wijst voorbij een bestand; aan het eind zijn beide klaar, tonen beide en een derde toestel hetzelfde, staat elk getikt item er, en telt elk toestel per tekst evenveel andere versies (de klonen ontstaan hier met een lege wachtrij; met tekst die wacht geldt besluit 22)', () => {
   const r = toeval(ZAAD + 9), tel = { ids: 0, typ: 0, stappen: 0, metBestand: 0 };
   for (let sessie = 0; sessie < 40; sessie++) {
     const w = winkel(), d = w.drive, eerste = venster(w); eerste.open(); eerste.tik([nieuw('abc'), nieuw('abd')]); for (let k = 0; k < 4; k++) eerste.stuur();
