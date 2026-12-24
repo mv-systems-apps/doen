@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-aXhxPGGiDscMuEdDrLhmDyvJU3vCLev0junhnz9F/RA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rpdwqEMCuCYwef88g9iObVaAxBqaeWDHBtLpyqdRmbo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-007</div>
   </section>
 </main>
 
@@ -4972,14 +4972,15 @@ const VOLGORDE_OP = new WeakMap(); // regel met een volgorde → de latere regel
 /* De samengeperste regels van `regels`. `alle` zijn de regels waarin verwijzingen geteld worden: de hele wachtrij,
    ook als alleen het begin wordt samengeperst (samenstellen in delen), zodat een regel waar een latere regel nog
    naar verwijst niet opgaat. */
-function persVan(regels, alle) {
+function wachtrijGeperst(w) {
+  if (w.geperst) return w.geperst;
   const uit = [], stapels = new Map(), verwezen = new Map();
-  for (const r of alle) {
+  for (const r of w.regels) {
     if (!r.voort) continue;
     for (const d of (r.mal.a === 'nieuw' ? r.voort.values() : [r.voort])) for (const nr of d.n) verwezen.set(nr, (verwezen.get(nr) || 0) + 1);
   }
   let volgordes = 0; // hoeveel losse volgordes er sinds de laatste grens zijn; een andere regel aan het eind van uit houdt opnemen zelf tegen
-  for (const r of regels) {
+  for (const r of w.regels) {
     const a = r.mal.a, los = r.aantal === 1;
     if (!los || a === 'volgorde') {
       /* Een blok en een volgorde zijn een grens voor al het andere. Een losse volgorde neemt elke
@@ -5014,11 +5015,7 @@ function persVan(regels, alle) {
     }
     stapel.push(uit.length); stapels.set(id, stapel); uit.push(nu);
   }
-  return uit.filter((r) => r !== null);
-}
-function wachtrijGeperst(w) {
-  if (w.geperst) return w.geperst;
-  w.geperst = { profiel: w.profiel, volgend: w.volgend, regels: persVan(w.regels, w.regels) };
+  w.geperst = { profiel: w.profiel, volgend: w.volgend, regels: uit.filter((r) => r !== null) };
   w.geperst.geperst = w.geperst;
   return w.geperst;
 }
@@ -5159,14 +5156,14 @@ function diepBevroren(x) {
    Geeft { bestand, rest, laatsteEigen, sleutels }:
    - bestand: { f, rv, p, hs } zoals logbestandLees het leest, of null als er niets wacht. De handelingen zijn die
      van de samengeperste regels, met elke verwijzing naar een wachtende regel omgezet naar zijn sleutel.
-   - rest: de wachtrij zonder wat in het bestand staat. Een verwijzing naar een verstuurde regel is er een echte
-     sleutel geworden.
+   - rest: wat er van de samengeperste wachtrij overblijft. Een verwijzing naar een verstuurde regel is er een
+     echte sleutel geworden.
    - laatsteEigen: de hoogste sleutel van het bestand; hoort bij rest.
    - sleutels: per verstuurde regel { nr, sleutel }, voor een scherm of klad dat naar wachtende tekst verwees. Een
      regel die bij het samenpersen in een latere is opgegaan staat er niet in: wie daarop voortbouwde, bouwde voort
      op tekst die niet meer bestaat, en krijgt zo een andere versie in plaats van stil te overschrijven.
-   Een bestand heeft hooguit SYNC_BESTAND_MAX regels van de wachtrij en SYNC_BESTAND_TEKENS tekens aan handelingen,
-   altijd hele blokken; wat er niet in past, blijft in rest voor een volgende ronde. */
+   Een bestand heeft hooguit SYNC_BESTAND_MAX handelingen en SYNC_BESTAND_TEKENS tekens, altijd hele blokken (het
+   eerste blok gaat altijd mee); wat er niet in past, blijft in rest voor een volgende ronde. */
 const SYNC_BESTAND_MAX = 2000, SYNC_BESTAND_TEKENS = 1000000;
 const SYNC_RUW_NAMEN = ['a', 'id', 'o', 's', 'v', 'w', 'k', 'ids', 'vt', 'h']; // de vaste volgorde in een logbestand (L)
 function handelingRuw(h) {
@@ -5180,12 +5177,6 @@ function handelingRuw(h) {
     if (!Object.keys(vt).length) delete uit.vt; else uit.vt = vt;
   }
   return uit;
-}
-/* De laatste blokgrens op of vóór `max` regels (een blok gaat nooit in tweeën); minstens het eerste blok. */
-function blokGrens(regels, max) {
-  let grens = 0;
-  for (let i = 0; i < regels.length && i + regels[i].aantal <= Math.max(max, regels[0].aantal); i += regels[i].aantal) grens = i + regels[i].aantal;
-  return grens;
 }
 /* Een regel van de rest: elke verwijzing naar een verstuurde regel wordt de sleutel die die regel kreeg. */
 function restRegel(r, hlcOpNr, profiel) {
@@ -5205,23 +5196,26 @@ function wachtrijSamenstel(wachtrij, klokstand) {
   const w = moetWachtrij(wachtrij), k = gewoonObject(klokstand) ? klokstand : {};
   if (w.isGeperst) syncFout('gebruik', 'samenstellen gaat over de wachtrij zelf, niet over de samengeperste');
   if (k.tijdOneDrive === undefined || k.tijdOneDrive === null) syncFout('gebruik', 'samenstellen vraagt de tijd van OneDrive');
-  const p = w.profiel, alle = w.regels, uit = (bestand, rest, laatsteEigen, sleutels) => Object.freeze({ bestand, rest, laatsteEigen, sleutels });
-  if (!alle.length) { wachtSleutels(alle, klokstand); return uit(null, wachtrij, klokstand.laatsteEigen, SYNC_LEEG); }
-  let tot = alle.length > SYNC_BESTAND_MAX ? blokGrens(alle, SYNC_BESTAND_MAX) : alle.length, deel, hlcs, tekst;
-  for (;;) {
-    deel = tot === alle.length ? wachtrijGeperst(w).regels : persVan(alle.slice(0, tot), alle);
-    hlcs = wachtSleutels(deel, klokstand);
-    const bron = { profiel: p, regels: deel };
-    tekst = JSON.stringify(deel.map((r, i) => handelingRuw(wachtGelezen(bron, i, hlcs))));
-    const minder = blokGrens(alle, tot >> 1);
-    if (tekst.length <= SYNC_BESTAND_TEKENS || minder >= tot) break;
-    tot = minder;
+  const p = w.profiel, uit = (bestand, rest, laatsteEigen, sleutels) => Object.freeze({ bestand, rest, laatsteEigen, sleutels });
+  if (!w.regels.length) { wachtSleutels(w.regels, klokstand); return uit(null, wachtrij, klokstand.laatsteEigen, SYNC_LEEG); }
+  /* De hele wachtrij samengeperst (onthouden), met de sleutels die de wachtlaag ook toont. Van voren gaan hele
+     blokken mee tot het bestand vol is; het eerste blok gaat altijd mee. Elke handeling wordt één keer tekst. */
+  const pers = wachtrijGeperst(w).regels, hlcs = wachtSleutels(pers, klokstand), bron = { profiel: p, regels: pers }, delen = [];
+  let tot = 0, tekens = 1;
+  while (tot < pers.length) {
+    const eind = tot + pers[tot].aantal, stuk = [];
+    let erbij = 0;
+    for (let i = tot; i < eind; i++) { const t = JSON.stringify(handelingRuw(wachtGelezen(bron, i, hlcs))); stuk.push(t); erbij += t.length + 1; }
+    if (tot && (eind > SYNC_BESTAND_MAX || tekens + erbij > SYNC_BESTAND_TEKENS)) break;
+    for (const t of stuk) delen.push(t);
+    tekens += erbij; tot = eind;
   }
-  const hlcOpNr = new Map(deel.map((r, i) => [r.nr, hlcs[i]]));
-  const rest = tot === alle.length ? [] : alle.slice(tot).map((r) => restRegel(r, hlcOpNr, p));
-  const sleutels = Object.freeze(deel.map((r, i) => Object.freeze({ nr: r.nr, sleutel: hlcs[i] + '.' + p })));
-  const bestand = diepBevroren({ f: SYNC_FORMAAT, rv: SYNC_REGELVERSIE, p, hs: JSON.parse(tekst) });
-  return uit(bestand, wachtrijKaart(p, w.volgend, rest), hlcs[hlcs.length - 1], sleutels);
+  const hlcOpNr = new Map();
+  for (let i = 0; i < tot; i++) hlcOpNr.set(pers[i].nr, hlcs[i]);
+  const rest = pers.slice(tot).map((r) => restRegel(r, hlcOpNr, p));
+  const sleutels = Object.freeze(pers.slice(0, tot).map((r, i) => Object.freeze({ nr: r.nr, sleutel: hlcs[i] + '.' + p })));
+  const bestand = diepBevroren({ f: SYNC_FORMAAT, rv: SYNC_REGELVERSIE, p, hs: JSON.parse('[' + delen.join(',') + ']') });
+  return uit(bestand, wachtrijKaart(p, w.volgend, rest), hlcs[tot - 1], sleutels);
 }
 /* -- einde binnen de Synckern -- */
 return Object.freeze({

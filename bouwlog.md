@@ -2801,3 +2801,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   bij 2.000 wachtende regels: 1,3 ms.
 - 339 controles (vier nieuw). Opzettelijke fouten van de kern: 49 nieuw voor samenstellen; die en de 64 van
   samenpersen zijn gedraaid.
+
+## 18ju — 1352968-007: synckern, samenstellen eenvoudiger na review 30 (24 dec)
+- Review 30 (onafhankelijk, uitgebreid; verslag in het ontwerp, review-30.md): niets blokkerends, vier belangrijke
+  en negen kleine punten. Oordeel: stabiel genoeg om op door te bouwen.
+- Besluit 19 (keuze A van de eigenaar, I4): eerst de hele wachtrij samenpersen, dan één keer knippen. De lus met
+  halveren, de blokgrens en het samenpersen van een deel zijn weg; het samenpersen is weer één functie. De grens
+  is 2.000 handelingen en 1.000.000 tekens; het eerste blok gaat altijd mee; de rest staat samengeperst.
+- Bijvangst: het bestand krijgt de sleutels die de wachtlaag met de tijd van OneDrive toont. Bij een teruggezette
+  klok maakt de plek van de knip niet meer uit (AQ11 bijgewerkt; het blijft bekend dat het andere toestel dan kan
+  winnen, zonder verlies).
+- I1: de wilde proef draait ook met kleine grenzen (de kern een tweede keer geladen met andere getallen), zodat
+  de knip ruim duizend keer per reeks valt, herhaald tot de wachtrij leeg is, en met een klok die terugspringt of
+  voorloopt. Kern en nabouwer geven ook dan letter voor letter hetzelfde.
+- I2: tests erbij voor tekens tegenover bytes, de grens precies op het teken, de weigering bij een oude
+  laatsteEigen via samenstellen, bevroren in het lege geval en een noem in de rest.
+- I3 (voor de opslaglaag): met automatisch bewaren mag de wachtrij op het toestel niet met een hele notitie per
+  bewaring groeien; meenemen in het ontwerp van die stap.
+- Regeltabel 6.31. 339 controles. Opzettelijke fouten voor samenstellen: 56 (was 49).
