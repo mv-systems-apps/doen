@@ -62,7 +62,10 @@ function drive() {
   d.teksten = new Map();
   d.maak = (p, nr, tekst) => { const sleutel = p + '/' + nr; if (d.teksten.has(sleutel)) return d.teksten.get(sleutel) === tekst ? 'gelijk' : 'anders';
     d.teksten.set(sleutel, tekst); if (!d.logs.has(p)) d.logs.set(p, []); d.logs.get(p)[nr - 1] = JSON.parse(tekst); return 'gemaakt'; };
-  d.zetTeller = (p, tekst) => { const etag = 'e' + (++d.teller); d.wijzers.set(p, { etag, ruw: JSON.parse(tekst) }); return etag; };
+  /* De wijzer schrijven met een voorwaarde: alleen als hij nog de eTag heeft die de schrijver kent ('' = hij bestaat
+     nog niet). Anders krijgt de schrijver terug wat er staat. */
+  d.zetTeller = (p, tekst, kent) => { const nu = d.wijzers.get(p); if ((nu ? nu.etag : '') !== kent) return { gewijzigd: true, etag: nu.etag, ruw: kopie(nu.ruw) };
+    const etag = 'e' + (++d.teller); d.wijzers.set(p, { etag, ruw: JSON.parse(tekst) }); return { etag }; };
   return d;
 }
 function winkel() {
@@ -131,8 +134,9 @@ function venster(w, keuze) {
     if (p.stap === 'samenstel') { const u = beide('samenstellen', () => toestelSamenstel(v.t, p.tijdOneDrive), () => REF.toestelSamenstel(v.r, p.tijdOneDrive), zelf, zijn); v.laatste = u; return w.voer(u.schrijf); }
     if (p.stap !== 'bestand' && p.stap !== 'teller') return true;
     const hoe = l[p.stap] || 'goed', meting = { tijdOneDrive: v.klok - (v.scheef || 0), klok: v.klok }; let a = { soort: p.stap, nr: p.nr, uitkomst: 'mislukt' };
-    if (hoe !== 'weg') { const uit = p.stap === 'bestand' ? d.maak(eigen, p.nr, p.tekst) : d.zetTeller(eigen, p.tekst);
-      if (hoe !== 'zoek') a = p.stap === 'bestand' ? Object.assign({ soort: 'bestand', nr: p.nr, uitkomst: uit }, uit === 'gemaakt' ? meting : {}) : Object.assign({ soort: 'teller', nr: p.nr, uitkomst: 'gezet', etag: uit }, meting); }
+    if (hoe !== 'weg') { const uit = p.stap === 'bestand' ? d.maak(eigen, p.nr, p.tekst) : d.zetTeller(eigen, p.tekst, p.etag);
+      if (hoe !== 'zoek') a = p.stap === 'bestand' ? Object.assign({ soort: 'bestand', nr: p.nr, uitkomst: uit }, uit === 'gemaakt' ? meting : {})
+        : uit.gewijzigd ? { soort: 'teller', uitkomst: 'gewijzigd', etag: uit.etag, ruw: uit.ruw } : Object.assign({ soort: 'teller', nr: p.nr, uitkomst: 'gezet', etag: uit.etag }, meting); }
     v.antwoord = a; const u = beide('een antwoord', () => toestelVerstuurd(v.t, a), () => REF.toestelVerstuurd(v.r, kopie(a)), zelf, zijn); v.opdracht = u.schrijf; return w.voer(u.schrijf); };
   /* Bestanden van andere profielen neerzetten en ophalen. */
   v.haal = (bestanden) => { for (const b of bestanden) w.drive.publiceer(b.p, b.hs); return v.ronde(); };
@@ -159,12 +163,12 @@ controle('het pad van een tik tot in de laag (AR5 tot AR8): een tik schrijft all
   const s2 = toestelSamenstel(v.t, KT + 90000), t3 = toestelTik(v.t, { handelingen: [zet('abc', 'kleur', 'groen')], klok: KT + 3000 }); stap('tik ' + opdrachtTekst(t3.schrijf), w.voer(t3.schrijf));
   const b = toestelBevestigd(v.t); stap('bevestigd ' + opdrachtTekst(b.schrijf), w.voer(b.schrijf));
   const f2 = Object.assign(bestandVan(P2, [Object.assign(nieuw('abd'), { h: KT + 500 }), Object.assign(zet('abc', 'fav', '1'), { h: KT + 600 })]), { nr: 1 });
-  const binnen = { wijzers: [{ profiel: P2, etag: 'e1', ruw: { nr: 1 } }, { profiel: P1, etag: 'e2', ruw: { nr: 9 } }, { profiel: P3, etag: 'e3', ruw: 'kapot' }],
+  const binnen = { wijzers: [{ profiel: P2, etag: 'e1', ruw: { nr: 1 } }, { profiel: P1, etag: 'e2', ruw: { nr: 1 } }, { profiel: P3, etag: 'e3', ruw: 'kapot' }],
     bestanden: [{ profiel: P2, nr: 1, bestand: f2, hashKlopt: true, gemaakt: KT + 9e9 }, { profiel: P1, nr: 1, bestand: Object.assign(bestandVan(P1, [Object.assign(nieuw('abe'), { h: 5 })]), { nr: 1 }), hashKlopt: true, gemaakt: KT + 9e9 }] };
   const o = toestelOpgehaald(v.t, binnen);
   stap('opgehaald ' + opdrachtTekst(o.schrijf) + ' gemeld ' + o.gemeld.map((g) => g.profiel === P3 && g.nr + g.reden).join(), w.voer(o.schrijf));
   const bestand = JSON.parse(s1.bestand.tekst);
-  return gelijk(log.join('\n') + '\n' + [s1.bestand.nr, bestand.hs.map((h) => h.a + ' ' + h.id + (h.v && h.a === 'zet' ? '.' + h.v : '')).join(), s2.bestand === s1.bestand, s2.schrijf, s1.bestand.sleutels.length, [s1, s1.bestand, s1.bestand.sleutels, b, o, o.overgeslagen, t1].every(Object.isFrozen), zicht(v.t)].join(' // '), 'open:true:true:0,false,0,aaaaaaa1\ntik 1 zet staat.volgend,wachtrij.1,wachtrij.2 weg :true:true:2,false,0,aaaaaaa1\ntik 1 zet staat.volgend,wachtrij.3 weg :true:true:3,false,0,aaaaaaa1\nstel 1 zet staat.laatsteEigen,staat.bestandNr,verzegeld.bestand weg wachtrij.1,wachtrij.2,wachtrij.3:true:true:0,true,0,aaaaaaa1\ntik 1 zet staat.volgend,wachtrij.4 weg :true:true:1,true,0,aaaaaaa1\nbevestigd 1 zet laag.abc weg verzegeld.bestand:true:true:1,false,0,aaaaaaa1\nopgehaald 1 zet staat.gezien,laag.abc,laag.abd,gelezen.bbbbbbb2 weg  gemeld 0wijzer:true:true:1,false,0,aaaaaaa1\n1 // nieuw abc,zet abc.prio,zet abc.prio // true //  // 3 // true // abc{fav="1",kleur="groen",lijst="lsa",naam="Actie abc",prio="",soort="item"}\nabd{lijst="lsa",naam="Actie abd",soort="item"}');
+  return gelijk(log.join('\n') + '\n' + [s1.bestand.nr, bestand.hs.map((h) => h.a + ' ' + h.id + (h.v && h.a === 'zet' ? '.' + h.v : '')).join(), s2.bestand === s1.bestand, s2.schrijf, s1.bestand.sleutels.length, [s1, s1.bestand, s1.bestand.sleutels, b, o, o.overgeslagen, t1].every(Object.isFrozen), zicht(v.t)].join(' // '), 'open:true:true:0,false,0,aaaaaaa1\ntik 1 zet staat.volgend,wachtrij.1,wachtrij.2 weg :true:true:2,false,0,aaaaaaa1\ntik 1 zet staat.volgend,wachtrij.3 weg :true:true:3,false,0,aaaaaaa1\nstel 1 zet staat.laatsteEigen,staat.bestandNr,verzegeld.bestand weg wachtrij.1,wachtrij.2,wachtrij.3:true:true:0,true,0,aaaaaaa1\ntik 1 zet staat.volgend,wachtrij.4 weg :true:true:1,true,0,aaaaaaa1\nbevestigd 1 zet laag.abc weg verzegeld.bestand:true:true:1,false,0,aaaaaaa1\nopgehaald 1 zet staat.gezien,staat.wijzerNr,staat.wijzerEtag,laag.abc,laag.abd,gelezen.bbbbbbb2 weg  gemeld 0wijzer:true:true:1,false,0,aaaaaaa1\n1 // nieuw abc,zet abc.prio,zet abc.prio // true //  // 3 // true // abc{fav="1",kleur="groen",lijst="lsa",naam="Actie abc",prio="",soort="item"}\nabd{lijst="lsa",naam="Actie abd",soort="item"}');
 });
 
 /* == Willekeurige handelingen, met uitval == */
@@ -376,11 +380,11 @@ controle('een bestand dat niet toegepast kan worden (AR8): elke reden stopt dat 
     const u = toestelOpgehaald(v.t, { wijzers: [], bestanden: [geval, { profiel: P3, nr: 1, bestand: { f: 1, rv: 1, p: P3, nr: 1, hs: ander('qq1', uur(9)) }, hashKlopt: true, gemaakt: KT + 9e9 }] }); w.voer(u.schrijf);
     return naam + '=' + (u.gemeld.map((g) => g.profiel === P2 && g.nr + g.reden).join() || 'toegepast') + ':' + (w.gelezen.has(P2) ? w.gelezen.get(P2).nr + '/' + w.gelezen.get(P2).tot : 0) + (w.gelezen.get(P3).nr === 1 && zicht(v.t).indexOf('qq1{') !== -1 ? '' : ' P3 MIST'); }).join(' | '), 'goed=toegepast:1/1 | ontbreekt=1ontbreekt:0 | hash=1hash:0 | hash als er geen staat=1hash:0 | vorm=1vorm:0 | vorm: geen object=1vorm:0 | bijwerken: formaat=1bijwerken:0 | bijwerken: regelversie=1bijwerken:0 | bijwerken: actie=1bijwerken:0 | profiel=1profiel:0 | nr=1nr:0 | nr ontbreekt=1nr:0 | klok=1klok:0 | klok net goed=toegepast:1/1 | klok: geen maakmoment=1klok:0 | klok: maakmoment als tekst=1klok:0 | klok: maakmoment geen getal=1klok:0 | klok: oneindig=1klok:0 | klok middenin=1klok:0 | hash: 1 is niet waar=1hash:0 | hash voor vorm=1hash:0 | vorm voor profiel=1vorm:0 | bijwerken voor profiel=1bijwerken:0 | profiel voor nr=1profiel:0 | nr voor klok=1nr:0 | vervallen veld=toegepast:1/1 | niet oplopend=toegepast:1/1');
 });
-controle('de wijzers (AR8, AR12): een wijzer die niet klopt wordt gemeld en de volgende ronde opnieuw gelezen; een wijzer met een lager nr dan gelezen zet niets terug; het eigen profiel, een ongeldige naam en een tweede keer hetzelfde profiel in de lijst tellen niet; een lager nr in de bestanden wordt overgeslagen; een nr dat geen geheel getal is telt niet; een wijzer die niets verandert schrijft niets; een wijzer met een nr onder nul, een nr dat geen geheel getal is of een eTag die geen tekst is klopt niet; van twee wijzers van hetzelfde profiel geldt de laatste, van twee bestanden met hetzelfde nr de eerste; wat gemeld wordt staat op profiel', () => {
+controle('de wijzers (AR8, AR12): een wijzer die niet klopt wordt gemeld en de volgende ronde opnieuw gelezen; een wijzer met een lager nr dan gelezen zet niets terug; een ongeldige naam en een tweede keer hetzelfde profiel in de lijst tellen niet; de eigen wijzer wordt gelezen zolang zijn eTag anders is dan het toestel hem kent, zonder bestanden; een lager nr in de bestanden wordt overgeslagen; een nr dat geen geheel getal is telt niet; een wijzer die niets verandert schrijft niets; een wijzer met een nr onder nul, een nr dat geen geheel getal is of een eTag die geen tekst is klopt niet; van twee wijzers van hetzelfde profiel geldt de laatste, van twee bestanden met hetzelfde nr de eerste; wat gemeld wordt staat op profiel', () => {
   const w = winkel(), v = venster(w), d = w.drive; v.open();
   for (let n = 1; n <= 3; n++) d.publiceer(P2, ander('p2' + n, uur(n)));
   v.ronde(); const lijst = [{ naam: P2 + '.json', etag: 'nieuw' }, { naam: P2 + '.json', etag: 'dubbel' }, { naam: P1 + '.json', etag: 'eigen' }, { naam: 'X.json', etag: 'x' }, { naam: P3 + '.txt', etag: 'x' }, { naam: P3 + '.json', etag: 'drie' }, { naam: 5 }, null, { naam: 'ddddddd4.json' }];
-  const p1 = toestelOphaalPlan(v.t, lijst, []), kapot = [{ profiel: P2, etag: 'nieuw', ruw: { nr: 1 } }, { profiel: P3, etag: 'drie', ruw: { nr: '4' } }, { profiel: P1, etag: 'eigen', ruw: { nr: 9 } }, { profiel: 'X', etag: 'x', ruw: { nr: 9 } }, null];
+  const p1 = toestelOphaalPlan(v.t, lijst, []), kapot = [{ profiel: P2, etag: 'nieuw', ruw: { nr: 1 } }, { profiel: P3, etag: 'drie', ruw: { nr: '4' } }, { profiel: P1, etag: 'eigen', ruw: { nr: 0 } }, { profiel: 'X', etag: 'x', ruw: { nr: 9 } }, null];
   const p2 = toestelOphaalPlan(v.t, lijst, kapot), u = toestelOpgehaald(v.t, { wijzers: kapot, bestanden: [{ profiel: P2, nr: 2, bestand: { f: 9 }, hashKlopt: true, gemaakt: KT + 9e9 }, { profiel: P2, nr: 1.5, bestand: null }, { profiel: 'X', nr: 1, bestand: null }, null] }); w.voer(u.schrijf);
   const zelfde = toestelOpgehaald(v.t, { wijzers: [{ profiel: P2, etag: 'nieuw', ruw: { nr: 2 } }], bestanden: [{ profiel: P2, nr: 99.5, bestand: null }] });
   const meer = toestelOpgehaald(v.t, { wijzers: [{ profiel: P3, etag: 'a', ruw: { nr: -1 } }, { profiel: 'ddddddd4', etag: 'b', ruw: { nr: 1.5 } }, { profiel: 'eeeeeee5', etag: 5, ruw: { nr: 1 } }, { profiel: 'fffffff6', etag: 'een', ruw: { nr: 1 } }, { profiel: 'fffffff6', etag: 'twee', ruw: { nr: 7 } }],
@@ -388,7 +392,7 @@ controle('de wijzers (AR8, AR12): een wijzer die niet klopt wordt gemeld en de v
   const dubbel = toestelOphaalPlan(v.t, [{ naam: 'ggggggg7.json', etag: 'x' }], [{ profiel: 'ggggggg7', etag: 'x', ruw: { nr: 1 } }, { profiel: 'ggggggg7', etag: 'x', ruw: { nr: 2 } }]);
   const p3 = toestelOphaalPlan(v.t, lijst, []), andereEtag = toestelOphaalPlan(v.t, lijst, [{ profiel: P3, etag: 'oud', ruw: { nr: 2 } }]);
   return gelijk([JSON.stringify(p1), JSON.stringify(p2), opdrachtTekst(u.schrijf), JSON.stringify(u.gemeld), JSON.stringify(w.gelezen.get(P2)), w.gelezen.has(P3), JSON.stringify(p3), JSON.stringify(andereEtag), [p1, p1.wijzers, p1.bestanden, u, u.gemeld].every(Object.isFrozen),
-    String(zelfde.schrijf) + JSON.stringify(zelfde.gemeld), opdrachtTekst(meer.schrijf), JSON.stringify(meer.gemeld), JSON.stringify([w.gelezen.get(P2), w.gelezen.get('fffffff6')]), dubbel.bestanden.length].join(' // '), '{"wijzers":["bbbbbbb2","ccccccc3"],"bestanden":[]} // {"wijzers":[],"bestanden":[]} // 1 zet gelezen.bbbbbbb2 weg  // [{"profiel":"ccccccc3","nr":0,"reden":"wijzer"}] // {"nr":4,"tot":4,"etag":"nieuw"} // false // {"wijzers":["ccccccc3"],"bestanden":[]} // {"wijzers":["ccccccc3"],"bestanden":[{"profiel":"ccccccc3","nr":1},{"profiel":"ccccccc3","nr":2}]} // true // null[] // 1 zet staat.gezien,laag.p24,gelezen.bbbbbbb2,gelezen.fffffff6 weg  // [{"profiel":"bbbbbbb2","nr":5,"reden":"hash"},{"profiel":"ccccccc3","nr":0,"reden":"wijzer"},{"profiel":"ddddddd4","nr":0,"reden":"wijzer"},{"profiel":"eeeeeee5","nr":0,"reden":"wijzer"}] // [{"nr":4,"tot":4,"etag":"nieuw"},{"nr":0,"tot":7,"etag":"twee"}] // 2');
+    String(zelfde.schrijf) + JSON.stringify(zelfde.gemeld), opdrachtTekst(meer.schrijf), JSON.stringify(meer.gemeld), JSON.stringify([w.gelezen.get(P2), w.gelezen.get('fffffff6')]), dubbel.bestanden.length].join(' // '), '{"wijzers":["aaaaaaa1","bbbbbbb2","ccccccc3"],"bestanden":[]} // {"wijzers":[],"bestanden":[]} // 1 zet staat.wijzerEtag,gelezen.bbbbbbb2 weg  // [{"profiel":"ccccccc3","nr":0,"reden":"wijzer"}] // {"nr":4,"tot":4,"etag":"nieuw"} // false // {"wijzers":["ccccccc3"],"bestanden":[]} // {"wijzers":["ccccccc3"],"bestanden":[{"profiel":"ccccccc3","nr":1},{"profiel":"ccccccc3","nr":2}]} // true // null[] // 1 zet staat.gezien,laag.p24,gelezen.bbbbbbb2,gelezen.fffffff6 weg  // [{"profiel":"bbbbbbb2","nr":5,"reden":"hash"},{"profiel":"ccccccc3","nr":0,"reden":"wijzer"},{"profiel":"ddddddd4","nr":0,"reden":"wijzer"},{"profiel":"eeeeeee5","nr":0,"reden":"wijzer"}] // [{"nr":4,"tot":4,"etag":"nieuw"},{"nr":0,"tot":7,"etag":"twee"}] // 2');
 });
 controle('veel bestanden (AR12): een ronde vraagt er hooguit 200, verdeeld in de volgorde van de profielen; de volgende ronde gaat verder; na drie rondes is alles gelezen', () => {
   const w = winkel(), v = venster(w), d = w.drive, log = []; v.open();
@@ -547,6 +551,63 @@ controle('versturen na review 33 (AR9, AR13, AR14): een meting waarmee de kern g
   return gelijk(log.join(' | '), '1 zet laag.abc weg verzegeld.bestand:0:false:true | 1 zet staat.wijzerNr,staat.wijzerEtag weg :0 | verzegeld:2:niets:niets | gestoptapart:gestoptapart | niets:1 | 1 zet staat.wijzerNr,staat.wijzerEtag weg :1 zet staat.wijzerEtag weg :2laat:niets | 1 | true | 1000>31000 | 1:7000');
 });
 
+/* Een kopie van een winkel (een gekloonde of teruggezette opslag), op dezelfde nagebootste OneDrive. */
+function kloon(w) { const k = winkel(); k.drive = w.drive; for (const vak of ['staat'].concat(VAKKEN)) for (const [sleutel, waarde] of w[vak]) k[vak].set(sleutel, kopie(waarde)); return k; }
+controle('ben ik nog mezelf (AR15): de teller gaat met de eTag die het toestel kent (leeg: hij mag nog niet bestaan); raakte het antwoord zoek, dan volgt `gewijzigd`, neemt het toestel de eTag en het nr over en gaat het door; een eigen wijzer met een andere eTag wordt bij het ophalen gelezen en overgenomen, een met dezelfde niet; een eigen wijzer die niet klopt wordt gemeld en bij `gewijzigd` overschreven; `gewijzigd` meet niet en vraagt een eTag', () => {
+  const w = winkel(), v = venster(w), log = [], d = w.drive, stap = (lot) => { v.stuur(lot); const p = v.stap, a = v.antwoord || {}; log.push(p.stap + (p.nr === undefined ? '' : p.nr) + ('etag' in p ? '[' + p.etag + ']' : '') + (a.uitkomst ? '>' + a.uitkomst : '') + '=' + (w.staat.get('wijzerNr') || 0) + (w.staat.get('wijzerEtag') || '-')); v.antwoord = undefined; };
+  v.open(); v.tik([nieuw('abc')]); stap({ vers: false, teller: 'zoek' }); stap({ vers: false }); stap({ vers: false }); stap(); stap(); stap({ teller: 'zoek' }); stap(); stap();
+  const etag = d.wijzers.get(P1).etag, lijst = () => d.lijst(), p0 = toestelOphaalPlan(v.t, lijst(), []); d.wijzers.set(P1, { etag: 'vreemd', ruw: { nr: 1 } });
+  const p1 = toestelOphaalPlan(v.t, lijst(), []), p2 = toestelOphaalPlan(v.t, lijst(), [d.wijzer(P1)]), lezer = toestelLaad(w.inhoud(), { lezen: true }).toestel, p3 = toestelOphaalPlan(lezer, lijst(), []);
+  v.ronde(); log.push('ronde:' + opdrachtTekst(v.laatste.schrijf) + ':' + w.staat.get('wijzerEtag') + ':' + JSON.stringify(v.laatste.gemeld));
+  d.wijzers.set(P1, { etag: 'kapot', ruw: 'rommel' }); v.ronde(); log.push('kapot:' + String(v.laatste.schrijf) + ':' + JSON.stringify(v.laatste.gemeld.map((g) => g.nr + g.reden)) + ':' + v.plan.wijzers.join());
+  v.tik([nieuw('abd')]); stap({ vers: false }); stap({ vers: false }); stap(); stap(); stap();
+  const voor = w.staat.get('correctie'), m = toestelVerstuurd(v.t, { soort: 'teller', uitkomst: 'gewijzigd', etag: 'zz', ruw: { nr: 2 }, tijdOneDrive: KT + 99000, klok: KT }); w.voer(m.schrijf);
+  const fouten = [{ soort: 'teller', uitkomst: 'gewijzigd', ruw: { nr: 1 } }, { soort: 'teller', uitkomst: 'gewijzigd', etag: 5, ruw: { nr: 1 } }, { soort: 'bestand', nr: 1, uitkomst: 'gewijzigd' }].map((a) => { try { toestelVerstuurd(v.t, a); return 'geen fout'; } catch (e) { return e.soort; } }).join();
+  return gelijk([log.join(' | '), etag, JSON.stringify([p0.wijzers, p1, p2.wijzers, p3.wijzers]), opdrachtTekst(m.schrijf) + ':' + (w.staat.get('correctie') === voor), fouten, JSON.stringify(d.wijzers.get(P1).ruw)].join(' // '), 'teller0[]>mislukt=0- | teller0[]>gewijzigd=0e1 | teller0[e1]>gezet=0e2 | samenstel=0e2 | bestand1>gemaakt=0e2 | teller1[e2]>mislukt=0e2 | teller1[e2]>gewijzigd=1e3 | niets=1e3 | ronde:1 zet staat.wijzerEtag weg :vreemd:[] | kapot:null:["0wijzer"]: | teller1[vreemd]>gewijzigd=1kapot | teller1[kapot]>gezet=1e4 | samenstel=1e4 | bestand2>gemaakt=1e4 | teller2[e4]>gezet=2e5 // e3 // [[],{"wijzers":["aaaaaaa1"],"bestanden":[]},[],["aaaaaaa1"]] // 1 zet staat.wijzerEtag weg :true // gebruik,gebruik,gebruik // {"nr":2}');
+});
+controle('een kloon en een teruggezette opslag (AR15): schrijft de kloon nr N eerst, dan krijgt het andere toestel voor zijn eigen nr N `anders` en stopt (reden ander); een toestel dat niets te versturen heeft, ziet bij het ophalen dat zijn eigen wijzer meer noemt dan het heeft en stopt (reden teller, gemeld); een teruggezet toestel dat zijn wijzer wil schrijven krijgt `gewijzigd` met een hoger nr en stopt, en de wijzer op OneDrive is niet verlaagd; een leeg toestel met een profiel waarvan al een wijzer bestaat stopt ook; wie stopt houdt zijn werk en blijft gestopt na opnieuw laden; tikken gaat door', () => {
+  const log = [], klaar = (v) => { for (let n = 0; n < 6; n++) v.stuur(); return v.stap.stap + (v.stap.reden || '') + (v.stap.nr === undefined ? '' : v.stap.nr); }, staat = (w) => { const l = venster(w); l.open(true); const s = toestelStaat(l.t); return s.gestopt + ':' + s.wachtend + ':' + s.verzegeld; };
+  const w = winkel(), a = venster(w), d = w.drive; a.open(); a.tik([nieuw('abc')]); klaar(a);
+  const wk = kloon(w), wt = kloon(w), wi = kloon(w), b = venster(wk), idle = venster(wi); b.open(); idle.open();
+  a.tik([nieuw('aaa')]); b.tik([nieuw('bbb')]); log.push('a:' + klaar(a)); log.push('b:' + klaar(b) + ':' + staat(wk) + ':' + (zicht(b.t).indexOf('bbb{') !== -1)); b.tik([nieuw('bbc')]); log.push('b tikt door:' + staat(wk) + ':' + (wk.staat.get('gestopt')));
+  idle.ronde(); log.push('idle:' + JSON.stringify(idle.laatste.gemeld) + ':' + opdrachtTekst(idle.laatste.schrijf) + ':' + klaar(idle)); idle.ronde(); log.push('idle nog eens:' + String(idle.laatste.schrijf) + JSON.stringify(idle.laatste.gemeld.map((g) => g.reden)));
+  a.tik([nieuw('aab')]); klaar(a); const hoog = JSON.stringify(d.wijzers.get(P1).ruw), t = venster(wt); t.open(); t.tik([nieuw('ttt')]); t.stuur({ vers: false }); log.push('teruggezet:' + t.stap.stap + '>' + t.antwoord.uitkomst + ':' + klaar(t) + ':' + staat(wt) + ':' + (JSON.stringify(d.wijzers.get(P1).ruw) === hoog));
+  const leeg = winkel(); leeg.drive = d; const l = venster(leeg); l.open(); l.tik([nieuw('lll')]); l.stuur({ vers: false }); log.push('leeg:' + l.stap.etag + '>' + l.antwoord.uitkomst + ':' + klaar(l));
+  log.push('a gaat door:' + klaar(a) + ':' + Array.from(d.teksten.keys()).join());
+  return gelijk(log.join(' | '), 'a:niets | b:gestoptander2:true:0:true:true | b tikt door:true:1:true:2 | idle:[{"profiel":"aaaaaaa1","nr":2,"reden":"teller"}]:2 zet staat.gestopt weg :gestoptteller2 | idle nog eens:null["teller"] | teruggezet:teller>gewijzigd:gestoptteller3:true:1:false:true | leeg:>gewijzigd:gestoptteller3 | a gaat door:niets:aaaaaaa1/1,aaaaaaa1/2,aaaaaaa1/3');
+});
+controle('twee klonen die allebei doorwerken (AR15, eigenschap h): de tekst van een bestand op OneDrive verandert nooit; de wijzer wijst nooit voorbij een bestand; hooguit één van de twee blijft versturen; wie stopt blijft gestopt en houdt alles wat hij tikte; een derde toestel dat alles ophaalt toont precies wat de bestanden op OneDrive zeggen', () => {
+  const r = toeval(ZAAD + 7), tel = { klonen: 0, ander: 0, teller: 0, beide: 0, stappen: 0 };
+  for (let sessie = 0; sessie < 40; sessie++) {
+    const w = winkel(), d = w.drive, eerste = venster(w); eerste.open(); for (let n = 0; n < r.tot(3); n++) { eerste.tik([nieuw('s' + n + 'x')]); for (let k = 0; k < 4; k++) eerste.stuur(); }
+    const winkels = [w, kloon(w)], vs = winkels.map((x, i) => { const v = venster(x); v.klok = KT + 100000 + i * 333; v.open(); return v; }), getikt = [[], []], waar = () => 'ZAAD=' + ZAAD + ' sessie ' + sessie + ': '; tel.klonen++;
+    const teksten = new Map();
+    for (let stap = 0; stap < 50; stap++) {
+      const i = r.tot(2), v = vs[i], k = r.tot(10); tel.stappen++;
+      if (k < 3) { const id = 'k' + String(stap).padStart(2, '0') + 'ab'[i]; getikt[i].push(id); v.tik([nieuw(id)]); }
+      else if (k < 8) v.stuur({ vers: r() > 0.2, bestand: r.uit(['goed', 'goed', 'zoek', 'weg']), teller: r.uit(['goed', 'goed', 'zoek', 'weg']) });
+      else v.ronde();
+      v.antwoord = undefined;
+      for (const [sleutel, tekst] of d.teksten) { if (teksten.has(sleutel) && teksten.get(sleutel) !== tekst) return waar() + 'de tekst van ' + sleutel + ' is veranderd'; teksten.set(sleutel, tekst); }
+      const wz = d.wijzers.get(P1), rij = d.logs.get(P1) || []; if (wz && wz.ruw.nr > rij.length) return waar() + 'de wijzer wijst naar ' + wz.ruw.nr + ' maar er staan ' + rij.length + ' bestanden';
+    }
+    for (let n = 0; n < 10; n++) for (const v of vs) { v.stuur(); v.ronde(); }
+    const gestopt = winkels.map((x) => (x.staat.get('gestopt') || 0) > 0), bezig = vs.filter((v, i) => !gestopt[i] && v.stap.stap !== 'niets');
+    if (bezig.length) return waar() + 'een toestel dat niet gestopt is, is aan het eind niet klaar: ' + bezig[0].stap.stap;
+    if (!gestopt[0] && !gestopt[1] && getikt[0].length && getikt[1].length) return waar() + 'beide klonen tikten en geen van beide is gestopt';
+    if (gestopt[0] && gestopt[1]) tel.beide++;
+    for (let i = 0; i < 2; i++) { if (gestopt[i]) { tel[vs[i].stap.reden]++; const l = venster(winkels[i]); l.open(true); if (!toestelStaat(l.t).gestopt) return waar() + 'na opnieuw laden niet meer gestopt'; }
+      const beeld = zicht(vs[i].t); for (const id of getikt[i]) if (beeld.indexOf(id + '{') === -1) return waar() + id + ' is weg op het toestel dat hem tikte'; }
+    const derde = winkel(); derde.drive = d; const z = venster(derde, { profiel: P2 }); z.open(); for (let n = 0; n < 4; n++) z.ronde();
+    const ids = new Set(); for (const b of d.logs.get(P1) || []) for (const h of b.hs) ids.add(h.id);
+    const zz = zicht(z.t); for (const id of ids) if (zz.indexOf(id + '{') === -1) return waar() + id + ' staat op OneDrive maar het derde toestel toont hem niet';
+    if (zz.split('\n').filter(Boolean).length !== ids.size) return waar() + 'het derde toestel toont iets dat niet op OneDrive staat';
+    if (z.laatste.gemeld.length) return waar() + 'het derde toestel meldt ' + JSON.stringify(z.laatste.gemeld);
+  }
+  if (process.env.METING) console.log('      meting: klonen ' + JSON.stringify(tel));
+  return tel.ander > 5 && tel.teller > 2 && tel.beide === 0 ? true : 'te weinig of verkeerde gevallen: ' + JSON.stringify(tel);
+});
+
 controle('versturen en ophalen tussen twee toestellen (AR10g): antwoorden mislukken of raken zoek, schrijfopdrachten vallen uit en het toestel wordt opnieuw geladen, de meting is soms niet vers; de tekst van een bestand op OneDrive verandert nooit, de teller wijst nooit voorbij een bestand dat er staat, er komt geen `anders`; aan het eind tonen beide toestellen hetzelfde en staat elk item er', () => {
   const r = toeval(ZAAD + 5), tel = { stappen: 0, weg: 0, zoek: 0, uitval: 0, bestanden: 0, gelijk: 0, oud: 0, rondes: 0 };
   for (let sessie = 0; sessie < 30; sessie++) {
@@ -592,14 +653,14 @@ controle('veel wachtend (AR9, besluit bij opslag deel 4): bij 1.999 wachtende re
   const l = venster(w); l.open(); const voor = toestelStaat(l.t), t = toestelTik(l.t, { handelingen: [nieuw('abc')], klok: KT + 5000 }), na = toestelStaat(l.t);
   return gelijk([voor.wachtend, voor.veel, na.wachtend, na.veel, opdrachtTekst(t.schrijf)].join(' '), '1999 false 2000 true 2 zet staat.volgend,wachtrij.2000 weg ');
 });
-controle('de vaste volgorde van een opdracht (AR2): staat in de volgorde van de staat, de laag op id, de wachtrij op nr als getal (10 na 9), apart op sleutel; gelezen op profiel; verandert er niets (niets opgehaald, een ronde zonder nieuws, of alleen een eigen wijzer), dan is er geen opdracht', () => {
+controle('de vaste volgorde van een opdracht (AR2): staat in de volgorde van de staat, de laag op id, de wachtrij op nr als getal (10 na 9), apart op sleutel; gelezen op profiel; verandert er niets (niets opgehaald, een ronde zonder nieuws, of alleen een wijzer van een ongeldig profiel), dan is er geen opdracht', () => {
   const w = winkel(), v = venster(w); v.open();
   for (let i = 0; i < 9; i++) v.tik([nieuw('ab' + i)]);
   const tik = { handelingen: [nieuw('zzz'), nieuw('aaa'), nieuw('mmm')], klok: KT + 50000 }, t = toestelTik(v.t, tik); w.voer(t.schrijf);
   const s = toestelSamenstel(v.t, KT + 90000); w.voer(s.schrijf); const b = toestelBevestigd(v.t); w.voer(b.schrijf);
   if (v.r) { REF.toestelTik(v.r, kopie(tik)); REF.toestelSamenstel(v.r, KT + 90000); REF.toestelBevestigd(v.r); }
   v.haal([bestandVan(P2, [Object.assign(zet('zzz', 'fav', '1'), { h: KT + 5 }), Object.assign(zet('aaa', 'fav', '1'), { h: KT + 6 })]), bestandVan(P3, [Object.assign(zet('zzz', 'kleur', 'groen'), { h: KT + 7 })])]); const o = v.laatste;
-  const leeg = { wijzers: [], bestanden: [] }, niets = [toestelOpgehaald(v.t, leeg).schrijf, (v.ronde(), v.laatste.schrijf), toestelOpgehaald(v.t, { wijzers: [{ profiel: P1, etag: 'x', ruw: { nr: 4 } }], bestanden: [] }).schrijf].map(String).join();
+  const leeg = { wijzers: [], bestanden: [] }, niets = [toestelOpgehaald(v.t, leeg).schrijf, (v.ronde(), v.laatste.schrijf), toestelOpgehaald(v.t, { wijzers: [{ profiel: 'X', etag: 'x', ruw: { nr: 4 } }], bestanden: [] }).schrijf].map(String).join();
   return gelijk([opdrachtTekst(t.schrijf), opdrachtTekst(s.schrijf), opdrachtTekst(b.schrijf), opdrachtTekst(o.schrijf), niets].join(' // '), '1 zet staat.volgend,wachtrij.10,wachtrij.11,wachtrij.12 weg  // 1 zet staat.laatsteEigen,staat.bestandNr,verzegeld.bestand weg wachtrij.1,wachtrij.2,wachtrij.3,wachtrij.4,wachtrij.5,wachtrij.6,wachtrij.7,wachtrij.8,wachtrij.9,wachtrij.10,wachtrij.11,wachtrij.12 // 1 zet laag.aaa,laag.ab0,laag.ab1,laag.ab2,laag.ab3,laag.ab4,laag.ab5,laag.ab6,laag.ab7,laag.ab8,laag.mmm,laag.zzz weg verzegeld.bestand // 1 zet staat.gezien,laag.aaa,laag.zzz,gelezen.bbbbbbb2,gelezen.ccccccc3 weg  // null,null,null');
 });
 controle('het blok Synctoestel is zuiver en gebruikt van de kern alleen wat die naar buiten geeft: geen DOM, opslag, klok, toeval of wachten; elke `SK.<naam>` staat onder "Geeft" van de Synckern; de lijst "Geeft" van het blok klopt met wat het teruggeeft', () => {

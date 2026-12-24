@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-hKpYtWd6Wi52S4PHR3nRkHtqf+7HCuBO0B9HvQ31Qbc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-eBTe+80cYtWgeVaCIVEKqq5AMK72R0y+2UmxFSsBVBc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-00F</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-010</div>
   </section>
 </main>
 
@@ -5314,6 +5314,22 @@ function toestelWijzerNr(w) {
   return typeof w.etag === 'string' && toestelObject(ruw) && Object.prototype.hasOwnProperty.call(ruw, 'nr') && Number.isSafeInteger(ruw.nr) ? ruw.nr : -1;
 }
 function toestelSinds(regels) { return regels.length ? regels[0].klok : 0; }
+/* Een naam van de staat zetten, in het geheugen en in de opdracht; zegt of er iets veranderde. */
+function toestelZetStaat(t, zet, naam, waarde) {
+  if (t.staat[naam] === waarde) return false;
+  t.staat[naam] = waarde; zet.push(['staat', naam, waarde]);
+  return true;
+}
+/* De eigen wijzer zoals hij op OneDrive staat (AR15). Noemt hij meer dan dit toestel heeft, dan is dit toestel niet
+   (meer) de enige schrijver van zijn profiel: gestopt. Anders is het de eigen wijzer: zijn eTag en nr overnemen.
+   nr: toestelWijzerNr van die wijzer (onder nul: hij klopt niet). Zegt of er gestopt is. */
+function toestelEigenWijzer(t, zet, nr, etag) {
+  const s = t.staat;
+  if (nr > s.bestandNr) { if (!s.gestopt) toestelZetStaat(t, zet, 'gestopt', nr); return true; }
+  toestelZetStaat(t, zet, 'wijzerEtag', etag);
+  if (nr >= 0) toestelZetStaat(t, zet, 'wijzerNr', nr);
+  return false;
+}
 function toestelAnder(t, profiel) { return SK.profielGeldig(profiel) && profiel !== t.staat.profiel; }
 function toestelKlok(t) { return { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }; }
 /* Het beeld opnieuw opbouwen: de stand met eerst het verzegelde bestand en dan de wachtrij erin. */
@@ -5448,8 +5464,9 @@ function toestelVerstuurPlan(toestel, nu) {
   if (!Number.isSafeInteger(n.klok) || n.klok < 0) toestelFout('het verstuurplan vraagt { klok, vers }');
   /* Het hoogste nr dat OneDrive heeft. Een verzegeld bestand dat apart ging is nooit bevestigd: de teller noemt
      het niet, anders wachten lezers er voorgoed op. */
-  const bevestigd = s.bestandNr - (t.verzegeldApart ? 1 : 0), teller = () => ({ stap: 'teller', nr: bevestigd, tekst: toestelTeller(bevestigd) });
-  if (s.gestopt) return Object.freeze({ stap: 'gestopt', reden: 'ander', nr: s.gestopt });
+  const bevestigd = s.bestandNr - (t.verzegeldApart ? 1 : 0);
+  const teller = () => ({ stap: 'teller', nr: bevestigd, tekst: toestelTeller(bevestigd), etag: s.wijzerEtag });
+  if (s.gestopt) return Object.freeze({ stap: 'gestopt', reden: s.gestopt > s.bestandNr ? 'teller' : 'ander', nr: s.gestopt });
   if (t.verzegeld) return Object.freeze({ stap: 'bestand', nr: t.verzegeld.nr, tekst: t.verzegeld.tekst, teller: toestelTeller(t.verzegeld.nr) });
   if (s.wijzerNr < bevestigd) return Object.freeze(teller());
   if (!SK.wachtrijAantal(t.wachtrij)) return Object.freeze({ stap: 'niets' });
@@ -5460,10 +5477,10 @@ function toestelVerstuurPlan(toestel, nu) {
 function toestelVerstuurd(toestel, antwoord) {
   const t = toestelVan(toestel, true), s = t.staat, a = toestelObject(antwoord) ? antwoord : {}, heel = (n) => Number.isSafeInteger(n) && n >= 0;
   const bestand = a.soort === 'bestand', zet = [], weg = [];
-  const kan = bestand ? ['gemaakt', 'gelijk', 'anders', 'mislukt'] : ['gezet', 'mislukt'];
+  const kan = bestand ? ['gemaakt', 'gelijk', 'anders', 'mislukt'] : ['gezet', 'gewijzigd', 'mislukt'];
   if ((!bestand && a.soort !== 'teller') || kan.indexOf(a.uitkomst) < 0 || (bestand && !Number.isSafeInteger(a.nr)))
     toestelFout('een antwoord is { soort, uitkomst } van een bestand of de teller');
-  const zetStaat = (naam, waarde) => { if (s[naam] !== waarde) { s[naam] = waarde; zet.push(['staat', naam, waarde]); return true; } return false; };
+  const zetStaat = (naam, waarde) => toestelZetStaat(t, zet, naam, waarde);
   let beeld = false;
   /* De meting: de tijd van OneDrive uit het antwoord tegen de klok van het apparaat op dat moment. Hij telt niet
      als een tijd niet kan, of als de kern met de nieuwe correctie geen sleutels kan maken voor wat wacht. Dat
@@ -5482,6 +5499,10 @@ function toestelVerstuurd(toestel, antwoord) {
   } else if (a.uitkomst === 'gezet') {
     if (!heel(a.nr) || a.nr > s.bestandNr || typeof a.etag !== 'string') toestelFout('een gezette teller noemt zijn nr en eTag');
     zetStaat('wijzerNr', Math.max(s.wijzerNr, a.nr)); zetStaat('wijzerEtag', a.etag); meet();
+  } else if (a.uitkomst === 'gewijzigd') {
+    /* De voorwaarde hield niet en de schil heeft de eigen wijzer gelezen: zoals hij er nu staat (AR15). */
+    if (typeof a.etag !== 'string') toestelFout('een gewijzigde teller noemt zijn eTag en wat er stond');
+    toestelEigenWijzer(t, zet, toestelWijzerNr(a), a.etag);
   }
   if (beeld) toestelWachtlaag(t);
   return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, weg) });
@@ -5492,14 +5513,16 @@ const toestelTekstOrde = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 function toestelOphaalPlan(toestel, lijst, wijzers) {
   const t = toestelVan(toestel, false), gelezenWijzer = new Map(), etags = new Map();
   if (!Array.isArray(lijst) || !Array.isArray(wijzers)) toestelFout('het ophaalplan vraagt de lijst van wijzers en de gelezen wijzers');
-  for (const w of wijzers) if (toestelObject(w) && toestelAnder(t, w.profiel)) gelezenWijzer.set(w.profiel, w);
+  for (const w of wijzers) if (toestelObject(w) && SK.profielGeldig(w.profiel)) gelezenWijzer.set(w.profiel, w);
   for (const e of lijst) {
     const m = toestelObject(e) && typeof e.naam === 'string' && typeof e.etag === 'string' ? /^(.*)\.json$/.exec(e.naam) : null;
-    if (m && toestelAnder(t, m[1]) && !etags.has(m[1])) etags.set(m[1], e.etag);
+    if (m && SK.profielGeldig(m[1]) && !etags.has(m[1])) etags.set(m[1], e.etag);
   }
-  const teLezen = [], bestanden = [];
+  const teLezen = [], bestanden = [], eigen = t.staat.profiel;
   for (const profiel of Array.from(etags.keys()).sort(toestelTekstOrde)) {
     const g = t.gelezen.get(profiel), w = gelezenWijzer.get(profiel), vers = w && w.etag === etags.get(profiel);
+    /* De eigen wijzer: alleen lezen als hij anders is dan dit toestel hem het laatst zag (AR15); geen bestanden. */
+    if (profiel === eigen) { if (etags.get(profiel) !== t.staat.wijzerEtag && !vers) teLezen.push(profiel); continue; }
     if ((!g || g.etag !== etags.get(profiel)) && !vers) teLezen.push(profiel);
     /* Een profiel waarvan het volgende bestand de vorige ronde niet kon, vraagt alleen dat ene bestand opnieuw:
        zo houdt één onleesbaar bestand de andere profielen niet buiten de grens (alleen in het geheugen). */
@@ -5523,10 +5546,12 @@ function toestelOpgehaald(toestel, binnen) {
   const t = toestelVan(toestel, true), gemeld = [], nieuw = new Map(), perProfiel = new Map();
   if (!toestelObject(binnen) || !Array.isArray(binnen.wijzers) || !Array.isArray(binnen.bestanden)) toestelFout('ophalen vraagt { wijzers, bestanden }');
   const stand = (profiel) => nieuw.get(profiel) || t.gelezen.get(profiel) || { nr: 0, tot: 0, etag: '' };
+  const zetEigen = [];
   for (const w of binnen.wijzers) {
-    if (!toestelObject(w) || !toestelAnder(t, w.profiel)) continue;
+    if (!toestelObject(w) || !SK.profielGeldig(w.profiel)) continue;
     const nr = toestelWijzerNr(w), g = stand(w.profiel);
     if (nr < 0) { gemeld.push({ profiel: w.profiel, nr: 0, reden: 'wijzer' }); continue; }
+    if (w.profiel === t.staat.profiel) { if (toestelEigenWijzer(t, zetEigen, nr, w.etag)) gemeld.push({ profiel: w.profiel, nr, reden: 'teller' }); continue; }
     nieuw.set(w.profiel, { nr: g.nr, tot: Math.max(nr, g.nr), etag: w.etag }); // de laatste wijzer telt: tot mag zakken, niet onder gelezen
   }
   for (const b of binnen.bestanden) {
@@ -5550,7 +5575,7 @@ function toestelOpgehaald(toestel, binnen) {
     if (nr < hoogste) t.vast.add(profiel); else if (nr > g.nr) t.vast.delete(profiel);
     if (nr !== g.nr) nieuw.set(profiel, { nr, tot: Math.max(g.tot, nr), etag: g.etag });
   }
-  const zet = hs.length ? toestelRonde(t, hs) : [], gezien = SK.gezienNa(t.staat.gezien, hs);
+  const zet = zetEigen.concat(hs.length ? toestelRonde(t, hs) : []), gezien = SK.gezienNa(t.staat.gezien, hs);
   if (gezien > t.staat.gezien) { t.staat.gezien = gezien; zet.push(['staat', 'gezien', gezien]); }
   for (const paar of nieuw) {
     const oud = t.gelezen.get(paar[0]), g = paar[1];

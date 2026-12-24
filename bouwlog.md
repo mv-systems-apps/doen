@@ -2955,3 +2955,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Voor deel 3, deel 4 en stap 5b vastgelegd in AR1 en AR14 en in onedrive-deel2.md (hoofdstuk 9).
 - Tests: opslag-tests 36 controles; opzettelijke fouten voor de toestelopslag 272. Kern en nabouw
   (referentie-aw) letter voor letter gelijk.
+
+## 18kd — 1352968-010: ben ik nog mezelf, het herkennen (OneDrive stap 5a, deel 3a) (24 dec)
+- De nacontrole van review 33 (review-33b.md): alles dicht, twee kleine punten (een test, een notitie voor
+  deel 4).
+- Besloten door de eigenaar: deel 3 in twee stappen. Dit is 3a: herkennen en stoppen; 3b is de nieuwe id.
+- Een toestel is niet (meer) de enige schrijver van zijn profiel als OneDrive onder zijn nr al een ander
+  bestand heeft, of als zijn eigen teller op OneDrive meer noemt dan het zelf heeft. In beide gevallen: gestopt
+  (reden ander of teller). Wie stopt, houdt al zijn werk en kan gewoon doortikken.
+- De teller wordt met een voorwaarde geschreven: alleen als hij op OneDrive nog is zoals dit toestel hem het
+  laatst zag. Is hij veranderd, dan leest het toestel hem (uitkomst gewijzigd) en neemt hem over, of stopt. Zo
+  kan een teruggezet toestel zijn teller niet verlagen (review 32b).
+- Bij het ophalen wordt de eigen teller meegelezen als hij anders is dan het toestel hem kent.
+- Anders dan het plan: de toets rekent niet op het antwoord van de laatste eigen schrijfactie. Bij het
+  dichtklappen komt dat antwoord meestal niet binnen; dat zou bijna dagelijks vals alarm geven.
+- Tests: opslag-tests 39 controles, waaronder twee klonen die allebei doorwerken (hooguit één blijft versturen,
+  de tekst van een bestand verandert nooit) en een teruggezette opslag. Opzettelijke fouten 295, alle gevangen.
