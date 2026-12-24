@@ -2756,3 +2756,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Kern en nabouwer geven hetzelfde. 335 controles, goed op vier proefreeksen. Opzettelijke fouten van de kern:
   1261; de 16 van dit onderdeel zijn gedraaid en gevangen. Bij het opschonen van de lijst gooide de bouwer eerst
   zes fouten weg die alleen een nieuw aangrijpingspunt nodig hadden; die zijn teruggezet.
+
+## 18jr — 1352968-004: synckern, na review 29 (24 dec)
+- De eigenaar vroeg of de vereenvoudiging van herhalende acties de kern instabiel had gemaakt. Eerlijk antwoord
+  van de bouwer: het risico is klein, maar review 28 was van vóór de laatste drie wijzigingen, en de onderdelen
+  die niet zijn aangeraakt zijn niet opnieuw doorgemeten. Daarom review 29 (onafhankelijk, rapport in
+  review-29.md) op het schrappen van het vangnet, de losse actie met eigen id en de oplopende nrs: niets
+  blokkerends, twee belangrijke en zes kleine punten. Bij de nrs geen bevinding.
+- Besluit 17 (keuze B van de eigenaar, I1): afvinken geeft belangrijk en vastgezet mee aan het gedane item, zodat
+  de losse actie ze na terugtikken nog heeft. Zonder vangnet miste de losse actie die twee.
+- I2: drie zinnen uit AO hadden geen test (een onvolledig record op het nieuwe id, een veld dat de kern niet
+  kent, de invoer bij een gewoon afgevinkt item). Tests en opzettelijke fouten erbij.
+- K4: een nieuw id met een punt wordt geweigerd; zo'n id is dat van een keer.
+- Verouderde zinnen bijgewerkt in de regeltabel (leeswijzer, AN1, AN9), besluit 15, het commentaar bij syncItem
+  en twee plekken in de tests. Als bekend vastgelegd in AO7: K1, K5 en K6.
+- Regeltabel 6.26. Kern en nabouwer geven hetzelfde. 335 controles, goed op vier proefreeksen. Opzettelijke
+  fouten van de kern: 1269; de 42 van afvinken en terugtikken zijn gedraaid. Twee bleven eerst overeind (de
+  volgorde van belangrijk en vastgezet, en een nieuw id dat alleen in de wachtrij bestaat); daar zijn tests voor
+  bijgekomen.
+- Nog open: de volledige ronde met alle opzettelijke fouten over de hele kern.

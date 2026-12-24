@@ -1,5 +1,5 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.25 (de hoofdstukken A tot
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.26 (de hoofdstukken A tot
    en met AP; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
@@ -1117,7 +1117,8 @@ function afronden(records, id, invoer) {
   // 6.1 de nieuw. RAAD 132: de volgorde van de velden in v.
   const notitie = tekstMetGetoond(records, id);
   const v = { naam: recWaarde(A, 'naam'), notitie, datum: D, klaar, weg: '', volg: volg ? '1' : '', van: id, herhaalde: recWaarde(A, 'herhaal'), herhaal: '', maanddag: gewenst === null ? '' : gewenst };
-  for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde']) if (recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
+  // AO6 (versie 6.26, wijzigt Z3.6.1): na linkvolgorde en vóór de links ook prio en vast van A, als ze gevuld zijn
+  for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde', 'prio', 'vast']) if (recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
   for (const veld of [...A.tekst.keys()].sort()) if (veld.startsWith('link.') && recWaarde(A, veld) !== '') v[veld] = recWaarde(A, veld);
   const nieuw = { a: 'nieuw', id: gid, s: 'item', v };
   // de voort: heeft G een veld `herhaalde` (ook leeg), dan voor elk genoemd tekstveld precies die ene sleutel.
@@ -1241,7 +1242,8 @@ function terugtikken(records, id, invoer) {
   if (!isGewoonObject(invoer)) throw fout('gebruik', 'terugtikken: geen invoer');
   const weg = invoer.weg, nieuwId = invoer.nieuwId;
   if (!isTijdstip(weg)) throw fout('gebruik', 'terugtikken: weg is geen geldig tijdstip');
-  if (!isId(nieuwId) || records.has(nieuwId)) throw fout('gebruik', 'terugtikken: nieuwId is geen geldig id of bestaat al');
+  // AO2.1 (versie 6.26): een nieuwId met een punt erin (de vorm van een afgeleid id, van een keer) is ook gebruik
+  if (!isId(nieuwId) || nieuwId.includes('.') || records.has(nieuwId)) throw fout('gebruik', 'terugtikken: nieuwId is geen geldig id, heeft een punt of bestaat al');
   // 2.2 niets
   const G = itemOfNiets(records, id, 'terugtikken');
   if (G === null || !boomLevend(records, id) || !isAfgerond(G)) return vries([]);
@@ -1959,20 +1961,7 @@ function wachtrijErbij(profiel, ruw, verzoek, klokstand) {
   });
 }
 
-// ---- opnieuw uitrekenen (hoofdstuk AL, versie 6.19; werkt Z10 uit)
-function kopieStand(stand) { // een losse kopie van een stand in de vorm van dit bestand
-  const uit = new Map();
-  for (const [id, rec] of stand) {
-    const r = { id: rec.id, velden: new Map(), tekst: new Map() };
-    for (const [n, d] of rec.velden) r.velden.set(n, d.slice());
-    for (const [n, d] of rec.tekst) { const t = new Map(); for (const [k, set] of d.teksten) t.set(k, new Set(set)); r.tekst.set(n, { teksten: t, genoemd: new Set(d.genoemd) }); }
-    uit.set(id, r);
-  }
-  return uit;
-}
-function blokkenVan(rijen) { const uit = []; for (let i = 0; i < rijen.length; i += rijen[i].aantal) uit.push(rijen.slice(i, i + rijen[i].aantal)); return uit; }
-const raaktIds = H => H.a === 'volgorde' ? [H.o].concat(H.ids) : [H.id]; // AL4: de ids die een regel raakt
-// (vervallen met AL5) const plekVan = h => h.a + '|' + (h.a === 'volgorde' ? h.o : h.id) + (h.a === 'zet' || h.a === 'noem' ? '|' + h.v : ''); // AL5.2: "dezelfde plek" (h in de vorm van AH8)
+// ---- de vorm van de wachtrij voor handelingen van de kern (AL10; de rest van AL is vervallen, AN1)
 // AL10: de vorm van de wachtrij voor handelingen die de kern maakte, tegen samengeperste rijen met hun hlc's
 function vormVoor(pers, hlcs, ks, profiel, handelingen) {
   const rijVanHlc = new Map(pers.map((r, i) => [hlcs[i], r]));

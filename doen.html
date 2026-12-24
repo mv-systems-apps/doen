@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AMWNbdrMK8wYSLqyYWZOgYfrGnyWA4Y/0KBt85AbO4k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-OMRFXW+vLSaizWVm1ZKtQLTe+1iy+VyICziKPDF1fXk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-004</div>
   </section>
 </main>
 
@@ -4463,7 +4463,7 @@ function keerAlGedaan(stand, laag, id) {
 }
 function dagVanMaand(dag) { return String(+dag.slice(8, 10)); }
 function zetVan(id, veld, waarde) { return { a: 'zet', id, v: veld, w: waarde }; }
-/* Het item waar afronden, terugtikken of herhalen uit over gaat, of null als het er (nog) niet is of geen item
+/* Het item waar afronden of herhalen uit over gaat, of null als het er (nog) niet is of geen item
    is: dan gebeurt er niets. (Een ouder bestand van een ander apparaat kan van een id een andere soort maken terwijl de wijziging nog
    wacht; dat is geen fout van de aanroeper.) */
 function syncItem(stand, laag, id) {
@@ -4534,7 +4534,8 @@ function herhaalAfronden(stand, laag, id, invoer) {
   const gedaanId = id + '.' + datum, gedaan = recordVan(stand, laag, gedaanId), notitie = tekstMetGetoond(actie);
   const v = { naam: veldWaarde(actie, 'naam'), notitie, datum, klaar: inv.klaar, weg: '', volg: inv.volg ? '1' : '', van: id };
   v.herhaalde = herhaal; v.herhaal = ''; v.maanddag = wens;
-  for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde']) { const w = gewoonVeld(actie, veld); if (w) v[veld] = w; }
+  /* Ook belangrijk en vastgezet: wordt de keer teruggetikt, dan heeft de losse actie ze nog (besluit 17). */
+  for (const veld of ['aard', 'lijst', 'gemaakt', 'linkvolgorde', 'prio', 'vast']) { const w = gewoonVeld(actie, veld); if (w) v[veld] = w; }
   /* De links op naam: de handeling is dan dezelfde, in welke volgorde de links ook binnenkwamen. */
   for (const veld of Array.from(inhoud(actie).tekst.keys()).sort()) {
     const w = veld.indexOf('link.') === 0 ? veldWaarde(actie, veld) : '';
@@ -4566,7 +4567,9 @@ const SYNC_NIET_MEE = ['klaar', 'van', 'herhaal', 'herhaalNa', 'herhaalde', 'maa
 function herhaalTerug(stand, laag, id, invoer) {
   const inv = invoer && typeof invoer === 'object' ? invoer : {}, nieuwId = inv.nieuwId, weg = inv.weg;
   if (typeof weg !== 'string' || !tijdstipGeldig(weg)) syncFout('gebruik', 'terugtikken vraagt een tijdstip');
-  if (!idGeldig(nieuwId) || recordVan(stand, laag, nieuwId)) syncFout('gebruik', 'terugtikken vraagt een id dat nog niet bestaat');
+  /* Geen punt in het nieuwe id: een id met een punt is dat van een keer, en daar moest de losse actie juist los van. */
+  const vrij = idGeldig(nieuwId) && nieuwId.indexOf('.') === -1 && !recordVan(stand, laag, nieuwId);
+  if (!vrij) syncFout('gebruik', 'terugtikken vraagt een id zonder punt dat nog niet bestaat');
   /* Wat geen item is, is ook niet afgerond. */
   const gedaan = recordVan(stand, laag, id);
   if (!isAfgerond(gedaan) || !isLevend(gedaan)) return SYNC_LEEG;
