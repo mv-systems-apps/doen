@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.27 (de hoofdstukken A tot
-   en met AP; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.28 (de hoofdstukken A tot
+   en met AQ; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -1834,7 +1834,10 @@ function hKopie(H) {
   if (H.a === 'vink') return { a: H.a, id: H.id, k: H.k.map(x => x.slice()) };
   return { a: H.a, o: H.o, ids: H.ids.slice() };
 }
-function persRijen(rijen) {
+// AQ4: `daarna` zijn de regels die na dit deel in de wachtrij staan; ze tellen mee als "regel die nog komt" bij het
+// tellen van verwijzingen (AI4b), en worden zelf niet samengeperst.
+function persRijen(rijen, daarna) {
+  const komtNog = daarna || [];
   const uit = [];
   let raakt = new Map(); // id -> de regels (in `uit`) die dat record raken sinds de laatste grens, de laatste achteraan
   // AI4b: verwijst deze regel (los of niet) naar regel n? Geteld wordt per regel, niet per #.
@@ -1869,7 +1872,7 @@ function persRijen(rijen) {
           // AI4: (a) L verwijst naar E, en (b) L is op dat moment de enige regel die naar E verwijst: geen regel die
           // al doorlopen is en er nog staat (met zijn voort van dat moment), en geen regel die nog komt (zoals hij
           // in de wachtrij staat)
-          if (H.voort.nrs.includes(E.nr) && !uit.some(x => verwijst(x, E.nr)) && !rijen.slice(plek + 1).some(x => verwijst(x, E.nr))) {
+          if (H.voort.nrs.includes(E.nr) && !uit.some(x => verwijst(x, E.nr)) && !rijen.slice(plek + 1).some(x => verwijst(x, E.nr)) && !komtNog.some(x => verwijst(x, E.nr))) {
             const sleutels = new Set(H.voort.sleutels.concat(E.H.voort.sleutels)), nrs = new Set(H.voort.nrs.filter(n => n !== E.nr).concat(E.H.voort.nrs));
             H.voort = { sleutels: [...sleutels].sort(opTekst), nrs: [...nrs].sort((x, y) => x - y) };
             gaatOp = true;
@@ -1998,6 +2001,73 @@ function wachtrijVorm(profiel, ruw, klokstand, handelingen) {
 
 // AM (wachtrijTerugtik, het vangnet) is vervallen (AO1).
 
+// ---- samenstellen (hoofdstuk AQ, versie 6.28; opslag deel 2d)
+const AQ_MAX_REGELS = 2000, AQ_MAX_TEKENS = 1000000;
+function diepVries(x) { if (x !== null && typeof x === 'object' && !Object.isFrozen(x)) { Object.freeze(x); for (const k of Object.keys(x)) diepVries(x[k]); } return x; }
+// AQ5: een handeling van het bestand uit een gelezen handeling (AH10), in de vaste volgorde a, id, o, s, v, w, k, ids,
+// vt, h; geen p. RAAD 260: `vt` staat er alleen als hij iets noemt (bij een noem altijd); bij een nieuw alleen de
+// velden met een niet-lege voort, in de volgorde van de regel in zijn vaste vorm (AH8: oplopend op veldnaam).
+function aqHandeling(g) {
+  const uit = { a: g.a };
+  if (g.a === 'volgorde') { uit.o = g.o; uit.ids = g.ids.slice(); }
+  else {
+    uit.id = g.id;
+    if (g.a === 'nieuw') {
+      uit.s = g.s; uit.v = Object.assign({}, g.v);
+      const met = Object.keys(g.vt || {}).filter(n => g.vt[n].length > 0).sort(opTekst);
+      if (met.length) { uit.vt = {}; for (const n of met) uit.vt[n] = g.vt[n].slice(); }
+    } else if (g.a === 'zet') { uit.v = g.v; uit.w = g.w; if (g.vt !== undefined && g.vt.length > 0) uit.vt = g.vt.slice(); }
+    else if (g.a === 'noem') { uit.v = g.v; uit.vt = g.vt.slice(); }
+    else uit.k = g.k.map(x => x.slice());
+  }
+  uit.h = g.h;
+  return uit;
+}
+function samenstel(profiel, ruw, klokstand, maxRegels, maxTekens) {
+  return alsUitkomst(() => {
+    // AQ1: de fouten. De klokstand eerst (hij is nodig om de wachtrij te lezen); hier altijd met een tijdOneDrive.
+    const ks = klokstandLees(klokstand);
+    if (ks.tijdOneDrive === undefined || ks.tijdOneDrive === null) throw fout('gebruik', 'wachtrijSamenstel: de klokstand heeft geen tijdOneDrive');
+    const o = geheel(profiel, ruw, ks.laatsteEigen, 'wachtrijSamenstel');
+    const N = o.rijen.length;
+    // AQ2: niets te versturen (de klokstand wordt wel nagekeken: de fouten van AH9 en begrens over een lege rij)
+    if (N === 0) { hlcsVan([], ks, profiel); return diepVries({ bestand: null, rest: { volgend: o.volgend, regels: [] }, laatsteEigen: ks.laatsteEigen, sleutels: [] }); }
+    // AQ3: de blokgrens op of vóór M
+    const grens = M => { let t = 0; for (;;) { if (t >= N) return t; const a = o.rijen[t].aantal; if (t + a > M) return t === 0 ? a : t; t += a; } };
+    let T = N <= maxRegels ? N : grens(maxRegels), pers, hlcs, hs;
+    for (;;) {
+      // AQ4: de eerste T regels samengeperst; verwijzingen worden geteld over alle N regels
+      pers = persRijen(o.rijen.slice(0, T), o.rijen.slice(T));
+      hlcs = hlcsVan(pers, ks, profiel); // de sleutels van begrens, over alleen dit deel
+      hs = gelezenAlle(pers, hlcs, profiel, 0).map(aqHandeling);
+      if (JSON.stringify(hs).length > maxTekens) { const half = grens(Math.floor(T / 2)); if (half < T) { T = half; continue; } }
+      break;
+    }
+    // AQ6: de rest; een verwijzing naar een regel die in het bestand staat wordt de sleutel van die regel
+    const sleutelVanNr = new Map(pers.map((r, i) => [r.nr, sleutelTekst(hlcs[i], profiel)])), inDeel = new Set(o.rijen.slice(0, T).map(r => r.nr));
+    const om = voort => {
+      const sl = new Set(voort.sleutels), nrs = [];
+      for (const n of voort.nrs) {
+        if (!inDeel.has(n)) { nrs.push(n); continue; }
+        if (!sleutelVanNr.has(n)) throw new Error('wachtrijSamenstel: de rest verwijst naar een regel die is opgegaan'); // hoort niet te kunnen (AQ4)
+        sl.add(sleutelVanNr.get(n));
+      }
+      return { sleutels: [...sl].sort(opTekst), nrs: nrs.sort((a, b) => a - b) };
+    };
+    const regels = o.rijen.slice(T).map(rij => {
+      const H = hKopie(rij.H);
+      if (H.a === 'nieuw') { for (const n of Object.keys(H.voort)) H.voort[n] = om(H.voort[n]); }
+      else if ((H.a === 'zet' && H.voort !== null) || H.a === 'noem') H.voort = om(H.voort);
+      return regelSchrijf({ nr: rij.nr, blok: rij.blok, aantal: rij.aantal, klok: rij.klok, gezien: rij.gezien, H });
+    });
+    return diepVries({ bestand: { f: FORMAAT, rv: REGELVERSIE, p: profiel, hs }, rest: { volgend: o.volgend, regels },
+      laatsteEigen: hlcs[hlcs.length - 1], sleutels: pers.map((r, i) => ({ nr: r.nr, sleutel: sleutelTekst(hlcs[i], profiel) })) });
+  });
+}
+function wachtrijSamenstel(profiel, ruw, klokstand) { return samenstel(profiel, ruw, klokstand, AQ_MAX_REGELS, AQ_MAX_TEKENS); }
+// alleen voor de proeven van AQ9: dezelfde functie met kleinere grenzen (regels, tekens), zodat er vaak geknipt wordt
+function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxRegels, maxTekens) { return samenstel(profiel, ruw, klokstand, maxRegels, maxTekens); }
+
 module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt, hlcGeldig, profielGeldig, sleutelUitTekst, sleutelCmp,
   isDag, isWeek, isMaand, isKwartaal, isJaar, isPeriode, isTijdstip, isId, isVraagId, isVeldnaam, isNaam, isTags, isLink,
   isLinkvolgorde, veldOordeel, leesElement, leesLog, stand, standTekst, KLEUREN, TABEL, HERHAAL, SOORTEN, weken53,
@@ -2007,6 +2077,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
-  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm,
+  wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

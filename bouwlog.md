@@ -2783,3 +2783,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De eis "een nieuw id zonder punt", de drie tests van I2 en het bijgewerkte commentaar uit 18jr blijven.
 - Regeltabel 6.27. Kern en nabouwer geven hetzelfde. 335 controles, goed op vier proefreeksen. Opzettelijke
   fouten van de kern: 1267; de 44 van afvinken en terugtikken zijn gedraaid en gevangen.
+
+## 18jt — 1352968-006: synckern, samenstellen (opslag deel 2d) (24 dec)
+- Nieuw in de kern: wachtrijSamenstel(wachtrij, klokstand). Maakt van wat er wacht één logbestand en zegt wat er
+  daarna nog wacht (rest), met de nieuwe laatsteEigen en per verstuurde regel zijn sleutel. Rekent alleen.
+- Hooguit 2.000 regels en 1.000.000 tekens per bestand, altijd hele blokken; te veel tekst halveert het aantal
+  regels tot het past. Wat niet meegaat blijft wachten; verwijzingen naar verstuurde tekst worden sleutels.
+- Een lege voort gaat niet mee in het bestand (bij lezen is weg hetzelfde als leeg): één vorm, minder tekens.
+- Het samenpersen is één functie geworden (persVan) die ook een deel kan persen en dan de rest meetelt.
+- Regeltabel 6.29, hoofdstuk AQ. De nabouwer bouwde het na uit AQ; kern en nabouwer maken letter voor letter
+  hetzelfde bestand. Zijn vragen zijn in AQ verwerkt (lege voort, volgorde binnen vt, tekens geen bytes,
+  verwijzingen naar AH).
+- Bekend en vastgelegd in AQ11 (gevonden door de nabouwer, oorzaak in begrens en niet in het samenstellen): is de
+  klok van het toestel tussen twee tikken teruggezet en zette een ander toestel intussen hetzelfde veld, dan kan
+  het andere toestel winnen terwijl het scherm de eigen waarde toonde. Meenemen in de uitgebreide review.
+- Gemeten: samenstellen van 2.005 wachtende regels 15 ms, een bestand van 226.000 tekens. Eén regel erbij zetten
+  bij 2.000 wachtende regels: 1,3 ms.
+- 339 controles (vier nieuw). Opzettelijke fouten van de kern: 49 nieuw voor samenstellen; die en de 64 van
+  samenpersen zijn gedraaid.

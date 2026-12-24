@@ -26,7 +26,7 @@ const K = vm.createContext({});
    raken. */
 vm.runInContext('var EchteMap = Map, kopieTel = { groot: 0 }, TelMap = class extends EchteMap { constructor(x) { super(x); if (x instanceof EchteMap && x.size >= 100) kopieTel.groot++; } };', K);
 vm.runInContext("'use strict';" + blokTekst[2] + ';this.uit = { __peek: (x) => (isSyncRecord(x) ? inhoud(x) : undefined) || STANDEN.get(x) || WACHTLAGEN.get(x) || RONDES.get(x) || BOMEN.get(x), ' + GEEFT.concat(['SYNC_KLEUREN', 'SYNC_HERHAAL', 'SYNC_HLC_MAX', 'SYNC_HERHAAL_BIJ', 'SYNC_FORMAAT', 'SYNC_REGELVERSIE', 'SYNC_FOUTSOORTEN', 'SYNC_NOODREM_OORZAKEN']).join(', ') + ' };', K);
-const { wachtrijVorm, wachtrijVoort, wachtrijPers, wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, standTelling, wachtlaagIds, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
+const { wachtrijSamenstel, wachtrijVorm, wachtrijVoort, wachtrijPers, wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, standTelling, wachtlaagIds, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig, idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm,
   waardeGeldig, handelingLees, handelingenLees, regelToe, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, momentopname, isVolledig, veldWaarde, veldSleutel, veldNamen, andereVersies, getoondeVersies, voortBijOpenen, genoemdeSleutels, regelHash, regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik, vinkBijOpslaan, alleenVakjesAnders, SYNC_KLEUREN, SYNC_HERHAAL, SYNC_HLC_MAX } = K.uit;
 const KLEUREN = SYNC_KLEUREN;
 const metTelling = (fn) => { vm.runInContext('Map = TelMap; kopieTel.groot = 0;', K); try { fn(); } finally { vm.runInContext('Map = EchteMap;', K); } return K.kopieTel.groot; };
@@ -2311,10 +2311,10 @@ controle('een fout van de kern draagt zijn soort (review 23, B5): boven de noodr
     foutSoort(() => LOS.standBijwerken(st, {})), foutSoort(() => LOS.hlcVoorlopig(NU, 0, 0, 0)), K.uit.SYNC_FOUTSOORTEN.join()].join(' '),
   'noodrem noodrem tijd tijd gebruik gebruik gebruik gebruik gebruik geen fout noodrem,tijd,gebruik');
 });
-controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 52 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
+controle('de lijst van fouten ligt vast (review 23, B5): elke aanroep van syncFout noemt een soort uit de lijst als vaste tekst; twee keer `noodrem`, één keer `tijd`, 54 keer `gebruik`; buiten syncFout gooit de kern alleen een fout door die hij ving', () => {
   const alle = blokCode.match(/syncFout\(/g).length - 1, metSoort = blokCode.match(/syncFout\('(noodrem|tijd|gebruik)', /g) || [], tel = { noodrem: 0, tijd: 0, gebruik: 0 };
   for (const m of metSoort) tel[/'(\w+)'/.exec(m)[1]]++;
-  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [55, 55, 2, 1, 52, 2, 1].join());
+  return gelijk([alle, metSoort.length, tel.noodrem, tel.tijd, tel.gebruik, (blokCode.match(/\bthrow\b/g) || []).length, (blokCode.match(/\bthrow e;/g) || []).length].join(), [57, 57, 2, 1, 54, 2, 1].join());
 });
 controle('verkeerd gebruik van de stand is een fout van de kern, geen fout van de motor (review 23, K3): een stand van iets wat geen rij records is, een ronde of een wachtlaag zonder rij handelingen', () => {
   const st = LOS.standNieuw();
@@ -3089,7 +3089,7 @@ controle('samenpersen verandert de uitkomst niet (AB, AI9, AJ1): op 150 willekeu
 const WACHTEND = ['sleutelVan', 'sleutelTekst', 'sleutelLees', 'sleutelHoger', 'codepuntHoger', 'utf8Bytes', 'profielGeldig', 'hlcGeldig', 'idGeldig', 'vraagIdVorm', 'veldnaamGeldig', 'isTekstveld', 'periodeVorm', 'waardeGeldig',
   'handelingLees', 'handelingenLees', 'regelToe', 'standNieuw', 'rondeVan', 'standBijwerken', 'wachtlaagVan', 'wachtlaagErbij', 'recordVan', 'momentopname', 'isVolledig', 'veldWaarde', 'veldSleutel', 'veldNamen',
   'andereVersies', 'getoondeVersies', 'voortBijOpenen', 'genoemdeSleutels', 'regelHash', 'regelMetVakje', 'vakjesVanTekst', 'getoondeVakjes', 'tekstMetGetoond', 'vakjesBasis', 'notitieOpenen', 'vinkBijTik', 'vinkBijOpslaan',
-  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij', 'wachtrijPers', 'wachtrijVoort', 'herhaalVolgende', 'wachtrijVorm'];
+  'alleenVakjesAnders', 'isLevend', 'boomVan', 'boomPlaats', 'boomKinderen', 'boomInBeeld', 'boomGeldigePlek', 'isAfgerond', 'keerAlGedaan', 'herhaalAfronden', 'herhaalTerug', 'herhaalUit', 'herhaalt', 'logbestandLees', 'hlcVoorlopig', 'gezienNa', 'begrens', 'recordSchrijf', 'recordMaak', 'stukTekst', 'stukLees', 'stukVan', 'standTelling', 'wachtlaagIds', 'wachtrijNieuw', 'wachtrijLees', 'wachtrijSchrijf', 'wachtrijAantal', 'wachtrijHandelingen', 'wachtrijErbij', 'wachtrijPers', 'wachtrijVoort', 'herhaalVolgende', 'wachtrijVorm', 'wachtrijSamenstel'];
 controle('twee vinks en een vink van een ander toestel ertussen (AJ1, besluit 27-1): eerst het ene vakje, een dag later het andere; een ander toestel zet het eerste vakje daartussen aan en weer uit; de twee regels blijven twee en de uitkomst is die van regel voor regel', () => {
   const basis = [{ a: 'nieuw', id: 'lsa', s: 'lijst', v: {}, h: 1 }, { a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', naam: 'Paklijst', notitie: '[ ] paspoort\n[ ] oplader' }, h: 90 }], UUR = 3600000;
   const st0 = () => { const st = standNieuw(); standBijwerken(st, rondeVan(st, handelingenLees(basis, P2).hs)); return st; };
@@ -3228,6 +3228,89 @@ controle('afvinken kijkt door wat nog wacht (AN4): een actie die in de wachtrij 
   { const t = toestel({}); t.af('abc'); t.zet('abc', 'datum', '2026-12-31'); const voor = t.rij().split(' | ').length; t.af('abc', T3); uit.push(t.rij().split(' | ').slice(voor).join(' | ') + ' ' + t.zie('abc', ['datum', 'klaar'])); }
   { const t = toestel({}); t.af('abc'); const u = herhaalAfronden(t.st, t.laag(), 'abc', { datum: '2026-12-31', klaar: T3, volg: false }), zonder = herhaalAfronden(t.st, null, 'abc', { datum: '2026-12-31', klaar: T3, volg: false }); uit.push(u.handelingen.length + ' ' + (zonder.handelingen.length > 0)); }
   return gelijk(uit.join(' / '), '5:abc.datum=2027-01-31 datum=2027-01-31 klaar=' + T1 + ' / 0 true');
+});
+/* ===== Opslag deel 2d: samenstellen (regeltabel AQ) ===== */
+/* Wat de gebruiker ziet: van elk record elk veld met zijn waarde, zonder sleutels (die veranderen bij het versturen). */
+const zicht = (st, laag) => Array.from(momentopname(st, laag).keys()).sort().map((id) => { const r = recordVan(st, laag, id);
+  return id + (isVolledig(r) ? '' : '?') + '{' + veldNamen(r).map((v) => v + '=' + JSON.stringify(v === 'notitie' ? tekstMetGetoond(r) : veldWaarde(r, v))).join(',') + '}'; }).join('\n');
+/* Eén ronde samenstellen op een toestel, met de eigenschappen van AQ9 en de vergelijking met de nabouwer. Geeft de
+   uitkomst, of gooit met wat er niet klopt. Het bestand wordt daarna gelezen en toegepast; de rest is de wachtrij. */
+const stelSamen = (t) => {
+  const K2 = { correctie: t.K.correctie, laatsteEigen: t.K.laatsteEigen, tijdOneDrive: t.klok + 60000 }, voorRuw = wachtrijSchrijf(t.w), voor = zicht(t.st, wachtlaagVan(t.st, wachtrijHandelingen(t.w, K2)));
+  const u = wachtrijSamenstel(t.w, K2), nog = wachtrijSamenstel(t.w, K2), mis = (wat) => { throw new Error('samenstellen: ' + wat); };
+  const ref = REF.wachtrijSamenstel(P1, voorRuw, K2);
+  if (ref.fout) mis('de referentie geeft ' + ref.fout);
+  if (JSON.stringify(ref.bestand) !== JSON.stringify(u.bestand)) mis('kern en referentie maken een ander bestand: ' + JSON.stringify(u.bestand).slice(0, 300) + ' / ' + JSON.stringify(ref.bestand).slice(0, 300));
+  if (JSON.stringify(ref.rest) !== JSON.stringify(wachtrijSchrijf(u.rest)) || ref.laatsteEigen !== u.laatsteEigen || JSON.stringify(ref.sleutels) !== JSON.stringify(u.sleutels)) mis('kern en referentie verschillen in rest, laatsteEigen of sleutels');
+  if (JSON.stringify(u.bestand) !== JSON.stringify(nog.bestand) || JSON.stringify(wachtrijSchrijf(u.rest)) !== JSON.stringify(wachtrijSchrijf(nog.rest))) mis('twee keer samenstellen geeft niet hetzelfde');
+  if (!u.bestand) { if (voorRuw.regels.length || u.rest !== t.w || u.laatsteEigen !== t.K.laatsteEigen || u.sleutels.length) mis('geen bestand terwijl er iets wachtte'); return u; }
+  const l = logbestandLees(JSON.parse(JSON.stringify(u.bestand)));
+  if (!l.toepasbaar || l.reden || l.vervallen.length || l.overgeslagen || l.nietOplopend.length || l.hs.length !== u.bestand.hs.length) mis('het bestand leest niet schoon: ' + JSON.stringify([l.reden, l.vervallen, l.overgeslagen, l.nietOplopend]).slice(0, 300));
+  if (u.laatsteEigen !== u.bestand.hs[u.bestand.hs.length - 1].h || u.sleutels.length !== u.bestand.hs.length || u.sleutels.some((x, i) => x.sleutel !== u.bestand.hs[i].h + '.' + P1)) mis('laatsteEigen of sleutels kloppen niet met het bestand');
+  const rr = wachtrijSchrijf(u.rest), terug = wachtrijLees(P1, rr, u.laatsteEigen);
+  if (terug.apart || JSON.stringify(wachtrijSchrijf(terug.wachtrij)) !== JSON.stringify(rr)) mis('de rest leest niet heel terug');
+  standBijwerken(t.st, rondeVan(t.st, l.hs)); t.K.laatsteEigen = u.laatsteEigen; t.w = u.rest;
+  const na = zicht(t.st, wachtlaagVan(t.st, wachtrijHandelingen(t.w, t.K)));
+  if (na !== voor) { const a = voor.split('\n'), b = na.split('\n'), i = a.findIndex((x, j) => x !== b[j]); mis('het beeld is anders na het bestand en de rest: ' + (a[i] || '').slice(0, 300) + ' / ' + (b[i] || '').slice(0, 300)); }
+  return u;
+};
+controle('samenstellen, het voorbeeld (AQ1, AQ2, AQ5, AQ7, AQ8): een actie hernoemd, twee keer in dezelfde notitie getypt en een actie afgevinkt worden één bestand met vijf handelingen (de twee keer typen zijn één wijziging); de wachtrij is daarna leeg; de handelingen hebben hun eigenschappen in de vaste volgorde, geen profiel en geen lege voort; het bestand is bevroren; zonder wachtende regels komt er geen bestand; zonder tijd van OneDrive, op de samengeperste wachtrij of zonder wachtrij is het een fout, en een tijd van OneDrive die niet kan kloppen is `tijd`', () => {
+  const t = toestel({}, [nieuw('abd', 'item', { naam: 'Brief', lijst: 'lsa' }, 3)]); t.typ('abd', 'naam', 'Brief aan de bank'); t.typ('abc', 'notitie', 'gieter'); t.typ('abc', 'notitie', 'gieter en mest'); t.af('abc');
+  const leeg = toestel({}), K2 = { correctie: 0, laatsteEigen: 100, tijdOneDrive: KT + 60000 }, f = (g) => { try { g(); return 'geen fout'; } catch (e) { return e.soort; } };
+  const fouten = [f(() => wachtrijSamenstel(t.w, { correctie: 0, laatsteEigen: 100 })), f(() => wachtrijSamenstel(t.w, { correctie: 0, laatsteEigen: 100, tijdOneDrive: null })), f(() => wachtrijSamenstel(t.w, null)), f(() => wachtrijSamenstel(wachtrijPers(t.w), K2)), f(() => wachtrijSamenstel({}, K2)),
+    f(() => wachtrijSamenstel(t.w, { correctie: 0, laatsteEigen: 100, tijdOneDrive: 5 })), f(() => wachtrijSamenstel(t.w, { correctie: 0, laatsteEigen: 'x', tijdOneDrive: KT })), f(() => wachtrijSamenstel(leeg.w, { correctie: 0, laatsteEigen: 'x', tijdOneDrive: KT })), f(() => wachtrijSamenstel(leeg.w, { correctie: 0, laatsteEigen: 100 }))].join();
+  const el = wachtrijSamenstel(leeg.w, K2), wachtend = wachtrijSchrijf(t.w).regels.length, u = stelSamen(t), b = u.bestand;
+  return gelijk([wachtend, Object.keys(b).join(), b.f, b.rv, b.p === P1, b.hs.map((h) => h.a + ' ' + (h.id || h.o) + (h.a === 'zet' ? '.' + h.v + '=' + h.w : '') + ' ' + Object.keys(h).join('')).join(' | '), wachtrijSchrijf(u.rest).regels.length, u.sleutels.map((x) => x.nr).join(),
+    wachtrijSchrijf(u.rest).volgend, [u, b, b.hs, b.hs[1], b.hs[2].v, u.sleutels, u.sleutels[0]].every(Object.isFrozen), t.zie('abc', ['notitie', 'datum']) + ' ' + t.zie('abd', ['naam']), el.bestand === null && el.rest === leeg.w && el.laatsteEigen === 100 && el.sleutels.length === 0 && Object.isFrozen(el), fouten].join(' // '), '6 // f,rv,p,hs // 1 // 1 // true // zet abd.naam=Brief aan de bank aidvwvth | zet abc.notitie=gieter en mest aidvwh | nieuw abc.2026-12-31 aidsvh | zet abc.klaar=2026-12-21T09:00 aidvwh | zet abc.datum=2027-01-31 aidvwh // 0 // 1,3,4,5,6 // 7 // true // notitie=gieter en mest datum=2027-01-31 naam=Brief aan de bank // true // gebruik,gebruik,gebruik,gebruik,gebruik,tijd,gebruik,gebruik,gebruik');
+});
+controle('samenstellen in delen (AQ3, AQ4, AQ6): van 2.006 wachtende regels gaan er 1.998 in het bestand, want het blok van afvinken dat over de grens van 2.000 zou vallen gaat in zijn geheel naar de volgende keer; in het bestand zijn twee keer prio zetten één handeling, maar de naam die twee keer gezet is blijft twee handelingen omdat een regel van de rest op de eerste voortbouwt; elke regel van de rest die voortbouwt op een verstuurde regel noemt daarna de sleutel van die regel (ook de nieuwe regel van het afvinken, en naast een sleutel die er al stond), en met een klokstand van vóór het bestand weigert de kern de rest (in het geheugen net als na teruglezen); de tweede keer gaat de rest mee en is de wachtrij leeg, met de voort van een nieuwe regel op naam van het veld en zonder lege voort; 2.003 regels met de grens precies op 2.000 geeft die 2.000, en een wachtrij van precies 2.000 regels gaat in één keer', () => {
+  const metVt = (t, id, veld, w) => t.erbij([{ a: 'zet', id, v: veld, w, vt: wachtrijVoort(t.w, t.K, voortBijOpenen(recordVan(t.st, t.laag(), id), veld)) }]);
+  const maak = (n) => { const t = toestel({}); t.typ('abc', 'notitie', 'eerst'); t.zet('abc', 'naam', 'Eén'); metVt(t, 'abc', 'naam', 'Twee'); t.zet('abc', 'prio', 'hoog'); t.zet('abc', 'prio', ''); // de rest met de hand: 2.000 keer erbij zetten duurt te lang
+    t.metDeHand((q) => { for (let i = 0; i < n; i++, q.volgend++) q.regels.push({ nr: q.volgend, blok: 'b' + q.volgend, aantal: 1, klok: (t.klok += 1000), gezien: 100, h: { a: 'nieuw', id: 'mm' + i, s: 'item', v: { naam: 'Actie ' + i, lijst: 'lsa' } } }); }); return t; };
+  const t = maak(1993); t.af('abc'); t.typ('abc', 'notitie', 'eerst en later');
+  t.metDeHand((q) => { for (const h of [{ a: 'zet', id: 'abc', v: 'naam', w: 'Drie', vt: ['#2'] }, { a: 'zet', id: 'abc', v: 'notitie', w: 'nog later', vt: ['300.' + P2, '#1'] }, { a: 'zet', id: 'mm0', v: 'notitie', w: 'n' }, { a: 'nieuw', id: 'mm0', s: 'item', v: { notitie: 'n', naam: 'Actie nul', lijst: 'lsa' }, vt: { notitie: ['#2005'], naam: ['#6'] } }]) {
+    q.regels.push({ nr: q.volgend, blok: 'b' + q.volgend, aantal: 1, klok: (t.klok += 1000), gezien: 300, h }); q.volgend++; } });
+  const voor = wachtrijSchrijf(t.w).regels, u1 = stelSamen(t), rest = wachtrijSchrijf(u1.rest).regels, sl = (nr) => u1.sleutels.find((x) => x.nr === nr).sleutel, oud = { correctie: 0, laatsteEigen: 100 };
+  const naOud = [u1.rest, wachtrijLees(P1, wachtrijSchrijf(u1.rest), u1.laatsteEigen).wachtrij].map((w) => { try { wachtrijHandelingen(w, oud); return 'geen fout'; } catch (e) { return e.soort; } }).join();
+  const u2 = stelSamen(t), grens = maak(1995); grens.zet('abc', 'fav', '1'); grens.zet('abc', 'prio', 'hoog'); grens.zet('abd', 'fav', '1');
+  const u3 = stelSamen(grens), heel = maak(1995), u4 = stelSamen(heel);
+  return gelijk([voor.length, voor.slice(1998, 2001).map((r) => r.nr + ':' + r.aantal).join(), u1.bestand.hs.length, u1.bestand.hs.slice(0, 4).map((h) => h.v + '=' + h.w).join(), u1.sleutels.slice(0, 4).map((x) => x.nr).join(), u1.sleutels[u1.sleutels.length - 1].nr,
+    rest.map((r) => r.nr + ':' + r.aantal + ' ' + r.h.a + ' ' + (r.h.a === 'zet' ? r.h.v : '') + (r.h.vt ? JSON.stringify(r.h.vt).split(sl(1)).join('S1').split(sl(2)).join('S2').split(sl(6)).join('S6').split(P2).join('P2') : '')).join(' | '), naOud,
+    u2.bestand.hs.length, Object.keys(u2.bestand.hs[u2.bestand.hs.length - 1].vt).join(), u2.bestand.hs.filter((h) => h.vt).length, wachtrijSchrijf(u2.rest).regels.length, u3.bestand.hs.length, wachtrijSchrijf(u3.rest).regels.length, u4.bestand.hs.length, wachtrijSchrijf(u4.rest).regels.length].join(' // '), '2006 // 1999:3,2000:3,2001:3 // 1997 // notitie=eerst,naam=Eén,naam=Twee,prio= // 1,2,3,5 // 1998 // 1999:3 nieuw  | 2000:3 zet klaar | 2001:3 zet datum | 2002:1 zet notitie["S1"] | 2003:1 zet naam["S2"] | 2004:1 zet notitie["S1","300.P2"] | 2005:1 zet notitie | 2006:1 nieuw {"naam":["S6"],"notitie":["#2005"]} // gebruik,gebruik // 8 // naam,notitie // 4 // 0 // 1998 // 3 // 1998 // 0');
+});
+controle('samenstellen bij veel tekst (AQ3): veertig notities van 60.000 tekens passen niet in één bestand van 1.000.000 tekens; het aantal regels wordt gehalveerd tot het past (eerst 20 van de 80, dan twee keer 30), en na drie keer is alles weg; één blok dat alleen al te groot is (twaalf notities van 99.000 tekens in één keer) gaat toch mee, in een bestand voor dat blok alleen', () => {
+  const t = toestel({}), lang = (i, n) => String(i).padStart(4, '0') + 'x'.repeat(n - 4), groottes = [];
+  for (let i = 0; i < 40; i++) { t.erbij([{ a: 'nieuw', id: 'mm' + i, s: 'item', v: { naam: 'Actie ' + i, lijst: 'lsa' } }]); t.typ('mm' + i, 'notitie', lang(i, 60000)); }
+  for (let i = 0; i < 4 && wachtrijSchrijf(t.w).regels.length; i++) { const u = stelSamen(t); groottes.push(u.bestand.hs.length + ':' + (JSON.stringify(u.bestand.hs).length <= 1000000)); }
+  const e = toestel({}, Array.from({ length: 12 }, (x, i) => nieuw('mm' + i, 'item', { naam: 'Actie ' + i, lijst: 'lsa' }, 3 + i))); e.zet('abc', 'prio', 'hoog');
+  e.erbij(Array.from({ length: 12 }, (x, i) => ({ a: 'zet', id: 'mm' + i, v: 'notitie', w: lang(i, 99000), vt: [] }))); e.zet('abc', 'kleur', 'groen');
+  for (let i = 0; i < 4 && wachtrijSchrijf(e.w).regels.length; i++) { const u = stelSamen(e); groottes.push(u.bestand.hs.length + ':' + (JSON.stringify(u.bestand.hs).length <= 1000000)); }
+  return gelijk(groottes.join(' '), '20:true 30:true 30:true 1:true 12:false 1:true');
+});
+controle('samenstellen op willekeurige wachtrijen (AQ9): na typen, zetten, vakjes, slepen, afvinken en terugtikken leest het bestand schoon, toont de stand na het bestand met de rest hetzelfde als ervoor, leest de rest heel terug, geeft twee keer samenstellen hetzelfde, en maken kern en nabouwer letter voor letter hetzelfde bestand; ook als er tussendoor iets van een ander toestel binnenkomt en als er daarna verder gewerkt en opnieuw samengesteld wordt', () => {
+  const r = toeval(ZAAD + 9300), tel = { rondes: 0, handelingen: 0, geperst: 0, tekst: 0, blokken: 0, geweigerd: 0 };
+  for (let sessie = 0; sessie < 260; sessie++) {
+    const t = toestel({ notitie: '[ ] een\n[ ] twee' }, [nieuw('abd', 'item', { naam: 'Tweede', lijst: 'lsa', datum: '2026-W52', herhaal: 'week' }, 3), nieuw('abe', 'item', { naam: 'Derde', lijst: 'lsa' }, 4), nieuw('lsb', 'lijst', {}, 5)]);
+    let ver = 500, nieuwNr = 0;
+    const gedaan = () => Array.from(momentopname(t.st, t.laag()).keys()).filter((id) => id.indexOf('.') !== -1 || /^nw\d+$/.test(id));
+    for (let stap = 0, stappen = 12 + r.tot(40); stap < stappen; stap++) {
+      const k = r.tot(13), id = r.uit(['abc', 'abd', 'abe'].concat(gedaan().slice(-3)));
+      try {
+        if (k < 3) t.typ(id, r.uit(['notitie', 'naam']), r.uit(['een', 'twee', '[x] een\n[ ] twee', 'lang ' + stap, '']));
+        else if (k < 5) { const veld = r.uit(['prio', 'fav', 'kleur']); t.zet(id, veld, r.uit({ prio: ['hoog', ''], fav: ['1', ''], kleur: ['groen', 'rood', ''] }[veld])); }
+        else if (k === 5) t.erbij([{ a: 'volgorde', o: r.uit(['lsa', 'lsb']), ids: r.uit([['abc'], ['abd', 'abc'], ['abe', 'abd']]) }]);
+        else if (k === 6) { tel.blokken++; t.af(r.uit(['abc', 'abd']), r.uit([T1, T2, T3]), r() < 0.3); }
+        else if (k === 7 && gedaan().length) { tel.blokken++; t.tik(r.uit(gedaan()), 'nw' + (++nieuwNr)); }
+        else if (k === 8) t.uit(r.uit(['abc', 'abd']));
+        else if (k === 9) t.erbij([{ a: 'vink', id: 'abc', k: [[regelHash('een'), 1, r.tot(2)]] }]);
+        else if (k === 10) t.haalOp([zet(r.uit(['abc', 'abd', 'abe']), r.uit(['prio', 'kleur']), r.uit(['hoog', 'groen', '']), ver++)]);
+        else if (k === 11 && r() < 0.25) { const voor = wachtrijSchrijf(t.w).regels.length, u = stelSamen(t); tel.rondes++; if (u.bestand) { tel.handelingen += u.bestand.hs.length; tel.geperst += voor - u.bestand.hs.length; tel.tekst += u.bestand.hs.filter((h) => h.vt && h.a === 'zet' && h.vt.length).length; } }
+      } catch (e) { tel.geweigerd++; if (e.soort !== 'gebruik') return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': ' + e.message + ' [' + t.rij().slice(-600) + ']'; }
+    }
+    try { stelSamen(t); tel.rondes++; if (wachtrijSchrijf(t.w).regels.length) return 'sessie ' + sessie + ': er wacht nog iets na samenstellen'; } catch (e) { return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' aan het eind: ' + e.message + ' [' + t.rij().slice(-600) + ']'; }
+  }
+  if (process.env.METING) console.log('      meting 15: samenstellen op willekeurige wachtrijen ' + JSON.stringify(tel));
+  return tel.rondes > 300 && tel.handelingen > 1000 && tel.geperst > 50 && tel.tekst > 150 && tel.blokken > 500 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
 });
 controle('twee toestellen, zonder opnieuw uitrekenen (AN8, besluit 14): de telefoon vinkt zonder bereik een keer af; (1) zette de laptop de datum eerder, dan telt het afvinken voor de oude keer en staat de actie op de keer daarna; zette de laptop hem later, dan is de oude keer gedaan en staat de actie waar de laptop hem zette; (2) vinkte de laptop intussen twee keren af en tikte de telefoon daarna nog de eerste, dan staat de actie op een keer die al gedaan is, en schuift afvinken hem door naar de volgende open keer', () => {
   const uit = [], G = 'abc.2026-12-31', LATER = KT + 100000000;
