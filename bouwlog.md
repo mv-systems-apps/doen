@@ -2886,3 +2886,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Besloten door de eigenaar (I7, keuze A): een bestand dat al klaarstond mag nog naar OneDrive als er daarna iets
   apart ging; nieuwe bestanden niet. Vastgelegd in AR6, met een test.
 - Schiltests 19 controles; opzettelijke fouten voor de schil 92, voor de toestelopslag 121, alle gevangen.
+
+## 18jz — : ophalen als rekenlaag (OneDrive stap 5a, deel 1) (24 dec)
+- De eigenaar koos de volgorde (keuze A): OneDrive in vier stappen, elk met een eigen review. Stap 5a (het verkeer
+  als rekenlaag) gaat in vier delen; dit is deel 1, het ophalen. Er is nog geen verkeer met OneDrive.
+- Nieuw in het blok Synctoestel: toestelOphaalPlan (welke wijzers en bestanden zijn nodig) en een nieuwe vorm van
+  toestelOpgehaald (wijzers en bestanden erin, een opdracht en wat gemeld wordt eruit). Nieuw vak gelezen: per
+  ander profiel tot welk bestand gelezen is, tot welk nr er bestanden zijn en de eTag van de wijzer.
+- Regels (AR8 herschreven, AR12 nieuw): per profiel aaneengesloten; een bestand dat niet kan wordt gemeld met een
+  reden en houdt alleen dat profiel tegen; hoogstens 200 bestanden per ronde; een wijzer met dezelfde eTag wordt
+  niet opnieuw gelezen; tot zakt nooit; van twee wijzers van een profiel telt de laatste.
+- Gevonden door de onafhankelijke referentie: één onleesbaar bestand vooraan liet een profiel elke ronde alle 200
+  plekken innemen, zodat een ander profiel nooit aan de beurt kwam. Nu vraagt een profiel dat vastzit alleen dat
+  ene bestand. Dat staat alleen in het geheugen; na opnieuw laden is het vergeten.
+- Tests: opslag-tests 27 controles, met een nagebootste OneDrive; kern en referentie (referentie-at) geven letter
+  voor letter hetzelfde. Opzettelijke fouten voor de toestelopslag 185, alle gevangen.
+- Gemeten (node, 1.500 items): plan onder 1 ms; 200 bestanden van elk 50 handelingen toepassen 28 ms.
+- Open voor de volgende delen: de eigen wijzer en wat daarin gemeld wordt, de klokcorrectie, de waarschuwing na
+  een dag (deel 2); een nieuw profiel na een kloon (deel 3); de weg terug uit apart (deel 4). De schil levert
+  straks de hash-controle en het maakmoment van een bestand aan (stap 5b).

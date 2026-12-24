@@ -64,14 +64,14 @@ const opToestel = async (p) => { const x = p.venster([]), i = await x.lees(), u 
 
 controle('lezen en schrijven (AR1, AR2): een leeg toestel leest als een lege inhoud zonder staat; een opdracht wordt in één keer geschreven; met een andere beurt of een ander venster wordt hij geweigerd en verandert er niets; mislukt één onderdeel, dan is er niets van de opdracht geschreven; er wordt strikt weggeschreven', async () => {
   const p = profiel(), x = p.venster([]), leeg = JSON.stringify(await x.lees());
-  const over = { beurt: 0, venster: null, zet: [['staat', 'beurt', 1], ['staat', 'venster', 'va'], ['laag', 'abc', { id: 'abc' }], ['wachtrij', 2, { nr: 2 }], ['wachtrij', 10, { nr: 10 }], ['verzegeld', 'bestand', { nr: 1 }], ['apart', 'laag:zzz', { reden: 'x' }], ['stukken', 'h1', '[]']], weg: [] };
+  const over = { beurt: 0, venster: null, zet: [['staat', 'beurt', 1], ['staat', 'venster', 'va'], ['laag', 'abc', { id: 'abc' }], ['wachtrij', 2, { nr: 2 }], ['wachtrij', 10, { nr: 10 }], ['verzegeld', 'bestand', { nr: 1 }], ['apart', 'laag:zzz', { reden: 'x' }], ['stukken', 'h1', '[]'], ['gelezen', 'bbbbbbb2', { nr: 1, tot: 2, etag: 'e' }]], weg: [] };
   const ok = await x.voer(over), na = JSON.stringify(await x.lees());
   const geweigerd = [await x.voer({ beurt: 0, venster: null, zet: [['laag', 'abd', {}]], weg: [] }), await x.voer({ beurt: 1, venster: 'vb', zet: [['laag', 'abd', {}]], weg: [] }), await x.voer({ beurt: 2, venster: 'va', zet: [['laag', 'abd', {}]], weg: [] })];
   const gelijkGebleven = JSON.stringify(await x.lees()) === na;
   let fout = 'geen fout';
   try { await x.voer({ beurt: 1, venster: 'va', zet: [['laag', 'abe', { id: 'abe' }], ['laag', 'abf', () => 1]], weg: [['laag', 'abc']] }); } catch (e) { fout = 'fout'; }
-  const naFout = JSON.stringify(await x.lees()) === na, weg = await x.voer({ beurt: 1, venster: 'va', zet: [['staat', 'volgend', 5]], weg: [['laag', 'abc'], ['wachtrij', 2], ['verzegeld', 'bestand']] });
-  return gelijk([leeg, ok, na, geweigerd.join(), gelijkGebleven, fout, naFout, weg, JSON.stringify(await x.lees()), p.strikt].join(' // '), '{"staat":null,"stukken":[],"laag":[],"wachtrij":[],"verzegeld":null,"apart":[]} // true // {"staat":{"beurt":1,"venster":"va"},"stukken":[["h1","[]"]],"laag":[["abc",{"id":"abc"}]],"wachtrij":[[2,{"nr":2}],[10,{"nr":10}]],"verzegeld":{"nr":1},"apart":["laag:zzz"]} // false,false,false // true // fout // true // true // {"staat":{"beurt":1,"venster":"va","volgend":5},"stukken":[["h1","[]"]],"laag":[],"wachtrij":[[10,{"nr":10}]],"verzegeld":null,"apart":["laag:zzz"]} // strict');
+  const naFout = JSON.stringify(await x.lees()) === na, weg = await x.voer({ beurt: 1, venster: 'va', zet: [['staat', 'volgend', 5]], weg: [['laag', 'abc'], ['wachtrij', 2], ['verzegeld', 'bestand'], ['gelezen', 'bbbbbbb2']] });
+  return gelijk([leeg, ok, na, geweigerd.join(), gelijkGebleven, fout, naFout, weg, JSON.stringify(await x.lees()), p.strikt].join(' // '), '{"staat":null,"stukken":[],"laag":[],"wachtrij":[],"verzegeld":null,"gelezen":[],"apart":[]} // true // {"staat":{"beurt":1,"venster":"va"},"stukken":[["h1","[]"]],"laag":[["abc",{"id":"abc"}]],"wachtrij":[[2,{"nr":2}],[10,{"nr":10}]],"verzegeld":{"nr":1},"gelezen":[["bbbbbbb2",{"nr":1,"tot":2,"etag":"e"}]],"apart":["laag:zzz"]} // false,false,false // true // fout // true // true // {"staat":{"beurt":1,"venster":"va","volgend":5},"stukken":[["h1","[]"]],"laag":[],"wachtrij":[[10,{"nr":10}]],"verzegeld":null,"gelezen":[],"apart":["laag:zzz"]} // strict');
 });
 controle('één venster: naar voren komen neemt over en meldt `geladen`; een handeling is meteen in het geheugen te zien en wordt daarna geschreven; bewaard() zegt wanneer alles er staat; wat een nieuw venster van het toestel leest is hetzelfde als het geheugen, ook na samenstellen en bevestigen; een venster dat niet naar voren is gekomen weigert een handeling', async () => {
   const p = profiel(), meld = [], x = p.venster(meld);
@@ -169,7 +169,7 @@ controle('een melding of een seintje dat gooit raakt het bewaren niet (review 31
   p.stuk = true; tik(x, [nieuw('abe')]); await rust(); p.stuk = false; await wek(x); const b2 = await x.v.bewaard();
   for (const k of p.kanalen) k.postMessage = () => { throw new Error('het kanaal is dicht'); };
   tik(x, [nieuw('abf')]); const b3 = await x.v.bewaard(); x.v.sluit(); tik(x, [nieuw('abg')]); const b4 = await x.v.bewaard();
-  const niets = x.v.doe((t) => x.ST.toestelOpgehaald(t, [])), b5 = await x.v.bewaard(), t = await opToestel(p);
+  const niets = x.v.doe((t) => x.ST.toestelOpgehaald(t, { wijzers: [], bestanden: [] })), b5 = await x.v.bewaard(), t = await opToestel(p);
   return gelijk([ok, b1, b2, b3, b4, niets.schrijf, b5, x.v.staat().teSchrijven, t.zicht.match(/\b\w+\{/g).join(''), p.kanalen.size].join(' // '), 'true // true // true // true // true //  // true // 0 // abc{abd{abe{abf{abg{ // 0');
 });
 controle('de verbinding valt weg (review 31, I3 en I5): sluit de browser de verbinding, dan meldt het venster `nietBewaard`, opent het bij de wekker (na drie tellen) opnieuw en schrijft het alsnog; opent de opslag niet bij het naar voren komen, dan lukt dat niet, wordt het gemeld en bij de wekker opnieuw geprobeerd; ook als het overnemen zelf niet geschreven kan worden', async () => {
@@ -213,7 +213,7 @@ controle('de opslag kan groeien (review 31, I8): er is een vak voor het klad; he
   const q = profiel(), mq = [], y = q.venster(mq);
   await new Promise((resolve, reject) => { const req = q.fabriek.open('doen-sync', 2); req.onupgradeneeded = () => { for (const vak of ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart', 'klad', 'nieuw']) req.result.createObjectStore(vak); }; req.onsuccess = () => { req.result.close(); resolve(); }; req.onerror = reject; });
   const ok = await y.v.naarVoren();
-  return gelijk([vakken, ok, mq.join(), y.wekkers.length, y.v.staat().gestoord].join(' // '), 'apart,klad,laag,staat,stukken,verzegeld,wachtrij // false // versie // 0 // false');
+  return gelijk([vakken, ok, mq.join(), y.wekkers.length, y.v.staat().gestoord].join(' // '), 'apart,gelezen,klad,laag,staat,stukken,verzegeld,wachtrij // false // versie // 0 // false');
 });
 controle('na review 31b: de wekker van een mislukte overname pakt de beurt niet af van het venster waarin intussen gewerkt wordt (alleen een venster dat vooraan staat probeert het opnieuw); sluit de browser zelf de verbinding, dan wordt hij losgelaten en gaat de volgende tik zonder storing; na een leesfout bij het nakijken gaat de stip weer uit zodra het lukt; mislukken pomp en overname allebei, dan probeert één wekker beide; na `versie` hoort wie op bewaard() wacht nee; van twee lezingen door elkaar telt de laatste', async () => {
   const p = profiel(), ma = [], mb = [], a = p.venster(ma, false, { vooraan: () => a.voor }), b = p.venster(mb); a.voor = true;

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-bQMNEFqlkc9rHRARTKFw33tdmUeI/iqajD86Oxi6B34='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-b/FAUnafIVr0umS1P/5v3AHwqqpgUYfZNKhNGzSOSP0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-00C</div>
   </section>
 </main>
 
@@ -5244,13 +5244,15 @@ return Object.freeze({
    toestel wordt dan opnieuw geladen. Het echte schrijven en het opnieuw proberen doet de schil (de module
    Toestelopslag van de nieuwe sync); de app gebruikt dit nog niet.
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
-   Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld.
+   Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOphaalPlan, toestelOpgehaald,
+   toestelStaat, toestelBeeld, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
 /* -- binnen de Synctoestel -- */
 const SK = Synckern, TOESTELLEN = new WeakMap(), TOESTEL_VEEL = 2000, TOESTEL_HLC_MAX = 4102444800000;
-const TOESTEL_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart'];
+const TOESTEL_VAKKEN = Object.freeze(['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart']);
+const TOESTEL_OPHAAL_MAX = 200, TOESTEL_DAG = 86400000;
 const TOESTEL_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 function toestelFout(tekst) { const fout = new Error('synctoestel: ' + tekst); fout.soort = 'gebruik'; throw fout; }
 function toestelVan(toestel, baas) {
@@ -5296,6 +5298,16 @@ function toestelVerzegeldLees(v, staat) {
   if (l.vervallen.length || l.overgeslagen || l.nietOplopend.length || !l.hs.length) return null;
   return ruw.p === staat.profiel && l.hs[l.hs.length - 1].h === staat.laatsteEigen ? l.hs : null;
 }
+function toestelGelezenKlopt(profiel, g, eigen) {
+  const heel = (n) => Number.isSafeInteger(n) && n >= 0;
+  if (!SK.profielGeldig(profiel) || profiel === eigen || !toestelObject(g) || Object.keys(g).length !== 3) return false;
+  return heel(g.nr) && heel(g.tot) && g.tot >= g.nr && typeof g.etag === 'string';
+}
+/* Het nr van een wijzer; onder nul als de wijzer niet klopt. */
+function toestelWijzerNr(ruw) {
+  return toestelObject(ruw) && Object.prototype.hasOwnProperty.call(ruw, 'nr') && Number.isSafeInteger(ruw.nr) ? ruw.nr : -1;
+}
+function toestelAnder(t, profiel) { return SK.profielGeldig(profiel) && profiel !== t.staat.profiel; }
 function toestelKlok(t) { return { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }; }
 /* Het beeld opnieuw opbouwen: de stand met eerst het verzegelde bestand en dan de wachtrij erin. */
 function toestelWachtlaag(t) {
@@ -5345,9 +5357,18 @@ function toestelLaad(inhoud, keuze) {
   else if (gelezen.apart) { vanaf = gelezen.apart.plek; reden = gelezen.apart.reden; }
   if (vanaf < paren.length) apart.push(['wachtrij:' + paren[vanaf][0], { reden, ruw: paren.slice(vanaf).map((p) => p[1]) }]);
   for (let n = vanaf; n < paren.length; n++) weg.push(['wachtrij', paren[n][0]]);
+  /* Tot waar de logbestanden van de andere profielen gelezen zijn. Een paar dat niet klopt gaat weg en telt als
+     afwezig: opnieuw lezen vanaf 1 verandert niets. */
+  const gelezenTot = new Map();
+  for (const paar of i.gelezen || []) {
+    const g = paar[1];
+    if (!toestelGelezenKlopt(paar[0], g, staat.profiel) || gelezenTot.has(paar[0])) { weg.push(['gelezen', paar[0]]); continue; }
+    gelezenTot.set(paar[0], Object.freeze({ nr: g.nr, tot: g.tot, etag: g.etag }));
+  }
   const stond = new Set(Array.isArray(i.apart) ? i.apart : []), nieuwApart = apart.filter((a) => !stond.has(a[0]));
   for (const a of apart) stond.add(a[0]);
   const t = { baas: !lezen, staat, stand: SK.standNieuw(records), wachtrij, verzegeld, verzegeldHs, laag: null, apart: stond.size };
+  t.gelezen = gelezenTot; t.vast = new Set(); // vast: de profielen waarvan het volgende bestand de vorige keer niet kon
   toestelWachtlaag(t);
   apart.sort(tekstOrde);
   let schrijf = null;
@@ -5401,18 +5422,79 @@ function toestelBevestigd(toestel) {
   toestelWachtlaag(t);
   return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, [['verzegeld', 'bestand']]) });
 }
-function toestelOpgehaald(toestel, bestanden) {
-  const t = toestelVan(toestel, true), overgeslagen = [];
-  if (!Array.isArray(bestanden)) toestelFout('ophalen vraagt een rij logbestanden');
-  let hs = [];
-  bestanden.forEach((b, plek) => {
-    const l = SK.logbestandLees(b);
-    if (!l.toepasbaar || b.p === t.staat.profiel) overgeslagen.push(plek); else hs = hs.concat(l.hs);
-  });
+const toestelTekstOrde = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+/* Wat er deze ronde van OneDrive gelezen moet worden (AR12). lijst: de map met wijzers, { naam, etag }; wijzers:
+   de wijzers die deze ronde al gelezen zijn. Verandert niets. */
+function toestelOphaalPlan(toestel, lijst, wijzers) {
+  const t = toestelVan(toestel, false), gelezenWijzer = new Map(), etags = new Map();
+  if (!Array.isArray(lijst) || !Array.isArray(wijzers)) toestelFout('het ophaalplan vraagt de lijst van wijzers en de gelezen wijzers');
+  for (const w of wijzers) if (toestelObject(w) && toestelAnder(t, w.profiel)) gelezenWijzer.set(w.profiel, w);
+  for (const e of lijst) {
+    const m = toestelObject(e) && typeof e.naam === 'string' && typeof e.etag === 'string' ? /^(.*)\.json$/.exec(e.naam) : null;
+    if (m && toestelAnder(t, m[1]) && !etags.has(m[1])) etags.set(m[1], e.etag);
+  }
+  const teLezen = [], bestanden = [];
+  for (const profiel of Array.from(etags.keys()).sort(toestelTekstOrde)) {
+    const g = t.gelezen.get(profiel), w = gelezenWijzer.get(profiel), vers = w && w.etag === etags.get(profiel);
+    if ((!g || g.etag !== etags.get(profiel)) && !vers) teLezen.push(profiel);
+    /* Een profiel waarvan het volgende bestand de vorige ronde niet kon, vraagt alleen dat ene bestand opnieuw:
+       zo houdt één onleesbaar bestand de andere profielen niet buiten de grens (alleen in het geheugen). */
+    const vanaf = g ? g.nr : 0, tot = Math.max(g ? g.tot : 0, w ? toestelWijzerNr(w.ruw) : 0), doel = t.vast.has(profiel) ? vanaf + 1 : tot;
+    for (let nr = vanaf + 1; nr <= doel && bestanden.length < TOESTEL_OPHAAL_MAX; nr++) bestanden.push({ profiel, nr });
+  }
+  return toestelBevroren({ wijzers: teLezen, bestanden });
+}
+/* Waarom een opgehaald bestand niet toegepast kan worden ('' als het kan), in de vaste volgorde van AR8. */
+function toestelBestandReden(b, l) {
+  if (b.bestand === null || b.bestand === undefined) return 'ontbreekt';
+  if (b.hashKlopt !== true) return 'hash';
+  if (!l.toepasbaar) return l.reden === 'kop' ? 'vorm' : 'bijwerken';
+  if (b.bestand.p !== b.profiel) return 'profiel';
+  if (b.bestand.nr !== b.nr) return 'nr';
+  if (typeof b.gemaakt === 'number' && l.hs.some((h) => h.h > b.gemaakt + TOESTEL_DAG)) return 'klok';
+  return '';
+}
+function toestelOpgehaald(toestel, binnen) {
+  const t = toestelVan(toestel, true), gemeld = [], nieuw = new Map(), perProfiel = new Map();
+  if (!toestelObject(binnen) || !Array.isArray(binnen.wijzers) || !Array.isArray(binnen.bestanden)) toestelFout('ophalen vraagt { wijzers, bestanden }');
+  const stand = (profiel) => nieuw.get(profiel) || t.gelezen.get(profiel) || { nr: 0, tot: 0, etag: '' };
+  for (const w of binnen.wijzers) {
+    if (!toestelObject(w) || !toestelAnder(t, w.profiel)) continue;
+    const nr = toestelWijzerNr(w.ruw), g = stand(w.profiel);
+    if (nr < 0 || typeof w.etag !== 'string') { gemeld.push({ profiel: w.profiel, nr: 0, reden: 'wijzer' }); continue; }
+    nieuw.set(w.profiel, { nr: g.nr, tot: Math.max(nr, g.nr, g.tot), etag: w.etag });
+  }
+  for (const b of binnen.bestanden) {
+    if (!toestelObject(b) || !toestelAnder(t, b.profiel) || !Number.isSafeInteger(b.nr)) continue;
+    if (!perProfiel.has(b.profiel)) perProfiel.set(b.profiel, new Map());
+    if (!perProfiel.get(b.profiel).has(b.nr)) perProfiel.get(b.profiel).set(b.nr, b);
+  }
+  const hs = [];
+  for (const profiel of Array.from(perProfiel.keys()).sort(toestelTekstOrde)) {
+    const g = stand(profiel), rij = perProfiel.get(profiel);
+    let nr = g.nr, hoogste = 0;
+    for (const n of rij.keys()) if (n > hoogste) hoogste = n;
+    /* Aaneengesloten vanaf het eerste nr na gelezen; het eerste dat ontbreekt of niet kan, stopt dit profiel. */
+    while (nr < hoogste) {
+      const b = rij.get(nr + 1) || { profiel, nr: nr + 1, bestand: null };
+      const l = b.bestand === null || b.bestand === undefined ? null : SK.logbestandLees(b.bestand), reden = toestelBestandReden(b, l);
+      if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); break; }
+      for (const h of l.hs) hs.push(h);
+      nr++;
+    }
+    if (nr < hoogste) t.vast.add(profiel); else t.vast.delete(profiel);
+    if (nr !== g.nr) nieuw.set(profiel, { nr, tot: Math.max(g.tot, nr), etag: g.etag });
+  }
   const zet = hs.length ? toestelRonde(t, hs) : [], gezien = SK.gezienNa(t.staat.gezien, hs);
   if (gezien > t.staat.gezien) { t.staat.gezien = gezien; zet.push(['staat', 'gezien', gezien]); }
+  for (const paar of nieuw) {
+    const oud = t.gelezen.get(paar[0]), g = paar[1];
+    if (oud && oud.nr === g.nr && oud.tot === g.tot && oud.etag === g.etag) continue;
+    t.gelezen.set(paar[0], Object.freeze(g)); zet.push(['gelezen', paar[0], g]);
+  }
   if (hs.length) toestelWachtlaag(t);
-  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), overgeslagen: Object.freeze(overgeslagen) });
+  gemeld.sort((a, b) => toestelTekstOrde(a.profiel, b.profiel) || a.nr - b.nr);
+  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), gemeld: toestelBevroren(gemeld) });
 }
 function toestelStaat(toestel) {
   const t = toestelVan(toestel, false), wachtend = SK.wachtrijAantal(t.wachtrij);
@@ -5427,7 +5509,8 @@ function toestelBeeld(toestel) {
   return Object.freeze({ stand: t.stand, laag: t.laag, wachtrij: t.wachtrij, klokstand: Object.freeze(toestelKlok(t)) });
 }
 /* -- einde binnen de Synctoestel -- */
-return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld });
+return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld,
+  toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */
@@ -5596,7 +5679,7 @@ async function kvDel(sleutel) {
 
 /* == module Toestelopslag van de nieuwe sync ==
    Doet: de schil om het blok Synctoestel (regeltabel AR; opslag deel 4 in het ontwerp): een eigen IndexedDB
-   ("doen-sync") met de zes vakken en een vak voor het klad, en per venster het schrijven van de schrijfopdrachten.
+   ("doen-sync") met de vakken van de toestelopslag en een vak voor het klad, en per venster het schrijven van de schrijfopdrachten.
    De app gebruikt dit nog niet: de oude sync blijft tot de overstap.
    - schilLees leest de hele inhoud van het toestel in één transactie; schilVoer voert één schrijfopdracht uit in
      één transactie (strikt weggeschreven): eerst de beurt en het venster nakijken, dan alles of niets.
@@ -5615,7 +5698,7 @@ async function kvDel(sleutel) {
    Geeft (als Syncschil.<naam>): schilLees, schilVoer, schilNeemOver, schilVenster.
    Tests: schil-tests.cjs (met fake-indexeddb: twee vensters, uitval van het schrijven, meeverversen). */
 const Syncschil = (() => {
-const SCHIL_DB = 'doen-sync', SCHIL_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart'], SCHIL_KLAD = 'klad';
+const SCHIL_DB = 'doen-sync', SCHIL_VAKKEN = Synctoestel.toestelVakken, SCHIL_KLAD = 'klad';
 const SCHIL_OPNIEUW_MS = 3000, SCHIL_VERVERS_MS = 1000;
 let schilVerbinding = null, schilOpen = null;
 /* De verbinding loslaten en sluiten: de volgende lees- of schrijfactie opent opnieuw. Na elke fout, en als de
@@ -5662,7 +5745,7 @@ function schilInhoud(t, dan) {
     waarden.onsuccess = () => {
       uit[vak] = sleutels.result.map((s, i) => [s, waarden.result[i]]);
       if (n === SCHIL_VAKKEN.length - 1) dan({ staat: uit.staat.length ? Object.fromEntries(uit.staat) : null, stukken: uit.stukken, laag: uit.laag,
-        wachtrij: uit.wachtrij, verzegeld: uit.verzegeld.length ? uit.verzegeld[0][1] : null, apart: uit.apart.map((p) => p[0]) });
+        wachtrij: uit.wachtrij, verzegeld: uit.verzegeld.length ? uit.verzegeld[0][1] : null, gelezen: uit.gelezen, apart: uit.apart.map((p) => p[0]) });
     };
   });
 }
