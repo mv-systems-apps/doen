@@ -2819,3 +2819,24 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - I3 (voor de opslaglaag): met automatisch bewaren mag de wachtrij op het toestel niet met een hele notitie per
   bewaring groeien; meenemen in het ontwerp van die stap.
 - Regeltabel 6.31. 339 controles. Opzettelijke fouten voor samenstellen: 56 (was 49).
+
+## 18jv — 1352968-008: de toestelopslag als rekenlaag (opslag deel 3 en 4a) (24 dec)
+- Besloten door de eigenaar: het venster waarin je niet werkt ververst mee zonder te schrijven; een venster neemt
+  over zodra het naar voren komt; mislukt bewaren, dan direct laten zien en opnieuw proberen; de stip gaat aan
+  vanaf 2.000 wachtende wijzigingen en (OneDrive-stap) als er langer dan een dag iets wacht terwijl er internet is.
+- Nieuw blok Synctoestel (regeltabel AR, 6.33), nog niet aangesloten: laden, tik, samenstellen, bevestigd,
+  opgehaald. Elke functie werkt het toestel in het geheugen bij en geeft een schrijfopdracht die de opslag in één
+  keer uitvoert of niet. De bewaking van de vensters zit in de opdracht: de beurt en het kenmerk van het venster.
+- Tests in een eigen bestand (opslag-tests.cjs, 17 controles) met een nagebootste opslag: uitval na elke opdracht,
+  twee vensters door elkaar, meeverversen, kapotte inhoud van elke soort. Ook in de testreeks op GitHub.
+- De nabouwer bouwde het na uit AR. Hij vond een echt gat (twee vensters die tegelijk laden werden allebei de
+  baas; opgelost met het kenmerk van het venster) en een stil verlies (de sleutel van wat uit de wachtrij apart
+  gaat was niet uniek; opgelost). Kern en nabouwer geven nu bij elke aanroep letter voor letter dezelfde opdracht
+  en tonen hetzelfde (ruim 5.000 vergeleken aanroepen per reeks).
+- Zelf gevonden bij het bouwen: na het apart zetten van een kapot record kwam bij opnieuw laden de oude versie uit
+  de basis terug; het kapotte record blijft nu in de laag staan.
+- Bewust eenvoudig, gemeld: een tik vraagt de hele wachtrij in schrijfvorm op (1,7 ms bij 2.000 wachtende regels).
+- Gemeten (bouwmachine): wissel van venster met 20.000 records 77 ms.
+- Opzettelijke fouten voor dit blok: 105, alle gevangen. mutaties.py kiest opslag-tests.cjs voor deze groep.
+- Niet afgemaakt: de controle van de opzettelijke fouten in de niet-aangeraakte delen van de kern (120 van 751
+  gedaan, alle gevangen; de loop valt stil als de sessie pauzeert). Blijft staan voor de volledige ronde vóór live.

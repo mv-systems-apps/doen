@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rpdwqEMCuCYwef88g9iObVaAxBqaeWDHBtLpyqdRmbo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Qh3WZ6Bv1/YMzPfRmWNjNDv08M7UTJN7HUVHWdqNbig='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-008</div>
   </section>
 </main>
 
@@ -1199,6 +1199,7 @@ document.documentElement.classList.add('klaar');
    volgorde:
    - Zoektekens: de tekens vooraan een zoekvak en de zoekfunctie op naam en notitie (in de kern).
    - Synckern: de regels van de nieuwe sync als zuivere functies (in de kern; de app gebruikt ze nog niet).
+   - Synctoestel: de toestelopslag van de nieuwe sync als rekenlaag (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
    geen regels langer dan 160 tekens). Zie ook ARCHITECTUUR.md. */
@@ -5232,6 +5233,200 @@ return Object.freeze({
 });
 })();
 /* == einde Synckern == */
+/* == blok Synctoestel ==
+   Doet: de toestelopslag van de nieuwe sync (regeltabel AR; opslag deel 3 en 4 in het ontwerp), als rekenlaag
+   tussen de Synckern en de opslag van het toestel. Elke functie werkt het toestel in het geheugen bij en geeft
+   een schrijfopdracht { beurt, venster, zet, weg } terug: de opslag voert die in één keer uit, helemaal of
+   helemaal niet, en alleen als de beurt op het toestel nog die van de opdracht is en (buiten het overnemen) het
+   venster op het toestel dat van de opdracht. Zo schrijft er nooit meer dan één venster, kan een venster dat in
+   slaap viel niets terugschrijven, en kunnen twee vensters die tegelijk laden niet allebei de baas worden. Na een uitval telt alleen wat geschreven is: het
+   toestel wordt dan opnieuw geladen. Het echte schrijven en het opnieuw proberen doet de schil (nog niet
+   gebouwd); de app gebruikt dit nog niet.
+   Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
+   Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld.
+   Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
+   Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
+const Synctoestel = (() => {
+/* -- binnen de Synctoestel -- */
+const SK = Synckern, TOESTELLEN = new WeakMap(), TOESTEL_VEEL = 2000, TOESTEL_HLC_MAX = 4102444800000;
+const TOESTEL_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart'];
+const TOESTEL_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
+function toestelFout(tekst) { const fout = new Error('synctoestel: ' + tekst); fout.soort = 'gebruik'; throw fout; }
+function toestelVan(toestel, baas) {
+  const t = TOESTELLEN.get(toestel) || toestelFout('dit is geen toestel van deze laag');
+  if (baas && !t.baas) toestelFout('dit venster is de baas niet');
+  return t;
+}
+function toestelObject(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+function toestelBevroren(x) {
+  if (x !== null && typeof x === 'object' && !Object.isFrozen(x)) { Object.freeze(x); for (const k of Object.keys(x)) toestelBevroren(x[k]); }
+  return x;
+}
+/* De vaste volgorde van een schrijfopdracht: op vak, binnen staat op de vaste namen, binnen de wachtrij op nr,
+   verder op sleutel als tekst. */
+function toestelOrde(a, b) {
+  const va = TOESTEL_VAKKEN.indexOf(a[0]), vb = TOESTEL_VAKKEN.indexOf(b[0]);
+  if (va !== vb) return va - vb;
+  if (a[0] === 'staat') return TOESTEL_STAAT.indexOf(a[1]) - TOESTEL_STAAT.indexOf(b[1]);
+  if (a[0] === 'wachtrij' && typeof a[1] === 'number' && typeof b[1] === 'number') return a[1] - b[1];
+  if (a[0] === 'wachtrij' && typeof a[1] !== typeof b[1]) return typeof a[1] === 'number' ? -1 : 1;
+  return String(a[1]) < String(b[1]) ? -1 : String(a[1]) > String(b[1]) ? 1 : 0;
+}
+function toestelOpdracht(beurt, venster, zet, weg) {
+  if (!zet.length && !weg.length) return null;
+  return toestelBevroren({ beurt, venster, zet: zet.sort(toestelOrde), weg: weg.sort(toestelOrde) });
+}
+function toestelStaatKlopt(s) {
+  const heel = (n, min) => Number.isSafeInteger(n) && n >= min, hlc = (n) => heel(n, 0) && n <= TOESTEL_HLC_MAX;
+  if (!toestelObject(s)) return false;
+  const namen = Object.keys(s);
+  if (namen.length !== TOESTEL_STAAT.length || TOESTEL_STAAT.some((n) => !Object.prototype.hasOwnProperty.call(s, n))) return false;
+  return heel(s.beurt, 0) && heel(s.bestandNr, 0) && heel(s.volgend, 1) && SK.profielGeldig(s.profiel) && hlc(s.laatsteEigen) && hlc(s.gezien) &&
+    Number.isSafeInteger(s.correctie) && typeof s.venster === 'string';
+}
+/* Het verzegelde bestand van het toestel nakijken. Geeft de gelezen handelingen, of null. */
+function toestelVerzegeldLees(v, staat) {
+  if (!toestelObject(v) || v.nr !== staat.bestandNr || typeof v.tekst !== 'string' || !Array.isArray(v.sleutels)) return null;
+  let ruw = null;
+  try { ruw = JSON.parse(v.tekst); } catch (e) { return null; }
+  const l = SK.logbestandLees(ruw);
+  if (!l.toepasbaar || l.reden || l.vervallen.length || l.overgeslagen || l.nietOplopend.length || !l.hs.length) return null;
+  return ruw.p === staat.profiel && l.hs[l.hs.length - 1].h === staat.laatsteEigen ? l.hs : null;
+}
+function toestelKlok(t) { return { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }; }
+/* Het beeld opnieuw opbouwen: de stand met eerst het verzegelde bestand en dan de wachtrij erin. */
+function toestelWachtlaag(t) {
+  t.laag = SK.wachtlaagVan(t.stand, t.verzegeldHs.concat(SK.wachtrijHandelingen(t.wachtrij, toestelKlok(t))));
+}
+function toestelLaad(inhoud, keuze) {
+  const i = toestelObject(inhoud) ? inhoud : toestelFout('laden vraagt de inhoud van het toestel'), k = toestelObject(keuze) ? keuze : {};
+  const nee = () => Object.freeze({ toestel: null, reden: 'staat', apart: Object.freeze([]), schrijf: null });
+  const leeg = i.staat === null || i.staat === undefined;
+  if (leeg ? !SK.profielGeldig(k.profiel) : !toestelStaatKlopt(i.staat)) return nee();
+  const lezen = !!k.lezen;
+  if (!lezen && (typeof k.venster !== 'string' || !k.venster)) toestelFout('overnemen vraagt het kenmerk van het venster');
+  const begin = { beurt: 0, venster: '', profiel: k.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0 };
+  const staat = leeg ? begin : Object.assign({}, i.staat);
+  const apart = [], weg = [], records = new Map();
+  const tekstOrde = (a, b) => (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0);
+  for (const paar of (i.stukken || []).slice().sort(tekstOrde)) {
+    const u = SK.stukLees(paar[1]);
+    if (u.reden) { apart.push(['stuk:' + paar[0], { reden: u.reden, ruw: paar[1] }]); weg.push(['stukken', paar[0]]); continue; }
+    if (u.kapotAantal) apart.push(['stuk:' + paar[0], { reden: 'records', kapot: u.kapot }]);
+    for (const r of u.records) if (!records.has(r.id)) records.set(r.id, r);
+  }
+  for (const paar of i.laag || []) {
+    const u = SK.recordMaak(paar[1]);
+    if (u.record && u.record.id === paar[0]) { records.set(paar[0], u.record); continue; }
+    /* Het kapotte record blijft in de laag staan: zo blijft het item ook na opnieuw laden weg (anders kwam de oude
+       versie uit de basis terug), tot het opnieuw is opgehaald. */
+    apart.push(['laag:' + paar[0], { reden: u.record ? 'sleutel' : u.reden, ruw: paar[1] }]); records.delete(paar[0]);
+  }
+  let verzegeld = null, verzegeldHs = [];
+  if (i.verzegeld !== null && i.verzegeld !== undefined) {
+    const hs = toestelVerzegeldLees(i.verzegeld, staat);
+    if (hs) { verzegeld = toestelBevroren(i.verzegeld); verzegeldHs = hs; }
+    else { apart.push(['verzegeld:' + staat.bestandNr, i.verzegeld]); weg.push(['verzegeld', 'bestand']); }
+  }
+  /* De wachtrij: op nr. Een regel die niet onder zijn eigen nr staat gaat met alles erna apart (een latere opdracht
+     zou anders het verkeerde paar weghalen); net als wat wachtrijLees apart zet. De sleutel van wat apart gaat
+     noemt de sleutel van het eerste paar: die komt nooit terug, want volgend loopt alleen op. */
+  const getal = (p) => typeof p[0] === 'number', alle = i.wachtrij || [];
+  const paren = alle.filter(getal).sort((a, b) => a[0] - b[0]).concat(alle.filter((p) => !getal(p)));
+  let vanaf = paren.findIndex((p) => !toestelObject(p[1]) || p[1].nr !== p[0]), reden = 'sleutel';
+  if (vanaf < 0) vanaf = paren.length;
+  const gelezen = SK.wachtrijLees(staat.profiel, { volgend: staat.volgend, regels: paren.slice(0, vanaf).map((p) => p[1]) }, staat.laatsteEigen);
+  const leegQ = () => SK.wachtrijLees(staat.profiel, { volgend: staat.volgend, regels: [] }, staat.laatsteEigen).wachtrij;
+  let wachtrij = gelezen.wachtrij;
+  if (gelezen.reden) { wachtrij = leegQ(); vanaf = 0; reden = gelezen.reden; }
+  else if (gelezen.apart) { vanaf = gelezen.apart.plek; reden = gelezen.apart.reden; }
+  if (vanaf < paren.length) apart.push(['wachtrij:' + paren[vanaf][0], { reden, ruw: paren.slice(vanaf).map((p) => p[1]) }]);
+  for (let n = vanaf; n < paren.length; n++) weg.push(['wachtrij', paren[n][0]]);
+  const stond = new Set(Array.isArray(i.apart) ? i.apart : []), nieuwApart = apart.filter((a) => !stond.has(a[0]));
+  for (const a of apart) stond.add(a[0]);
+  const t = { baas: !lezen, staat, stand: SK.standNieuw(records), wachtrij, verzegeld, verzegeldHs, laag: null, apart: stond.size };
+  toestelWachtlaag(t);
+  apart.sort(tekstOrde);
+  let schrijf = null;
+  if (!lezen) {
+    const beurt = staat.beurt, zet = nieuwApart.map((a) => ['apart', a[0], a[1]]);
+    staat.beurt = beurt + 1; staat.venster = k.venster;
+    for (const naam of leeg ? TOESTEL_STAAT : ['beurt', 'venster']) zet.push(['staat', naam, staat[naam]]);
+    schrijf = toestelOpdracht(beurt, null, zet, weg); // overnemen: alleen de beurt telt, het venster nog niet
+  }
+  const toestel = Object.freeze({});
+  TOESTELLEN.set(toestel, t);
+  return Object.freeze({ toestel, reden: '', apart: toestelBevroren(apart), schrijf });
+}
+function toestelTik(toestel, verzoek) {
+  const t = toestelVan(toestel, true), v = toestelObject(verzoek) ? verzoek : toestelFout('een tik vraagt { handelingen, klok }');
+  const oud = t.staat.volgend, u = SK.wachtrijErbij(t.wachtrij, { handelingen: v.handelingen, klok: v.klok, gezien: t.staat.gezien }, toestelKlok(t));
+  const ruw = SK.wachtrijSchrijf(u.wachtrij), zet = ruw.regels.filter((r) => r.nr >= oud).map((r) => ['wachtrij', r.nr, r]);
+  zet.push(['staat', 'volgend', ruw.volgend]);
+  t.wachtrij = u.wachtrij; t.staat.volgend = ruw.volgend;
+  if (u.opnieuw) toestelWachtlaag(t); else t.laag = SK.wachtlaagErbij(t.stand, t.laag, u.erbij);
+  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []) });
+}
+function toestelSamenstel(toestel, tijdOneDrive) {
+  const t = toestelVan(toestel, true), uit = (bestand, reden, schrijf) => Object.freeze({ bestand, reden, schrijf });
+  if (t.verzegeld) return uit(t.verzegeld, '', null);
+  if (t.apart) return uit(null, 'apart', null);
+  if (!SK.wachtrijAantal(t.wachtrij)) return uit(null, '', null);
+  const voor = SK.wachtrijSchrijf(t.wachtrij).regels, klok = { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen, tijdOneDrive };
+  const u = SK.wachtrijSamenstel(t.wachtrij, klok);
+  const na = SK.wachtrijSchrijf(u.rest).regels, was = new Map(voor.map((r) => [r.nr, JSON.stringify(r)])), blijft = new Set(na.map((r) => r.nr));
+  const nr = t.staat.bestandNr + 1, bestand = { nr, tekst: JSON.stringify(u.bestand), sleutels: u.sleutels }; // de opdracht bevriest hem
+  const zet = [['staat', 'laatsteEigen', u.laatsteEigen], ['staat', 'bestandNr', nr], ['verzegeld', 'bestand', bestand]];
+  for (const r of na) if (was.get(r.nr) !== JSON.stringify(r)) zet.push(['wachtrij', r.nr, r]);
+  const weg = voor.filter((r) => !blijft.has(r.nr)).map((r) => ['wachtrij', r.nr]);
+  const hs = SK.logbestandLees(u.bestand).hs;
+  t.staat.laatsteEigen = u.laatsteEigen; t.staat.bestandNr = nr; t.verzegeld = bestand; t.verzegeldHs = hs; t.wachtrij = u.rest;
+  toestelWachtlaag(t);
+  return uit(bestand, '', toestelOpdracht(t.staat.beurt, t.staat.venster, zet, weg));
+}
+/* Een ronde in de stand verwerken en zeggen wat er daardoor in de laag van het toestel moet staan. */
+function toestelRonde(t, hs) {
+  const ronde = SK.rondeVan(t.stand, hs);
+  SK.standBijwerken(t.stand, ronde);
+  return ronde.gewijzigd.map((id) => ['laag', id, SK.recordSchrijf(SK.recordVan(t.stand, null, id))]);
+}
+function toestelBevestigd(toestel) {
+  const t = toestelVan(toestel, true);
+  if (!t.verzegeld) toestelFout('er staat geen verzegeld bestand om te bevestigen');
+  const zet = toestelRonde(t, t.verzegeldHs);
+  t.verzegeld = null; t.verzegeldHs = [];
+  toestelWachtlaag(t);
+  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, [['verzegeld', 'bestand']]) });
+}
+function toestelOpgehaald(toestel, bestanden) {
+  const t = toestelVan(toestel, true), overgeslagen = [];
+  if (!Array.isArray(bestanden)) toestelFout('ophalen vraagt een rij logbestanden');
+  let hs = [];
+  bestanden.forEach((b, plek) => {
+    const l = SK.logbestandLees(b);
+    if (!l.toepasbaar || b.p === t.staat.profiel) overgeslagen.push(plek); else hs = hs.concat(l.hs);
+  });
+  const zet = hs.length ? toestelRonde(t, hs) : [], gezien = SK.gezienNa(t.staat.gezien, hs);
+  if (gezien > t.staat.gezien) { t.staat.gezien = gezien; zet.push(['staat', 'gezien', gezien]); }
+  if (hs.length) toestelWachtlaag(t);
+  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), overgeslagen: Object.freeze(overgeslagen) });
+}
+function toestelStaat(toestel) {
+  const t = toestelVan(toestel, false), wachtend = SK.wachtrijAantal(t.wachtrij);
+  const s = t.staat;
+  const veel = wachtend >= TOESTEL_VEEL;
+  return Object.freeze({ baas: t.baas, beurt: s.beurt, profiel: s.profiel, wachtend, veel, verzegeld: !!t.verzegeld, apart: t.apart });
+}
+/* Wat de schermen nodig hebben: de stand en de wachtlaag van de kern, en de wachtrij met zijn klokstand (voor
+   wachtrijVoort en wachtrijVorm bij een tik die op wachtende tekst voortbouwt). */
+function toestelBeeld(toestel) {
+  const t = toestelVan(toestel, false);
+  return Object.freeze({ stand: t.stand, laag: t.laag, wachtrij: t.wachtrij, klokstand: Object.freeze(toestelKlok(t)) });
+}
+/* -- einde binnen de Synctoestel -- */
+return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld });
+})();
+/* == einde Synctoestel == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
    Doet: IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. */

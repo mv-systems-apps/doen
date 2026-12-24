@@ -35,6 +35,8 @@ jobs:
         run: node doen-tests.cjs
       - name: tests van de nieuwe synckern (vaste scenario's, eigenschapstests, prestatienorm)
         run: node sync-tests.cjs
+      - name: tests van de toestelopslag (nagebootste opslag, uitval, twee vensters)
+        run: node opslag-tests.cjs
       - name: kruistest (deze versie en de vorige lezen elkaars bestand)
         env:
           VORIGE_REF: ${{ github.event.before }}

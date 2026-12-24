@@ -1,6 +1,6 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.30 (de hoofdstukken A tot
-   en met AQ; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.32 (de hoofdstukken A tot
+   en met AR; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
    Wat erin zit: lezen van een handeling en van een logbestand (A, B, G, L, M, O, P, Q, R, S, T, U, V, AA2, AA3),
@@ -2069,6 +2069,220 @@ function wachtrijSamenstel(profiel, ruw, klokstand) { return samenstel(profiel, 
 // alleen voor de proeven van AQ9: dezelfde functie met kleinere grenzen (handelingen, tekens), zodat er vaak geknipt wordt
 function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxHandelingen, maxTekens) { return samenstel(profiel, ruw, klokstand, maxHandelingen, maxTekens); }
 
+// ---- de toestelopslag (hoofdstuk AR, versie 6.32; opslag deel 4a)
+// Een toestel van deze laag is een gewoon object dat de functies hieronder bijwerken. In het geheugen: de staat, de
+// stand (uit de stukken en de laag, een Map zoals `stand` hem geeft), de wachtrij (ruw, in de vaste vorm), het
+// verzegelde bestand en het aantal dat apart staat. Fouten komen terug als { fout, oorzaak }; er wordt niet gegooid.
+const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'apart'];
+const AR_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
+const arToestellen = new WeakSet();
+function arStandKopie(stand) { const uit = new Map(); for (const [id, rec] of stand) uit.set(id, recordUitVorm(vormVan(rec))); return uit; }
+// AR2: de vaste volgorde van zet en weg: op vak; binnen staat de volgorde van AR1; binnen wachtrij oplopend op nr als
+// getal (RAAD 270: een sleutel die geen getal is komt daarna, oplopend als tekst); verder oplopend op sleutel als tekst.
+function arVolgorde(a, b) {
+  const va = AR_VAKKEN.indexOf(a[0]), vb = AR_VAKKEN.indexOf(b[0]);
+  if (va !== vb) return va - vb;
+  if (a[0] === 'staat') return AR_STAAT.indexOf(a[1]) - AR_STAAT.indexOf(b[1]);
+  if (a[0] === 'wachtrij') {
+    const ga = typeof a[1] === 'number', gb = typeof b[1] === 'number';
+    if (ga && gb) return a[1] - b[1];
+    if (ga !== gb) return ga ? -1 : 1;
+  }
+  return opTekst(String(a[1]), String(b[1]));
+}
+function arSchrijf(beurt, venster, zet, weg) {
+  if (zet.length === 0 && weg.length === 0) return null;
+  return diepVries({ beurt, venster, zet: zet.slice().sort(arVolgorde), weg: weg.slice().sort(arVolgorde) });
+}
+function arBaas(toestel, wie) {
+  if (!arToestellen.has(toestel)) throw fout('gebruik', wie + ': geen toestel van deze laag');
+  if (!toestel.baas) throw fout('gebruik', wie + ': het toestel is geen baas');
+}
+// het verzegelde bestand lezen: de handelingen (gelezen) of null als het niet klopt (AR3)
+function arVerzegeldLees(v, staat) {
+  if (!isGewoonObject(v) || v.nr !== staat.bestandNr || !isTekst(v.tekst) || !Array.isArray(v.sleutels)) return null;
+  let bestand; try { bestand = JSON.parse(v.tekst); } catch (e) { return null; }
+  const l = leesBestand(bestand);
+  if (!l.toepasbaar || l.vervallen.length > 0 || l.overgeslagen > 0 || l.nietOplopend.length > 0 || l.geldig.length === 0) return null;
+  if (l.geldig.some(g => g.veldVervallen && g.veldVervallen.length > 0)) return null;
+  if (bestand.p !== staat.profiel || l.geldig.length !== bestand.hs.length || l.geldig[l.geldig.length - 1].hlc !== staat.laatsteEigen) return null;
+  return l.geldig;
+}
+// AR3: het beeld: de stand met als wachtlaag eerst de handelingen van het verzegelde bestand en dan die van de wachtrij
+function arBeeld(t) {
+  const S = arStandKopie(t.stand);
+  if (t.verzegeld !== null) for (const g of leesBestand(JSON.parse(t.verzegeld.tekst)).geldig) pasToe(S, g);
+  const hs = wachtrijHandelingen(t.staat.profiel, t.wachtrij, { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen });
+  if (hs.fout) throw fout(hs.fout, 'toestel: de wachtlaag is niet te maken', hs.oorzaak);
+  for (const h of hs.hs) { const r = leesElement(h, t.staat.profiel); if (r.t === 'geldt') pasToe(S, r); }
+  return S;
+}
+function toestelLaad(inhoud, keuze) {
+  return alsUitkomst(() => {
+    // RAAD 271: een inhoud of keuze die de vorm van AR1 en AR3 niet heeft, is een fout van de schil: gebruik
+    if (!isGewoonObject(inhoud) || !isGewoonObject(keuze) || (keuze.lezen !== true && keuze.lezen !== false && keuze.lezen !== undefined)) throw fout('gebruik', 'toestelLaad: geen inhoud of geen keuze');
+    // het kenmerk van het venster: een niet-lege tekst; ontbreekt het bij overnemen, dan gebruik
+    if (keuze.lezen !== true && !(isTekst(keuze.venster) && keuze.venster !== '')) throw fout('gebruik', 'toestelLaad: overnemen zonder kenmerk van het venster');
+    const paren = x => Array.isArray(x) && x.every(p => Array.isArray(p) && p.length === 2);
+    if (!paren(inhoud.stukken) || !paren(inhoud.laag) || !paren(inhoud.wachtrij) || !Array.isArray(inhoud.apart)) throw fout('gebruik', 'toestelLaad: de inhoud heeft niet de vorm van AR1');
+    const niets = { toestel: null, reden: 'staat', apart: [], schrijf: null };
+    // de staat
+    let staat, leeg = false;
+    if (inhoud.staat === null) {
+      if (!profielGeldig(keuze.profiel)) return niets;
+      staat = { beurt: 0, venster: '', profiel: keuze.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0 }; leeg = true;
+    } else {
+      const s = inhoud.staat, hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX;
+      if (!isGewoonObject(s) || eigenNamen(s).length !== AR_STAAT.length || !AR_STAAT.every(n => heeftEigen(s, n))) return niets;
+      if (!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster)) return niets;
+      staat = {}; for (const n of AR_STAAT) staat[n] = s[n];
+    }
+    const apart = [], weg = [];
+    // de stukken, oplopend op hash (als tekst)
+    const stand = new Map();
+    for (const [hash, tekst] of inhoud.stukken.slice().sort((a, b) => opTekst(String(a[0]), String(b[0])))) {
+      const l = stukLees(tekst);
+      if (l.reden !== '') { apart.push(['stuk:' + hash, { reden: l.reden, ruw: tekst }]); weg.push(['stukken', hash]); continue; }
+      if (l.kapot.length > 0) apart.push(['stuk:' + hash, { reden: 'records', kapot: l.kapot }]);
+      for (const vorm of l.vormen) if (!stand.has(vorm.id)) stand.set(vorm.id, recordUitVorm(vorm));
+    }
+    // de laag, in de gegeven volgorde
+    for (const [sleutel, ruw] of inhoud.laag) {
+      const m = recordMaak(ruw);
+      if (m.goed && m.vorm.id === sleutel) { stand.set(sleutel, recordUitVorm(m.vorm)); continue; }
+      // het kapotte record blijft in de laag staan (niet weggehaald); het id is uit de stand weg (besluit 25-3)
+      apart.push(['laag:' + sleutel, { reden: m.goed ? 'sleutel' : m.reden, ruw }]); stand.delete(sleutel);
+    }
+    // het verzegelde bestand
+    let verzegeld = null;
+    if (inhoud.verzegeld !== null && inhoud.verzegeld !== undefined) {
+      if (arVerzegeldLees(inhoud.verzegeld, staat) !== null) verzegeld = { nr: inhoud.verzegeld.nr, tekst: inhoud.verzegeld.tekst, sleutels: inhoud.verzegeld.sleutels };
+      else { apart.push(['verzegeld:' + staat.bestandNr, inhoud.verzegeld]); weg.push(['verzegeld', 'bestand']); }
+    }
+    // de wachtrij: de paren oplopend op sleutel als getal; een sleutel die geen getal is achteraan, in de gegeven volgorde
+    const isNr = k => typeof k === 'number' && !Number.isNaN(k);
+    const gesorteerd = inhoud.wachtrij.filter(p => isNr(p[0])).sort((a, b) => a[0] - b[0]).concat(inhoud.wachtrij.filter(p => !isNr(p[0])));
+    // het eerste paar waarvan de regel geen gewoon object is of een ander nr heeft dan zijn sleutel, gaat met alles erna
+    // apart (reden sleutel); de paren daarvoor gaan door wachtrijLees
+    let vanaf = gesorteerd.findIndex(p => { try { return !isGewoonObject(p[1]) || p[1].nr !== p[0]; } catch (e) { return true; } }), redenApart = 'sleutel';
+    if (vanaf < 0) vanaf = gesorteerd.length;
+    const lees = wachtrijLees(staat.profiel, { volgend: staat.volgend, regels: gesorteerd.slice(0, vanaf).map(p => p[1]) }, staat.laatsteEigen);
+    let wachtrij = { volgend: staat.volgend, regels: [] };
+    if (!lees.goed) { vanaf = 0; redenApart = 'vorm'; }
+    else {
+      wachtrij = { volgend: lees.volgend, regels: lees.regels };
+      if (lees.apart !== null) { vanaf = lees.apart.plek; redenApart = lees.apart.reden; }
+    }
+    // één sleutel: wachtrij:<sleutel van het eerste paar dat apart gaat>, met de regels vanaf daar; die paren weg
+    if (vanaf < gesorteerd.length) apart.push(['wachtrij:' + gesorteerd[vanaf][0], { reden: redenApart, ruw: gesorteerd.slice(vanaf).map(p => p[1]) }]);
+    for (const p of gesorteerd.slice(vanaf)) weg.push(['wachtrij', p[0]]);
+    const lezen = keuze.lezen === true;
+    // het aantal dat apart staat: de verschillende sleutels van AR1 samen met die van dit laden
+    const stond = new Set(inhoud.apart);
+    const toestel = { baas: !lezen, staat, stand, wachtrij, verzegeld, apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
+    if (!lezen) { toestel.staat.beurt = staat.beurt + 1; toestel.staat.venster = keuze.venster; }
+    arBeeld(toestel); // het beeld moet te maken zijn (een fout van de kern gaat ongewijzigd door)
+    apart.sort((a, b) => opTekst(a[0], b[0]));
+    let schrijf = null;
+    if (!lezen) {
+      const zet = leeg ? AR_STAAT.map(n => ['staat', n, toestel.staat[n]]) : [['staat', 'beurt', toestel.staat.beurt], ['staat', 'venster', toestel.staat.venster]];
+      for (const [sleutel, waarde] of apart) if (!stond.has(sleutel)) zet.push(['apart', sleutel, waarde]); // alleen sleutels die er nog niet stonden
+      schrijf = arSchrijf(toestel.staat.beurt - 1, null, zet, weg); // alleen de opdracht van het overnemen heeft venster null
+    }
+    arToestellen.add(toestel);
+    return { toestel, reden: '', apart: diepVries(apart.map(a => [a[0], a[1]])), schrijf };
+  });
+}
+function toestelTik(toestel, verzoek) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelTik');
+    if (!isGewoonObject(verzoek)) throw fout('gebruik', 'toestelTik: geen verzoek');
+    const s = toestel.staat;
+    const u = wachtrijErbij(s.profiel, toestel.wachtrij, { handelingen: verzoek.handelingen, klok: verzoek.klok, gezien: s.gezien }, { correctie: s.correctie, laatsteEigen: s.laatsteEigen });
+    if (u.fout) throw fout(u.fout, 'toestelTik: wachtrijErbij geeft een fout', u.oorzaak);
+    const nieuw = u.ruw.regels.slice(toestel.wachtrij.regels.length);
+    toestel.wachtrij = u.ruw; s.volgend = u.ruw.volgend;
+    return { schrijf: arSchrijf(s.beurt, s.venster, nieuw.map(r => ['wachtrij', r.nr, r]).concat([['staat', 'volgend', s.volgend]]), []) };
+  });
+}
+function toestelSamenstel(toestel, tijdOneDrive) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelSamenstel');
+    const s = toestel.staat;
+    if (toestel.verzegeld !== null) return { bestand: diepVries({ nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, sleutels: toestel.verzegeld.sleutels }), reden: '', schrijf: null };
+    if (toestel.apartAantal > 0) return { bestand: null, reden: 'apart', schrijf: null };
+    if (toestel.wachtrij.regels.length === 0) return { bestand: null, reden: '', schrijf: null };
+    const u = wachtrijSamenstel(s.profiel, toestel.wachtrij, { correctie: s.correctie, laatsteEigen: s.laatsteEigen, tijdOneDrive });
+    if (u.fout) throw fout(u.fout, 'toestelSamenstel: wachtrijSamenstel geeft een fout', u.oorzaak);
+    const bestand = { nr: s.bestandNr + 1, tekst: JSON.stringify(u.bestand), sleutels: u.sleutels };
+    // de wachtrij: weg elk nr dat niet in de rest staat; zet elke regel van de rest die anders is dan hij was (als tekst)
+    const was = new Map(toestel.wachtrij.regels.map(r => [r.nr, JSON.stringify(r)])), blijft = new Set(u.rest.regels.map(r => r.nr));
+    const zet = [['staat', 'laatsteEigen', u.laatsteEigen], ['staat', 'bestandNr', bestand.nr], ['verzegeld', 'bestand', bestand]];
+    for (const r of u.rest.regels) if (was.get(r.nr) !== JSON.stringify(r)) zet.push(['wachtrij', r.nr, r]);
+    const weg = toestel.wachtrij.regels.filter(r => !blijft.has(r.nr)).map(r => ['wachtrij', r.nr]);
+    s.laatsteEigen = u.laatsteEigen; s.bestandNr = bestand.nr; toestel.verzegeld = bestand; toestel.wachtrij = { volgend: u.rest.volgend, regels: u.rest.regels };
+    return { bestand: diepVries(bestand), reden: '', schrijf: arSchrijf(s.beurt, s.venster, zet, weg) };
+  });
+}
+// de handelingen als ronde de stand in; geeft de ids waarvan het record anders is geworden, oplopend
+function arRonde(stand, geldigen) {
+  const voor = new Map();
+  const raak = id => { if (!voor.has(id)) voor.set(id, stand.has(id) ? JSON.stringify(vormVan(stand.get(id))) : null); };
+  for (const g of geldigen) { if (g.a === 'volgorde') for (const id of g.ids) raak(id); else raak(g.id); pasToe(stand, g); }
+  return [...voor.keys()].filter(id => stand.has(id) && JSON.stringify(vormVan(stand.get(id))) !== voor.get(id)).sort(opTekst);
+}
+function toestelBevestigd(toestel) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelBevestigd');
+    if (toestel.verzegeld === null) throw fout('gebruik', 'toestelBevestigd: er staat geen verzegeld bestand');
+    const gewijzigd = arRonde(toestel.stand, leesBestand(JSON.parse(toestel.verzegeld.tekst)).geldig);
+    toestel.verzegeld = null;
+    return { schrijf: arSchrijf(toestel.staat.beurt, toestel.staat.venster, gewijzigd.map(id => ['laag', id, vormVan(toestel.stand.get(id))]), [['verzegeld', 'bestand']]) };
+  });
+}
+function toestelOpgehaald(toestel, bestanden) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelOpgehaald');
+    if (!Array.isArray(bestanden)) throw fout('gebruik', 'toestelOpgehaald: geen rij bestanden');
+    const s = toestel.staat, overgeslagen = [], geldigen = [];
+    bestanden.forEach((b, plek) => {
+      const l = leesBestand(b);
+      if (!l.toepasbaar || b.p === s.profiel) { overgeslagen.push(plek); return; }
+      for (const g of l.geldig) geldigen.push(g);
+    });
+    const gewijzigd = arRonde(toestel.stand, geldigen), hoogste = Math.max(s.gezien, ...geldigen.map(g => g.hlc));
+    const zet = gewijzigd.map(id => ['laag', id, vormVan(toestel.stand.get(id))]);
+    if (hoogste > s.gezien) { s.gezien = hoogste; zet.push(['staat', 'gezien', hoogste]); }
+    return { schrijf: arSchrijf(s.beurt, s.venster, zet, []), overgeslagen: diepVries(overgeslagen) };
+  });
+}
+function toestelStaat(toestel) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelStaat: geen toestel van deze laag');
+    const n = toestel.wachtrij.regels.length;
+    return Object.freeze({ baas: toestel.baas, beurt: toestel.staat.beurt, profiel: toestel.staat.profiel, wachtend: n, veel: n >= 2000, verzegeld: toestel.verzegeld !== null, apart: toestel.apartAantal });
+  });
+}
+// AR9: toestelBeeld. De kern geeft { stand, laag }; deze referentie heeft geen laag-object en geeft losse kopieën:
+// `stand` (een Map), `beeld` (de stand met de wachtlaag, een Map), en voor het omzetten van een voort naar verwijzingen
+// (wachtrijVoort, wachtrijVorm) de ruwe `wachtrij` en de `klokstand` { correctie, laatsteEigen } (RAAD 274).
+function toestelBeeld(toestel) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelBeeld: geen toestel van deze laag');
+    return Object.freeze({ stand: arStandKopie(toestel.stand), beeld: arBeeld(toestel), wachtrij: diepVries(JSON.parse(JSON.stringify(toestel.wachtrij))), klokstand: Object.freeze({ correctie: toestel.staat.correctie, laatsteEigen: toestel.staat.laatsteEigen }) });
+  });
+}
+// het beeld (AR3) als gewone waarde: per id (oplopend) de velden (oplopend op naam) met hun waarde; van een tekstveld
+// de geldende tekst; vinkvelden staan er als veld vink.<regel>.<volgnr> in
+function toestelZicht(toestel) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelZicht: geen toestel van deze laag');
+    const S = arBeeld(toestel), uit = {};
+    for (const id of [...S.keys()].sort(opTekst)) { const r = {}; for (const n of veldNamen(S, id)) r[n] = veldWaarde(S, id, n); uit[id] = r; }
+    return uit;
+  });
+}
+
 module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt, hlcGeldig, profielGeldig, sleutelUitTekst, sleutelCmp,
   isDag, isWeek, isMaand, isKwartaal, isJaar, isPeriode, isTijdstip, isId, isVraagId, isVeldnaam, isNaam, isTags, isLink,
   isLinkvolgorde, veldOordeel, leesElement, leesLog, stand, standTekst, KLEUREN, TABEL, HERHAAL, SOORTEN, weken53,
@@ -2079,5 +2293,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
+  toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };
