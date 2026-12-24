@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ZySHJM8VvSoh9dIwcN8JuRD2cNMS7UGW3sNhLwo9l0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-YSYe9TgoT3AhZTLiboHmB+bC5+rjVCCxMBojfD9aYuo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352968-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352968-00E</div>
   </section>
 </main>
 
@@ -5244,8 +5244,8 @@ return Object.freeze({
    toestel wordt dan opnieuw geladen. Het echte schrijven en het opnieuw proberen doet de schil (de module
    Toestelopslag van de nieuwe sync); de app gebruikt dit nog niet.
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
-   Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOphaalPlan, toestelOpgehaald,
-   toestelStaat, toestelBeeld, toestelVakken.
+   Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
+   toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
@@ -5254,6 +5254,9 @@ const SK = Synckern, TOESTELLEN = new WeakMap(), TOESTEL_VEEL = 2000, TOESTEL_HL
 const TOESTEL_VAKKEN = Object.freeze(['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart']);
 const TOESTEL_OPHAAL_MAX = 200, TOESTEL_DAG = 86400000;
 const TOESTEL_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
+/* Wat er later bij kwam: een toestel van daarvoor heeft ze niet en begint dan op deze waarden. */
+const TOESTEL_STAAT_ERBIJ = Object.freeze({ wijzerNr: 0, wijzerEtag: '', gestopt: 0 });
+const TOESTEL_STAAT_ORDE = TOESTEL_STAAT.concat(Object.keys(TOESTEL_STAAT_ERBIJ));
 function toestelFout(tekst) { const fout = new Error('synctoestel: ' + tekst); fout.soort = 'gebruik'; throw fout; }
 function toestelVan(toestel, baas) {
   const t = TOESTELLEN.get(toestel) || toestelFout('dit is geen toestel van deze laag');
@@ -5270,7 +5273,7 @@ function toestelBevroren(x) {
 function toestelOrde(a, b) {
   const va = TOESTEL_VAKKEN.indexOf(a[0]), vb = TOESTEL_VAKKEN.indexOf(b[0]);
   if (va !== vb) return va - vb;
-  if (a[0] === 'staat') return TOESTEL_STAAT.indexOf(a[1]) - TOESTEL_STAAT.indexOf(b[1]);
+  if (a[0] === 'staat') return TOESTEL_STAAT_ORDE.indexOf(a[1]) - TOESTEL_STAAT_ORDE.indexOf(b[1]);
   if (a[0] === 'wachtrij' && typeof a[1] === 'number' && typeof b[1] === 'number') return a[1] - b[1];
   if (a[0] === 'wachtrij' && typeof a[1] !== typeof b[1]) return typeof a[1] === 'number' ? -1 : 1;
   return String(a[1]) < String(b[1]) ? -1 : String(a[1]) > String(b[1]) ? 1 : 0;
@@ -5281,9 +5284,11 @@ function toestelOpdracht(beurt, venster, zet, weg) {
 }
 function toestelStaatKlopt(s) {
   const heel = (n, min) => Number.isSafeInteger(n) && n >= min, hlc = (n) => heel(n, 0) && n <= TOESTEL_HLC_MAX;
-  if (!toestelObject(s)) return false;
-  const namen = Object.keys(s);
-  if (namen.length !== TOESTEL_STAAT.length || TOESTEL_STAAT.some((n) => !Object.prototype.hasOwnProperty.call(s, n))) return false;
+  const heeft = (n) => Object.prototype.hasOwnProperty.call(s, n);
+  if (!toestelObject(s) || TOESTEL_STAAT.some((n) => !heeft(n))) return false;
+  /* Andere namen worden niet bekeken: zo kan de staat groeien zonder dat een venster met oudere code vastloopt. */
+  if ((heeft('wijzerNr') && !heel(s.wijzerNr, 0)) || (heeft('gestopt') && !heel(s.gestopt, 0))) return false;
+  if (heeft('wijzerEtag') && typeof s.wijzerEtag !== 'string') return false;
   return heel(s.beurt, 0) && heel(s.bestandNr, 0) && heel(s.volgend, 1) && SK.profielGeldig(s.profiel) && hlc(s.laatsteEigen) && hlc(s.gezien) &&
     Number.isSafeInteger(s.correctie) && typeof s.venster === 'string';
 }
@@ -5296,7 +5301,7 @@ function toestelVerzegeldLees(v, staat) {
   const l = SK.logbestandLees(ruw);
   /* Een bestand dat niet toepasbaar is, heeft geen handelingen: dat vangt de laatste toets. */
   if (l.vervallen.length || l.overgeslagen || l.nietOplopend.length || !l.hs.length) return null;
-  return ruw.p === staat.profiel && l.hs[l.hs.length - 1].h === staat.laatsteEigen ? l.hs : null;
+  return ruw.p === staat.profiel && ruw.nr === v.nr && l.hs[l.hs.length - 1].h === staat.laatsteEigen ? l.hs : null;
 }
 function toestelGelezenKlopt(profiel, g, eigen) {
   const heel = (n) => Number.isSafeInteger(n) && n >= 0;
@@ -5308,6 +5313,7 @@ function toestelWijzerNr(w) {
   const ruw = w.ruw;
   return typeof w.etag === 'string' && toestelObject(ruw) && Object.prototype.hasOwnProperty.call(ruw, 'nr') && Number.isSafeInteger(ruw.nr) ? ruw.nr : -1;
 }
+function toestelSinds(regels) { return regels.length ? regels[0].klok : 0; }
 function toestelAnder(t, profiel) { return SK.profielGeldig(profiel) && profiel !== t.staat.profiel; }
 function toestelKlok(t) { return { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }; }
 /* Het beeld opnieuw opbouwen: de stand met eerst het verzegelde bestand en dan de wachtrij erin. */
@@ -5322,7 +5328,9 @@ function toestelLaad(inhoud, keuze) {
   const lezen = !!k.lezen;
   if (!lezen && (typeof k.venster !== 'string' || !k.venster)) toestelFout('overnemen vraagt het kenmerk van het venster');
   const begin = { beurt: 0, venster: '', profiel: k.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0 };
-  const staat = leeg ? begin : Object.assign({}, i.staat);
+  const staat = Object.assign({}, TOESTEL_STAAT_ERBIJ);
+  const bron = leeg ? begin : i.staat;
+  for (const naam of TOESTEL_STAAT_ORDE) if (Object.prototype.hasOwnProperty.call(bron, naam)) staat[naam] = bron[naam];
   const apart = [], weg = [], records = new Map();
   const tekstOrde = (a, b) => (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0);
   for (const paar of (i.stukken || []).slice().sort(tekstOrde)) {
@@ -5370,6 +5378,7 @@ function toestelLaad(inhoud, keuze) {
   for (const a of apart) stond.add(a[0]);
   const t = { baas: !lezen, staat, stand: SK.standNieuw(records), wachtrij, verzegeld, verzegeldHs, laag: null, apart: stond.size };
   t.gelezen = gelezenTot; t.vast = new Set(); // vast: de profielen waarvan het volgende bestand de vorige keer niet kon
+  t.sinds = toestelSinds(SK.wachtrijSchrijf(wachtrij).regels); // de klok van de eerste regel die wacht (0: er wacht niets)
   toestelWachtlaag(t);
   apart.sort(tekstOrde);
   let schrijf = null;
@@ -5388,7 +5397,7 @@ function toestelTik(toestel, verzoek) {
   const oud = t.staat.volgend, u = SK.wachtrijErbij(t.wachtrij, { handelingen: v.handelingen, klok: v.klok, gezien: t.staat.gezien }, toestelKlok(t));
   const ruw = SK.wachtrijSchrijf(u.wachtrij), zet = ruw.regels.filter((r) => r.nr >= oud).map((r) => ['wachtrij', r.nr, r]);
   zet.push(['staat', 'volgend', ruw.volgend]);
-  t.wachtrij = u.wachtrij; t.staat.volgend = ruw.volgend;
+  t.wachtrij = u.wachtrij; t.staat.volgend = ruw.volgend; t.sinds = toestelSinds(ruw.regels);
   if (u.opnieuw) toestelWachtlaag(t); else t.laag = SK.wachtlaagErbij(t.stand, t.laag, u.erbij);
   return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []) });
 }
@@ -5400,12 +5409,14 @@ function toestelSamenstel(toestel, tijdOneDrive) {
   const voor = SK.wachtrijSchrijf(t.wachtrij).regels, klok = { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen, tijdOneDrive };
   const u = SK.wachtrijSamenstel(t.wachtrij, klok);
   const na = SK.wachtrijSchrijf(u.rest).regels, was = new Map(voor.map((r) => [r.nr, JSON.stringify(r)])), blijft = new Set(na.map((r) => r.nr));
-  const nr = t.staat.bestandNr + 1, bestand = { nr, tekst: JSON.stringify(u.bestand), sleutels: u.sleutels }; // de opdracht bevriest hem
+  /* De tekst is precies wat naar OneDrive gaat (de schil zet er alleen de hash achter): met het eigen nr erin. */
+  const nr = t.staat.bestandNr + 1, b = u.bestand, tekst = JSON.stringify({ f: b.f, rv: b.rv, p: b.p, nr, hs: b.hs });
+  const bestand = { nr, tekst, sleutels: u.sleutels }; // de opdracht bevriest hem
   const zet = [['staat', 'laatsteEigen', u.laatsteEigen], ['staat', 'bestandNr', nr], ['verzegeld', 'bestand', bestand]];
   for (const r of na) if (was.get(r.nr) !== JSON.stringify(r)) zet.push(['wachtrij', r.nr, r]);
   const weg = voor.filter((r) => !blijft.has(r.nr)).map((r) => ['wachtrij', r.nr]);
   const hs = SK.logbestandLees(u.bestand).hs;
-  t.staat.laatsteEigen = u.laatsteEigen; t.staat.bestandNr = nr; t.verzegeld = bestand; t.verzegeldHs = hs; t.wachtrij = u.rest;
+  t.staat.laatsteEigen = u.laatsteEigen; t.staat.bestandNr = nr; t.verzegeld = bestand; t.verzegeldHs = hs; t.wachtrij = u.rest; t.sinds = toestelSinds(na);
   toestelWachtlaag(t);
   return uit(bestand, '', toestelOpdracht(t.staat.beurt, t.staat.venster, zet, weg));
 }
@@ -5415,13 +5426,56 @@ function toestelRonde(t, hs) {
   SK.standBijwerken(t.stand, ronde);
   return ronde.gewijzigd.map((id) => ['laag', id, SK.recordSchrijf(SK.recordVan(t.stand, null, id))]);
 }
+/* Het verzegelde bestand is op OneDrive: zijn handelingen gaan de stand in. Geeft wat er gezet moet worden. */
+function toestelBevestig(t) {
+  const zet = toestelRonde(t, t.verzegeldHs);
+  t.verzegeld = null; t.verzegeldHs = [];
+  return zet;
+}
 function toestelBevestigd(toestel) {
   const t = toestelVan(toestel, true);
   if (!t.verzegeld) toestelFout('er staat geen verzegeld bestand om te bevestigen');
-  const zet = toestelRonde(t, t.verzegeldHs);
-  t.verzegeld = null; t.verzegeldHs = [];
+  const zet = toestelBevestig(t);
   toestelWachtlaag(t);
   return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, [['verzegeld', 'bestand']]) });
+}
+const toestelTeller = (nr) => JSON.stringify({ nr });
+/* De volgende stap naar OneDrive (AR13), afgeleid uit wat er op het toestel staat. Verandert niets: zo komt elke
+   onderbreking vanzelf goed. vers: de tijd van OneDrive is in het laatste kwartier gemeten (weet de schil). */
+function toestelVerstuurPlan(toestel, nu) {
+  const t = toestelVan(toestel, true), s = t.staat, n = toestelObject(nu) ? nu : {};
+  if (!Number.isSafeInteger(n.klok) || n.klok < 0) toestelFout('het verstuurplan vraagt { klok, vers }');
+  const teller = () => ({ stap: 'teller', nr: s.bestandNr, tekst: toestelTeller(s.bestandNr) });
+  if (s.gestopt) return Object.freeze({ stap: 'gestopt', reden: 'ander', nr: s.gestopt });
+  if (t.verzegeld) return Object.freeze({ stap: 'bestand', nr: t.verzegeld.nr, tekst: t.verzegeld.tekst, teller: toestelTeller(t.verzegeld.nr) });
+  if (s.wijzerNr < s.bestandNr) return Object.freeze(teller());
+  if (!SK.wachtrijAantal(t.wachtrij)) return Object.freeze({ stap: 'niets' });
+  if (t.apart) return Object.freeze({ stap: 'gestopt', reden: 'apart' });
+  return Object.freeze(n.vers === true ? { stap: 'samenstel', tijdOneDrive: n.klok + s.correctie } : teller());
+}
+/* Een antwoord van OneDrive op een eigen schrijfactie verwerken (AR14). */
+function toestelVerstuurd(toestel, antwoord) {
+  const t = toestelVan(toestel, true), s = t.staat, a = toestelObject(antwoord) ? antwoord : {}, heel = (n) => Number.isSafeInteger(n) && n >= 0;
+  const bestand = a.soort === 'bestand', zet = [], weg = [];
+  const kan = bestand ? ['gemaakt', 'gelijk', 'anders', 'mislukt'] : ['gezet', 'mislukt'];
+  if ((!bestand && a.soort !== 'teller') || kan.indexOf(a.uitkomst) < 0 || (bestand && !Number.isSafeInteger(a.nr)))
+    toestelFout('een antwoord is { soort, uitkomst } van een bestand of de teller');
+  const zetStaat = (naam, waarde) => { if (s[naam] !== waarde) { s[naam] = waarde; zet.push(['staat', naam, waarde]); return true; } return false; };
+  let beeld = false;
+  /* De meting: de tijd van OneDrive uit het antwoord tegen de klok van het apparaat op dat moment. Een tijd die
+     niet kan (boven de hoogste hlc) telt niet: anders liep de kern daarna vast op de sleutels van wat wacht. */
+  const tijd = (n) => heel(n) && n <= TOESTEL_HLC_MAX;
+  const meet = () => { if (tijd(a.tijdOneDrive) && tijd(a.klok) && zetStaat('correctie', a.tijdOneDrive - a.klok)) beeld = true; };
+  if (bestand) {
+    if (!t.verzegeld || t.verzegeld.nr !== a.nr || a.uitkomst === 'mislukt') return Object.freeze({ schrijf: null });
+    if (a.uitkomst === 'anders') zetStaat('gestopt', a.nr);
+    else { for (const z of toestelBevestig(t)) zet.push(z); weg.push(['verzegeld', 'bestand']); beeld = true; if (a.uitkomst === 'gemaakt') meet(); }
+  } else if (a.uitkomst === 'gezet') {
+    if (!heel(a.nr) || a.nr > s.bestandNr || typeof a.etag !== 'string') toestelFout('een gezette teller noemt zijn nr en eTag');
+    zetStaat('wijzerNr', a.nr); zetStaat('wijzerEtag', a.etag); meet();
+  }
+  if (beeld) toestelWachtlaag(t);
+  return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, weg) });
 }
 const toestelTekstOrde = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /* Wat er deze ronde van OneDrive gelezen moet worden (AR12). lijst: de map met wijzers, { naam, etag }; wijzers:
@@ -5502,7 +5556,9 @@ function toestelStaat(toestel) {
   const t = toestelVan(toestel, false), wachtend = SK.wachtrijAantal(t.wachtrij);
   const s = t.staat;
   const veel = wachtend >= TOESTEL_VEEL;
-  return Object.freeze({ baas: t.baas, beurt: s.beurt, profiel: s.profiel, wachtend, veel, verzegeld: !!t.verzegeld, apart: t.apart });
+  const wachtSinds = t.verzegeld ? t.verzegeldHs[0].h : t.sinds ? t.sinds + s.correctie : 0;
+  const nu = { wachtend, veel, verzegeld: !!t.verzegeld, apart: t.apart, gestopt: s.gestopt > 0, wachtSinds };
+  return Object.freeze(Object.assign({ baas: t.baas, beurt: s.beurt, profiel: s.profiel }, nu));
 }
 /* Wat de schermen nodig hebben: de stand en de wachtlaag van de kern, en de wachtrij met zijn klokstand (voor
    wachtrijVoort en wachtrijVorm bij een tik die op wachtende tekst voortbouwt). */
@@ -5511,8 +5567,8 @@ function toestelBeeld(toestel) {
   return Object.freeze({ stand: t.stand, laag: t.laag, wachtrij: t.wachtrij, klokstand: Object.freeze(toestelKlok(t)) });
 }
 /* -- einde binnen de Synctoestel -- */
-return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld,
-  toestelVakken: TOESTEL_VAKKEN });
+return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelOphaalPlan, toestelOpgehaald,
+  toestelStaat, toestelBeeld, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */

@@ -1,5 +1,5 @@
 'use strict';
-/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.38 (de hoofdstukken A tot
+/* Referentie voor de synckern: een onafhankelijke uitwerking van de regeltabel versie 6.39 (de hoofdstukken A tot
    en met AR; AO gaat vóór AN, en AN vóór alles wat eerder staat, gelezen met de leeswijzer), geschreven zonder de code van de kern te kennen. Bewust simpel en traag.
    Verandert een regel, dan wordt dit bestand los van de kern bijgewerkt, door iemand die de kern niet kent.
 
@@ -2075,6 +2075,8 @@ function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxHandelingen, maxTe
 // verzegelde bestand en het aantal dat apart staat. Fouten komen terug als { fout, oorzaak }; er wordt niet gegooid.
 const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart'];
 const AR_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
+// versie 6.39: de staat mag ook wijzerNr, wijzerEtag en gestopt hebben; in een opdracht staan ze na bestandNr, in deze volgorde
+const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt']);
 const arToestellen = new WeakSet();
 function arStandKopie(stand) { const uit = new Map(); for (const [id, rec] of stand) uit.set(id, recordUitVorm(vormVan(rec))); return uit; }
 // AR2: de vaste volgorde van zet en weg: op vak; binnen staat de volgorde van AR1; binnen wachtrij oplopend op nr als
@@ -2082,7 +2084,7 @@ function arStandKopie(stand) { const uit = new Map(); for (const [id, rec] of st
 function arVolgorde(a, b) {
   const va = AR_VAKKEN.indexOf(a[0]), vb = AR_VAKKEN.indexOf(b[0]);
   if (va !== vb) return va - vb;
-  if (a[0] === 'staat') return AR_STAAT.indexOf(a[1]) - AR_STAAT.indexOf(b[1]);
+  if (a[0] === 'staat') return AR_STAAT_VOLGORDE.indexOf(a[1]) - AR_STAAT_VOLGORDE.indexOf(b[1]);
   if (a[0] === 'wachtrij') {
     const ga = typeof a[1] === 'number', gb = typeof b[1] === 'number';
     if (ga && gb) return a[1] - b[1];
@@ -2107,6 +2109,8 @@ function arVerzegeldLees(v, staat) {
   const l = leesBestand(bestand);
   if (!l.toepasbaar || l.vervallen.length > 0 || l.overgeslagen > 0 || l.nietOplopend.length > 0 || l.geldig.length === 0) return null;
   if (l.geldig.some(g => g.veldVervallen && g.veldVervallen.length > 0)) return null;
+  // versie 6.39: het nr in de tekst is dat van het bestand
+  if (!isGewoonObject(bestand) || !heeftEigen(bestand, 'nr') || bestand.nr !== v.nr) return null;
   if (bestand.p !== staat.profiel || l.geldig.length !== bestand.hs.length || l.geldig[l.geldig.length - 1].hlc !== staat.laatsteEigen) return null;
   return l.geldig;
 }
@@ -2128,12 +2132,16 @@ function toestelLaad(inhoud, keuze) {
     let staat, leeg = false;
     if (inhoud.staat === null) {
       if (!profielGeldig(keuze.profiel)) return niets;
-      staat = { beurt: 0, venster: '', profiel: keuze.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0 }; leeg = true;
+      staat = { beurt: 0, venster: '', profiel: keuze.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0 }; leeg = true;
     } else {
       const s = inhoud.staat, hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX;
-      if (!isGewoonObject(s) || eigenNamen(s).length !== AR_STAAT.length || !AR_STAAT.every(n => heeftEigen(s, n))) return niets;
+      // versie 6.39: de acht eigenschappen zijn er alle (als eigen eigenschap); andere namen worden niet bekeken
+      if (!isGewoonObject(s) || !AR_STAAT.every(n => heeftEigen(s, n))) return niets;
+      const nat0 = x => isGeheel(x) && x >= 0;
+      if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag))) return niets;
       if (!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster)) return niets;
       staat = {}; for (const n of AR_STAAT) staat[n] = s[n];
+      staat.wijzerNr = heeftEigen(s, 'wijzerNr') ? s.wijzerNr : 0; staat.wijzerEtag = heeftEigen(s, 'wijzerEtag') ? s.wijzerEtag : ''; staat.gestopt = heeftEigen(s, 'gestopt') ? s.gestopt : 0;
     }
     // de staat is eerst nagekeken (versie 6.35); nu het kenmerk van het venster: een niet-lege tekst, anders gebruik
     if (keuze.lezen !== true && !(isTekst(keuze.venster) && keuze.venster !== '')) throw fout('gebruik', 'toestelLaad: overnemen zonder kenmerk van het venster');
@@ -2223,7 +2231,8 @@ function toestelSamenstel(toestel, tijdOneDrive) {
     if (toestel.wachtrij.regels.length === 0) return { bestand: null, reden: '', schrijf: null };
     const u = wachtrijSamenstel(s.profiel, toestel.wachtrij, { correctie: s.correctie, laatsteEigen: s.laatsteEigen, tijdOneDrive });
     if (u.fout) throw fout(u.fout, 'toestelSamenstel: wachtrijSamenstel geeft een fout', u.oorzaak);
-    const bestand = { nr: s.bestandNr + 1, tekst: JSON.stringify(u.bestand), sleutels: u.sleutels };
+    // versie 6.39: de tekst is { f, rv, p, nr, hs }: het bestand van AQ5 met zijn eigen nr erin, in deze volgorde
+    const bestand = { nr: s.bestandNr + 1, tekst: JSON.stringify({ f: u.bestand.f, rv: u.bestand.rv, p: u.bestand.p, nr: s.bestandNr + 1, hs: u.bestand.hs }), sleutels: u.sleutels };
     // de wachtrij: weg elk nr dat niet in de rest staat; zet elke regel van de rest die anders is dan hij was (als tekst)
     const was = new Map(toestel.wachtrij.regels.map(r => [r.nr, JSON.stringify(r)])), blijft = new Set(u.rest.regels.map(r => r.nr));
     const zet = [['staat', 'laatsteEigen', u.laatsteEigen], ['staat', 'bestandNr', bestand.nr], ['verzegeld', 'bestand', bestand]];
@@ -2340,11 +2349,59 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
   });
 }
 function toestelVakken() { return Object.freeze(AR_VAKKEN.slice()); }
+// AR13 (versie 6.39): wat de volgende stap naar OneDrive is; verandert niets; alleen de baas
+function toestelVerstuurPlan(toestel, nu) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelVerstuurPlan');
+    if (!isGewoonObject(nu) || !isGeheel(nu.klok) || nu.klok < 0) throw fout('gebruik', 'toestelVerstuurPlan: geen klok');
+    const s = toestel.staat, teller = nr => '{"nr":' + nr + '}';
+    if (s.gestopt > 0) return Object.freeze({ stap: 'gestopt', reden: 'ander', nr: s.gestopt });
+    if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr) });
+    if (s.wijzerNr < s.bestandNr) return Object.freeze({ stap: 'teller', nr: s.bestandNr, tekst: teller(s.bestandNr) });
+    if (toestel.wachtrij.regels.length === 0) return Object.freeze({ stap: 'niets' });
+    if (toestel.apartAantal > 0) return Object.freeze({ stap: 'gestopt', reden: 'apart' });
+    if (nu.vers !== true) return Object.freeze({ stap: 'teller', nr: s.bestandNr, tekst: teller(s.bestandNr) });
+    return Object.freeze({ stap: 'samenstel', tijdOneDrive: nu.klok + s.correctie });
+  });
+}
+// AR14 (versie 6.39): een antwoord van OneDrive verwerken; alleen de baas
+function toestelVerstuurd(toestel, antwoord) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelVerstuurd');
+    if (!isGewoonObject(antwoord) || (antwoord.soort !== 'bestand' && antwoord.soort !== 'teller')) throw fout('gebruik', 'toestelVerstuurd: geen antwoord');
+    const s = toestel.staat, uitkomst = antwoord.uitkomst, nat = x => isGeheel(x) && x >= 0;
+    // de meting: alleen bij gemaakt of gezet, met een tijdOneDrive en een klok die veilige gehele getallen vanaf 0 zijn
+    const meting = (uitkomst === 'gemaakt' || uitkomst === 'gezet') && nat(antwoord.tijdOneDrive) && nat(antwoord.klok) ? antwoord.tijdOneDrive - antwoord.klok : null;
+    // de nieuwe correctie moet een wachtlaag geven: zo niet, dan gaat de fout van de kern door en verandert er niets
+    const metCorrectie = zet => { if (meting === null || meting === s.correctie) return; const hs = wachtrijHandelingen(s.profiel, toestel.wachtrij, { correctie: meting, laatsteEigen: s.laatsteEigen }); if (hs.fout) throw fout(hs.fout, 'toestelVerstuurd: met deze correctie is de wachtlaag niet te maken', hs.oorzaak); zet.push(['staat', 'correctie', meting]); };
+    if (antwoord.soort === 'bestand') {
+      if (!isGeheel(antwoord.nr) || !['gemaakt', 'gelijk', 'anders', 'mislukt'].includes(uitkomst)) throw fout('gebruik', 'toestelVerstuurd: het antwoord op een bestand klopt niet');
+      if (toestel.verzegeld === null || toestel.verzegeld.nr !== antwoord.nr || uitkomst === 'mislukt') return Object.freeze({ schrijf: null }); // een laat of dubbel antwoord, of mislukt
+      if (uitkomst === 'anders') { if (s.gestopt === antwoord.nr) return Object.freeze({ schrijf: null }); s.gestopt = antwoord.nr; return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, [['staat', 'gestopt', s.gestopt]], []) }); }
+      // gemaakt en gelijk: wat toestelBevestigd doet; bij gemaakt met de meting, in dezelfde opdracht
+      const zet = []; metCorrectie(zet);
+      const gewijzigd = arRonde(toestel.stand, leesBestand(JSON.parse(toestel.verzegeld.tekst)).geldig);
+      toestel.verzegeld = null; if (zet.length) s.correctie = meting;
+      for (const id of gewijzigd) zet.push(['laag', id, vormVan(toestel.stand.get(id))]);
+      return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, [['verzegeld', 'bestand']]) });
+    }
+    if (uitkomst !== 'gezet' && uitkomst !== 'mislukt') throw fout('gebruik', 'toestelVerstuurd: het antwoord op een teller klopt niet');
+    if (uitkomst === 'mislukt') return Object.freeze({ schrijf: null });
+    if (!nat(antwoord.nr) || antwoord.nr > s.bestandNr || !isTekst(antwoord.etag)) throw fout('gebruik', 'toestelVerstuurd: nr of etag van de teller klopt niet');
+    const zet = []; metCorrectie(zet); if (zet.length) s.correctie = meting;
+    if (s.wijzerNr !== antwoord.nr) { s.wijzerNr = antwoord.nr; zet.push(['staat', 'wijzerNr', s.wijzerNr]); }
+    if (s.wijzerEtag !== antwoord.etag) { s.wijzerEtag = antwoord.etag; zet.push(['staat', 'wijzerEtag', s.wijzerEtag]); }
+    return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []) });
+  });
+}
 function toestelStaat(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelStaat: geen toestel van deze laag');
     const n = toestel.wachtrij.regels.length;
-    return Object.freeze({ baas: toestel.baas, beurt: toestel.staat.beurt, profiel: toestel.staat.profiel, wachtend: n, veel: n >= 2000, verzegeld: toestel.verzegeld !== null, apart: toestel.apartAantal });
+    // wachtSinds: de hlc van de eerste handeling van het verzegelde bestand als dat er is, anders klok van de eerste regel
+    // van de wachtrij plus de correctie, anders 0
+    const wachtSinds = toestel.verzegeld !== null ? JSON.parse(toestel.verzegeld.tekst).hs[0].h : n > 0 ? toestel.wachtrij.regels[0].klok + toestel.staat.correctie : 0;
+    return Object.freeze({ baas: toestel.baas, beurt: toestel.staat.beurt, profiel: toestel.staat.profiel, wachtend: n, veel: n >= 2000, verzegeld: toestel.verzegeld !== null, apart: toestel.apartAantal, gestopt: toestel.staat.gestopt > 0, wachtSinds });
   });
 }
 // AR9: toestelBeeld. De kern geeft { stand, laag }; deze referentie heeft geen laag-object en geeft losse kopieën:
@@ -2377,6 +2434,6 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
   recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
-  toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken,
+  toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

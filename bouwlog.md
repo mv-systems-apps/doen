@@ -2921,3 +2921,24 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   afbreken bij een onvolledige lijst. De nabouwer vond daarbij: stopt een profiel in een portie, dan de rest
   van dat profiel uit de latere porties laten.
 - Niet gedaan (K4): vastzitten wordt na opnieuw laden vergeten; laten tot het in het echt stoort.
+
+## 18kb — 1352968-00E: versturen als rekenlaag (OneDrive stap 5a, deel 2) (24 dec)
+- De nacontrole van review 32 (review-32b.md): alles dicht, niets nieuws in de code. Eén punt voor deel 3: een
+  toestel dat teruggezet is, zet eerst de teller van zijn oude id goed.
+- Nieuw in het blok Synctoestel: toestelVerstuurPlan ("wat is de volgende stap naar OneDrive?") en
+  toestelVerstuurd ("dit was het antwoord"). Het plan leidt alles af uit wat op het toestel staat en verandert
+  zelf niets: zo komt elke onderbreking vanzelf goed. Regels in AR13 en AR14.
+- De stappen: samenstellen, het bestand (alleen aanmaken), de teller, niets of gestopt. Eerst het bestand, dan de
+  teller. Zonder verse meting van de tijd van OneDrive gaat eerst de teller.
+- De antwoorden: gemaakt en gelijk bevestigen; anders zet gestopt (de uitweg is deel 3); mislukt verandert
+  niets en het plan noemt later dezelfde tekst. Een antwoord op een eigen schrijfactie zet de correctie van de
+  klok.
+- Het verzegelde bestand draagt nu zijn eigen nr in de tekst. De staat kan groeien: wijzerNr, wijzerEtag en
+  gestopt mogen ontbreken, en namen die deze versie niet kent blijven staan.
+- toestelStaat geeft gestopt en wachtSinds (voor de waarschuwing na een dag, die de schermen maken).
+- De nabouwer vond: een onmogelijke tijd in een antwoord liet de kern vastlopen nadat het bestand al bevestigd
+  was in het geheugen. Nu telt zo'n meting niet. Verder kern en nabouw (referentie-av) letter voor letter gelijk.
+- Tests: opslag-tests 35 controles, waaronder twee toestellen die naar elkaar versturen met mislukte en
+  zoekgeraakte antwoorden en uitval. Opzettelijke fouten voor de toestelopslag 262.
+- Niet in dit deel: de teller noemt alleen het nr (regelversie, naam en backupdag later); "kapot" melden en een
+  beschadigd bestand opnieuw neerzetten gaat naar deel 4.
