@@ -25,14 +25,14 @@ const controles = [];
 /* fn(V) rekent de uitkomst uit met de module V (de eigen of de referentie). */
 function controle(naam, fn, verwacht) { if (!process.env.ALLEEN || naam.indexOf(process.env.ALLEEN) !== -1) controles.push([naam, fn, verwacht]); }
 const P1 = 'aaaaaaa1', P2 = 'bbbbbbb2', P3 = 'ccccccc3', KT = 1767312000000;
-const BASIS = '/me/drive/special/approot:/v2/1/', SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl';
+const BASIS = '/me/drive/special/approot:/v2/1/', SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', MAAK = ':/content?@microsoft.graph.conflictBehavior=fail';
 const even = () => new Promise((r) => setImmediate(r));
 const rust = async () => { for (let i = 0; i < 40; i++) await even(); };
 const tekstBytes = (t) => new TextEncoder().encode(t);
 
 /* De nagebootste OneDrive. d.regels: functies (pad) => antwoord, 'gooi' of niets; de eerste die iets geeft telt. */
 function drive() {
-  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false, link: 'altijd', wekkers: [], adressen: [], groottes: [] };
+  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false, link: 'altijd', wekkers: [], adressen: [], groottes: [], koppen: [], zonderEtag: false };
   const antwoord = (status, lijf, kop) => ({ status, ok: status >= 200 && status < 300, json: async () => { if (lijf === undefined) throw new Error('geen json'); return JSON.parse(JSON.stringify(lijf)); },
     arrayBuffer: async () => { const b = lijf instanceof Uint8Array ? lijf : tekstBytes(JSON.stringify(lijf)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); },
     headers: { get: (n) => (kop && Object.prototype.hasOwnProperty.call(kop, n) ? kop[n] : null) } });
@@ -51,6 +51,7 @@ function drive() {
     const rest = pad.slice(BASIS.length);
     if (rest.startsWith('wijzer:/children')) return lijst(0);
     if (rest.endsWith(':/content')) { const b = d.bestanden.get(rest.slice(0, -9)); return b ? antwoord(200, b.bytes) : antwoord(404, {}); }
+    if (rest.startsWith('wijzer/') && rest.endsWith('?$select=eTag')) { const b = d.bestanden.get(rest.slice(0, -13)); return b ? antwoord(200, { eTag: b.etag }) : antwoord(404, {}); }
     /* De kenmerken van een logbestand: met $select komt het downloadadres mee als d.link 'altijd' is; zonder $select ook bij 'zonder'; bij 'nooit' komt het nooit. */
     const met = rest.endsWith(SELECT), naam = met ? rest.slice(0, -SELECT.length) : rest;
     if (naam.startsWith('log/') && naam.endsWith('.json')) { const b = d.bestanden.get(naam); if (!b) return antwoord(404, {});
@@ -59,23 +60,35 @@ function drive() {
       return antwoord(200, j); }
     return antwoord(400, {});
   };
+  /* Schrijven: een logbestand alleen als het er nog niet staat (409), een wijzer met If-Match (412) of, zonder eTag, alleen als hij er nog niet is (409). */
+  const item = (naam) => { const b = d.bestanden.get(naam); return Object.assign({ eTag: b.etag, size: b.bytes.length }, d.tijdweg ? {} : { lastModifiedDateTime: new Date(d.nu).toISOString() }); };
+  const schrijf = (pad, init) => {
+    const rest = pad.slice(BASIS.length), nieuw = rest.endsWith(MAAK), naam = (nieuw ? rest.slice(0, -MAAK.length) : rest).replace(/:\/content$/, ''), staat = d.bestanden.get(naam), als = init.headers && init.headers['If-Match'];
+    d.koppen.push(Object.keys(init.headers || {}).sort().join('+') + '=' + (init.headers || {})['Content-Type']);
+    if (nieuw && staat) return antwoord(409, {});
+    if (!nieuw && (!als || !staat || staat.etag !== als)) return antwoord(412, {});
+    d.zet(naam, init.body); return antwoord(nieuw ? 201 : 200, d.zonderEtag ? { lastModifiedDateTime: new Date(d.nu).toISOString() } : item(naam));
+  };
   d.echt = echt;
   /* Eén verzoek, aan Graph of aan een downloadadres; de regels zien het pad (bij een download: het pad met ':/download'). */
-  const doe = async (pad, echtAntwoord) => {
-    d.verzoeken.push(pad.replace(BASIS, '')); d.vlucht++; d.top = Math.max(d.top, d.vlucht);
+  const doe = async (pad, echtAntwoord, put) => {
+    const merk = (put ? 'PUT ' : '') + pad;
+    d.verzoeken.push(merk.replace(BASIS, '')); d.vlucht++; d.top = Math.max(d.top, d.vlucht);
     try {
       await even();
-      for (const r of d.regels) { const u = await r(pad); if (u === 'gooi') throw new Error('geen netwerk'); if (u === 'nooit') return new Promise(() => {}); if (u) return u; }
+      /* 'verloren': het verzoek komt aan en wordt uitgevoerd, maar het antwoord raakt zoek. */
+      for (const r of d.regels) { const u = await r(merk); if (u === 'gooi') throw new Error('geen netwerk'); if (u === 'verloren') { echtAntwoord(); throw new Error('antwoord zoek'); } if (u === 'nooit') return new Promise(() => {}); if (u) return u; }
       return echtAntwoord();
     } finally { d.vlucht--; }
   };
   d.download = (adres, grootte) => { d.adressen.push(adres); d.groottes.push(grootte); const naam = adres.replace('https://download/', ''), b = d.bestanden.get(naam);
     return doe(BASIS + naam + ':/download', () => (b ? antwoord(200, b.bytes) : antwoord(404, {}))); };
   d.wekker = (f, ms) => { const w = { f, ms, af: false }; d.wekkers.push(w); return () => { w.af = true; }; };
-  d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); return doe(pad, () => echt(pad)); };
+  d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); const put = init && init.method === 'PUT'; return doe(pad, () => (put ? schrijf(pad, init) : echt(pad)), put); };
   /* Tel de verzoeken sinds de vorige keer, per soort. */
   d.geteld = () => { const v = d.verzoeken.splice(0), n = (f) => v.filter(f).length;
-    return 'L' + n((p) => p.startsWith('wijzer:/children') || p.startsWith('https://')) + ' W' + n((p) => p.startsWith('wijzer/')) + ' K' + n((p) => p.startsWith('log/') && (p.endsWith(SELECT) || p.endsWith('.json'))) + ' I' + n((p) => p.startsWith('log/') && (p.endsWith(':/content') || p.endsWith(':/download'))) +
+    const put = n((p) => p.startsWith('PUT ')), meer = put || n((p) => p.endsWith('?$select=eTag')) ? ' S' + n((p) => p.startsWith('PUT log/')) + ' T' + n((p) => p.startsWith('PUT wijzer/')) + ' M' + n((p) => p.endsWith('?$select=eTag')) : '';
+    return 'L' + n((p) => p.startsWith('wijzer:/children') || p.startsWith('https://')) + ' W' + n((p) => p.startsWith('wijzer/') && p.endsWith(':/content')) + meer + ' K' + n((p) => p.startsWith('log/') && (p.endsWith(SELECT) || p.endsWith('.json'))) + ' I' + n((p) => p.startsWith('log/') && (p.endsWith(':/content') || p.endsWith(':/download'))) +
       (n((p) => p.startsWith('log') && p.indexOf('children') !== -1) ? ' LOGMAP GELIJST' : ''); };
   return d;
 }
@@ -87,16 +100,18 @@ async function toestel(d, V, profiel, naam, metKanaal) {
     postMessage(data) { if (metKanaal) for (const k of kanalen) if (k !== this) setImmediate(() => { if (k.onmessage && kanalen.has(k)) k.onmessage({ data }); }); } }
   let nr = 0;
   const m = laad({ open: (n, v) => fabriek.open(n, v) }, Kanaal, { randomUUID: () => naam + '-' + (++nr), subtle: crypto.subtle }, setTimeout);
-  const x = { m, d, profiel, ST: m.Synctoestel, SK: m.Synckern, opdrachten: 0, meldingen: [], plannen: [], binnen: [] };
+  const x = { m, d, profiel, ST: m.Synctoestel, SK: m.Synckern, opdrachten: 0, meldingen: [], plannen: [], binnen: [], afwijking: 0, loopExtra: 0, antwoorden: [] };
   /* Wat de module aan het toestel geeft, wordt bijgehouden: de lijst en de wijzers bij elk plan, en de aantallen bij elk toepassen. */
   const bespied = Object.assign({}, m.Synctoestel, { toestelOphaalPlan: (t, lijst, wijzers) => { x.plannen.push(JSON.stringify(lijst) + '/' + wijzers.length); return m.Synctoestel.toestelOphaalPlan(t, lijst, wijzers); },
-    toestelOpgehaald: (t, binnen) => { x.binnen.push(binnen.wijzers.length + ':' + binnen.bestanden.length); return m.Synctoestel.toestelOpgehaald(t, binnen); } });
+    toestelOpgehaald: (t, binnen) => { x.binnen.push(binnen.wijzers.length + ':' + binnen.bestanden.length); return m.Synctoestel.toestelOpgehaald(t, binnen); },
+    toestelVerstuurd: (t, a) => { x.antwoorden.push(a.soort.slice(0, 1) + ':' + a.uitkomst + (a.tijdOneDrive === undefined ? '' : '+' + (a.tijdOneDrive - a.klok)) + (a.profiel === profiel ? '' : ' PROFIEL ' + a.profiel)); return m.Synctoestel.toestelVerstuurd(t, a); } });
   x.open = async () => { x.v = m.Syncschil.schilVenster({ profiel, meld: (w) => x.meldingen.push(w), straks: () => {} }); await x.v.naarVoren();
     const doe = x.v.doe; x.venster = Object.assign({}, x.v, { doe: (f) => { x.opdrachten++; return doe(f); } });
-    x.verkeer = V.verkeerMaak({ haal: d.haal, download: d.download, wekker: d.wekker, venster: x.venster, nu: () => d.nu, toestel: bespied }); };
+    x.verkeer = V.verkeerMaak({ haal: d.haal, download: d.download, wekker: d.wekker, venster: x.venster, nu: () => d.nu + x.afwijking, loop: () => d.nu + x.loopExtra, toestel: bespied }); };
   await x.open();
   x.t = () => x.v.staat().toestel;
-  x.tik = async (hs) => { d.nu += 1000; x.v.doe((t) => x.ST.toestelTik(t, { handelingen: hs, klok: d.nu })); await x.v.bewaard(); };
+  x.tik = async (hs) => { d.nu += 1000; x.v.doe((t) => x.ST.toestelTik(t, { handelingen: hs, klok: d.nu + x.afwijking })); await x.v.bewaard(); };
+  x.verstuur = async () => { const u = await x.verkeer.verstuurRonde(); return u.uitkomst + (u.reden ? '(' + u.reden + ')' : ''); };
   /* Versturen zonder de module (stap 5b-2): het plan volgen en rechtstreeks in de nagebootste OneDrive schrijven. */
   x.stuur = async (keuze) => {
     for (let i = 0; i < 12; i++) {
@@ -149,7 +164,7 @@ controle('een ronde (AT2, AR12): het ene toestel schrijft, het andere haalt op e
   d.zet('wijzer/' + P2 + '.json', '{"nr":1}'); a.binnen.length = 0; uit.push(await a.ronde() + ' ' + d.geteld() + ' ' + a.binnen.join() + ' > ' + await a.ronde() + ' ' + d.geteld());
   await a.ronde(); uit.push(d.verzoeken[0]);
   return uit.join(' | ');
-}, 'klaar L1 W0 K0 I0 0 | klaar L1 W1 K1 I1 1 true aaa | klaar L1 W0 K0 I0 1 | klaar L1 W1 K2 I2 2 aaa,aab,aac | klaar L1 W2 K1 I1 true GET no-store 2 | klaar L1 W0 K0 I0 {"bezig":false,"wachtTot":0} | klaar L1 W1 K0 I0 1:0 > klaar L1 W0 K0 I0 | wijzer:/children?$select=name,eTag&$top=200');
+}, 'klaar L1 W0 K0 I0 0 | klaar L1 W1 K1 I1 1 true aaa | klaar L1 W0 K0 I0 1 | klaar L1 W1 K2 I2 2 aaa,aab,aac | klaar L1 W2 K1 I1 true GET no-store 2 | klaar L1 W0 K0 I0 {"bezig":false,"wachtTot":0,"vers":false} | klaar L1 W1 K0 I0 1:0 > klaar L1 W0 K0 I0 | wijzer:/children?$select=name,eTag&$top=200');
 
 controle('de lijst (AT3): meer pagina\'s worden allemaal gelezen; mislukt een pagina, is hij geen json, geen rij, komt er een 404 na de eerste pagina, is de verwijzing naar de volgende geen tekst of houdt het na vijftig pagina\'s niet op, dan is de uitkomst lijst en verandert er niets; een regel zonder naam of eTag telt niet', async (V) => {
   const d = drive(), uit = [], schrijvers = [];
@@ -270,28 +285,119 @@ controle('de baas en één ronde tegelijk (AT8): een venster dat de baas niet is
 controle('een keuze die niet klopt (AT13): ontbreekt haal, download, het venster (staat, doe, bewaard) of een functie van het toestel, of is nu of wekker iets anders dan een functie, dan geeft verkeerMaak meteen een fout; nu en wekker mogen ontbreken; een wekker die geen functie teruggeeft laat de ronde met een fout eindigen in plaats van te hangen', async (V) => {
   const d = drive(), x = await toestel(d, V, P1, 'a'), goed = () => ({ haal: d.haal, download: d.download, venster: x.venster, nu: () => d.nu, wekker: d.wekker, toestel: x.m.Synctoestel });
   const proef = (wijzig) => { const k = goed(); wijzig(k); try { V.verkeerMaak(k); return 'ok'; } catch (e) { return /^syncverkeer: /.test(e.message) ? 'fout' : 'ANDERS ' + e.message; } };
-  const uit = [proef(() => {}), proef((k) => { delete k.haal; }), proef((k) => { delete k.download; }), proef((k) => { k.download = 'x'; }), proef((k) => { delete k.venster; }), proef((k) => { k.venster = { staat: k.venster.staat, doe: k.venster.doe }; })];
-  uit.push(proef((k) => { k.venster = { doe: k.venster.doe, bewaard: k.venster.bewaard }; }), proef((k) => { k.venster = { staat: k.venster.staat, bewaard: k.venster.bewaard }; }), proef((k) => { k.toestel = { toestelOphaalPlan: k.toestel.toestelOphaalPlan }; }), proef((k) => { k.toestel = { toestelOpgehaald: k.toestel.toestelOpgehaald }; }));
+  const uit = [proef(() => {}), proef((k) => { delete k.haal; }), proef((k) => { delete k.download; }), proef((k) => { k.download = 'x'; }), proef((k) => { delete k.venster; }), proef((k) => { k.venster = Object.assign({}, k.venster, { bewaard: null }); })];
+  for (const naam of ['staat', 'doe', 'stelSamen']) uit.push(proef((k) => { k.venster = Object.assign({}, k.venster, { [naam]: undefined }); }));
+  for (const naam of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat']) uit.push(proef((k) => { k.toestel = Object.assign({}, k.toestel, { [naam]: undefined }); }));
+  uit.push(proef((k) => { k.loop = 5; }), proef((k) => { delete k.loop; }));
   uit.push(proef((k) => { k.nu = 5; }), proef((k) => { k.wekker = 5; }), proef((k) => { delete k.nu; delete k.wekker; }));
   let zonder; try { V.verkeerMaak(); zonder = 'ok'; } catch (e) { zonder = 'fout'; } uit.push(zonder);
   const k = goed(); k.wekker = () => undefined; let r; try { r = (await V.verkeerMaak(k).ophaalRonde()).uitkomst; } catch (e) { r = /^syncverkeer: /.test(e.message) ? 'fout' : 'ANDERS'; } uit.push(r);
   return uit.join(' ');
-}, 'ok fout fout fout fout fout fout fout fout fout fout fout ok fout fout');
+}, 'ok fout fout fout fout fout fout fout fout fout fout fout fout fout fout ok fout fout ok fout fout');
 
-controle('drie toestellen, wild (AT, eigenschap): ze tikken en schrijven door elkaar, de verzoeken mislukken willekeurig (geen antwoord, 5xx, wachten, 404), en aan het eind, als alles weer werkt, tonen ze alle drie hetzelfde en is er niets dubbel of verloren', async (V) => {
+controle('versturen (AU1, AU2): vóór de eerste ophaalronde verstuurt de module niets (uitkomst ophalen); daarna vraagt hij het toestel telkens wat nu: zonder verse meting eerst de teller (dat meet de tijd), dan samenstellen, het bestand en de teller; met een verse meting kost een wijziging twee verzoeken; er is niets te doen: geen verzoek; het andere toestel haalt op en toont hetzelfde; de correctie van een klok die een uur achterloopt wordt gemeten; het bestand gaat met alleen-aanmaken en de teller met zijn eTag als voorwaarde', async (V) => {
+  const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'), uit = []; a.afwijking = -3600000;
+  await a.tik([nieuw('aaa')]); uit.push(await a.verstuur() + ' ' + d.geteld() + ' ' + a.verkeer.staat().vers); await a.ronde(); d.geteld();
+  uit.push(await a.verstuur() + ' ' + d.geteld() + ' ' + a.antwoorden.splice(0).join() + ' ' + a.verkeer.staat().vers + ' ' + (await a.m.Syncschil.schilLees()).staat.correctie);
+  uit.push(d.verzoeken.join() + (await a.verstuur()) + ' ' + d.geteld() + '.');
+  await a.tik([nieuw('aab')]); uit.push(await a.verstuur() + ' ' + d.geteld() + ' ' + a.antwoorden.splice(0).join());
+  await b.ronde(); uit.push(b.zicht() === a.zicht(), b.ids(), d.koppen.join(' '));
+  const paden = []; d.regels = [(pad) => { paden.push(pad.replace(BASIS, '')); return null; }]; await a.tik([nieuw('aac')]); await a.verstuur(); d.regels = []; uit.push(paden.join(' '));
+  return uit.join(' | ');
+}, 'ophalen L0 W0 K0 I0 false | klaar L0 W0 S1 T2 M0 K0 I0 t:gezet+3600000,b:gemaakt+3600000,t:gezet+3600000 true 3600000 | klaar L0 W0 K0 I0. | klaar L0 W0 S1 T1 M0 K0 I0 b:gemaakt+3600000,t:gezet+3600000 | true | aaa,aab | Content-Type=application/json Content-Type=application/octet-stream Content-Type+If-Match=application/json Content-Type=application/octet-stream Content-Type+If-Match=application/json | PUT log/aaaaaaa1/3.json:/content?@microsoft.graph.conflictBehavior=fail PUT wijzer/aaaaaaa1.json:/content');
+
+controle('het antwoord op een bestand (AU3): 201 is gemaakt; raakt het antwoord zoek, dan is het mislukt en geeft de volgende ronde 409 met dezelfde tekst: gelijk, en het andere toestel ziet het één keer; staat er een ander bestand, dan anders en zegt het plan daarna nieuweId; lukt het lezen na een 409 niet, een andere status of geen antwoord: mislukt, en de ronde stopt; wachten is wacht; een bestand met dezelfde tekst maar een verkeerde hash is anders', async (V) => {
+  const uit = [], proef = async (regel, vooraf) => { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await a.ronde(); await a.tik([nieuw('aaa')]); if (vooraf) await vooraf(d, a);
+    d.geteld(); d.regels = regel ? [regel(d)] : []; const u = await a.verstuur() + ' ' + d.geteld() + ' ' + a.antwoorden.splice(0).join(); d.regels = []; d.nu += 700000;
+    const na = await a.verstuur() + ' ' + a.antwoorden.splice(0).join(); await b.ronde(); return u + ' > ' + na + ' ' + b.ids() + ' ' + d.geteld().replace(/^.* (S\d+ T\d+ M\d+).*$/, '$1'); };
+  const putLog = (wat) => (d) => (pad) => (pad.startsWith('PUT ') && pad.indexOf('/log/') !== -1 ? wat(d) : null);
+  uit.push(await proef(null), await proef(putLog(() => 'verloren')), await proef(putLog(() => 'gooi')), await proef(putLog((d) => d.antwoord(500, {}))), await proef(putLog((d) => d.antwoord(429, {}, { 'Retry-After': '60' }))), await proef(putLog((d) => d.antwoord(403, {}))));
+  uit.push(await proef(null, async (d) => { d.zet('log/' + P1 + '/1.json', await V.verkeerVorm('{"f":1,"iets":"anders"}')); }));
+  uit.push(await proef((d) => (pad) => (pad.indexOf('/1.json?') !== -1 ? d.antwoord(500, {}) : null), async (d) => { d.zet('log/' + P1 + '/1.json', await V.verkeerVorm('{"f":1,"iets":"anders"}')); }));
+  uit.push(await proef(putLog((d) => d.antwoord(409, {}))), await proef(putLog((d) => d.antwoord(404, {}))));
+  uit.push(await proef(putLog((d) => d.antwoord(412, {})), async (d) => { d.zet('log/' + P1 + '/1.json', await V.verkeerVorm('{"f":1,"iets":"anders"}')); }));
+  /* Zolang er gewacht moet worden, doet een volgende ronde geen verzoek. */
+  const dw = drive(), aw = await toestel(dw, V, P1, 'a'); await aw.ronde(); await aw.tik([nieuw('aaa')]); dw.regels = [(pad) => (pad.startsWith('PUT ') ? dw.antwoord(503, {}, { 'Retry-After': '40' }) : null)]; const w1 = await aw.verstuur(); dw.regels = []; dw.geteld();
+  dw.nu += 39000; const w2 = await aw.verstuur() + ' ' + dw.geteld(); dw.nu += 1000; uit.push(w1 + ' > ' + w2 + ' > ' + await aw.verstuur());
+  /* Dezelfde tekst met een verkeerde hash: wat er staat kan geen lezer gebruiken, dus het is niet "gelijk". */
+  const d = drive(), a = await toestel(d, V, P1, 'a'); await a.ronde(); await a.tik([nieuw('aaa')]); let tekst = null; d.regels = [(pad) => { if (pad.startsWith('PUT ') && pad.indexOf('/log/') !== -1) return d.antwoord(500, {}); return null; }];
+  const echt = a.venster.stelSamen; await a.verstuur(); const plan = a.ST.toestelVerstuurPlan(a.t(), { klok: d.nu, vers: true }); tekst = plan.tekst; d.regels = []; d.zet('log/' + P1 + '/1.json', tekstBytes(tekst + '\n' + '0'.repeat(64)));
+  uit.push(plan.stap + ' ' + await a.verstuur() + ' ' + a.antwoorden.join());
+  return uit.join(' | ');
+}, 'klaar L0 W0 S1 T2 M0 K0 I0 t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  aaa L1 W1 K1 I1 | mislukt(netwerk) L0 W0 S1 T1 M0 K0 I0 t:gezet+0,b:mislukt > klaar b:gelijk,t:gezet+0 aaa S1 T1 M0 | mislukt(netwerk) L0 W0 S1 T1 M0 K0 I0 t:gezet+0,b:mislukt > klaar b:gemaakt+0,t:gezet+0 aaa S1 T1 M0 | mislukt(storing) L0 W0 S1 T1 M0 K0 I0 t:gezet+0,b:mislukt > klaar b:gemaakt+0,t:gezet+0 aaa S1 T1 M0 | wacht L0 W0 S1 T1 M0 K0 I0 t:gezet+0,b:mislukt > klaar b:gemaakt+0,t:gezet+0 aaa S1 T1 M0 | mislukt(toegang) L0 W0 S1 T1 M0 K0 I0 t:gezet+0,b:mislukt > klaar b:gemaakt+0,t:gezet+0 aaa S1 T1 M0 | nieuweId L0 W0 S1 T1 M0 K1 I1 t:gezet+0,b:anders > nieuweId   L1 W1 K0 I0 | mislukt(storing) L0 W0 S1 T1 M0 K1 I0 t:gezet+0,b:mislukt > nieuweId b:anders  S1 T0 M0 | mislukt L0 W0 S1 T1 M0 K1 I0 t:gezet+0,b:mislukt > klaar b:gemaakt+0,t:gezet+0 aaa S1 T1 M0 | mislukt(storing) L0 W0 S1 T1 M0 K0 I0 t:gezet+0,b:mislukt > klaar b:gemaakt+0,t:gezet+0 aaa S1 T1 M0 | mislukt L0 W0 S1 T1 M0 K0 I0 t:gezet+0,b:mislukt > nieuweId b:anders  S1 T0 M0 | wacht > wacht L0 W0 K0 I0 > klaar | bestand nieuweId t:gezet+0,b:mislukt,b:anders');
+
+controle('het antwoord op de teller (AU4): 200 of 201 is gezet met de eTag en de meting; de eerste keer gaat hij met alleen-aanmaken; hield de voorwaarde niet (412, of 409 bij de eerste keer) of noemt het antwoord geen eTag, dan leest de module de eigen wijzer (eerst zijn eTag, dan de inhoud) en geeft gewijzigd door; noemt die wijzer meer dan het toestel heeft, dan stopt het toestel; lukt dat lezen niet: mislukt', async (V) => {
+  const uit = [], proef = async (vooraf, regel) => { const d = drive(), a = await toestel(d, V, P1, 'a'); await a.ronde(); await a.tik([nieuw('aaa')]); await a.verstuur(); await a.tik([nieuw('aab')]); d.nu += 1000000; if (vooraf) await vooraf(d, a);
+    d.geteld(); a.antwoorden.length = 0; d.regels = regel ? [regel(d)] : []; const u = await a.verstuur() + ' ' + d.geteld() + ' ' + a.antwoorden.splice(0).join(); d.regels = []; d.nu += 1000000;
+    return u + ' > ' + await a.verstuur() + ' ' + a.antwoorden.splice(0).join() + ' ' + JSON.stringify(JSON.parse(new TextDecoder().decode(d.bestanden.get('wijzer/' + P1 + '.json').bytes))); };
+  const putWijzer = (wat) => (d) => (pad) => (pad.startsWith('PUT ') && pad.indexOf('/wijzer/') !== -1 ? wat(d) : null);
+  uit.push(await proef(null), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":7}'); }), await proef((d) => { d.zet('wijzer/' + P1 + '.json', 'rommel'); }));
+  uit.push(await proef((d) => { d.zonderEtag = true; }), await proef(null, putWijzer(() => 'verloren')), await proef(null, putWijzer((d) => d.antwoord(500, {}))), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (pad.endsWith('?$select=eTag') ? d.antwoord(500, {}) : null)));
+  uit.push(await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (pad.endsWith('?$select=eTag') ? d.antwoord(200, { eTag: 5 }) : null)), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (!pad.startsWith('PUT ') && pad.endsWith('.json:/content') ? d.antwoord(500, {}) : null)));
+  uit.push(await proef(null, putWijzer((d) => d.antwoord(404, {}))), await proef((d) => { d.zonderEtag = true; }, (d) => (pad) => (!pad.startsWith('PUT ') && pad.endsWith('.json:/content') ? d.antwoord(200, tekstBytes('{"nr":9}')) : null)));
+  /* De allereerste teller: alleen aanmaken; staat er toch al een, dan 409 en lezen. */
+  const d = drive(), a = await toestel(d, V, P1, 'a'); await a.ronde(); await a.tik([nieuw('aaa')]); d.zet('wijzer/' + P1 + '.json', '{"nr":0}'); d.geteld(); uit.push(await a.verstuur() + ' ' + d.geteld() + ' ' + a.antwoorden.join());
+  return uit.join(' | ');
+}, 'klaar L0 W0 S1 T2 M0 K0 I0 t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | nieuweId L0 W1 S0 T1 M1 K0 I0 t:gewijzigd > nieuweId  {"nr":7} | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W2 S1 T2 M2 K0 I0 t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | mislukt(netwerk) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt L0 W0 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W1 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | nieuweId L0 W1 S0 T1 M1 K0 I0 t:gewijzigd > nieuweId  {"nr":1} | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0');
+
+controle('de meting en samenstellen (AU5): de meting is vers tot een kwartier, niet meer als de klok van het apparaat versprong (ook terug) of als de app zegt dat de correctie op 0 ging (nietVers), en niet bij een nieuwe verkeerMaak; een antwoord zonder leesbare tijd meet niet, en is er dan nog geen verse meting, dan stopt de ronde (storing) in plaats van de teller te blijven schrijven; weigert het toestel bij het samenstellen de tijd, dan meet de module één keer opnieuw en geeft het daarna op met reden klok; is het venster overgenomen, dan baas', async (V) => {
+  const uit = [], d = drive(), a = await toestel(d, V, P1, 'a'); await a.ronde(); const stap = async (wat) => { await a.tik([nieuw('m' + String(uit.length).padStart(2, '0'))]); if (wat) await wat(); d.geteld(); const u = await a.verstuur(); return u + ' ' + d.geteld().replace(/^.*(S\d+ T\d+).*$/, '$1') + ' ' + a.verkeer.staat().vers; };
+  uit.push(await stap(), await stap(), await stap(() => { d.nu += 899000 - 1000; }), await stap(() => { d.nu += 900000; }), await stap(() => { a.afwijking += 5000; }), await stap(() => { a.afwijking -= 5000; }), await stap(() => { a.afwijking += 1500; }));
+  uit.push(await stap(() => { d.nu += 900000 - 1000; }), await stap(() => { a.afwijking -= 1500; a.loopExtra -= 1000; }));
+  uit.push(await stap(() => { a.verkeer.nietVers(); }), await stap(() => { a.loopExtra += 9000; }), await stap(async () => { await a.open(); await a.ronde(); }));
+  /* Een antwoord zonder leesbare tijd: gezet, maar geen meting. */
+  d.nu += 2000000; d.tijdweg = true; uit.push(await stap() + ' ' + a.antwoorden.slice(-1)); d.tijdweg = false; uit.push(await stap());
+  /* Met een verse meting is een teller zonder tijd geen bezwaar. */
+  d.tijdweg = true; uit.push(await stap() + ' ' + a.antwoorden.slice(-2).join()); d.tijdweg = false;
+  /* Het toestel weigert de tijd. */
+  await a.open(); await a.ronde(); const metWeiger = async (n, soort) => { const echt2 = a.venster.stelSamen; let k2 = n; a.verkeer = V.verkeerMaak({ haal: d.haal, download: d.download, wekker: d.wekker, nu: () => d.nu + a.afwijking, loop: () => d.nu, toestel: a.m.Synctoestel,
+    venster: Object.assign({}, a.venster, { stelSamen: (t) => (k2-- > 0 ? Promise.reject(soort ? Object.assign(new Error('x'), { soort }) : new Error('iets anders')) : echt2(t)) }) }); await a.ronde(); await a.tik([nieuw('w' + n + (soort || 'x'))]); d.geteld();
+    let u; try { u = await a.verstuur(); } catch (e) { u = 'GOOIT ' + e.message; } return u + ' ' + d.geteld().replace(/^.*(S\d+ T\d+).*$/, '$1'); };
+  uit.push(await metWeiger(1, 'tijd'), await metWeiger(2, 'tijd'), await metWeiger(1, 'noodrem'), await metWeiger(1, null), await metWeiger(0, 'tijd'));
+  /* Samenstellen geeft geen bestand: overgenomen is baas, iets anders is mislukt. */
+  for (const reden of ['overgenomen', 'apart']) { a.verkeer = V.verkeerMaak({ haal: d.haal, download: d.download, wekker: d.wekker, nu: () => d.nu + a.afwijking, loop: () => d.nu, toestel: a.m.Synctoestel,
+    venster: Object.assign({}, a.venster, { stelSamen: async () => ({ bestand: null, reden }) }) }); await a.ronde(); await a.tik([nieuw('z' + reden.slice(0, 2))]); uit.push(await a.verstuur()); }
+  return uit.join(' | ');
+}, 'klaar S1 T2 true | klaar S1 T1 true | klaar S1 T1 true | klaar S1 T2 true | klaar S1 T2 true | klaar S1 T2 true | klaar S1 T1 true | klaar S1 T2 true | klaar S1 T2 true | klaar S1 T2 true | klaar S1 T2 true | klaar S1 T2 true | mislukt(storing) S0 T1 false t:gezet | klaar S1 T2 true | klaar S1 T1 true b:gemaakt,t:gezet | klaar S1 T3 | mislukt(klok) S0 T2 | klaar S1 T3 | GOOIT iets anders S0 T1 | klaar S1 T2 | baas | mislukt');
+
+controle('één ding tegelijk (AU6): ophalen en versturen lopen nooit door elkaar; wie iets vraagt terwijl er iets loopt komt erna; wie hetzelfde vraagt als wat al loopt of wacht krijgt die uitkomst; een venster dat de baas niet is verstuurt niets; wordt het tijdens het versturen overgenomen, dan baas; na een ronde die met een fout eindigde loopt de volgende gewoon', async (V) => {
+  const uit = [], d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await vul(b, 3, 'b'); await a.ronde(); await a.tik([nieuw('aaa')]); await vul(b, 2, 'c'); d.geteld();
+  const o1 = a.verkeer.ophaalRonde(), v1 = a.verkeer.verstuurRonde(), o2 = a.verkeer.ophaalRonde(), v2 = a.verkeer.verstuurRonde(), bezig = a.verkeer.staat().bezig; const us = await Promise.all([o1, v1, o2, v2]);
+  const soort = d.verzoeken.map((p) => (p.startsWith('PUT ') ? 'S' : 'O')).join('').replace(/O+/g, 'O').replace(/S+/g, 'S'); uit.push(bezig + ' ' + (o1 === o2) + (v1 === v2) + ' ' + us.map((u) => u.uitkomst).join() + ' ' + soort + ' ' + a.verkeer.staat().bezig + ' ' + d.geteld());
+  const v3 = a.verkeer.verstuurRonde(), o3 = a.verkeer.ophaalRonde(); await a.tik([nieuw('aab')]); await Promise.all([v3, o3]); uit.push(d.verzoeken.map((p) => (p.startsWith('PUT ') ? 'S' : 'O')).join('').replace(/O+/g, 'O').replace(/S+/g, 'S')); d.geteld();
+  /* Niet de baas, en overgenomen tijdens het versturen. */
+  await a.tik([nieuw('aac')]); let over = null; d.regels = [async (pad) => { if (pad.startsWith('PUT ') && !over) { over = a.m.Syncschil.schilVenster({ profiel: P1, straks: () => {} }).naarVoren(); await over; await rust(); } return null; }];
+  const tijdens = await a.verstuur(); d.regels = []; d.geteld(); uit.push(tijdens + ' ' + await a.verstuur() + ' ' + await a.ronde() + ' ' + d.geteld());
+  /* Met een seintje weet het oude venster het al vóór het antwoord verwerkt wordt: ook dan baas, zonder fout. */
+  const e = await toestel(d, V, 'eeeeeee5', 'e', true); await e.ronde(); await e.tik([nieuw('eee')]); let over2 = null;
+  d.regels = [async (pad) => { if (pad.startsWith('PUT ') && !over2) { over2 = e.m.Syncschil.schilVenster({ profiel: 'eeeeeee5', straks: () => {} }).naarVoren(); await over2; await rust(); } return null; }];
+  let ue; try { ue = await e.verstuur(); } catch (fout2) { ue = 'GOOIT ' + fout2.message; } d.regels = []; uit.push(ue);
+  /* Zegt het plan herstel (er staat iets apart), dan stopt de ronde met die uitkomst, zonder verzoek (stap 5b-3). */
+  const h = await toestel(d, V, 'fffffff6', 'f'); await h.tik([nieuw('fff')]); const st = (await h.m.Syncschil.schilLees()).staat; await h.m.Syncschil.schilVoer({ beurt: st.beurt, venster: st.venster, zet: [['laag', 'zzz', 'kapot']], weg: [] });
+  await h.open(); await h.ronde(); d.geteld(); uit.push(await h.verstuur() + ' ' + d.geteld());
+  /* Een ronde die met een fout eindigt, houdt de rij niet vast. */
+  const c = await toestel(d, V, P3, 'c'); const echtPlan = c.verkeer; let gooi = true; c.verkeer = V.verkeerMaak({ haal: d.haal, download: d.download, wekker: d.wekker, venster: c.venster, nu: () => d.nu, loop: () => d.nu,
+    toestel: Object.assign({}, c.m.Synctoestel, { toestelOphaalPlan: (t, l, w) => { if (gooi) { gooi = false; throw new Error('stuk'); } return c.m.Synctoestel.toestelOphaalPlan(t, l, w); } }) });
+  let fout; try { await c.verkeer.ophaalRonde(); fout = 'geen fout'; } catch (e) { fout = e.message; } uit.push(fout + ' ' + c.verkeer.staat().bezig + ' ' + await c.ronde() + ' ' + await c.verstuur());
+  return uit.join(' | ');
+}, 'true truetrue klaar,klaar,klaar,klaar OS false L1 W1 S1 T2 M0 K2 I2 | SO | baas baas baas L0 W0 K0 I0 | baas | herstel L0 W0 K0 I0 | stuk false klaar klaar');
+
+controle('drie toestellen, wild (AT, AU, eigenschap): ze tikken, versturen en halen op door elkaar via de module, de verzoeken mislukken willekeurig (geen antwoord, een antwoord dat zoekraakt, 5xx, wachten, 404), de klokken lopen ongelijk, en aan het eind, als alles weer werkt, tonen ze alle drie hetzelfde en is er niets dubbel of verloren', async (V) => {
   let zaad = +(process.env.ZAAD || 20261225); const kans = () => { zaad = (zaad * 1103515245 + 12345) % 2147483648; return zaad / 2147483648; };
   const uit = [];
   for (let proef = 0; proef < 6; proef++) {
-    const d = drive(), ts = [await toestel(d, V, P1, 'a'), await toestel(d, V, P2, 'b'), await toestel(d, V, P3, 'c')]; let gemaakt = 0;
-    d.regels = [() => { const k = kans(); return k < 0.06 ? 'gooi' : k < 0.12 ? d.antwoord(500, {}) : k < 0.15 ? d.antwoord(429, {}, { 'Retry-After': '5' }) : k < 0.17 ? d.antwoord(404, {}) : null; }];
-    for (let stap = 0; stap < 60; stap++) { const x = ts[Math.floor(kans() * 3)], wat = kans(); d.nu += 3000;
-      if (wat < 0.4) { await x.tik([nieuw('p' + proef + 'n' + String(gemaakt++).padStart(3, '0'))]); if (kans() < 0.7) await x.stuur(); } else if (wat < 0.5) await x.stuur(); else await x.ronde(); }
-    d.regels = []; for (const x of ts) await x.stuur(); d.nu += 700000;
-    for (let n = 0; n < 4; n++) for (const x of ts) await x.ronde();
-    const z = ts.map((x) => x.zicht()); uit.push((z[0] === z[1] && z[1] === z[2]) + ':' + (ts[0].ids().split(',').length === gemaakt) + ':' + (gemaakt > 5));
+    const d = drive(), ts = [await toestel(d, V, P1, 'a'), await toestel(d, V, P2, 'b'), await toestel(d, V, P3, 'c')]; let gemaakt = 0; ts[1].afwijking = -40000; ts[2].afwijking = 90000;
+    d.regels = [(pad) => { const k = kans(); return k < 0.05 ? 'gooi' : k < 0.09 && pad.startsWith('PUT ') ? 'verloren' : k < 0.13 ? d.antwoord(500, {}) : k < 0.16 ? d.antwoord(429, {}, { 'Retry-After': '5' }) : k < 0.18 && !pad.startsWith('PUT ') ? d.antwoord(404, {}) : null; }];
+    for (let stap = 0; stap < 80; stap++) { const x = ts[Math.floor(kans() * 3)], wat = kans(); d.nu += 3000 + (kans() < 0.05 ? 1000000 : 0);
+      if (wat < 0.4) await x.tik([nieuw('p' + proef + 'n' + String(gemaakt++).padStart(3, '0'))]); else if (wat < 0.7) await x.verstuur(); else await x.ronde(); }
+    d.regels = []; d.nu += 700000;
+    for (let n = 0; n < 4; n++) for (const x of ts) { await x.ronde(); await x.verstuur(); }
+    for (const x of ts) await x.ronde();
+    const z = ts.map((x) => x.zicht()), stappen = ts.map((x) => x.ST.toestelVerstuurPlan(x.t(), { klok: d.nu + x.afwijking, vers: true }).stap).join();
+    uit.push((z[0] === z[1] && z[1] === z[2]) + ':' + (ts[0].aantal() === gemaakt) + ':' + (gemaakt > 5) + ':' + stappen);
   }
   return uit.join(' ');
-}, 'true:true:true true:true:true true:true:true true:true:true true:true:true true:true:true');
+}, 'true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets');
 
 /* Komt een belofte nooit terug, dan loopt node leeg zonder uitslag: dat is een fout, geen stil goed. */
 let afgemaakt = false;

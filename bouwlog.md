@@ -3133,3 +3133,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - K2 en K3 van de nacontrole (keuze A): een downloadadres dat weigert of niets meer heeft (401, 403, 404) is een
   verlopen adres en heet storing, niet toegang; de volgende ronde vraagt een nieuw adres. Mutanten 129, de
   geraakte opnieuw gedraaid en gevangen. Daarmee is de nacontrole van review 37 afgehandeld.
+
+## 18kj — 1352969-004: versturen en meten (OneDrive stap 5b-2, deel 1) (25 dec)
+- Het ontwerp staat in onedrive-deel5.md hoofdstuk 11. Besloten door de eigenaar: bij verbergen gaat alleen
+  weg wat al klaarstaat (keuze A); in twee delen bouwen (eerst versturen en meten, dan het ritme en verbergen).
+- De module Syncverkeer kan nu schrijven (regeltabel AU): een logbestand maken met alleen-aanmaken (201
+  gemaakt; 409: lezen wat er staat en de tekst vergelijken, gelijk of anders) en de eigen wijzer met zijn eTag
+  als voorwaarde (gezet; 412 of 409: de eigen wijzer lezen, gewijzigd).
+- De verstuurronde vraagt het toestel telkens wat de volgende stap is, tot er niets meer te doen is; nieuwe id
+  en herstel meldt hij als uitkomst (stap 5b-3). Vóór de eerste ophaalronde van een sessie verstuurt hij niets.
+- De meting: de tijd van OneDrive uit het antwoord op een eigen schrijfactie. Vers tot een kwartier, niet meer
+  als de klok van het apparaat versprong (vergeleken met een klok die niet verspringt) of als de app zegt dat
+  het toestel zijn correctie zelf op 0 zette. Geeft OneDrive geen tijd, dan stopt de ronde in plaats van de
+  teller te blijven schrijven.
+- Eén ding tegelijk: ophalen en versturen lopen nooit door elkaar.
+- Een wijziging versturen met een verse meting is twee verzoeken; is er niets te doen, dan geen verzoek.
+- Tests: verkeer 17 controles (versturen, de antwoorden op een bestand en op de teller, de meting, één ding
+  tegelijk, en drie toestellen die wild versturen en ophalen met zoekgeraakte antwoorden en ongelijke klokken).
+  Mutanten: 208, allemaal gevangen (maatstaf van mutaties.py).
