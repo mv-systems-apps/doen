@@ -3060,6 +3060,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   eenvoudiger gemaakt (akkoord eigenaar): het toestel zet de correctie zelf op 0, bij laden en bij een tik, en
   gaat verder op de eigen klok tot de volgende meting. Geen herstel nodig, er gaat niets opzij.
 - I2: besloten (besluit 24): de schil remt na het tweede herstel binnen een dag; te bouwen in stap 5b. I3 (wat
-  de regels voor de schil nog missen): als lijst opgenomen in onedrive-deel4.md voor het ontwerp van 5b. De
-  kleine punten staan nog open.
-- Tests: opslag 47, schil 19. Mutanten: toestel 398, schil 96, allemaal gevangen.
+  de regels voor de schil nog missen): als lijst opgenomen in onedrive-deel4.md voor het ontwerp van 5b. K1: twee
+  tests erbij (herstel van een gestopt toestel; wat niet leest verdwijnt uit de wachtrij), elk met een mutant.
+  Het derde geval (de regels lezen niet na het terugzetten van de klok) is niet te maken: een blok heeft één
+  klok, dus wat eerst las, leest daarna ook; de controle blijft staan als vangnet. K2 tot K4 staan nog open.
+- Tests: opslag 47, schil 19. Mutanten: toestel 400, schil 96, allemaal gevangen.
