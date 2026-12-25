@@ -3340,3 +3340,18 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Regeltabel 6.81 (AX2); referentie-ck. Genoteerd, niet gebouwd: elke herstelpoging die nog niet kan laden
   meldt opnieuw `staat` (de app moet daartegen kunnen; eis voor het aansluiten), en een rem die blijft staan
   als de klok bij twee herstellen ver vooruit stond.
+
+## 18kp — proef.html: de tweede OneDrive-proef, deel A (25 dec; tijdelijk, geen onderdeel van de app)
+
+- Ontwerp: onedrive-proef2.md (drie keuzes besloten: de code van deel B komt straks met een scriptje uit
+  doen.html; twee rondes, eerst deel A; laptop, telefoon op wifi en telefoon op mobiel netwerk).
+- proef.html is vervangen door deel A: zeven vragen aan OneDrive waar stap 5b op leunt (schrijven met
+  voorwaarde naar een bestand dat er niet is; het tijdstip bij overschrijven; de downloadlink; de lijst van
+  een map die niet bestaat en van een lege map; hoe snel een nieuw bestand in de lijst staat, ook tussen twee
+  toestellen; hoe snel een weggegooid bestand weg is; drie gewone verzoeken na elkaar bij verbergen).
+- Zelfde vorm als de eerste proef: leent de aanmelding van de app (alleen-lezen), schrijft alleen in proef2/,
+  telt verzoeken, Kopiëren en Opruimen (ruimt ook proef/ van de eerste proef op). Geen code van derden, CSP met
+  hash, alleen textContent. De versie van de app verandert niet.
+- Getest met een rooktest tegen een nagebootste OneDrive en pagina (proef2-rooktest.cjs in de ontwerpmap): elke
+  meting loopt, Kopiëren en Opruimen werken. De knop "A5 · Wachten" (twee minuten kijken) is alleen nagelezen,
+  niet gedraaid. Tegen de echte OneDrive is nog niets gedraaid: dat is de proef zelf.
