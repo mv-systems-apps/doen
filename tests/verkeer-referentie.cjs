@@ -60,7 +60,7 @@ function verkeerMaak(keuze) {
   if (!heeft(keuze)) throw new Error('syncverkeer: geen keuze');
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
-  for (const n of ['staat', 'doe', 'bewaard', 'stelSamen']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
+  for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
   for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
@@ -279,11 +279,8 @@ function verkeerMaak(keuze) {
       pad = verder;
     }
   }
-  // AW3: de wissel; geeft null (gelukt: de ronde gaat door) of de naam van de uitkomst waarmee de ronde eindigt
-  async function wissel(plan, baas, wachten) {
-    const einde = () => wachten() ? 'wacht' : 'mislukt';
-    const oud = plan.oud, vanaf = plan.vanaf;
-    if (!isTekst(oud) || !Number.isSafeInteger(vanaf)) return 'mislukt'; // RAAD 362: een plan zonder bruikbare oud of vanaf: mislukt, zonder verzoek
+  // AW3 stap 1 tot 3: de wijzer van de oude id goedzetten; geeft de naam van het einde, of { aaneen, hoogste, etag }
+  async function wijzerGoed(oud, vanaf, einde) {
     // 1. de wijzer van de oude id
     let etag = '', wijzerNr = null, erIs = false;
     const k = await verzoek(B + 'wijzer/' + oud + '.json?$select=eTag', 'json');
@@ -301,13 +298,25 @@ function verkeerMaak(keuze) {
     let aaneen = vanaf - 1; while (nrs.has(aaneen + 1)) aaneen++;
     let hoogste = 0; for (const nr of nrs) if (nr > hoogste) hoogste = nr;
     // 3. de wijzer van de oude id goedzetten; dit antwoord gaat niet naar het toestel en telt niet als meting
-    if (!(typeof wijzerNr === 'number' && wijzerNr === aaneen) && (erIs || aaneen > 0)) {
+    // 6.74: bij een lege lijst gaat de wijzer niet omlaag (een lege lijst kan ook een storing zijn)
+    const leegEnOmlaag = nrs.size === 0 && typeof wijzerNr === 'number' && wijzerNr > aaneen;
+    if (!(typeof wijzerNr === 'number' && wijzerNr === aaneen) && (erIs || aaneen > 0) && !leegEnOmlaag) {
       const metingWas = meting;
       const uit = await schrijfWijzer(oud, { nr: aaneen, tekst: '{"nr":' + aaneen + ',"t":' + nu() + '}', etag });
       meting = metingWas; traagNu = false; wijzerWeg = false;
       if (uit.uitkomst !== 'gezet') return einde();
       etag = uit.etag;
     }
+    return { aaneen, hoogste, etag };
+  }
+  // AW3: de wissel; geeft null (gelukt: de ronde gaat door) of de naam van de uitkomst waarmee de ronde eindigt
+  async function wissel(plan, baas, wachten) {
+    const einde = () => wachten() ? 'wacht' : 'mislukt';
+    const oud = plan.oud, vanaf = plan.vanaf;
+    if (!isTekst(oud) || !Number.isSafeInteger(vanaf)) return 'mislukt'; // RAAD 362: een plan zonder bruikbare oud of vanaf: mislukt, zonder verzoek
+    const g = await wijzerGoed(oud, vanaf, einde);
+    if (isTekst(g)) return g;
+    const { hoogste, etag } = g;
     // 4. het toestel wisselt
     if (!baas()) return 'baas';
     let u;
@@ -315,6 +324,70 @@ function verkeerMaak(keuze) {
     catch (e) { if (!baas()) return 'baas'; if (e && e.soort === 'gebruik') return 'mislukt'; throw e; }
     if (isObject(u) && u.fout === 'gebruik') return 'mislukt'; // RAAD 361: ook een uitkomst { fout: 'gebruik' } telt zo
     return null;
+  }
+  // AX3: de herstelstap; geeft null (gelukt) of de naam van de uitkomst waarmee de ronde eindigt
+  const ID_GELDIG = /^[a-z1-9][a-z0-9]{7}$/;
+  let tochOnthouden = false;
+  async function herstelstap(toch, wachten) {
+    const einde = () => wachten() ? 'wacht' : 'mislukt';
+    // 1. de inhoud van het toestel
+    let inhoud; try { inhoud = await venster.lees(); } catch (e) { reden = 'opslag'; return 'mislukt'; }
+    // 2. de oude id
+    const st = isObject(inhoud) ? inhoud.staat : null;
+    let oud = isObject(st) && isTekst(st.profiel) && ID_GELDIG.test(st.profiel) ? st.profiel : null;
+    // 3. het bestand dat klaarstond
+    let staatEr = false, nrBestand = 0;
+    const vz = isObject(inhoud) ? inhoud.verzegeld : null;
+    if (isObject(vz) && isTekst(vz.tekst) && Number.isSafeInteger(vz.nr) && vz.nr >= 1) {
+      let b = null; try { b = JSON.parse(vz.tekst); } catch (e) { b = null; }
+      if (isObject(b) && isTekst(b.p) && ID_GELDIG.test(b.p) && b.nr === vz.nr && (oud === null || b.p === oud)) {
+        const metingWas = meting;
+        const uit = await maakBestand(b.p, { nr: vz.nr, tekst: vz.tekst });
+        meting = metingWas; // RAAD 369: dit antwoord gaat niet naar het toestel en telt niet als meting (als in AW3 stap 3)
+        if (uit.uitkomst === 'mislukt') return einde();
+        staatEr = uit.uitkomst === 'gemaakt' || uit.uitkomst === 'gelijk'; nrBestand = vz.nr;
+        oud = b.p;
+      }
+    }
+    // 4. de wijzer van de oude id goedzetten (AW3 stap 1 tot 3 met vanaf 1)
+    if (oud !== null) {
+      const g = await wijzerGoed(oud, 1, einde);
+      if (isTekst(g)) return g;
+      if (staatEr && g.hoogste < nrBestand) return einde(); // 6.75: de lijst noemt het bestand niet, dus de lijst klopt niet: later een nieuwe poging
+      if (staatEr && nrBestand > g.aaneen) staatEr = false; // het staat er, maar niet aaneen: telt als staat er niet
+    }
+    // 5. het venster herstelt
+    const u = await venster.herstel({ profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr });
+    if (!isObject(u) || u.toestel !== true) {
+      if (isObject(u) && u.reden === 'rem') return 'rem';
+      reden = isObject(u) && (u.reden === 'opslag' || u.reden === 'bezig') ? 'opslag' : 'toestel';
+      return 'mislukt';
+    }
+    // 6. gelukt: de module begint opnieuw
+    allesGelezen = false; vorm = null; meting = null; tochOnthouden = false; // 6.74: een onthouden toch is vergeten
+    return null;
+  }
+  // AX2: de herstelronde
+  async function herstelRondeKern(toch) {
+    reden = '';
+    const eind = uitkomst => Object.freeze({ uitkomst, reden, wachtTot });
+    const baas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } };
+    const wachten = () => nu() < wachtTot;
+    if (wachten()) return eind('wacht');
+    let onleesbaar = false; try { onleesbaar = venster.staat().nietTeLezen === true; } catch (e) { onleesbaar = false; }
+    if (!onleesbaar) {
+      if (!baas()) return eind('baas');
+      let bewaard = false; try { bewaard = (await venster.bewaard()) === true; } catch (e) { bewaard = false; }
+      if (!bewaard || !baas()) return eind('baas');
+      const plan = toestel.toestelVerstuurPlan(venster.staat().toestel, { klok: nu(), vers: isVers() });
+      if (!isObject(plan) || plan.stap !== 'herstel') {
+        // 6.74: eerst moet er nog een bestand weg; de verstuurronde herstelt daarna, met de onthouden toch
+        if (toch === true) { let apart = 0; try { apart = toestel.toestelStaat(venster.staat().toestel).apart; } catch (e) { apart = 0; } if (typeof apart === 'number' ? apart > 0 : apart === true) tochOnthouden = true; }
+        return eind('niets');
+      }
+    }
+    const e = await herstelstap(toch, wachten);
+    return eind(e !== null ? e : 'klaar');
   }
   // AU5: één verstuurronde
   async function stuurRonde() {
@@ -332,7 +405,7 @@ function verkeerMaak(keuze) {
       const t = venster.staat().toestel, plan = toestel.toestelVerstuurPlan(t, { klok: nu(), vers: isVers() }), p = toestel.toestelStaat(t).profiel;
       if (!isObject(plan)) return eind('mislukt'); // RAAD 331: geen plan (een fout van het toestel) of een stap die de module niet kent: mislukt
       if (plan.stap === 'niets') return eind('klaar');
-      if (plan.stap === 'herstel') return eind('herstel');
+      if (plan.stap === 'herstel') { const h = await herstelstap(tochOnthouden, wachten); return eind(h !== null ? h : 'ophalen'); } // AX (6.73): de herstelstap zonder toch; gelukt: ophalen
       if (plan.stap === 'nieuweId') { const w = await wissel(plan, baas, wachten); if (w !== null) return eind(w); continue; } // AW (6.71): de wissel telt als één van de twaalf stappen
       if (plan.stap === 'samenstel') {
         // RAAD 332: "een fout met soort tijd of noodrem": een gegooide fout met die soort, of een uitkomst { fout } met die naam
@@ -420,7 +493,7 @@ function verkeerMaak(keuze) {
   // AU6: één ding tegelijk: ophaalrondes en verstuurrondes gaan in de volgorde waarin ze gevraagd zijn; wie een ronde
   // vraagt van een soort die al loopt of wacht, krijgt de belofte van die ronde; een ronde die met een fout eindigt
   // houdt de volgende niet tegen
-  let staart = Promise.resolve(); const lopend = { ophaal: null, verstuur: null };
+  let staart = Promise.resolve(); const lopend = { ophaal: null, verstuur: null, herstel: null };
   const vraag = (soort, f) => {
     if (lopend[soort] === null) {
       const p = staart.then(f); lopend[soort] = p;
@@ -431,8 +504,9 @@ function verkeerMaak(keuze) {
   };
   const ophaalRonde = () => vraag('ophaal', ronde);
   const verstuurRonde = () => vraag('verstuur', stuurRonde);
+  const herstelRonde = toch => vraag('herstel', () => herstelRondeKern(toch)); // RAAD 367: loopt of wacht er al een herstelronde, dan krijgt de aanroeper die belofte (met de toch van toen)
   const nietVers = () => { meting = null; };
-  const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null;
+  const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null || lopend.herstel !== null;
   const staat = () => Object.freeze({ bezig: isBezig(), wachtTot, vers: isVers() });
   const isBaas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } };
   // AV1: klaarzetten: is het venster de baas en zegt het plan de stap bestand, dan de vorm maken en onthouden: true
@@ -478,7 +552,7 @@ function verkeerMaak(keuze) {
     staart = Promise.all([staart, belofte.then(klaar, klaar)]);
     return belofte;
   }
-  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, nietVers, staat });
+  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, herstelRonde, nietVers, staat });
 }
 
 // ---- AV3 tot AV8: het ritme
@@ -489,7 +563,7 @@ function verkeerRitme(keuze) {
   const mis = wat => { throw new Error('syncverkeer: ' + wat + ' is geen functie'); };
   if (keuze === null || keuze === undefined) throw new Error('syncverkeer: geen keuze');
   const verkeer = keuze.verkeer;
-  for (const n of ['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten']) if (verkeer === null || verkeer === undefined || !isF(verkeer[n])) mis('keuze.verkeer.' + n);
+  for (const n of ['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten', 'herstelRonde']) if (verkeer === null || verkeer === undefined || !isF(verkeer[n])) mis('keuze.verkeer.' + n);
   for (const n of ['nu', 'wekker', 'zichtbaar', 'online', 'mobiel', 'meld']) if (keuze[n] !== undefined && !isF(keuze[n])) mis('keuze.' + n);
   const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
   const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
@@ -497,14 +571,16 @@ function verkeerRitme(keuze) {
   const zichtbaar = keuze.zichtbaar !== undefined ? keuze.zichtbaar : ja, online = keuze.online !== undefined ? keuze.online : ja, mobiel = keuze.mobiel !== undefined ? keuze.mobiel : nee;
   // AV4: wat het ritme onthoudt. Het begin van een ronde die er nog nooit was, rekent als min oneindig (AV4, 6.64).
   let gesloten = false, werk = false, werkSinds = 0, tikken = 0, wilOphalen = false, verder = false, eerstOphalen = false, weerOphalen = 0, gezien = NOG_NOOIT;
-  const keer = { ophaal: 0, verstuur: 0 }, tot = { ophaal: 0, verstuur: 0 }, begin = { ophaal: NOG_NOOIT, verstuur: NOG_NOOIT };
+  const keer = { ophaal: 0, verstuur: 0 }, tot = { ophaal: 0, verstuur: 0 }, begin = { ophaal: NOG_NOOIT, verstuur: NOG_NOOIT, herstel: NOG_NOOIT };
+  let herstel = ''; // AX5: leeg, ja of toch
   let wachtTot = 0, gestopt = '', stil = '', uitkomst = '', reden = '', inBeurt = false, zegAf = null;
   const staat = () => Object.freeze({ bezig: inBeurt, uitkomst, reden, wachtTot: Math.max(wachtTot, tot.ophaal, tot.verstuur), gestopt, stil, wachtend: werk });
   const meld = () => { if (keuze.meld !== undefined) { try { keuze.meld(staat()); } catch (e) { /* een meld die gooit, verandert niets */ } } };
   // AV5: wanneer is iets aan de beurt (een tijdstip, of NOOIT)
   const mag = () => !gesloten && gestopt === '' && zichtbaar() === true && online() === true;
-  const tijdOphaal = () => mag() ? Math.max(wachtTot, tot.ophaal, wilOphalen || keer.ophaal > 0 ? 0 : begin.ophaal + (mobiel() === true ? RITME_OPHAAL_MOBIEL : RITME_OPHAAL), begin.ophaal + RITME_TUSSEN) : NOOIT; // 6.66: nooit voor het begin van de laatste ophaalronde plus 2000
-  const tijdVerstuur = () => !mag() || stil !== '' || !werk || eerstOphalen ? NOOIT : Math.max(wachtTot, tot.verstuur, verder ? 0 : Math.max(werkSinds + RITME_WERK, begin.verstuur + RITME_VERSTUUR), begin.verstuur + RITME_TUSSEN); // 6.66: ook niet als verder waar is
+  const tijdHerstel = () => herstel !== '' && mag() ? Math.max(wachtTot, tot.ophaal, begin.herstel + RITME_TUSSEN) : NOOIT; // AX5
+  const tijdOphaal = () => mag() && herstel === '' ? Math.max(wachtTot, tot.ophaal, wilOphalen || keer.ophaal > 0 ? 0 : begin.ophaal + (mobiel() === true ? RITME_OPHAAL_MOBIEL : RITME_OPHAAL), begin.ophaal + RITME_TUSSEN) : NOOIT; // 6.66: nooit voor het begin van de laatste ophaalronde plus 2000
+  const tijdVerstuur = () => !mag() || herstel !== '' || stil !== '' || !werk || eerstOphalen ? NOOIT : Math.max(wachtTot, tot.verstuur, verder ? 0 : Math.max(werkSinds + RITME_WERK, begin.verstuur + RITME_VERSTUUR), begin.verstuur + RITME_TUSSEN); // 6.66: ook niet als verder waar is
   // AV7: een uitkomst verwerken
   const verwerk = (soort, u, tikkenToen) => {
     const o = u !== null && typeof u === 'object' && isTekst(u.uitkomst) ? u : { uitkomst: 'fout', reden: '' }; // AV6 (6.64): iets dat geen object met een tekst uitkomst is, telt als fout
@@ -519,6 +595,7 @@ function verkeerRitme(keuze) {
       if (soort === 'verstuur') { weerOphalen++; if (weerOphalen >= 2) tot.ophaal = nu() + RITME_WACHT[Math.min(weerOphalen - 2, RITME_WACHT.length - 1)]; } }
     else if (uitkomst === 'baas') gestopt = 'baas';
     else if (uitkomst === 'nieuweId' || uitkomst === 'herstel') { nul(); stil = uitkomst; }
+    else if (uitkomst === 'rem' && soort === 'verstuur') stil = 'rem'; // AX5: na een verstuurronde of verstuurNu met uitkomst rem
     else if (uitkomst === 'wacht') { if (soort === 'ophaal') wilOphalen = true; } // 6.69: opnieuw zodra het wachten om is
     else if (uitkomst === 'bezig' || uitkomst === 'niets') { /* verder niets */ }
     else if (reden === 'toegang') gestopt = 'toegang';
@@ -528,16 +605,16 @@ function verkeerRitme(keuze) {
   const fout = { uitkomst: 'fout', reden: '' };
   const wacht = async f => { try { return await f(); } catch (e) { return fout; } }; // een ronde die met een fout eindigt telt als de uitkomst fout
   // AV8 (6.65): mag er na een verstuurNu die niets gaf meteen een beurt beginnen waarin het versturen aan de beurt is
-  const magDwingen = () => !gesloten && gestopt === '' && stil === '' && online() === true && werk && !eerstOphalen && nu() >= Math.max(wachtTot, tot.verstuur);
+  const magDwingen = () => !gesloten && herstel === '' && gestopt === '' && stil === '' && online() === true && werk && !eerstOphalen && nu() >= Math.max(wachtTot, tot.verstuur);
   // AV6: de wekker en een beurt
   function zetWekker() {
     if (zegAf !== null) { const z = zegAf; zegAf = null; try { z(); } catch (e) { /* een afzeggen dat gooit telt niet */ } }
     // 6.69: de klok nakijken: ging hij meer dan 60000 terug, dan beginnen de tijdstippen opnieuw (keer blijft)
     const t0 = nu();
-    if (t0 < gezien - RITME_KLOK_TERUG) { begin.ophaal = NOG_NOOIT; begin.verstuur = NOG_NOOIT; werkSinds = t0; tot.ophaal = 0; tot.verstuur = 0; wachtTot = 0; }
+    if (t0 < gezien - RITME_KLOK_TERUG) { begin.ophaal = NOG_NOOIT; begin.verstuur = NOG_NOOIT; begin.herstel = NOG_NOOIT; /* 6.74: ook het begin van de laatste herstelronde */ werkSinds = t0; tot.ophaal = 0; tot.verstuur = 0; wachtTot = 0; }
     gezien = t0;
     if (inBeurt || gesloten) return;
-    const t = Math.min(tijdOphaal(), tijdVerstuur());
+    const t = Math.min(tijdHerstel(), tijdOphaal(), tijdVerstuur());
     if (t === NOOIT) return;
     let dit = null;
     dit = wekker(() => { if (zegAf === dit) zegAf = null; beurt(); }, Math.max(0, t - nu()));
@@ -547,6 +624,20 @@ function verkeerRitme(keuze) {
     if (inBeurt || gesloten) return;
     inBeurt = true;
     try {
+      // AX5: de herstelronde komt voor het ophalen
+      if (tijdHerstel() <= nu()) {
+        begin.herstel = nu(); meld();
+        const u = await wacht(() => verkeer.herstelRonde(herstel === 'toch'));
+        const o = u !== null && typeof u === 'object' && isTekst(u.uitkomst) ? u : { uitkomst: 'fout', reden: '' };
+        uitkomst = o.uitkomst; reden = isTekst(o.reden) ? o.reden : '';
+        if (typeof o.wachtTot === 'number' && Number.isFinite(o.wachtTot)) wachtTot = Math.max(wachtTot, o.wachtTot);
+        if (uitkomst === 'klaar' || uitkomst === 'niets') { keer.ophaal = 0; tot.ophaal = 0; herstel = ''; wilOphalen = true; if (!werk) { werk = true; werkSinds = nu(); } if (stil === 'rem') stil = ''; }
+        else if (uitkomst === 'rem') { herstel = ''; stil = 'rem'; }
+        else if (uitkomst === 'baas') gestopt = 'baas';
+        else if (uitkomst === 'wacht') { /* verder niets */ }
+        else if (reden === 'toegang') gestopt = 'toegang';
+        else { tot.ophaal = nu() + RITME_WACHT[Math.min(keer.ophaal, RITME_WACHT.length - 1)]; keer.ophaal++; }
+      }
       if (tijdOphaal() <= nu()) {
         wilOphalen = false; begin.ophaal = nu(); meld();
         verwerk('ophaal', await wacht(() => verkeer.ophaalRonde()));
@@ -580,7 +671,9 @@ function verkeerRitme(keuze) {
   const verbonden = () => { keer.ophaal = keer.verstuur = 0; tot.ophaal = tot.verstuur = 0; wilOphalen = true; zetWekker(); };
   const aangemeld = () => { if (gestopt === 'toegang') gestopt = ''; verbonden(); };
   const sluit = () => { gesloten = true; zetWekker(); };
-  return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, sluit, staat });
+  // AX5: het seintje herstel(toch)
+  const herstelSein = toch => { if (toch === true) { herstel = 'toch'; if (stil === 'rem') stil = ''; } else if (herstel === '') herstel = 'ja'; if (gestopt === 'baas') gestopt = ''; zetWekker(); };
+  return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, herstel: herstelSein, sluit, staat });
 }
 
 const Syncverkeer = Object.freeze({ verkeerMaak, verkeerVorm, verkeerOntleed, verkeerRitme });

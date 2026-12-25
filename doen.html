@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rJDv9Ucy1RhVjcPdsDuOrNTJqaLSRhBhsDK65RvO8lU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-wiNJuR2OainZF6m0+9dLaphjrfmDf2tcuKM4LSDAvvM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352969-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352969-008</div>
   </section>
 </main>
 
@@ -5963,6 +5963,8 @@ async function kvDel(sleutel) {
 const Syncschil = (() => {
 const SCHIL_DB = 'doen-sync', SCHIL_VERSIE = 3, SCHIL_VAKKEN = Synctoestel.toestelVakken, SCHIL_KLAD = 'klad';
 const SCHIL_OPNIEUW_MS = 3000, SCHIL_VERVERS_MS = 1000;
+/* De rem op herhaald herstel (besluit 24): hooguit twee keer per dag vanzelf. */
+const SCHIL_REM_MS = 86400000, SCHIL_REM_AANTAL = 2;
 let schilVerbinding = null, schilOpen = null;
 /* De verbinding loslaten en sluiten: de volgende lees- of schrijfactie opent opnieuw. Na elke fout, en als de
    browser of een nieuwere versie van de app de verbinding sluit. */
@@ -6030,6 +6032,31 @@ function schilNeemOver(laad, metApart) {
   const na = (t, klaar) => (inhoud) => { const u = laad(inhoud); klaar(u); if (u.toestel && u.schrijf) schilSchrijf(t, u.schrijf); };
   return schilTransactie(true, (t, klaar) => schilInhoud(t, na(t, klaar), !!metApart));
 }
+/* Herstel in één transactie (AR17): lezen met wat apart staat, laden met herstel en de opdracht schrijven. De rem
+   (besluit 24): de staat onthoudt onder `hersteld` wanneer er hersteld is; waren dat er in de laatste dag al twee,
+   dan gebeurt er niets (reden 'rem'), tenzij keuze.toch. Met keuze.zonderVerzegeld telt het bestand dat klaarstond
+   niet mee (het staat al op OneDrive) en gaat het weg in plaats van opzij. keuze.klok is de klok van het apparaat. */
+function schilHerstel(laad, keuze) {
+  return schilTransactie(true, (t, klaar) => schilInhoud(t, (inhoud) => {
+    const lijst = inhoud.staat && Array.isArray(inhoud.staat.hersteld) ? inhoud.staat.hersteld : [];
+    const eerder = lijst.filter((x) => Number.isSafeInteger(x) && x <= keuze.klok && x > keuze.klok - SCHIL_REM_MS);
+    if (eerder.length >= SCHIL_REM_AANTAL && !keuze.toch) { klaar({ toestel: null, reden: 'rem', opzij: [] }); return; }
+    const u = laad(keuze.zonderVerzegeld ? Object.assign({}, inhoud, { verzegeld: null }) : inhoud);
+    klaar(u);
+    if (!u.toestel || !u.schrijf) return;
+    schilSchrijf(t, u.schrijf);
+    if (keuze.zonderVerzegeld) t.objectStore('verzegeld').delete('bestand');
+    t.objectStore('staat').put(eerder.concat([keuze.klok]).slice(-SCHIL_REM_AANTAL), 'hersteld');
+  }, true));
+}
+/* Eén ding uit opzij weggooien, alleen als dit venster (kenmerk) op het toestel de baas is. Geeft of dat zo was. */
+function schilOpzijWeg(kenmerk, sleutel) {
+  return schilTransactie(true, (t, klaar) => {
+    const baas = t.objectStore('staat').get('venster');
+    klaar(false);
+    baas.onsuccess = () => { if (baas.result !== kenmerk) return; t.objectStore('opzij').delete(sleutel); klaar(true); };
+  });
+}
 /* Eén schrijfopdracht (AR2). Geeft true als hij geschreven is, false als hij geweigerd is (de beurt of het venster
    op het toestel is anders); een fout als het schrijven zelf mislukt: dan is er niets geschreven. */
 function schilVoer(opdracht) {
@@ -6057,7 +6084,7 @@ function schilVenster(keuze) {
   const k = keuze || {}, straks = k.straks || ((f, ms) => setTimeout(f, ms)), zichtbaar = k.zichtbaar || (() => true), vooraan = k.vooraan || (() => true);
   const kenmerk = k.kenmerk || (() => crypto.randomUUID());
   let kanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel(SCHIL_DB) : null;
-  const v = { toestel: null, baas: false, kenmerk: '', rij: [], bezig: false, gestoord: false, wekker: false, wachters: [], komt: null };
+  const v = { toestel: null, baas: false, kenmerk: '', rij: [], bezig: false, gestoord: false, wekker: false, wachters: [], komt: null, nietTeLezen: false };
   v.sein = 0; v.lezing = 0; v.opnieuw = [];
   /* Een melding of een seintje dat gooit, mag het bewaren nooit raken. */
   const meld = (wat, aantal) => { try { if (k.meld) k.meld(wat, aantal); } catch (e) { /* zie hierboven */ } };
@@ -6110,14 +6137,48 @@ function schilVenster(keuze) {
         if (v.baas && await schilIsBaas(v.kenmerk)) { hersteld(); return true; }
         verloren();
         const eigen = kenmerk(), u = await schilNeemOver((inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: k.profiel, venster: eigen }));
-        if (!u.toestel) { meld('staat'); return false; }
-        v.toestel = u.toestel; v.kenmerk = eigen; v.baas = true; v.rij = [];
+        if (!u.toestel) { v.nietTeLezen = true; meld('staat'); return false; }
+        v.toestel = u.toestel; v.kenmerk = eigen; v.baas = true; v.rij = []; v.nietTeLezen = false;
         hersteld();
         sein(); meld('geladen');
         return true;
       } catch (e) { storing(e, weerNaarVoren); return false; } finally { v.komt = null; }
     })();
     return v.komt;
+  }
+  /* Herstel (AR17): het toestel begint opnieuw onder een nieuwe id en neemt zijn onverstuurde werk mee; dit venster
+     wordt de baas. keuze: { profiel, klok, toch, zonderVerzegeld } (zie schilHerstel). Geeft { toestel, reden, opzij }:
+     of het gelukt is, anders waarom niet ('rem', 'bezig': er loopt een overname of er wacht nog schrijfwerk,
+     'opslag': de opslag gaf een fout, of de reden van het toestel), en hoeveel er opzij ging. */
+  function herstel(keuze) {
+    const h = keuze || {}, nee = (reden) => Object.freeze({ toestel: false, reden, opzij: 0 });
+    if (!Number.isSafeInteger(h.klok) || h.klok < 0) throw new Error('syncschil: herstel vraagt { profiel, klok }');
+    if (v.komt || v.rij.length) return Promise.resolve(nee('bezig'));
+    let uit = nee('opslag');
+    v.komt = (async () => {
+      try {
+        const eigen = kenmerk(), laad = (inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: h.profiel, venster: eigen, herstel: true, klok: h.klok });
+        const u = await schilHerstel(laad, { klok: h.klok, toch: h.toch === true, zonderVerzegeld: h.zonderVerzegeld === true });
+        if (!u.toestel) { uit = nee(u.reden); if (u.reden === 'rem') meld('rem'); return false; }
+        Object.assign(v, { toestel: u.toestel, kenmerk: eigen, baas: true, rij: [], nietTeLezen: false });
+        hersteld();
+        sein(); meld('hersteld', u.opzij.length);
+        uit = Object.freeze({ toestel: true, reden: '', opzij: u.opzij.length });
+        return true;
+      } catch (e) { storing(e, weerNaarVoren); } finally { v.komt = null; }
+      return false;
+    })();
+    return v.komt.then(() => uit);
+  }
+  /* Eén ding uit opzij weggooien (de gebruiker heeft het bekeken). Het toestel telt wat er opzij staat bij het
+     laden; daarom wordt het daarna opnieuw geladen. Geeft of het gelukt is. */
+  async function gooiWeg(sleutel) {
+    if (v.komt || !await bewaard()) return false;
+    let ok = false;
+    try { ok = await schilOpzijWeg(v.kenmerk, sleutel); } catch (e) { storing(e, weerNaarVoren); return false; }
+    if (!ok) { verloren(); return false; }
+    v.baas = false;
+    return naarVoren();
   }
   /* Een handeling van de baas: f(toestel) is een functie van Synctoestel en geeft { schrijf, ... }. */
   function doe(f) {
@@ -6151,11 +6212,11 @@ function schilVenster(keuze) {
     const nr = ++v.sein;
     straks(() => { if (nr === v.sein && zichtbaar()) ververs().catch(() => {}); }, SCHIL_VERVERS_MS);
   };
-  return Object.freeze({ naarVoren, doe, ververs, bewaard, stelSamen,
-    staat: () => Object.freeze({ baas: v.baas, gestoord: v.gestoord, teSchrijven: v.rij.length, toestel: v.toestel }),
+  return Object.freeze({ naarVoren, doe, ververs, bewaard, stelSamen, herstel, gooiWeg, lees: () => schilLees(false),
+    staat: () => Object.freeze({ baas: v.baas, gestoord: v.gestoord, teSchrijven: v.rij.length, toestel: v.toestel, nietTeLezen: v.nietTeLezen }),
     sluit: () => { if (kanaal) { kanaal.onmessage = null; kanaal.close(); kanaal = null; } } });
 }
-return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilVenster });
+return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilHerstel, schilVenster });
 })();
 /* == einde module Toestelopslag van de nieuwe sync == */
 
@@ -6224,10 +6285,10 @@ function verkeerMaak(keuze) {
   /* Wat ontbreekt, zou anders stil als "geen netwerk" tellen: meteen een fout bij het maken. */
   const functie = (x) => typeof x === 'function', v = k.venster || {};
   const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat, ST.toestelNieuweId];
-  const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen].concat(vanToestel).every(functie);
+  const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
-    reden: '', meting: null, klaar: null };
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
+    reden: '', meting: null, klaar: null, toch: false };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
      zwaarste van de ronde telt, in die volgorde. Wachten (429, 503) is geen reden: dat zegt de uitkomst. */
@@ -6461,9 +6522,12 @@ function verkeerMaak(keuze) {
      staat (hoger of lager; alleen als de wijzer sinds het lezen niet veranderd is), zodat andere toestellen alles
      van de oude id lezen. Pas als dat gelukt is wisselt het toestel, in één keer. Lukt een stap niet, dan blijft
      alles zoals het was en probeert een volgende ronde het opnieuw. Geeft '' of het einde van de ronde. */
-  async function wissel(plan) {
-    const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
-    const oud = plan.oud, k1 = await vraag(VERKEER_BASIS + 'wijzer/' + oud + '.json?$select=eTag', 'json');
+  /* De wijzer van een id die dit toestel verlaat goedzetten op het hoogste nr dat er zonder gaten staat (hoger of
+     lager; alleen als de wijzer sinds het lezen niet veranderd is), zodat andere toestellen alles van die id lezen.
+     `vanaf` − 1 is het nr dat zeker op OneDrive staat. Geeft { einde } of { aaneen, hoogste, etag }. */
+  async function zetOudeWijzer(oud, vanaf) {
+    const mis = () => ({ einde: nu() < s.wachtTot ? 'wacht' : 'mislukt' });
+    const k1 = await vraag(VERKEER_BASIS + 'wijzer/' + oud + '.json?$select=eTag', 'json');
     if (!k1) return mis();
     let etag = '', nr = -1;
     if (k1.status !== 404) {
@@ -6476,22 +6540,72 @@ function verkeerMaak(keuze) {
     }
     const nrs = await lijstLog(oud);
     if (!nrs) return mis();
-    let aaneen = plan.vanaf - 1, hoogste = 0;
+    let aaneen = vanaf - 1, hoogste = 0;
     while (nrs.has(aaneen + 1)) aaneen++;
     for (const n of nrs) hoogste = Math.max(hoogste, n);
-    /* Geen wijzer en niets om te noemen: er hoeft er geen te komen. */
-    if (nr !== aaneen && (etag || aaneen > 0)) {
+    /* Geen wijzer en niets om te noemen: er hoeft er geen te komen. En omlaag alleen op grond van bestanden die er
+       staan: een lege lijst kan ook een storing zijn, en wie dan verlaagt laat andere toestellen bestanden overslaan. */
+    const leegOmlaag = !nrs.size && nr > aaneen;
+    if (nr !== aaneen && (etag || aaneen > 0) && !leegOmlaag) {
       const a = await schrijfTeller(oud, { nr: aaneen, tekst: JSON.stringify({ nr: aaneen, t: nu() }), etag });
       if (a.uitkomst !== 'gezet') return mis();
       etag = a.etag;
     }
+    return { aaneen, hoogste, etag };
+  }
+  /* Verder onder een nieuwe id (het toestel is gestopt: er schrijft een dubbelganger onder deze id, AR16). Eerst de
+     wijzer van de oude id goedzetten; pas als dat gelukt is wisselt het toestel, in één keer. Lukt een stap niet,
+     dan blijft alles zoals het was en probeert een volgende ronde het opnieuw. Geeft '' of het einde van de ronde. */
+  async function wissel(plan) {
+    const o = await zetOudeWijzer(plan.oud, plan.vanaf);
+    if (o.einde) return o.einde;
     if (!k.venster.staat().baas) return 'baas';
     /* Kan de gekozen id niet (hij bestaat al), dan kiest een volgende ronde een andere. */
-    try { k.venster.doe((t) => ST.toestelNieuweId(t, { profiel: kiesProfiel(), hoogste, etag })); } catch (e) {
+    try { k.venster.doe((t) => ST.toestelNieuweId(t, { profiel: kiesProfiel(), hoogste: o.hoogste, etag: o.etag })); } catch (e) {
       if (!k.venster.staat().baas) return 'baas';
-      if (e && e.soort === 'gebruik') return mis();
+      if (e && e.soort === 'gebruik') return nu() < s.wachtTot ? 'wacht' : 'mislukt';
       throw e;
     }
+    return '';
+  }
+  /* Herstel (AR17; de opslag van het toestel is beschadigd): het toestel begint opnieuw onder een nieuwe id, neemt
+     zijn onverstuurde werk mee en haalt daarna alles opnieuw op. Eerst wat OneDrive nog moet hebben:
+     - een bestand dat klaarstond wordt onder zijn eigen id en nr aangemaakt (alleen aanmaken: staat het er al met
+       dezelfde inhoud, dan is dat ook goed); lukt dat en sluit het aan op wat er staat, dan hoeft het niet opzij;
+     - de wijzer van de oude id (uit de staat, of anders die van dat bestand) wordt goedgezet; is de oude id
+       onbekend, dan niet.
+     Dan het herstel zelf, in één keer geschreven. `toch` heft de rem één keer op. Geeft '' of het einde. */
+  /* Een geldige id zoals de kern hem kent: acht tekens, kleine letters en cijfers, het eerste geen nul. */
+  const idKlopt = (p) => typeof p === 'string' && p.length === 8 && /^[a-z0-9]+$/.test(p) && p[0] !== '0';
+  async function herstelStap(toch) {
+    const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
+    let inhoud;
+    try { inhoud = await k.venster.lees(); } catch (e) { s.reden = 'opslag'; return 'mislukt'; }
+    const v = inhoud.verzegeld;
+    let oud = inhoud.staat && idKlopt(inhoud.staat.profiel) ? inhoud.staat.profiel : '', klaar = null, zonder = false;
+    if (v && typeof v.tekst === 'string' && Number.isSafeInteger(v.nr) && v.nr > 0) {
+      let kop = null;
+      try { kop = JSON.parse(v.tekst); } catch (e) { /* geen bestand: het gaat opzij */ }
+      if (kop && idKlopt(kop.p) && kop.nr === v.nr && (!oud || oud === kop.p)) klaar = { profiel: kop.p, nr: v.nr, tekst: v.tekst };
+    }
+    if (klaar) {
+      const a = await maakBestand(klaar.profiel, klaar, await verkeerVorm(klaar.tekst));
+      if (a.uitkomst === 'mislukt') return mis();
+      zonder = a.uitkomst === 'gemaakt' || a.uitkomst === 'gelijk';
+      oud = klaar.profiel;
+    }
+    if (oud) {
+      const o = await zetOudeWijzer(oud, 1);
+      if (o.einde) return o.einde;
+      /* Het bestand staat er, maar de lijst noemt het niet: die lijst klopt niet (een storing); later opnieuw. */
+      if (zonder && o.hoogste < klaar.nr) return mis();
+      /* Het bestand staat er, maar na een gat: geen lezer komt er ooit; dan gaat het toch opzij. */
+      if (zonder && klaar.nr > o.aaneen) zonder = false;
+    }
+    const u = await k.venster.herstel({ profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder });
+    if (!u.toestel) { if (u.reden === 'rem') return 'rem'; s.reden = u.reden === 'opslag' || u.reden === 'bezig' ? 'opslag' : 'toestel'; return 'mislukt'; }
+    /* Een nieuw begin: alles opnieuw lezen, en eerst opnieuw meten. */
+    s.allesGelezen = false; s.meting = null; s.toch = false;
     return '';
   }
   async function stuurRonde() {
@@ -6508,7 +6622,7 @@ function verkeerMaak(keuze) {
       if (!await k.venster.bewaard() || !baas()) return uit('baas');
       const plan = ST.toestelVerstuurPlan(toestel(), { klok: nu(), vers: vers() }), profiel = ST.toestelStaat(toestel()).profiel;
       if (plan.stap === 'niets') return uit('klaar');
-      if (plan.stap === 'herstel') return uit(plan.stap);
+      if (plan.stap === 'herstel') return uit(await herstelStap(s.toch) || 'ophalen');
       if (plan.stap === 'nieuweId') { const einde = await wissel(plan); if (einde) return uit(einde); continue; }
       if (plan.stap === 'samenstel') {
         let u;
@@ -6541,6 +6655,24 @@ function verkeerMaak(keuze) {
     return s.gevraagd[soort];
   };
   const ophaalRonde = () => inDeRij('ophalen', ronde), verstuurRonde = () => inDeRij('versturen', stuurRonde);
+  /* Herstel op verzoek: als het toestel niet te lezen is (het venster kon het niet laden), of als het toestel er
+     zelf om vraagt (dan met `toch` na de rem). Is er niets te herstellen: 'niets'. */
+  const herstelRonde = (toch) => inDeRij('herstel', async () => {
+    const uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, wachtTot: s.wachtTot }), st = k.venster.staat();
+    s.reden = '';
+    if (nu() < s.wachtTot) return uit('wacht');
+    if (!st.nietTeLezen) {
+      if (!st.baas) return uit('baas');
+      if (!await k.venster.bewaard() || !k.venster.staat().baas) return uit('baas');
+      const t = k.venster.staat().toestel;
+      if (ST.toestelVerstuurPlan(t, { klok: nu(), vers: vers() }).stap !== 'herstel') {
+        /* Er staat iets apart, maar eerst moet er nog een bestand weg: de verstuurronde herstelt daarna, en onthoudt `toch`. */
+        if (toch === true && ST.toestelStaat(t).apart) s.toch = true;
+        return uit('niets');
+      }
+    }
+    return uit(await herstelStap(toch) || 'klaar');
+  });
   /* De vorm van het bestand dat klaarstaat alvast maken (na het openen, na een ronde): zie vormVan. */
   async function klaarzetten() {
     const st = k.venster.staat();
@@ -6581,7 +6713,7 @@ function verkeerMaak(keuze) {
   /* De app zegt het als het toestel zijn correctie zelf op 0 zette (correctieOm): de meting is dan niet vers meer. */
   const nietVers = () => { s.meting = null; };
   const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers() });
-  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, nietVers, staat });
+  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, verstuurNu, klaarzetten, nietVers, staat });
 }
 /* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
    verborgen, verbonden, aangemeld); het ritme beslist. keuze: { verkeer, nu, wekker, zichtbaar, online, mobiel,
@@ -6592,17 +6724,20 @@ function verkeerRitme(keuze) {
   const k = keuze || {}, v = k.verkeer || {}, nu = k.nu || (() => Date.now()), functie = (x) => typeof x === 'function';
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
   const zichtbaar = k.zichtbaar || (() => true), online = k.online || (() => true), mobiel = k.mobiel || (() => false);
-  const compleet = [v.ophaalRonde, v.verstuurRonde, v.verstuurNu, v.klaarzetten, nu, wekker, zichtbaar, online, mobiel].every(functie);
+  const compleet = [v.ophaalRonde, v.verstuurRonde, v.herstelRonde, v.verstuurNu, v.klaarzetten, nu, wekker, zichtbaar, online, mobiel].every(functie);
   if (!compleet || (k.meld !== undefined && !functie(k.meld))) throw new Error('syncverkeer: verkeerRitme vraagt { verkeer } van verkeerMaak');
   const NOOIT = Infinity;
   /* fout: per soort ronde (o ophalen, v versturen) hoe vaak hij achter elkaar mislukte en tot wanneer er gewacht wordt. */
   const r = { zegAf: null, bezig: false, dicht: false, werk: false, werkSinds: 0, tikken: 0, wilOphalen: false, verder: false, eerstOphalen: false, weerOphalen: 0,
-    fout: { o: { keer: 0, tot: 0 }, v: { keer: 0, tot: 0 } }, wachtTot: 0, gestopt: '', stil: '', ophaal: -NOOIT, verstuur: -NOOIT, gezien: -NOOIT, uitkomst: '', reden: '' };
+    fout: { o: { keer: 0, tot: 0 }, v: { keer: 0, tot: 0 } }, wachtTot: 0, gestopt: '', stil: '', ophaal: -NOOIT, verstuur: -NOOIT, gezien: -NOOIT, uitkomst: '', reden: '', herstel: '', herstelBegin: -NOOIT };
   const staat = () => Object.freeze({ bezig: r.bezig, uitkomst: r.uitkomst, reden: r.reden, wachtTot: Math.max(r.wachtTot, r.fout.o.tot, r.fout.v.tot),
     gestopt: r.gestopt, stil: r.stil, wachtend: r.werk });
   /* Een melding die gooit, raakt het ritme niet. */
   const meld = () => { try { if (k.meld) k.meld(staat()); } catch (e) { return; } };
-  const kan = () => !r.gestopt && zichtbaar() && online();
+  const magRonde = () => !r.gestopt && zichtbaar() && online();
+  /* Zolang er herstel gevraagd is, komt er geen gewone ronde. */
+  const kan = () => magRonde() && !r.herstel;
+  const herstelOp = () => (r.herstel && magRonde() ? Math.max(r.wachtTot, r.fout.o.tot, r.herstelBegin + VERKEER_MIN_MS) : NOOIT);
   /* Wanneer is het ophalen aan de beurt: nooit vóór wat OneDrive vroeg en vóór de wachttijd na een mislukte ronde.
      Vangnet tegen rondjes draaien: twee rondes van dezelfde soort beginnen nooit binnen VERKEER_MIN_MS na elkaar. */
   const ophaalOp = () => {
@@ -6646,6 +6781,7 @@ function verkeerRitme(keuze) {
       if (weer > 1) r.fout.o.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(weer - 2, VERKEER_OPNIEUW_MS.length - 1)];
     }
     else if (u.uitkomst === 'baas') r.gestopt = 'baas';
+    else if (u.uitkomst === 'rem') r.stil = 'rem';
     else if (u.uitkomst === 'nieuweId' || u.uitkomst === 'herstel') { goed(); r.stil = u.uitkomst; }
     else if (u.uitkomst === 'wacht') {
       /* OneDrive vroeg te wachten: het ophalen komt opnieuw zodra dat om is (het versturen doet dat al via het werk). */
@@ -6653,20 +6789,40 @@ function verkeerRitme(keuze) {
     } else if (u.uitkomst === 'bezig' || u.uitkomst === 'niets') return;
     else if (r.reden === 'toegang') r.gestopt = 'toegang';
     else if (r.reden === 'wijzer') r.stil = 'wijzer';
-    else { f.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(f.keer, VERKEER_OPNIEUW_MS.length - 1)]; f.keer++; }
+    else wachtLanger(f);
   }
   const mislukt = () => ({ uitkomst: 'fout', reden: '', wachtTot: 0 });
+  /* Na een mislukte ronde: de volgende wachttijd uit de rij, en één verder. */
+  const wachtLanger = (f) => { f.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(f.keer, VERKEER_OPNIEUW_MS.length - 1)]; f.keer++; };
   /* Een ronde vragen. Wat er ook misgaat (hij gooit, de belofte wordt afgewezen, de uitkomst is geen uitkomst): het
      heet `fout`, zodat een fout in een ronde het ritme niet stillegt. (Een ronde die nooit terugkomt wel: er komt
      dan geen tweede naast.) */
   const vraag = (f) => (async () => f())().then((u) => (u && typeof u.uitkomst === 'string' ? u : mislukt()), mislukt);
   const zetKlaar = () => (async () => v.klaarzetten())().catch(() => false);
+  /* Na een herstelronde: gelukt (of er viel niets te herstellen): gewoon verder, te beginnen met ophalen. De rem:
+     het versturen ligt stil tot de gebruiker toch wil. Anders als na een mislukte ophaalronde. */
+  function naHerstel(h) {
+    const f = r.fout.o;
+    r.uitkomst = h.uitkomst; r.reden = h.reden || '';
+    if (Number.isFinite(h.wachtTot)) r.wachtTot = Math.max(r.wachtTot, h.wachtTot);
+    if (h.uitkomst === 'klaar' || h.uitkomst === 'niets') { f.keer = 0; f.tot = 0; r.herstel = ''; r.wilOphalen = true; erIsWerk(); if (r.stil === 'rem') r.stil = ''; }
+    else if (h.uitkomst === 'rem') { r.herstel = ''; r.stil = 'rem'; }
+    else if (h.uitkomst === 'baas') r.gestopt = 'baas';
+    else if (h.uitkomst === 'wacht') return;
+    else if (h.reden === 'toegang') r.gestopt = 'toegang';
+    else wachtLanger(f);
+  }
   /* Wat aan de beurt is, na elkaar: eerst ophalen, dan versturen. Daarna de wekker voor wat volgt.
      Alleen de wekker begint een beurt, en die staat er niet tijdens een beurt of na sluiten. */
   async function beurt(meteen) {
     zegWekkerAf();
     r.bezig = true;
     try {
+      if (herstelOp() <= nu()) {
+        const toch = r.herstel === 'toch';
+        r.herstelBegin = nu(); meld();
+        naHerstel(await vraag(() => v.herstelRonde(toch)));
+      }
       if (ophaalOp() <= nu()) {
         r.wilOphalen = false; r.ophaal = nu(); meld();
         na(await vraag(v.ophaalRonde), false);
@@ -6686,7 +6842,7 @@ function verkeerRitme(keuze) {
      zou dat alles tegenhouden: de tijdstippen beginnen opnieuw. */
   const kijkKlok = () => {
     const n = nu();
-    if (n < r.gezien - VERKEER_KLOK_TERUG_MS) { r.ophaal = -NOOIT; r.verstuur = -NOOIT; r.werkSinds = n; r.fout.o.tot = 0; r.fout.v.tot = 0; r.wachtTot = 0; }
+    if (n < r.gezien - VERKEER_KLOK_TERUG_MS) { r.ophaal = -NOOIT; r.verstuur = -NOOIT; r.herstelBegin = -NOOIT; r.werkSinds = n; r.fout.o.tot = 0; r.fout.v.tot = 0; r.wachtTot = 0; }
     r.gezien = n;
   };
   const zegWekkerAf = () => { if (r.zegAf) { r.zegAf(); r.zegAf = null; } };
@@ -6695,10 +6851,17 @@ function verkeerRitme(keuze) {
     zegWekkerAf();
     kijkKlok();
     if (r.bezig || r.dicht) return;
-    const op = Math.min(ophaalOp(), verstuurOp());
+    const op = Math.min(herstelOp(), ophaalOp(), verstuurOp());
     if (op === NOOIT) return;
     r.zegAf = wekker(() => { r.zegAf = null; beurt(false); }, Math.max(0, op - nu()));
   }
+  /* Herstel vragen: het toestel is niet te lezen (de app hoorde `staat` van het venster), of, met toch, de gebruiker
+     wil na de rem toch herstellen. */
+  const herstel = (toch) => {
+    if (toch === true) { r.herstel = 'toch'; if (r.stil === 'rem') r.stil = ''; } else if (!r.herstel) r.herstel = 'ja';
+    if (r.gestopt === 'baas') r.gestopt = '';
+    zet();
+  };
   const erIsWerk = () => { if (!r.werk) { r.werk = true; r.werkSinds = nu(); } };
   const gewijzigd = () => { erIsWerk(); r.tikken++; zet(); };
   /* Geopend of teruggekomen: ophalen, behalve als de laatste ophaalronde minder dan 15 tellen geleden begon. Er kan
@@ -6720,7 +6883,7 @@ function verkeerRitme(keuze) {
   const verbonden = () => { allesGoed(); r.wilOphalen = true; zet(); };
   const aangemeld = () => { if (r.gestopt === 'toegang') r.gestopt = ''; allesGoed(); r.wilOphalen = true; zet(); };
   const sluit = () => { r.dicht = true; zet(); };
-  return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, sluit, staat });
+  return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, herstel, sluit, staat });
 }
 return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed });
 })();

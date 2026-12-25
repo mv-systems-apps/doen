@@ -3274,3 +3274,32 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   de toets of het nr van de wijzer een getal is (alles wat niet gelijk is, wordt toch geschreven).
 - Bekend en besloten (keuze 3): bij een gat gaat de wijzer van de oude id omlaag (hij zegt 5, er staan 1, 2,
   3 en 5: hij wordt 3); wat na het gat staat lezen andere toestellen dan niet.
+
+## 18kn — 1352969-008: herstel en de rem (OneDrive stap 5b-3, deel 2) (25 dec)
+
+- De opslag van het toestel is beschadigd: er staat iets apart, of het toestel is niet te lezen. Het toestel
+  begint dan opnieuw onder een nieuwe id, neemt zijn onverstuurde werk mee en haalt alles opnieuw op
+  (regeltabel AX, versie 6.73; AR17; besluit 24; keuzes 4, 5 en 6 van onedrive-deel5.md 13.3).
+- Toestelopslag: herstel in één transactie (schilHerstel; venster.herstel), met de rem: de staat onthoudt onder
+  `hersteld` wanneer er hersteld is; na twee keer binnen een dag gebeurt er niets meer vanzelf, tot `toch`.
+  Verder venster.lees, staat().onleesbaar en venster.gooiWeg (één ding uit opzij weggooien, daarna opnieuw
+  laden). De kern en het toestel (Synctoestel) zijn niet veranderd.
+- Verkeer: de herstelstap. Een bestand dat klaarstond wordt eerst onder zijn eigen id en nr aangemaakt (alleen
+  aanmaken); staat het er en sluit het aan, dan gaat het niet opzij. De wijzer van de oude id wordt goedgezet
+  (gedeeld met de wissel: zetOudeWijzer); is de oude id onbekend, dan niet. De verstuurronde doet dit zelf als
+  het plan herstel zegt en vraagt daarna om eerst op te halen; herstelRonde doet het als het toestel niet te
+  lezen is.
+- Ritme: het seintje herstel (ook met toch). Zolang er herstel gevraagd is komt er geen gewone ronde; de rem
+  legt het versturen stil tot herstel met toch. De oplopende wachttijd staat nu op één plek (wachtLanger).
+- Tests: schil-tests 20 (één nieuwe controle), verkeer-tests 31 (twee nieuwe). Mutanten: verkeer 516, schil
+  141, de nieuwe alle gevangen. Weggehaald in plaats van getest: drie toetsen die niets konden veranderen.
+- Bekend: de rem staat in dezelfde opslag die beschadigd kan zijn; is ook dat stuk onleesbaar, dan telt hij
+  opnieuw vanaf nul. De knoppen (toch herstellen, weggooien uit opzij) komen in stap D.
+- Na de nabouwer (regeltabel 6.74 en 6.75; referentie-cf): (1) een lege lijst van de logmap (kan ook een
+  storing zijn) verlaagt de wijzer van de oude id niet meer: in zijn wilde proef ging daardoor een item
+  verloren; (2) toch na de rem raakte op als er eerst nog een bestand weg moest: de module onthoudt het nu tot
+  het herstel gelukt is; (3) is het bestand dat klaarstond aangemaakt maar noemt de lijst het niet, dan later
+  opnieuw in plaats van opzij. De naam onleesbaar van het venster heet nietTeLezen (de oude sync gebruikt
+  die naam al). Mutanten verkeer 528.
+- Bekend: een lijst die onvolledig maar goed gevormd terugkomt kan de wijzer van de oude id nog verlagen
+  (gevolg van keuze 3); voor de review.
