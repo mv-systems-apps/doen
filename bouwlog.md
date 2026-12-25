@@ -2066,3 +2066,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   was de knop weg (besluit van 16 dec). Nu blijft hij staan, grijs en niet te bedienen, zoals Per lijst en Inklappen.
 - Tests die falen op de oude code: 5zE9 (keuzeveld, Herhaal, terugval op Alles) en 5zDJ (gemaximaliseerd). Vijf
   mutaties erbij, alle gevangen door deze delen.
+
+## proef.html vervangen door de tweede OneDrive-proef, deel A (25 dec; tijdelijk, geen onderdeel van de app)
+
+- Alleen proef.html is vervangen (uit de branch sync-logboeken, 3f5a8e4); de app en zijn versie zijn niet veranderd.
+- De pagina staat op main omdat hij alleen daar op het adres van de app te openen is. Schrijft alleen in proef2/.
