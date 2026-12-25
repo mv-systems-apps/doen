@@ -3303,3 +3303,18 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   die naam al). Mutanten verkeer 528.
 - Bekend: een lijst die onvolledig maar goed gevormd terugkomt kan de wijzer van de oude id nog verlagen
   (gevolg van keuze 3); voor de review.
+
+## 18ko — 1352969-009: de eigen wijzer is verdwenen (OneDrive stap 5b-3, deel 3) (25 dec)
+
+- Vindt een schrijfactie de eigen wijzer niet, dan gelooft de module dat pas als hij ook in de lijst van de
+  volgende ophaalronde ontbreekt (regeltabel AY, versie 6.77; keuzes 7 en 8). Eén losse "bestaat niet" kost
+  alleen een extra ophaalronde. Is hij echt weg en staan de eigen logbestanden er nog, dan maakt de volgende
+  verstuurronde hem opnieuw aan. Zijn die ook weg (de map is opgeruimd), dan ligt het versturen stil tot
+  terugkomen; de uitweg is stap 5d. Er wordt nooit hersteld of van id gewisseld om een verdwenen wijzer.
+- Een lege lijst van een logmap waarop iets besloten wordt (een wijzer verlagen, een map als opgeruimd zien)
+  wordt één keer opnieuw gevraagd: de nabouwer vond dat één storing bij herstel anders bestanden zonder
+  wijzer onleesbaar achterliet (in zijn wilde proef was een item overal weg).
+- Tests: één nieuwe controle in verkeer-tests.cjs (32). De module en referentie-ch geven op alle controles
+  hetzelfde. Mutanten verkeer 551, de nieuwe alle gevangen.
+- Bekend: twee keer achter elkaar een lege lijst telt nog als leeg; een toestel waarvan de wijzer verdween
+  merkt dat pas als het iets te versturen heeft.

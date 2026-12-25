@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-wiNJuR2OainZF6m0+9dLaphjrfmDf2tcuKM4LSDAvvM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7Johq3WDu+EcC52Au9h0BS1CWiqkYTTHMR/36syGxHI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352969-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352969-009</div>
   </section>
 </main>
 
@@ -6288,7 +6288,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
-    reden: '', meting: null, klaar: null, toch: false };
+    reden: '', meting: null, klaar: null, toch: false, wijzer: '' };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
      zwaarste van de ronde telt, in die volgorde. Wachten (429, 503) is geen reden: dat zegt de uitkomst. */
@@ -6364,6 +6364,12 @@ function verkeerMaak(keuze) {
     const nrs = await lijstVan('log/' + profiel, 'name', nr);
     return nrs && new Set(nrs);
   }
+  /* Hetzelfde, voor wie op een lege lijst iets besluit dat niet terug te draaien is (een wijzer verlagen, een map
+     als opgeruimd zien): een lege lijst kan ook een storing zijn en wordt daarom één keer opnieuw gevraagd. */
+  async function lijstLogZeker(profiel) {
+    const nrs = await lijstLog(profiel);
+    return nrs && !nrs.size ? lijstLog(profiel) : nrs;
+  }
   /* Eén wijzer: { profiel, etag, ruw } met de eTag uit de lijst (de lijst is van vóór deze lezing, dus nooit
      nieuwer dan wat hier gelezen wordt), of null als het deze ronde niet lukte. */
   async function leesWijzer(profiel, etag) {
@@ -6399,6 +6405,15 @@ function verkeerMaak(keuze) {
     const o = await verkeerOntleed(inhoud.lijf);
     return { profiel: b.profiel, nr: b.nr, gemaakt, bestand: o.bestand, hashKlopt: o.hashKlopt, tekst: o.tekst };
   }
+  /* De eigen wijzer leek verdwenen (een schrijfactie vond hem niet). Staat hij in de lijst, dan was het een
+     hapering. Staat hij er niet, dan is hij echt weg: staan de eigen logbestanden er nog, dan maakt de volgende
+     verstuurronde hem opnieuw aan ('aanmaken'); zijn die ook weg, dan is de map opgeruimd ('weg': het versturen
+     ligt stil; de uitweg is stap 5d). Lukt het kijken niet, dan blijft het zoals het was. */
+  async function kijkEigenWijzer(lijst, eigen) {
+    if (lijst.some((x) => x.naam === eigen + '.json')) { s.wijzer = ''; return; }
+    const nrs = await lijstLogZeker(eigen);
+    if (nrs) s.wijzer = nrs.size ? 'aanmaken' : 'weg';
+  }
   async function ronde() {
     const gemeld = [], uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot });
     s.reden = '';
@@ -6408,6 +6423,7 @@ function verkeerMaak(keuze) {
     const lijst = await lijstWijzers();
     if (!lijst) return uit(nu() < s.wachtTot ? 'wacht' : 'lijst');
     if (!baas()) return uit('baas');
+    if (s.wijzer) await kijkEigenWijzer(lijst, ST.toestelStaat(toestel()).profiel);
     const etags = new Map(lijst.map((x) => [x.naam, x.etag]));
     /* De eerste ronde na het openen leest alle wijzers, ook die niet veranderd lijken: kwam er ooit een verouderde
        inhoud binnen bij een nieuwe eTag, dan komt dat hier goed. Het toestel krijgt daarvoor de lijst met eTags
@@ -6500,7 +6516,8 @@ function verkeerMaak(keuze) {
     if (Number.isFinite(antwoord.tijdOneDrive)) s.meting = { klok: nu(), loop: loop() };
     const vol = Object.assign({ soort, profiel }, soort === 'bestand' ? { nr } : {}, antwoord);
     try { k.venster.doe((t) => ST.toestelVerstuurd(t, vol)); } catch (e) { if (!k.venster.staat().baas) return { einde: 'baas' }; throw e; }
-    if (wijzerWeg) s.reden = 'wijzer';
+    /* De eigen wijzer lijkt verdwenen: pas geloven als hij ook in de lijst van de volgende ophaalronde ontbreekt. */
+    if (wijzerWeg) { s.wijzer = 'vermist'; return { einde: 'ophalen' }; }
     if (antwoord.uitkomst === 'mislukt') return { einde: nu() < s.wachtTot ? 'wacht' : 'mislukt' };
     /* De teller is gezet maar het antwoord gaf geen meting (het was te traag, of OneDrive gaf geen tijd), en er
        is nog steeds geen verse: stoppen, in plaats van de teller te blijven schrijven. */
@@ -6538,7 +6555,7 @@ function verkeerMaak(keuze) {
       /* Een nr dat geen nr is, is nooit gelijk aan wat er hoort te staan: de wijzer wordt dan geschreven. */
       if (w.ruw) nr = w.ruw.nr;
     }
-    const nrs = await lijstLog(oud);
+    const nrs = await lijstLogZeker(oud);
     if (!nrs) return mis();
     let aaneen = vanaf - 1, hoogste = 0;
     while (nrs.has(aaneen + 1)) aaneen++;
@@ -6605,7 +6622,7 @@ function verkeerMaak(keuze) {
     const u = await k.venster.herstel({ profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder });
     if (!u.toestel) { if (u.reden === 'rem') return 'rem'; s.reden = u.reden === 'opslag' || u.reden === 'bezig' ? 'opslag' : 'toestel'; return 'mislukt'; }
     /* Een nieuw begin: alles opnieuw lezen, en eerst opnieuw meten. */
-    s.allesGelezen = false; s.meting = null; s.toch = false;
+    s.allesGelezen = false; s.meting = null; s.toch = false; s.wijzer = '';
     return '';
   }
   async function stuurRonde() {
@@ -6614,7 +6631,8 @@ function verkeerMaak(keuze) {
     s.reden = '';
     if (!baas()) return uit('baas');
     if (nu() < s.wachtTot) return uit('wacht');
-    if (!s.allesGelezen) return uit('ophalen');
+    if (!s.allesGelezen || s.wijzer === 'vermist') return uit('ophalen');
+    if (s.wijzer === 'weg') { s.reden = 'wijzer'; return uit('mislukt'); }
     let hermeten = false, aangekomen = false;
     /* Hooguit twaalf stappen. Is de grens bereikt en kwam er in deze ronde een bestand aan, dan kwam er steeds werk
        bij: 'verder' (meteen nog een ronde). Kwam er niets aan, dan draaide de ronde in het rond: 'mislukt'. */
@@ -6636,7 +6654,10 @@ function verkeerMaak(keuze) {
         if (!u.bestand) return uit(u.reden === 'overgenomen' ? 'baas' : 'mislukt');
         continue;
       }
-      const antwoord = plan.stap === 'bestand' ? await maakBestand(profiel, plan, await vormVan(plan)) : await schrijfTeller(profiel, plan);
+      /* De eigen wijzer is weg maar de bestanden staan er: opnieuw aanmaken (zonder voorwaarde op een eTag). */
+      const opnieuw = plan.stap === 'teller' && s.wijzer === 'aanmaken';
+      const antwoord = plan.stap === 'bestand' ? await maakBestand(profiel, plan, await vormVan(plan)) : await schrijfTeller(profiel, opnieuw ? Object.assign({}, plan, { etag: '' }) : plan);
+      if (opnieuw && antwoord.uitkomst !== 'mislukt') s.wijzer = '';
       const na = verwerk(plan.stap, profiel, plan.nr, antwoord);
       if (na.aangekomen) aangekomen = true;
       if (na.einde) return uit(na.einde);
@@ -6694,7 +6715,7 @@ function verkeerMaak(keuze) {
     if (!s.allesGelezen) return uit('ophalen');
     const plan = ST.toestelVerstuurPlan(st.toestel, { klok: nu(), vers: vers() }), profiel = ST.toestelStaat(st.toestel).profiel;
     if (plan.stap !== 'bestand' || typeof plan.teller !== 'string') return uit('niets');
-    if (!s.klaar || s.klaar.nr !== plan.nr || s.klaar.tekst !== plan.tekst) return uit('niets');
+    if (s.wijzer || !s.klaar || s.klaar.nr !== plan.nr || s.klaar.tekst !== plan.tekst) return uit('niets');
     const bytes = s.klaar.bytes, keepalive = bytes.length + new TextEncoder().encode(plan.teller).length <= VERKEER_KEEPALIVE;
     s.reden = '';
     const bestand = maakBestand(profiel, plan, bytes, keepalive);
@@ -6712,7 +6733,7 @@ function verkeerMaak(keuze) {
   }
   /* De app zegt het als het toestel zijn correctie zelf op 0 zette (correctieOm): de meting is dan niet vers meer. */
   const nietVers = () => { s.meting = null; };
-  const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers() });
+  const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers(), wijzer: s.wijzer });
   return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, verstuurNu, klaarzetten, nietVers, staat });
 }
 /* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
@@ -6867,7 +6888,13 @@ function verkeerRitme(keuze) {
   /* Geopend of teruggekomen: ophalen, behalve als de laatste ophaalronde minder dan 15 tellen geleden begon. Er kan
      werk wachten van een vorige keer (de app werd gesloten voor het weg was): een verstuurronde zoekt dat uit, en
      kost geen verzoek als er niets is. */
-  const terug = () => { if (r.gestopt === 'baas') r.gestopt = ''; if (nu() - r.ophaal >= VERKEER_TUSSEN_MS) r.wilOphalen = true; erIsWerk(); zet(); };
+  const terug = () => {
+    if (r.gestopt === 'baas') r.gestopt = '';
+    /* De map op OneDrive was weg: bij terugkomen kijkt het verkeer opnieuw. */
+    if (r.stil === 'wijzer') r.stil = '';
+    if (nu() - r.ophaal >= VERKEER_TUSSEN_MS) r.wilOphalen = true;
+    erIsWerk(); zet();
+  };
   /* Weggeklikt: wat klaarstaat gaat meteen weg. Stond er niets klaar terwijl er werk wacht (net gewijzigd), dan
      meteen een gewone verstuurronde, zonder de tussenpozen; alleen niet als OneDrive vroeg te wachten of de vorige
      ronde net mislukte. De wekker gaat uit (er komt niets tot je terug bent). */

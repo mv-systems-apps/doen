@@ -240,6 +240,7 @@ function verkeerMaak(keuze) {
   }
   // AU3: de eigen wijzer schrijven
   let traagNu = false, wijzerWeg = false;
+  let wijzerStand = ''; // AY1: leeg, vermist, aanmaken of weg
   async function schrijfWijzer(p, plan, keepalive) {
     traagNu = false; wijzerWeg = false;
     const W = B + 'wijzer/' + p + '.json:/content', headers = { 'Content-Type': 'application/json' };
@@ -279,6 +280,8 @@ function verkeerMaak(keuze) {
       pad = verder;
     }
   }
+  // AW2 (6.77): de lijst voor een besluit: komt hij leeg uit, dan één keer opnieuw vragen; de tweede uitkomst geldt
+  async function leesLogmapBesluit(p) { const nrs = await leesLogmap(p); return nrs !== MISLUKT && nrs.size === 0 ? leesLogmap(p) : nrs; }
   // AW3 stap 1 tot 3: de wijzer van de oude id goedzetten; geeft de naam van het einde, of { aaneen, hoogste, etag }
   async function wijzerGoed(oud, vanaf, einde) {
     // 1. de wijzer van de oude id
@@ -293,7 +296,7 @@ function verkeerMaak(keuze) {
       if (w.ruw !== null && w.ruw !== undefined) wijzerNr = w.ruw.nr; // 6.72: wat daar ook staat; alles wat niet precies het getal aaneen is, telt als niet gelijk; onbekend als de inhoud geen json is
     }
     // 2. de lijst van de logmap van de oude id
-    const nrs = await leesLogmap(oud);
+    const nrs = await leesLogmapBesluit(oud);
     if (nrs === MISLUKT) return einde();
     let aaneen = vanaf - 1; while (nrs.has(aaneen + 1)) aaneen++;
     let hoogste = 0; for (const nr of nrs) if (nr > hoogste) hoogste = nr;
@@ -364,7 +367,7 @@ function verkeerMaak(keuze) {
       return 'mislukt';
     }
     // 6. gelukt: de module begint opnieuw
-    allesGelezen = false; vorm = null; meting = null; tochOnthouden = false; // 6.74: een onthouden toch is vergeten
+    allesGelezen = false; vorm = null; meting = null; tochOnthouden = false; wijzerStand = ''; // 6.74: een onthouden toch is vergeten; AY1: wijzer is leeg
     return null;
   }
   // AX2: de herstelronde
@@ -397,7 +400,8 @@ function verkeerMaak(keuze) {
     const wachten = () => nu() < wachtTot;
     if (!baas()) return eind('baas');
     if (wachten()) return eind('wacht');
-    if (!allesGelezen) return eind('ophalen'); // ben ik nog mezelf komt eerst
+    if (!allesGelezen || wijzerStand === 'vermist') return eind('ophalen'); // ben ik nog mezelf komt eerst; AY4: eerst kijkt een ophaalronde
+    if (wijzerStand === 'weg') { reden = 'wijzer'; return eind('mislukt'); } // AY4: de map is opgeruimd; zonder verzoek
     let klokFout = false, bestandAangekomen = false;
     for (let stap = 0; stap < MAX_STAPPEN; stap++) {
       let bewaard = false; try { bewaard = (await venster.bewaard()) === true; } catch (e) { bewaard = false; }
@@ -420,11 +424,14 @@ function verkeerMaak(keuze) {
         continue;
       }
       if (plan.stap !== 'bestand' && plan.stap !== 'teller') return eind('mislukt');
-      const uit = plan.stap === 'bestand' ? await maakBestand(p, plan) : await schrijfWijzer(p, plan);
+      // AY4: bij aanmaken gaat de teller met een lege eTag (alleen aanmaken) in plaats van die van het plan
+      const aanmaken = plan.stap === 'teller' && wijzerStand === 'aanmaken';
+      const uit = plan.stap === 'bestand' ? await maakBestand(p, plan) : await schrijfWijzer(p, aanmaken ? Object.assign({}, plan, { etag: '' }) : plan);
+      if (aanmaken && uit.uitkomst !== 'mislukt') wijzerStand = '';
       const antwoord = Object.assign(plan.stap === 'bestand' ? { soort: 'bestand', profiel: p, nr: plan.nr } : { soort: 'teller', profiel: p }, uit);
       try { await venster.doe(tt => toestel.toestelVerstuurd(tt, antwoord)); } catch (e) { if (!baas()) return eind('baas'); throw e; }
       if (plan.stap === 'bestand' && (uit.uitkomst === 'gemaakt' || uit.uitkomst === 'gelijk')) bestandAangekomen = true;
-      if (uit.uitkomst === 'mislukt') { if (plan.stap === 'teller' && wijzerWeg) reden = 'wijzer'; /* de reden vervangt wat er stond, zoals klok */ return eind(wachten() ? 'wacht' : 'mislukt'); }
+      if (uit.uitkomst === 'mislukt') { if (plan.stap === 'teller' && wijzerWeg) { wijzerStand = 'vermist'; return eind('ophalen'); } /* AY2: vermist: eerst kijkt een ophaalronde */ return eind(wachten() ? 'wacht' : 'mislukt'); }
       // een teller met uitkomst gezet waarna de meting niet vers is: mislukt, met reden netwerk als het antwoord traag was
       // en anders storing (OneDrive gaf geen tijd; niet blijven schrijven)
       if (plan.stap === 'teller' && uit.uitkomst === 'gezet' && !isVers()) { meld(traagNu ? 'netwerk' : 'storing'); return eind('mislukt'); }
@@ -447,6 +454,12 @@ function verkeerMaak(keuze) {
     const lijst = await leesLijst();
     if (lijst === MISLUKT) return eind(wachten() ? 'wacht' : 'lijst');
     if (!baas()) return eind('baas');
+    // AY3: de ophaalronde kijkt: staat de eigen wijzer in de lijst, dan was het een hapering; anders zegt de eigen logmap aanmaken of weg
+    if (wijzerStand !== '') {
+      const eigen = toestel.toestelStaat(venster.staat().toestel).profiel;
+      if (lijst.some(e => e.naam === eigen + '.json')) wijzerStand = '';
+      else { const nrs = await leesLogmapBesluit(eigen); if (nrs !== MISLUKT) wijzerStand = nrs.size > 0 ? 'aanmaken' : 'weg'; }
+    }
     // stap 4: de wijzers
     // versie 6.50: de eerste ronde leest alle wijzers: zolang dat nog niet gedaan is, is de vraaglijst de lijst met voor
     // elke regel etag = 'alles ' + zijn eTag (een eTag die het toestel niet kent); daarna de lijst zelf
@@ -507,7 +520,7 @@ function verkeerMaak(keuze) {
   const herstelRonde = toch => vraag('herstel', () => herstelRondeKern(toch)); // RAAD 367: loopt of wacht er al een herstelronde, dan krijgt de aanroeper die belofte (met de toch van toen)
   const nietVers = () => { meting = null; };
   const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null || lopend.herstel !== null;
-  const staat = () => Object.freeze({ bezig: isBezig(), wachtTot, vers: isVers() });
+  const staat = () => Object.freeze({ bezig: isBezig(), wachtTot, vers: isVers(), wijzer: wijzerStand });
   const isBaas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } };
   // AV1: klaarzetten: is het venster de baas en zegt het plan de stap bestand, dan de vorm maken en onthouden: true
   async function klaarzetten() {
@@ -524,6 +537,7 @@ function verkeerMaak(keuze) {
     if (isBezig()) return zonder('bezig');
     if (nu() < wachtTot) return zonder('wacht');
     if (!allesGelezen) return zonder('ophalen');
+    if (wijzerStand !== '') return zonder('niets'); // AY4
     const t = venster.staat().toestel, plan = toestel.toestelVerstuurPlan(t, { klok: nu(), vers: isVers() });
     if (!isObject(plan) || plan.stap !== 'bestand' || !isTekst(plan.teller)) return zonder('niets');
     if (!heeftVorm(plan)) return zonder('niets');
@@ -541,7 +555,7 @@ function verkeerMaak(keuze) {
       let eindWijzer = null;
       try { await venster.doe(tt => toestel.toestelVerstuurd(tt, Object.assign({ soort: 'teller', profiel: p }, uw))); } catch (e) { if (!isBaas()) eindWijzer = 'baas'; else throw e; }
       if (eindWijzer === null) {
-        if (uw.uitkomst === 'mislukt') { if (wijzerWeg) reden = 'wijzer'; eindWijzer = wachten() ? 'wacht' : 'mislukt'; }
+        if (uw.uitkomst === 'mislukt') { if (wijzerWeg) { wijzerStand = 'vermist'; eindWijzer = 'ophalen'; } /* AY2 */ else eindWijzer = wachten() ? 'wacht' : 'mislukt'; }
         else if (uw.uitkomst === 'gezet' && !isVers()) { meld(traagNu ? 'netwerk' : 'storing'); eindWijzer = 'mislukt'; }
       }
       return eind(eindBestand || eindWijzer || 'klaar');
@@ -654,7 +668,7 @@ function verkeerRitme(keuze) {
   }
   // AV8: de seintjes; elk eindigt met de wekker zetten
   const gewijzigd = () => { if (!werk) { werk = true; werkSinds = nu(); } tikken++; zetWekker(); };
-  const terug = () => { if (gestopt === 'baas') gestopt = ''; if (nu() - begin.ophaal >= RITME_TERUG) wilOphalen = true; if (!werk) { werk = true; werkSinds = nu(); } zetWekker(); }; // 6.67: er kan werk wachten van een vorige keer (tikken verandert niet)
+  const terug = () => { if (gestopt === 'baas') gestopt = ''; if (stil === 'wijzer') stil = ''; /* AY5: dan kijkt het verkeer opnieuw */ if (nu() - begin.ophaal >= RITME_TERUG) wilOphalen = true; if (!werk) { werk = true; werkSinds = nu(); } zetWekker(); }; // 6.67: er kan werk wachten van een vorige keer (tikken verandert niet)
   const verborgen = () => {
     if (!gesloten && gestopt === '' && stil === '' && online() === true) {
       let p; try { p = Promise.resolve(verkeer.verstuurNu()); } catch (e) { p = Promise.resolve(fout); }
