@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor hoofdstuk AT van de regeltabel (versie 6.55): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor hoofdstuk AT van de regeltabel (versie 6.56): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -93,7 +93,9 @@ function verkeerMaak(keuze) {
   // het lijf meteen gelezen (`lees` is 'json' of 'arrayBuffer'); mislukt dat of gaat de wekker eerst af, dan is het hele
   // verzoek mislukt. Bij een andere status wordt het lijf niet gelezen.
   const verzoek = (pad, lees) => verzoekMet(() => haal(pad, { method: 'GET', cache: 'no-store' }), lees);
-  async function verzoekMet(begin, lees) {
+  // AT14 (versie 6.56): voor een antwoord van download (`vanDownload`) is elke status behalve 200, 429 en 503 (ook 401, 403
+  // en 404) mislukt met reden storing: het adres is verlopen, de volgende ronde vraagt een nieuw
+  async function verzoekMet(begin, lees, vanDownload) {
     const gelezen = await metWekker(async () => {
       const a = await begin();
       if (a !== null && typeof a === 'object' && a.status === 200) return { a, lijf: await a[lees]() };
@@ -104,7 +106,7 @@ function verkeerMaak(keuze) {
     if (antwoord !== null && typeof antwoord === 'object' && antwoord.status === 200) return { status: 200, lijf: gelezen.lijf };
     // RAAD 308: een antwoord dat geen object met een status is, telt als mislukt
     if (antwoord === null || typeof antwoord !== 'object') { meld('netwerk'); return MISLUKT; } // RAAD 326: iets dat geen antwoord is, telt als "er kwam geen antwoord"
-    if (antwoord.status === 404) return { status: 404 };
+    if (antwoord.status === 404 && !vanDownload) return { status: 404 };
     if (antwoord.status === 429 || antwoord.status === 503) {
       let kop = null;
       try { kop = antwoord.headers.get('Retry-After'); } catch (e) { kop = null; } // RAAD 309: geen headers of een get die gooit: de kop ontbreekt
@@ -115,7 +117,7 @@ function verkeerMaak(keuze) {
       wachtTot = Math.max(wachtTot, nu() + wacht);
       return MISLUKT; // een 429 of 503 geeft geen reden
     }
-    meld(antwoord.status === 401 || antwoord.status === 403 ? 'toegang' : 'storing');
+    meld(!vanDownload && (antwoord.status === 401 || antwoord.status === 403) ? 'toegang' : 'storing');
     return MISLUKT;
   }
 
@@ -171,7 +173,7 @@ function verkeerMaak(keuze) {
     const gemaakt = Date.parse(j.createdDateTime);
     if (!Number.isFinite(gemaakt)) { meld('storing'); return MISLUKT; }
     const adres = adresVan(j), grootte = Number.isSafeInteger(j.size) && j.size > 0 ? j.size : 0;
-    const inhoud = adres !== null ? await verzoekMet(() => download(adres, grootte), 'arrayBuffer') : await verzoek(pad + ':/content', 'arrayBuffer');
+    const inhoud = adres !== null ? await verzoekMet(() => download(adres, grootte), 'arrayBuffer', true) : await verzoek(pad + ':/content', 'arrayBuffer');
     if (inhoud === MISLUKT || inhoud.status !== 200) return MISLUKT;
     const o = await verkeerOntleed(inhoud.lijf);
     return { profiel: b.profiel, nr: b.nr, gemaakt, bestand: o.bestand, hashKlopt: o.hashKlopt };

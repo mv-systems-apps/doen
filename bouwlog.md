@@ -3130,3 +3130,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   venster, de functies van het toestel) en gooit anders meteen; een wekker die geen functie teruggeeft laat de
   ronde met een fout eindigen in plaats van te hangen. K4: een variabele in de ronde heette net als de functie
   erboven; hernoemd. Tests: verkeer 12 controles; mutanten 126, allemaal gevangen (maatstaf van mutaties.py).
+- K2 en K3 van de nacontrole (keuze A): een downloadadres dat weigert of niets meer heeft (401, 403, 404) is een
+  verlopen adres en heet storing, niet toegang; de volgende ronde vraagt een nieuw adres. Mutanten 129, de
+  geraakte opnieuw gedraaid en gevangen. Daarmee is de nacontrole van review 37 afgehandeld.
