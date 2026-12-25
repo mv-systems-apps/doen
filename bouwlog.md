@@ -3027,3 +3027,31 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Wat er apart staat blijft na het wisselen in het geheugen hetzelfde als na opnieuw laden.
 - Tests: opslag-tests 44 controles (erbij: noem en een nieuw met voort over het wisselen heen; het bekende
   geval van besluit 22 ligt vast).
+
+## 18kh — 1352969-002: herstel (OneDrive stap 5a, deel 4) (25 dec)
+- De nacontrole van review 35 (review-35b.md): alles dicht. De regel van besluit 22 (een gelijke andere versie
+  niet tonen, en bij bewaren ook de verborgen versies noemen) blijkt al in de kern te zitten, met tests; stap D
+  hoeft hem alleen te gebruiken. Eén geval dekt hij niet (verder getypt vóór de dubbele versie binnen was):
+  bekend, één tik voor de gebruiker.
+- Besloten door de eigenaar (besluit 23): herstel gaat vanzelf. Een beschadigd bestand van een ander toestel
+  wordt niet opnieuw gestuurd; de uitweg is de basis (stap 5c). Het plan vervalt op dat punt.
+- Herstel (AR17) is opnieuw beginnen als een nieuw toestel dat zijn onverstuurde werk meeneemt: toestelLaad met
+  herstel. Een nieuwe id; de kopie van de items en gelezen leeg; wachtend werk dat leest gaat mee; wat niet
+  leest gaat letterlijk opzij (een nieuw vak; het houdt niets tegen). Werkt ook als de staat niet klopt.
+- Het plan zegt herstel zodra er iets apart staat en er geen bestand meer klaarstaat. De stap gestopt bestaat
+  niet meer.
+- De klok die niet kan (AR18): bij een tijdmeting krijgt een wachtende regel met een klok na nu de klok van nu.
+  Daarmee telt de meting weer (de toezegging uit 18kc).
+- De teller van de oude id gaat bij herstel naar het laatste bestand dat er staat, ook omlaag en ook als er nog
+  geen teller was (de andere toezegging). Dat laatste vond ik met de eigen wilde proef: een bestand zonder
+  teller werd door niemand gelezen.
+- De opslag heeft een vak opzij erbij; de versie van de database is 3.
+- De nabouwer vond een gezocht geval: regels die bij de meting dezelfde klok krijgen, krijgen opvolgende
+  sleutels en kunnen zo net boven de hoogste hlc uitkomen; het toestel kon dan zijn beeld niet meer maken. Ik
+  had de proef die dat ving eerder in deze stap weggehaald als overbodig; dat was fout. Hij staat terug, met een
+  test en twee mutanten.
+- De referentie (referentie-bb, zelftest 553 goed) en de kern geven overal hetzelfde. Eén verschil in lezing dat
+  geen test raakt: de nabouwer neemt bij de proef op de sleutels de laatsteEigen van de staat, de kern die van
+  na het bevestigen van het bestand. Het scheelt alleen bij een verzegeld bestand met sleutels vlak onder de
+  hoogste hlc, en dan staat het toestel hoe dan ook op de noodrem.
+- Tests: opslag 47, schil 19. Mutanten: toestel 394, schil 96, allemaal gevangen.

@@ -2073,7 +2073,7 @@ function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxHandelingen, maxTe
 // Een toestel van deze laag is een gewoon object dat de functies hieronder bijwerken. In het geheugen: de staat, de
 // stand (uit de stukken en de laag, een Map zoals `stand` hem geeft), de wachtrij (ruw, in de vaste vorm), het
 // verzegelde bestand en het aantal dat apart staat. Fouten komen terug als { fout, oorzaak }; er wordt niet gegooid.
-const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart'];
+const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart', 'opzij'];
 const AR_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 // versie 6.39: de staat mag ook wijzerNr, wijzerEtag en gestopt hebben; in een opdracht staan ze na bestandNr, in deze volgorde
 const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']); // versie 6.42: gestoptReden erbij
@@ -2081,8 +2081,9 @@ const arToestellen = new WeakSet();
 function arStandKopie(stand) { const uit = new Map(); for (const [id, rec] of stand) uit.set(id, recordUitVorm(vormVan(rec))); return uit; }
 // AR2: de vaste volgorde van zet en weg: op vak; binnen staat de volgorde van AR1; binnen wachtrij oplopend op nr als
 // getal (RAAD 270: een sleutel die geen getal is komt daarna, oplopend als tekst); verder oplopend op sleutel als tekst.
+const AR_VAKKEN_ORDE = AR_VAKKEN; // toestelVakken noemt ook opzij (versie 6.45, na RAAD 299)
 function arVolgorde(a, b) {
-  const va = AR_VAKKEN.indexOf(a[0]), vb = AR_VAKKEN.indexOf(b[0]);
+  const va = AR_VAKKEN_ORDE.indexOf(a[0]), vb = AR_VAKKEN_ORDE.indexOf(b[0]);
   if (va !== vb) return va - vb;
   if (a[0] === 'staat') return AR_STAAT_VOLGORDE.indexOf(a[1]) - AR_STAAT_VOLGORDE.indexOf(b[1]);
   if (a[0] === 'wachtrij') {
@@ -2123,10 +2124,66 @@ function arBeeld(t) {
   for (const h of hs.hs) { const r = leesElement(h, t.staat.profiel); if (r.t === 'geldt') pasToe(S, r); }
   return S;
 }
+function arStaatKlopt(s) {
+  const hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX, nat0 = x => isGeheel(x) && x >= 0;
+  if (!isGewoonObject(s) || !AR_STAAT.every(n => heeftEigen(s, n))) return false;
+  if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag)) || (heeftEigen(s, 'gestoptReden') && !isTekst(s.gestoptReden))) return false;
+  return !(!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster));
+}
+// AR17 (versie 6.45): herstel: het toestel begint opnieuw als een nieuw toestel dat zijn onverstuurde werk meeneemt
+function arHerstel(inhoud, keuze) {
+  if (keuze.lezen === true || !(isTekst(keuze.venster) && keuze.venster !== '') || !isGeheel(keuze.klok) || keuze.klok < 0) throw fout('gebruik', 'toestelLaad: herstel met lezen, zonder kenmerk van het venster of zonder klok');
+  const paren = x => Array.isArray(x) && x.every(p => Array.isArray(p) && p.length === 2);
+  if (!paren(inhoud.stukken) || !paren(inhoud.laag) || !paren(inhoud.wachtrij) || !paren(inhoud.gelezen) || !Array.isArray(inhoud.apart) || (inhoud.opzij !== undefined && !Array.isArray(inhoud.opzij)) || (inhoud.apartVol !== undefined && !paren(inhoud.apartVol))) throw fout('gebruik', 'toestelLaad: de inhoud heeft niet de vorm van AR1');
+  const geen = reden => ({ toestel: null, reden, apart: [], schrijf: null, opzij: [] });
+  const s = inhoud.staat, klopt = arStaatKlopt(s), naar = keuze.profiel;
+  if (!profielGeldig(naar) || (klopt && s.profiel === naar)) return geen('staat');
+  const heeftVerzegeld = inhoud.verzegeld !== null && inhoud.verzegeld !== undefined;
+  if (klopt && heeftVerzegeld && arVerzegeldLees(inhoud.verzegeld, s) !== null) return geen('verzegeld');
+  // de oude staat, voor zover bruikbaar
+  const o = isGewoonObject(s) ? s : {}, eig = n => heeftEigen(o, n) ? o[n] : undefined, hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX;
+  const beurt = isGeheel(eig('beurt')) && eig('beurt') >= 0 ? eig('beurt') : 0, laatsteEigen = hlc0(eig('laatsteEigen')) ? eig('laatsteEigen') : 0, gezienOud = hlc0(eig('gezien')) ? eig('gezien') : 0;
+  const correctie = isGeheel(eig('correctie')) ? eig('correctie') : 0, volgendOud = isGeheel(eig('volgend')) && eig('volgend') >= 1 ? eig('volgend') : 1;
+  const volgend = Math.max(volgendOud, 1 + Math.max(0, ...inhoud.wachtrij.map(p => p[0]).filter(k => isGeheel(k) && k >= 1)));
+  const staat = { beurt: beurt + 1, venster: keuze.venster, profiel: naar, laatsteEigen, correctie, gezien: Math.max(gezienOud, laatsteEigen), volgend, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
+  const opzij = [], zet = AR_STAAT_VOLGORDE.map(n => ['staat', n, staat[n]]), weg = [];
+  // de wachtrij: de paren op nr zoals in AR3; gezien omhoog tot de oude laatsteEigen, klok omlaag tot de klok van de aanroep
+  const isNr = k => typeof k === 'number' && !Number.isNaN(k);
+  const gesorteerd = inhoud.wachtrij.filter(p => isNr(p[0])).sort((a, b) => a[0] - b[0]).concat(inhoud.wachtrij.filter(p => !isNr(p[0])));
+  let vanaf = gesorteerd.findIndex(p => { try { return !isGewoonObject(p[1]) || p[1].nr !== p[0]; } catch (e) { return true; } }), redenOpzij = 'sleutel';
+  if (vanaf < 0) vanaf = gesorteerd.length;
+  const aangepast = gesorteerd.slice(0, vanaf).map(p => { const r = p[1], meer = {}; if (isGeheel(r.gezien)) meer.gezien = Math.max(r.gezien, laatsteEigen); if (isGeheel(r.klok)) meer.klok = Math.min(r.klok, keuze.klok); return Object.assign({}, r, meer); });
+  let lees; try { lees = wachtrijLees(naar, { volgend, regels: aangepast }, laatsteEigen); } catch (e) { lees = { goed: false }; }
+  let wachtrij = { volgend, regels: [] };
+  if (!lees.goed) { vanaf = 0; redenOpzij = 'vorm'; }
+  else { wachtrij = { volgend: lees.volgend, regels: lees.regels }; if (lees.apart !== null) { vanaf = lees.apart.plek; redenOpzij = lees.apart.reden; wachtrij.regels = lees.regels.slice(0, vanaf); } }
+  if (vanaf < gesorteerd.length) opzij.push([beurt + ':wachtrij:' + gesorteerd[vanaf][0], { reden: redenOpzij, ruw: gesorteerd.slice(vanaf).map(p => p[1]) }]);
+  for (let i = 0; i < vanaf; i++) if (JSON.stringify(wachtrij.regels[i]) !== JSON.stringify(gesorteerd[i][1])) zet.push(['wachtrij', gesorteerd[i][0], wachtrij.regels[i]]);
+  for (const p of gesorteerd.slice(vanaf)) weg.push(['wachtrij', p[0]]);
+  // een verzegeld bestand (dat niet klopt, of bij een staat die niet klopt): opzij zoals het er stond
+  if (heeftVerzegeld) { opzij.push([beurt + ':verzegeld', inhoud.verzegeld]); weg.push(['verzegeld', 'bestand']); }
+  // wat er apart stond: onverstuurd werk (wachtrij: en verzegeld:) gaat opzij; alle sleutels van apart weg
+  const vol = new Map(inhoud.apartVol || []);
+  for (const sleutel of inhoud.apart) {
+    if (isTekst(sleutel) && (sleutel.startsWith('wachtrij:') || sleutel.startsWith('verzegeld:'))) { if (!vol.has(sleutel)) throw fout('gebruik', 'toestelLaad: herstel zonder de waarde van ' + sleutel + ' in apartVol'); opzij.push([beurt + ':' + sleutel, vol.get(sleutel)]); }
+    weg.push(['apart', sleutel]);
+  }
+  // leeg: stukken, laag en gelezen
+  for (const p of inhoud.stukken) weg.push(['stukken', p[0]]);
+  for (const p of inhoud.laag) weg.push(['laag', p[0]]);
+  for (const p of inhoud.gelezen) weg.push(['gelezen', p[0]]);
+  for (const [sleutel, waarde] of opzij) zet.push(['opzij', sleutel, waarde]);
+  const toestel = { baas: true, staat, stand: new Map(), wachtrij, verzegeld: null, gelezen: new Map(), vast: new Set(), apartSleutels: new Set(), apartAantal: 0, opzijSleutels: new Set((inhoud.opzij || []).concat(opzij.map(p => p[0]))) };
+  arBeeld(toestel);
+  opzij.sort((a, b) => opTekst(a[0], b[0]));
+  arToestellen.add(toestel);
+  return { toestel, reden: '', apart: [], schrijf: arSchrijf(beurt, null, zet, weg), opzij: diepVries(opzij.map(p => [p[0], p[1]])) };
+}
 function toestelLaad(inhoud, keuze) {
   return alsUitkomst(() => {
     // RAAD 271: een inhoud of keuze die de vorm van AR1 en AR3 niet heeft, is een fout van de schil: gebruik
     if (!isGewoonObject(inhoud) || !isGewoonObject(keuze) || (keuze.lezen !== true && keuze.lezen !== false && keuze.lezen !== undefined)) throw fout('gebruik', 'toestelLaad: geen inhoud of geen keuze');
+    if (keuze.herstel === true) return arHerstel(inhoud, keuze);
     const niets = { toestel: null, reden: 'staat', apart: [], schrijf: null };
     // de staat
     let staat, leeg = false;
@@ -2196,7 +2253,7 @@ function toestelLaad(inhoud, keuze) {
     const lezen = keuze.lezen === true;
     // het aantal dat apart staat: de verschillende sleutels van AR1 samen met die van dit laden
     const stond = new Set(inhoud.apart);
-    const toestel = { baas: !lezen, staat, stand, wachtrij, verzegeld, gelezen, vast: new Set(), apartSleutels: new Set(inhoud.apart.concat(apart.map(a => a[0]))), apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
+    const toestel = { baas: !lezen, staat, stand, wachtrij, verzegeld, gelezen, vast: new Set(), opzijSleutels: new Set(Array.isArray(inhoud.opzij) ? inhoud.opzij : []), apartSleutels: new Set(inhoud.apart.concat(apart.map(a => a[0]))), apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
     if (!lezen) { toestel.staat.beurt = staat.beurt + 1; toestel.staat.venster = keuze.venster; }
     arBeeld(toestel); // het beeld moet te maken zijn (een fout van de kern gaat ongewijzigd door)
     apart.sort((a, b) => opTekst(a[0], b[0]));
@@ -2384,9 +2441,10 @@ function toestelVerstuurPlan(toestel, nu) {
       return Object.freeze({ stap: 'nieuweId', reden, nr: s.gestopt, oud: s.profiel, vanaf: Math.max(0, toestel.verzegeld !== null ? s.bestandNr - 1 : bevestigd) + 1 });
     }
     if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr), etag: s.wijzerEtag });
+    // versie 6.45, stap 2b: er staat iets apart: de schil herstelt vanzelf (AR17); de stap gestopt bestaat niet meer
+    if (toestel.apartAantal > 0) return Object.freeze({ stap: 'herstel' });
     if (s.wijzerNr < bevestigd) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
     if (toestel.wachtrij.regels.length === 0) return Object.freeze({ stap: 'niets' });
-    if (toestel.apartAantal > 0) return Object.freeze({ stap: 'gestopt', reden: 'apart' });
     if (nu.vers !== true) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
     return Object.freeze({ stap: 'samenstel', tijdOneDrive: nu.klok + s.correctie });
   });
@@ -2406,8 +2464,24 @@ function toestelVerstuurd(toestel, antwoord) {
     // van 0 tot en met de hoogste hlc zijn; en hij telt ook niet als de kern met de nieuwe correctie de sleutels van wat
     // wacht niet kan maken. Dat wordt hier eerst geprobeerd, vóór er iets verandert: er wordt nooit gegooid om de meting.
     let meting = (uitkomst === 'gemaakt' || uitkomst === 'gezet') && tijd(antwoord.tijdOneDrive) && tijd(antwoord.klok) ? antwoord.tijdOneDrive - antwoord.klok : null;
-    if (meting !== null && meting !== s.correctie && wachtrijHandelingen(s.profiel, toestel.wachtrij, { correctie: meting, laatsteEigen: s.laatsteEigen }).fout) meting = null;
-    const metCorrectie = zet => { if (meting === null || meting === s.correctie) return; zet.push(['staat', 'correctie', meting]); };
+    // AR18 (versie 6.45): eerst krijgt elke regel met een klok boven de klok van het antwoord die klok (opnieuw gelezen met
+    // wachtrijLees); daarna wordt de meting geprobeerd op die wachtrij. Telt de meting, dan worden de veranderde regels
+    // gezet in dezelfde opdracht; anders verandert er niets aan de regels. RAAD 300: lezen de regels met de lagere klok
+    // niet, dan wordt de meting geprobeerd op de wachtrij zoals hij was.
+    // Lezen de regels met de lagere klok niet, dan telt de meting niet en verandert er niets. De proef "kan de kern de
+    // sleutels maken" is vervallen (na AR18 komt geen sleutel boven de tijd van OneDrive uit).
+    let wachtrijNa = toestel.wachtrij; const regelZet = [];
+    if (meting !== null && toestel.wachtrij.regels.some(r => r.klok > antwoord.klok)) {
+      const regels = toestel.wachtrij.regels.map(r => r.klok > antwoord.klok ? Object.assign({}, r, { klok: antwoord.klok }) : r);
+      let l = null; try { l = wachtrijLees(s.profiel, { volgend: toestel.wachtrij.volgend, regels }, s.laatsteEigen); } catch (e) { l = null; }
+      if (l !== null && l.goed && l.apart === null && l.regels.length === regels.length) { wachtrijNa = { volgend: l.volgend, regels: l.regels }; l.regels.forEach((r, k) => { if (JSON.stringify(r) !== JSON.stringify(toestel.wachtrij.regels[k])) regelZet.push(['wachtrij', r.nr, r]); }); }
+      else meting = null;
+    }
+    // AR14 (bijgewerkt): kan de kern met de nieuwe correctie geen sleutels maken voor wat dan wacht (regels met dezelfde
+    // klok krijgen opvolgende sleutels en kunnen net boven de hoogste hlc uitkomen), dan telt de meting ook niet
+    if (meting !== null && wachtrijHandelingen(s.profiel, wachtrijNa, { correctie: meting, laatsteEigen: s.laatsteEigen }).fout) meting = null;
+    // metCorrectie zet de correctie (als hij verandert) en de regels van AR18 in de opdracht en in het geheugen
+    const metCorrectie = zet => { if (meting === null) return; if (meting !== s.correctie) { zet.push(['staat', 'correctie', meting]); s.correctie = meting; } for (const e of regelZet) zet.push(e); toestel.wachtrij = wachtrijNa; };
     if (antwoord.soort === 'bestand') {
       if (!isGeheel(antwoord.nr) || !['gemaakt', 'gelijk', 'anders', 'mislukt'].includes(uitkomst)) throw fout('gebruik', 'toestelVerstuurd: het antwoord op een bestand klopt niet');
       if (anderProfiel) return Object.freeze({ schrijf: null });
@@ -2418,7 +2492,7 @@ function toestelVerstuurd(toestel, antwoord) {
       // gemaakt en gelijk: wat toestelBevestigd doet; bij gemaakt met de meting, in dezelfde opdracht
       const zet = []; metCorrectie(zet);
       const gewijzigd = arRonde(toestel.stand, leesBestand(JSON.parse(toestel.verzegeld.tekst)).geldig);
-      toestel.verzegeld = null; if (zet.length) s.correctie = meting;
+      toestel.verzegeld = null;
       for (const id of gewijzigd) zet.push(['laag', id, vormVan(toestel.stand.get(id))]);
       return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, [['verzegeld', 'bestand']]) });
     }
@@ -2438,7 +2512,7 @@ function toestelVerstuurd(toestel, antwoord) {
       return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zetG, []) });
     }
     if (!nat(antwoord.nr) || antwoord.nr > s.bestandNr || !isTekst(antwoord.etag)) throw fout('gebruik', 'toestelVerstuurd: nr of etag van de teller klopt niet');
-    const zet = []; metCorrectie(zet); if (zet.length) s.correctie = meting;
+    const zet = []; metCorrectie(zet);
     // versie 6.40: wijzerNr wordt het hoogste van wat er stond en het nr van het antwoord (een laat antwoord zet hem niet terug)
     if (antwoord.nr > s.wijzerNr) { s.wijzerNr = antwoord.nr; zet.push(['staat', 'wijzerNr', s.wijzerNr]); }
     if (s.wijzerEtag !== antwoord.etag) { s.wijzerEtag = antwoord.etag; zet.push(['staat', 'wijzerEtag', s.wijzerEtag]); }
@@ -2530,7 +2604,7 @@ function toestelStaat(toestel) {
     // versie 6.40: wacht er iets, dan minstens 1 (0 betekent altijd: er wacht niets)
     const ruwSinds = toestel.verzegeld !== null ? JSON.parse(toestel.verzegeld.tekst).hs[0].h : n > 0 ? toestel.wachtrij.regels[0].klok + toestel.staat.correctie : 0;
     const wachtSinds = toestel.verzegeld !== null || n > 0 ? Math.max(1, ruwSinds) : 0;
-    return Object.freeze({ baas: toestel.baas, beurt: toestel.staat.beurt, profiel: toestel.staat.profiel, wachtend: n, veel: n >= 2000, verzegeld: toestel.verzegeld !== null, apart: toestel.apartAantal, gestopt: toestel.staat.gestopt > 0, wachtSinds });
+    return Object.freeze({ baas: toestel.baas, beurt: toestel.staat.beurt, profiel: toestel.staat.profiel, wachtend: n, veel: n >= 2000, verzegeld: toestel.verzegeld !== null, apart: toestel.apartAantal, gestopt: toestel.staat.gestopt > 0, wachtSinds, opzij: toestel.opzijSleutels ? toestel.opzijSleutels.size : 0 });
   });
 }
 // AR9: toestelBeeld. De kern geeft { stand, laag }; deze referentie heeft geen laag-object en geeft losse kopieën:
