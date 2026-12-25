@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jFsXIPMT9VMtoG/qbgkDz70+RnRD7CYSUoE4w0+CEkI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZymZc2Nl8Qi/OpvZhzp3ZYXoES7DeU28fEgKZdmx/Ek='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,6 +32,7 @@
   <button id="k5w" type="button" disabled>A5 · Wachten (dit toestel kijkt)</button>
   <button id="k5s" type="button" disabled>A5 · Schrijven (ander toestel)</button>
   <button id="k7" type="button" disabled>A7 · Klaarzetten</button>
+  <button id="k8" type="button" disabled>A8 · Schrijven op nummer</button>
   <button id="kopie" type="button" disabled>Kopiëren</button>
   <button id="ruim" type="button" disabled>Opruimen</button>
 </div>
@@ -189,6 +190,20 @@ async function a6() {
   }
   zet(6, 'A6 · Een weggegooid bestand is weg', oordeel(uit.every((u) => /^204: bij naam 404[^,]*, inhoud 404, uit de lijst meteen$/.test(u))), uit.join(' · '));
 }
+/* A8. Schrijven op het vaste nummer (id) van een bestand in plaats van op naam: weigert OneDrive als het bestand weg is? */
+async function a8() {
+  const naam = 'a8-' + RUN + '-' + willekeurig() + '.txt', opNr = (id, tekst, etag) => g('PUT', '/me/drive/items/' + id + '/content', { tekst, kop: etag === undefined ? {} : { 'If-Match': etag } });
+  const m = await maken(naam, 'een'), j = await m.json().catch(() => ({})), id = j.id || '';
+  if (!id) { zet(8, 'A8 · Schrijven op het nummer van een bestand', 'anders', 'maken ' + m.status + ', geen nummer in het antwoord'); return; }
+  const g1 = await opNr(id, 'twee', j.eTag), j1 = g1.status < 400 ? await g1.json().catch(() => ({})) : {}, goed = await foutcode(g1), fout = await foutcode(await opNr(id, 'drie', j.eTag));
+  const lees = await g('GET', '/me/drive/items/' + id + '?$select=id,eTag'), weg = await g('DELETE', MAP + '/' + naam);
+  const metVw = await foutcode(await opNr(id, 'vier', j1.eTag || j.eTag)), zonderVw = await foutcode(await opNr(id, 'vijf')), bijNaam = await foutcode((await kenmerk(naam, 'eTag')).r), leesNr = await foutcode(await g('GET', '/me/drive/items/' + id + '?$select=id'));
+  const n = await maken(naam, 'zes'), jn = await n.json().catch(() => ({})), oudNa = await foutcode(await opNr(id, 'zeven', j1.eTag || j.eTag)), nieuwNr = jn.id ? await foutcode(await opNr(jn.id, 'acht', jn.eTag)) : '(geen nummer)';
+  const geweigerd = (s) => /^4(04|12|10)/.test(s);
+  zet(8, 'A8 · Schrijven op het nummer van een bestand', oordeel(goed === '200' && /^412/.test(fout) && geweigerd(metVw) && geweigerd(zonderVw) && geweigerd(oudNa) && /^404/.test(bijNaam)),
+    'bestaat, goede eTag: ' + goed + (j1.id === id ? '' : ' (ander nummer in het antwoord)') + ' · bestaat, verouderde eTag: ' + fout + ' · lezen op nummer: ' + lees.status + ' · weggegooid (' + weg.status + '), op nummer met eTag: ' + metVw + ' · op nummer zonder eTag: ' + zonderVw + ' · daarna bij naam: ' + bijNaam + ' · lezen op nummer: ' + leesNr +
+    ' · op naam opnieuw gemaakt: ' + n.status + ', ' + (jn.id && jn.id !== id ? 'ander nummer' : 'zelfde nummer') + ' · schrijven op het oude nummer: ' + oudNa + ' · op het nieuwe nummer: ' + nieuwNr);
+}
 /* A7. Drie gewone verzoeken na elkaar bij verbergen (zonder keepalive), zoals een verstuurronde bij wegklikken. */
 let klaar7 = null;
 function a7klaarzetten() {
@@ -208,7 +223,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 /* == Bedienen == */
-const KNOPPEN = ['alles', 'k5w', 'k5s', 'k7', 'kopie', 'ruim'];
+const KNOPPEN = ['alles', 'k5w', 'k5s', 'k7', 'k8', 'kopie', 'ruim'];
 const knoppen = (aan) => { for (const id of KNOPPEN) $(id).disabled = !aan; };
 const klaarTekst = () => 'Klaar. ' + teller.verzoeken + ' verzoeken, ' + teller.geremd + ' keer geremd.';
 async function doe(werk) {
@@ -224,6 +239,7 @@ $('alles').addEventListener('click', () => doe(async () => {
 $('k5w').addEventListener('click', () => doe(a5wachten));
 $('k5s').addEventListener('click', () => doe(a5schrijven));
 $('k7').addEventListener('click', () => doe(async () => a7klaarzetten()));
+$('k8').addEventListener('click', () => doe(a8));
 $('kopie').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(alsTekst()); $('status').textContent = 'Gekopieerd.'; } catch (e) { $('status').textContent = 'Kopiëren lukte niet.'; }
 });

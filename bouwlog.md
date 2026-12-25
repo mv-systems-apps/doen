@@ -3368,3 +3368,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   pagina).
 - Fout 2: het vooraf maken van de map gaf 400; dat is weggehaald, een bestand schrijven maakt de map zelf aan.
 - A3 vraagt elke vorm nu drie keer en kent een vijfde vorm (link vooraan), omdat twee vormen elkaar tegenspraken.
+
+## 18kr — proef.html: de uitslag van deel A en meting A8 erbij (26 dec)
+
+- Deel A is gedraaid op laptop, telefoon op wifi en telefoon op mobiel netwerk; de uitslag staat in
+  onedrive-proef2.md, hoofdstuk 5. Twee aannames klopten niet: schrijven met voorwaarde naar een bestand dat weg
+  is maakt het opnieuw aan (201) in plaats van te weigeren, en de downloadlink komt niet mee zodra $select ook
+  andere velden noemt.
+- Voor de eerste: de eigenaar wil geen app die zelf een briefje weggooit en geen briefje dat er even verkeerd
+  staat. Daarom eerst meten of schrijven op het vaste nummer (id) van een bestand wel geweigerd wordt als het weg
+  is: meting A8, een eigen knop. De rooktest kent nu ook schrijven op nummer, in een weigerende en een
+  toch-aanmakende vorm.
