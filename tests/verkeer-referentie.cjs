@@ -495,7 +495,7 @@ function verkeerRitme(keuze) {
   }
   // AV8: de seintjes; elk eindigt met de wekker zetten
   const gewijzigd = () => { if (!werk) { werk = true; werkSinds = nu(); } tikken++; zetWekker(); };
-  const terug = () => { if (gestopt === 'baas') gestopt = ''; if (nu() - begin.ophaal >= RITME_TERUG) wilOphalen = true; zetWekker(); };
+  const terug = () => { if (gestopt === 'baas') gestopt = ''; if (nu() - begin.ophaal >= RITME_TERUG) wilOphalen = true; if (!werk) { werk = true; werkSinds = nu(); } zetWekker(); }; // 6.67: er kan werk wachten van een vorige keer (tikken verandert niet)
   const verborgen = () => {
     if (!gesloten && gestopt === '' && stil === '' && online() === true) {
       let p; try { p = Promise.resolve(verkeer.verstuurNu()); } catch (e) { p = Promise.resolve(fout); }

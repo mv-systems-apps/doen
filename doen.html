@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-XQqPQt2fbQil3eu/p+flHyyFLLeyD5Bcio6TspbqKs4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-fPtVJP3MqWeNC2scshl5+RllIVLhsE5ESoAZrF+VJKc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6624,9 +6624,12 @@ function verkeerRitme(keuze) {
     if (op === NOOIT) return;
     r.zegAf = wekker(() => { r.zegAf = null; beurt(false); }, Math.max(0, op - nu()));
   }
-  const gewijzigd = () => { if (!r.werk) { r.werk = true; r.werkSinds = nu(); } r.tikken++; zet(); };
-  /* Geopend of teruggekomen: ophalen, behalve als de laatste ophaalronde minder dan 15 tellen geleden begon. */
-  const terug = () => { if (r.gestopt === 'baas') r.gestopt = ''; if (nu() - r.ophaal >= VERKEER_TUSSEN_MS) r.wilOphalen = true; zet(); };
+  const erIsWerk = () => { if (!r.werk) { r.werk = true; r.werkSinds = nu(); } };
+  const gewijzigd = () => { erIsWerk(); r.tikken++; zet(); };
+  /* Geopend of teruggekomen: ophalen, behalve als de laatste ophaalronde minder dan 15 tellen geleden begon. Er kan
+     werk wachten van een vorige keer (de app werd gesloten voor het weg was): een verstuurronde zoekt dat uit, en
+     kost geen verzoek als er niets is. */
+  const terug = () => { if (r.gestopt === 'baas') r.gestopt = ''; if (nu() - r.ophaal >= VERKEER_TUSSEN_MS) r.wilOphalen = true; erIsWerk(); zet(); };
   /* Weggeklikt: wat klaarstaat gaat meteen weg. Stond er niets klaar terwijl er werk wacht (net gewijzigd), dan
      meteen een gewone verstuurronde, zonder de tussenpozen; alleen niet als OneDrive vroeg te wachten of de vorige
      ronde net mislukte. De wekker gaat uit (er komt niets tot je terug bent). */

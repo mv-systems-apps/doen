@@ -3231,3 +3231,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   referentie-bw geeft op alle controles hetzelfde. Tests: de lus met het nagebootste en met het echte
   verkeer (tien minuten storing: zes ophaalrondes in plaats van honderden). Mutanten verkeer 378.
   De overige punten van review 39 worden nog voorgelegd.
+- Review 39 I1 (keuze A): werk van een vorige keer (de app werd gesloten voor het weg was) bleef wachten tot
+  er weer iets gewijzigd werd. Bij openen en terugkomen gaat het ritme er nu van uit dat er werk kan wachten;
+  de verstuurronde die volgt kost geen verzoek als er niets is. Regeltabel 6.67; referentie-bx. De tests van
+  het ritme beginnen nu twintig tellen na het openen, zodat ze nog toetsen wat ze toetsten. Mutanten verkeer 380.
