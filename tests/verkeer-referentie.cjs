@@ -424,7 +424,7 @@ function verkeerMaak(keuze) {
 }
 
 // ---- AV3 tot AV8: het ritme
-const RITME_OPHAAL = 180000, RITME_OPHAAL_MOBIEL = 300000, RITME_WERK = 2000, RITME_VERSTUUR = 15000, RITME_TERUG = 15000, RITME_TUSSEN = 2000;
+const RITME_OPHAAL = 180000, RITME_OPHAAL_MOBIEL = 300000, RITME_WERK = 2000, RITME_VERSTUUR = 15000, RITME_TERUG = 15000, RITME_TUSSEN = 2000, RITME_KLOK_TERUG = 60000;
 const RITME_WACHT = [15000, 30000, 60000, 120000, 240000, 300000], NOOIT = Infinity, NOG_NOOIT = -Infinity;
 function verkeerRitme(keuze) {
   const isF = x => typeof x === 'function';
@@ -438,7 +438,7 @@ function verkeerRitme(keuze) {
   const ja = () => true, nee = () => false;
   const zichtbaar = keuze.zichtbaar !== undefined ? keuze.zichtbaar : ja, online = keuze.online !== undefined ? keuze.online : ja, mobiel = keuze.mobiel !== undefined ? keuze.mobiel : nee;
   // AV4: wat het ritme onthoudt. Het begin van een ronde die er nog nooit was, rekent als min oneindig (AV4, 6.64).
-  let gesloten = false, werk = false, werkSinds = 0, tikken = 0, wilOphalen = false, verder = false, eerstOphalen = false, weerOphalen = 0;
+  let gesloten = false, werk = false, werkSinds = 0, tikken = 0, wilOphalen = false, verder = false, eerstOphalen = false, weerOphalen = 0, gezien = NOG_NOOIT;
   const keer = { ophaal: 0, verstuur: 0 }, tot = { ophaal: 0, verstuur: 0 }, begin = { ophaal: NOG_NOOIT, verstuur: NOG_NOOIT };
   let wachtTot = 0, gestopt = '', stil = '', uitkomst = '', reden = '', inBeurt = false, zegAf = null;
   const staat = () => Object.freeze({ bezig: inBeurt, uitkomst, reden, wachtTot: Math.max(wachtTot, tot.ophaal, tot.verstuur), gestopt, stil, wachtend: werk });
@@ -461,7 +461,8 @@ function verkeerRitme(keuze) {
       if (soort === 'verstuur') { weerOphalen++; if (weerOphalen >= 2) tot.ophaal = nu() + RITME_WACHT[Math.min(weerOphalen - 2, RITME_WACHT.length - 1)]; } }
     else if (uitkomst === 'baas') gestopt = 'baas';
     else if (uitkomst === 'nieuweId' || uitkomst === 'herstel') { nul(); stil = uitkomst; }
-    else if (uitkomst === 'wacht' || uitkomst === 'bezig' || uitkomst === 'niets') { /* verder niets */ }
+    else if (uitkomst === 'wacht') { if (soort === 'ophaal') wilOphalen = true; } // 6.69: opnieuw zodra het wachten om is
+    else if (uitkomst === 'bezig' || uitkomst === 'niets') { /* verder niets */ }
     else if (reden === 'toegang') gestopt = 'toegang';
     else if (reden === 'wijzer') stil = 'wijzer';
     else { tot[soort] = nu() + RITME_WACHT[Math.min(keer[soort], RITME_WACHT.length - 1)]; keer[soort]++; }
@@ -473,6 +474,10 @@ function verkeerRitme(keuze) {
   // AV6: de wekker en een beurt
   function zetWekker() {
     if (zegAf !== null) { const z = zegAf; zegAf = null; try { z(); } catch (e) { /* een afzeggen dat gooit telt niet */ } }
+    // 6.69: de klok nakijken: ging hij meer dan 60000 terug, dan beginnen de tijdstippen opnieuw (keer blijft)
+    const t0 = nu();
+    if (t0 < gezien - RITME_KLOK_TERUG) { begin.ophaal = NOG_NOOIT; begin.verstuur = NOG_NOOIT; werkSinds = t0; tot.ophaal = 0; tot.verstuur = 0; wachtTot = 0; }
+    gezien = t0;
     if (inBeurt || gesloten) return;
     const t = Math.min(tijdOphaal(), tijdVerstuur());
     if (t === NOOIT) return;

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7tBuQIJ7vfECPN+FEY/deZVGtC8cGQFvejQRWUpM5qA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-OYsU3SQVXDaiyOyPrl7Mn2dzfn0xnmtttRtAvSvFBfY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6182,7 +6182,7 @@ const Syncverkeer = (() => {
 const VERKEER_BASIS = '/me/drive/special/approot:/v2/1/', VERKEER_TEGELIJK = 6, VERKEER_PORTIE = 20, VERKEER_INPAK = 4096;
 const VERKEER_PAGINAS = 50, VERKEER_WACHT_MS = 30000, VERKEER_WACHT_MAX = 600000, VERKEER_GRENS_MS = 300000;
 const VERKEER_VERS_MS = 900000, VERKEER_SPRONG_MS = 2000, VERKEER_STAPPEN = 12, VERKEER_METING_MS = 10000;
-const VERKEER_KEEPALIVE = 60000, VERKEER_NA_WIJZIGING_MS = 2000, VERKEER_TUSSEN_MS = 15000, VERKEER_OPHAAL_MS = 180000, VERKEER_OPHAAL_MOBIEL_MS = 300000, VERKEER_MIN_MS = 2000;
+const VERKEER_KEEPALIVE = 60000, VERKEER_NA_WIJZIGING_MS = 2000, VERKEER_TUSSEN_MS = 15000, VERKEER_OPHAAL_MS = 180000, VERKEER_OPHAAL_MOBIEL_MS = 300000, VERKEER_MIN_MS = 2000, VERKEER_KLOK_TERUG_MS = 60000;
 const VERKEER_OPNIEUW_MS = Object.freeze([15000, 30000, 60000, 120000, 240000, 300000]);
 const VERKEER_LINK = '@microsoft.graph.downloadUrl', VERKEER_KENMERKEN = '?$select=createdDateTime,size,' + VERKEER_LINK;
 const verkeerHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -6541,7 +6541,7 @@ function verkeerRitme(keuze) {
   const NOOIT = Infinity;
   /* fout: per soort ronde (o ophalen, v versturen) hoe vaak hij achter elkaar mislukte en tot wanneer er gewacht wordt. */
   const r = { zegAf: null, bezig: false, dicht: false, werk: false, werkSinds: 0, tikken: 0, wilOphalen: false, verder: false, eerstOphalen: false, weerOphalen: 0,
-    fout: { o: { keer: 0, tot: 0 }, v: { keer: 0, tot: 0 } }, wachtTot: 0, gestopt: '', stil: '', ophaal: -NOOIT, verstuur: -NOOIT, uitkomst: '', reden: '' };
+    fout: { o: { keer: 0, tot: 0 }, v: { keer: 0, tot: 0 } }, wachtTot: 0, gestopt: '', stil: '', ophaal: -NOOIT, verstuur: -NOOIT, gezien: -NOOIT, uitkomst: '', reden: '' };
   const staat = () => Object.freeze({ bezig: r.bezig, uitkomst: r.uitkomst, reden: r.reden, wachtTot: Math.max(r.wachtTot, r.fout.o.tot, r.fout.v.tot),
     gestopt: r.gestopt, stil: r.stil, wachtend: r.werk });
   /* Een melding die gooit, raakt het ritme niet. */
@@ -6591,14 +6591,18 @@ function verkeerRitme(keuze) {
     }
     else if (u.uitkomst === 'baas') r.gestopt = 'baas';
     else if (u.uitkomst === 'nieuweId' || u.uitkomst === 'herstel') { goed(); r.stil = u.uitkomst; }
-    else if (u.uitkomst === 'wacht' || u.uitkomst === 'bezig' || u.uitkomst === 'niets') return;
+    else if (u.uitkomst === 'wacht') {
+      /* OneDrive vroeg te wachten: het ophalen komt opnieuw zodra dat om is (het versturen doet dat al via het werk). */
+      if (!versturen) r.wilOphalen = true;
+    } else if (u.uitkomst === 'bezig' || u.uitkomst === 'niets') return;
     else if (r.reden === 'toegang') r.gestopt = 'toegang';
     else if (r.reden === 'wijzer') r.stil = 'wijzer';
     else { f.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(f.keer, VERKEER_OPNIEUW_MS.length - 1)]; f.keer++; }
   }
   const mislukt = () => ({ uitkomst: 'fout', reden: '', wachtTot: 0 });
   /* Een ronde vragen. Wat er ook misgaat (hij gooit, de belofte wordt afgewezen, de uitkomst is geen uitkomst): het
-     heet `fout`, zodat het ritme nooit stilvalt. */
+     heet `fout`, zodat een fout in een ronde het ritme niet stillegt. (Een ronde die nooit terugkomt wel: er komt
+     dan geen tweede naast.) */
   const vraag = (f) => (async () => f())().then((u) => (u && typeof u.uitkomst === 'string' ? u : mislukt()), mislukt);
   const zetKlaar = () => (async () => v.klaarzetten())().catch(() => false);
   /* Wat aan de beurt is, na elkaar: eerst ophalen, dan versturen. Daarna de wekker voor wat volgt.
@@ -6622,10 +6626,18 @@ function verkeerRitme(keuze) {
     meld();
     zet();
   }
+  /* Ging de klok van het apparaat terug (meer dan een minuut), dan ligt wat het ritme onthield in de toekomst en
+     zou dat alles tegenhouden: de tijdstippen beginnen opnieuw. */
+  const kijkKlok = () => {
+    const n = nu();
+    if (n < r.gezien - VERKEER_KLOK_TERUG_MS) { r.ophaal = -NOOIT; r.verstuur = -NOOIT; r.werkSinds = n; r.fout.o.tot = 0; r.fout.v.tot = 0; r.wachtTot = 0; }
+    r.gezien = n;
+  };
   const zegWekkerAf = () => { if (r.zegAf) { r.zegAf(); r.zegAf = null; } };
   /* Eén wekker, voor het eerste dat aan de beurt komt. Loopt er een ronde, dan zet die na afloop de wekker. */
   function zet() {
     zegWekkerAf();
+    kijkKlok();
     if (r.bezig || r.dicht) return;
     const op = Math.min(ophaalOp(), verstuurOp());
     if (op === NOOIT) return;

@@ -3241,3 +3241,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   in. 450 bestanden: drie rondes achter elkaar. Regeltabel 6.68 (AT stap 6, AV7); referentie-by.
   Mutanten verkeer 390.
 - I3 van review 39 (versturen bij wegklikken doet weinig): besloten beide wegen te houden zoals ze zijn.
+- Review 39, de kleine punten. K2: vroeg OneDrive bij het ophalen te wachten, dan komt het ophalen opnieuw
+  zodra dat om is (was: na drie tot vijf minuten). K3: ging de klok van het apparaat meer dan een minuut
+  terug, dan beginnen de tijdstippen van het ritme opnieuw (was: een uur niets). K7: tests voor wat de
+  reviewer niet gevangen zag (verstuurNu in de rij, verder tegenover de wachttijd van OneDrive, aangemeld
+  wist de wachttijden, het begin van de ophaalronde, de bytes van de wijzer bij keepalive, klaarzetten na elke
+  ronde), en het commentaar "valt nooit stil" aangescherpt. K6 genoteerd als eis voor het aansluiten. K1 en
+  K5 bekend en zo gelaten; K4 verviel door I1. Regeltabel 6.69; referentie-bz. Mutanten verkeer 402.
+  Bekend: ging de klok terug terwijl OneDrive vroeg te wachten, dan houdt het verkeer die wachttijd nog aan.
