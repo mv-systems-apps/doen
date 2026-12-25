@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MTbKnVQ8rAAUwblGbdS66ElRPj33I+DqNxEzfwqJDlU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-+MXuYHY/hUop4SdemtVVjTg24k5KoIBrqMOqL3JVADk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6414,6 +6414,7 @@ function verkeerMaak(keuze) {
     if (nu() < s.wachtTot) return uit('wacht');
     if (!s.allesGelezen) return uit('ophalen');
     let hermeten = false;
+    /* Hooguit twaalf stappen. Is de grens bereikt, dan mislukte er niets (er kwam steeds werk bij): 'verder'. */
     for (let stap = 0; stap < VERKEER_STAPPEN; stap++) {
       if (!await k.venster.bewaard() || !baas()) return uit('baas');
       const plan = ST.toestelVerstuurPlan(toestel(), { klok: nu(), vers: vers() }), profiel = ST.toestelStaat(toestel()).profiel;
@@ -6442,7 +6443,7 @@ function verkeerMaak(keuze) {
          is nog steeds geen verse: stoppen, in plaats van de teller te blijven schrijven. */
       if (plan.stap === 'teller' && antwoord.uitkomst === 'gezet' && !vers()) { mis(traag ? 'netwerk' : 'storing'); return uit('mislukt'); }
     }
-    return uit('mislukt');
+    return uit('verder');
   }
   /* Eén ding tegelijk: ophalen en versturen lopen nooit door elkaar; wie iets vraagt terwijl er iets loopt, komt
      erna. Wie hetzelfde vraagt als wat al loopt of wacht, krijgt die uitkomst. */

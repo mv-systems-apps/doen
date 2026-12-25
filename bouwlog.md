@@ -3162,3 +3162,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   of OneDrive daar een nieuw tijdstip bij zet, is nooit gemeten. De teller draagt nu ook de klok van het toestel
   ({"nr":5,"t":...}), zodat de inhoud elke keer anders is. Lezers kijken alleen naar het nr. Een wijziging in
   het toestel (AR13), met een test en vier mutanten (toestel 406).
+- K1 van review 38 (keuze A): na twaalf stappen heette een ronde mislukt terwijl er niets mislukte (wie vlot
+  doortikt, haalt de grens na vier bestanden). Nu heet dat verder: het ritme gaat er meteen op door. Met een
+  test op de grens zelf. Mutanten verkeer 223.

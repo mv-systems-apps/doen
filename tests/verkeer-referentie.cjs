@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.58): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.60): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -283,7 +283,7 @@ function verkeerMaak(keuze) {
       // en anders storing (OneDrive gaf geen tijd; niet blijven schrijven)
       if (plan.stap === 'teller' && uit.uitkomst === 'gezet' && !isVers()) { meld(traagNu ? 'netwerk' : 'storing'); return eind('mislukt'); }
     }
-    return eind('mislukt');
+    return eind('verder'); // versie 6.60: na twaalf keer: er mislukte niets, er kwam steeds werk bij; de aanroeper vraagt meteen een volgende
   }
 
 
