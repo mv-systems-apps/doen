@@ -2076,3 +2076,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Uit de branch sync-logboeken (33fe47b): A1 las een gelukt antwoord twee keer en gaf daardoor geen uitslag; het
   vooraf maken van de map (400) is weg; A3 vraagt elke vorm drie keer. De app en zijn versie zijn niet veranderd.
+
+## proef.html: meting A8 erbij (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (b06eeca): een knop voor meting A8, schrijven op het vaste nummer van een bestand.
+  De app en zijn versie zijn niet veranderd.
