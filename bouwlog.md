@@ -3181,3 +3181,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nu ook de lengte van een lijf van bytes. Een verzoek krijgt hierdoor alleen meer tijd, nooit minder.
 - Een test die de grens nakijkt voor tekst, bytes, geen lijf en een download (in verkeer-tests.cjs, omdat die
   reeks op antwoorden kan wachten), en vier mutanten (verkeer 234).
+- De nacontrole van review 38 (review-38b.md): alles dicht, 0 B, 1 I, 3 K nieuw. I1 was een fout in mijn
+  reparatie van K1: na twaalf stappen heette de ronde altijd verder, ook als hij niets opschoot (de teller
+  telkens geweigerd); het ritme zou dan zonder pauze blijven vragen. Nu alleen verder als er in de ronde een
+  bestand is aangekomen, anders mislukt. Met een test op dat geval. Mutanten verkeer 236.

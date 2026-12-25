@@ -372,12 +372,15 @@ controle('de tijd in het bestand en trage antwoorden (AU4, review 38): een toest
   return uit.join(' | ');
 }, '0 3600000 | klaar t:gezet+3604000,b:gemaakt+3600000,t:gezet+3600000 > klaar 3600000 | klaar t:gezet+3604999,b:gemaakt+3600000,t:gezet+3600000 > klaar 3600000 | mislukt(netwerk) t:gezet > klaar 3600000 | mislukt(netwerk) t:gezet > klaar 3600000 | mislukt(netwerk) t:gezet > klaar 3600000 | mislukt(netwerk) t:gezet > klaar 3600500 | klaar b:gemaakt+3600000,t:gezet > klaar 3600000 | mislukt(netwerk) t:gezet > klaar 3590000 | klaar t:gezet+3600000,b:gemaakt+3600000,t:gezet+3600000 > klaar 3600000');
 
-controle('de grens van een ronde (AU5, review 38 K1): komt er tijdens het versturen steeds werk bij, dan stopt de ronde na twaalf stappen met de uitkomst verder (er mislukte niets); de volgende ronde maakt het af en er gaat niets verloren', async (V) => {
+controle('de grens van een ronde (AU5, review 38 K1): komt er tijdens het versturen steeds werk bij, dan stopt de ronde na twaalf stappen met de uitkomst verder (er mislukte niets); de volgende ronde maakt het af en er gaat niets verloren; kwam er in de twaalf stappen geen bestand aan, dan is de uitkomst mislukt', async (V) => {
   const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'), uit = []; await a.ronde(); await a.tik([nieuw('g00')]); let n = 0;
   d.regels = [async (pad) => { if (pad.startsWith('PUT ') && pad.indexOf('/log/') !== -1) await a.tik([nieuw('g' + String(++n).padStart(2, '0'))]); return null; }]; d.geteld();
   uit.push(await a.verstuur() + ' ' + d.geteld()); d.regels = []; uit.push(await a.verstuur() + ' ' + d.geteld()); await b.ronde(); uit.push(b.aantal() + ' ' + (b.zicht() === a.zicht()) + ' ' + n);
+  /* Schiet de ronde niets op (de teller wordt telkens geweigerd terwijl hij het eigen nr noemt), dan is het na twaalf stappen mislukt en niet verder: anders zou het ritme zonder pauze blijven vragen (review 38b). */
+  await a.tik([nieuw('g99')]); d.nu += 1000000; d.regels = [(pad) => (pad.startsWith('PUT ') && pad.indexOf('/wijzer/') !== -1 ? d.antwoord(412, {}) : null)]; d.geteld(); a.antwoorden.length = 0;
+  uit.push(await a.verstuur() + ' ' + d.geteld() + ' ' + a.antwoorden.filter((x, i, r) => r.indexOf(x) === i).join() + ' ' + a.antwoorden.length); d.regels = []; uit.push(await a.verstuur());
   return uit.join(' | ');
-}, 'verder L0 W0 S4 T4 M0 K0 I0 | klaar L0 W0 S1 T2 M0 K0 I0 | 5 true 4');
+}, 'verder L0 W0 S4 T4 M0 K0 I0 | klaar L0 W0 S1 T2 M0 K0 I0 | 5 true 4 | mislukt L0 W12 S0 T12 M12 K0 I0 t:gewijzigd 12 | klaar');
 
 controle('één ding tegelijk (AU6): ophalen en versturen lopen nooit door elkaar; wie iets vraagt terwijl er iets loopt komt erna; wie hetzelfde vraagt als wat al loopt of wacht krijgt die uitkomst; een venster dat de baas niet is verstuurt niets; wordt het tijdens het versturen overgenomen, dan baas; na een ronde die met een fout eindigde loopt de volgende gewoon', async (V) => {
   const uit = [], d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await vul(b, 3, 'b'); await a.ronde(); await a.tik([nieuw('aaa')]); await vul(b, 2, 'c'); d.geteld();

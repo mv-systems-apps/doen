@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.61): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.62): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -257,7 +257,7 @@ function verkeerMaak(keuze) {
     if (!baas()) return eind('baas');
     if (wachten()) return eind('wacht');
     if (!allesGelezen) return eind('ophalen'); // ben ik nog mezelf komt eerst
-    let klokFout = false;
+    let klokFout = false, bestandAangekomen = false;
     for (let stap = 0; stap < MAX_STAPPEN; stap++) {
       let bewaard = false; try { bewaard = (await venster.bewaard()) === true; } catch (e) { bewaard = false; }
       if (!bewaard || !baas()) return eind('baas');
@@ -281,12 +281,16 @@ function verkeerMaak(keuze) {
       const uit = plan.stap === 'bestand' ? await maakBestand(p, plan) : await schrijfWijzer(p, plan);
       const antwoord = Object.assign(plan.stap === 'bestand' ? { soort: 'bestand', profiel: p, nr: plan.nr } : { soort: 'teller', profiel: p }, uit);
       try { await venster.doe(tt => toestel.toestelVerstuurd(tt, antwoord)); } catch (e) { if (!baas()) return eind('baas'); throw e; }
+      if (plan.stap === 'bestand' && (uit.uitkomst === 'gemaakt' || uit.uitkomst === 'gelijk')) bestandAangekomen = true;
       if (uit.uitkomst === 'mislukt') { if (plan.stap === 'teller' && wijzerWeg) reden = 'wijzer'; /* de reden vervangt wat er stond, zoals klok */ return eind(wachten() ? 'wacht' : 'mislukt'); }
       // een teller met uitkomst gezet waarna de meting niet vers is: mislukt, met reden netwerk als het antwoord traag was
       // en anders storing (OneDrive gaf geen tijd; niet blijven schrijven)
       if (plan.stap === 'teller' && uit.uitkomst === 'gezet' && !isVers()) { meld(traagNu ? 'netwerk' : 'storing'); return eind('mislukt'); }
     }
-    return eind('verder'); // versie 6.60: na twaalf keer: er mislukte niets, er kwam steeds werk bij; de aanroeper vraagt meteen een volgende
+    // versie 6.62: na twaalf keer: verder als er in deze ronde minstens één bestand is aangekomen (een stap bestand met
+    // uitkomst gemaakt of gelijk: er kwam steeds werk bij; de aanroeper vraagt meteen een volgende); anders mislukt (de
+    // ronde schoot niets op; de reden is wat hij dan is)
+    return eind(bestandAangekomen ? 'verder' : 'mislukt');
   }
 
 
