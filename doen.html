@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-S0N/yB4geqve0gCZrFYS53K97rX2KhTKqZNOFgJaJ48='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-40m5G8ZpHRMR6ywpT65aaeAZPklj2JWo0KrM2bkrAZ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5995,28 +5995,34 @@ async function schilTransactie(schrijven, werk) {
   });
 }
 /* De inhoud van het toestel zoals toestelLaad hem vraagt (AR1), binnen een transactie; dan(inhoud) loopt in die
-   transactie, na de laatste lezing. */
-function schilInhoud(t, dan) {
-  const uit = {};
+   transactie, na de laatste lezing. Van apart en opzij alleen de sleutels: wat daar staat kan groot zijn en lang
+   blijven staan. Alleen het herstel vraagt de waarden van apart erbij (metApart; dan ook `apartVol`). */
+function schilInhoud(t, dan, metApart) {
+  const uit = {}, laatste = SCHIL_VAKKEN.length - 1;
+  const klaar = () => {
+    const sleutels = (paren) => paren.map((p) => p[0]), verzegeld = uit.verzegeld.length ? uit.verzegeld[0][1] : null;
+    const i = { staat: uit.staat.length ? Object.fromEntries(uit.staat) : null, stukken: uit.stukken, laag: uit.laag, wachtrij: uit.wachtrij,
+      verzegeld, gelezen: uit.gelezen, apart: sleutels(uit.apart), opzij: sleutels(uit.opzij) };
+    if (metApart) i.apartVol = uit.apart;
+    dan(i);
+  };
   SCHIL_VAKKEN.forEach((vak, n) => {
-    const st = t.objectStore(vak), sleutels = st.getAllKeys(), waarden = st.getAll();
-    waarden.onsuccess = () => {
-      uit[vak] = sleutels.result.map((s, i) => [s, waarden.result[i]]);
-      if (n === SCHIL_VAKKEN.length - 1) dan({ staat: uit.staat.length ? Object.fromEntries(uit.staat) : null, stukken: uit.stukken, laag: uit.laag,
-        wachtrij: uit.wachtrij, verzegeld: uit.verzegeld.length ? uit.verzegeld[0][1] : null, gelezen: uit.gelezen, apart: uit.apart.map((p) => p[0]),
-        opzij: uit.opzij.map((p) => p[0]), apartVol: uit.apart });
-    };
+    const st = t.objectStore(vak), sleutels = st.getAllKeys(), kaal = vak === 'opzij' || (vak === 'apart' && !metApart);
+    const af = (waarden) => { uit[vak] = sleutels.result.map((s, i) => [s, waarden && waarden[i]]); if (n === laatste) klaar(); };
+    if (kaal) sleutels.onsuccess = () => af(null);
+    else { const waarden = st.getAll(); waarden.onsuccess = () => af(waarden.result); }
   });
 }
 function schilSchrijf(t, opdracht) {
   for (const z of opdracht.zet) t.objectStore(z[0]).put(z[2], z[1]);
   for (const g of opdracht.weg) t.objectStore(g[0]).delete(g[1]);
 }
-function schilLees() { return schilTransactie(false, (t, klaar) => schilInhoud(t, klaar)); }
+function schilLees(metApart) { return schilTransactie(false, (t, klaar) => schilInhoud(t, klaar, !!metApart)); }
 /* Overnemen in één transactie: lezen, laden (laad rekent, zonder te wachten) en de opdracht van het overnemen
    schrijven. Geeft wat laad gaf. */
-function schilNeemOver(laad) {
-  return schilTransactie(true, (t, klaar) => schilInhoud(t, (inhoud) => { const u = laad(inhoud); klaar(u); if (u.toestel && u.schrijf) schilSchrijf(t, u.schrijf); }));
+function schilNeemOver(laad, metApart) {
+  const na = (t, klaar) => (inhoud) => { const u = laad(inhoud); klaar(u); if (u.toestel && u.schrijf) schilSchrijf(t, u.schrijf); };
+  return schilTransactie(true, (t, klaar) => schilInhoud(t, na(t, klaar), !!metApart));
 }
 /* Eén schrijfopdracht (AR2). Geeft true als hij geschreven is, false als hij geweigerd is (de beurt of het venster
    op het toestel is anders); een fout als het schrijven zelf mislukt: dan is er niets geschreven. */
