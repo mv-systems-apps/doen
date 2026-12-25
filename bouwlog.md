@@ -3067,4 +3067,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   alleen nog de sleutels; de waarden van apart komen alleen mee als het herstel erom vraagt (een test die telt
   welke vakken volledig gelezen worden, vier mutanten). K3: als bekend opgenomen in AR17 (d).
   K4: als eis voor stap 5c opgenomen in onedrive-deel4.md. Daarmee is review 36 afgehandeld.
+- De nacontrole (review-36b.md): alles dicht, 0 B, 1 I, 2 K nieuw. I1: zette het toestel zijn correctie zelf op
+  0, dan wist de schil dat niet en telde zijn meting nog als vers. Nu zegt de uitkomst van laden en van een tik
+  het erbij (correctieOm); de schil meet dan eerst opnieuw (stap 5b). Vier mutanten erbij (toestel 402).
 - Tests: opslag 47, schil 19. Mutanten: toestel 400, schil 100, allemaal gevangen.

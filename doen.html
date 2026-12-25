@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-40m5G8ZpHRMR6ywpT65aaeAZPklj2JWo0KrM2bkrAZ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-q82gJCFwYKhv3pNtuhqTEDv/2+0hYWEP366Fvb4re94='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5364,7 +5364,7 @@ function toestelWachtlaag(t) {
 function toestelHerstel(i, k) {
   const heel = (n, min) => Number.isSafeInteger(n) && n >= min, hlc = (n) => (heel(n, 0) && n <= TOESTEL_HLC_MAX ? n : 0);
   if (k.lezen || typeof k.venster !== 'string' || !k.venster || !heel(k.klok, 0)) toestelFout('herstel vraagt { profiel, venster, klok } en neemt over');
-  const nee = (reden) => Object.freeze({ toestel: null, reden, apart: Object.freeze([]), schrijf: null, opzij: Object.freeze([]) });
+  const leeg = Object.freeze([]), nee = (reden) => Object.freeze({ toestel: null, reden, apart: leeg, schrijf: null, opzij: leeg, correctieOm: false });
   const oud = toestelObject(i.staat) ? i.staat : {}, klopt = toestelStaatKlopt(i.staat);
   if (!SK.profielGeldig(k.profiel) || (klopt && k.profiel === oud.profiel)) return nee('staat');
   if (klopt && i.verzegeld !== null && i.verzegeld !== undefined && toestelVerzegeldLees(i.verzegeld, oud)) return nee('verzegeld');
@@ -5399,7 +5399,8 @@ function toestelHerstel(i, k) {
   for (let n = 0; n < na.length; n++) if (JSON.stringify(na[n]) !== JSON.stringify(paren[n][1])) zet.push(['wachtrij', na[n].nr, na[n]]);
   /* Een correctie waarmee de kern voor wat wacht geen sleutels kan maken, gaat niet mee: de eerste meting zet hem goed. */
   let correctie = Number.isSafeInteger(oud.correctie) ? oud.correctie : 0;
-  try { SK.wachtrijHandelingen(wachtrij, { correctie, laatsteEigen: eigen }); } catch (e) { correctie = 0; }
+  let correctieOm = false;
+  try { SK.wachtrijHandelingen(wachtrij, { correctie, laatsteEigen: eigen }); } catch (e) { correctie = 0; correctieOm = true; }
   const gezien = Math.max(hlc(oud.gezien), eigen);
   const staat = { beurt: beurt + 1, venster: k.venster, profiel: k.profiel, laatsteEigen: eigen, correctie, gezien, volgend, bestandNr: 0,
     wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
@@ -5414,12 +5415,13 @@ function toestelHerstel(i, k) {
   toestelWachtlaag(t);
   const toestel = Object.freeze({});
   TOESTELLEN.set(toestel, t);
-  return Object.freeze({ toestel, reden: '', apart: Object.freeze([]), schrijf: toestelOpdracht(beurt, null, zet, weg), opzij: toestelBevroren(opzij) });
+  const schrijf = toestelOpdracht(beurt, null, zet, weg);
+  return Object.freeze({ toestel, reden: '', apart: Object.freeze([]), schrijf, opzij: toestelBevroren(opzij), correctieOm });
 }
 function toestelLaad(inhoud, keuze) {
   const i = toestelObject(inhoud) ? inhoud : toestelFout('laden vraagt de inhoud van het toestel'), k = toestelObject(keuze) ? keuze : {};
   if (k.herstel) return toestelHerstel(i, k);
-  const nee = () => Object.freeze({ toestel: null, reden: 'staat', apart: Object.freeze([]), schrijf: null });
+  const nee = () => Object.freeze({ toestel: null, reden: 'staat', apart: Object.freeze([]), schrijf: null, correctieOm: false });
   const leeg = i.staat === null || i.staat === undefined;
   if (leeg ? !SK.profielGeldig(k.profiel) : !toestelStaatKlopt(i.staat)) return nee();
   const lezen = !!k.lezen;
@@ -5497,7 +5499,7 @@ function toestelLaad(inhoud, keuze) {
   }
   const toestel = Object.freeze({});
   TOESTELLEN.set(toestel, t);
-  return Object.freeze({ toestel, reden: '', apart: toestelBevroren(apart), schrijf });
+  return Object.freeze({ toestel, reden: '', apart: toestelBevroren(apart), schrijf, correctieOm });
 }
 function toestelTik(toestel, verzoek) {
   const t = toestelVan(toestel, true), v = toestelObject(verzoek) ? verzoek : toestelFout('een tik vraagt { handelingen, klok }');
@@ -5516,7 +5518,8 @@ function toestelTik(toestel, verzoek) {
   if (om) toestelZetStaat(t, zet, 'correctie', 0);
   t.wachtrij = u.wachtrij; t.staat.volgend = ruw.volgend; t.sinds = toestelSinds(ruw.regels);
   if (u.opnieuw || om) toestelWachtlaag(t); else t.laag = SK.wachtlaagErbij(t.stand, t.laag, u.erbij);
-  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []) });
+  /* correctieOm: het toestel zette zijn correctie zelf op 0; de meting van de schil is dan niet meer vers. */
+  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), correctieOm: om });
 }
 function toestelSamenstel(toestel, tijdOneDrive) {
   const t = toestelVan(toestel, true), uit = (bestand, reden, schrijf) => Object.freeze({ bestand, reden, schrijf });

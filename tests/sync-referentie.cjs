@@ -2135,7 +2135,7 @@ function arHerstel(inhoud, keuze) {
   if (keuze.lezen === true || !(isTekst(keuze.venster) && keuze.venster !== '') || !isGeheel(keuze.klok) || keuze.klok < 0) throw fout('gebruik', 'toestelLaad: herstel met lezen, zonder kenmerk van het venster of zonder klok');
   const paren = x => Array.isArray(x) && x.every(p => Array.isArray(p) && p.length === 2);
   if (!paren(inhoud.stukken) || !paren(inhoud.laag) || !paren(inhoud.wachtrij) || !paren(inhoud.gelezen) || !Array.isArray(inhoud.apart) || (inhoud.opzij !== undefined && !Array.isArray(inhoud.opzij)) || (inhoud.apartVol !== undefined && !paren(inhoud.apartVol))) throw fout('gebruik', 'toestelLaad: de inhoud heeft niet de vorm van AR1');
-  const geen = reden => ({ toestel: null, reden, apart: [], schrijf: null, opzij: [] });
+  const geen = reden => ({ toestel: null, reden, apart: [], schrijf: null, opzij: [], correctieOm: false });
   const s = inhoud.staat, klopt = arStaatKlopt(s), naar = keuze.profiel;
   if (!profielGeldig(naar) || (klopt && s.profiel === naar)) return geen('staat');
   const heeftVerzegeld = inhoud.verzegeld !== null && inhoud.verzegeld !== undefined;
@@ -2175,19 +2175,20 @@ function arHerstel(inhoud, keuze) {
   for (const [sleutel, waarde] of opzij) zet.push(['opzij', sleutel, waarde]);
   // versie 6.46: de correctie gaat alleen mee als de kern er met de nieuwe wachtrij en de overgenomen laatsteEigen
   // sleutels mee kan maken; anders wordt hij 0 (de eerste meting zet hem goed)
-  if (wachtrijHandelingen(naar, wachtrij, { correctie, laatsteEigen }).fout) { staat.correctie = 0; zet.find(e => e[0] === 'staat' && e[1] === 'correctie')[2] = 0; }
+  let correctieOm = false; // versie 6.48: waar als het toestel in deze aanroep zijn correctie zelf op 0 zette (RAAD 305: niet bij een oude correctie die onbruikbaar was en daarom als 0 telde, en niet als hij al 0 was)
+  if (wachtrijHandelingen(naar, wachtrij, { correctie, laatsteEigen }).fout) { correctieOm = correctie !== 0; staat.correctie = 0; zet.find(e => e[0] === 'staat' && e[1] === 'correctie')[2] = 0; }
   const toestel = { baas: true, staat, stand: new Map(), wachtrij, verzegeld: null, gelezen: new Map(), vast: new Set(), apartSleutels: new Set(), apartAantal: 0, opzijSleutels: new Set((inhoud.opzij || []).concat(opzij.map(p => p[0]))) };
   arBeeld(toestel);
   opzij.sort((a, b) => opTekst(a[0], b[0]));
   arToestellen.add(toestel);
-  return { toestel, reden: '', apart: [], schrijf: arSchrijf(beurt, null, zet, weg), opzij: diepVries(opzij.map(p => [p[0], p[1]])) };
+  return { toestel, reden: '', apart: [], schrijf: arSchrijf(beurt, null, zet, weg), opzij: diepVries(opzij.map(p => [p[0], p[1]])), correctieOm };
 }
 function toestelLaad(inhoud, keuze) {
   return alsUitkomst(() => {
     // RAAD 271: een inhoud of keuze die de vorm van AR1 en AR3 niet heeft, is een fout van de schil: gebruik
     if (!isGewoonObject(inhoud) || !isGewoonObject(keuze) || (keuze.lezen !== true && keuze.lezen !== false && keuze.lezen !== undefined)) throw fout('gebruik', 'toestelLaad: geen inhoud of geen keuze');
     if (keuze.herstel === true) return arHerstel(inhoud, keuze);
-    const niets = { toestel: null, reden: 'staat', apart: [], schrijf: null };
+    const niets = { toestel: null, reden: 'staat', apart: [], schrijf: null, correctieOm: false };
     // de staat
     let staat, leeg = false;
     if (inhoud.staat === null) {
@@ -2280,7 +2281,7 @@ function toestelLaad(inhoud, keuze) {
       schrijf = arSchrijf(toestel.staat.beurt - 1, null, zet, weg); // alleen de opdracht van het overnemen heeft venster null
     }
     arToestellen.add(toestel);
-    return { toestel, reden: '', apart: diepVries(apart.map(a => [a[0], a[1]])), schrijf };
+    return { toestel, reden: '', apart: diepVries(apart.map(a => [a[0], a[1]])), schrijf, correctieOm: correctieGezet };
   });
 }
 function toestelTik(toestel, verzoek) {
@@ -2301,7 +2302,7 @@ function toestelTik(toestel, verzoek) {
     if (correctieNul) s.correctie = 0;
     const nieuw = u.ruw.regels.slice(toestel.wachtrij.regels.length);
     toestel.wachtrij = u.ruw; s.volgend = u.ruw.volgend;
-    return { schrijf: arSchrijf(s.beurt, s.venster, nieuw.map(r => ['wachtrij', r.nr, r]).concat([['staat', 'volgend', s.volgend]], correctieNul ? [['staat', 'correctie', 0]] : []), []) };
+    return { schrijf: arSchrijf(s.beurt, s.venster, nieuw.map(r => ['wachtrij', r.nr, r]).concat([['staat', 'volgend', s.volgend]], correctieNul ? [['staat', 'correctie', 0]] : []), []), correctieOm: correctieNul };
   });
 }
 function toestelSamenstel(toestel, tijdOneDrive) {
