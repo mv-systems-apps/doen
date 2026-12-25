@@ -3318,3 +3318,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   hetzelfde. Mutanten verkeer 551, de nieuwe alle gevangen.
 - Bekend: twee keer achter elkaar een lege lijst telt nog als leeg; een toestel waarvan de wijzer verdween
   merkt dat pas als het iets te versturen heeft.
+- Review 40 (review-40.md): 1 B, 2 I, 4 K; met één venster alles in orde. B1 gebouwd (keuze A): het herstel
+  gooide het bestand dat klaarstond weg zonder te kijken of het nog hetzelfde was; zette een ander venster
+  intussen een nieuw bestand klaar, dan was dat item nergens meer. Het herstel krijgt nu het nr en de tekst
+  van het bestand mee; staat er iets anders klaar, dan gebeurt er niets (bezig) en volgt later een nieuwe
+  poging. Regeltabel 6.78 (AX1, AX3); referentie-ci. De overige punten worden nog voorgelegd.

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7Johq3WDu+EcC52Au9h0BS1CWiqkYTTHMR/36syGxHI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-zBU+/7k8yHyoG8SKGv0azZZcEvmSQwleK8DhiX8aEgs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6034,18 +6034,22 @@ function schilNeemOver(laad, metApart) {
 }
 /* Herstel in één transactie (AR17): lezen met wat apart staat, laden met herstel en de opdracht schrijven. De rem
    (besluit 24): de staat onthoudt onder `hersteld` wanneer er hersteld is; waren dat er in de laatste dag al twee,
-   dan gebeurt er niets (reden 'rem'), tenzij keuze.toch. Met keuze.zonderVerzegeld telt het bestand dat klaarstond
-   niet mee (het staat al op OneDrive) en gaat het weg in plaats van opzij. keuze.klok is de klok van het apparaat. */
+   dan gebeurt er niets (reden 'rem'), tenzij keuze.toch. keuze.zonderVerzegeld is { nr, tekst } van het bestand dat
+   klaarstond en al op OneDrive staat: het telt niet mee en gaat weg in plaats van opzij. Staat er intussen iets
+   anders klaar (een ander venster was bezig), dan gebeurt er niets (reden 'bezig'): dat bestand mag niet verdwijnen.
+   keuze.klok is de klok van het apparaat. */
 function schilHerstel(laad, keuze) {
   return schilTransactie(true, (t, klaar) => schilInhoud(t, (inhoud) => {
     const lijst = inhoud.staat && Array.isArray(inhoud.staat.hersteld) ? inhoud.staat.hersteld : [];
     const eerder = lijst.filter((x) => Number.isSafeInteger(x) && x <= keuze.klok && x > keuze.klok - SCHIL_REM_MS);
     if (eerder.length >= SCHIL_REM_AANTAL && !keuze.toch) { klaar({ toestel: null, reden: 'rem', opzij: [] }); return; }
-    const u = laad(keuze.zonderVerzegeld ? Object.assign({}, inhoud, { verzegeld: null }) : inhoud);
+    const z = keuze.zonderVerzegeld, v = inhoud.verzegeld;
+    if (z && !(v && v.nr === z.nr && v.tekst === z.tekst)) { klaar({ toestel: null, reden: 'bezig', opzij: [] }); return; }
+    const u = laad(z ? Object.assign({}, inhoud, { verzegeld: null }) : inhoud);
     klaar(u);
     if (!u.toestel || !u.schrijf) return;
     schilSchrijf(t, u.schrijf);
-    if (keuze.zonderVerzegeld) t.objectStore('verzegeld').delete('bestand');
+    if (z) t.objectStore('verzegeld').delete('bestand');
     t.objectStore('staat').put(eerder.concat([keuze.klok]).slice(-SCHIL_REM_AANTAL), 'hersteld');
   }, true));
 }
@@ -6158,7 +6162,7 @@ function schilVenster(keuze) {
     v.komt = (async () => {
       try {
         const eigen = kenmerk(), laad = (inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: h.profiel, venster: eigen, herstel: true, klok: h.klok });
-        const u = await schilHerstel(laad, { klok: h.klok, toch: h.toch === true, zonderVerzegeld: h.zonderVerzegeld === true });
+        const u = await schilHerstel(laad, { klok: h.klok, toch: h.toch === true, zonderVerzegeld: h.zonderVerzegeld || null });
         if (!u.toestel) { uit = nee(u.reden); if (u.reden === 'rem') meld('rem'); return false; }
         Object.assign(v, { toestel: u.toestel, kenmerk: eigen, baas: true, rij: [], nietTeLezen: false });
         hersteld();
@@ -6619,7 +6623,7 @@ function verkeerMaak(keuze) {
       /* Het bestand staat er, maar na een gat: geen lezer komt er ooit; dan gaat het toch opzij. */
       if (zonder && klaar.nr > o.aaneen) zonder = false;
     }
-    const u = await k.venster.herstel({ profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder });
+    const u = await k.venster.herstel({ profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder ? { nr: klaar.nr, tekst: klaar.tekst } : null });
     if (!u.toestel) { if (u.reden === 'rem') return 'rem'; s.reden = u.reden === 'opslag' || u.reden === 'bezig' ? 'opslag' : 'toestel'; return 'mislukt'; }
     /* Een nieuw begin: alles opnieuw lezen, en eerst opnieuw meten. */
     s.allesGelezen = false; s.meting = null; s.toch = false; s.wijzer = '';

@@ -339,7 +339,7 @@ function verkeerMaak(keuze) {
     const st = isObject(inhoud) ? inhoud.staat : null;
     let oud = isObject(st) && isTekst(st.profiel) && ID_GELDIG.test(st.profiel) ? st.profiel : null;
     // 3. het bestand dat klaarstond
-    let staatEr = false, nrBestand = 0;
+    let staatEr = false, nrBestand = 0, tekstBestand = '';
     const vz = isObject(inhoud) ? inhoud.verzegeld : null;
     if (isObject(vz) && isTekst(vz.tekst) && Number.isSafeInteger(vz.nr) && vz.nr >= 1) {
       let b = null; try { b = JSON.parse(vz.tekst); } catch (e) { b = null; }
@@ -348,7 +348,7 @@ function verkeerMaak(keuze) {
         const uit = await maakBestand(b.p, { nr: vz.nr, tekst: vz.tekst });
         meting = metingWas; // RAAD 369: dit antwoord gaat niet naar het toestel en telt niet als meting (als in AW3 stap 3)
         if (uit.uitkomst === 'mislukt') return einde();
-        staatEr = uit.uitkomst === 'gemaakt' || uit.uitkomst === 'gelijk'; nrBestand = vz.nr;
+        staatEr = uit.uitkomst === 'gemaakt' || uit.uitkomst === 'gelijk'; nrBestand = vz.nr; tekstBestand = vz.tekst;
         oud = b.p;
       }
     }
@@ -360,7 +360,7 @@ function verkeerMaak(keuze) {
       if (staatEr && nrBestand > g.aaneen) staatEr = false; // het staat er, maar niet aaneen: telt als staat er niet
     }
     // 5. het venster herstelt
-    const u = await venster.herstel({ profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr });
+    const u = await venster.herstel({ profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null }); // 6.78: { nr, tekst } van het bestand als het er staat, anders null
     if (!isObject(u) || u.toestel !== true) {
       if (isObject(u) && u.reden === 'rem') return 'rem';
       reden = isObject(u) && (u.reden === 'opslag' || u.reden === 'bezig') ? 'opslag' : 'toestel';
