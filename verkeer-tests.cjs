@@ -264,6 +264,17 @@ controle('de baas en één ronde tegelijk (AT8): een venster dat de baas niet is
   return uit.join(' | ');
 }, 'true true klaar L1 W1 K25 I25 false klaar L1 W0 K0 I0 | baas false baas L0 W0 K0 I0 | baas false 20');
 
+controle('een keuze die niet klopt (AT13): ontbreekt haal, download, het venster (staat, doe, bewaard) of een functie van het toestel, of is nu of wekker iets anders dan een functie, dan geeft verkeerMaak meteen een fout; nu en wekker mogen ontbreken; een wekker die geen functie teruggeeft laat de ronde met een fout eindigen in plaats van te hangen', async (V) => {
+  const d = drive(), x = await toestel(d, V, P1, 'a'), goed = () => ({ haal: d.haal, download: d.download, venster: x.venster, nu: () => d.nu, wekker: d.wekker, toestel: x.m.Synctoestel });
+  const proef = (wijzig) => { const k = goed(); wijzig(k); try { V.verkeerMaak(k); return 'ok'; } catch (e) { return /^syncverkeer: /.test(e.message) ? 'fout' : 'ANDERS ' + e.message; } };
+  const uit = [proef(() => {}), proef((k) => { delete k.haal; }), proef((k) => { delete k.download; }), proef((k) => { k.download = 'x'; }), proef((k) => { delete k.venster; }), proef((k) => { k.venster = { staat: k.venster.staat, doe: k.venster.doe }; })];
+  uit.push(proef((k) => { k.venster = { doe: k.venster.doe, bewaard: k.venster.bewaard }; }), proef((k) => { k.venster = { staat: k.venster.staat, bewaard: k.venster.bewaard }; }), proef((k) => { k.toestel = { toestelOphaalPlan: k.toestel.toestelOphaalPlan }; }), proef((k) => { k.toestel = { toestelOpgehaald: k.toestel.toestelOpgehaald }; }));
+  uit.push(proef((k) => { k.nu = 5; }), proef((k) => { k.wekker = 5; }), proef((k) => { delete k.nu; delete k.wekker; }));
+  let zonder; try { V.verkeerMaak(); zonder = 'ok'; } catch (e) { zonder = 'fout'; } uit.push(zonder);
+  const k = goed(); k.wekker = () => undefined; let r; try { r = (await V.verkeerMaak(k).ophaalRonde()).uitkomst; } catch (e) { r = /^syncverkeer: /.test(e.message) ? 'fout' : 'ANDERS'; } uit.push(r);
+  return uit.join(' ');
+}, 'ok fout fout fout fout fout fout fout fout fout fout fout ok fout fout');
+
 controle('drie toestellen, wild (AT, eigenschap): ze tikken en schrijven door elkaar, de verzoeken mislukken willekeurig (geen antwoord, 5xx, wachten, 404), en aan het eind, als alles weer werkt, tonen ze alle drie hetzelfde en is er niets dubbel of verloren', async (V) => {
   let zaad = +(process.env.ZAAD || 20261225); const kans = () => { zaad = (zaad * 1103515245 + 12345) % 2147483648; return zaad / 2147483648; };
   const uit = [];

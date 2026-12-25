@@ -3126,3 +3126,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   een bewaking voor, de nieuwe reeks niet). Mijn eigen hulpscript telde zo'n run wel als gevangen, de controle
   van de repo niet: twee mutanten vielen erdoor. De bewaking staat er nu in, ook in doen-dom.cjs; alle 115
   mutanten zijn opnieuw gedraaid met de maatstaf van mutaties.py (een FOUT-regel) en gevangen.
+- K1 van de nacontrole (keuze A): verkeerMaak kijkt bij het maken na of alles er is (haal, download, het
+  venster, de functies van het toestel) en gooit anders meteen; een wekker die geen functie teruggeeft laat de
+  ronde met een fout eindigen in plaats van te hangen. K4: een variabele in de ronde heette net als de functie
+  erboven; hernoemd. Tests: verkeer 12 controles; mutanten 126, allemaal gevangen (maatstaf van mutaties.py).

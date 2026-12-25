@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor hoofdstuk AT van de regeltabel (versie 6.54): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor hoofdstuk AT van de regeltabel (versie 6.55): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -44,15 +44,29 @@ async function verkeerOntleed(buffer) {
 
 // hooguit `n` taken tegelijk; de uitkomsten houden de volgorde van `taken`
 async function tegelijk(taken, n) {
-  const uit = new Array(taken.length); let volgende = 0;
-  const werker = async () => { while (volgende < taken.length) { const i = volgende++; uit[i] = await taken[i](); } };
+  const uit = new Array(taken.length); let volgende = 0, stuk = false;
+  // gooit een taak (AT13: de wekker gaf geen functie), dan beginnen de andere werkers geen nieuwe taak meer
+  const werker = async () => { while (!stuk && volgende < taken.length) { const i = volgende++; try { uit[i] = await taken[i](); } catch (e) { stuk = true; throw e; } } };
   await Promise.all(Array.from({ length: Math.min(n, taken.length) }, werker));
   return uit;
 }
 
 // AT2: verkeerMaak
 function verkeerMaak(keuze) {
-  const { haal, download, wekker, venster, nu, toestel } = keuze;
+  // AT13 (versie 6.55): een keuze die niet klopt: meteen een Error waarvan de tekst begint met 'syncverkeer: '
+  const isF = x => typeof x === 'function', heeft = x => x !== null && x !== undefined;
+  const mis = wat => { throw new Error('syncverkeer: ' + wat + ' is geen functie'); };
+  if (!heeft(keuze)) throw new Error('syncverkeer: geen keuze');
+  if (!isF(keuze.haal)) mis('keuze.haal');
+  if (!isF(keuze.download)) mis('keuze.download');
+  for (const n of ['staat', 'doe', 'bewaard']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
+  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
+  // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
+  if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
+  if (keuze.wekker !== undefined && !isF(keuze.wekker)) mis('keuze.wekker');
+  const { haal, download, venster, toestel } = keuze;
+  const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
+  const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
   let wachtTot = 0, lopend = null, allesGelezen = false, zonderSelect = false;
   // AT12 (versie 6.53): de reden van deze ronde: de zwaarste van wat er mislukte (toegang, dan storing, dan netwerk)
   let reden = ''; const ZWAARTE = { '': 0, netwerk: 1, storing: 2, toegang: 3 };
@@ -63,10 +77,13 @@ function verkeerMaak(keuze) {
   // afgezegd; gaat hij eerst af, dan telt het verzoek als mislukt en telt een antwoord dat daarna nog komt niet meer.
   // Gooit haal of download meteen (zonder belofte), dan is dat ook mislukt.
   function metWekker(begin) {
-    return new Promise(klaar => {
-      let af = false, zegAf = null;
-      const eind = uitkomst => { if (af) return; af = true; if (typeof zegAf === 'function') { try { zegAf(); } catch (e) { /* RAAD 322: een afzeggen dat gooit telt niet */ } } klaar(uitkomst); };
-      try { zegAf = wekker(() => { if (af) return; af = true; klaar(MISLUKT); }, WEKKER_MS); } catch (e) { zegAf = null; } // RAAD 323: een wekker die gooit of geen functie geeft: het verzoek gaat zonder vangnet
+    return new Promise((klaar, afgewezen) => {
+      let af = false;
+      // AT13: geeft wekker(f, ms) iets anders dan een functie terug, dan eindigt de ronde met een afgewezen belofte
+      // (RAAD 329: ook als wekker zelf gooit; het verzoek wordt dan niet meer gedaan)
+      let zegAf; try { zegAf = wekker(() => { if (af) return; af = true; klaar(MISLUKT); }, WEKKER_MS); } catch (e) { zegAf = undefined; }
+      if (typeof zegAf !== 'function') { af = true; afgewezen(new Error('syncverkeer: de wekker gaf geen functie terug')); return; }
+      const eind = uitkomst => { if (af) return; af = true; try { zegAf(); } catch (e) { /* RAAD 322: een afzeggen dat gooit telt niet */ } klaar(uitkomst); };
       let belofte; try { belofte = begin(); } catch (e) { eind(MISLUKT); return; }
       Promise.resolve(belofte).then(antwoord => eind(antwoord), () => eind(MISLUKT));
     });

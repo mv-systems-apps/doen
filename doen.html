@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-+lRsf0jzkvkIvJJod/QLiUKnp80xccwmkkGhbdXLbCY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-9ETAgJ8O++jD2ne3lCgbTv4Ww7WdgRi830jJp0DsQes='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6210,6 +6210,10 @@ function verkeerWacht(antwoord, nu) {
 function verkeerMaak(keuze) {
   const k = keuze || {}, ST = k.toestel || Synctoestel, nu = k.nu || (() => Date.now());
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
+  /* Wat ontbreekt, zou anders stil als "geen netwerk" tellen: meteen een fout bij het maken. */
+  const functie = (x) => typeof x === 'function', v = k.venster || {};
+  const compleet = [k.haal, k.download, nu, wekker, v.staat, v.doe, v.bewaard, ST.toestelOphaalPlan, ST.toestelOpgehaald].every(functie);
+  if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   const s = { lopend: null, wachtTot: 0, allesGelezen: false, zonderSelect: false, reden: '' };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -6221,6 +6225,7 @@ function verkeerMaak(keuze) {
      komt, telt niet meer. */
   const binnenDeTijd = (doe) => new Promise((klaar) => {
     const zegAf = wekker(() => klaar(null), VERKEER_GRENS_MS), eind = (a) => { zegAf(); klaar(a); };
+    if (typeof zegAf !== 'function') throw new Error('syncverkeer: de wekker geeft geen functie om af te zeggen');
     (async () => doe())().then(eind, () => eind(null));
   });
   /* Eén verzoek, met het lezen van het antwoord erbij (`soort`: 'json' of 'bytes'), samen binnen het vangnet.
@@ -6329,10 +6334,10 @@ function verkeerMaak(keuze) {
     let eerste = true;
     for (let van = 0; van < bestanden.length || (eerste && wijzers.length); van += VERKEER_PORTIE) {
       const portie = bestanden.slice(van, van + VERKEER_PORTIE).filter((b) => !gestopt.has(b.profiel)), gelezen = await metZes(portie, leesBestand);
-      const mis = gelezen.findIndex((b) => !b), binnen = { wijzers: eerste ? wijzers : [], bestanden: mis < 0 ? gelezen : gelezen.slice(0, mis) };
+      const stuk = gelezen.findIndex((b) => !b), binnen = { wijzers: eerste ? wijzers : [], bestanden: stuk < 0 ? gelezen : gelezen.slice(0, stuk) };
       if (binnen.wijzers.length || binnen.bestanden.length) { if (!await pasToe(binnen)) return uit('baas'); }
       eerste = false;
-      if (mis >= 0) return uit(nu() < s.wachtTot ? 'wacht' : 'afgebroken');
+      if (stuk >= 0) return uit(nu() < s.wachtTot ? 'wacht' : 'afgebroken');
     }
     return uit('klaar');
   }
