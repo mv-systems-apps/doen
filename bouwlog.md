@@ -3065,5 +3065,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Het derde geval (de regels lezen niet na het terugzetten van de klok) is niet te maken: een blok heeft één
   klok, dus wat eerst las, leest daarna ook; de controle blijft staan als vangnet. K2: de schil leest van apart en opzij
   alleen nog de sleutels; de waarden van apart komen alleen mee als het herstel erom vraagt (een test die telt
-  welke vakken volledig gelezen worden, vier mutanten). K3 en K4 staan nog open.
+  welke vakken volledig gelezen worden, vier mutanten). K3: als bekend opgenomen in AR17 (d).
+  K4 staat nog open.
 - Tests: opslag 47, schil 19. Mutanten: toestel 400, schil 100, allemaal gevangen.
