@@ -2071,3 +2071,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Alleen proef.html is vervangen (uit de branch sync-logboeken, 3f5a8e4); de app en zijn versie zijn niet veranderd.
 - De pagina staat op main omdat hij alleen daar op het adres van de app te openen is. Schrijft alleen in proef2/.
+
+## proef.html hersteld na de eerste uitslagen (25 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (33fe47b): A1 las een gelukt antwoord twee keer en gaf daardoor geen uitslag; het
+  vooraf maken van de map (400) is weg; A3 vraagt elke vorm drie keer. De app en zijn versie zijn niet veranderd.
