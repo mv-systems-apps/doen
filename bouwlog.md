@@ -3223,3 +3223,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De nabouwer vond daarbij een fout in mijn eerste versie: was je alweer terug voordat het antwoord kwam, dan
   stond er nog een wekker en konden er twee rondes naast elkaar lopen. Een beurt zegt nu zelf de wekker af,
   en kijkt na het ophalen opnieuw of versturen nog mag. Met tests. Mutanten verkeer 366.
+- Review 39 (review-39.md): 1 B, 3 I, 7 K. B1 gebouwd (keuze A en B): het ritme kon zonder pauze blijven
+  draaien als het briefje van een ander toestel niet te lezen was terwijl er werk wacht (ophalen zei klaar,
+  versturen zei eerst ophalen, en zo door). Nu loopt de wachttijd voor het ophalen op (15, 30, 60 tellen en
+  verder) als het versturen keer op keer om ophalen vraagt, en beginnen twee rondes van dezelfde soort nooit
+  binnen twee tellen na elkaar (vangnet; de ronde bij wegklikken valt daar niet onder). Regeltabel 6.66;
+  referentie-bw geeft op alle controles hetzelfde. Tests: de lus met het nagebootste en met het echte
+  verkeer (tien minuten storing: zes ophaalrondes in plaats van honderden). Mutanten verkeer 378.
+  De overige punten van review 39 worden nog voorgelegd.

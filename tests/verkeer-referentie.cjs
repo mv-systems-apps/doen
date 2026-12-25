@@ -419,7 +419,7 @@ function verkeerMaak(keuze) {
 }
 
 // ---- AV3 tot AV8: het ritme
-const RITME_OPHAAL = 180000, RITME_OPHAAL_MOBIEL = 300000, RITME_WERK = 2000, RITME_VERSTUUR = 15000, RITME_TERUG = 15000;
+const RITME_OPHAAL = 180000, RITME_OPHAAL_MOBIEL = 300000, RITME_WERK = 2000, RITME_VERSTUUR = 15000, RITME_TERUG = 15000, RITME_TUSSEN = 2000;
 const RITME_WACHT = [15000, 30000, 60000, 120000, 240000, 300000], NOOIT = Infinity, NOG_NOOIT = -Infinity;
 function verkeerRitme(keuze) {
   const isF = x => typeof x === 'function';
@@ -433,25 +433,27 @@ function verkeerRitme(keuze) {
   const ja = () => true, nee = () => false;
   const zichtbaar = keuze.zichtbaar !== undefined ? keuze.zichtbaar : ja, online = keuze.online !== undefined ? keuze.online : ja, mobiel = keuze.mobiel !== undefined ? keuze.mobiel : nee;
   // AV4: wat het ritme onthoudt. Het begin van een ronde die er nog nooit was, rekent als min oneindig (AV4, 6.64).
-  let gesloten = false, werk = false, werkSinds = 0, tikken = 0, wilOphalen = false, verder = false, eerstOphalen = false;
+  let gesloten = false, werk = false, werkSinds = 0, tikken = 0, wilOphalen = false, verder = false, eerstOphalen = false, weerOphalen = 0;
   const keer = { ophaal: 0, verstuur: 0 }, tot = { ophaal: 0, verstuur: 0 }, begin = { ophaal: NOG_NOOIT, verstuur: NOG_NOOIT };
   let wachtTot = 0, gestopt = '', stil = '', uitkomst = '', reden = '', inBeurt = false, zegAf = null;
   const staat = () => Object.freeze({ bezig: inBeurt, uitkomst, reden, wachtTot: Math.max(wachtTot, tot.ophaal, tot.verstuur), gestopt, stil, wachtend: werk });
   const meld = () => { if (keuze.meld !== undefined) { try { keuze.meld(staat()); } catch (e) { /* een meld die gooit, verandert niets */ } } };
   // AV5: wanneer is iets aan de beurt (een tijdstip, of NOOIT)
   const mag = () => !gesloten && gestopt === '' && zichtbaar() === true && online() === true;
-  const tijdOphaal = () => mag() ? Math.max(wachtTot, tot.ophaal, wilOphalen || keer.ophaal > 0 ? 0 : begin.ophaal + (mobiel() === true ? RITME_OPHAAL_MOBIEL : RITME_OPHAAL)) : NOOIT;
-  const tijdVerstuur = () => !mag() || stil !== '' || !werk || eerstOphalen ? NOOIT : Math.max(wachtTot, tot.verstuur, verder ? 0 : Math.max(werkSinds + RITME_WERK, begin.verstuur + RITME_VERSTUUR));
+  const tijdOphaal = () => mag() ? Math.max(wachtTot, tot.ophaal, wilOphalen || keer.ophaal > 0 ? 0 : begin.ophaal + (mobiel() === true ? RITME_OPHAAL_MOBIEL : RITME_OPHAAL), begin.ophaal + RITME_TUSSEN) : NOOIT; // 6.66: nooit voor het begin van de laatste ophaalronde plus 2000
+  const tijdVerstuur = () => !mag() || stil !== '' || !werk || eerstOphalen ? NOOIT : Math.max(wachtTot, tot.verstuur, verder ? 0 : Math.max(werkSinds + RITME_WERK, begin.verstuur + RITME_VERSTUUR), begin.verstuur + RITME_TUSSEN); // 6.66: ook niet als verder waar is
   // AV7: een uitkomst verwerken
   const verwerk = (soort, u, tikkenToen) => {
     const o = u !== null && typeof u === 'object' && isTekst(u.uitkomst) ? u : { uitkomst: 'fout', reden: '' }; // AV6 (6.64): iets dat geen object met een tekst uitkomst is, telt als fout
     uitkomst = o.uitkomst; reden = isTekst(o.reden) ? o.reden : '';
     if (typeof o.wachtTot === 'number' && Number.isFinite(o.wachtTot)) wachtTot = Math.max(wachtTot, o.wachtTot);
-    if (soort === 'verstuur') verder = false;
+    if (soort === 'verstuur') { verder = false; if (uitkomst !== 'ophalen') weerOphalen = 0; } // AV7 (6.66): elke andere uitkomst van een verstuurronde of verstuurNu zet weerOphalen op 0
     const nul = () => { keer[soort] = 0; tot[soort] = 0; };
     if (uitkomst === 'klaar') { nul(); if (soort === 'verstuur') { if (tikken === tikkenToen) werk = false; } else if (eerstOphalen) { eerstOphalen = false; verder = true; } }
     else if (uitkomst === 'verder') { nul(); verder = true; }
-    else if (uitkomst === 'ophalen') { wilOphalen = true; eerstOphalen = true; }
+    else if (uitkomst === 'ophalen') { wilOphalen = true; eerstOphalen = true;
+      // AV7 (6.66): de n-de keer achter elkaar (n minstens 2) dat het versturen om ophalen vraagt: het ophalen wacht; RAAD 352: een ophaalronde die ophalen geeft telt niet mee
+      if (soort === 'verstuur') { weerOphalen++; if (weerOphalen >= 2) tot.ophaal = nu() + RITME_WACHT[Math.min(weerOphalen - 2, RITME_WACHT.length - 1)]; } }
     else if (uitkomst === 'baas') gestopt = 'baas';
     else if (uitkomst === 'nieuweId' || uitkomst === 'herstel') { nul(); stil = uitkomst; }
     else if (uitkomst === 'wacht' || uitkomst === 'bezig' || uitkomst === 'niets') { /* verder niets */ }
