@@ -3151,3 +3151,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: verkeer 17 controles (versturen, de antwoorden op een bestand en op de teller, de meting, één ding
   tegelijk, en drie toestellen die wild versturen en ophalen met zoekgeraakte antwoorden en ongelijke klokken).
   Mutanten: 208, allemaal gevangen (maatstaf van mutaties.py).
+- Review 38 (review-38.md): 0 B, 3 I, 6 K; het versturen zelf is in orde (geen verlies, niets dubbel, niets
+  dat blijft hangen). I1 (keuze A van de eigenaar): de klok van de meting werd pas afgelezen bij het verwerken
+  van het antwoord; een antwoord dat 8 tellen duurde gaf een tijd 8 tellen te vroeg. Nu onthoudt de module de
+  klok vóór het verzoek en neemt het midden; een antwoord dat tien tellen of langer duurde (op de klok of op
+  de loopklok), of waarbij de klok terugging, telt wel als antwoord maar niet als meting. De grens is tien
+  tellen en niet vijf: de aanmelding breekt een verzoek zelf al na tien tellen af, en met het midden is de fout
+  hooguit vijf tellen. I3: een test kijkt nu welke tijd er in een verstuurd bestand staat.

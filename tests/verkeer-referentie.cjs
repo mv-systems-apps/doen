@@ -1,11 +1,11 @@
 'use strict';
-// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.57): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.58): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
 const B = '/me/drive/special/approot:/v2/1/';
 const LIJST = B + 'wijzer:/children?$select=name,eTag&$top=200';
-const VERS_MS = 900000, SPRONG_MS = 2000, MAX_STAPPEN = 12, NIET_BESTAAN = '?@microsoft.graph.conflictBehavior=fail';
+const SNEL_MS = 10000, VERS_MS = 900000, SPRONG_MS = 2000, MAX_STAPPEN = 12, NIET_BESTAAN = '?@microsoft.graph.conflictBehavior=fail';
 const SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', WEKKER_MS = 300000;
 const MAX_PAGINAS = 50, TEGELIJK = 6, PORTIE = 20, WACHT_GEWOON = 30000, WACHT_MAX = 600000, GZIP_BOVEN = 4096;
 
@@ -193,13 +193,25 @@ function verkeerMaak(keuze) {
   }
 
   // ---- AU: versturen en meten
-  const schrijf = (pad, headers, body) => verzoekMet(() => haal(pad, { method: 'PUT', headers, body }), 'json', false, true);
-  // AU4: de meting uit het lijf van een gelukt schrijfverzoek; { tijdOneDrive, klok } of {} (geen meting)
-  const metingUit = j => {
-    const tijd = Date.parse(j === null || j === undefined ? undefined : j.lastModifiedDateTime); // RAAD 330: een lijf dat geen object is, heeft geen tijd
-    if (!Number.isFinite(tijd)) return {};
-    const klok = nu(); meting = { klok, loop: loop() };
-    return { tijdOneDrive: tijd, klok };
+  // AU4 (herzien in 6.58): direct vóór haal onthoudt de module nu() en loop(); als het antwoord verwerkt wordt (na het
+  // lezen van het lijf) zijn duurKlok en duurLoop bekend. Het antwoord draagt die twee mee in `duur`.
+  const schrijf = async (pad, headers, body) => {
+    let voor = null;
+    const a = await verzoekMet(() => { voor = { klok: nu(), loop: loop() }; return haal(pad, { method: 'PUT', headers, body }); }, 'json', false, true);
+    if (a !== MISLUKT && voor !== null) a.duur = { voor: voor.klok, klok: nu() - voor.klok, loop: loop() - voor.loop };
+    return a;
+  };
+  // de meting uit een gelukt schrijfverzoek: { velden, traag }. velden is { tijdOneDrive, klok } of {} (geen meting).
+  // Snel: duurKlok minstens 0 en minder dan 10000, en duurLoop minder dan 10000. Geen eindig tijdstip: geen meting (en
+  // niet traag: RAAD 338, de volgorde van de tekst). Niet snel: geen meting, en het antwoord heet traag. Anders is klok
+  // het midden van het verzoek, en onthoudt de module { klok: nu(), loop: loop() } van het moment van verwerken.
+  const metingUit = a => {
+    const j = a.lijf, tijd = Date.parse(j === null || j === undefined ? undefined : j.lastModifiedDateTime); // RAAD 330: een lijf dat geen object is, heeft geen tijd
+    if (!Number.isFinite(tijd)) return { velden: {}, traag: false };
+    const snel = a.duur.klok >= 0 && a.duur.klok < SNEL_MS && a.duur.loop < SNEL_MS;
+    if (!snel) return { velden: {}, traag: true };
+    meting = { klok: nu(), loop: loop() };
+    return { velden: { tijdOneDrive: tijd, klok: a.duur.voor + Math.round(a.duur.klok / 2) }, traag: false };
   };
   // AU2: een logbestand maken; geeft de uitkomst met haar velden
   async function maakBestand(p, plan) {
@@ -210,17 +222,20 @@ function verkeerMaak(keuze) {
       if (b === MISLUKT || b.bestand === null) return { uitkomst: 'mislukt' };
       return { uitkomst: b.hashKlopt === true && b.tekst === plan.tekst ? 'gelijk' : 'anders' };
     }
-    return Object.assign({ uitkomst: 'gemaakt' }, metingUit(a.lijf));
+    return Object.assign({ uitkomst: 'gemaakt' }, metingUit(a).velden);
   }
   // AU3: de eigen wijzer schrijven
+  let traagNu = false;
   async function schrijfWijzer(p, plan) {
+    traagNu = false;
     const W = B + 'wijzer/' + p + '.json:/content', headers = { 'Content-Type': 'application/json' };
     const metEtag = isTekst(plan.etag) && plan.etag !== '';
     if (metEtag) headers['If-Match'] = plan.etag;
     const a = await schrijf(metEtag ? W : W + NIET_BESTAAN, headers, plan.tekst);
     if (a === MISLUKT) return { uitkomst: 'mislukt' };
     const gelukt = a.status === 200, j = gelukt && a.lijf !== null && a.lijf !== undefined ? a.lijf : {};
-    const m = gelukt ? metingUit(a.lijf) : {};
+    const mt = gelukt ? metingUit(a) : { velden: {}, traag: false }, m = mt.velden;
+    traagNu = mt.traag; // alleen voor AU5; gaat niet mee naar het toestel
     if (gelukt && isTekst(j.eTag)) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: j.eTag }, m);
     // 409, 412, of gelukt zonder eTag: de eigen wijzer lezen: eerst zijn eTag, dan de wijzer zelf zoals AT4 met die eTag
     const k = await verzoek(B + 'wijzer/' + p + '.json?$select=eTag', 'json');
@@ -264,7 +279,9 @@ function verkeerMaak(keuze) {
       const antwoord = Object.assign(plan.stap === 'bestand' ? { soort: 'bestand', profiel: p, nr: plan.nr } : { soort: 'teller', profiel: p }, uit);
       try { await venster.doe(tt => toestel.toestelVerstuurd(tt, antwoord)); } catch (e) { if (!baas()) return eind('baas'); throw e; }
       if (uit.uitkomst === 'mislukt') return eind(wachten() ? 'wacht' : 'mislukt');
-      if (plan.stap === 'teller' && uit.uitkomst === 'gezet' && !isVers()) { meld('storing'); return eind('mislukt'); } // OneDrive gaf geen tijd; niet blijven schrijven
+      // een teller met uitkomst gezet waarna de meting niet vers is: mislukt, met reden netwerk als het antwoord traag was
+      // en anders storing (OneDrive gaf geen tijd; niet blijven schrijven)
+      if (plan.stap === 'teller' && uit.uitkomst === 'gezet' && !isVers()) { meld(traagNu ? 'netwerk' : 'storing'); return eind('mislukt'); }
     }
     return eind('mislukt');
   }
