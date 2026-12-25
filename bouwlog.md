@@ -3169,3 +3169,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   De module herkent het nu en geeft de reden wijzer (een intern woord; wat de gebruiker ziet is stap D). De
   uitweg zelf hoort bij herstel in stap 5b-3. Wat het echte OneDrive antwoordt op een schrijfactie met
   voorwaarde naar een bestand dat er niet is, staat op de lijst voor de proefpagina. Mutanten verkeer 227.
+- K3, K4 en K6 van review 38 (keuze A): de tijdsgrens voor een lijf van bytes en het stilstaan bij een opslag
+  die niet schrijft staan als eisen in onedrive-deel5.md (11.8); drie gaten in de tests gedicht (precies twee
+  tellen sprong; 409 en 412 bij lezen; een schrijfverzoek vraagt geen verse inhoud). K5 was al rechtgezet.
+  Daarmee is review 38 afgehandeld. Mutanten verkeer 230.
