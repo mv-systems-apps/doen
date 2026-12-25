@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-OYsU3SQVXDaiyOyPrl7Mn2dzfn0xnmtttRtAvSvFBfY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-aDLTnqai/xeSv2QjHcuMsOnfNkWCLFNFoyu1hJ2vyqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6401,8 +6401,9 @@ function verkeerMaak(keuze) {
     const gezet = a.status === 200 && a.lijf && typeof a.lijf.eTag === 'string';
     if (gezet) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: a.lijf.eTag }, gemeten(a));
     const k1 = await vraag(pad + '?$select=eTag', 'json');
-    /* De eigen wijzer is er niet meer (de map is opgeruimd): opnieuw proberen helpt niet; de uitweg is herstel (stap 5b-3). */
-    if (k1 && k1.status === 404) return { uitkomst: 'mislukt', wijzerWeg: true };
+    /* De eigen wijzer is er niet meer (de map is opgeruimd): opnieuw proberen helpt niet; de uitweg is herstel (stap 5b-3).
+       Was hij er nog nooit (lege eTag), dan is er niets verdwenen: gewoon mislukt, de volgende ronde probeert het weer. */
+    if (k1 && k1.status === 404) return { uitkomst: 'mislukt', wijzerWeg: plan.etag !== '' };
     if (!k1 || k1.status !== 200 || !k1.lijf || typeof k1.lijf.eTag !== 'string') return { uitkomst: 'mislukt' };
     const w = await leesWijzer(profiel, k1.lijf.eTag);
     if (!w) return { uitkomst: 'mislukt' };

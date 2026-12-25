@@ -252,7 +252,7 @@ function verkeerMaak(keuze) {
     const k = await verzoek(B + 'wijzer/' + p + '.json?$select=eTag', 'json');
     // versie 6.61: geeft het opvragen van de eTag 404, dan is de eigen wijzer van OneDrive verdwenen: mislukt, en de
     // verstuurronde eindigt met reden wijzer
-    if (k !== MISLUKT && k.status === 404) { wijzerWeg = true; return { uitkomst: 'mislukt' }; }
+    if (k !== MISLUKT && k.status === 404) { if (metEtag) wijzerWeg = true; /* 6.70: een wijzer die er nog nooit was, is niet verdwenen */ return { uitkomst: 'mislukt' }; }
     if (k === MISLUKT || k.lijf === null || k.lijf === undefined || !isTekst(k.lijf.eTag)) return { uitkomst: 'mislukt' };
     const w = await leesWijzer(p, [{ naam: p + '.json', etag: k.lijf.eTag }]);
     if (w === MISLUKT) return { uitkomst: 'mislukt' };

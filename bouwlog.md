@@ -3249,3 +3249,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   ronde), en het commentaar "valt nooit stil" aangescherpt. K6 genoteerd als eis voor het aansluiten. K1 en
   K5 bekend en zo gelaten; K4 verviel door I1. Regeltabel 6.69; referentie-bz. Mutanten verkeer 402.
   Bekend: ging de klok terug terwijl OneDrive vroeg te wachten, dan houdt het verkeer die wachttijd nog aan.
+- Na de nabouwer, punt 2 (keuze A): een wijzer die er nog nooit was en bij de eerste keer schrijven één keer
+  geweigerd wordt, telde als verdwenen en legde het versturen stil. Dat geldt nu alleen nog voor een wijzer
+  die er al was; anders is het een gewone mislukte poging en lukt de volgende ronde. Regeltabel 6.70 (AU);
+  referentie-ca. Mutanten verkeer 404.
