@@ -3327,3 +3327,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   onterecht op). Een venster dat niet te lezen is laadt nu eerst opnieuw voordat het herstelt, en het herstel
   krijgt mee wat de vrager zag (de beurt en het venster): is dat in de transactie anders, dan gebeurt er
   niets. Regeltabel 6.79 (AX1, AX2, AX3); referentie-cj.
+- Review 40 I2 (keuze A): het ontwerp zegt nu eerlijk dat de app op internet wacht als het toestel niet te lezen
+  is én er geen verbinding is; geen code. De kleine punten: K1 de rem telt ook herstellen "in de toekomst"
+  (de klok ging terug); K3 het commentaar van de wissel en de herstelstap staat weer boven de goede functie,
+  en één zin in de regels is rechtgezet; K4 een test voor verstuurNu terwijl de wijzer vermist is (de test
+  met twee vensters kwam er bij I1). K2 (drie verzoeken per ophaalronde bij een opgeruimde map) blijft tot
+  stap 5d. Regeltabel 6.80.

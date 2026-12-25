@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IoEuakyZF7LlcLkaQDsGhvbyO50CvfFpw+KPn22pkew='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-qYT6We4YGWXFMeXt2SWXWPM7eHM6+1Z33RrFH8r2f5Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6041,7 +6041,8 @@ function schilNeemOver(laad, metApart) {
 function schilHerstel(laad, keuze) {
   return schilTransactie(true, (t, klaar) => schilInhoud(t, (inhoud) => {
     const lijst = inhoud.staat && Array.isArray(inhoud.staat.hersteld) ? inhoud.staat.hersteld : [];
-    const eerder = lijst.filter((x) => Number.isSafeInteger(x) && x <= keuze.klok && x > keuze.klok - SCHIL_REM_MS);
+    /* Ook wat in de toekomst ligt telt: ging de klok van het apparaat terug, dan vervalt de rem daardoor niet. */
+    const eerder = lijst.filter((x) => Number.isSafeInteger(x) && x > keuze.klok - SCHIL_REM_MS);
     if (eerder.length >= SCHIL_REM_AANTAL && !keuze.toch) { klaar({ toestel: null, reden: 'rem', opzij: [] }); return; }
     /* Wie herstelt, las het toestel eerder (keuze.gezien: de beurt en het venster van toen). Is dat intussen anders,
        dan heeft een ander venster iets gedaan (misschien al hersteld): niets doen, de vrager kijkt opnieuw. */
@@ -6542,11 +6543,6 @@ function verkeerMaak(keuze) {
     for (let i = 0; i < b.length && p.length < 8; i++) if (b[i] < 245) p += tekens[b[i] % 35];
     return p;
   });
-  /* Verder onder een nieuwe id (het toestel is gestopt: er schrijft een dubbelganger onder deze id, AR16). Eerst
-     kijken wat er van de oude id op OneDrive staat en zijn wijzer goedzetten op het hoogste nr dat er zonder gaten
-     staat (hoger of lager; alleen als de wijzer sinds het lezen niet veranderd is), zodat andere toestellen alles
-     van de oude id lezen. Pas als dat gelukt is wisselt het toestel, in één keer. Lukt een stap niet, dan blijft
-     alles zoals het was en probeert een volgende ronde het opnieuw. Geeft '' of het einde van de ronde. */
   /* De wijzer van een id die dit toestel verlaat goedzetten op het hoogste nr dat er zonder gaten staat (hoger of
      lager; alleen als de wijzer sinds het lezen niet veranderd is), zodat andere toestellen alles van die id lezen.
      `vanaf` − 1 is het nr dat zeker op OneDrive staat. Geeft { einde } of { aaneen, hoogste, etag }. */
@@ -6593,6 +6589,8 @@ function verkeerMaak(keuze) {
     }
     return '';
   }
+  /* Een geldige id zoals de kern hem kent: acht tekens, kleine letters en cijfers, het eerste geen nul. */
+  const idKlopt = (p) => typeof p === 'string' && p.length === 8 && /^[a-z0-9]+$/.test(p) && p[0] !== '0';
   /* Herstel (AR17; de opslag van het toestel is beschadigd): het toestel begint opnieuw onder een nieuwe id, neemt
      zijn onverstuurde werk mee en haalt daarna alles opnieuw op. Eerst wat OneDrive nog moet hebben:
      - een bestand dat klaarstond wordt onder zijn eigen id en nr aangemaakt (alleen aanmaken: staat het er al met
@@ -6600,8 +6598,6 @@ function verkeerMaak(keuze) {
      - de wijzer van de oude id (uit de staat, of anders die van dat bestand) wordt goedgezet; is de oude id
        onbekend, dan niet.
      Dan het herstel zelf, in één keer geschreven. `toch` heft de rem één keer op. Geeft '' of het einde. */
-  /* Een geldige id zoals de kern hem kent: acht tekens, kleine letters en cijfers, het eerste geen nul. */
-  const idKlopt = (p) => typeof p === 'string' && p.length === 8 && /^[a-z0-9]+$/.test(p) && p[0] !== '0';
   async function herstelStap(toch) {
     const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
     let inhoud;
