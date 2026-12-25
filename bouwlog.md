@@ -3411,3 +3411,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   niets stuurde zijn niet te onderscheiden; genoteerd voor stap 5d (de generatie).
 - Nog niet gedaan: de volledige mutatiereeks; de volledige schermtests; deel B van de proef (de echte code tegen
   de echte OneDrive) moet dit bevestigen.
+
+## 18kt — proefb.html: de tweede OneDrive-proef, deel B (26 dec; tijdelijk, geen onderdeel van de app)
+
+- proef-maak.py zet de echte code van de nieuwe sync uit doen.html (kern, toestel, toestelopslag, verkeer) in
+  proefb.html, met alleen de map op OneDrive (proef2/) en de naam van de opslag op het toestel (doen-proef2)
+  vervangen; proef-b.js is wat eromheen staat (de aanmelding van de app lenen, alleen-lezen; de verzoeken doen en
+  tellen; de knoppen). Na elke wijziging van die code: proef-maak.py opnieuw draaien.
+- Elk toestel waarop de pagina open staat is een proeftoestel met een eigen id; het ritme loopt zoals het straks in
+  de app loopt (ophalen bij openen en terugkomen, versturen na een tik, wegklikken). Het scherm toont de id, het
+  aantal items en een vingerafdruk van de stand, en per ronde de uitkomst, de verzoeken en de bytes.
+- Knoppen: Tik (B1, B3), Teller op nul (B2), Meet kenmerken (de grootte van het antwoord zonder $select), B7 (300
+  bestanden), B6 (het eigen briefje weggooien), B5 (de opslag beschadigen, daarna Herstel), B4 (verder onder de id
+  van het andere toestel: een benadering van een dubbelganger, want de rest van de opslag is niet dezelfde).
+- Getest met een rooktest (proef2b-rooktest.cjs in de ontwerpmap): twee proeftoestellen tegen een nagebootste
+  OneDrive die doet wat gemeten is. Gezien: tik op het ene, zelfde vingerafdruk op het andere; briefje weg: de
+  verstuurronde vraagt om ophalen, de ophaalronde kijkt, de volgende maakt het aan; beschadigen en herstel: nieuwe
+  id, zelfde vingerafdruk; dubbelganger: na een tik op beide gaan beide verder onder een nieuwe id en tonen ze
+  hetzelfde; nergens een schrijfactie op naam. Niet gedraaid in de rooktest: B7, Toch herstellen, Opruimen.
