@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor hoofdstuk AT van de regeltabel (versie 6.52): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor hoofdstuk AT van de regeltabel (versie 6.53): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -53,7 +53,10 @@ async function tegelijk(taken, n) {
 // AT2: verkeerMaak
 function verkeerMaak(keuze) {
   const { haal, download, wekker, venster, nu, toestel } = keuze;
-  let wachtTot = 0, lopend = null, allesGelezen = false, zonderSelect = false; // allesGelezen: de eerste ronde die alle wijzers las is geweest (AT7 stap 4, per verkeerMaak)
+  let wachtTot = 0, lopend = null, allesGelezen = false, zonderSelect = false;
+  // AT12 (versie 6.53): de reden van deze ronde: de zwaarste van wat er mislukte (toegang, dan storing, dan netwerk)
+  let reden = ''; const ZWAARTE = { '': 0, netwerk: 1, storing: 2, toegang: 3 };
+  const meld = r => { if (ZWAARTE[r] > ZWAARTE[reden]) reden = r; }; // allesGelezen: de eerste ronde die alle wijzers las is geweest (AT7 stap 4, per verkeerMaak)
   const MISLUKT = Symbol('mislukt');
 
   // AT10: het vangnet: bij elk verzoek een wekker van 300000 ms; eindigt het verzoek (antwoord of fout), dan wordt hij
@@ -79,11 +82,11 @@ function verkeerMaak(keuze) {
       if (a !== null && typeof a === 'object' && a.status === 200) return { a, lijf: await a[lees]() };
       return { a };
     });
-    if (gelezen === MISLUKT) return MISLUKT;
+    if (gelezen === MISLUKT) { meld('netwerk'); return MISLUKT; } // geen antwoord (mislukt, gegooid, de wekker) of niet te lezen (AT11)
     const antwoord = gelezen.a;
     if (antwoord !== null && typeof antwoord === 'object' && antwoord.status === 200) return { status: 200, lijf: gelezen.lijf };
     // RAAD 308: een antwoord dat geen object met een status is, telt als mislukt
-    if (antwoord === null || typeof antwoord !== 'object') return MISLUKT;
+    if (antwoord === null || typeof antwoord !== 'object') { meld('netwerk'); return MISLUKT; } // RAAD 326: iets dat geen antwoord is, telt als "er kwam geen antwoord"
     if (antwoord.status === 404) return { status: 404 };
     if (antwoord.status === 429 || antwoord.status === 503) {
       let kop = null;
@@ -93,7 +96,9 @@ function verkeerMaak(keuze) {
       if (!(Number.isFinite(wacht) && wacht > 0)) wacht = WACHT_GEWOON;
       if (wacht > WACHT_MAX) wacht = WACHT_MAX;
       wachtTot = Math.max(wachtTot, nu() + wacht);
+      return MISLUKT; // een 429 of 503 geeft geen reden
     }
+    meld(antwoord.status === 401 || antwoord.status === 403 ? 'toegang' : 'storing');
     return MISLUKT;
   }
 
@@ -153,8 +158,8 @@ function verkeerMaak(keuze) {
 
   // AT7: één ronde
   async function ronde() {
-    const gemeld = [];
-    const eind = uitkomst => vries({ uitkomst, gemeld: gemeld.slice(), wachtTot });
+    const gemeld = []; reden = ''; // elke ronde begint zonder reden
+    const eind = uitkomst => vries({ uitkomst, reden, gemeld: gemeld.slice(), wachtTot });
     const baas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } }; // RAAD 314: een staat() die gooit telt als "de baas niet"
     const wachten = () => nu() < wachtTot;
     if (!baas()) return eind('baas');

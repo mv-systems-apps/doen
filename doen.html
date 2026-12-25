@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-TEAnmlXqwCxfAFSDyG0AhQ/B2OkxHiuXhEH/j8TxMXY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-hK1BCF5ctB8bbMiGKzJyDaEyUawqlanqWypLzFWIi6Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6210,7 +6210,12 @@ function verkeerWacht(antwoord, nu) {
 function verkeerMaak(keuze) {
   const k = keuze || {}, ST = k.toestel || Synctoestel, nu = k.nu || (() => Date.now());
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
-  const s = { lopend: null, wachtTot: 0, allesGelezen: false, zonderSelect: false };
+  const s = { lopend: null, wachtTot: 0, allesGelezen: false, zonderSelect: false, reden: '' };
+  /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
+     proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
+     zwaarste van de ronde telt, in die volgorde. Wachten (429, 503) is geen reden: dat zegt de uitkomst. */
+  const VERKEER_REDENEN = ['', 'netwerk', 'storing', 'toegang'];
+  const mis = (reden) => { if (VERKEER_REDENEN.indexOf(reden) > VERKEER_REDENEN.indexOf(s.reden)) s.reden = reden; return null; };
   /* Het vangnet: haal en download horen zelf binnen een eindige tijd te eindigen; doet er een dat niet, dan
      telt het verzoek na vijf minuten als mislukt en houdt het de ronde niet vast. Een antwoord dat daarna nog
      komt, telt niet meer. */
@@ -6228,10 +6233,11 @@ function verkeerMaak(keuze) {
       if (!antwoord || antwoord.status !== 200) return { antwoord };
       return { antwoord, lijf: await (soort === 'json' ? antwoord.json() : antwoord.arrayBuffer()) };
     });
-    if (!u || !u.antwoord) return null;
+    if (!u || !u.antwoord) return mis('netwerk');
     if (u.antwoord.status === 429 || u.antwoord.status === 503) { s.wachtTot = Math.max(s.wachtTot, nu() + verkeerWacht(u.antwoord, nu())); return null; }
     if (u.antwoord.status === 404) return { status: 404 };
-    return u.antwoord.status === 200 ? { status: 200, lijf: u.lijf } : null;
+    if (u.antwoord.status === 200) return { status: 200, lijf: u.lijf };
+    return mis(u.antwoord.status === 401 || u.antwoord.status === 403 ? 'toegang' : 'storing');
   }
   /* Hooguit zes taken tegelijk; de uitkomsten in de volgorde van de rij. */
   async function metZes(rij, taak) {
@@ -6291,7 +6297,8 @@ function verkeerMaak(keuze) {
     return Object.assign({ profiel: b.profiel, nr: b.nr, gemaakt: Date.parse(k1.j.createdDateTime) }, await verkeerOntleed(inhoud.lijf));
   }
   async function ronde() {
-    const gemeld = [], uit = (uitkomst) => Object.freeze({ uitkomst, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot });
+    const gemeld = [], uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot });
+    s.reden = '';
     const toestel = () => k.venster.staat().toestel, baas = () => k.venster.staat().baas;
     if (!baas()) return uit('baas');
     if (nu() < s.wachtTot) return uit('wacht');

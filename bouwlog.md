@@ -3111,4 +3111,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De nabouwer vond dat het vangnet het lezen van een antwoord niet dekte (een antwoord dat binnen is maar
   waarvan het lijf nooit komt, hield de ronde vast). Het lezen hoort nu bij het verzoek, binnen dezelfde wekker;
   een antwoord dat niet te lezen is telt als mislukt (eenvoudiger: geen aparte leesfout meer).
-- Tests: verkeer 10 controles; mutanten 101, allemaal gevangen.
+- I3 van review 37 (keuze A): de uitkomst van een ronde noemt de reden van een mislukt verzoek: toegang (401,
+  403), storing (een andere status) of netwerk (geen antwoord of niet te lezen); de zwaarste telt. Zo kan stap
+  5b-2 bij "toegang" stoppen met proberen en om opnieuw aanmelden vragen.
+- Tests: verkeer 11 controles; mutanten 112, allemaal gevangen.
