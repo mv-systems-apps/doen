@@ -1,12 +1,12 @@
 'use strict';
-// Referentie voor de hoofdstukken AT, AU en AV van de regeltabel (versie 6.63): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor de hoofdstukken AT tot en met AZ van de regeltabel (versie 6.82): het verkeer met OneDrive en het ritme.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
 const B = '/me/drive/special/approot:/v2/1/';
-const LIJST = B + 'wijzer:/children?$select=name,eTag&$top=200';
+const LIJST = B + 'wijzer:/children?$select=name,eTag,id&$top=200'; // AZ2 (6.82): met id
 const KEEPALIVE_MAX = 60000, SNEL_MS = 10000, VERS_MS = 900000, SPRONG_MS = 2000, MAX_STAPPEN = 12, NIET_BESTAAN = '?@microsoft.graph.conflictBehavior=fail';
-const SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', WEKKER_MS = 300000;
+const WEKKER_MS = 300000; // AZ1 (6.82): S vervalt: de kenmerken altijd zonder $select
 const MAX_PAGINAS = 50, TEGELIJK = 6, PORTIE = 20, WACHT_GEWOON = 30000, WACHT_MAX = 600000, GZIP_BOVEN = 4096;
 
 const isTekst = x => typeof x === 'string';
@@ -73,7 +73,9 @@ function verkeerMaak(keuze) {
   const { haal, download, venster, toestel } = keuze;
   const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
   const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
-  let wachtTot = 0, allesGelezen = false, zonderSelect = false;
+  let wachtTot = 0, allesGelezen = false;
+  const nummers = new Map(); // AZ2 (6.82): per profiel hooguit één onthouden nummer (id) van zijn wijzer
+  const zetNummer = (p, id) => { if (isTekst(id) && id !== '') nummers.set(p, id); else nummers.delete(p); };
   // AU4: de onthouden meting { klok, loop } of null; vers als nu() - klok minstens 0 en minder dan 900000 is en de klok
   // van het apparaat niet versprong (het verschil met de loopklok is in absolute waarde kleiner dan 2000)
   let meting = null;
@@ -121,6 +123,7 @@ function verkeerMaak(keuze) {
     if (antwoord === null || typeof antwoord !== 'object') { meld('netwerk'); return MISLUKT; } // RAAD 326: iets dat geen antwoord is, telt als "er kwam geen antwoord"
     if (antwoord.status === 404 && !vanDownload && !schrijven) return { status: 404 };
     if (schrijven && (antwoord.status === 409 || antwoord.status === 412)) return { status: antwoord.status };
+    if (schrijven === 'wijzer' && antwoord.status === 404) return { status: 404 }; // AZ3 (6.82): geen reden en niet mislukt: een antwoord
     if (antwoord.status === 429 || antwoord.status === 503) {
       let kop = null;
       try { kop = antwoord.headers.get('Retry-After'); } catch (e) { kop = null; } // RAAD 309: geen headers of een get die gooit: de kop ontbreekt
@@ -137,16 +140,18 @@ function verkeerMaak(keuze) {
 
   // AT4: de lijst van wijzers; geeft de rij of MISLUKT (niet compleet)
   async function leesLijst() {
-    const lijst = []; let pad = LIJST;
+    const lijst = [], gezien = []; let pad = LIJST;
+    // AZ2: na een complete lijst onthoudt de module precies de nummers uit die lijst (van twee regels met dezelfde naam de laatste)
+    const compleet = () => { nummers.clear(); for (const r of gezien) if (r.name.endsWith('.json') && isTekst(r.id) && r.id !== '') nummers.set(r.name.slice(0, -5), r.id); else if (r.name.endsWith('.json')) nummers.delete(r.name.slice(0, -5)); return lijst; };
     for (let pagina = 1; ; pagina++) {
       const antwoord = await verzoek(pad, 'json');
       if (antwoord === MISLUKT) return MISLUKT;
-      if (antwoord.status === 404) return pagina === 1 ? lijst : MISLUKT;
+      if (antwoord.status === 404) return pagina === 1 ? compleet() : MISLUKT;
       const p = antwoord.lijf;
       if (!isObject(p) || !Array.isArray(p.value)) return MISLUKT;
-      for (const r of p.value) if (r !== null && typeof r === 'object' && isTekst(r.name) && isTekst(r.eTag)) lijst.push({ naam: r.name, etag: r.eTag });
+      for (const r of p.value) if (r !== null && typeof r === 'object' && isTekst(r.name) && isTekst(r.eTag)) { lijst.push({ naam: r.name, etag: r.eTag }); gezien.push(r); }
       const verder = p['@odata.nextLink'];
-      if (verder === undefined || verder === null) return lijst;
+      if (verder === undefined || verder === null) return compleet();
       if (!isTekst(verder) || verder === '') return MISLUKT;
       if (pagina >= MAX_PAGINAS) return MISLUKT;
       pad = verder;
@@ -165,23 +170,12 @@ function verkeerMaak(keuze) {
     const pad = B + 'log/' + b.profiel + '/' + b.nr + '.json';
     const erNiet = { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
     // de kenmerken; geeft j, MISLUKT of erNiet
-    const kenmerken = async metSelect => {
-      const antwoord = await verzoek(pad + (metSelect ? SELECT : ''), 'json');
-      if (antwoord === MISLUKT) return MISLUKT;
-      if (antwoord.status === 404) return erNiet;
-      return antwoord.lijf || {};
-    };
-    const adresVan = j => { const u = j['@microsoft.graph.downloadUrl']; return isTekst(u) && u !== '' ? u : null; };
-    const metSelect = !zonderSelect; // of het verzoek met S ging, ligt vast op het moment dat het verstuurd wordt
-    let j = await kenmerken(metSelect);
-    if (j === MISLUKT) return MISLUKT;
-    if (j === erNiet) return erNiet;
-    if (metSelect && adresVan(j) === null) { // voortaan zonder $select, en de kenmerken van dit bestand nog één keer met alleen P
-      zonderSelect = true;
-      j = await kenmerken(false);
-      if (j === MISLUKT) return MISLUKT;
-      if (j === erNiet) return erNiet;
-    }
+    // AZ1 (6.82): altijd één verzoek naar P zonder iets erachter; de module onthoudt niets over $select en vraagt nooit een tweede keer
+    const antwoordK = await verzoek(pad, 'json');
+    if (antwoordK === MISLUKT) return MISLUKT;
+    if (antwoordK.status === 404) return erNiet;
+    const j = antwoordK.lijf || {};
+    const adresVan = jj => { const u = jj['@microsoft.graph.downloadUrl']; return isTekst(u) && u !== '' ? u : null; };
     // versie 6.54, het tijdstip: is gemaakt geen eindig getal, dan is het lezen mislukt met reden storing; de inhoud wordt
     // dan niet gevraagd (nagekeken na het eventuele tweede verzoek om de kenmerken)
     const gemaakt = Date.parse(j.createdDateTime);
@@ -199,9 +193,9 @@ function verkeerMaak(keuze) {
   // AU4 (herzien in 6.58): direct vóór haal onthoudt de module nu() en loop(); als het antwoord verwerkt wordt (na het
   // lezen van het lijf) zijn duurKlok en duurLoop bekend. Het antwoord draagt die twee mee in `duur`.
   // AV1: een schrijfverzoek kan met keepalive gaan: dan heeft init ook keepalive: true (anders ontbreekt de naam)
-  const schrijf = async (pad, headers, body, keepalive) => {
+  const schrijf = async (pad, headers, body, keepalive, soort) => {
     let voor = null; const init = { method: 'PUT', headers, body }; if (keepalive === true) init.keepalive = true;
-    const a = await verzoekMet(() => { voor = { klok: nu(), loop: loop() }; return haal(pad, init); }, 'json', false, true);
+    const a = await verzoekMet(() => { voor = { klok: nu(), loop: loop() }; return haal(pad, init); }, 'json', false, soort === 'wijzer' ? 'wijzer' : true);
     if (a !== MISLUKT && voor !== null) a.duur = { voor: voor.klok, klok: nu() - voor.klok, loop: loop() - voor.loop };
     return a;
   };
@@ -241,26 +235,45 @@ function verkeerMaak(keuze) {
   // AU3: de eigen wijzer schrijven
   let traagNu = false, wijzerWeg = false;
   let wijzerStand = ''; // AY1: leeg, vermist, aanmaken of weg
+  // AZ3: de eTag lezen: geeft { etag } of null (mislukt); houdt het onthouden nummer bij; zet wijzerWeg bij 404 als de etag van de stap niet leeg was
+  let laatsteId = null;
+  async function eTagLezen(p, metEtag) {
+    laatsteId = null;
+    const k = await verzoek(B + 'wijzer/' + p + '.json?$select=id,eTag', 'json');
+    if (k === MISLUKT) return null; // geen antwoord of een andere status dan 200 en 404: het onthouden nummer blijft
+    if (k.status === 404) { nummers.delete(p); if (metEtag) wijzerWeg = true; return null; }
+    const j = k.lijf !== null && k.lijf !== undefined ? k.lijf : {};
+    zetNummer(p, j.id);
+    laatsteId = isTekst(j.id) ? j.id : null; // voor "OneDrive spreekt zichzelf tegen"
+    return isTekst(j.eTag) ? { etag: j.eTag } : null;
+  }
+  // AZ3 (6.82; vervangt AU3): een wijzer schrijven, de eigen of (AW3 stap 3) die van een oude id
   async function schrijfWijzer(p, plan, keepalive) {
     traagNu = false; wijzerWeg = false;
-    const W = B + 'wijzer/' + p + '.json:/content', headers = { 'Content-Type': 'application/json' };
+    const headers = { 'Content-Type': 'application/json' };
     const metEtag = isTekst(plan.etag) && plan.etag !== '';
-    if (metEtag) headers['If-Match'] = plan.etag;
-    const a = await schrijf(metEtag ? W : W + NIET_BESTAAN, headers, plan.tekst, keepalive);
+    let pad = B + 'wijzer/' + p + '.json:/content' + NIET_BESTAAN, opNummer = null; // etag leeg: op naam, alleen aanmaken
+    if (metEtag) { // op nummer
+      if (!nummers.has(p)) { await eTagLezen(p, true); if (!nummers.has(p)) return { uitkomst: 'mislukt' }; } // AZ3: onthoudt de module na het lezen nog geen nummer: geen schrijfverzoek, mislukt (bij 404: de wijzer is verdwenen)
+      headers['If-Match'] = plan.etag;
+      opNummer = nummers.get(p);
+      pad = '/me/drive/items/' + encodeURIComponent(opNummer) + '/content';
+    }
+    const a = await schrijf(pad, headers, plan.tekst, keepalive, 'wijzer');
     if (a === MISLUKT) return { uitkomst: 'mislukt' };
     const gelukt = a.status === 200, j = gelukt && a.lijf !== null && a.lijf !== undefined ? a.lijf : {};
     const mt = gelukt ? metingUit(a) : { velden: {}, traag: false }, m = mt.velden;
     traagNu = mt.traag; // alleen voor AU5; gaat niet mee naar het toestel
-    if (gelukt && isTekst(j.eTag)) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: j.eTag }, m);
-    // 409, 412, of gelukt zonder eTag: de eigen wijzer lezen: eerst zijn eTag, dan de wijzer zelf zoals AT4 met die eTag
-    const k = await verzoek(B + 'wijzer/' + p + '.json?$select=eTag', 'json');
-    // versie 6.61: geeft het opvragen van de eTag 404, dan is de eigen wijzer van OneDrive verdwenen: mislukt, en de
-    // verstuurronde eindigt met reden wijzer
-    if (k !== MISLUKT && k.status === 404) { if (metEtag) wijzerWeg = true; /* 6.70: een wijzer die er nog nooit was, is niet verdwenen */ return { uitkomst: 'mislukt' }; }
-    if (k === MISLUKT || k.lijf === null || k.lijf === undefined || !isTekst(k.lijf.eTag)) return { uitkomst: 'mislukt' };
-    const w = await leesWijzer(p, [{ naam: p + '.json', etag: k.lijf.eTag }]);
+    const metId = () => { if (gelukt && isTekst(j.id) && j.id !== '') nummers.set(p, j.id); }; // AZ2: gezet terwijl het schrijfverzoek zelf gelukt was
+    if (gelukt && isTekst(j.eTag)) { metId(); return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: j.eTag }, m); }
+    // 404, 409, 412, of gelukt zonder eTag: de eTag lezen, en dan de wijzer zelf zoals AT4 met die eTag
+    const e = await eTagLezen(p, metEtag);
+    // AZ3: OneDrive spreekt zichzelf tegen: 404 op het schrijfverzoek op nummer, en de eTag lezen geeft 200 met precies dat nummer: mislukt met reden storing; de wijzer wordt niet gelezen
+    if (a.status === 404 && opNummer !== null && laatsteId === opNummer) { meld('storing'); return { uitkomst: 'mislukt' }; }
+    if (e === null) return { uitkomst: 'mislukt' };
+    const w = await leesWijzer(p, [{ naam: p + '.json', etag: e.etag }]);
     if (w === MISLUKT) return { uitkomst: 'mislukt' };
-    if (gelukt && isObject(w.ruw) && w.ruw.nr === plan.nr) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: w.etag }, m);
+    if (gelukt && isObject(w.ruw) && w.ruw.nr === plan.nr) { metId(); return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: w.etag }, m); }
     return { uitkomst: 'gewijzigd', etag: w.etag, ruw: w.ruw };
   }
   // AW2: de lijst van een logmap; geeft de verzameling nrs of MISLUKT (de lijst is er niet)
@@ -286,8 +299,10 @@ function verkeerMaak(keuze) {
   async function wijzerGoed(oud, vanaf, einde) {
     // 1. de wijzer van de oude id
     let etag = '', wijzerNr = null, erIs = false;
-    const k = await verzoek(B + 'wijzer/' + oud + '.json?$select=eTag', 'json');
+    const k = await verzoek(B + 'wijzer/' + oud + '.json?$select=id,eTag', 'json'); // AZ5 (6.82)
     if (k === MISLUKT) return einde();
+    if (k.status === 404) nummers.delete(oud);
+    else zetNummer(oud, isObject(k.lijf) ? k.lijf.id : undefined);
     if (k.status !== 404) {
       if (k.status !== 200 || !isObject(k.lijf) || !isTekst(k.lijf.eTag)) return einde();
       const w = await leesWijzer(oud, [{ naam: oud + '.json', etag: k.lijf.eTag }]);
@@ -546,8 +561,9 @@ function verkeerMaak(keuze) {
     if (wijzerStand !== '') return zonder('niets'); // AY4
     const t = venster.staat().toestel, plan = toestel.toestelVerstuurPlan(t, { klok: nu(), vers: isVers() });
     if (!isObject(plan) || plan.stap !== 'bestand' || !isTekst(plan.teller)) return zonder('niets');
-    if (!heeftVorm(plan)) return zonder('niets');
     const p = toestel.toestelStaat(t).profiel;
+    if (isTekst(plan.etag) && plan.etag !== '' && !nummers.has(p)) return zonder('niets'); // AZ4 (6.82): bij wegklikken kan niet eerst iets gevraagd worden
+    if (!heeftVorm(plan)) return zonder('niets');
     // allebei met keepalive als de bytes van het bestand plus de UTF-8-bytes van de tekst van de wijzer samen hooguit 60000 zijn
     const keepalive = vorm.bytes.length + new TextEncoder().encode(plan.teller).length <= KEEPALIVE_MAX;
     reden = '';

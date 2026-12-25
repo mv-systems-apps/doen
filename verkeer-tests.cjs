@@ -22,9 +22,12 @@ const ZONDER_REF = process.env.ZONDER_REF === '1' || process.env.MUTATIE === '1'
 const REF = ZONDER_REF ? null : require('./tests/verkeer-referentie.cjs');
 
 const controles = [];
+/* Hoe vaak een module in deze reeks een bestand op naam schreef zonder alleen-als-het-er-niet-is (AZ6: nooit). */
+let OP_NAAM = 0;
 /* fn(V) rekent de uitkomst uit met de module V (de eigen of de referentie). */
 function controle(naam, fn, verwacht) { if (!process.env.ALLEEN || naam.indexOf(process.env.ALLEEN) !== -1) controles.push([naam, fn, verwacht]); }
 const P1 = 'aaaaaaa1', P2 = 'bbbbbbb2', P3 = 'ccccccc3', KT = 1767312000000;
+const NUMMER = /^\/me\/drive\/items\/([^/?]+)\/content$/;
 const BASIS = '/me/drive/special/approot:/v2/1/', SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', MAAK = ':/content?@microsoft.graph.conflictBehavior=fail';
 const even = () => new Promise((r) => setImmediate(r));
 const rust = async () => { for (let i = 0; i < 40; i++) await even(); };
@@ -32,18 +35,19 @@ const tekstBytes = (t) => new TextEncoder().encode(t);
 
 /* De nagebootste OneDrive. d.regels: functies (pad) => antwoord, 'gooi' of niets; de eerste die iets geeft telt. */
 function drive() {
-  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false, link: 'altijd', wekkers: [], adressen: [], groottes: [], koppen: [], zonderEtag: false, keep: [] };
+  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false, link: 'zonder', nummers: new Map(), opNummer: [], opNaam: 0, wekkers: [], adressen: [], groottes: [], koppen: [], zonderEtag: false, keep: [] };
   const antwoord = (status, lijf, kop) => ({ status, ok: status >= 200 && status < 300, json: async () => { if (lijf === undefined) throw new Error('geen json'); return JSON.parse(JSON.stringify(lijf)); },
     arrayBuffer: async () => { const b = lijf instanceof Uint8Array ? lijf : tekstBytes(JSON.stringify(lijf)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); },
     headers: { get: (n) => (kop && Object.prototype.hasOwnProperty.call(kop, n) ? kop[n] : null) } });
   d.antwoord = antwoord;
   /* Nieuwe ids op een rij, zodat een test ze kan voorspellen. */
   d.ids = 0; d.profiel = () => 'nieuw' + String(++d.ids).padStart(3, '0');
-  d.zet = (pad, inhoud, gemaakt) => { const e = 'e' + (++d.teller); d.bestanden.set(pad, { bytes: typeof inhoud === 'string' ? tekstBytes(inhoud) : inhoud, etag: e, gemaakt: gemaakt === undefined ? d.nu : gemaakt }); return e; };
+  /* Elk bestand heeft een vast nummer (id): overschrijven houdt het, weggooien en opnieuw maken geeft een nieuw. */
+  d.zet = (pad, inhoud, gemaakt) => { const e = 'e' + (++d.teller), was = d.bestanden.get(pad), id = was ? was.id : 'N' + d.teller; d.nummers.set(id, pad); d.bestanden.set(pad, { id, bytes: typeof inhoud === 'string' ? tekstBytes(inhoud) : inhoud, etag: e, gemaakt: gemaakt === undefined ? d.nu : gemaakt }); return e; };
   const lijst = (vanaf, map) => {
     const voor = (map || 'wijzer') + '/', alle = Array.from(d.bestanden.keys()).filter((p) => p.startsWith(voor)).sort();
     if (!alle.length && !d.eindeloos) return antwoord(404, { error: {} });
-    const deel = alle.slice(vanaf, vanaf + d.pagina), j = { value: deel.map((p) => (map ? { name: p.slice(voor.length) } : { name: p.slice(7), eTag: d.bestanden.get(p).etag })).concat(map && d.vreemd ? d.vreemd : []) };
+    const deel = alle.slice(vanaf, vanaf + d.pagina), j = { value: deel.map((p) => (map ? { name: p.slice(voor.length) } : Object.assign({ name: p.slice(7), eTag: d.bestanden.get(p).etag }, d.zonderId ? {} : { id: d.bestanden.get(p).id }))).concat(map && d.vreemd ? d.vreemd : []) };
     if (vanaf + d.pagina < alle.length || d.eindeloos) j['@odata.nextLink'] = 'https://volgende/' + (map ? map + '|' : '') + (vanaf + d.pagina);
     return antwoord(200, j);
   };
@@ -54,8 +58,8 @@ function drive() {
     if (rest.startsWith('wijzer:/children')) return lijst(0);
     if (rest.startsWith('log/') && rest.endsWith(':/children?$select=name&$top=200')) return lijst(0, rest.slice(0, rest.indexOf(':/children')));
     if (rest.endsWith(':/content')) { const b = d.bestanden.get(rest.slice(0, -9)); return b ? antwoord(200, b.bytes) : antwoord(404, {}); }
-    if (rest.startsWith('wijzer/') && rest.endsWith('?$select=eTag')) { const b = d.bestanden.get(rest.slice(0, -13)); return b ? antwoord(200, { eTag: b.etag }) : antwoord(404, {}); }
-    /* De kenmerken van een logbestand: met $select komt het downloadadres mee als d.link 'altijd' is; zonder $select ook bij 'zonder'; bij 'nooit' komt het nooit. */
+    if (rest.startsWith('wijzer/') && rest.endsWith('?$select=id,eTag')) { const b = d.bestanden.get(rest.slice(0, -16)); return b ? antwoord(200, Object.assign({ eTag: b.etag }, d.zonderId ? {} : { id: b.id })) : antwoord(404, {}); }
+    /* De kenmerken van een logbestand, zoals de echte OneDrive: het downloadadres komt alleen mee zonder $select (d.link 'zonder'); bij 'nooit' komt het nooit; 'altijd' is een OneDrive die het ook met $select geeft. */
     const met = rest.endsWith(SELECT), naam = met ? rest.slice(0, -SELECT.length) : rest;
     if (naam.startsWith('log/') && naam.endsWith('.json')) { const b = d.bestanden.get(naam); if (!b) return antwoord(404, {});
       const j = { createdDateTime: typeof b.gemaakt === 'number' ? new Date(b.gemaakt).toISOString() : b.gemaakt, size: b.bytes.length };
@@ -63,24 +67,37 @@ function drive() {
       return antwoord(200, j); }
     return antwoord(400, {});
   };
-  /* Schrijven: een logbestand alleen als het er nog niet staat (409), een wijzer met If-Match (412) of, zonder eTag, alleen als hij er nog niet is (409). */
-  const item = (naam) => { const b = d.bestanden.get(naam); return Object.assign({ eTag: b.etag, size: b.bytes.length }, d.tijdweg ? {} : { lastModifiedDateTime: new Date(d.nu).toISOString() }); };
+  /* Schrijven, zoals de echte OneDrive (onedrive-proef2.md): op naam met alleen-als-het-er-niet-is (409 als het er staat); op naam met If-Match (412 bij
+     een andere eTag, maar een bestand dat er niet is wordt gewoon aangemaakt: 201); op nummer (404 als het bestand weg is, 412 bij een andere eTag). */
+  const item = (naam) => { const b = d.bestanden.get(naam); return Object.assign({ eTag: b.etag, size: b.bytes.length }, d.zonderId ? {} : { id: b.id }, d.tijdweg ? {} : { lastModifiedDateTime: new Date(d.nu).toISOString() }); };
   const schrijf = (pad, init) => {
-    const rest = pad.slice(BASIS.length), nieuw = rest.endsWith(MAAK), naam = (nieuw ? rest.slice(0, -MAAK.length) : rest).replace(/:\/content$/, ''), staat = d.bestanden.get(naam), als = init.headers && init.headers['If-Match'];
+    const als = init.headers && init.headers['If-Match'], nr = NUMMER.exec(pad);
     d.koppen.push(Object.keys(init.headers || {}).sort().join('+') + '=' + (init.headers || {})['Content-Type']);
+    if (nr) { const naam = d.nummers.get(decodeURIComponent(nr[1])), staat = naam && d.bestanden.get(naam);
+      if (!staat || staat.id !== decodeURIComponent(nr[1])) return antwoord(404, {});
+      if (als !== undefined && staat.etag !== als) return antwoord(412, {});
+      d.zet(naam, init.body); return antwoord(200, d.zonderEtag ? { lastModifiedDateTime: new Date(d.nu).toISOString() } : item(naam)); }
+    const rest = pad.slice(BASIS.length), nieuw = rest.endsWith(MAAK), naam = (nieuw ? rest.slice(0, -MAAK.length) : rest).replace(/:\/content$/, ''), staat = d.bestanden.get(naam);
     if (nieuw && staat) return antwoord(409, {});
-    if (!nieuw && (!als || !staat || staat.etag !== als)) return antwoord(412, {});
-    d.zet(naam, init.body); return antwoord(nieuw ? 201 : 200, d.zonderEtag ? { lastModifiedDateTime: new Date(d.nu).toISOString() } : item(naam));
+    if (!nieuw) { d.opNaam++; OP_NAAM++; }
+    if (!nieuw && staat && als !== undefined && staat.etag !== als) return antwoord(412, {});
+    d.zet(naam, init.body); return antwoord(nieuw || !staat ? 201 : 200, d.zonderEtag ? { lastModifiedDateTime: new Date(d.nu).toISOString() } : item(naam));
   };
-  d.echt = echt;
+  /* Voor een regel die het echte antwoord wil aanpassen: het vraagteken dat de regels zien (zie doe) hoort niet bij het pad. */
+  d.echt = (pad) => echt(pad.replace(/\?$/, ''));
   /* Eén verzoek, aan Graph of aan een downloadadres; de regels zien het pad (bij een download: het pad met ':/download'). */
   const doe = async (pad, echtAntwoord, put) => {
-    const merk = (put ? 'PUT ' : '') + pad;
+    /* Een verzoek op nummer staat in de boekhouding onder de naam van dat bestand (ook als het weg is); d.opNummer zegt dat het op nummer ging. */
+    const nr = put && NUMMER.exec(pad), naamVanNr = nr && (d.nummers.get(decodeURIComponent(nr[1])) || 'nummer/' + nr[1]);
+    if (nr) d.opNummer.push(naamVanNr);
+    const merk = (put ? 'PUT ' : '') + (nr ? BASIS + naamVanNr + ':/content' : pad);
     d.verzoeken.push(merk.replace(BASIS, '')); d.vlucht++; d.top = Math.max(d.top, d.vlucht);
     try {
       await even();
       /* 'verloren': het verzoek komt aan en wordt uitgevoerd, maar het antwoord raakt zoek. */
-      for (const r of d.regels) { const u = await r(merk); if (u === 'gooi') throw new Error('geen netwerk'); if (u === 'verloren') { echtAntwoord(); throw new Error('antwoord zoek'); } if (u === 'nooit') return new Promise(() => {}); if (u) return u; }
+      /* De regels zien een verzoek om de kenmerken van een logbestand met een vraagteken erachter, zodat ze het van de inhoud kunnen onderscheiden. */
+      const voorRegel = !put && /log\/[^:?]*\.json$/.test(merk) ? merk + '?' : merk;
+      for (const r of d.regels) { const u = await r(voorRegel); if (u === 'gooi') throw new Error('geen netwerk'); if (u === 'verloren') { echtAntwoord(); throw new Error('antwoord zoek'); } if (u === 'nooit') return new Promise(() => {}); if (u) return u; }
       return echtAntwoord();
     } finally { d.vlucht--; }
   };
@@ -90,7 +107,7 @@ function drive() {
   d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); if (init && init.method === 'PUT') d.keep.push(init.keepalive === true ? 'K' : init.keepalive === undefined ? '-' : '?'); const put = init && init.method === 'PUT'; return doe(pad, () => (put ? schrijf(pad, init) : echt(pad)), put); };
   /* Tel de verzoeken sinds de vorige keer, per soort. */
   d.geteld = () => { const v = d.verzoeken.splice(0), n = (f) => v.filter(f).length;
-    const put = n((p) => p.startsWith('PUT ')), meer = put || n((p) => p.endsWith('?$select=eTag')) ? ' S' + n((p) => p.startsWith('PUT log/')) + ' T' + n((p) => p.startsWith('PUT wijzer/')) + ' M' + n((p) => p.endsWith('?$select=eTag')) : '';
+    const put = n((p) => p.startsWith('PUT ')), meer = put || n((p) => p.endsWith('?$select=id,eTag')) ? ' S' + n((p) => p.startsWith('PUT log/')) + ' T' + n((p) => p.startsWith('PUT wijzer/')) + ' M' + n((p) => p.endsWith('?$select=id,eTag')) : '';
     return 'L' + n((p) => p.startsWith('wijzer:/children') || p.startsWith('https://')) + ' W' + n((p) => p.startsWith('wijzer/') && p.endsWith(':/content')) + meer + ' K' + n((p) => p.startsWith('log/') && (p.endsWith(SELECT) || p.endsWith('.json'))) + ' I' + n((p) => p.startsWith('log/') && (p.endsWith(':/content') || p.endsWith(':/download'))) +
       (n((p) => p.startsWith('log') && p.indexOf('children') !== -1) ? ' LOGMAP GELIJST' : ''); };
   return d;
@@ -168,7 +185,7 @@ controle('een ronde (AT2, AR12): het ene toestel schrijft, het andere haalt op e
   d.zet('wijzer/' + P2 + '.json', '{"nr":1}'); a.binnen.length = 0; uit.push(await a.ronde() + ' ' + d.geteld() + ' ' + a.binnen.join() + ' > ' + await a.ronde() + ' ' + d.geteld());
   await a.ronde(); uit.push(d.verzoeken[0]);
   return uit.join(' | ');
-}, 'klaar L1 W0 K0 I0 0 | klaar L1 W1 K1 I1 1 true aaa | klaar L1 W0 K0 I0 1 | klaar L1 W1 K2 I2 2 aaa,aab,aac | klaar L1 W2 K1 I1 true GET no-store 2 | klaar L1 W0 K0 I0 {"bezig":false,"wachtTot":0,"vers":false,"wijzer":""} | klaar L1 W1 K0 I0 1:0 > klaar L1 W0 K0 I0 | wijzer:/children?$select=name,eTag&$top=200');
+}, 'klaar L1 W0 K0 I0 0 | klaar L1 W1 K1 I1 1 true aaa | klaar L1 W0 K0 I0 1 | klaar L1 W1 K2 I2 2 aaa,aab,aac | klaar L1 W2 K1 I1 true GET no-store 2 | klaar L1 W0 K0 I0 {"bezig":false,"wachtTot":0,"vers":false,"wijzer":""} | klaar L1 W1 K0 I0 1:0 > klaar L1 W0 K0 I0 | wijzer:/children?$select=name,eTag,id&$top=200');
 
 controle('de lijst (AT3): meer pagina\'s worden allemaal gelezen; mislukt een pagina, is hij geen json, geen rij, komt er een 404 na de eerste pagina, is de verwijzing naar de volgende geen tekst of houdt het na vijftig pagina\'s niet op, dan is de uitkomst lijst en verandert er niets; een regel zonder naam of eTag telt niet', async (V) => {
   const d = drive(), uit = [], schrijvers = [];
@@ -215,17 +232,17 @@ controle('een logbestand (AT5): één verzoek aan Graph om de kenmerken en dan d
   /* Het tijdstip van aanmaken gaat mee naar het toestel: een bestand dat volgens OneDrive lang vóór zijn handelingen is aangemaakt, wordt gemeld (klok). */
   uit.push(await proef((d) => { d.bestanden.get('log/' + P1 + '/3.json').gemaakt = KT - 864000000; return () => null; }));
   return uit.join(' | ');
-}, 'klaar[a3ontbreekt] L1 W1 K4 I3 2 > verder L1 W0 K1 I1 3 | afgebroken(storing) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | klaar[a3hash] L1 W1 K4 I4 2 > klaar[a3hash] L1 W0 K1 I1 2 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I3 0 > klaar L1 W0 K4 I4 4 | klaar L1 W1 K5 I4 4 > klaar L1 W0 K0 I0 4 | afgebroken(storing) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K5 I3 2 > klaar L1 W0 K2 I2 4 | klaar[a3klok] L1 W1 K4 I4 2 > klaar[a3klok] L1 W0 K1 I1 2');
+}, 'klaar[a3ontbreekt] L1 W1 K4 I3 2 > verder L1 W0 K1 I1 3 | afgebroken(storing) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | klaar[a3hash] L1 W1 K4 I4 2 > klaar[a3hash] L1 W0 K1 I1 2 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(netwerk) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I3 0 > klaar L1 W0 K4 I4 4 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken(storing) L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | klaar[a3klok] L1 W1 K4 I4 2 > klaar[a3klok] L1 W0 K1 I1 2');
 
-controle('het downloadadres, de grootte en het vangnet (AT5, AT10): de inhoud komt van het adres uit de kenmerken, met de grootte erbij voor de tijdsgrens (een grootte die geen heel getal boven nul is telt als 0); komt het adres niet mee met $select, dan één keer zonder en voortaan zonder; komt het nooit mee, dan de inhoud via Graph; een verzoek dat nooit antwoordt telt na vijf minuten als mislukt en houdt de ronde niet vast, en de wekker van een verzoek dat wel antwoordde is afgezegd; ook het lezen van een antwoord valt eronder', async (V) => {
+controle('het downloadadres, de grootte en het vangnet (AT5, AT10): de inhoud komt van het adres uit de kenmerken, met de grootte erbij voor de tijdsgrens (een grootte die geen heel getal boven nul is telt als 0); de kenmerken worden altijd zonder $select gevraagd, één keer per bestand (met $select laat de echte OneDrive het adres weg; AZ1); komt het adres toch niet mee, dan de inhoud via Graph; een verzoek dat nooit antwoordt telt na vijf minuten als mislukt en houdt de ronde niet vast, en de wekker van een verzoek dat wel antwoordde is afgezegd; ook het lezen van een antwoord valt eronder', async (V) => {
   const uit = [], maak = async (link) => { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 3, 'a'); d.link = link; const b = await toestel(d, V, P2, 'b'); d.geteld(); d.adressen.length = 0; d.groottes.length = 0; return { d, a, b }; };
   const paden = (d) => d.verzoeken.filter((p) => p.startsWith('log/')).map((p) => p.replace('log/' + P1 + '/', '').replace(SELECT, '?S')).join();
-  const x = await maak('altijd'); await x.b.ronde(); uit.push(x.d.adressen.join().split('https://download/log/' + P1 + '/').join('') + ' ' + (x.d.groottes.join() === [1, 2, 3].map((n) => x.d.bestanden.get('log/' + P1 + '/' + n + '.json').bytes.length).join()) + ' ' + paden(x.d));
+  const x = await maak('zonder'); await x.b.ronde(); uit.push(x.d.adressen.join().split('https://download/log/' + P1 + '/').join('') + ' ' + (x.d.groottes.join() === [1, 2, 3].map((n) => x.d.bestanden.get('log/' + P1 + '/' + n + '.json').bytes.length).join()) + ' ' + paden(x.d));
   for (const link of ['zonder', 'nooit']) { const y = await maak(link); const r = await y.b.ronde() + ' ' + paden(y.d) + ' ' + y.b.aantal(); y.d.verzoeken.length = 0; await vul(y.a, 1, 'b'); uit.push(r + ' > ' + await y.b.ronde() + ' ' + paden(y.d) + ' ' + y.d.adressen.length); }
-  const g = await maak('altijd'), grootte = async (waarde) => { const h = await maak('altijd'); h.d.regels = [async (pad) => { if (pad.indexOf('/1.json?') === -1) return null; const j = await h.d.echt(pad).json(); j.size = waarde; return h.d.antwoord(200, j); }]; await h.b.ronde(); return h.d.groottes[0]; };
+  const g = await maak('zonder'), grootte = async (waarde) => { const h = await maak('zonder'); h.d.regels = [async (pad) => { if (pad.indexOf('/1.json?') === -1) return null; const j = await h.d.echt(pad).json(); j.size = waarde; return h.d.antwoord(200, j); }]; await h.b.ronde(); return h.d.groottes[0]; };
   uit.push([await grootte(0), await grootte(-5), await grootte(2.5), await grootte('77'), await grootte(undefined), await grootte(77)].join());
   /* Het vangnet. */
-  const nooit = async (waar, wat) => { const z = await maak('altijd'); z.d.wekkers.length = 0; z.d.regels = [(pad) => (pad.indexOf(waar) !== -1 ? (wat ? wat(z.d) : 'nooit') : null)]; const r = z.b.verkeer.ophaalRonde(); await rust();
+  const nooit = async (waar, wat) => { const z = await maak('zonder'); z.d.wekkers.length = 0; z.d.regels = [(pad) => (pad.indexOf(waar) !== -1 ? (wat ? wat(z.d) : 'nooit') : null)]; const r = z.b.verkeer.ophaalRonde(); await rust();
     const open = z.d.wekkers.filter((w) => !w.af), voor = z.b.verkeer.staat().bezig + ' ' + open.length + ' ' + open.map((w) => w.ms).join(); for (const w of open) { w.af = true; w.f(); } const u = await r; z.d.regels = [];
     return voor + ' ' + u.uitkomst + ' ' + z.b.aantal() + ' ' + z.d.wekkers.filter((w) => !w.af).length + ' > ' + await z.b.ronde() + ' ' + z.b.aantal() + ' ' + z.d.wekkers.filter((w) => !w.af).length; };
   uit.push(await nooit('/2.json:/download'), await nooit('/2.json?'), await nooit('children'), await nooit('wijzer/' + P1));
@@ -233,7 +250,7 @@ controle('het downloadadres, de grootte en het vangnet (AT5, AT10): de inhoud ko
   const hangt = (d) => Object.assign(d.antwoord(200, {}), { json: () => new Promise(() => {}), arrayBuffer: () => new Promise(() => {}) });
   uit.push(await nooit('/2.json:/download', hangt), await nooit('/2.json?', hangt), await nooit('children', hangt), await nooit('wijzer/' + P1, hangt));
   return uit.join(' | ');
-}, '1.json,2.json,3.json true 1.json?S,2.json?S,3.json?S,1.json:/download,2.json:/download,3.json:/download | klaar 1.json?S,2.json?S,3.json?S,1.json,2.json,3.json,1.json:/download,2.json:/download,3.json:/download 3 > klaar 4.json,4.json:/download 4 | klaar 1.json?S,2.json?S,3.json?S,1.json,2.json,3.json,1.json:/content,2.json:/content,3.json:/content 3 > klaar 4.json,4.json:/content 0 | 0,0,0,0,0,77 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 lijst 0 0 > klaar 3 0 | true 1 300000 klaar 0 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 lijst 0 0 > klaar 3 0 | true 1 300000 klaar 0 0 > klaar 3 0');
+}, '1.json,2.json,3.json true 1.json,2.json,3.json,1.json:/download,2.json:/download,3.json:/download | klaar 1.json,2.json,3.json,1.json:/download,2.json:/download,3.json:/download 3 > klaar 4.json,4.json:/download 4 | klaar 1.json,2.json,3.json,1.json:/content,2.json:/content,3.json:/content 3 > klaar 4.json,4.json:/content 0 | 0,0,0,0,0,77 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 lijst 0 0 > klaar 3 0 | true 1 300000 klaar 0 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 lijst 0 0 > klaar 3 0 | true 1 300000 klaar 0 0 > klaar 3 0');
 
 controle('de reden (AT12): de uitkomst zegt erbij waarom een verzoek mislukte: toegang bij 401 en 403, storing bij een andere status, netwerk als er geen antwoord kwam of het niet te lezen was; de zwaarste van de ronde telt (toegang, dan storing, dan netwerk); wachten is geen reden; een ronde zonder mislukt verzoek heeft geen reden, ook niet na een ronde die er een had; ook een wijzer die mislukt geeft de reden, al is de uitkomst klaar; een downloadadres dat weigert is een storing', async (V) => {
   const uit = [], d = drive(), a = await toestel(d, V, P1, 'a'), c = await toestel(d, V, P3, 'c'); await vul(a, 3, 'a'); await vul(c, 1, 'c');
@@ -244,7 +261,7 @@ controle('de reden (AT12): de uitkomst zegt erbij waarom een verzoek mislukte: t
   uit.push(await proef([bij('wijzer/' + P1, status(d, 500)), bij('wijzer/' + P3, status(d, 429))]), await proef([bij('/2.json?', status(d, 404))]));
   /* Een downloadadres dat weigert of niets meer heeft is verlopen: storing, geen toegang; de inhoud via Graph die weigert is wel toegang. */
   uit.push(await proef([bij('/2.json:/download', status(d, 401))]), await proef([bij('/2.json:/download', status(d, 404))]));
-  d.link = 'nooit'; uit.push(await proef([bij('/2.json:/content', status(d, 403))]), await proef([bij('/2.json:/content', status(d, 404))])); d.link = 'altijd';
+  d.link = 'nooit'; uit.push(await proef([bij('/2.json:/content', status(d, 403))]), await proef([bij('/2.json:/content', status(d, 404))])); d.link = 'zonder';
   return uit.join(' | ');
 }, '401:lijst(toegang)>klaar | 403:lijst(toegang)>klaar | 500:lijst(storing)>klaar | 507:lijst(storing)>klaar | 400:lijst(storing)>klaar | 204:lijst(storing)>klaar | 201:lijst(storing)>klaar | 409:lijst(storing)>klaar | 412:lijst(storing)>klaar | lijst(netwerk)>klaar | lijst(netwerk)>klaar | wacht>wacht | klaar(toegang)>klaar | klaar(netwerk)>klaar | afgebroken(storing)>klaar | afgebroken(toegang)>klaar | afgebroken(storing)>klaar | wacht(storing)>wacht | klaar[a2ontbreekt]>verder | afgebroken(storing)>klaar | afgebroken(storing)>klaar | afgebroken(toegang)>klaar | afgebroken>klaar');
 
@@ -336,8 +353,8 @@ controle('het antwoord op de teller (AU4): 200 of 201 is gezet met de eTag en de
     return u + ' > ' + await a.verstuur() + ' ' + a.antwoorden.splice(0).join() + ' ' + (d.bestanden.has('wijzer/' + P1 + '.json') ? JSON.stringify(JSON.parse(new TextDecoder().decode(d.bestanden.get('wijzer/' + P1 + '.json').bytes))).replace(/,"t":\d+/, '') : 'weg'); };
   const putWijzer = (wat) => (d) => (pad) => (pad.startsWith('PUT ') && pad.indexOf('/wijzer/') !== -1 ? wat(d) : null);
   uit.push(await proef(null), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":7}'); }), await proef((d) => { d.zet('wijzer/' + P1 + '.json', 'rommel'); }));
-  uit.push(await proef((d) => { d.zonderEtag = true; }), await proef(null, putWijzer(() => 'verloren')), await proef(null, putWijzer((d) => d.antwoord(500, {}))), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (pad.endsWith('?$select=eTag') ? d.antwoord(500, {}) : null)));
-  uit.push(await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (pad.endsWith('?$select=eTag') ? d.antwoord(200, { eTag: 5 }) : null)), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (!pad.startsWith('PUT ') && pad.endsWith('.json:/content') ? d.antwoord(500, {}) : null)));
+  uit.push(await proef((d) => { d.zonderEtag = true; }), await proef(null, putWijzer(() => 'verloren')), await proef(null, putWijzer((d) => d.antwoord(500, {}))), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (pad.endsWith('?$select=id,eTag') ? d.antwoord(500, {}) : null)));
+  uit.push(await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (pad.endsWith('?$select=id,eTag') ? d.antwoord(200, { eTag: 5 }) : null)), await proef((d) => { d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); }, (d) => (pad) => (!pad.startsWith('PUT ') && pad.endsWith('.json:/content') ? d.antwoord(500, {}) : null)));
   uit.push(await proef(null, putWijzer((d) => d.antwoord(404, {}))), await proef((d) => { d.zonderEtag = true; }, (d) => (pad) => (!pad.startsWith('PUT ') && pad.endsWith('.json:/content') ? d.antwoord(200, tekstBytes('{"nr":9}')) : null)));
   /* De eigen wijzer is van OneDrive verdwenen: mislukt met de reden wijzer, elke ronde (de uitweg is stap 5b-3); er gaat niets mee naar het toestel dat het niet kent. */
   uit.push(await proef((d) => { d.bestanden.delete('wijzer/' + P1 + '.json'); }));
@@ -347,7 +364,7 @@ controle('het antwoord op de teller (AU4): 200 of 201 is gezet met de eTag en de
   /* De allereerste teller: alleen aanmaken; staat er toch al een, dan 409 en lezen. */
   const d = drive(), a = await toestel(d, V, P1, 'a'); await a.ronde(); await a.tik([nieuw('aaa')]); d.zet('wijzer/' + P1 + '.json', '{"nr":0}'); d.geteld(); uit.push(await a.verstuur() + ' ' + d.geteld() + ' ' + a.antwoorden.join());
   return uit.join(' | ');
-}, 'klaar L0 W0 S1 T2 M0 K0 I0 t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W2 S1 T4 M2 K0 I0 LOGMAP GELIJST t:gewijzigd,t:gezet+0 PROFIEL nieuw001,b:gemaakt+0 PROFIEL nieuw001,t:gezet+0 PROFIEL nieuw001 > klaar  {"nr":1} | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W2 S1 T2 M2 K0 I0 t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | mislukt(netwerk) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt L0 W0 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W1 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt L0 W3 S0 T2 M3 K0 I0 LOGMAP GELIJST t:gewijzigd > klaar t:gezet+0 PROFIEL nieuw001,b:gemaakt+0 PROFIEL nieuw001,t:gezet+0 PROFIEL nieuw001 {"nr":1} | ophalen L0 W0 S0 T1 M1 K0 I0 t:mislukt > ophalen  weg | nooit geweest 412:mislukt() klaar t:mislukt,t:gezet+0,b:gemaakt+0,t:gezet+0 | nooit geweest 409:mislukt() klaar t:mislukt,t:gezet+0,b:gemaakt+0,t:gezet+0 | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0');
+}, 'klaar L0 W0 S1 T2 M0 K0 I0 t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W2 S1 T4 M2 K0 I0 LOGMAP GELIJST t:gewijzigd,t:gezet+0 PROFIEL nieuw001,b:gemaakt+0 PROFIEL nieuw001,t:gezet+0 PROFIEL nieuw001 > klaar  {"nr":1} | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | klaar L0 W2 S1 T2 M2 K0 I0 t:gezet+0,b:gemaakt+0,t:gezet+0 > klaar  {"nr":2} | mislukt(netwerk) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M0 K0 I0 t:mislukt > klaar t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt L0 W0 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W1 S0 T1 M1 K0 I0 t:mislukt > klaar t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt(storing) L0 W0 S0 T1 M1 K0 I0 t:mislukt > klaar t:gezet+0,b:gemaakt+0,t:gezet+0 {"nr":2} | mislukt L0 W3 S0 T2 M3 K0 I0 LOGMAP GELIJST t:gewijzigd > klaar t:gezet+0 PROFIEL nieuw001,b:gemaakt+0 PROFIEL nieuw001,t:gezet+0 PROFIEL nieuw001 {"nr":1} | ophalen L0 W0 S0 T1 M1 K0 I0 t:mislukt > ophalen  weg | nooit geweest 412:mislukt() klaar t:mislukt,t:gezet+0,b:gemaakt+0,t:gezet+0 | nooit geweest 409:mislukt() klaar t:mislukt,t:gezet+0,b:gemaakt+0,t:gezet+0 | klaar L0 W1 S1 T3 M1 K0 I0 t:gewijzigd,t:gezet+0,b:gemaakt+0,t:gezet+0');
 
 controle('de meting en samenstellen (AU5): de meting is vers tot een kwartier, niet meer als de klok van het apparaat versprong (ook terug) of als de app zegt dat de correctie op 0 ging (nietVers), en niet bij een nieuwe verkeerMaak; een antwoord zonder leesbare tijd meet niet, en is er dan nog geen verse meting, dan stopt de ronde (storing) in plaats van de teller te blijven schrijven; weigert het toestel bij het samenstellen de tijd, dan meet de module één keer opnieuw en geeft het daarna op met reden klok; is het venster overgenomen, dan baas', async (V) => {
   const uit = [], d = drive(), a = await toestel(d, V, P1, 'a'); await a.ronde(); const stap = async (wat) => { await a.tik([nieuw('m' + String(uit.length).padStart(2, '0'))]); if (wat) await wat(); d.geteld(); const u = await a.verstuur(); return u + ' ' + d.geteld().replace(/^.*(S\d+ T\d+).*$/, '$1') + ' ' + a.verkeer.staat().vers; };
@@ -454,8 +471,8 @@ controle('verder onder een nieuwe id (AW1 tot AW4): de wijzer van de oude id wor
   /* Eén keer een lege lijst (een storing): hij wordt opnieuw gevraagd, en dan telt wat er staat. */
   { const x = await gestopt(null, [2]); let keer = 0; x.d.regels = [(pad) => (pad.indexOf('log/' + P1 + ':/children') !== -1 && !keer++ ? x.d.antwoord(404, {}) : null)]; uit.push('één keer leeg:' + await na(x, await x.a.verstuur())); }
   const bij = (stuk, wat) => (d) => (pad) => (pad.indexOf(stuk) !== -1 ? wat(d) : null);
-  uit.push('eTag lezen mislukt:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=eTag', (d) => d.antwoord(500, {}))));
-  uit.push('eTag lezen zonder antwoord:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=eTag', () => 'gooi')), 'eTag met een fout:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=eTag', (d) => d.antwoord(500, { eTag: 'e1' }))), 'eTag die geen tekst is:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=eTag', (d) => d.antwoord(200, { eTag: 5 }))));
+  uit.push('eTag lezen mislukt:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=id,eTag', (d) => d.antwoord(500, {}))));
+  uit.push('eTag lezen zonder antwoord:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=id,eTag', () => 'gooi')), 'eTag met een fout:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=id,eTag', (d) => d.antwoord(500, { eTag: 'e1' }))), 'eTag die geen tekst is:' + await proef(3, [2, 3, 4], bij('wijzer/' + P1 + '.json?$select=id,eTag', (d) => d.antwoord(200, { eTag: 5 }))));
   uit.push('wijzer lezen mislukt:' + await proef(3, [2, 3, 4], (d) => (pad) => (!pad.startsWith('PUT ') && pad.endsWith('wijzer/' + P1 + '.json:/content') ? 'gooi' : null)));
   uit.push('tweede pagina mislukt:' + await (async () => { const x = await gestopt(3, [2, 3, 4]); x.d.pagina = 2; x.d.regels = [(pad) => (pad.startsWith('https://volgende/log') ? x.d.antwoord(503, {}) : null)]; const u = await na(x, await x.a.verstuur()); x.d.regels = []; x.d.nu += 1000000; return u + ' > ' + await na(x, await x.a.verstuur()); })());
   uit.push('schrijven mislukt:' + await proef(3, [2, 3, 4], (d) => (pad) => (pad.startsWith('PUT ') && pad.indexOf('wijzer/' + P1 + '.json:/content') !== -1 ? d.antwoord(500, {}) : null)));
@@ -490,7 +507,7 @@ controle('de eigen wijzer is verdwenen (AY1 tot AY4): vindt een schrijfactie de 
   const stap = async (x, wat) => { const u = wat === 'O' ? (await x.a.verkeer.ophaalRonde()).uitkomst : await x.a.verstuur(); return u + '[' + x.a.verkeer.staat().wijzer + '] ' + x.d.geteld().replace(/ K\d+ I\d+$/, '').replace(/ M\d+/, ''); };
   const eind = async (x) => { await x.c.ronde(); await x.c.ronde(); return x.c.ids() + ' wijzer ' + wz(x.d, P1); };
   { const x = await begin(); x.d.bestanden.delete('wijzer/' + P1 + '.json'); uit.push('weg, bestanden staan er:' + await stap(x, 'V') + ' > ' + await stap(x, 'V') + ' > ' + await stap(x, 'O') + ' > ' + await stap(x, 'V') + ' > ' + await eind(x)); }
-  { const x = await begin(); x.d.regels = [(pad) => (pad.endsWith('wijzer/' + P1 + '.json?$select=eTag') ? x.d.antwoord(404, {}) : null), (pad) => (pad.startsWith('PUT ') && pad.indexOf('wijzer/') !== -1 ? x.d.antwoord(412, {}) : null)]; const v = await stap(x, 'V'); x.d.regels = []; uit.push('een hapering:' + v + ' > ' + await stap(x, 'O') + ' > ' + await stap(x, 'V') + ' > ' + await eind(x)); }
+  { const x = await begin(); x.d.regels = [(pad) => (pad.endsWith('wijzer/' + P1 + '.json?$select=id,eTag') ? x.d.antwoord(404, {}) : null), (pad) => (pad.startsWith('PUT ') && pad.indexOf('wijzer/') !== -1 ? x.d.antwoord(412, {}) : null)]; const v = await stap(x, 'V'); x.d.regels = []; uit.push('een hapering:' + v + ' > ' + await stap(x, 'O') + ' > ' + await stap(x, 'V') + ' > ' + await eind(x)); }
   { const x = await begin(); x.d.bestanden.delete('wijzer/' + P1 + '.json'); const v0 = await stap(x, 'V'); for (const p of Array.from(x.d.bestanden.keys())) if (p.indexOf(P1) !== -1) x.d.bestanden.delete(p); const v = v0 + ' > ' + await stap(x, 'O') + ' > ' + await stap(x, 'V') + ' > ' + await stap(x, 'V'); x.d.zet('wijzer/' + P1 + '.json', '{"nr":1}'); uit.push('de map is weg:' + v + ' > ' + await stap(x, 'O')); }
   { const x = await begin(); x.d.bestanden.delete('wijzer/' + P1 + '.json'); await stap(x, 'V'); x.d.regels = [(pad) => (pad.indexOf('log/' + P1 + ':/children') !== -1 ? x.d.antwoord(500, {}) : null)]; const o = await stap(x, 'O'); x.d.regels = []; const nu2 = (await x.a.verkeer.verstuurNu()).uitkomst; await stap(x, 'O');
     x.d.regels = [(pad) => (pad.startsWith('PUT ') && pad.indexOf('wijzer/') !== -1 ? x.d.antwoord(500, {}) : null)]; const v = await stap(x, 'V'); x.d.regels = []; uit.push('kijken en aanmaken mislukt:' + o + ' ' + nu2 + ' > ' + v + ' > ' + await stap(x, 'V')); }
@@ -529,7 +546,7 @@ controle('herstel (AX1 tot AX4): staat er iets apart, dan herstelt de verstuurro
   uit.push('klaar:' + await klaar(), 'staat er al:' + await klaar((d) => { d.zet('log/' + PH + '/2.json', d.bestanden.get('log/' + PH + '/1.json').bytes); }));
   uit.push('na een gat:' + await klaar((d) => { d.bestanden.delete('log/' + PH + '/1.json'); }));
   uit.push('aanmaken mislukt:' + await klaar(null, (d) => (pad) => (pad.startsWith('PUT ') && pad.indexOf('log/' + PH) !== -1 ? d.antwoord(500, {}) : null)));
-  uit.push('wijzer lezen mislukt:' + await klaar(null, (d) => (pad) => (pad.indexOf('wijzer/' + PH + '.json?$select=eTag') !== -1 ? 'gooi' : null)));
+  uit.push('wijzer lezen mislukt:' + await klaar(null, (d) => (pad) => (pad.indexOf('wijzer/' + PH + '.json?$select=id,eTag') !== -1 ? 'gooi' : null)));
   /* Het bestand is aangemaakt, maar de lijst noemt het niet (een storing): niet opzij, later opnieuw. */
   uit.push('lijst zonder het bestand:' + await klaar(null, (d) => (pad) => (pad.indexOf('log/' + PH + ':/children') !== -1 ? d.antwoord(404, {}) : null)));
   /* Een bestand dat geen bestand is (geen tekst, nr 0, geen geldige id, een ander nr, of van een andere id dan de staat noemt): niet aanmaken; het gaat opzij. */
@@ -801,6 +818,36 @@ controle('drie toestellen, wild (AT, AU, eigenschap): ze tikken, versturen en ha
   }
   return uit.join(' ');
 }, 'true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets true:true:true:niets,niets,niets');
+
+controle('de echte OneDrive (AZ): een bestaande wijzer wordt op zijn vaste nummer geschreven en nooit op naam, want op naam maakt OneDrive een wijzer die weg is opnieuw aan; het nummer komt uit de lijst van de ophaalronde, uit het antwoord op het aanmaken, of anders uit één vraag vooraf; is de wijzer weggegooid, dan staat hij er na de verstuurronde niet opnieuw; is hij weggegooid en opnieuw gemaakt (een ander nummer), dan leest de module hem en gaat hij verder op het nieuwe nummer; zonder nummer geen schrijfverzoek, en verstuurNu wacht niet op een vraag; spreekt OneDrive zichzelf tegen (niet gevonden op het nummer dat het zelf noemt), dan mislukt met reden storing', async (V) => {
+  const uit = [], W = 'wijzer/' + P1 + '.json', wz = (d) => (d.bestanden.has(W) ? new TextDecoder().decode(d.bestanden.get(W).bytes).replace(/,"t":\d+/, '') + '#' + d.bestanden.get(W).id : 'weg');
+  const begin = async (zonderOphalen) => { const d = drive(), a = await toestel(d, V, P1, 'a'); await a.ronde(); await a.tik([nieuw('aaa')]); await a.verstuur(); if (!zonderOphalen) await a.ronde(); await a.tik([nieuw('aab')]); d.nu += 1000; d.geteld(); d.opNummer.length = 0; a.antwoorden.length = 0; return { d, a }; };
+  const stuur = async (x) => { const u = await x.a.verstuur(), v = x.d.verzoeken.splice(0).map((p) => p.replace(P1, 'P').replace(MAAK, ':nieuw')).join(' '); return u + '[' + x.a.verkeer.staat().wijzer + '] ' + v + ' op nummer:' + x.d.opNummer.splice(0).length + ' op naam:' + x.d.opNaam + ' ' + x.a.antwoorden.splice(0).join(); };
+  /* Gewoon: het nummer uit de lijst; en zonder ophaalronde sinds het aanmaken: het nummer uit het antwoord op het aanmaken. */
+  { const x = await begin(); uit.push('uit de lijst:' + await stuur(x) + ' ' + wz(x.d)); }
+  { const x = await begin(true); uit.push('uit het aanmaken:' + await stuur(x) + ' ' + wz(x.d)); }
+  /* De lijst noemde geen nummer: één vraag vooraf, daarna niet meer. */
+  { const x = await begin(true); x.d.zonderId = true; await x.a.ronde(); x.d.zonderId = false; x.d.geteld(); const een = await stuur(x); await x.a.tik([nieuw('aac')]); x.d.nu += 20000; uit.push('vraag vooraf:' + een + ' > ' + await stuur(x)); }
+  /* OneDrive noemt nergens een nummer: geen schrijfverzoek naar de wijzer, en verstuurNu vraagt niets. */
+  { const x = await begin(true); x.d.zonderId = true; await x.a.ronde(); await x.a.venster.stelSamen(x.d.nu); const klaar = await x.a.verkeer.klaarzetten(); x.d.geteld();
+    const nu = klaar + ' ' + (await x.a.verkeer.verstuurNu()).uitkomst + ' ' + x.d.verzoeken.length; uit.push('nergens een nummer: nu:' + nu + ' > ' + await stuur(x)); }
+  /* Een lijst die niet compleet is verandert niets aan wat de module onthoudt. */
+  { const x = await begin(); x.d.regels = [(pad) => (pad.indexOf('children') !== -1 ? x.d.antwoord(500, {}) : null)]; const o = await x.a.ronde(); x.d.regels = []; x.d.geteld(); uit.push('onvolledige lijst:' + o + ' > ' + await stuur(x)); }
+  /* Weggegooid: hij komt niet terug door het schrijven; de vraag vooraf (na een lijst zonder hem) vindt hem ook niet. */
+  { const x = await begin(); x.d.bestanden.delete(W); const een = await stuur(x) + ' ' + wz(x.d); x.a.verkeer.nietVers(); uit.push('weggegooid:' + een); }
+  { const x = await begin(true); x.d.zonderId = true; await x.a.ronde(); x.d.zonderId = false; x.d.geteld(); x.d.bestanden.delete(W); uit.push('weggegooid vóór de vraag vooraf:' + await stuur(x) + ' ' + wz(x.d)); }
+  /* Weggegooid en door een ander opnieuw gemaakt: een ander nummer. Niet gevonden op het oude, gelezen op naam, verder op het nieuwe. */
+  { const x = await begin(); x.d.bestanden.delete(W); x.d.zet(W, '{"nr":1}'); const nieuwNr = x.d.bestanden.get(W).id; const een = await stuur(x); uit.push('ander nummer:' + een + ' ' + (wz(x.d).endsWith('#' + nieuwNr) ? 'op het nieuwe nummer' : wz(x.d))); }
+  /* Niet gevonden op nummer, maar op naam staat hij er met datzelfde nummer. */
+  { const x = await begin(); x.d.regels = [(pad) => (pad.startsWith('PUT ') && pad.indexOf('/wijzer/') !== -1 ? x.d.antwoord(404, {}) : null)]; uit.push('tegenspraak:' + await stuur(x)); }
+  /* De eTag lezen geeft een antwoord zonder nummer: het onthouden nummer vervalt, de volgende keer wordt het weer gevraagd. */
+  { const x = await begin(); x.d.zet(W, '{"nr":1}'); x.d.regels = [async (pad) => { if (!pad.endsWith('?$select=id,eTag')) return null; const j = await x.d.echt(pad).json(); delete j.id; return x.d.antwoord(200, j); }]; const een = await stuur(x); x.d.regels = []; x.d.nu += 20000; uit.push('nummer vervalt:' + een + ' > ' + await stuur(x)); }
+  return uit.join(' | ');
+}, 'uit de lijst:klaar[] PUT log/P/2.json:nieuw PUT wijzer/P.json:/content op nummer:1 op naam:0 b:gemaakt+0,t:gezet+0 {"nr":2}#N1 | uit het aanmaken:klaar[] PUT log/P/2.json:nieuw PUT wijzer/P.json:/content op nummer:1 op naam:0 b:gemaakt+0,t:gezet+0 {"nr":2}#N1 | vraag vooraf:klaar[] PUT log/P/2.json:nieuw wijzer/P.json?$select=id,eTag PUT wijzer/P.json:/content op nummer:1 op naam:0 b:gemaakt+0,t:gezet+0 > klaar[] PUT log/P/3.json:nieuw PUT wijzer/P.json:/content op nummer:1 op naam:0 b:gemaakt+0,t:gezet+0 | nergens een nummer: nu:true niets 0 > mislukt[] PUT log/P/2.json:nieuw wijzer/P.json?$select=id,eTag op nummer:0 op naam:0 b:gemaakt+0,t:mislukt | onvolledige lijst:lijst(storing) > klaar[] PUT log/P/2.json:nieuw PUT wijzer/P.json:/content op nummer:1 op naam:0 b:gemaakt+0,t:gezet+0 | weggegooid:ophalen[vermist] PUT log/P/2.json:nieuw PUT wijzer/P.json:/content wijzer/P.json?$select=id,eTag op nummer:1 op naam:0 b:gemaakt+0,t:mislukt weg | weggegooid vóór de vraag vooraf:ophalen[vermist] PUT log/P/2.json:nieuw wijzer/P.json?$select=id,eTag op nummer:0 op naam:0 b:gemaakt+0,t:mislukt weg | ander nummer:klaar[] PUT log/P/2.json:nieuw PUT wijzer/P.json:/content wijzer/P.json?$select=id,eTag wijzer/P.json:/content PUT wijzer/P.json:/content op nummer:2 op naam:0 b:gemaakt+0,t:gewijzigd,t:gezet+0 op het nieuwe nummer | tegenspraak:mislukt(storing)[] PUT log/P/2.json:nieuw PUT wijzer/P.json:/content wijzer/P.json?$select=id,eTag op nummer:1 op naam:0 b:gemaakt+0,t:mislukt | nummer vervalt:mislukt[] PUT log/P/2.json:nieuw PUT wijzer/P.json:/content wijzer/P.json?$select=id,eTag wijzer/P.json:/content wijzer/P.json?$select=id,eTag op nummer:1 op naam:0 b:gemaakt+0,t:gewijzigd,t:mislukt > klaar[] wijzer/P.json?$select=id,eTag PUT wijzer/P.json:/content op nummer:1 op naam:0 t:gezet+0');
+
+controle('nooit op naam (AZ6): in deze hele reeks ging er geen enkele schrijfactie op naam de deur uit zonder alleen-als-het-er-niet-is', async () => {
+  return String(OP_NAAM);
+}, '0');
 
 /* Komt een belofte nooit terug, dan loopt node leeg zonder uitslag: dat is een fout, geen stil goed. */
 let afgemaakt = false;

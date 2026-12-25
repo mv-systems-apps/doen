@@ -3379,3 +3379,35 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   staat. Daarom eerst meten of schrijven op het vaste nummer (id) van een bestand wel geweigerd wordt als het weg
   is: meting A8, een eigen knop. De rooktest kent nu ook schrijven op nummer, in een weigerende en een
   toch-aanmakende vorm.
+
+## 18ks — de sync volgt de echte OneDrive: de wijzer op nummer, de kenmerken zonder $select (26 dec; regeltabel 6.82, hoofdstuk AZ)
+
+- Aanleiding: deel A van de tweede proef (18kr; onedrive-proef2.md hoofdstuk 5 en 6). Twee besluiten van de eigenaar.
+- **De wijzer op nummer.** Een bestaande wijzer (de eigen, en die van een oude id bij wisselen en herstel) wordt
+  geschreven op zijn vaste nummer bij OneDrive, niet meer op naam: op naam maakt OneDrive een wijzer die weg is
+  gewoon opnieuw aan, op nummer weigert het. Het nummer komt uit de lijst van wijzers die de ophaalronde al
+  vraagt, uit het antwoord op het aanmaken, of anders uit één vraag vooraf; het wordt niet bewaard op het toestel.
+  Het eerste aanmaken blijft op naam, alleen als hij er nog niet is. Bij wegklikken zonder nummer: niets (de
+  gewone ronde volgt). Niet gevonden op het nummer dat OneDrive zelf noemt: mislukt met reden storing, in plaats
+  van het tot de grens van de ronde te herhalen (gevonden bij het bouwen).
+- **De kenmerken zonder $select.** Altijd één vraag per bestand, zonder beperking; de terugval (eerst met, dan
+  zonder, onthouden per zitting) is weg.
+- **De les voor de tests:** de nagebootste OneDrive in verkeer-tests deed wat het ontwerp aannam, niet wat OneDrive
+  doet; de referentie van de nabouwer ook. Hij doet nu wat gemeten is (aanmaken bij schrijven op naam met
+  voorwaarde, 404 op nummer, geen downloadadres bij $select met meer velden, nummers in lijst en antwoord), en de
+  reeks telt elke schrijfactie op naam zonder alleen-aanmaken: dat moeten er nul zijn (AZ6).
+- Tests: verkeer 34 (was 32): een nieuwe controle "de echte OneDrive (AZ)" en "nooit op naam". Op de oude code
+  falen er 19 van de 34 tegen de nieuwe nagebootste OneDrive. Mutanten: syncverkeer 571 (was 559): 27 bijgewerkt,
+  5 vervallen met de terugval, 17 nieuw; alle 97 geraakte gedraaid en gevangen. Eén bedachte mutant is geschrapt
+  omdat hij niets verandert: bij wegklikken is de toets op een vermiste wijzer nu dubbel met de toets op het
+  nummer (een vermiste wijzer heeft nooit een onthouden nummer); de toets blijft staan omdat de regel hem noemt.
+- De nabouwer (referentie-cl) bouwde hoofdstuk AZ na uit alleen de regeltabel: de 34 controles geven met zijn
+  referentie hetzelfde (ook met ZAAD=7). Zijn punten: de inleiding van AZ noemde AY2 en AX3 niet, en de tweede zin
+  van AZ6 klopte niet als de wijzer al op aanmaken stond: beide in de tekst verbeterd. Eén verschil in een hoek
+  die geen test raakt: bij de tegenspraak-regel telt bij hem ook een antwoord zonder eTag; de regel zegt nu
+  uitdrukkelijk dat er een eTag moet zijn (zoals de code), zijn referentie volgt bij de volgende ronde.
+- Zijn wilde proef vond iets ouds (AY3, niet van deze stap): een id die nog geen enkel bestand stuurde en zijn
+  wijzer kwijtraakt, wordt 'weg' genoemd en verstuurt niets meer tot stap 5d. Een lege map en een toestel dat nog
+  niets stuurde zijn niet te onderscheiden; genoteerd voor stap 5d (de generatie).
+- Nog niet gedaan: de volledige mutatiereeks; de volledige schermtests; deel B van de proef (de echte code tegen
+  de echte OneDrive) moet dit bevestigen.

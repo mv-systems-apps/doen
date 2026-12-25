@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-0GlMrBgNO+/s300zHoMC8Ja+/ssRxiL/UR0IstcHMSM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-VkfgDSXsBBT3aBtjGM4G6hGHin6lXYU55fbdA0k+iBw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352969-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296A-001</div>
   </section>
 </main>
 
@@ -6255,7 +6255,7 @@ const VERKEER_PAGINAS = 50, VERKEER_WACHT_MS = 30000, VERKEER_WACHT_MAX = 600000
 const VERKEER_VERS_MS = 900000, VERKEER_SPRONG_MS = 2000, VERKEER_STAPPEN = 12, VERKEER_METING_MS = 10000;
 const VERKEER_KEEPALIVE = 60000, VERKEER_NA_WIJZIGING_MS = 2000, VERKEER_TUSSEN_MS = 15000, VERKEER_OPHAAL_MS = 180000, VERKEER_OPHAAL_MOBIEL_MS = 300000, VERKEER_MIN_MS = 2000, VERKEER_KLOK_TERUG_MS = 60000;
 const VERKEER_OPNIEUW_MS = Object.freeze([15000, 30000, 60000, 120000, 240000, 300000]);
-const VERKEER_LINK = '@microsoft.graph.downloadUrl', VERKEER_KENMERKEN = '?$select=createdDateTime,size,' + VERKEER_LINK;
+const VERKEER_LINK = '@microsoft.graph.downloadUrl';
 const verkeerHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 async function verkeerHash(tekst) { return verkeerHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tekst))); }
 async function verkeerStroom(bytes, stroom) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stroom)).arrayBuffer()); }
@@ -6297,8 +6297,8 @@ function verkeerMaak(keuze) {
   const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat, ST.toestelNieuweId];
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
-    reden: '', meting: null, klaar: null, toch: false, wijzer: '' };
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null }, bezig: 0, wachtTot: 0, allesGelezen: false,
+    reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map() };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
      zwaarste van de ronde telt, in die volgorde. Wachten (429, 503) is geen reden: dat zegt de uitkomst. */
@@ -6314,8 +6314,8 @@ function verkeerMaak(keuze) {
   });
   /* Eén verzoek, met het lezen van het antwoord erbij (`soort`: 'json' of 'bytes'), samen binnen het vangnet.
      Geeft { status: 200, lijf, snel, midden }, { status: 404 } of bij schrijven { status: 409 | 412 }, of null
-     als het mislukte (geen antwoord, een andere status,
-     een antwoord dat niet te lezen is, of OneDrive vraagt te wachten). Met `download` gaat het naar het downloadadres van een
+     als het mislukte (geen antwoord, een andere status, een antwoord dat niet te lezen is, of OneDrive vraagt te
+     wachten). Bij schrijven is 404 alleen een antwoord als de schrijver dat zegt (`wegTelt`: een wijzer). Met `download` gaat het naar het downloadadres van een
      bestand, anders naar Graph. */
   async function vraag(pad, soort, download, grootte, schrijf) {
     const init = schrijf ? { method: 'PUT', headers: schrijf.headers, body: schrijf.body } : { method: 'GET', cache: 'no-store' };
@@ -6337,7 +6337,7 @@ function verkeerMaak(keuze) {
     if (schrijf && (u.antwoord.status === 409 || u.antwoord.status === 412)) return { status: u.antwoord.status };
     /* Een downloadadres dat weigert of niets meer heeft, is een verlopen adres: later opnieuw, niet opnieuw aanmelden. */
     if (download) return mis('storing');
-    if (u.antwoord.status === 404 && !schrijf) return { status: 404 };
+    if (u.antwoord.status === 404 && (!schrijf || schrijf.wegTelt)) return { status: 404 };
     return mis(u.antwoord.status === 401 || u.antwoord.status === 403 ? 'toegang' : 'storing');
   }
   /* Hooguit zes taken tegelijk; de uitkomsten in de volgorde van de rij. */
@@ -6366,8 +6366,18 @@ function verkeerMaak(keuze) {
     }
     return null;
   }
-  /* De lijst van wijzers: een rij { naam, etag }. */
-  const lijstWijzers = () => lijstVan('wijzer', 'name,eTag', (x) => (typeof x.eTag === 'string' ? { naam: x.name, etag: x.eTag } : null));
+  /* De lijst van wijzers: een rij { naam, etag }. Een complete lijst zegt ook welk vast nummer (id) elke wijzer op
+     OneDrive heeft: daarmee wordt een bestaande wijzer geschreven (zie schrijfTeller). */
+  async function lijstWijzers() {
+    const nummers = new Map(), neem = (x) => {
+      if (typeof x.eTag !== 'string') return null;
+      if (x.name.endsWith('.json') && typeof x.id === 'string' && x.id) nummers.set(x.name.slice(0, -5), x.id);
+      return { naam: x.name, etag: x.eTag };
+    };
+    const lijst = await lijstVan('wijzer', 'name,eTag,id', neem);
+    if (lijst) s.nummers = nummers;
+    return lijst;
+  }
   /* De nrs van de logbestanden van één profiel (een Set), of null. */
   async function lijstLog(profiel) {
     const nr = (x) => { const m = /^([1-9][0-9]*)\.json$/.exec(x.name), n = m ? +m[1] : 0; return Number.isSafeInteger(n) && n > 0 ? n : null; };
@@ -6391,8 +6401,9 @@ function verkeerMaak(keuze) {
   }
   /* Eén logbestand: { profiel, nr, bestand, hashKlopt, gemaakt }; is het er niet, dan bestand null; mislukt het
      lezen, dan null. Eén verzoek aan Graph om de kenmerken (het tijdstip van aanmaken, de grootte en het
-     downloadadres), dan de inhoud rechtstreeks van dat adres, zoals de bestaande sync. Komt het adres niet mee
-     met $select, dan één keer zonder, en voortaan zonder; komt het ook dan niet, dan de inhoud via Graph. */
+     downloadadres), dan de inhoud rechtstreeks van dat adres, zoals de bestaande sync. Het verzoek gaat zonder
+     $select: OneDrive laat het adres weg zodra er om andere velden bij gevraagd wordt. Komt het adres toch niet
+     mee, dan de inhoud via Graph. */
   async function kenmerken(pad) {
     const kop = await vraag(pad, 'json');
     if (!kop) return null;
@@ -6401,9 +6412,7 @@ function verkeerMaak(keuze) {
   async function leesBestand(b) {
     const pad = VERKEER_BASIS + 'log/' + b.profiel + '/' + b.nr + '.json';
     const heeftLink = (x) => x && x.j && typeof x.j[VERKEER_LINK] === 'string' && x.j[VERKEER_LINK];
-    const met = !s.zonderSelect;
-    let k1 = await kenmerken(pad + (met ? VERKEER_KENMERKEN : ''));
-    if (met && k1 && !k1.weg && !heeftLink(k1)) { s.zonderSelect = true; k1 = await kenmerken(pad); }
+    const k1 = await kenmerken(pad);
     if (!k1) return null;
     if (k1.weg) return { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
     /* Zonder leesbaar tijdstip van aanmaken is het antwoord niet af: later opnieuw, in plaats van het bestand af te keuren. */
@@ -6485,25 +6494,46 @@ function verkeerMaak(keuze) {
     if (!staat || staat.bestand === null) return { uitkomst: 'mislukt' };
     return { uitkomst: staat.hashKlopt && staat.tekst === plan.tekst ? 'gelijk' : 'anders' };
   }
-  /* De eigen wijzer schrijven, alleen als hij niet veranderd is (een lege eTag: alleen als hij er nog niet is).
-     Hield de voorwaarde niet, of noemt het antwoord geen eTag, dan de wijzer lezen: eerst zijn eTag, dan de inhoud. */
+  /* De eTag van een wijzer lezen, en zijn nummer erbij onthouden: { etag }, { weg } (hij is er niet) of { mislukt }. */
+  async function leesEtag(profiel) {
+    const k1 = await vraag(VERKEER_BASIS + 'wijzer/' + profiel + '.json?$select=id,eTag', 'json');
+    if (!k1) return { mislukt: true };
+    if (k1.status === 404) { s.nummers.delete(profiel); return { weg: true }; }
+    const j = k1.lijf || {};
+    if (typeof j.id === 'string' && j.id) s.nummers.set(profiel, j.id); else s.nummers.delete(profiel);
+    return typeof j.eTag === 'string' ? { etag: j.eTag } : { mislukt: true };
+  }
+  /* Een wijzer schrijven, alleen als hij niet veranderd is. Met een lege eTag: op naam, alleen als hij er nog niet
+     is. Met een eTag: op zijn vaste nummer, want op naam maakt OneDrive een wijzer die weg is gewoon opnieuw aan,
+     en op nummer weigert het (404). Hield de voorwaarde niet, is hij weg, of noemt het antwoord geen eTag, dan de
+     wijzer lezen: eerst zijn eTag, dan de inhoud. Is hij er niet meer (de map is opgeruimd), dan helpt opnieuw
+     proberen niet: `wijzerWeg`. Was hij er nog nooit (lege eTag), dan is er niets verdwenen: gewoon mislukt. */
   async function schrijfTeller(profiel, plan, keepalive) {
-    const pad = VERKEER_BASIS + 'wijzer/' + profiel + '.json', kop = { 'Content-Type': 'application/json' };
-    if (plan.etag) kop['If-Match'] = plan.etag;
-    const doel = pad + ':/content' + (plan.etag ? '' : '?@microsoft.graph.conflictBehavior=fail');
-    const a = await vraag(doel, 'json', false, 0, { headers: kop, body: plan.tekst, keepalive });
-    if (!a) return { uitkomst: 'mislukt' };
-    const gezet = a.status === 200 && a.lijf && typeof a.lijf.eTag === 'string';
-    if (gezet) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: a.lijf.eTag }, gemeten(a));
-    const k1 = await vraag(pad + '?$select=eTag', 'json');
-    /* De eigen wijzer is er niet meer (de map is opgeruimd): opnieuw proberen helpt niet; de uitweg is herstel (stap 5b-3).
-       Was hij er nog nooit (lege eTag), dan is er niets verdwenen: gewoon mislukt, de volgende ronde probeert het weer. */
-    if (k1 && k1.status === 404) return { uitkomst: 'mislukt', wijzerWeg: plan.etag !== '' };
-    if (!k1 || k1.status !== 200 || !k1.lijf || typeof k1.lijf.eTag !== 'string') return { uitkomst: 'mislukt' };
-    const w = await leesWijzer(profiel, k1.lijf.eTag);
-    if (!w) return { uitkomst: 'mislukt' };
+    const kop = { 'Content-Type': 'application/json' }, mislukt = { uitkomst: 'mislukt' }, weg = { uitkomst: 'mislukt', wijzerWeg: plan.etag !== '' };
+    let nummer = '', doel = VERKEER_BASIS + 'wijzer/' + profiel + '.json:/content?@microsoft.graph.conflictBehavior=fail';
+    if (plan.etag) {
+      if (!s.nummers.has(profiel) && (await leesEtag(profiel)).weg) return weg;
+      if (!s.nummers.has(profiel)) return mislukt;
+      kop['If-Match'] = plan.etag;
+      nummer = s.nummers.get(profiel);
+      doel = '/me/drive/items/' + encodeURIComponent(nummer) + '/content';
+    }
+    const a = await vraag(doel, 'json', false, 0, { headers: kop, body: plan.tekst, keepalive, wegTelt: true });
+    if (!a) return mislukt;
+    const gelukt = a.status === 200, gezet = (etag) => {
+      if (a.lijf && typeof a.lijf.id === 'string' && a.lijf.id) s.nummers.set(profiel, a.lijf.id);
+      return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag }, gemeten(a));
+    };
+    if (gelukt && a.lijf && typeof a.lijf.eTag === 'string') return gezet(a.lijf.eTag);
+    const e = await leesEtag(profiel);
+    if (e.weg) return weg;
+    if (e.mislukt) return mislukt;
+    /* Niet gevonden op zijn nummer, terwijl hij er op naam met datzelfde nummer staat: OneDrive spreekt zichzelf tegen. */
+    if (a.status === 404 && plan.etag && s.nummers.get(profiel) === nummer) { mis('storing'); return mislukt; }
+    const w = await leesWijzer(profiel, e.etag);
+    if (!w) return mislukt;
     /* Geschreven, maar het antwoord noemde geen eTag: staat er wat dit toestel schreef, dan is het gezet. */
-    if (a.status === 200 && w.ruw && w.ruw.nr === plan.nr) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: w.etag }, gemeten(a));
+    if (gelukt && w.ruw && w.ruw.nr === plan.nr) return gezet(w.etag);
     return { uitkomst: 'gewijzigd', etag: w.etag, ruw: w.ruw };
   }
   /* Is de laatste meting vers: jonger dan een kwartier en de klok van het apparaat is sindsdien niet versprongen
@@ -6549,12 +6579,11 @@ function verkeerMaak(keuze) {
      `vanaf` − 1 is het nr dat zeker op OneDrive staat. Geeft { einde } of { aaneen, hoogste, etag }. */
   async function zetOudeWijzer(oud, vanaf) {
     const mis = () => ({ einde: nu() < s.wachtTot ? 'wacht' : 'mislukt' });
-    const k1 = await vraag(VERKEER_BASIS + 'wijzer/' + oud + '.json?$select=eTag', 'json');
-    if (!k1) return mis();
+    const e = await leesEtag(oud);
+    if (e.mislukt) return mis();
     let etag = '', nr = -1;
-    if (k1.status !== 404) {
-      if (!k1.lijf || typeof k1.lijf.eTag !== 'string') return mis();
-      const w = await leesWijzer(oud, k1.lijf.eTag);
+    if (!e.weg) {
+      const w = await leesWijzer(oud, e.etag);
       if (!w) return mis();
       etag = w.etag;
       /* Een nr dat geen nr is, is nooit gelijk aan wat er hoort te staan: de wijzer wordt dan geschreven. */
@@ -6726,7 +6755,9 @@ function verkeerMaak(keuze) {
     if (!s.allesGelezen) return uit('ophalen');
     const plan = ST.toestelVerstuurPlan(st.toestel, { klok: nu(), vers: vers() }), profiel = ST.toestelStaat(st.toestel).profiel;
     if (plan.stap !== 'bestand' || typeof plan.teller !== 'string') return uit('niets');
-    if (s.wijzer || !s.klaar || s.klaar.nr !== plan.nr || s.klaar.tekst !== plan.tekst) return uit('niets');
+    /* Zonder het nummer van de eigen wijzer zou er eerst iets gevraagd moeten worden, en daar is nu geen tijd voor. */
+    if (s.wijzer || (plan.etag && !s.nummers.has(profiel))) return uit('niets');
+    if (!s.klaar || s.klaar.nr !== plan.nr || s.klaar.tekst !== plan.tekst) return uit('niets');
     const bytes = s.klaar.bytes, keepalive = bytes.length + new TextEncoder().encode(plan.teller).length <= VERKEER_KEEPALIVE;
     s.reden = '';
     const bestand = maakBestand(profiel, plan, bytes, keepalive);
