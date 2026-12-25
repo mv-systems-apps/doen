@@ -3097,3 +3097,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   verzoek), maar dat is niet gemeten tegen het echte OneDrive; te meten met de proefpagina.
 - Tests: verkeer-tests.cjs, 9 controles tegen een nagebootste OneDrive die alles kan laten misgaan, met de
   echte toestelopslag; ook op GitHub. Mutanten: 83, allemaal gevangen.
+- Review 37 (review-37.md): 0 B, 3 I, 5 K. I1: ik had gemeld dat met de eTag uit de lijst nooit iets gemist
+  wordt; dat klopte niet. Komt er één keer een verouderde inhoud binnen bij een nieuwe eTag, dan las het toestel
+  die wijzer niet meer tot dat profiel weer iets verstuurde. Hersteld (keuze A van de eigenaar): elk verzoek
+  vraagt om verse inhoud (cache: no-store, zoals de bestaande sync), en de eerste ronde na het openen leest
+  alle wijzers. Een test met een verouderde wijzer; vijf mutanten erbij (88).

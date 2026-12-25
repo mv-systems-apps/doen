@@ -55,7 +55,7 @@ function drive() {
     return antwoord(400, {});
   };
   d.haal = async (pad, init) => {
-    d.verzoeken.push(pad.replace(BASIS, '')); d.methodes = (d.methodes || new Set()).add(init && init.method);
+    d.verzoeken.push(pad.replace(BASIS, '')); d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length);
     d.vlucht++; d.top = Math.max(d.top, d.vlucht);
     try {
       await even();
@@ -139,7 +139,7 @@ controle('een ronde (AT2, AR12): het ene toestel schrijft, het andere haalt op e
   d.zet('wijzer/' + P2 + '.json', '{"nr":1}'); a.binnen.length = 0; uit.push(await a.ronde() + ' ' + d.geteld() + ' ' + a.binnen.join() + ' > ' + await a.ronde() + ' ' + d.geteld());
   await a.ronde(); uit.push(d.verzoeken[0]);
   return uit.join(' | ');
-}, 'klaar L1 W0 K0 I0 0 | klaar L1 W1 K1 I1 1 true aaa | klaar L1 W0 K0 I0 1 | klaar L1 W1 K2 I2 2 aaa,aab,aac | klaar L1 W1 K1 I1 true GET | klaar L1 W0 K0 I0 {"bezig":false,"wachtTot":0} | klaar L1 W1 K0 I0 1:0 > klaar L1 W0 K0 I0 | wijzer:/children?$select=name,eTag&$top=200');
+}, 'klaar L1 W0 K0 I0 0 | klaar L1 W1 K1 I1 1 true aaa | klaar L1 W0 K0 I0 1 | klaar L1 W1 K2 I2 2 aaa,aab,aac | klaar L1 W2 K1 I1 true GET no-store 2 | klaar L1 W0 K0 I0 {"bezig":false,"wachtTot":0} | klaar L1 W1 K0 I0 1:0 > klaar L1 W0 K0 I0 | wijzer:/children?$select=name,eTag&$top=200');
 
 controle('de lijst (AT3): meer pagina\'s worden allemaal gelezen; mislukt een pagina, is hij geen json, geen rij, komt er een 404 na de eerste pagina, is de verwijzing naar de volgende geen tekst of houdt het na vijftig pagina\'s niet op, dan is de uitkomst lijst en verandert er niets; een regel zonder naam of eTag telt niet', async (V) => {
   const d = drive(), uit = [], schrijvers = [];
@@ -153,7 +153,7 @@ controle('de lijst (AT3): meer pagina\'s worden allemaal gelezen; mislukt een pa
   const l3 = await lezer(); d.regels = [(pad) => (pad.indexOf('children') !== -1 ? d.antwoord(200, { value: [{ eTag: 'x' }, { name: P1 + '.json' }, null, { name: 5, eTag: 'y' }, { name: 'q.json', eTag: 'z' }] }) : null)]; await l3.ronde(); d.regels = []; uit.push(l3.plannen.join(';'));
   d.eindeloos = true; d.pagina = 0; const l2 = await lezer(); d.geteld(); uit.push(await l2.ronde() + ' ' + d.geteld()); d.eindeloos = false;
   return uit.join(' | ');
-}, 'klaar L3 W3 K3 I3 aax,bbx,ccx | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L1 W0 K0 I0 0 [] klaar 3 | lijst L1 W0 K0 I0 0 [] klaar 3 | lijst L1 W0 K0 I0 0 [] klaar 3 | klaar L1 W0 K0 I0 0 [] klaar 3 | [{"naam":"q.json","etag":"z"}]/0;[{"naam":"q.json","etag":"z"}]/0 | lijst L50 W0 K0 I0');
+}, 'klaar L3 W3 K3 I3 aax,bbx,ccx | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L2 W0 K0 I0 0 [] klaar 3 | lijst L1 W0 K0 I0 0 [] klaar 3 | lijst L1 W0 K0 I0 0 [] klaar 3 | lijst L1 W0 K0 I0 0 [] klaar 3 | klaar L1 W0 K0 I0 0 [] klaar 3 | [{"naam":"q.json","etag":"alles z"}]/0;[{"naam":"q.json","etag":"z"}]/0 | lijst L50 W0 K0 I0');
 
 controle('een wijzer (AT4): lukt het lezen deze ronde niet (5xx, geen antwoord, 404), dan gaat de rest door en komt hij de volgende ronde; een onleesbare wijzer wordt gemeld en de volgende ronde opnieuw gelezen; de eTag komt uit de lijst', async (V) => {
   const d = drive(), a = await toestel(d, V, P1, 'a'), c = await toestel(d, V, P3, 'c'), uit = []; await a.tik([nieuw('aaa')]); await a.stuur(); await c.tik([nieuw('ccc')]); await c.stuur();
@@ -161,11 +161,16 @@ controle('een wijzer (AT4): lukt het lezen deze ronde niet (5xx, geen antwoord, 
   for (const wat of [status(d, 500), () => 'gooi', status(d, 404)]) { const b = await toestel(d, V, P2, 'b'); d.geteld(); d.regels = [wijzerVan(P1, wat)]; const u = await b.ronde() + ' ' + d.geteld() + ' ' + b.ids() + ' ' + b.binnen.join(); d.regels = []; uit.push(u + ' > ' + await b.ronde() + ' ' + d.geteld() + ' ' + b.ids()); }
   const b = await toestel(d, V, P2, 'b'); d.geteld(); d.regels = [wijzerVan(P1, () => d.antwoord(200, tekstBytes('{"nr":')))]; uit.push(await b.ronde() + ' ' + d.geteld() + ' ' + b.ids()); d.regels = []; uit.push(await b.ronde() + ' ' + d.geteld() + ' ' + b.ids());
   const g = (await b.m.Syncschil.schilLees()).gelezen.map((p) => p[0].slice(0, 1) + p[1].nr + (p[1].etag === d.bestanden.get('wijzer/' + p[0] + '.json').etag)).join(); uit.push(g);
+  /* Een verouderde inhoud bij een nieuwe eTag (review 37, I1): het toestel denkt dat het bij is en leest die wijzer niet meer; de eerste ronde na opnieuw openen leest alle wijzers en dan komt het bestand. Lukt daarbij een wijzer niet, dan leest ook de ronde daarna ze allemaal. */
+  const d3 = drive(), a3 = await toestel(d3, V, P1, 'a'), c3 = await toestel(d3, V, P3, 'c'); await vul(a3, 1, 'a'); await vul(c3, 1, 'c'); const b3 = await toestel(d3, V, P2, 'b'); await b3.ronde(); await vul(a3, 1, 'b'); d3.geteld();
+  d3.regels = [wijzerVan(P1, () => d3.antwoord(200, tekstBytes('{"nr":1}')))]; const oud = await b3.ronde() + ' ' + d3.geteld() + ' ' + b3.aantal(); d3.regels = []; const vast = await b3.ronde() + ' ' + d3.geteld() + ' ' + b3.aantal();
+  await b3.open(); d3.regels = [wijzerVan(P3, status(d3, 500))]; const half = await b3.ronde() + ' ' + d3.geteld() + ' ' + b3.aantal(); d3.regels = [];
+  uit.push(oud + ' > ' + vast + ' > ' + half + ' > ' + await b3.ronde() + ' ' + d3.geteld() + ' > ' + await b3.ronde() + ' ' + d3.geteld());
   /* Een gemelde wijzer stopt het profiel niet: de bestanden die het toestel al kende, komen deze ronde gewoon. */
   const d2 = drive(), a2 = await toestel(d2, V, P1, 'a'); await vul(a2, 25, 'a'); const b2 = await toestel(d2, V, P2, 'b'); d2.regels = [(pad) => (pad.indexOf('/2.json?') !== -1 ? d2.antwoord(500, {}) : null)]; const r1 = await b2.ronde() + ' ' + b2.aantal();
   await vul(a2, 1, 'b'); d2.regels = [wijzerVan(P1, () => d2.antwoord(200, tekstBytes('rommel')))]; b2.binnen.length = 0; uit.push(r1 + ' > ' + await b2.ronde() + ' ' + b2.aantal() + ' ' + b2.binnen.join());
   return uit.join(' | ');
-}, 'klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W1 K1 I1 aaa,ccc | klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W1 K1 I1 aaa,ccc | klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W1 K1 I1 aaa,ccc | klaar[a0wijzer] L1 W2 K1 I1 ccc | klaar L1 W1 K1 I1 aaa,ccc | a1true,c1true | afgebroken 1 > klaar[a0wijzer] 25 1:20,0:4');
+}, 'klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W2 K1 I1 aaa,ccc | klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W2 K1 I1 aaa,ccc | klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W2 K1 I1 aaa,ccc | klaar[a0wijzer] L1 W2 K1 I1 ccc | klaar L1 W1 K1 I1 aaa,ccc | a1true,c1true | klaar L1 W1 K0 I0 2 > klaar L1 W0 K0 I0 2 > klaar L1 W2 K1 I1 3 > klaar L1 W2 K0 I0 > klaar L1 W0 K0 I0 | afgebroken 1 > klaar[a0wijzer] 25 1:20,0:4');
 
 controle('een logbestand (AT5): is het er niet (404 bij de kenmerken), dan wordt de inhoud niet gevraagd en meldt het toestel ontbreekt; een 404 bij de inhoud is hetzelfde; een verkeerde hash en een tijdstip dat niet te lezen is worden gemeld; mislukt het lezen (5xx, geen antwoord, kenmerken of inhoud die niet te lezen zijn), dan is de ronde afgebroken, telt wat ervoor kwam en gaat de volgende ronde verder', async (V) => {
   const uit = [], logVan = (nr, einde, wat) => (pad) => (pad.indexOf('log/' + P1 + '/' + nr + '.json' + einde) !== -1 ? wat() : null);

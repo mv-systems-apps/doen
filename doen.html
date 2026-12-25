@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Qt9PYU6h8P2D3vjBjUJ6MlmCBcc7rqU6a/vBK2G7Zgo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-D4gKL+YJUE8HeoNDpSlIUxlzK1vrV5pbofYJs66Onjs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6160,6 +6160,7 @@ return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilVenster });
 /* == module OneDrive van de nieuwe sync ==
    Doet: de verzoeken naar OneDrive voor de nieuwe sync en de ophaalronde (regeltabel AT; onedrive-deel5.md in het
    ontwerp). De app gebruikt dit nog niet: de oude sync blijft tot de overstap.
+   - Elk verzoek vraagt om verse inhoud (cache: 'no-store'), en de eerste ronde na het openen leest alle wijzers.
    - verkeerMaak krijgt aangereikt wat de verzoeken doet (`haal`: in de app `graph` met de aanmelding, in de tests
      een nagebootste OneDrive), het venster van de toestelopslag en de klok. Zo is alles te testen zonder netwerk.
    - Een logbestand staat op OneDrive als zijn tekst, een regeleinde en de sha256 van die tekst; boven de grens
@@ -6204,11 +6205,11 @@ function verkeerWacht(antwoord, nu) {
    schilVenster; nu() is de klok; toestel zijn de functies van Synctoestel (de tests geven ze zelf mee). */
 function verkeerMaak(keuze) {
   const k = keuze || {}, ST = k.toestel || Synctoestel, nu = k.nu || (() => Date.now());
-  const s = { lopend: null, wachtTot: 0 };
+  const s = { lopend: null, wachtTot: 0, allesGelezen: false };
   /* Eén verzoek. Geeft het antwoord, of null als het mislukte (geen antwoord, 5xx, of OneDrive vraagt te wachten). */
   async function vraag(pad) {
     let antwoord;
-    try { antwoord = await k.haal(pad, { method: 'GET' }); } catch (e) { return null; }
+    try { antwoord = await k.haal(pad, { method: 'GET', cache: 'no-store' }); } catch (e) { return null; }
     if (antwoord.status === 429 || antwoord.status === 503) { s.wachtTot = Math.max(s.wachtTot, nu() + verkeerWacht(antwoord, nu())); return null; }
     return antwoord.status === 200 || antwoord.status === 404 ? antwoord : null;
   }
@@ -6272,9 +6273,15 @@ function verkeerMaak(keuze) {
     if (!lijst) return uit(nu() < s.wachtTot ? 'wacht' : 'lijst');
     if (!baas()) return uit('baas');
     const etags = new Map(lijst.map((x) => [x.naam, x.etag]));
-    const wijzers = (await metZes(ST.toestelOphaalPlan(toestel(), lijst, []).wijzers, (p) => leesWijzer(p, etags.get(p + '.json')))).filter((w) => w);
+    /* De eerste ronde na het openen leest alle wijzers, ook die niet veranderd lijken: kwam er ooit een verouderde
+       inhoud binnen bij een nieuwe eTag, dan komt dat hier goed. Het toestel krijgt daarvoor de lijst met eTags
+       die het niet kent; pas als elke wijzer gelezen is, telt het als gedaan. */
+    const vraagLijst = s.allesGelezen ? lijst : lijst.map((x) => ({ naam: x.naam, etag: 'alles ' + x.etag }));
+    const gevraagd = await metZes(ST.toestelOphaalPlan(toestel(), vraagLijst, []).wijzers, (p) => leesWijzer(p, etags.get(p + '.json')));
+    const wijzers = gevraagd.filter((w) => w);
     if (nu() < s.wachtTot) return uit('wacht');
     if (!baas()) return uit('baas');
+    if (wijzers.length === gevraagd.length) s.allesGelezen = true;
     const bestanden = ST.toestelOphaalPlan(toestel(), lijst, wijzers).bestanden, gestopt = new Set();
     /* Toepassen: één opdracht, en wachten tot hij bewaard is (zo wacht het scherm nergens op). */
     const pasToe = async (binnen) => {

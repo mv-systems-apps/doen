@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor hoofdstuk AT van de regeltabel (versie 6.49): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor hoofdstuk AT van de regeltabel (versie 6.50): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -52,13 +52,13 @@ async function tegelijk(taken, n) {
 // AT2: verkeerMaak
 function verkeerMaak(keuze) {
   const { haal, venster, nu, toestel } = keuze;
-  let wachtTot = 0, lopend = null;
+  let wachtTot = 0, lopend = null, allesGelezen = false; // allesGelezen: de eerste ronde die alle wijzers las is geweest (AT7 stap 4, per verkeerMaak)
   const MISLUKT = Symbol('mislukt');
 
   // AT3: één verzoek: het antwoord bij 200 of 404, anders MISLUKT
   async function verzoek(pad) {
     let antwoord;
-    try { antwoord = await haal(pad, { method: 'GET' }); } catch (e) { return MISLUKT; }
+    try { antwoord = await haal(pad, { method: 'GET', cache: 'no-store' }); /* versie 6.50: een GET dat om verse inhoud vraagt */ } catch (e) { return MISLUKT; }
     // RAAD 308: een antwoord dat geen object met een status is, telt als mislukt
     if (antwoord === null || typeof antwoord !== 'object') return MISLUKT;
     if (antwoord.status === 200 || antwoord.status === 404) return antwoord;
@@ -95,7 +95,7 @@ function verkeerMaak(keuze) {
   async function leesWijzer(profiel, lijst) {
     const antwoord = await verzoek(B + 'wijzer/' + profiel + '.json:/content');
     if (antwoord === MISLUKT || antwoord.status === 404) return MISLUKT;
-    const regel = lijst.find(e => e.naam === profiel + '.json'); // RAAD 311: de eerste regel met die naam, zoals het plan van AR12
+    let regel; for (const e of lijst) if (e.naam === profiel + '.json') regel = e; // AT9: staat een profiel twee keer in de lijst, dan telt de laatste regel
     let ruw; try { ruw = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(await antwoord.arrayBuffer())); } catch (e) { ruw = null; } // RAAD 312: mislukt arrayBuffer(), dan ook ruw null
     return { profiel, etag: regel ? regel.etag : undefined, ruw };
   }
@@ -128,11 +128,18 @@ function verkeerMaak(keuze) {
     if (lijst === MISLUKT) return eind(wachten() ? 'wacht' : 'lijst');
     if (!baas()) return eind('baas');
     // stap 4: de wijzers
-    const plan1 = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, []);
+    // versie 6.50: de eerste ronde leest alle wijzers: zolang dat nog niet gedaan is, is de vraaglijst de lijst met voor
+    // elke regel etag = 'alles ' + zijn eTag (een eTag die het toestel niet kent); daarna de lijst zelf
+    const vraaglijst = allesGelezen ? lijst : lijst.map(e => ({ naam: e.naam, etag: 'alles ' + e.etag }));
+    const plan1 = toestel.toestelOphaalPlan(venster.staat().toestel, vraaglijst, []);
     if (!isObject(plan1) || !Array.isArray(plan1.wijzers)) return eind('afgebroken'); // RAAD 315: geeft het toestel een fout in plaats van een plan, dan eindigt de ronde met afgebroken
-    const wijzers = (await tegelijk(plan1.wijzers.map(p => () => leesWijzer(p, lijst)), TEGELIJK)).filter(w => w !== MISLUKT);
+    const gelezenWijzers = await tegelijk(plan1.wijzers.map(p => () => leesWijzer(p, lijst)), TEGELIJK); // de eTag die meegaat is de echte uit de lijst
+    const wijzers = gelezenWijzers.filter(w => w !== MISLUKT);
     if (wachten()) return eind('wacht');
     if (!baas()) return eind('baas');
+    // gedaan na een ronde waarin elke gevraagde wijzer gelezen is en die niet op deze stap eindigde met wacht of baas
+    // (RAAD 320: ook als er geen enkele wijzer gevraagd werd)
+    if (wijzers.length === gelezenWijzers.length) allesGelezen = true;
     // stap 5: de bestanden, in porties
     const plan2 = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers);
     if (!isObject(plan2) || !Array.isArray(plan2.bestanden)) return eind('afgebroken');
