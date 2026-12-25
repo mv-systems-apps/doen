@@ -3333,3 +3333,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   en één zin in de regels is rechtgezet; K4 een test voor verstuurNu terwijl de wijzer vermist is (de test
   met twee vensters kwam er bij I1). K2 (drie verzoeken per ophaalronde bij een opgeruimde map) blijft tot
   stap 5d. Regeltabel 6.80.
+- Nacontrole 40b (review-40b.md): 0 B, 1 I, 2 K; de punten van review 40 zijn dicht. Het nieuwe punt (keuze
+  A): door "eerst opnieuw laden" pakte een tweede venster één keer de beurt af van het venster waarin gewerkt
+  wordt, zodat de volgende tik daar niet bewaard werd. De herstelronde kijkt nu met ververs (alleen lezen,
+  zonder de beurt te nemen); is het toestel weer te lezen en is dit venster de baas niet, dan niets.
+  Regeltabel 6.81 (AX2); referentie-ck. Genoteerd, niet gebouwd: elke herstelpoging die nog niet kan laden
+  meldt opnieuw `staat` (de app moet daartegen kunnen; eis voor het aansluiten), en een rem die blijft staan
+  als de klok bij twee herstellen ver vooruit stond.

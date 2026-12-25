@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-qYT6We4YGWXFMeXt2SWXWPM7eHM6+1Z33RrFH8r2f5Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-0GlMrBgNO+/s300zHoMC8Ja+/ssRxiL/UR0IstcHMSM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6211,6 +6211,7 @@ function schilVenster(keuze) {
     if (v.baas || v.komt) return;
     const nr = ++v.lezing, u = Synctoestel.toestelLaad(await schilLees(), { profiel: k.profiel, lezen: true });
     if (v.baas || v.komt || nr !== v.lezing) return; // een latere lezing gaat voor
+    v.nietTeLezen = !u.toestel;
     if (u.toestel) { v.toestel = u.toestel; meld('ververst'); } else meld('staat');
   }
   /* Een seintje van de baas (zijn beurt). Is dit venster zelf de baas en noemt het seintje een hogere beurt, dan
@@ -6294,7 +6295,7 @@ function verkeerMaak(keuze) {
   /* Wat ontbreekt, zou anders stil als "geen netwerk" tellen: meteen een fout bij het maken. */
   const functie = (x) => typeof x === 'function', v = k.venster || {};
   const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat, ST.toestelNieuweId];
-  const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.naarVoren].concat(vanToestel).every(functie);
+  const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '' };
@@ -6687,11 +6688,13 @@ function verkeerMaak(keuze) {
     const uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, wachtTot: s.wachtTot });
     s.reden = '';
     if (nu() < s.wachtTot) return uit('wacht');
-    /* Niet te lezen: eerst opnieuw laden. Een ander venster kan het toestel intussen al hersteld hebben. */
-    if (k.venster.staat().nietTeLezen) await k.venster.naarVoren();
+    /* Niet te lezen: eerst opnieuw kijken, zonder de beurt te nemen. Een ander venster kan het toestel intussen al
+       hersteld hebben; dan valt er hier niets te herstellen en blijft dat venster de baas. */
+    const was = k.venster.staat().nietTeLezen;
+    if (was) await k.venster.ververs();
     const st = k.venster.staat();
     if (!st.nietTeLezen) {
-      if (!st.baas) return uit('baas');
+      if (!st.baas) return uit(was ? 'niets' : 'baas');
       if (!await k.venster.bewaard() || !k.venster.staat().baas) return uit('baas');
       const t = k.venster.staat().toestel;
       if (ST.toestelVerstuurPlan(t, { klok: nu(), vers: vers() }).stap !== 'herstel') {

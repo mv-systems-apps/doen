@@ -60,7 +60,7 @@ function verkeerMaak(keuze) {
   if (!heeft(keuze)) throw new Error('syncverkeer: geen keuze');
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
-  for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees', 'naarVoren']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
+  for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees', 'ververs']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
   for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
@@ -378,9 +378,12 @@ function verkeerMaak(keuze) {
     const wachten = () => nu() < wachtTot;
     if (wachten()) return eind('wacht');
     const nietTeLezen = () => { try { return venster.staat().nietTeLezen === true; } catch (e) { return false; } };
-    // 6.79: een venster dat niet te lezen is laadt eerst opnieuw (een ander venster kan het toestel al hersteld hebben)
-    if (nietTeLezen()) await venster.naarVoren();
+    // 6.81: een venster dat niet te lezen is kijkt eerst opnieuw met ververs(), zonder de beurt te nemen (een ander venster kan het toestel al hersteld hebben)
+    const was = nietTeLezen();
+    if (was) await venster.ververs();
     const onleesbaar = nietTeLezen();
+    // was het niet te lezen en nu wel, terwijl dit venster de baas niet is: hier valt niets te herstellen; het andere venster blijft de baas
+    if (was && !onleesbaar && !baas()) return eind('niets');
     if (!onleesbaar) {
       if (!baas()) return eind('baas');
       let bewaard = false; try { bewaard = (await venster.bewaard()) === true; } catch (e) { bewaard = false; }
