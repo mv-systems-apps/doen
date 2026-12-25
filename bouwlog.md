@@ -3118,4 +3118,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   (reden storing); het toestel krijgt nooit een bestand zonder tijdstip. K1, K4 en K5 zijn dicht (zuiniger
   ophalen; de nagebootste OneDrive kent nu verouderde inhoud, verzoeken die niet antwoorden en andere
   statussen; de tekst van het ontwerp).
+- K3: als eis voor stap D vastgelegd (stapA3-vragen.md): geen rode stip bij de eerste `ontbreekt`. Daarmee is
+  review 37 afgehandeld.
 - Tests: verkeer 11 controles; mutanten 115, allemaal gevangen.
