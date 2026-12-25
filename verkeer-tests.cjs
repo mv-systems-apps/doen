@@ -279,8 +279,12 @@ controle('drie toestellen, wild (AT, eigenschap): ze tikken en schrijven door el
   return uit.join(' ');
 }, 'true:true:true true:true:true true:true:true true:true:true true:true:true true:true:true');
 
+/* Komt een belofte nooit terug, dan loopt node leeg zonder uitslag: dat is een fout, geen stil goed. */
+let afgemaakt = false;
+process.on('exit', () => { if (!afgemaakt) { console.log('FOUT  de reeks is niet afgemaakt: een belofte kwam nooit terug'); process.exitCode = 1; } });
 (async () => {
   let goed = 0, fout = 0;
+  if (!controles.length) { fout++; console.log('FOUT  geen enkele controle gedraaid (ALLEEN=' + process.env.ALLEEN + ')'); }
   for (const [naam, fn, verwacht] of controles) {
     let melding = null;
     try {
@@ -293,5 +297,6 @@ controle('drie toestellen, wild (AT, eigenschap): ze tikken en schrijven door el
   }
   await rust();
   console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (verkeer, ' + path.relative(path.dirname(__dirname), APP) + ', ZAAD=' + (process.env.ZAAD || 20261225) + ')');
+  afgemaakt = true;
   process.exit(fout ? 1 : 0);
 })();

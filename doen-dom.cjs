@@ -48,6 +48,9 @@ const onbekend = GEVRAAGD.filter((o) => !ONDERWERPEN.includes(o));
 if (onbekend.length) { console.log('FOUT: onbekend onderwerp ' + onbekend.join(',') + ' (kies uit ' + ONDERWERPEN.join(', ') + ' of alles)'); process.exit(1); }
 const { APP, DELEN, telling } = require('./tests/hulp-dom.cjs');
 
+/* Komt een belofte nooit terug, dan loopt node leeg zonder uitslag: dat is een fout, geen stil goed. */
+let afgemaakt = false;
+process.on('exit', () => { if (!afgemaakt) { console.log('FOUT  de reeks is niet afgemaakt: een belofte kwam nooit terug'); process.exitCode = 1; } });
 (async () => {
   const regels = []; let vg = 0, vf = 0;
   for (const o of (GEVRAAGD.length ? GEVRAAGD : ONDERWERPEN)) {
@@ -57,9 +60,10 @@ const { APP, DELEN, telling } = require('./tests/hulp-dom.cjs');
   }
   const { goed, fout } = telling();
   /* Met DEEL en niets gedraaid (tikfout, onbekend nummer): niet stil "OK". */
-  if (DELEN.length && goed + fout === 0) { console.log('FOUT: geen enkel deel gevonden voor DEEL=' + DELEN.join(',')); process.exit(1); }
+  if (DELEN.length && goed + fout === 0) { console.log('FOUT: geen enkel deel gevonden voor DEEL=' + DELEN.join(',')); afgemaakt = true; process.exit(1); }
   if (regels.length > 1 && !DELEN.length) overzicht(regels);
   console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + (GEVRAAGD.length ? ', ' + GEVRAAGD.join(',') : '') + ')');
+  afgemaakt = true;
   process.exit(fout ? 1 : 0);
-})().catch((e) => { console.log('FOUT  test kon niet draaien — ' + e.message + (process.env.STACK ? e.stack : '')); process.exit(1); });
+})().catch((e) => { console.log('FOUT  test kon niet draaien — ' + e.message + (process.env.STACK ? e.stack : '')); afgemaakt = true; process.exit(1); });
 }

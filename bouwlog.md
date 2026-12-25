@@ -3121,3 +3121,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - K3: als eis voor stap D vastgelegd (stapA3-vragen.md): geen rode stip bij de eerste `ontbreekt`. Daarmee is
   review 37 afgehandeld.
 - Tests: verkeer 11 controles; mutanten 115, allemaal gevangen.
+- De nacontrole (review-37b.md): alles dicht, 0 B, 1 I, 4 K nieuw. I1 was een fout van mij in verkeer-tests.cjs:
+  bleef de reeks hangen, dan liep node leeg met exitcode 0 en telde dat als geslaagd (schil-tests.cjs had daar
+  een bewaking voor, de nieuwe reeks niet). Mijn eigen hulpscript telde zo'n run wel als gevangen, de controle
+  van de repo niet: twee mutanten vielen erdoor. De bewaking staat er nu in, ook in doen-dom.cjs; alle 115
+  mutanten zijn opnieuw gedraaid met de maatstaf van mutaties.py (een FOUT-regel) en gevangen.
