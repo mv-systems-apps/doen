@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-e0aD3g6YTHNrcp1nmCjZXAnnGUQpTuQQ0kkEqdFn0SM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-S0N/yB4geqve0gCZrFYS53K97rX2KhTKqZNOFgJaJ48='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5397,7 +5397,10 @@ function toestelHerstel(i, k) {
   for (let n = vanaf; n < paren.length; n++) weg.push(['wachtrij', paren[n][0]]);
   const na = SK.wachtrijSchrijf(wachtrij).regels;
   for (let n = 0; n < na.length; n++) if (JSON.stringify(na[n]) !== JSON.stringify(paren[n][1])) zet.push(['wachtrij', na[n].nr, na[n]]);
-  const correctie = Number.isSafeInteger(oud.correctie) ? oud.correctie : 0, gezien = Math.max(hlc(oud.gezien), eigen);
+  /* Een correctie waarmee de kern voor wat wacht geen sleutels kan maken, gaat niet mee: de eerste meting zet hem goed. */
+  let correctie = Number.isSafeInteger(oud.correctie) ? oud.correctie : 0;
+  try { SK.wachtrijHandelingen(wachtrij, { correctie, laatsteEigen: eigen }); } catch (e) { correctie = 0; }
+  const gezien = Math.max(hlc(oud.gezien), eigen);
   const staat = { beurt: beurt + 1, venster: k.venster, profiel: k.profiel, laatsteEigen: eigen, correctie, gezien, volgend, bestandNr: 0,
     wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
   for (const naam of TOESTEL_STAAT_ORDE) zet.push(['staat', naam, staat[naam]]);
@@ -5476,13 +5479,20 @@ function toestelLaad(inhoud, keuze) {
   t.sinds = toestelSinds(SK.wachtrijSchrijf(wachtrij).regels); // de klok van de eerste regel die wacht (0: er wacht niets)
   t.apartSleutels = stond; // wat er apart staat, op sleutel
   t.verzegeldApart = stond.has('verzegeld:' + staat.bestandNr); // het bestand met het laatste nr ging apart en is nooit bevestigd
-  toestelWachtlaag(t);
+  /* Kan de kern door de bewaarde correctie geen sleutels maken voor wat wacht, dan gaat het toestel verder op de
+     eigen klok (correctie 0; de eerstvolgende meting zet hem goed). Kan het ook zo niet, dan is het schade. */
+  let correctieOm = false;
+  try { toestelWachtlaag(t); } catch (e) {
+    if (e.soort !== 'noodrem') throw e;
+    staat.correctie = 0; correctieOm = true;
+    try { toestelWachtlaag(t); } catch (e2) { if (e2.soort !== 'noodrem') throw e2; return nee(); }
+  }
   apart.sort(tekstOrde);
   let schrijf = null;
   if (!lezen) {
     const beurt = staat.beurt, zet = nieuwApart.map((a) => ['apart', a[0], a[1]]);
     staat.beurt = beurt + 1; staat.venster = k.venster;
-    for (const naam of leeg ? TOESTEL_STAAT : ['beurt', 'venster']) zet.push(['staat', naam, staat[naam]]);
+    for (const naam of leeg ? TOESTEL_STAAT : ['beurt', 'venster'].concat(correctieOm ? ['correctie'] : [])) zet.push(['staat', naam, staat[naam]]);
     schrijf = toestelOpdracht(beurt, null, zet, weg); // overnemen: alleen de beurt telt, het venster nog niet
   }
   const toestel = Object.freeze({});
@@ -5491,11 +5501,21 @@ function toestelLaad(inhoud, keuze) {
 }
 function toestelTik(toestel, verzoek) {
   const t = toestelVan(toestel, true), v = toestelObject(verzoek) ? verzoek : toestelFout('een tik vraagt { handelingen, klok }');
-  const oud = t.staat.volgend, u = SK.wachtrijErbij(t.wachtrij, { handelingen: v.handelingen, klok: v.klok, gezien: t.staat.gezien }, toestelKlok(t));
+  const oud = t.staat.volgend, verzoekKern = { handelingen: v.handelingen, klok: v.klok, gezien: t.staat.gezien };
+  const erbij = (klokstand) => SK.wachtrijErbij(t.wachtrij, verzoekKern, klokstand);
+  /* Kan de tik niet door de bewaarde correctie (klok en correctie samen voorbij de noodrem), dan gaat het toestel
+     verder op de eigen klok: de correctie wordt 0 en de eerstvolgende meting zet hem goed. Kan het ook zo niet,
+     dan blijft de eerste fout staan en verandert er niets. */
+  let u, om = false;
+  try { u = erbij(toestelKlok(t)); } catch (e) {
+    if (e.soort !== 'noodrem' || e.oorzaak !== 'klok' || t.staat.correctie === 0) throw e;
+    try { u = erbij({ correctie: 0, laatsteEigen: t.staat.laatsteEigen }); om = true; } catch (e2) { throw e; }
+  }
   const ruw = SK.wachtrijSchrijf(u.wachtrij), zet = ruw.regels.filter((r) => r.nr >= oud).map((r) => ['wachtrij', r.nr, r]);
   zet.push(['staat', 'volgend', ruw.volgend]);
+  if (om) toestelZetStaat(t, zet, 'correctie', 0);
   t.wachtrij = u.wachtrij; t.staat.volgend = ruw.volgend; t.sinds = toestelSinds(ruw.regels);
-  if (u.opnieuw) toestelWachtlaag(t); else t.laag = SK.wachtlaagErbij(t.stand, t.laag, u.erbij);
+  if (u.opnieuw || om) toestelWachtlaag(t); else t.laag = SK.wachtlaagErbij(t.stand, t.laag, u.erbij);
   return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []) });
 }
 function toestelSamenstel(toestel, tijdOneDrive) {

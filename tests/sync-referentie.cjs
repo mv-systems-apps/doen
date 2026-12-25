@@ -2173,6 +2173,9 @@ function arHerstel(inhoud, keuze) {
   for (const p of inhoud.laag) weg.push(['laag', p[0]]);
   for (const p of inhoud.gelezen) weg.push(['gelezen', p[0]]);
   for (const [sleutel, waarde] of opzij) zet.push(['opzij', sleutel, waarde]);
+  // versie 6.46: de correctie gaat alleen mee als de kern er met de nieuwe wachtrij en de overgenomen laatsteEigen
+  // sleutels mee kan maken; anders wordt hij 0 (de eerste meting zet hem goed)
+  if (wachtrijHandelingen(naar, wachtrij, { correctie, laatsteEigen }).fout) { staat.correctie = 0; zet.find(e => e[0] === 'staat' && e[1] === 'correctie')[2] = 0; }
   const toestel = { baas: true, staat, stand: new Map(), wachtrij, verzegeld: null, gelezen: new Map(), vast: new Set(), apartSleutels: new Set(), apartAantal: 0, opzijSleutels: new Set((inhoud.opzij || []).concat(opzij.map(p => p[0]))) };
   arBeeld(toestel);
   opzij.sort((a, b) => opTekst(a[0], b[0]));
@@ -2255,11 +2258,24 @@ function toestelLaad(inhoud, keuze) {
     const stond = new Set(inhoud.apart);
     const toestel = { baas: !lezen, staat, stand, wachtrij, verzegeld, gelezen, vast: new Set(), opzijSleutels: new Set(Array.isArray(inhoud.opzij) ? inhoud.opzij : []), apartSleutels: new Set(inhoud.apart.concat(apart.map(a => a[0]))), apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
     if (!lezen) { toestel.staat.beurt = staat.beurt + 1; toestel.staat.venster = keuze.venster; }
-    arBeeld(toestel); // het beeld moet te maken zijn (een fout van de kern gaat ongewijzigd door)
+    // het beeld moet te maken zijn. Versie 6.46 (AR17, de correctie die niet kan): geeft dat een fout van de soort noodrem
+    // (de kern kan voor wat wacht geen sleutels maken), dan is de uitkomst die van een staat die niet klopt; een andere
+    // fout van de kern gaat ongewijzigd door
+    // Versie 6.47: het toestel repareert zijn correctie zelf: bij een noodrem wordt staat.correctie 0 en wordt het beeld
+    // opnieuw opgebouwd; lukt dat, dan is er gewoon een toestel en zet de opdracht van het laden ook staat.correctie;
+    // geeft het ook met 0 een noodrem, dan geen toestel met reden staat
+    let correctieGezet = false;
+    try { arBeeld(toestel); } catch (e) {
+      if (!(e instanceof Error && e.soort === 'noodrem')) throw e;
+      if (toestel.staat.correctie === 0) return niets;
+      toestel.staat.correctie = 0; correctieGezet = true;
+      try { arBeeld(toestel); } catch (e2) { if (e2 instanceof Error && e2.soort === 'noodrem') return niets; throw e2; }
+    }
     apart.sort((a, b) => opTekst(a[0], b[0]));
     let schrijf = null;
     if (!lezen) {
       const zet = leeg ? AR_STAAT.map(n => ['staat', n, toestel.staat[n]]) : [['staat', 'beurt', toestel.staat.beurt], ['staat', 'venster', toestel.staat.venster]];
+      if (correctieGezet && !leeg) zet.push(['staat', 'correctie', 0]);
       for (const [sleutel, waarde] of apart) if (!stond.has(sleutel)) zet.push(['apart', sleutel, waarde]); // alleen sleutels die er nog niet stonden
       schrijf = arSchrijf(toestel.staat.beurt - 1, null, zet, weg); // alleen de opdracht van het overnemen heeft venster null
     }
@@ -2272,11 +2288,20 @@ function toestelTik(toestel, verzoek) {
     arBaas(toestel, 'toestelTik');
     if (!isGewoonObject(verzoek)) throw fout('gebruik', 'toestelTik: geen verzoek');
     const s = toestel.staat;
-    const u = wachtrijErbij(s.profiel, toestel.wachtrij, { handelingen: verzoek.handelingen, klok: verzoek.klok, gezien: s.gezien }, { correctie: s.correctie, laatsteEigen: s.laatsteEigen });
+    let u = wachtrijErbij(s.profiel, toestel.wachtrij, { handelingen: verzoek.handelingen, klok: verzoek.klok, gezien: s.gezien }, { correctie: s.correctie, laatsteEigen: s.laatsteEigen });
+    // versie 6.47 (AR17, de correctie die niet kan): een noodrem met oorzaak klok terwijl de correctie niet 0 is: de tik
+    // opnieuw met correctie 0; lukt dat, dan telt de tik en wordt staat.correctie 0 in dezelfde opdracht; anders blijft
+    // de eerste fout staan en verandert er niets
+    let correctieNul = false;
+    if (u.fout === 'noodrem' && u.oorzaak === 'klok' && s.correctie !== 0) {
+      const u2 = wachtrijErbij(s.profiel, toestel.wachtrij, { handelingen: verzoek.handelingen, klok: verzoek.klok, gezien: s.gezien }, { correctie: 0, laatsteEigen: s.laatsteEigen });
+      if (!u2.fout) { u = u2; correctieNul = true; }
+    }
     if (u.fout) throw fout(u.fout, 'toestelTik: wachtrijErbij geeft een fout', u.oorzaak);
+    if (correctieNul) s.correctie = 0;
     const nieuw = u.ruw.regels.slice(toestel.wachtrij.regels.length);
     toestel.wachtrij = u.ruw; s.volgend = u.ruw.volgend;
-    return { schrijf: arSchrijf(s.beurt, s.venster, nieuw.map(r => ['wachtrij', r.nr, r]).concat([['staat', 'volgend', s.volgend]]), []) };
+    return { schrijf: arSchrijf(s.beurt, s.venster, nieuw.map(r => ['wachtrij', r.nr, r]).concat([['staat', 'volgend', s.volgend]], correctieNul ? [['staat', 'correctie', 0]] : []), []) };
   });
 }
 function toestelSamenstel(toestel, tijdOneDrive) {

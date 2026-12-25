@@ -3054,4 +3054,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   geen test raakt: de nabouwer neemt bij de proef op de sleutels de laatsteEigen van de staat, de kern die van
   na het bevestigen van het bestand. Het scheelt alleen bij een verzegeld bestand met sleutels vlak onder de
   hoogste hlc, en dan staat het toestel hoe dan ook op de noodrem.
-- Tests: opslag 47, schil 19. Mutanten: toestel 394, schil 96, allemaal gevangen.
+- Review 36 (review-36.md): 0 B, 3 I, 5 K. I1: een correctie waarmee de kern geen sleutels kan maken had geen
+  uitweg. Eerst gebouwd als "laden geeft de reden staat, herstel begint bij 0"; de nabouwer vond twee gevallen
+  waarin dat niet genoeg was (er wacht niets: elke tik geweigerd; er staat een bestand klaar: klem). Daarna
+  eenvoudiger gemaakt (akkoord eigenaar): het toestel zet de correctie zelf op 0, bij laden en bij een tik, en
+  gaat verder op de eigen klok tot de volgende meting. Geen herstel nodig, er gaat niets opzij.
+- I2 (geen rem op herhaald herstel) en I3 (wat de regels voor de schil nog missen) zijn voor stap 5b; de kleine
+  punten staan nog open.
+- Tests: opslag 47, schil 19. Mutanten: toestel 398, schil 96, allemaal gevangen.
