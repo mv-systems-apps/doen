@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (25-12-2026): in gebruik, versie 1352969-002, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (25-12-2026): in gebruik, versie 1352969-003, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -137,7 +137,7 @@ Formaat **135295D-225** (Gedaan bijhouden tot 5000; alleen het nummer, niets om 
   dagbackup. Meten (klokverschil, of een verdachte klok): één keer per ronde een klein eigen bestand `doen-klok.json`
   schrijven (met een streepje: nooit een mapbestand); de gegevensbestanden krijgen daardoor geen nieuwe versie. Onleesbaar, leeg, nieuwer of verdwenen bestand: niets schrijven, melding.
 - `navigator.storage.persist()`: de browser mag de opslag dan niet zelf opruimen (Instellingen toont ja/nee).
-- **Ondergrens van de browser:** Chromium of Edge 94, Safari 16.4, Firefox 93 (uit de documentatie, niet op een toestel geprobeerd). De kern van de nieuwe sync gebruikt eigen velden van een klasse (`#veld`, `#veld in x`) en een `static { }`-blok; een oudere browser kan het hele script niet lezen en toont dan een leeg scherm, ook voor de rest van de app.
+- **Ondergrens van de browser:** Chromium of Edge 94, Safari 16.4, Firefox 93 (uit de documentatie, niet op een toestel geprobeerd). De kern van de nieuwe sync gebruikt eigen velden van een klasse (`#veld`, `#veld in x`) en een `static { }`-blok; een oudere browser kan het hele script niet lezen en toont dan een leeg scherm, ook voor de rest van de app. Het verkeer met OneDrive van de nieuwe sync pakt logbestanden in en uit met `CompressionStream` en `DecompressionStream`; die zijn er in Firefox pas vanaf 113 (Chromium 80, Safari 16.4). De app gebruikt dat verkeer nog niet.
 - **Alleen op wifi** (Instellingen › Synchroniseren; per apparaat; standaard uit; alleen te zien als de browser het soort verbinding meldt, dus op Android): op mobiel netwerk wacht de vaste ronde (niets ophalen, niets versturen); het wolkje zegt "wacht op wifi · n". "Nu synchroniseren" gaat één keer toch (een tik op het wolkje opent Instellingen, zoals altijd). Terug op wifi of de instelling uit: vanzelf verder. Een map die nog niet op het apparaat staat wordt niet vanzelf opgehaald: in de lijst staat "Wacht op wifi" met de knop Nu ophalen (alleen die map, één keer).
 - **Trage verbinding:** bij downloaden geldt de tijdsgrens per stuk (10 s zonder nieuwe bytes = afbreken); een trage maar levende download komt binnen. Een verzoek dat door de grens is afgebroken heet "trage verbinding" (wolkje en Instellingen), niet offline (het is het een of het ander, nooit allebei), en de app probeert het na de wachttijd vanzelf opnieuw.
 - **Maximale bestandsgrootte:** een bestand groter dan 20 MB wordt niet opgehaald; ophalen meldt dat zelf (te groot) en elke plek die de inhoud leest toont het als bij een onleesbaar bestand ("is te groot"), ook bij Backups.

@@ -3077,3 +3077,23 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   andere fout dan een noodrem bij het beeld of bij een tik, en de laatsteEigen in de proef van het herstel
   (staat die te ver, dan mislukt het herstel met en zonder).
 - Tests: opslag 47, schil 19. Mutanten: toestel 400, schil 100, allemaal gevangen.
+
+## 18ki — 1352969-003: de verzoeken en het ophalen (OneDrive stap 5b-1) (25 dec)
+- Het ontwerp van stap 5b staat in onedrive-deel5.md. Besloten door de eigenaar: in drie stappen, elk met een
+  review (de verzoeken en het ophalen; versturen, meten, wachten en het ritme; nieuwe id, herstel en de rem).
+- Een nieuwe module "OneDrive van de nieuwe sync" (Syncverkeer; regeltabel AT). De app gebruikt hem nog niet.
+  Hij krijgt aangereikt wat de verzoeken doet, het venster van de toestelopslag en de klok.
+- De vorm van een logbestand op OneDrive: de tekst, een regeleinde en de sha256; boven 4096 bytes ingepakt
+  (gzip, met wat de browser zelf heeft).
+- De ophaalronde: de lijst van wijzers (alle pagina's), de wijzers die veranderd zijn, de bestanden die
+  ontbreken (hooguit zes taken tegelijk), toepassen in porties van twintig. Een ronde zonder nieuws is één
+  verzoek. Bij 429 of 503 stopt de ronde en begint er geen nieuwe tot het zover is.
+- Anders dan de regeltabel eerst zei: bij een wijzer gaat de eTag uit de lijst mee, niet die van het antwoord.
+  Het echte OneDrive geeft bij de inhoud van een bestand geen eTag. De lijst is van vóór de lezing, dus de eTag
+  is nooit nieuwer dan wat gelezen is; AR12 is aangepast.
+- Bewust de eenvoudige, zwaardere variant: per logbestand twee verzoeken (eerst het tijdstip van aanmaken, dan
+  de inhoud), omdat het toestel dat tijdstip eist en OneDrive het niet bij de inhoud geeft. In het gewone
+  gebruik is dat één verzoek extra per nieuw bestand. Zuiniger kan (de tijdstippen van een portie in één
+  verzoek), maar dat is niet gemeten tegen het echte OneDrive; te meten met de proefpagina.
+- Tests: verkeer-tests.cjs, 9 controles tegen een nagebootste OneDrive die alles kan laten misgaan, met de
+  echte toestelopslag; ook op GitHub. Mutanten: 83, allemaal gevangen.
