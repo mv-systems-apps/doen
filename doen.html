@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-fkjMaCYkJRLywqDxLhaGZqBDhK7DqJUVUcecaavUSgU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-NxdPwFjX+WUMNzRZoDMt+YeUO84LDqWCN0Qpwgx3GTM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6543,7 +6543,7 @@ function verkeerRitme(keuze) {
     gestopt: r.gestopt, stil: r.stil, wachtend: r.werk });
   /* Een melding die gooit, raakt het ritme niet. */
   const meld = () => { try { if (k.meld) k.meld(staat()); } catch (e) { return; } };
-  const kan = () => !r.dicht && !r.gestopt && zichtbaar() && online();
+  const kan = () => !r.gestopt && zichtbaar() && online();
   /* Wanneer is het ophalen aan de beurt: nooit vóór wat OneDrive vroeg en vóór de wachttijd na een mislukte ronde. */
   const ophaalOp = () => {
     if (!kan()) return NOOIT;
@@ -6551,8 +6551,11 @@ function verkeerRitme(keuze) {
     const gewoon = r.wilOphalen || r.fout.o.keer ? 0 : r.ophaal + (mobiel() ? VERKEER_OPHAAL_MOBIEL_MS : VERKEER_OPHAAL_MS);
     return Math.max(r.wachtTot, r.fout.o.tot, gewoon);
   };
+  /* Mag er verstuurd worden, los van de tussenpozen en van of de app te zien is (voor wegklikken)? */
+  const magVersturen = () => !r.dicht && !r.gestopt && online() && !r.stil && r.werk && !r.eerstOphalen;
+  const magMeteen = () => magVersturen() && nu() >= Math.max(r.wachtTot, r.fout.v.tot);
   const verstuurOp = () => {
-    if (!kan() || r.stil || !r.werk || r.eerstOphalen) return NOOIT;
+    if (!kan() || !magVersturen()) return NOOIT;
     return Math.max(r.wachtTot, r.fout.v.tot, r.verder ? 0 : Math.max(r.werkSinds + VERKEER_NA_WIJZIGING_MS, r.verstuur + VERKEER_TUSSEN_MS));
   };
   const allesGoed = () => { r.fout.o = { keer: 0, tot: 0 }; r.fout.v = { keer: 0, tot: 0 }; };
@@ -6584,7 +6587,8 @@ function verkeerRitme(keuze) {
   const zetKlaar = () => (async () => v.klaarzetten())().catch(() => false);
   /* Wat aan de beurt is, na elkaar: eerst ophalen, dan versturen. Daarna de wekker voor wat volgt.
      Alleen de wekker begint een beurt, en die staat er niet tijdens een beurt of na sluiten. */
-  async function beurt() {
+  async function beurt(meteen) {
+    zegWekkerAf();
     r.bezig = true;
     try {
       if (ophaalOp() <= nu()) {
@@ -6592,7 +6596,7 @@ function verkeerRitme(keuze) {
         na(await vraag(v.ophaalRonde), false);
         await zetKlaar();
       }
-      if (verstuurOp() <= nu()) {
+      if (verstuurOp() <= nu() || (meteen && magMeteen())) {
         const tikken = r.tikken;
         r.verstuur = nu(); meld();
         na(await vraag(v.verstuurRonde), true, tikken);
@@ -6602,20 +6606,27 @@ function verkeerRitme(keuze) {
     meld();
     zet();
   }
+  const zegWekkerAf = () => { if (r.zegAf) { r.zegAf(); r.zegAf = null; } };
   /* Eén wekker, voor het eerste dat aan de beurt komt. Loopt er een ronde, dan zet die na afloop de wekker. */
   function zet() {
-    if (r.zegAf) { r.zegAf(); r.zegAf = null; }
+    zegWekkerAf();
     if (r.bezig || r.dicht) return;
     const op = Math.min(ophaalOp(), verstuurOp());
     if (op === NOOIT) return;
-    r.zegAf = wekker(() => { r.zegAf = null; beurt(); }, Math.max(0, op - nu()));
+    r.zegAf = wekker(() => { r.zegAf = null; beurt(false); }, Math.max(0, op - nu()));
   }
   const gewijzigd = () => { if (!r.werk) { r.werk = true; r.werkSinds = nu(); } r.tikken++; zet(); };
   /* Geopend of teruggekomen: ophalen, behalve als de laatste ophaalronde minder dan 15 tellen geleden begon. */
   const terug = () => { if (r.gestopt === 'baas') r.gestopt = ''; if (nu() - r.ophaal >= VERKEER_TUSSEN_MS) r.wilOphalen = true; zet(); };
-  /* Weggeklikt: wat klaarstaat gaat meteen weg; de wekker gaat uit (er komt niets tot je terug bent). */
+  /* Weggeklikt: wat klaarstaat gaat meteen weg. Stond er niets klaar terwijl er werk wacht (net gewijzigd), dan
+     meteen een gewone verstuurronde, zonder de tussenpozen; alleen niet als OneDrive vroeg te wachten of de vorige
+     ronde net mislukte. De wekker gaat uit (er komt niets tot je terug bent). */
   const verborgen = () => {
-    const klaar = (u) => { if (u.uitkomst !== 'niets' && u.uitkomst !== 'bezig') na(u, true, -1); meld(); zet(); };
+    const klaar = (u) => {
+      if (u.uitkomst !== 'niets' && u.uitkomst !== 'bezig') na(u, true, -1);
+      meld();
+      if (u.uitkomst === 'niets' && !r.bezig && magMeteen()) beurt(true); else zet();
+    };
     if (!r.dicht && !r.gestopt && !r.stil && online()) vraag(v.verstuurNu).then(klaar);
     zet();
   };

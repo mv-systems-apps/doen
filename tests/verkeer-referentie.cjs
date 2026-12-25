@@ -461,6 +461,8 @@ function verkeerRitme(keuze) {
   };
   const fout = { uitkomst: 'fout', reden: '' };
   const wacht = async f => { try { return await f(); } catch (e) { return fout; } }; // een ronde die met een fout eindigt telt als de uitkomst fout
+  // AV8 (6.65): mag er na een verstuurNu die niets gaf meteen een beurt beginnen waarin het versturen aan de beurt is
+  const magDwingen = () => !gesloten && gestopt === '' && stil === '' && online() === true && werk && !eerstOphalen && nu() >= Math.max(wachtTot, tot.verstuur);
   // AV6: de wekker en een beurt
   function zetWekker() {
     if (zegAf !== null) { const z = zegAf; zegAf = null; try { z(); } catch (e) { /* een afzeggen dat gooit telt niet */ } }
@@ -471,7 +473,7 @@ function verkeerRitme(keuze) {
     dit = wekker(() => { if (zegAf === dit) zegAf = null; beurt(); }, Math.max(0, t - nu()));
     zegAf = isF(dit) ? dit : null; // RAAD 345: geeft de wekker geen functie terug, dan valt er niets af te zeggen
   }
-  async function beurt() {
+  async function beurt(dwing) { // dwing (AV8, 6.65): het versturen is in deze beurt aan de beurt, wat AV5 ook zegt
     if (inBeurt || gesloten) return;
     inBeurt = true;
     try {
@@ -480,7 +482,8 @@ function verkeerRitme(keuze) {
         verwerk('ophaal', await wacht(() => verkeer.ophaalRonde()));
         await wacht(() => verkeer.klaarzetten()); // een fout daarvan telt niet
       }
-      if (tijdVerstuur() <= nu()) {
+      // RAAD 350: na een ophaalronde in dezelfde beurt gelden de voorwaarden van 6.65 opnieuw (behalve dat de uitkomst niets was)
+      if (dwing === true ? magDwingen() : tijdVerstuur() <= nu()) {
         const toen = tikken; begin.verstuur = nu(); meld();
         verwerk('verstuur', await wacht(() => verkeer.verstuurRonde()), toen);
         await wacht(() => verkeer.klaarzetten());
@@ -495,9 +498,11 @@ function verkeerRitme(keuze) {
     if (!gesloten && gestopt === '' && stil === '' && online() === true) {
       let p; try { p = Promise.resolve(verkeer.verstuurNu()); } catch (e) { p = Promise.resolve(fout); }
       p.then(u => u, () => fout).then(u => {
-        const naam = u !== null && typeof u === 'object' ? u.uitkomst : 'fout';
+        const naam = u !== null && typeof u === 'object' && isTekst(u.uitkomst) ? u.uitkomst : 'fout';
         if (naam !== 'niets' && naam !== 'bezig') verwerk('verstuur', u, NaN); // een tikken dat nooit gelijk is: er wacht daarna nog werk
-        meld(); zetWekker();
+        meld();
+        if (naam === 'niets' && !inBeurt && magDwingen()) { beurt(true); zetWekker(); } // RAAD 349: de beurt is begonnen; een wekker die nog stond (de app is alweer te zien) wordt afgezegd
+        else zetWekker();
       });
     }
     zetWekker();

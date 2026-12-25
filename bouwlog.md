@@ -3215,3 +3215,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De nabouwer vond twee dingen die nog voorgelegd worden: wegklikken vlak na een wijziging verstuurt niets
   (er staat dan nog geen bestand klaar), en een wijzer die er nooit was telt na een geweigerde eerste
   schrijfactie als verdwenen.
+- Na de nabouwer, punt 1 (keuze A): stond er bij wegklikken niets klaar terwijl er werk wacht (net gewijzigd),
+  dan volgt meteen een gewone verstuurronde, zonder de tussenpozen. Niet als OneDrive vroeg te wachten, de
+  vorige verstuurronde net mislukte, er eerst opgehaald moet worden, de verbinding weg is of er al een ronde
+  loopt. Die ronde gaat zonder keepalive: sluit het systeem de app echt af voor hij klaar is, dan gaat het
+  werk bij terugkomen weg. Regeltabel 6.65 (AV8); referentie-bv geeft op alle controles hetzelfde.
+- De nabouwer vond daarbij een fout in mijn eerste versie: was je alweer terug voordat het antwoord kwam, dan
+  stond er nog een wekker en konden er twee rondes naast elkaar lopen. Een beurt zegt nu zelf de wekker af,
+  en kijkt na het ophalen opnieuw of versturen nog mag. Met tests. Mutanten verkeer 366.
