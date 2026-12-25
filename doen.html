@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-fPtVJP3MqWeNC2scshl5+RllIVLhsE5ESoAZrF+VJKc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7tBuQIJ7vfECPN+FEY/deZVGtC8cGQFvejQRWUpM5qA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6365,7 +6365,10 @@ function verkeerMaak(keuze) {
       eerste = false;
       if (stuk >= 0) return uit(nu() < s.wachtTot ? 'wacht' : 'afgebroken');
     }
-    return uit('klaar');
+    /* Het toestel vraagt per ronde een beperkt aantal bestanden. Is alles van deze ronde toegepast en wacht er nog
+       meer, dan 'verder': meteen nog een ronde. Alleen als er niets gemeld is, zodat elke ronde echt opschiet. */
+    const meer = bestanden.length > 0 && !gemeld.length && ST.toestelOphaalPlan(toestel(), lijst, []).bestanden.length > 0;
+    return uit(meer ? 'verder' : 'klaar');
   }
   /* De meting: de tijd van OneDrive uit het antwoord op een eigen schrijfactie, tegen de klok van het apparaat
      halverwege het verzoek. Alleen als het verzoek kort duurde: van een traag of laat antwoord (de app lag
@@ -6569,13 +6572,17 @@ function verkeerRitme(keuze) {
     if (versturen) r.verder = false;
     const weer = versturen && u.uitkomst === 'ophalen' ? r.weerOphalen + 1 : 0;
     if (versturen) r.weerOphalen = weer;
-    if (u.uitkomst === 'klaar') {
+    if (u.uitkomst === 'klaar' || u.uitkomst === 'verder') {
+      const meer = u.uitkomst === 'verder';
       goed();
       /* Alleen een verstuurronde krijgt `tikken` mee. */
-      if (tikken === r.tikken) r.werk = false;
+      if (!meer && tikken === r.tikken) r.werk = false;
       /* Het versturen wachtte op een ophaalronde (ben ik nog mezelf): die is er nu, dus meteen. */
       if (!versturen && r.eerstOphalen) { r.eerstOphalen = false; r.verder = true; }
-    } else if (u.uitkomst === 'verder') { goed(); r.verder = true; }
+      /* Verder: er is meer, dus meteen nog een ronde van dezelfde soort (na de ondergrens). */
+      if (meer && versturen) r.verder = true;
+      if (meer && !versturen) r.wilOphalen = true;
+    }
     else if (u.uitkomst === 'ophalen') {
       /* Vraagt het versturen keer op keer om eerst op te halen (het ophalen lukt maar helpt niet), dan loopt de
          wachttijd voor het ophalen op als na een mislukte ronde. */

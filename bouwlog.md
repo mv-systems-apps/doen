@@ -3235,3 +3235,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   er weer iets gewijzigd werd. Bij openen en terugkomen gaat het ritme er nu van uit dat er werk kan wachten;
   de verstuurronde die volgt kost geen verzoek als er niets is. Regeltabel 6.67; referentie-bx. De tests van
   het ritme beginnen nu twintig tellen na het openen, zodat ze nog toetsen wat ze toetsten. Mutanten verkeer 380.
+- Review 39 I2 (keuze A): een achterstand van meer dan tweehonderd bestanden kwam met tweehonderd per drie
+  minuten binnen. Een ophaalronde zegt nu verder als alles van de ronde is toegepast, er niets gemeld is en
+  er nog meer wacht; het ritme haalt dan na twee tellen weer op. Zo loopt ook een profiel dat vastzat sneller
+  in. 450 bestanden: drie rondes achter elkaar. Regeltabel 6.68 (AT stap 6, AV7); referentie-by.
+  Mutanten verkeer 390.
+- I3 van review 39 (versturen bij wegklikken doet weinig): besloten beide wegen te houden zoals ze zijn.

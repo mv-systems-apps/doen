@@ -352,6 +352,11 @@ function verkeerMaak(keuze) {
       if (!(await pasToe(mis < 0 ? gelezen : gelezen.slice(0, mis)))) return eind('baas');
       if (mis >= 0) return eind(wachten() ? 'wacht' : 'afgebroken');
     }
+    // stap 6 (6.68): er waren bestanden, er is niets gemeld en het toestel vraagt er nu nog meer: verder
+    if (gemeld.length === 0) {
+      const plan3 = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, []);
+      if (isObject(plan3) && Array.isArray(plan3.bestanden) && plan3.bestanden.length > 0) return eind('verder'); // RAAD 356: geeft het toestel hier geen plan, dan klaar
+    }
     return eind('klaar');
   }
   // AU6: één ding tegelijk: ophaalrondes en verstuurrondes gaan in de volgorde waarin ze gevraagd zijn; wie een ronde
@@ -450,7 +455,7 @@ function verkeerRitme(keuze) {
     if (soort === 'verstuur') { verder = false; if (uitkomst !== 'ophalen') weerOphalen = 0; } // AV7 (6.66): elke andere uitkomst van een verstuurronde of verstuurNu zet weerOphalen op 0
     const nul = () => { keer[soort] = 0; tot[soort] = 0; };
     if (uitkomst === 'klaar') { nul(); if (soort === 'verstuur') { if (tikken === tikkenToen) werk = false; } else if (eerstOphalen) { eerstOphalen = false; verder = true; } }
-    else if (uitkomst === 'verder') { nul(); verder = true; }
+    else if (uitkomst === 'verder') { nul(); if (soort === 'verstuur') verder = true; else { wilOphalen = true; if (eerstOphalen) { eerstOphalen = false; verder = true; } } } // 6.68: na een ophaalronde is er meer op te halen
     else if (uitkomst === 'ophalen') { wilOphalen = true; eerstOphalen = true;
       // AV7 (6.66): de n-de keer achter elkaar (n minstens 2) dat het versturen om ophalen vraagt: het ophalen wacht; RAAD 352: een ophaalronde die ophalen geeft telt niet mee
       if (soort === 'verstuur') { weerOphalen++; if (weerOphalen >= 2) tot.ophaal = nu() + RITME_WACHT[Math.min(weerOphalen - 2, RITME_WACHT.length - 1)]; } }
