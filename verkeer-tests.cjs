@@ -32,7 +32,7 @@ const tekstBytes = (t) => new TextEncoder().encode(t);
 
 /* De nagebootste OneDrive. d.regels: functies (pad) => antwoord, 'gooi' of niets; de eerste die iets geeft telt. */
 function drive() {
-  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false, link: 'altijd', wekkers: [], adressen: [], groottes: [], koppen: [], zonderEtag: false };
+  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false, link: 'altijd', wekkers: [], adressen: [], groottes: [], koppen: [], zonderEtag: false, keep: [] };
   const antwoord = (status, lijf, kop) => ({ status, ok: status >= 200 && status < 300, json: async () => { if (lijf === undefined) throw new Error('geen json'); return JSON.parse(JSON.stringify(lijf)); },
     arrayBuffer: async () => { const b = lijf instanceof Uint8Array ? lijf : tekstBytes(JSON.stringify(lijf)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); },
     headers: { get: (n) => (kop && Object.prototype.hasOwnProperty.call(kop, n) ? kop[n] : null) } });
@@ -84,7 +84,7 @@ function drive() {
   d.download = (adres, grootte) => { d.adressen.push(adres); d.groottes.push(grootte); const naam = adres.replace('https://download/', ''), b = d.bestanden.get(naam);
     return doe(BASIS + naam + ':/download', () => (b ? antwoord(200, b.bytes) : antwoord(404, {}))); };
   d.wekker = (f, ms) => { const w = { f, ms, af: false }; d.wekkers.push(w); return () => { w.af = true; }; };
-  d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); const put = init && init.method === 'PUT'; return doe(pad, () => (put ? schrijf(pad, init) : echt(pad)), put); };
+  d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); if (init && init.method === 'PUT') d.keep.push(init.keepalive === true ? 'K' : init.keepalive === undefined ? '-' : '?'); const put = init && init.method === 'PUT'; return doe(pad, () => (put ? schrijf(pad, init) : echt(pad)), put); };
   /* Tel de verzoeken sinds de vorige keer, per soort. */
   d.geteld = () => { const v = d.verzoeken.splice(0), n = (f) => v.filter(f).length;
     const put = n((p) => p.startsWith('PUT ')), meer = put || n((p) => p.endsWith('?$select=eTag')) ? ' S' + n((p) => p.startsWith('PUT log/')) + ' T' + n((p) => p.startsWith('PUT wijzer/')) + ' M' + n((p) => p.endsWith('?$select=eTag')) : '';
@@ -105,6 +105,7 @@ async function toestel(d, V, profiel, naam, metKanaal) {
   const bespied = Object.assign({}, m.Synctoestel, { toestelOphaalPlan: (t, lijst, wijzers) => { x.plannen.push(JSON.stringify(lijst) + '/' + wijzers.length); return m.Synctoestel.toestelOphaalPlan(t, lijst, wijzers); },
     toestelOpgehaald: (t, binnen) => { x.binnen.push(binnen.wijzers.length + ':' + binnen.bestanden.length); return m.Synctoestel.toestelOpgehaald(t, binnen); },
     toestelVerstuurd: (t, a) => { x.antwoorden.push(a.soort.slice(0, 1) + ':' + a.uitkomst + (a.tijdOneDrive === undefined ? '' : '+' + (a.tijdOneDrive - a.klok)) + (a.profiel === profiel ? '' : ' PROFIEL ' + a.profiel) + ('traag' in a || 'wijzerWeg' in a ? ' TEVEEL' : '')); return m.Synctoestel.toestelVerstuurd(t, a); } });
+  x.bespied = bespied;
   x.open = async () => { x.v = m.Syncschil.schilVenster({ profiel, meld: (w) => x.meldingen.push(w), straks: () => {} }); await x.v.naarVoren();
     const doe = x.v.doe; x.venster = Object.assign({}, x.v, { doe: (f) => { x.opdrachten++; return doe(f); } });
     x.verkeer = V.verkeerMaak({ haal: d.haal, download: d.download, wekker: d.wekker, venster: x.venster, nu: () => d.nu + x.afwijking, loop: () => d.nu + x.loopExtra, toestel: bespied }); };
@@ -403,6 +404,159 @@ controle('één ding tegelijk (AU6): ophalen en versturen lopen nooit door elkaa
   let fout; try { await c.verkeer.ophaalRonde(); fout = 'geen fout'; } catch (e) { fout = e.message; } uit.push(fout + ' ' + c.verkeer.staat().bezig + ' ' + await c.ronde() + ' ' + await c.verstuur());
   return uit.join(' | ');
 }, 'true truetrue klaar,klaar,klaar,klaar OS false L1 W1 S1 T2 M0 K2 I2 | SO | baas baas baas L0 W0 K0 I0 | baas | herstel L0 W0 K0 I0 | stuk false klaar klaar');
+
+/* Het ritme los van de module: een nagebootst verkeer dat bijhoudt wanneer welke ronde gevraagd werd (O ophalen, V versturen, N nu bij wegklikken, met de
+   tel sinds het begin) en de uitkomst geeft die de test klaarzet ('hang': de ronde komt nooit terug; 'gooi': hij eindigt met een fout). */
+function ritmeMet(V, zonder) {
+  const d = { nu: KT, wekkers: [] }, o = { zichtbaar: true, online: true, mobiel: false, gemeld: [], max: 0 }, f = { log: [], uit: { O: [], V: [], N: [] }, klaar: 0 };
+  const geef = (soort) => { f.log.push(soort + (d.nu - KT) / 1000); const u = f.uit[soort].length ? f.uit[soort].shift() : { uitkomst: soort === 'N' ? 'niets' : 'klaar', reden: '', wachtTot: 0 };
+    return u === 'hang' ? new Promise(() => {}) : u === 'gooi' ? Promise.reject(new Error('stuk')) : Promise.resolve(Object.assign({ reden: '', wachtTot: 0 }, u)); };
+  f.ophaalRonde = () => geef('O'); f.verstuurRonde = () => geef('V'); f.verstuurNu = () => geef('N'); f.klaarzetten = async () => { f.klaar++; return false; };
+  d.wekker = (fn, ms) => { const w = { fn, ms, op: d.nu + ms, af: false }; d.wekkers.push(w); return () => { w.af = true; }; };
+  const open = () => d.wekkers.filter((w) => !w.af);
+  const keuze = { verkeer: f, nu: () => d.nu, wekker: d.wekker, zichtbaar: () => o.zichtbaar, online: () => o.online, mobiel: () => o.mobiel, meld: (st) => o.gemeld.push(st) };
+  if (zonder) zonder(keuze);
+  const r = V.verkeerRitme(keuze);
+  /* De klok loopt `tellen` verder; elke wekker gaat af op zijn tijd. */
+  const loop = async (tellen) => { const tot = d.nu + tellen * 1000; await rust(); o.max = Math.max(o.max, open().length);
+    for (;;) { const w = open().filter((x) => x.op <= tot).sort((a, b) => a.op - b.op)[0]; if (!w) break; d.nu = Math.max(d.nu, w.op); w.af = true; w.fn(); await rust(); o.max = Math.max(o.max, open().length); }
+    d.nu = tot; await rust(); };
+  return { d, f, o, r, loop, open, log: () => f.log.splice(0).join(' '), zet: (soort, ...us) => { for (const u of us) f.uit[soort].push(typeof u === 'string' && u !== 'hang' && u !== 'gooi' ? { uitkomst: u.split(':')[0], reden: u.split(':')[1] || '' } : u); } };
+}
+
+controle('het ritme, wanneer (AV2): bij openen meteen ophalen; versturen twee tellen na de eerste wijziging en hooguit één verstuurronde per vijftien tellen; ophalen elke drie minuten (mobiel vijf) zolang de app te zien is; bij terugkomen ophalen, behalve binnen vijftien tellen na het begin van de vorige ophaalronde; niet te zien of geen verbinding: niets; bij weer verbinding meteen; na elke ronde wordt de vorm van wat klaarstaat alvast gemaakt', async (V) => {
+  const uit = [], x = ritmeMet(V); await x.loop(10); uit.push('niets:' + x.log()); x.r.terug(); await x.loop(1); uit.push(x.log());
+  x.r.gewijzigd(); await x.loop(0.5); x.r.gewijzigd(); await x.loop(1.4); uit.push('nog niet:' + x.log()); await x.loop(0.2); uit.push(x.log());
+  await x.loop(3); x.r.gewijzigd(); await x.loop(11); uit.push('te vroeg:' + x.log()); await x.loop(2); uit.push(x.log()); x.r.gewijzigd(); await x.loop(14.9); uit.push(':' + x.log()); await x.loop(0.2); uit.push(x.log());
+  await x.loop(600); uit.push(x.log()); x.o.mobiel = true; await x.loop(900); uit.push(x.log()); x.o.mobiel = false;
+  const rond = (x2, t) => x2.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t - KT) / 1000) * 10) / 10);
+  await x.loop(50); const t0 = x.d.nu; x.r.terug(); await x.loop(0); const eerst = rond(x, t0); await x.loop(14.9); x.r.terug(); await x.loop(0); const net = rond(x, t0); await x.loop(0.1); x.r.terug(); await x.loop(0); uit.push('terug:' + eerst + ' te snel:' + net + ' precies:' + rond(x, t0));
+  x.o.zichtbaar = false; x.r.verborgen(); await x.loop(1000); x.r.gewijzigd(); await x.loop(100); uit.push('weg:' + x.log() + ' ' + x.open().length); x.o.zichtbaar = true; const t1 = x.d.nu; x.r.terug(); await x.loop(20); uit.push(x.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t1 - KT) / 1000) * 10) / 10));
+  x.o.online = false; x.r.gewijzigd(); await x.loop(1000); uit.push('zonder:' + x.log()); x.o.online = true; const t2 = x.d.nu; x.r.verbonden(); await x.loop(5); uit.push(x.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t2 - KT) / 1000) * 10) / 10));
+  uit.push(x.f.klaar > 5, x.o.max);
+  return uit.join(' | ');
+}, 'niets: | O10 | nog niet: | V13 | te vroeg: | V28 | :V43 |  | O190 O370 O550 | O850 O1150 O1450 | terug:O0 te snel: precies:O15 | weg:N1609.2 0 | O0 V0 | zonder: | O0 V0 | true | 1');
+
+controle('het ritme na een ronde (AV3): mislukt een ronde, dan opnieuw na 15, 30, 60, 120, 240 tellen en verder elke 5 minuten, ook voor het ophalen, en na een geslaagde ronde weer gewoon; vraagt OneDrive te wachten, dan niets tot het zover is; is de aanmelding verlopen, dan niets tot er opnieuw is aangemeld; een ander venster nam het over: niets tot je terugkomt; nieuwe id, herstel en een verdwenen wijzer leggen het versturen stil maar niet het ophalen; verder is meteen nog een ronde; eerst ophalen is een ophaalronde en dan versturen; een ronde die met een fout eindigt telt als mislukt', async (V) => {
+  const uit = [], begin = async () => { const x = ritmeMet(V); x.r.terug(); await x.loop(1); x.log(); return x; }, rel = (x, t) => x.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t - KT) / 1000) * 10) / 10);
+  let x = await begin(); x.zet('V', 'mislukt', 'mislukt:netwerk', 'afgebroken:storing', 'mislukt', 'gooi', 'mislukt', 'mislukt', 'mislukt'); x.r.gewijzigd(); let t = x.d.nu; await x.loop(1400); uit.push(rel(x, t).replace(/O\S+ ?/g, '').trim() + ' ' + x.r.staat().wachtend);
+  /* Na een geslaagde ronde weer gewoon; en het ophalen heeft zijn eigen wachttijd. */
+  x.r.gewijzigd(); x.zet('V', 'mislukt'); t = x.d.nu; await x.loop(40); uit.push('daarna:' + rel(x, t).replace(/O\S+ ?/g, '').trim());
+  x = await begin(); x.zet('O', 'lijst:netwerk', 'afgebroken', 'lijst', 'klaar', 'lijst'); t = x.d.nu; x.r.gewijzigd(); await x.loop(700); uit.push('ophalen mislukt:' + rel(x, t));
+  x = await begin(); x.zet('V', { uitkomst: 'wacht', wachtTot: x.d.nu + 100000 }); x.r.gewijzigd(); t = x.d.nu; await x.loop(400); uit.push(rel(x, t));
+  x = await begin(); x.zet('V', 'mislukt:toegang'); x.r.gewijzigd(); t = x.d.nu; await x.loop(2000); const stil = rel(x, t) + ' ' + x.r.staat().gestopt + ' ' + x.open().length; t = x.d.nu; x.r.aangemeld(); await x.loop(20); uit.push(stil + ' > ' + rel(x, t) + ' ' + x.r.staat().gestopt);
+  x = await begin(); x.zet('O', 'lijst:toegang'); t = x.d.nu; await x.loop(2000); uit.push('ophalen:' + rel(x, t) + ' ' + x.r.staat().gestopt);
+  x = await begin(); x.zet('V', 'baas'); x.r.gewijzigd(); t = x.d.nu; await x.loop(2000); const over = rel(x, t) + ' ' + x.r.staat().gestopt; t = x.d.nu; x.r.terug(); await x.loop(20); uit.push(over + ' > ' + rel(x, t));
+  for (const wat of ['nieuweId', 'herstel', 'mislukt:wijzer']) { x = await begin(); x.zet('V', wat); x.r.gewijzigd(); t = x.d.nu; await x.loop(400); x.r.gewijzigd(); await x.loop(100); uit.push(rel(x, t) + ' ' + x.r.staat().stil); }
+  x = await begin(); x.zet('V', 'verder', 'verder', 'klaar'); x.r.gewijzigd(); t = x.d.nu; await x.loop(60); uit.push(rel(x, t));
+  x = await begin(); x.zet('V', 'ophalen'); x.r.gewijzigd(); t = x.d.nu; await x.loop(60); uit.push(rel(x, t));
+  x = await begin(); x.zet('O', 'gooi'); t = x.d.nu; await x.loop(200); uit.push(rel(x, t) + ' ' + JSON.stringify(x.r.staat()));
+  return uit.join(' | ');
+}, 'V2 V17 V47 V107 V227 V467 V767 V1067 V1367 false | daarna:V2 V17 | ophalen mislukt:V2 O179 O194 O224 O284 O464 O479 O659 | V2 V100 O179 O359 | V2 toegang 0 > O0 V0  | ophalen:O179 toegang | V2 baas > O0 V0 | V2 O179 O359 nieuweId | V2 O179 O359 herstel | V2 O179 O359 wijzer | V2 V2 V2 | V2 O2 V2 | O179 O194 {"bezig":false,"uitkomst":"klaar","reden":"","wachtTot":0,"gestopt":"","stil":"","wachtend":false}');
+
+controle('het ritme stapelt niet op (AV4): nooit meer dan één wekker en één ronde, ook niet bij een regen van seintjes; komt er tijdens een ronde werk bij, dan volgt er daarna nog een ronde; een ronde die niet terugkomt (het toestel kan niet opslaan) krijgt er geen tweede naast; na sluiten gebeurt er niets meer; wat het ritme meldt', async (V) => {
+  const uit = [], x = ritmeMet(V); for (let n = 0; n < 50; n++) { x.r.terug(); x.r.gewijzigd(); x.r.verbonden(); x.r.aangemeld(); } uit.push(x.open().length); await x.loop(30); uit.push(x.log() + ' ' + x.o.max);
+  /* Werk tijdens een ronde. */
+  const y = ritmeMet(V); y.r.terug(); await y.loop(1); y.log(); let klaarY; const wacht = new Promise((r) => { klaarY = r; }); y.f.verstuurRonde = () => { y.f.log.push('V' + (y.d.nu - KT) / 1000); return wacht; };
+  y.r.gewijzigd(); await y.loop(3); y.r.gewijzigd(); y.r.terug(); await y.loop(500); uit.push('hangt:' + y.log() + ' ' + y.open().length + ' ' + y.r.staat().bezig); delete y.f.verstuurRonde; y.f.verstuurRonde = () => { y.f.log.push('V' + (y.d.nu - KT) / 1000); return Promise.resolve({ uitkomst: 'klaar', reden: '', wachtTot: 0 }); };
+  const t = y.d.nu; klaarY({ uitkomst: 'klaar', reden: '', wachtTot: 0 }); await y.loop(30); uit.push('los:' + y.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t - KT) / 1000) * 10) / 10) + ' ' + y.r.staat().wachtend);
+  y.r.sluit(); y.r.gewijzigd(); y.r.terug(); await y.loop(1000); uit.push('dicht:' + y.log() + ' ' + y.open().length);
+  const z = ritmeMet(V); z.zet('O', 'lijst:netwerk'); z.r.terug(); await z.loop(1); uit.push(z.o.gemeld.map((st) => (st.bezig ? 'b' : 'r') + st.uitkomst + (st.reden ? '(' + st.reden + ')' : '') + (st.wachtTot ? '+' + (st.wachtTot - KT) / 1000 : '')).join(','), Object.isFrozen(z.r.staat()), Object.keys(z.r.staat()).join());
+  const m = ritmeMet(V, (k) => { k.meld = () => { throw new Error('scherm stuk'); }; }); m.r.terug(); m.r.gewijzigd(); await m.loop(5); uit.push('melding gooit:' + m.log());
+  return uit.join(' | ');
+}, '1 | O0 V2 1 | hangt:V3 0 true | los:O0 V0 false | dicht: 0 | b,rlijst(netwerk)+15 | true | bezig,uitkomst,reden,wachtTot,gestopt,stil,wachtend | melding gooit:O0 V2');
+
+controle('het ritme, de randen (AV5, AV7, AV8): na sluiten tijdens een ophaalronde volgt er geen verstuurronde meer; vroeg het versturen om eerst op te halen en mislukt dat ophalen, dan wacht het versturen tot het ophalen lukt; na verder en klaar wacht een nieuwe wijziging weer gewoon; wacht telt niet als mislukt; terug heft een verlopen aanmelding niet op en aangemeld geen overname; weer verbinding haalt meteen op en wist de wachttijd; niets bij wegklikken laat de laatste uitkomst staan; een ronde of klaarzetten die gooit, wordt afgewezen of geen uitkomst geeft, telt als fout en het ritme loopt door; gestopt of gesloten: bij wegklikken niets', async (V) => {
+  const uit = [], rel = (x, t) => x.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t - KT) / 1000) * 10) / 10);
+  const begin = async () => { const x = ritmeMet(V); x.r.terug(); await x.loop(1); x.log(); return x; };
+  let x = await begin(), t = x.d.nu; x.r.gewijzigd(); await x.loop(20); x.r.gewijzigd(); let los; const echt = x.f.ophaalRonde; x.f.ophaalRonde = () => { x.f.log.push('O' + (x.d.nu - KT) / 1000); return new Promise((r) => { los = r; }); };
+  x.r.terug(); await x.loop(5); x.r.sluit(); x.f.ophaalRonde = echt; los({ uitkomst: 'klaar', reden: '', wachtTot: 0 }); await x.loop(100); uit.push('sluit:' + rel(x, t) + ' ' + x.open().length);
+  x = await begin(); t = x.d.nu; x.zet('V', 'ophalen'); x.zet('O', 'lijst:netwerk', 'lijst:netwerk'); x.r.gewijzigd(); await x.loop(50); uit.push('eerst ophalen:' + rel(x, t));
+  x = await begin(); t = x.d.nu; x.zet('V', 'verder', 'klaar'); x.r.gewijzigd(); await x.loop(5); x.r.gewijzigd(); await x.loop(1); const vroeg = rel(x, t); await x.loop(20); uit.push('na verder:' + vroeg + ' > ' + rel(x, t));
+  x = ritmeMet(V); t = x.d.nu; x.zet('O', { uitkomst: 'wacht', wachtTot: x.d.nu + 5000 }); x.r.terug(); await x.loop(170); const eerder = rel(x, t); await x.loop(20); uit.push('wacht:' + eerder + ' > ' + rel(x, t) + ' ' + x.r.staat().wachtTot % 1000);
+  x = await begin(); x.zet('V', 'mislukt:toegang'); x.r.gewijzigd(); await x.loop(5); x.log(); t = x.d.nu; x.r.terug(); await x.loop(500); uit.push('terug na toegang:' + rel(x, t) + x.r.staat().gestopt);
+  x = await begin(); x.zet('V', 'baas'); x.r.gewijzigd(); await x.loop(5); x.log(); t = x.d.nu; x.r.aangemeld(); await x.loop(500); uit.push('aangemeld na baas:' + rel(x, t) + x.r.staat().gestopt);
+  x = await begin(); x.o.online = false; await x.loop(3); x.o.online = true; t = x.d.nu; x.r.verbonden(); await x.loop(1); uit.push('verbonden:' + rel(x, t));
+  x = await begin(); x.zet('V', 'mislukt', 'mislukt', 'mislukt'); x.r.gewijzigd(); await x.loop(50); x.log(); t = x.d.nu; x.r.verbonden(); await x.loop(20); uit.push('wachttijd weg:' + rel(x, t));
+  x = await begin(); x.zet('V', 'verder', 'mislukt:storing'); x.r.gewijzigd(); await x.loop(5); x.o.zichtbaar = false; x.r.verborgen(); await x.loop(5); uit.push('niets:' + x.r.staat().uitkomst + '(' + x.r.staat().reden + ')');
+  /* Het ritme valt nooit stil: een ronde of klaarzetten die gooit, wordt afgewezen of iets geks teruggeeft, telt als fout. */
+  for (const gek of [() => { throw new Error('stuk'); }, () => Promise.reject(new Error('stuk')), () => undefined, () => Promise.resolve(null), () => Promise.resolve({}), () => Promise.resolve('klaar')]) {
+    x = await begin(); t = x.d.nu; const vr = x.f.verstuurRonde, oo = x.f.ophaalRonde; let keer = 0;
+    x.f.verstuurRonde = () => { vr(); return gek(); }; x.r.gewijzigd(); await x.loop(10); x.f.verstuurRonde = vr; x.f.klaarzetten = () => { if (keer++ % 2) throw new Error('stuk'); return Promise.reject(new Error('stuk')); };
+    x.f.ophaalRonde = () => { oo(); return gek(); }; await x.loop(200); x.f.ophaalRonde = oo; uit.push(rel(x, t) + ' ' + x.r.staat().uitkomst + ' ' + x.open().length); }
+  for (const wat of ['gestopt', 'dicht']) { x = await begin(); if (wat === 'dicht') x.r.sluit(); else { x.zet('V', 'baas'); x.r.gewijzigd(); await x.loop(5); x.log(); } x.o.zichtbaar = false; x.r.verborgen(); await x.loop(5); uit.push(wat + ':' + x.log()); }
+  return uit.join(' | ');
+}, 'sluit:V2 O20 0 | eerst ophalen:V2 O2 O17 O47 V47 | na verder:V2 V2 > V17 | wacht:O0 > O180 0 | terug na toegang:toegang | aangemeld na baas:baas | verbonden:O0 | wachttijd weg:O0 V12 | niets:mislukt(storing) | V2 V17 O179 O194 fout 1 | V2 V17 O179 O194 fout 1 | V2 V17 O179 O194 fout 1 | V2 V17 O179 O194 fout 1 | V2 V17 O179 O194 fout 1 | V2 V17 O179 O194 fout 1 | gestopt: | dicht:');
+
+controle('het ritme bij wegklikken en zijn keuze (AV5, AV1): bij wegklikken vraagt het ritme meteen om te versturen wat klaarstaat, tenzij er geen verbinding is of het versturen stilligt; de uitkomst daarvan telt als die van een verstuurronde; daarna geen wekker tot je terug bent; ontbreekt het verkeer of een functie ervan, of is een meegegeven functie geen functie, dan gooit verkeerRitme', async (V) => {
+  const uit = [], rel = (x, t) => x.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t - KT) / 1000) * 10) / 10);
+  const begin = async () => { const x = ritmeMet(V); x.r.terug(); await x.loop(1); x.log(); return x; };
+  let x = await begin(); x.r.gewijzigd(); await x.loop(1); x.o.zichtbaar = false; let t = x.d.nu; x.zet('N', 'klaar'); x.r.verborgen(); await x.loop(500); uit.push(rel(x, t) + ' ' + x.open().length + ' ' + x.r.staat().wachtend);
+  x = await begin(); x.r.gewijzigd(); x.o.zichtbaar = false; t = x.d.nu; x.zet('N', 'mislukt:netwerk'); x.r.verborgen(); await x.loop(500); x.o.zichtbaar = true; x.r.terug(); await x.loop(0); const direct = rel(x, t); await x.loop(20); uit.push(direct + ' > ' + rel(x, t) + ' ' + x.r.staat().wachtend);
+  x = await begin(); x.o.zichtbaar = false; x.o.online = false; x.r.verborgen(); await x.loop(5); uit.push('offline:' + x.log());
+  x = await begin(); x.zet('V', 'herstel'); x.r.gewijzigd(); await x.loop(5); x.log(); x.o.zichtbaar = false; x.r.verborgen(); await x.loop(5); uit.push('stil:' + x.log());
+  x = await begin(); x.f.verstuurNu = () => { throw new Error('plan stuk'); }; x.o.zichtbaar = false; x.r.verborgen(); await x.loop(5); uit.push('gooit:' + x.r.staat().uitkomst);
+  const proef = (wijzig) => { try { ritmeMet(V, wijzig); return 'ok'; } catch (e) { return /^syncverkeer: /.test(e.message) ? 'fout' : 'ANDERS ' + e.message; } };
+  uit.push(proef(() => {}), proef((k) => { delete k.verkeer; }), ...['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten'].map((n) => proef((k) => { k.verkeer = Object.assign({}, k.verkeer, { [n]: undefined }); })));
+  uit.push(...['nu', 'wekker', 'zichtbaar', 'online', 'mobiel', 'meld'].map((n) => proef((k) => { k[n] = 5; })), proef((k) => { for (const n of ['nu', 'wekker', 'zichtbaar', 'online', 'mobiel', 'meld']) delete k[n]; }));
+  let zonder; try { V.verkeerRitme(); zonder = 'ok'; } catch (e) { zonder = 'fout'; } uit.push(zonder);
+  return uit.join(' | ');
+}, 'N0 0 true | N0 O500 V500 >  false | offline: | stil: | gooit:fout | ok | fout | fout | fout | fout | fout | fout | fout | fout | fout | fout | fout | ok | fout');
+
+controle('versturen bij wegklikken (AV6): staat er een bestand klaar en ligt zijn vorm klaar, dan beginnen het bestand en de eigen wijzer in de aanroep zelf, samen en met keepalive; de antwoorden worden verwerkt (eerst het bestand, dan de wijzer) en een ander toestel ziet het; samen boven de grens: zonder keepalive; er staat niets klaar, er loopt al iets, nog niet opgehaald, wachten of niet de baas: geen verzoek; na opnieuw openen ligt de vorm pas klaar na klaarzetten; raken beide antwoorden zoek, dan maakt de volgende ronde het af; komt alleen de wijzer aan, dan meldt een lezer ontbreekt tot het bestand er is; komt alleen het bestand aan, dan is de uitkomst mislukt; een plan zonder wijzer, of met een ander nr of een andere tekst dan de klaargelegde vorm: geen verzoek', async (V) => {
+  const uit = [];
+  /* Een bestand dat klaarstaat: het versturen mislukte op het bestand zelf. */
+  const klaar = async (groot) => { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await a.ronde(); await a.tik([nieuw('aaa')]); await a.verstuur();
+    let z = 7; const ruis = (n) => { let t = ''; while (t.length < n) { z = (z * 1103515245 + 12345) % 2147483648; t += z.toString(36); } return t.slice(0, n); };
+    await a.tik(groot ? [{ a: 'nieuw', id: 'gro', s: 'item', v: { naam: 'Groot', lijst: 'lsa', notitie: ruis(95000) } }] : [nieuw('aab')]);
+    d.regels = [(pad) => (pad.startsWith('PUT ') && pad.indexOf('/log/') !== -1 ? d.antwoord(500, {}) : null)]; const eerst = await a.verstuur(); d.regels = []; d.geteld(); d.keep.length = 0; a.antwoorden.length = 0; return { d, a, b, eerst }; };
+  let x = await klaar(); const p1 = x.a.verkeer.verstuurNu(), meteen = x.d.verzoeken.join(' ').replace(/aaaaaaa1/g, 'P'), bezig = x.a.verkeer.staat().bezig, u1 = await p1; await x.b.ronde();
+  uit.push(x.eerst + ' ' + meteen + ' ' + x.d.keep.join('') + ' ' + bezig + ' ' + u1.uitkomst + ' ' + x.a.antwoorden.join() + ' ' + x.b.ids() + ' ' + (await x.a.verstuur()) + ' ' + Object.isFrozen(u1));
+  x = await klaar(true); const u2 = await x.a.verkeer.verstuurNu(); uit.push('groot:' + u2.uitkomst + ' ' + x.d.keep.join('') + ' ' + x.d.geteld());
+  /* Geen verzoek. */
+  const stil = async (wat) => { const y = await klaar(); const r = await wat(y); return r + ' ' + y.d.geteld().replace(/ K0 I0$/, ''); };
+  uit.push(await stil(async (y) => { await y.a.verstuur(); return (await y.a.verkeer.verstuurNu()).uitkomst; }), await stil(async (y) => { const r = y.a.verkeer.ophaalRonde(), u = await y.a.verkeer.verstuurNu(); await r; return u.uitkomst; }));
+  uit.push(await stil(async (y) => { y.d.regels = [() => y.d.antwoord(429, {}, { 'Retry-After': '50' })]; await y.a.ronde(); y.d.regels = []; y.d.geteld(); return (await y.a.verkeer.verstuurNu()).uitkomst; }));
+  uit.push(await stil(async (y) => { await y.a.open(); const zonder = (await y.a.verkeer.verstuurNu()).uitkomst; await y.a.ronde(); y.d.geteld(); const nog = (await y.a.verkeer.verstuurNu()).uitkomst, zette = await y.a.verkeer.klaarzetten(); return zonder + ',' + nog + ',' + zette + ',' + (await y.a.verkeer.verstuurNu()).uitkomst + ',' + (await y.a.verkeer.klaarzetten()); }));
+  uit.push(await stil(async (y) => { await y.a.m.Syncschil.schilVenster({ profiel: P1, straks: () => {} }).naarVoren(); await y.a.tik([nieuw('zzz')]).catch(() => {}); await rust(); return (await y.a.verkeer.verstuurNu()).uitkomst + ',' + (await y.a.verkeer.klaarzetten()); }));
+  /* Zoekgeraakte antwoorden, en alleen de wijzer komt aan. */
+  x = await klaar(); x.d.regels = [(pad) => (pad.startsWith('PUT ') ? 'verloren' : null)]; const u3 = await x.a.verkeer.verstuurNu(); x.d.regels = []; x.a.antwoorden.length = 0; uit.push('zoek:' + u3.uitkomst + '(' + u3.reden + ') ' + (await x.a.verstuur()) + ' ' + x.a.antwoorden.join() + ' ' + (await x.b.ronde()) + ' ' + x.b.ids());
+  x = await klaar(); x.d.regels = [(pad) => (pad.startsWith('PUT ') && pad.indexOf('/log/') !== -1 ? x.d.antwoord(500, {}) : null)]; const u4 = await x.a.verkeer.verstuurNu(); x.d.regels = []; const lezer = await x.b.ronde(); x.a.antwoorden.length = 0;
+  uit.push('alleen wijzer:' + u4.uitkomst + ' ' + lezer + ' > ' + (await x.a.verstuur()) + ' ' + x.a.antwoorden.join() + ' ' + (await x.b.ronde()) + ' ' + (await x.b.ronde()) + ' ' + x.b.ids());
+  /* Het bestand komt aan, de wijzer niet; en een plan zonder wijzer of met een andere tekst dan de klaargelegde vorm. */
+  x = await klaar(); x.d.regels = [(pad) => (pad.startsWith('PUT ') && pad.indexOf('/wijzer/') !== -1 ? x.d.antwoord(500, {}) : null)]; const u5 = await x.a.verkeer.verstuurNu(); x.d.regels = []; uit.push('alleen bestand:' + u5.uitkomst + '(' + u5.reden + ') ' + x.a.antwoorden.join());
+  const anders = async (maak) => stil(async (y) => { const echt = y.a.bespied.toestelVerstuurPlan; y.a.bespied.toestelVerstuurPlan = (t, n) => { const p = echt(t, n); return p.stap === 'bestand' ? maak(p) : p; }; return (await y.a.verkeer.verstuurNu()).uitkomst; });
+  uit.push('zonder wijzer:' + await anders((p) => ({ stap: p.stap, nr: p.nr, tekst: p.tekst })), 'andere tekst:' + await anders((p) => Object.assign({}, p, { tekst: p.tekst + ' ' })), 'ander nr:' + await anders((p) => Object.assign({}, p, { nr: p.nr + 1 })));
+  return uit.join(' | ');
+}, 'mislukt(storing) PUT log/P/2.json:/content?@microsoft.graph.conflictBehavior=fail PUT wijzer/P.json:/content KK true klaar b:gemaakt+0,t:gezet+0 aaa,aab klaar true | groot:klaar -- L0 W0 S1 T1 M0 K0 I0 | niets L0 W0 S1 T1 M0 | bezig L1 W0 | wacht L0 W0 | ophalen,niets,true,klaar,false L0 W0 S1 T1 M0 | baas,false L0 W0 | zoek:mislukt(netwerk) klaar b:gelijk,t:gewijzigd klaar aaa,aab | alleen wijzer:mislukt klaar[a2ontbreekt] > klaar b:gemaakt+0 klaar klaar aaa,aab | alleen bestand:mislukt(storing) b:gemaakt+0,t:mislukt | zonder wijzer:niets L0 W0 | andere tekst:niets L0 W0 | ander nr:niets L0 W0');
+
+controle('een dag met het ritme (AV, eigenschap): drie toestellen met elk hun ritme tikken, klikken weg, komen terug en verliezen verbinding, terwijl verzoeken mislukken en antwoorden zoekraken; er staat per toestel nooit meer dan één wekker van het ritme; een uur open zonder nieuws is twintig verzoeken (mobiel twaalf); aan het eind tonen ze hetzelfde, niets dubbel of verloren', async (V) => {
+  let zaad = +(process.env.ZAAD || 20261225); const kans = () => { zaad = (zaad * 1103515245 + 12345) % 2147483648; return zaad / 2147483648; };
+  const uit = [];
+  const maak = async (d, p, naam) => { const x = await toestel(d, V, p, naam); x.te = true; x.wek = []; x.maxWek = 0;
+    const wekker = (fn, ms) => { const w = { fn, op: d.nu + ms, af: false }; x.wek.push(w); x.maxWek = Math.max(x.maxWek, x.wek.filter((q) => !q.af).length); return () => { w.af = true; }; };
+    x.ritme = V.verkeerRitme({ verkeer: x.verkeer, nu: () => d.nu, wekker, zichtbaar: () => x.te, online: () => d.online, mobiel: () => x.mobiel === true }); return x; };
+  /* Wachten tot er op geen toestel nog een ronde loopt: de hash en het inpakken lopen buiten de klok van de test om. */
+  const stil = async (ts) => { for (let n = 0; n < 5000; n++) { await rust(); if (ts.every((x) => !x.ritme.staat().bezig && !x.verkeer.staat().bezig)) return; await new Promise((r) => setTimeout(r, 1)); } throw new Error('een ronde komt niet terug'); };
+  const loop = async (d, ts, tellen) => { const tot = d.nu + tellen * 1000; await stil(ts);
+    for (;;) { let w = null; for (const x of ts) for (const q of x.wek) if (!q.af && q.op <= tot && (!w || q.op < w.op)) w = q; if (!w) break; d.nu = Math.max(d.nu, w.op); w.af = true; w.fn(); await stil(ts); }
+    d.nu = tot; await stil(ts); };
+  /* Een uur open zonder nieuws. */
+  for (const mobiel of [false, true]) { const d = drive(); d.online = true; const a = await maak(d, P1, 'a'); a.mobiel = mobiel; a.ritme.terug(); await loop(d, [a], 1); d.geteld(); await loop(d, [a], 3600); uit.push(d.geteld() + ' ' + a.maxWek); }
+  for (let proef = 0; proef < 3; proef++) {
+    const d = drive(); d.online = true; const ts = [await maak(d, P1, 'a'), await maak(d, P2, 'b'), await maak(d, P3, 'c')]; let gemaakt = 0; ts[2].mobiel = true; for (const x of ts) x.ritme.terug();
+    d.regels = [(pad) => { const k = kans(); return k < 0.04 ? 'gooi' : k < 0.07 && pad.startsWith('PUT ') ? 'verloren' : k < 0.1 ? d.antwoord(500, {}) : k < 0.12 ? d.antwoord(429, {}, { 'Retry-After': '20' }) : null; }];
+    for (let stap = 0; stap < 120; stap++) { const x = ts[Math.floor(kans() * 3)], wat = kans();
+      if (wat < 0.45) { if (x.te && x.v.staat().baas) { await x.tik([nieuw('d' + proef + 'n' + String(gemaakt++).padStart(3, '0'))]); x.ritme.gewijzigd(); } }
+      else if (wat < 0.6) { if (x.te) { x.te = false; x.ritme.verborgen(); } else { x.te = true; x.ritme.terug(); } }
+      else if (wat < 0.65) { d.online = !d.online; if (d.online) for (const y of ts) y.ritme.verbonden(); }
+      await loop(d, ts, [1, 3, 20, 200, 700][Math.floor(kans() * 5)]); }
+    d.regels = []; d.online = true; for (const x of ts) { x.te = true; x.ritme.verbonden(); x.ritme.terug(); } await loop(d, ts, 2000);
+    const z = ts.map((x) => x.zicht()), rust2 = ts.map((x) => x.ST.toestelVerstuurPlan(x.t(), { klok: d.nu, vers: true }).stap + (x.ritme.staat().wachtend ? '!' : '')).join();
+    uit.push((z[0] === z[1] && z[1] === z[2]) + ':' + (ts[0].aantal() === gemaakt) + ':' + (gemaakt > 10) + ':' + rust2 + ':' + Math.max(...ts.map((x) => x.maxWek)));
+  }
+  return uit.join(' | ');
+}, 'L20 W0 K0 I0 1 | L12 W0 K0 I0 1 | true:true:true:niets,niets,niets:1 | true:true:true:niets,niets,niets:1 | true:true:true:niets,niets,niets:1');
 
 controle('de tijdsgrens van een verzoek groeit mee met het lijf (metGrens; review 38 K3): tien tellen plus een tel per 25 kB, voor tekst en ook voor een lijf van bytes (een ingepakt bestand); zonder lijf tien tellen; bij een download telt de opgegeven grootte', async () => {
   const bron = stuk('function geenVerbinding(e) {', '\n}\n') + stuk('async function metGrens(url, init, grootte) {', '\n}\n'), grenzen = [];

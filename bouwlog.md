@@ -3189,3 +3189,29 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   komt (pas herstellen als het bevestigd is); AR18 noemt dat een tik uit de tweede helft van een meetverzoek
   de klok van het midden krijgt; een test op precies tien tellen op de loopklok; de titel van onedrive-deel5.md.
   Daarmee is de nacontrole van review 38 afgehandeld. Mutanten verkeer 237.
+
+## 18kl — 1352969-006: het ritme en wegklikken (OneDrive stap 5b-2, deel 2) (25 dec)
+
+- De module OneDrive van de nieuwe sync voert nu ook verkeerRitme uit: wanneer er een ophaalronde en een
+  verstuurronde komt (regeltabel AV, versie 6.64). Bij openen en terugkomen ophalen (niet binnen vijftien
+  tellen na de vorige), daarna elke drie minuten (mobiel vijf); versturen twee tellen na een wijziging en
+  hooguit één verstuurronde per vijftien tellen. Niet te zien of geen verbinding: niets.
+- Na een mislukte ronde opnieuw na 15, 30, 60, 120, 240 tellen en dan elke vijf minuten, apart voor ophalen
+  en versturen. Vraagt OneDrive te wachten, dan wacht het ritme. Verlopen aanmelding of een ander venster
+  nam het over: gestopt tot aanmelden of terugkomen. Nieuwe id, herstel en een verdwenen wijzer leggen alleen
+  het versturen stil (stap 5b-3 pakt dat op).
+- Eén wekker en één ronde tegelijk. Een ronde of klaarzetten die gooit of geen uitkomst geeft telt als fout,
+  zodat het ritme nooit stilvalt.
+- verkeerMaak geeft ook klaarzetten (de vorm van een bestand dat klaarstaat alvast maken) en verstuurNu (bij
+  wegklikken): het bestand en de eigen wijzer beginnen in de aanroep zelf, met keepalive als ze samen hooguit
+  60000 bytes zijn. De stappen van een verstuurronde zijn daarvoor in eigen functies gezet (verwerk, vormVan).
+- Tests: zeven nieuwe controles in verkeer-tests.cjs (27), waaronder een dag met drie toestellen en hun
+  ritme. De module en de nagebouwde referentie (referentie-bu) geven op alle controles hetzelfde. Mutanten
+  verkeer 352, alle gevangen.
+- Twee gelijkwaardige toetsen weggehaald in plaats van een test erbij: een beurt begint alleen via de
+  wekker (die er niet staat tijdens een beurt of na sluiten), en alleen een verstuurronde krijgt het aantal
+  wijzigingen mee. Eén mutant niet opgenomen: na een overname wordt het antwoord op de wijzer niet meer
+  verwerkt; het verschil is van buiten niet te zien.
+- De nabouwer vond twee dingen die nog voorgelegd worden: wegklikken vlak na een wijziging verstuurt niets
+  (er staat dan nog geen bestand klaar), en een wijzer die er nooit was telt na een geweigerde eerste
+  schrijfactie als verdwenen.

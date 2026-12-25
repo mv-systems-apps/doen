@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-CbwiYd9hmzxS/ujaCbgubnMZU/bEHCopg3gtxJIrkWI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-fkjMaCYkJRLywqDxLhaGZqBDhK7DqJUVUcecaavUSgU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352969-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352969-006</div>
   </section>
 </main>
 
@@ -6171,12 +6171,19 @@ return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilVenster });
      (per bestand één verzoek aan Graph om de kenmerken, dan de inhoud van het downloadadres; hooguit zes taken
      tegelijk), toepassen in porties, elke portie een eigen opdracht. Alleen het venster dat de baas is; nooit twee rondes tegelijk.
      Vraagt OneDrive om te wachten (429, 503), dan stopt de ronde en begint er geen nieuwe tot het zover is.
-   Geeft (als Syncverkeer.<naam>): verkeerMaak, verkeerVorm, verkeerOntleed.
+   - verstuurRonde: het toestel zegt telkens wat de volgende stap is (de eigen wijzer schrijven, samenstellen, het
+     bestand maken) tot er niets meer te doen is. De tijd van OneDrive wordt gemeten uit het antwoord op een eigen
+     schrijfactie. Ophalen en versturen lopen nooit door elkaar.
+   - verkeerRitme bepaalt wanneer er een ronde komt, uit de seintjes van de app; bij wegklikken gaat wat klaarstaat
+     meteen weg (verstuurNu).
+   Geeft (als Syncverkeer.<naam>): verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed.
    Tests: verkeer-tests.cjs (een nagebootste OneDrive die alles kan laten misgaan, met fake-indexeddb). */
 const Syncverkeer = (() => {
 const VERKEER_BASIS = '/me/drive/special/approot:/v2/1/', VERKEER_TEGELIJK = 6, VERKEER_PORTIE = 20, VERKEER_INPAK = 4096;
 const VERKEER_PAGINAS = 50, VERKEER_WACHT_MS = 30000, VERKEER_WACHT_MAX = 600000, VERKEER_GRENS_MS = 300000;
 const VERKEER_VERS_MS = 900000, VERKEER_SPRONG_MS = 2000, VERKEER_STAPPEN = 12, VERKEER_METING_MS = 10000;
+const VERKEER_KEEPALIVE = 60000, VERKEER_NA_WIJZIGING_MS = 2000, VERKEER_TUSSEN_MS = 15000, VERKEER_OPHAAL_MS = 180000, VERKEER_OPHAAL_MOBIEL_MS = 300000;
+const VERKEER_OPNIEUW_MS = Object.freeze([15000, 30000, 60000, 120000, 240000, 300000]);
 const VERKEER_LINK = '@microsoft.graph.downloadUrl', VERKEER_KENMERKEN = '?$select=createdDateTime,size,' + VERKEER_LINK;
 const verkeerHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 async function verkeerHash(tekst) { return verkeerHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tekst))); }
@@ -6220,7 +6227,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
-    reden: '', meting: null };
+    reden: '', meting: null, klaar: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
      zwaarste van de ronde telt, in die volgorde. Wachten (429, 503) is geen reden: dat zegt de uitkomst. */
@@ -6241,6 +6248,7 @@ function verkeerMaak(keuze) {
      bestand, anders naar Graph. */
   async function vraag(pad, soort, download, grootte, schrijf) {
     const init = schrijf ? { method: 'PUT', headers: schrijf.headers, body: schrijf.body } : { method: 'GET', cache: 'no-store' };
+    if (schrijf && schrijf.keepalive) init.keepalive = true;
     const begin = { klok: nu(), loop: loop() };
     const u = await binnenDeTijd(async () => {
       const antwoord = await (download ? k.download(pad, grootte) : k.haal(pad, init));
@@ -6369,9 +6377,9 @@ function verkeerMaak(keuze) {
   };
   /* Een logbestand maken, alleen als het er nog niet staat. Staat het er al, dan zegt de tekst die er staat of
      het hetzelfde is. Geeft het antwoord voor toestelVerstuurd (zonder soort en profiel). */
-  async function maakBestand(profiel, plan) {
+  async function maakBestand(profiel, plan, bytes, keepalive) {
     const pad = VERKEER_BASIS + 'log/' + profiel + '/' + plan.nr + '.json', kop = { 'Content-Type': 'application/octet-stream' };
-    const a = await vraag(pad + ':/content?@microsoft.graph.conflictBehavior=fail', 'json', false, 0, { headers: kop, body: await verkeerVorm(plan.tekst) });
+    const a = await vraag(pad + ':/content?@microsoft.graph.conflictBehavior=fail', 'json', false, 0, { headers: kop, body: bytes, keepalive });
     if (!a) return { uitkomst: 'mislukt' };
     if (a.status === 200) return Object.assign({ uitkomst: 'gemaakt' }, gemeten(a));
     if (a.status !== 409) return { uitkomst: 'mislukt' };
@@ -6381,11 +6389,11 @@ function verkeerMaak(keuze) {
   }
   /* De eigen wijzer schrijven, alleen als hij niet veranderd is (een lege eTag: alleen als hij er nog niet is).
      Hield de voorwaarde niet, of noemt het antwoord geen eTag, dan de wijzer lezen: eerst zijn eTag, dan de inhoud. */
-  async function schrijfTeller(profiel, plan) {
+  async function schrijfTeller(profiel, plan, keepalive) {
     const pad = VERKEER_BASIS + 'wijzer/' + profiel + '.json', kop = { 'Content-Type': 'application/json' };
     if (plan.etag) kop['If-Match'] = plan.etag;
     const doel = pad + ':/content' + (plan.etag ? '' : '?@microsoft.graph.conflictBehavior=fail');
-    const a = await vraag(doel, 'json', false, 0, { headers: kop, body: plan.tekst });
+    const a = await vraag(doel, 'json', false, 0, { headers: kop, body: plan.tekst, keepalive });
     if (!a) return { uitkomst: 'mislukt' };
     const gezet = a.status === 200 && a.lijf && typeof a.lijf.eTag === 'string';
     if (gezet) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: a.lijf.eTag }, gemeten(a));
@@ -6406,6 +6414,26 @@ function verkeerMaak(keuze) {
     const klok = nu() - s.meting.klok;
     return klok >= 0 && klok < VERKEER_VERS_MS && Math.abs(klok - (loop() - s.meting.loop)) < VERKEER_SPRONG_MS;
   };
+  /* De vorm van het bestand dat klaarstaat wordt onthouden: bij wegklikken is er geen tijd om te rekenen. */
+  async function vormVan(plan) {
+    if (!s.klaar || s.klaar.nr !== plan.nr || s.klaar.tekst !== plan.tekst) s.klaar = { nr: plan.nr, tekst: plan.tekst, bytes: await verkeerVorm(plan.tekst) };
+    return s.klaar.bytes;
+  }
+  /* Eén antwoord op een schrijfverzoek verwerken: de meting onthouden, het antwoord aan het toestel geven. Geeft
+     { aangekomen, einde }: einde is de uitkomst waarmee de ronde stopt, of leeg als hij verder kan. */
+  function verwerk(soort, profiel, nr, antwoord) {
+    const traag = antwoord.traag, wijzerWeg = antwoord.wijzerWeg;
+    delete antwoord.traag; delete antwoord.wijzerWeg;
+    if (Number.isFinite(antwoord.tijdOneDrive)) s.meting = { klok: nu(), loop: loop() };
+    const vol = Object.assign({ soort, profiel }, soort === 'bestand' ? { nr } : {}, antwoord);
+    try { k.venster.doe((t) => ST.toestelVerstuurd(t, vol)); } catch (e) { if (!k.venster.staat().baas) return { einde: 'baas' }; throw e; }
+    if (wijzerWeg) s.reden = 'wijzer';
+    if (antwoord.uitkomst === 'mislukt') return { einde: nu() < s.wachtTot ? 'wacht' : 'mislukt' };
+    /* De teller is gezet maar het antwoord gaf geen meting (het was te traag, of OneDrive gaf geen tijd), en er
+       is nog steeds geen verse: stoppen, in plaats van de teller te blijven schrijven. */
+    if (soort === 'teller' && antwoord.uitkomst === 'gezet' && !vers()) { mis(traag ? 'netwerk' : 'storing'); return { einde: 'mislukt' }; }
+    return { aangekomen: soort === 'bestand' && (antwoord.uitkomst === 'gemaakt' || antwoord.uitkomst === 'gelijk'), einde: '' };
+  }
   /* De verstuurronde: het toestel zegt wat de volgende stap is, tot er niets meer te doen is. Eén verzoek
      tegelijk; het plan wordt pas gevraagd als alles op het toestel bewaard is. */
   async function stuurRonde() {
@@ -6435,18 +6463,10 @@ function verkeerMaak(keuze) {
         if (!u.bestand) return uit(u.reden === 'overgenomen' ? 'baas' : 'mislukt');
         continue;
       }
-      const antwoord = plan.stap === 'bestand' ? await maakBestand(profiel, plan) : await schrijfTeller(profiel, plan);
-      const traag = antwoord.traag, wijzerWeg = antwoord.wijzerWeg;
-      delete antwoord.traag; delete antwoord.wijzerWeg;
-      if (Number.isFinite(antwoord.tijdOneDrive)) s.meting = { klok: nu(), loop: loop() };
-      const vol = Object.assign({ soort: plan.stap, profiel }, plan.stap === 'bestand' ? { nr: plan.nr } : {}, antwoord);
-      try { k.venster.doe((t) => ST.toestelVerstuurd(t, vol)); } catch (e) { if (!baas()) return uit('baas'); throw e; }
-      if (plan.stap === 'bestand' && (antwoord.uitkomst === 'gemaakt' || antwoord.uitkomst === 'gelijk')) aangekomen = true;
-      if (wijzerWeg) s.reden = 'wijzer';
-      if (antwoord.uitkomst === 'mislukt') return uit(nu() < s.wachtTot ? 'wacht' : 'mislukt');
-      /* De teller is gezet maar het antwoord gaf geen meting (het was te traag, of OneDrive gaf geen tijd), en er
-         is nog steeds geen verse: stoppen, in plaats van de teller te blijven schrijven. */
-      if (plan.stap === 'teller' && antwoord.uitkomst === 'gezet' && !vers()) { mis(traag ? 'netwerk' : 'storing'); return uit('mislukt'); }
+      const antwoord = plan.stap === 'bestand' ? await maakBestand(profiel, plan, await vormVan(plan)) : await schrijfTeller(profiel, plan);
+      const na = verwerk(plan.stap, profiel, plan.nr, antwoord);
+      if (na.aangekomen) aangekomen = true;
+      if (na.einde) return uit(na.einde);
     }
     return uit(aangekomen ? 'verder' : 'mislukt');
   }
@@ -6462,11 +6482,149 @@ function verkeerMaak(keuze) {
     return s.gevraagd[soort];
   };
   const ophaalRonde = () => inDeRij('ophalen', ronde), verstuurRonde = () => inDeRij('versturen', stuurRonde);
+  /* De vorm van het bestand dat klaarstaat alvast maken (na het openen, na een ronde): zie vormVan. */
+  async function klaarzetten() {
+    const st = k.venster.staat();
+    if (!st.baas) return false;
+    const plan = ST.toestelVerstuurPlan(st.toestel, { klok: nu(), vers: vers() });
+    if (plan.stap !== 'bestand') return false;
+    await vormVan(plan);
+    return true;
+  }
+  /* Bij wegklikken: staat er een bestand klaar, dan gaan het bestand en de eigen wijzer meteen en samen weg, zonder
+     eerst iets af te wachten (de twee verzoeken beginnen in deze aanroep zelf), met keepalive als ze er samen onder
+     de grens van de browser blijven. Alleen als er niets loopt, er al opgehaald is, en de vorm klaarligt. De
+     antwoorden worden verwerkt als ze nog komen: eerst het bestand, dan de wijzer. */
+  function verstuurNu() {
+    const uit = (uitkomst) => Promise.resolve(Object.freeze({ uitkomst, reden: '', wachtTot: s.wachtTot })), st = k.venster.staat();
+    if (!st.baas) return uit('baas');
+    if (s.bezig > 0) return uit('bezig');
+    if (nu() < s.wachtTot) return uit('wacht');
+    if (!s.allesGelezen) return uit('ophalen');
+    const plan = ST.toestelVerstuurPlan(st.toestel, { klok: nu(), vers: vers() }), profiel = ST.toestelStaat(st.toestel).profiel;
+    if (plan.stap !== 'bestand' || typeof plan.teller !== 'string') return uit('niets');
+    if (!s.klaar || s.klaar.nr !== plan.nr || s.klaar.tekst !== plan.tekst) return uit('niets');
+    const bytes = s.klaar.bytes, keepalive = bytes.length + new TextEncoder().encode(plan.teller).length <= VERKEER_KEEPALIVE;
+    s.reden = '';
+    const bestand = maakBestand(profiel, plan, bytes, keepalive);
+    const teller = schrijfTeller(profiel, { nr: plan.nr, tekst: plan.teller, etag: plan.etag }, keepalive);
+    const werk = async () => {
+      const [b, t] = await Promise.all([bestand, teller]);
+      const eerst = verwerk('bestand', profiel, plan.nr, b), dan = eerst.einde === 'baas' ? eerst : verwerk('teller', profiel, plan.nr, t);
+      return Object.freeze({ uitkomst: eerst.einde || dan.einde || 'klaar', reden: s.reden, wachtTot: s.wachtTot });
+    };
+    const beurt = werk();
+    s.gevraagd.versturen = beurt; s.rij = beurt.catch(() => {}); s.bezig++;
+    const klaar = () => { if (s.gevraagd.versturen === beurt) s.gevraagd.versturen = null; s.bezig--; };
+    beurt.then(klaar, klaar);
+    return beurt;
+  }
   /* De app zegt het als het toestel zijn correctie zelf op 0 zette (correctieOm): de meting is dan niet vers meer. */
   const nietVers = () => { s.meting = null; };
-  return Object.freeze({ ophaalRonde, verstuurRonde, nietVers, staat: () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers() }) });
+  const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers() });
+  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, nietVers, staat });
 }
-return Object.freeze({ verkeerMaak, verkeerVorm, verkeerOntleed });
+/* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
+   verborgen, verbonden, aangemeld); het ritme beslist. keuze: { verkeer, nu, wekker, zichtbaar, online, mobiel,
+   meld }. verkeer is wat verkeerMaak gaf; zichtbaar() en online() zeggen of de app te zien is en of er verbinding
+   is; mobiel() of het een telefoon is (langere tussenpozen); meld(staat) vertelt de schermen wat er gebeurde.
+   Er staat nooit meer dan één wekker en er loopt nooit meer dan één ronde. */
+function verkeerRitme(keuze) {
+  const k = keuze || {}, v = k.verkeer || {}, nu = k.nu || (() => Date.now()), functie = (x) => typeof x === 'function';
+  const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
+  const zichtbaar = k.zichtbaar || (() => true), online = k.online || (() => true), mobiel = k.mobiel || (() => false);
+  const compleet = [v.ophaalRonde, v.verstuurRonde, v.verstuurNu, v.klaarzetten, nu, wekker, zichtbaar, online, mobiel].every(functie);
+  if (!compleet || (k.meld !== undefined && !functie(k.meld))) throw new Error('syncverkeer: verkeerRitme vraagt { verkeer } van verkeerMaak');
+  const NOOIT = Infinity;
+  /* fout: per soort ronde (o ophalen, v versturen) hoe vaak hij achter elkaar mislukte en tot wanneer er gewacht wordt. */
+  const r = { zegAf: null, bezig: false, dicht: false, werk: false, werkSinds: 0, tikken: 0, wilOphalen: false, verder: false, eerstOphalen: false,
+    fout: { o: { keer: 0, tot: 0 }, v: { keer: 0, tot: 0 } }, wachtTot: 0, gestopt: '', stil: '', ophaal: -NOOIT, verstuur: -NOOIT, uitkomst: '', reden: '' };
+  const staat = () => Object.freeze({ bezig: r.bezig, uitkomst: r.uitkomst, reden: r.reden, wachtTot: Math.max(r.wachtTot, r.fout.o.tot, r.fout.v.tot),
+    gestopt: r.gestopt, stil: r.stil, wachtend: r.werk });
+  /* Een melding die gooit, raakt het ritme niet. */
+  const meld = () => { try { if (k.meld) k.meld(staat()); } catch (e) { return; } };
+  const kan = () => !r.dicht && !r.gestopt && zichtbaar() && online();
+  /* Wanneer is het ophalen aan de beurt: nooit vóór wat OneDrive vroeg en vóór de wachttijd na een mislukte ronde. */
+  const ophaalOp = () => {
+    if (!kan()) return NOOIT;
+    /* Na een mislukte ophaalronde telt de wachttijd daarvan, niet de gewone tussenpoos. */
+    const gewoon = r.wilOphalen || r.fout.o.keer ? 0 : r.ophaal + (mobiel() ? VERKEER_OPHAAL_MOBIEL_MS : VERKEER_OPHAAL_MS);
+    return Math.max(r.wachtTot, r.fout.o.tot, gewoon);
+  };
+  const verstuurOp = () => {
+    if (!kan() || r.stil || !r.werk || r.eerstOphalen) return NOOIT;
+    return Math.max(r.wachtTot, r.fout.v.tot, r.verder ? 0 : Math.max(r.werkSinds + VERKEER_NA_WIJZIGING_MS, r.verstuur + VERKEER_TUSSEN_MS));
+  };
+  const allesGoed = () => { r.fout.o = { keer: 0, tot: 0 }; r.fout.v = { keer: 0, tot: 0 }; };
+  /* De uitkomst van een ronde verwerken. `tikken`: hoeveel wijzigingen er waren toen de verstuurronde begon. */
+  function na(u, versturen, tikken) {
+    const f = versturen ? r.fout.v : r.fout.o, goed = () => { f.keer = 0; f.tot = 0; };
+    r.uitkomst = u.uitkomst; r.reden = u.reden || '';
+    if (Number.isFinite(u.wachtTot)) r.wachtTot = Math.max(r.wachtTot, u.wachtTot);
+    if (versturen) r.verder = false;
+    if (u.uitkomst === 'klaar') {
+      goed();
+      /* Alleen een verstuurronde krijgt `tikken` mee. */
+      if (tikken === r.tikken) r.werk = false;
+      /* Het versturen wachtte op een ophaalronde (ben ik nog mezelf): die is er nu, dus meteen. */
+      if (!versturen && r.eerstOphalen) { r.eerstOphalen = false; r.verder = true; }
+    } else if (u.uitkomst === 'verder') { goed(); r.verder = true; }
+    else if (u.uitkomst === 'ophalen') { r.wilOphalen = true; r.eerstOphalen = true; }
+    else if (u.uitkomst === 'baas') r.gestopt = 'baas';
+    else if (u.uitkomst === 'nieuweId' || u.uitkomst === 'herstel') { goed(); r.stil = u.uitkomst; }
+    else if (u.uitkomst === 'wacht' || u.uitkomst === 'bezig' || u.uitkomst === 'niets') return;
+    else if (r.reden === 'toegang') r.gestopt = 'toegang';
+    else if (r.reden === 'wijzer') r.stil = 'wijzer';
+    else { f.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(f.keer, VERKEER_OPNIEUW_MS.length - 1)]; f.keer++; }
+  }
+  const mislukt = () => ({ uitkomst: 'fout', reden: '', wachtTot: 0 });
+  /* Een ronde vragen. Wat er ook misgaat (hij gooit, de belofte wordt afgewezen, de uitkomst is geen uitkomst): het
+     heet `fout`, zodat het ritme nooit stilvalt. */
+  const vraag = (f) => (async () => f())().then((u) => (u && typeof u.uitkomst === 'string' ? u : mislukt()), mislukt);
+  const zetKlaar = () => (async () => v.klaarzetten())().catch(() => false);
+  /* Wat aan de beurt is, na elkaar: eerst ophalen, dan versturen. Daarna de wekker voor wat volgt.
+     Alleen de wekker begint een beurt, en die staat er niet tijdens een beurt of na sluiten. */
+  async function beurt() {
+    r.bezig = true;
+    try {
+      if (ophaalOp() <= nu()) {
+        r.wilOphalen = false; r.ophaal = nu(); meld();
+        na(await vraag(v.ophaalRonde), false);
+        await zetKlaar();
+      }
+      if (verstuurOp() <= nu()) {
+        const tikken = r.tikken;
+        r.verstuur = nu(); meld();
+        na(await vraag(v.verstuurRonde), true, tikken);
+        await zetKlaar();
+      }
+    } finally { r.bezig = false; }
+    meld();
+    zet();
+  }
+  /* Eén wekker, voor het eerste dat aan de beurt komt. Loopt er een ronde, dan zet die na afloop de wekker. */
+  function zet() {
+    if (r.zegAf) { r.zegAf(); r.zegAf = null; }
+    if (r.bezig || r.dicht) return;
+    const op = Math.min(ophaalOp(), verstuurOp());
+    if (op === NOOIT) return;
+    r.zegAf = wekker(() => { r.zegAf = null; beurt(); }, Math.max(0, op - nu()));
+  }
+  const gewijzigd = () => { if (!r.werk) { r.werk = true; r.werkSinds = nu(); } r.tikken++; zet(); };
+  /* Geopend of teruggekomen: ophalen, behalve als de laatste ophaalronde minder dan 15 tellen geleden begon. */
+  const terug = () => { if (r.gestopt === 'baas') r.gestopt = ''; if (nu() - r.ophaal >= VERKEER_TUSSEN_MS) r.wilOphalen = true; zet(); };
+  /* Weggeklikt: wat klaarstaat gaat meteen weg; de wekker gaat uit (er komt niets tot je terug bent). */
+  const verborgen = () => {
+    const klaar = (u) => { if (u.uitkomst !== 'niets' && u.uitkomst !== 'bezig') na(u, true, -1); meld(); zet(); };
+    if (!r.dicht && !r.gestopt && !r.stil && online()) vraag(v.verstuurNu).then(klaar);
+    zet();
+  };
+  const verbonden = () => { allesGoed(); r.wilOphalen = true; zet(); };
+  const aangemeld = () => { if (r.gestopt === 'toegang') r.gestopt = ''; allesGoed(); r.wilOphalen = true; zet(); };
+  const sluit = () => { r.dicht = true; zet(); };
+  return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, sluit, staat });
+}
+return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed });
 })();
 /* == einde module OneDrive van de nieuwe sync == */
 

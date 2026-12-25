@@ -1,11 +1,11 @@
 'use strict';
-// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.62): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor de hoofdstukken AT, AU en AV van de regeltabel (versie 6.63): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
 const B = '/me/drive/special/approot:/v2/1/';
 const LIJST = B + 'wijzer:/children?$select=name,eTag&$top=200';
-const SNEL_MS = 10000, VERS_MS = 900000, SPRONG_MS = 2000, MAX_STAPPEN = 12, NIET_BESTAAN = '?@microsoft.graph.conflictBehavior=fail';
+const KEEPALIVE_MAX = 60000, SNEL_MS = 10000, VERS_MS = 900000, SPRONG_MS = 2000, MAX_STAPPEN = 12, NIET_BESTAAN = '?@microsoft.graph.conflictBehavior=fail';
 const SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', WEKKER_MS = 300000;
 const MAX_PAGINAS = 50, TEGELIJK = 6, PORTIE = 20, WACHT_GEWOON = 30000, WACHT_MAX = 600000, GZIP_BOVEN = 4096;
 
@@ -195,9 +195,10 @@ function verkeerMaak(keuze) {
   // ---- AU: versturen en meten
   // AU4 (herzien in 6.58): direct vóór haal onthoudt de module nu() en loop(); als het antwoord verwerkt wordt (na het
   // lezen van het lijf) zijn duurKlok en duurLoop bekend. Het antwoord draagt die twee mee in `duur`.
-  const schrijf = async (pad, headers, body) => {
-    let voor = null;
-    const a = await verzoekMet(() => { voor = { klok: nu(), loop: loop() }; return haal(pad, { method: 'PUT', headers, body }); }, 'json', false, true);
+  // AV1: een schrijfverzoek kan met keepalive gaan: dan heeft init ook keepalive: true (anders ontbreekt de naam)
+  const schrijf = async (pad, headers, body, keepalive) => {
+    let voor = null; const init = { method: 'PUT', headers, body }; if (keepalive === true) init.keepalive = true;
+    const a = await verzoekMet(() => { voor = { klok: nu(), loop: loop() }; return haal(pad, init); }, 'json', false, true);
     if (a !== MISLUKT && voor !== null) a.duur = { voor: voor.klok, klok: nu() - voor.klok, loop: loop() - voor.loop };
     return a;
   };
@@ -213,9 +214,19 @@ function verkeerMaak(keuze) {
     meting = { klok: nu(), loop: loop() };
     return { velden: { tijdOneDrive: tijd, klok: a.duur.voor + Math.round(a.duur.klok / 2) }, traag: false };
   };
-  // AU2: een logbestand maken; geeft de uitkomst met haar velden
-  async function maakBestand(p, plan) {
-    const a = await schrijf(B + 'log/' + p + '/' + plan.nr + '.json:/content' + NIET_BESTAAN, { 'Content-Type': 'application/octet-stream' }, await verkeerVorm(plan.tekst));
+  // AV1: de vorm klaarleggen: van het laatste bestand waarvoor de vorm gemaakt is onthoudt de module { nr, tekst, bytes }
+  let vorm = null;
+  const heeftVorm = plan => vorm !== null && vorm.nr === plan.nr && vorm.tekst === plan.tekst;
+  const maakVorm = async plan => { const bytes = await verkeerVorm(plan.tekst); vorm = { nr: plan.nr, tekst: plan.tekst, bytes }; return vorm; };
+  // AU2: een logbestand maken; geeft (als belofte) de uitkomst met haar velden. Ligt de vorm klaar, dan begint het
+  // verzoek in deze aanroep zelf (nodig voor verstuurNu); anders wordt de vorm eerst gemaakt en onthouden. De klok van
+  // AU4 wordt pas daarna onthouden (in schrijf, direct vóór haal).
+  function maakBestand(p, plan, keepalive) {
+    const pad = B + 'log/' + p + '/' + plan.nr + '.json:/content' + NIET_BESTAAN, koppen = { 'Content-Type': 'application/octet-stream' };
+    const verzonden = heeftVorm(plan) ? schrijf(pad, koppen, vorm.bytes, keepalive) : maakVorm(plan).then(v => schrijf(pad, koppen, v.bytes, keepalive));
+    return verzonden.then(a => naBestand(p, plan, a));
+  }
+  async function naBestand(p, plan, a) {
     if (a === MISLUKT || a.status === 412) return { uitkomst: 'mislukt' };
     if (a.status === 409) {
       const b = await leesBestand({ profiel: p, nr: plan.nr }, true);
@@ -226,12 +237,12 @@ function verkeerMaak(keuze) {
   }
   // AU3: de eigen wijzer schrijven
   let traagNu = false, wijzerWeg = false;
-  async function schrijfWijzer(p, plan) {
+  async function schrijfWijzer(p, plan, keepalive) {
     traagNu = false; wijzerWeg = false;
     const W = B + 'wijzer/' + p + '.json:/content', headers = { 'Content-Type': 'application/json' };
     const metEtag = isTekst(plan.etag) && plan.etag !== '';
     if (metEtag) headers['If-Match'] = plan.etag;
-    const a = await schrijf(metEtag ? W : W + NIET_BESTAAN, headers, plan.tekst);
+    const a = await schrijf(metEtag ? W : W + NIET_BESTAAN, headers, plan.tekst, keepalive);
     if (a === MISLUKT) return { uitkomst: 'mislukt' };
     const gelukt = a.status === 200, j = gelukt && a.lijf !== null && a.lijf !== undefined ? a.lijf : {};
     const mt = gelukt ? metingUit(a) : { velden: {}, traag: false }, m = mt.velden;
@@ -358,9 +369,144 @@ function verkeerMaak(keuze) {
   const ophaalRonde = () => vraag('ophaal', ronde);
   const verstuurRonde = () => vraag('verstuur', stuurRonde);
   const nietVers = () => { meting = null; };
-  const staat = () => Object.freeze({ bezig: lopend.ophaal !== null || lopend.verstuur !== null, wachtTot, vers: isVers() });
-  return Object.freeze({ ophaalRonde, verstuurRonde, nietVers, staat });
+  const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null;
+  const staat = () => Object.freeze({ bezig: isBezig(), wachtTot, vers: isVers() });
+  const isBaas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } };
+  // AV1: klaarzetten: is het venster de baas en zegt het plan de stap bestand, dan de vorm maken en onthouden: true
+  async function klaarzetten() {
+    if (!isBaas()) return false;
+    const plan = toestel.toestelVerstuurPlan(venster.staat().toestel, { klok: nu(), vers: isVers() });
+    if (!isObject(plan) || plan.stap !== 'bestand') return false;
+    if (!heeftVorm(plan)) await maakVorm(plan);
+    return true;
+  }
+  // AV2: verstuurNu (bij wegklikken): de toetsen en het begin van de twee verzoeken gebeuren in deze aanroep zelf
+  function verstuurNu() {
+    const zonder = uitkomst => Promise.resolve(Object.freeze({ uitkomst, reden: '', wachtTot }));
+    if (!isBaas()) return zonder('baas');
+    if (isBezig()) return zonder('bezig');
+    if (nu() < wachtTot) return zonder('wacht');
+    if (!allesGelezen) return zonder('ophalen');
+    const t = venster.staat().toestel, plan = toestel.toestelVerstuurPlan(t, { klok: nu(), vers: isVers() });
+    if (!isObject(plan) || plan.stap !== 'bestand' || !isTekst(plan.teller)) return zonder('niets');
+    if (!heeftVorm(plan)) return zonder('niets');
+    const p = toestel.toestelStaat(t).profiel;
+    // allebei met keepalive als de bytes van het bestand plus de UTF-8-bytes van de tekst van de wijzer samen hooguit 60000 zijn
+    const keepalive = vorm.bytes.length + new TextEncoder().encode(plan.teller).length <= KEEPALIVE_MAX;
+    reden = '';
+    const pb = maakBestand(p, plan, keepalive), pw = schrijfWijzer(p, { nr: plan.nr, tekst: plan.teller, etag: plan.etag }, keepalive);
+    const verwerk = async () => {
+      const [ub, uw] = await Promise.all([pb, pw]);
+      const eind = uitkomst => Object.freeze({ uitkomst, reden, wachtTot }), wachten = () => nu() < wachtTot;
+      // eerst het bestand; eindigt dat met baas, dan is de uitkomst baas en wordt de wijzer niet verwerkt
+      try { await venster.doe(tt => toestel.toestelVerstuurd(tt, Object.assign({ soort: 'bestand', profiel: p, nr: plan.nr }, ub))); } catch (e) { if (!isBaas()) return eind('baas'); throw e; }
+      const eindBestand = ub.uitkomst === 'mislukt' ? (wachten() ? 'wacht' : 'mislukt') : null;
+      let eindWijzer = null;
+      try { await venster.doe(tt => toestel.toestelVerstuurd(tt, Object.assign({ soort: 'teller', profiel: p }, uw))); } catch (e) { if (!isBaas()) eindWijzer = 'baas'; else throw e; }
+      if (eindWijzer === null) {
+        if (uw.uitkomst === 'mislukt') { if (wijzerWeg) reden = 'wijzer'; eindWijzer = wachten() ? 'wacht' : 'mislukt'; }
+        else if (uw.uitkomst === 'gezet' && !isVers()) { meld(traagNu ? 'netwerk' : 'storing'); eindWijzer = 'mislukt'; }
+      }
+      return eind(eindBestand || eindWijzer || 'klaar');
+    };
+    // dit telt als een lopende verstuurronde (AU6)
+    const belofte = verwerk(); lopend.verstuur = belofte;
+    const klaar = () => { if (lopend.verstuur === belofte) lopend.verstuur = null; };
+    staart = Promise.all([staart, belofte.then(klaar, klaar)]);
+    return belofte;
+  }
+  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, nietVers, staat });
 }
 
-const Syncverkeer = Object.freeze({ verkeerMaak, verkeerVorm, verkeerOntleed });
+// ---- AV3 tot AV8: het ritme
+const RITME_OPHAAL = 180000, RITME_OPHAAL_MOBIEL = 300000, RITME_WERK = 2000, RITME_VERSTUUR = 15000, RITME_TERUG = 15000;
+const RITME_WACHT = [15000, 30000, 60000, 120000, 240000, 300000], NOOIT = Infinity, NOG_NOOIT = -Infinity;
+function verkeerRitme(keuze) {
+  const isF = x => typeof x === 'function';
+  const mis = wat => { throw new Error('syncverkeer: ' + wat + ' is geen functie'); };
+  if (keuze === null || keuze === undefined) throw new Error('syncverkeer: geen keuze');
+  const verkeer = keuze.verkeer;
+  for (const n of ['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten']) if (verkeer === null || verkeer === undefined || !isF(verkeer[n])) mis('keuze.verkeer.' + n);
+  for (const n of ['nu', 'wekker', 'zichtbaar', 'online', 'mobiel', 'meld']) if (keuze[n] !== undefined && !isF(keuze[n])) mis('keuze.' + n);
+  const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
+  const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
+  const ja = () => true, nee = () => false;
+  const zichtbaar = keuze.zichtbaar !== undefined ? keuze.zichtbaar : ja, online = keuze.online !== undefined ? keuze.online : ja, mobiel = keuze.mobiel !== undefined ? keuze.mobiel : nee;
+  // AV4: wat het ritme onthoudt. Het begin van een ronde die er nog nooit was, rekent als min oneindig (AV4, 6.64).
+  let gesloten = false, werk = false, werkSinds = 0, tikken = 0, wilOphalen = false, verder = false, eerstOphalen = false;
+  const keer = { ophaal: 0, verstuur: 0 }, tot = { ophaal: 0, verstuur: 0 }, begin = { ophaal: NOG_NOOIT, verstuur: NOG_NOOIT };
+  let wachtTot = 0, gestopt = '', stil = '', uitkomst = '', reden = '', inBeurt = false, zegAf = null;
+  const staat = () => Object.freeze({ bezig: inBeurt, uitkomst, reden, wachtTot: Math.max(wachtTot, tot.ophaal, tot.verstuur), gestopt, stil, wachtend: werk });
+  const meld = () => { if (keuze.meld !== undefined) { try { keuze.meld(staat()); } catch (e) { /* een meld die gooit, verandert niets */ } } };
+  // AV5: wanneer is iets aan de beurt (een tijdstip, of NOOIT)
+  const mag = () => !gesloten && gestopt === '' && zichtbaar() === true && online() === true;
+  const tijdOphaal = () => mag() ? Math.max(wachtTot, tot.ophaal, wilOphalen || keer.ophaal > 0 ? 0 : begin.ophaal + (mobiel() === true ? RITME_OPHAAL_MOBIEL : RITME_OPHAAL)) : NOOIT;
+  const tijdVerstuur = () => !mag() || stil !== '' || !werk || eerstOphalen ? NOOIT : Math.max(wachtTot, tot.verstuur, verder ? 0 : Math.max(werkSinds + RITME_WERK, begin.verstuur + RITME_VERSTUUR));
+  // AV7: een uitkomst verwerken
+  const verwerk = (soort, u, tikkenToen) => {
+    const o = u !== null && typeof u === 'object' && isTekst(u.uitkomst) ? u : { uitkomst: 'fout', reden: '' }; // AV6 (6.64): iets dat geen object met een tekst uitkomst is, telt als fout
+    uitkomst = o.uitkomst; reden = isTekst(o.reden) ? o.reden : '';
+    if (typeof o.wachtTot === 'number' && Number.isFinite(o.wachtTot)) wachtTot = Math.max(wachtTot, o.wachtTot);
+    if (soort === 'verstuur') verder = false;
+    const nul = () => { keer[soort] = 0; tot[soort] = 0; };
+    if (uitkomst === 'klaar') { nul(); if (soort === 'verstuur') { if (tikken === tikkenToen) werk = false; } else if (eerstOphalen) { eerstOphalen = false; verder = true; } }
+    else if (uitkomst === 'verder') { nul(); verder = true; }
+    else if (uitkomst === 'ophalen') { wilOphalen = true; eerstOphalen = true; }
+    else if (uitkomst === 'baas') gestopt = 'baas';
+    else if (uitkomst === 'nieuweId' || uitkomst === 'herstel') { nul(); stil = uitkomst; }
+    else if (uitkomst === 'wacht' || uitkomst === 'bezig' || uitkomst === 'niets') { /* verder niets */ }
+    else if (reden === 'toegang') gestopt = 'toegang';
+    else if (reden === 'wijzer') stil = 'wijzer';
+    else { tot[soort] = nu() + RITME_WACHT[Math.min(keer[soort], RITME_WACHT.length - 1)]; keer[soort]++; }
+  };
+  const fout = { uitkomst: 'fout', reden: '' };
+  const wacht = async f => { try { return await f(); } catch (e) { return fout; } }; // een ronde die met een fout eindigt telt als de uitkomst fout
+  // AV6: de wekker en een beurt
+  function zetWekker() {
+    if (zegAf !== null) { const z = zegAf; zegAf = null; try { z(); } catch (e) { /* een afzeggen dat gooit telt niet */ } }
+    if (inBeurt || gesloten) return;
+    const t = Math.min(tijdOphaal(), tijdVerstuur());
+    if (t === NOOIT) return;
+    let dit = null;
+    dit = wekker(() => { if (zegAf === dit) zegAf = null; beurt(); }, Math.max(0, t - nu()));
+    zegAf = isF(dit) ? dit : null; // RAAD 345: geeft de wekker geen functie terug, dan valt er niets af te zeggen
+  }
+  async function beurt() {
+    if (inBeurt || gesloten) return;
+    inBeurt = true;
+    try {
+      if (tijdOphaal() <= nu()) {
+        wilOphalen = false; begin.ophaal = nu(); meld();
+        verwerk('ophaal', await wacht(() => verkeer.ophaalRonde()));
+        await wacht(() => verkeer.klaarzetten()); // een fout daarvan telt niet
+      }
+      if (tijdVerstuur() <= nu()) {
+        const toen = tikken; begin.verstuur = nu(); meld();
+        verwerk('verstuur', await wacht(() => verkeer.verstuurRonde()), toen);
+        await wacht(() => verkeer.klaarzetten());
+      }
+    } finally { inBeurt = false; }
+    meld(); zetWekker();
+  }
+  // AV8: de seintjes; elk eindigt met de wekker zetten
+  const gewijzigd = () => { if (!werk) { werk = true; werkSinds = nu(); } tikken++; zetWekker(); };
+  const terug = () => { if (gestopt === 'baas') gestopt = ''; if (nu() - begin.ophaal >= RITME_TERUG) wilOphalen = true; zetWekker(); };
+  const verborgen = () => {
+    if (!gesloten && gestopt === '' && stil === '' && online() === true) {
+      let p; try { p = Promise.resolve(verkeer.verstuurNu()); } catch (e) { p = Promise.resolve(fout); }
+      p.then(u => u, () => fout).then(u => {
+        const naam = u !== null && typeof u === 'object' ? u.uitkomst : 'fout';
+        if (naam !== 'niets' && naam !== 'bezig') verwerk('verstuur', u, NaN); // een tikken dat nooit gelijk is: er wacht daarna nog werk
+        meld(); zetWekker();
+      });
+    }
+    zetWekker();
+  };
+  const verbonden = () => { keer.ophaal = keer.verstuur = 0; tot.ophaal = tot.verstuur = 0; wilOphalen = true; zetWekker(); };
+  const aangemeld = () => { if (gestopt === 'toegang') gestopt = ''; verbonden(); };
+  const sluit = () => { gesloten = true; zetWekker(); };
+  return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, sluit, staat });
+}
+
+const Syncverkeer = Object.freeze({ verkeerMaak, verkeerVorm, verkeerOntleed, verkeerRitme });
 module.exports = { Syncverkeer };
