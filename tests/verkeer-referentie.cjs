@@ -1,10 +1,11 @@
 'use strict';
-// Referentie voor hoofdstuk AT van de regeltabel (versie 6.50): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor hoofdstuk AT van de regeltabel (versie 6.52): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
 const B = '/me/drive/special/approot:/v2/1/';
 const LIJST = B + 'wijzer:/children?$select=name,eTag&$top=200';
+const SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', WEKKER_MS = 300000;
 const MAX_PAGINAS = 50, TEGELIJK = 6, PORTIE = 20, WACHT_GEWOON = 30000, WACHT_MAX = 600000, GZIP_BOVEN = 4096;
 
 const isTekst = x => typeof x === 'string';
@@ -51,17 +52,39 @@ async function tegelijk(taken, n) {
 
 // AT2: verkeerMaak
 function verkeerMaak(keuze) {
-  const { haal, venster, nu, toestel } = keuze;
-  let wachtTot = 0, lopend = null, allesGelezen = false; // allesGelezen: de eerste ronde die alle wijzers las is geweest (AT7 stap 4, per verkeerMaak)
+  const { haal, download, wekker, venster, nu, toestel } = keuze;
+  let wachtTot = 0, lopend = null, allesGelezen = false, zonderSelect = false; // allesGelezen: de eerste ronde die alle wijzers las is geweest (AT7 stap 4, per verkeerMaak)
   const MISLUKT = Symbol('mislukt');
 
-  // AT3: één verzoek: het antwoord bij 200 of 404, anders MISLUKT
-  async function verzoek(pad) {
-    let antwoord;
-    try { antwoord = await haal(pad, { method: 'GET', cache: 'no-store' }); /* versie 6.50: een GET dat om verse inhoud vraagt */ } catch (e) { return MISLUKT; }
+  // AT10: het vangnet: bij elk verzoek een wekker van 300000 ms; eindigt het verzoek (antwoord of fout), dan wordt hij
+  // afgezegd; gaat hij eerst af, dan telt het verzoek als mislukt en telt een antwoord dat daarna nog komt niet meer.
+  // Gooit haal of download meteen (zonder belofte), dan is dat ook mislukt.
+  function metWekker(begin) {
+    return new Promise(klaar => {
+      let af = false, zegAf = null;
+      const eind = uitkomst => { if (af) return; af = true; if (typeof zegAf === 'function') { try { zegAf(); } catch (e) { /* RAAD 322: een afzeggen dat gooit telt niet */ } } klaar(uitkomst); };
+      try { zegAf = wekker(() => { if (af) return; af = true; klaar(MISLUKT); }, WEKKER_MS); } catch (e) { zegAf = null; } // RAAD 323: een wekker die gooit of geen functie geeft: het verzoek gaat zonder vangnet
+      let belofte; try { belofte = begin(); } catch (e) { eind(MISLUKT); return; }
+      Promise.resolve(belofte).then(antwoord => eind(antwoord), () => eind(MISLUKT));
+    });
+  }
+  // AT3: één verzoek: { status, lijf } bij 200 of 404, anders MISLUKT.
+  // AT11 (versie 6.52): het lezen van het antwoord hoort bij het verzoek, binnen dezelfde wekker: bij status 200 wordt
+  // het lijf meteen gelezen (`lees` is 'json' of 'arrayBuffer'); mislukt dat of gaat de wekker eerst af, dan is het hele
+  // verzoek mislukt. Bij een andere status wordt het lijf niet gelezen.
+  const verzoek = (pad, lees) => verzoekMet(() => haal(pad, { method: 'GET', cache: 'no-store' }), lees);
+  async function verzoekMet(begin, lees) {
+    const gelezen = await metWekker(async () => {
+      const a = await begin();
+      if (a !== null && typeof a === 'object' && a.status === 200) return { a, lijf: await a[lees]() };
+      return { a };
+    });
+    if (gelezen === MISLUKT) return MISLUKT;
+    const antwoord = gelezen.a;
+    if (antwoord !== null && typeof antwoord === 'object' && antwoord.status === 200) return { status: 200, lijf: gelezen.lijf };
     // RAAD 308: een antwoord dat geen object met een status is, telt als mislukt
     if (antwoord === null || typeof antwoord !== 'object') return MISLUKT;
-    if (antwoord.status === 200 || antwoord.status === 404) return antwoord;
+    if (antwoord.status === 404) return { status: 404 };
     if (antwoord.status === 429 || antwoord.status === 503) {
       let kop = null;
       try { kop = antwoord.headers.get('Retry-After'); } catch (e) { kop = null; } // RAAD 309: geen headers of een get die gooit: de kop ontbreekt
@@ -78,10 +101,10 @@ function verkeerMaak(keuze) {
   async function leesLijst() {
     const lijst = []; let pad = LIJST;
     for (let pagina = 1; ; pagina++) {
-      const antwoord = await verzoek(pad);
+      const antwoord = await verzoek(pad, 'json');
       if (antwoord === MISLUKT) return MISLUKT;
       if (antwoord.status === 404) return pagina === 1 ? lijst : MISLUKT;
-      let p; try { p = await antwoord.json(); } catch (e) { return MISLUKT; }
+      const p = antwoord.lijf;
       if (!isObject(p) || !Array.isArray(p.value)) return MISLUKT;
       for (const r of p.value) if (r !== null && typeof r === 'object' && isTekst(r.name) && isTekst(r.eTag)) lijst.push({ naam: r.name, etag: r.eTag });
       const verder = p['@odata.nextLink'];
@@ -93,27 +116,39 @@ function verkeerMaak(keuze) {
   }
   // AT4: een wijzer lezen; geeft { profiel, etag, ruw } of MISLUKT (dan is hij er deze ronde niet bij)
   async function leesWijzer(profiel, lijst) {
-    const antwoord = await verzoek(B + 'wijzer/' + profiel + '.json:/content');
+    const antwoord = await verzoek(B + 'wijzer/' + profiel + '.json:/content', 'arrayBuffer');
     if (antwoord === MISLUKT || antwoord.status === 404) return MISLUKT;
     let regel; for (const e of lijst) if (e.naam === profiel + '.json') regel = e; // AT9: staat een profiel twee keer in de lijst, dan telt de laatste regel
-    let ruw; try { ruw = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(await antwoord.arrayBuffer())); } catch (e) { ruw = null; } // RAAD 312: mislukt arrayBuffer(), dan ook ruw null
+    let ruw; try { ruw = JSON.parse(new TextDecoder('utf-8', { ignoreBOM: true }).decode(antwoord.lijf)); } catch (e) { ruw = null; } // AT11: ruw is alleen null als de gelezen bytes geen JSON zijn
     return { profiel, etag: regel ? regel.etag : undefined, ruw };
   }
-  // AT5: een logbestand lezen
+  // AT5 (versie 6.51): een logbestand lezen: één verzoek aan Graph om de kenmerken, dan de inhoud van het downloadadres
   async function leesBestand(b) {
     const pad = B + 'log/' + b.profiel + '/' + b.nr + '.json';
-    const kenmerken = await verzoek(pad + '?$select=createdDateTime');
-    if (kenmerken === MISLUKT) return MISLUKT;
     const erNiet = { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
-    if (kenmerken.status === 404) return erNiet;
-    let gemaakt;
-    try { const j = await kenmerken.json(); gemaakt = Date.parse(j === null || j === undefined ? undefined : j.createdDateTime); } catch (e) { return MISLUKT; } // RAAD 313: json() geeft iets zonder createdDateTime: gemaakt is geen getal (het toestel meldt klok), niet mislukt
-    const inhoud = await verzoek(pad + ':/content');
-    if (inhoud === MISLUKT) return MISLUKT;
-    if (inhoud.status === 404) return erNiet;
-    let buffer; try { buffer = await inhoud.arrayBuffer(); } catch (e) { return MISLUKT; }
-    const o = await verkeerOntleed(buffer);
-    return { profiel: b.profiel, nr: b.nr, gemaakt, bestand: o.bestand, hashKlopt: o.hashKlopt };
+    // de kenmerken; geeft j, MISLUKT of erNiet
+    const kenmerken = async metSelect => {
+      const antwoord = await verzoek(pad + (metSelect ? SELECT : ''), 'json');
+      if (antwoord === MISLUKT) return MISLUKT;
+      if (antwoord.status === 404) return erNiet;
+      return antwoord.lijf || {};
+    };
+    const adresVan = j => { const u = j['@microsoft.graph.downloadUrl']; return isTekst(u) && u !== '' ? u : null; };
+    const metSelect = !zonderSelect; // of het verzoek met S ging, ligt vast op het moment dat het verstuurd wordt
+    let j = await kenmerken(metSelect);
+    if (j === MISLUKT) return MISLUKT;
+    if (j === erNiet) return erNiet;
+    if (metSelect && adresVan(j) === null) { // voortaan zonder $select, en de kenmerken van dit bestand nog één keer met alleen P
+      zonderSelect = true;
+      j = await kenmerken(false);
+      if (j === MISLUKT) return MISLUKT;
+      if (j === erNiet) return erNiet;
+    }
+    const adres = adresVan(j), grootte = Number.isSafeInteger(j.size) && j.size > 0 ? j.size : 0;
+    const inhoud = adres !== null ? await verzoekMet(() => download(adres, grootte), 'arrayBuffer') : await verzoek(pad + ':/content', 'arrayBuffer');
+    if (inhoud === MISLUKT || inhoud.status !== 200) return MISLUKT;
+    const o = await verkeerOntleed(inhoud.lijf);
+    return { profiel: b.profiel, nr: b.nr, gemaakt: Date.parse(j.createdDateTime), bestand: o.bestand, hashKlopt: o.hashKlopt };
   }
 
   // AT7: één ronde

@@ -25,14 +25,14 @@ const controles = [];
 /* fn(V) rekent de uitkomst uit met de module V (de eigen of de referentie). */
 function controle(naam, fn, verwacht) { if (!process.env.ALLEEN || naam.indexOf(process.env.ALLEEN) !== -1) controles.push([naam, fn, verwacht]); }
 const P1 = 'aaaaaaa1', P2 = 'bbbbbbb2', P3 = 'ccccccc3', KT = 1767312000000;
-const BASIS = '/me/drive/special/approot:/v2/1/';
+const BASIS = '/me/drive/special/approot:/v2/1/', SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl';
 const even = () => new Promise((r) => setImmediate(r));
 const rust = async () => { for (let i = 0; i < 40; i++) await even(); };
 const tekstBytes = (t) => new TextEncoder().encode(t);
 
 /* De nagebootste OneDrive. d.regels: functies (pad) => antwoord, 'gooi' of niets; de eerste die iets geeft telt. */
 function drive() {
-  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false };
+  const d = { bestanden: new Map(), verzoeken: [], regels: [], vlucht: 0, top: 0, pagina: 200, teller: 0, nu: KT, eindeloos: false, link: 'altijd', wekkers: [], adressen: [], groottes: [] };
   const antwoord = (status, lijf, kop) => ({ status, ok: status >= 200 && status < 300, json: async () => { if (lijf === undefined) throw new Error('geen json'); return JSON.parse(JSON.stringify(lijf)); },
     arrayBuffer: async () => { const b = lijf instanceof Uint8Array ? lijf : tekstBytes(JSON.stringify(lijf)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); },
     headers: { get: (n) => (kop && Object.prototype.hasOwnProperty.call(kop, n) ? kop[n] : null) } });
@@ -51,21 +51,31 @@ function drive() {
     const rest = pad.slice(BASIS.length);
     if (rest.startsWith('wijzer:/children')) return lijst(0);
     if (rest.endsWith(':/content')) { const b = d.bestanden.get(rest.slice(0, -9)); return b ? antwoord(200, b.bytes) : antwoord(404, {}); }
-    if (rest.endsWith('?$select=createdDateTime')) { const b = d.bestanden.get(rest.slice(0, -24)); return b ? antwoord(200, { createdDateTime: typeof b.gemaakt === 'number' ? new Date(b.gemaakt).toISOString() : b.gemaakt }) : antwoord(404, {}); }
+    /* De kenmerken van een logbestand: met $select komt het downloadadres mee als d.link 'altijd' is; zonder $select ook bij 'zonder'; bij 'nooit' komt het nooit. */
+    const met = rest.endsWith(SELECT), naam = met ? rest.slice(0, -SELECT.length) : rest;
+    if (naam.startsWith('log/') && naam.endsWith('.json')) { const b = d.bestanden.get(naam); if (!b) return antwoord(404, {});
+      const j = { createdDateTime: typeof b.gemaakt === 'number' ? new Date(b.gemaakt).toISOString() : b.gemaakt, size: b.bytes.length };
+      if (d.link === 'altijd' || (d.link === 'zonder' && !met)) j['@microsoft.graph.downloadUrl'] = 'https://download/' + naam;
+      return antwoord(200, j); }
     return antwoord(400, {});
   };
-  d.haal = async (pad, init) => {
-    d.verzoeken.push(pad.replace(BASIS, '')); d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length);
-    d.vlucht++; d.top = Math.max(d.top, d.vlucht);
+  d.echt = echt;
+  /* Eén verzoek, aan Graph of aan een downloadadres; de regels zien het pad (bij een download: het pad met ':/download'). */
+  const doe = async (pad, echtAntwoord) => {
+    d.verzoeken.push(pad.replace(BASIS, '')); d.vlucht++; d.top = Math.max(d.top, d.vlucht);
     try {
       await even();
-      for (const r of d.regels) { const u = await r(pad); if (u === 'gooi') throw new Error('geen netwerk'); if (u) return u; }
-      return echt(pad);
+      for (const r of d.regels) { const u = await r(pad); if (u === 'gooi') throw new Error('geen netwerk'); if (u === 'nooit') return new Promise(() => {}); if (u) return u; }
+      return echtAntwoord();
     } finally { d.vlucht--; }
   };
+  d.download = (adres, grootte) => { d.adressen.push(adres); d.groottes.push(grootte); const naam = adres.replace('https://download/', ''), b = d.bestanden.get(naam);
+    return doe(BASIS + naam + ':/download', () => (b ? antwoord(200, b.bytes) : antwoord(404, {}))); };
+  d.wekker = (f, ms) => { const w = { f, ms, af: false }; d.wekkers.push(w); return () => { w.af = true; }; };
+  d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); return doe(pad, () => echt(pad)); };
   /* Tel de verzoeken sinds de vorige keer, per soort. */
   d.geteld = () => { const v = d.verzoeken.splice(0), n = (f) => v.filter(f).length;
-    return 'L' + n((p) => p.startsWith('wijzer:/children') || p.startsWith('https://')) + ' W' + n((p) => p.startsWith('wijzer/')) + ' K' + n((p) => p.endsWith('?$select=createdDateTime')) + ' I' + n((p) => p.startsWith('log/') && p.endsWith(':/content')) +
+    return 'L' + n((p) => p.startsWith('wijzer:/children') || p.startsWith('https://')) + ' W' + n((p) => p.startsWith('wijzer/')) + ' K' + n((p) => p.startsWith('log/') && (p.endsWith(SELECT) || p.endsWith('.json'))) + ' I' + n((p) => p.startsWith('log/') && (p.endsWith(':/content') || p.endsWith(':/download'))) +
       (n((p) => p.startsWith('log') && p.indexOf('children') !== -1) ? ' LOGMAP GELIJST' : ''); };
   return d;
 }
@@ -83,7 +93,7 @@ async function toestel(d, V, profiel, naam, metKanaal) {
     toestelOpgehaald: (t, binnen) => { x.binnen.push(binnen.wijzers.length + ':' + binnen.bestanden.length); return m.Synctoestel.toestelOpgehaald(t, binnen); } });
   x.open = async () => { x.v = m.Syncschil.schilVenster({ profiel, meld: (w) => x.meldingen.push(w), straks: () => {} }); await x.v.naarVoren();
     const doe = x.v.doe; x.venster = Object.assign({}, x.v, { doe: (f) => { x.opdrachten++; return doe(f); } });
-    x.verkeer = V.verkeerMaak({ haal: d.haal, venster: x.venster, nu: () => d.nu, toestel: bespied }); };
+    x.verkeer = V.verkeerMaak({ haal: d.haal, download: d.download, wekker: d.wekker, venster: x.venster, nu: () => d.nu, toestel: bespied }); };
   await x.open();
   x.t = () => x.v.staat().toestel;
   x.tik = async (hs) => { d.nu += 1000; x.v.doe((t) => x.ST.toestelTik(t, { handelingen: hs, klok: d.nu })); await x.v.bewaard(); };
@@ -172,16 +182,37 @@ controle('een wijzer (AT4): lukt het lezen deze ronde niet (5xx, geen antwoord, 
   return uit.join(' | ');
 }, 'klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W2 K1 I1 aaa,ccc | klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W2 K1 I1 aaa,ccc | klaar L1 W2 K1 I1 ccc 1:1 > klaar L1 W2 K1 I1 aaa,ccc | klaar[a0wijzer] L1 W2 K1 I1 ccc | klaar L1 W1 K1 I1 aaa,ccc | a1true,c1true | klaar L1 W1 K0 I0 2 > klaar L1 W0 K0 I0 2 > klaar L1 W2 K1 I1 3 > klaar L1 W2 K0 I0 > klaar L1 W0 K0 I0 | afgebroken 1 > klaar[a0wijzer] 25 1:20,0:4');
 
-controle('een logbestand (AT5): is het er niet (404 bij de kenmerken), dan wordt de inhoud niet gevraagd en meldt het toestel ontbreekt; een 404 bij de inhoud is hetzelfde; een verkeerde hash en een tijdstip dat niet te lezen is worden gemeld; mislukt het lezen (5xx, geen antwoord, kenmerken of inhoud die niet te lezen zijn), dan is de ronde afgebroken, telt wat ervoor kwam en gaat de volgende ronde verder', async (V) => {
-  const uit = [], logVan = (nr, einde, wat) => (pad) => (pad.indexOf('log/' + P1 + '/' + nr + '.json' + einde) !== -1 ? wat() : null);
+controle('een logbestand (AT5): één verzoek aan Graph om de kenmerken en dan de inhoud van het downloadadres; is het er niet (404 bij de kenmerken), dan wordt de inhoud niet gevraagd en meldt het toestel ontbreekt; een verkeerde hash en een tijdstip dat niet te lezen is of ontbreekt worden gemeld; mislukt het lezen (5xx, geen antwoord, een 404 bij de inhoud, kenmerken of inhoud die niet te lezen zijn), dan is de ronde afgebroken, telt wat ervoor kwam en gaat de volgende ronde verder', async (V) => {
+  const uit = [], logVan = (nr, einde, wat) => (pad) => (pad.indexOf('log/' + P1 + '/' + nr + '.json' + einde) !== -1 ? wat(pad) : null);
   const proef = async (regel, keuze) => { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); await vul(a, 1, 'b', keuze); await vul(a, 1, 'c'); const b = await toestel(d, V, P2, 'b'); d.geteld();
     if (regel) d.regels = [regel(d)]; const u = await b.ronde() + ' ' + d.geteld() + ' ' + b.aantal(); d.regels = []; return u + ' > ' + await b.ronde() + ' ' + d.geteld() + ' ' + b.aantal(); };
-  uit.push(await proef((d) => logVan(3, '?', status(d, 404))), await proef((d) => logVan(3, ':/content', status(d, 404))), await proef(null, { kapot: 3 }));
-  uit.push(await proef((d) => logVan(3, '?', () => d.antwoord(200, { createdDateTime: 'ooit' }))), await proef((d) => logVan(3, '?', () => d.antwoord(200, {}))));
-  uit.push(await proef((d) => logVan(3, '?', status(d, 500))), await proef((d) => logVan(3, ':/content', status(d, 502))), await proef((d) => logVan(3, '?', () => 'gooi')), await proef((d) => logVan(3, ':/content', () => 'gooi')));
-  uit.push(await proef((d) => logVan(3, '?', () => d.antwoord(200))), await proef((d) => logVan(3, ':/content', () => Object.assign(d.antwoord(200, {}), { arrayBuffer: async () => { throw new Error('afgebroken'); } }))), await proef((d) => logVan(1, '?', status(d, 500))));
+  const anders = (d, wijzig) => async (pad) => { const j = await d.echt(pad).json(); wijzig(j); return d.antwoord(200, j); };
+  uit.push(await proef((d) => logVan(3, '?', status(d, 404))), await proef((d) => logVan(3, ':/download', status(d, 404))), await proef(null, { kapot: 3 }));
+  uit.push(await proef((d) => logVan(3, '?', anders(d, (j) => { j.createdDateTime = 'ooit'; }))), await proef((d) => logVan(3, '?', anders(d, (j) => { delete j.createdDateTime; }))));
+  uit.push(await proef((d) => logVan(3, '?', status(d, 500))), await proef((d) => logVan(3, ':/download', status(d, 502))), await proef((d) => logVan(3, '?', () => 'gooi')), await proef((d) => logVan(3, ':/download', () => 'gooi')));
+  uit.push(await proef((d) => logVan(3, '?', () => d.antwoord(200))), await proef((d) => logVan(3, ':/download', () => Object.assign(d.antwoord(200, {}), { arrayBuffer: async () => { throw new Error('afgebroken'); } }))), await proef((d) => logVan(1, '?', status(d, 500))));
+  uit.push(await proef((d) => logVan(3, '?', () => d.antwoord(200, null))), await proef((d) => logVan(3, ':/download', status(d, 204))));
+  uit.push(await proef((d) => logVan(3, '', (pad) => (/:\/(download|content)$/.test(pad) ? null : d.antwoord(200, null)))));
   return uit.join(' | ');
-}, 'klaar[a3ontbreekt] L1 W1 K4 I3 2 > klaar L1 W0 K1 I1 3 | klaar[a3ontbreekt] L1 W1 K4 I4 2 > klaar L1 W0 K1 I1 3 | klaar[a3hash] L1 W1 K4 I4 2 > klaar[a3hash] L1 W0 K1 I1 2 | klaar[a3klok] L1 W1 K4 I4 2 > klaar L1 W0 K1 I1 3 | klaar[a3klok] L1 W1 K4 I4 2 > klaar L1 W0 K1 I1 3 | afgebroken L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I3 0 > klaar L1 W0 K4 I4 4');
+}, 'klaar[a3ontbreekt] L1 W1 K4 I3 2 > klaar L1 W0 K1 I1 3 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | klaar[a3hash] L1 W1 K4 I4 2 > klaar[a3hash] L1 W0 K1 I1 2 | klaar[a3klok] L1 W1 K4 I4 2 > klaar L1 W0 K1 I1 3 | klaar[a3klok] L1 W1 K4 I4 2 > klaar L1 W0 K1 I1 3 | afgebroken L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I3 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | afgebroken L1 W1 K4 I3 0 > klaar L1 W0 K4 I4 4 | klaar L1 W1 K5 I4 4 > klaar L1 W0 K0 I0 4 | afgebroken L1 W1 K4 I4 2 > klaar L1 W0 K2 I2 4 | klaar[a3klok] L1 W1 K5 I4 2 > klaar L1 W0 K1 I1 3');
+
+controle('het downloadadres, de grootte en het vangnet (AT5, AT10): de inhoud komt van het adres uit de kenmerken, met de grootte erbij voor de tijdsgrens (een grootte die geen heel getal boven nul is telt als 0); komt het adres niet mee met $select, dan één keer zonder en voortaan zonder; komt het nooit mee, dan de inhoud via Graph; een verzoek dat nooit antwoordt telt na vijf minuten als mislukt en houdt de ronde niet vast, en de wekker van een verzoek dat wel antwoordde is afgezegd; ook het lezen van een antwoord valt eronder', async (V) => {
+  const uit = [], maak = async (link) => { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 3, 'a'); d.link = link; const b = await toestel(d, V, P2, 'b'); d.geteld(); d.adressen.length = 0; d.groottes.length = 0; return { d, a, b }; };
+  const paden = (d) => d.verzoeken.filter((p) => p.startsWith('log/')).map((p) => p.replace('log/' + P1 + '/', '').replace(SELECT, '?S')).join();
+  const x = await maak('altijd'); await x.b.ronde(); uit.push(x.d.adressen.join().split('https://download/log/' + P1 + '/').join('') + ' ' + (x.d.groottes.join() === [1, 2, 3].map((n) => x.d.bestanden.get('log/' + P1 + '/' + n + '.json').bytes.length).join()) + ' ' + paden(x.d));
+  for (const link of ['zonder', 'nooit']) { const y = await maak(link); const r = await y.b.ronde() + ' ' + paden(y.d) + ' ' + y.b.aantal(); y.d.verzoeken.length = 0; await vul(y.a, 1, 'b'); uit.push(r + ' > ' + await y.b.ronde() + ' ' + paden(y.d) + ' ' + y.d.adressen.length); }
+  const g = await maak('altijd'), grootte = async (waarde) => { const h = await maak('altijd'); h.d.regels = [async (pad) => { if (pad.indexOf('/1.json?') === -1) return null; const j = await h.d.echt(pad).json(); j.size = waarde; return h.d.antwoord(200, j); }]; await h.b.ronde(); return h.d.groottes[0]; };
+  uit.push([await grootte(0), await grootte(-5), await grootte(2.5), await grootte('77'), await grootte(undefined), await grootte(77)].join());
+  /* Het vangnet. */
+  const nooit = async (waar, wat) => { const z = await maak('altijd'); z.d.wekkers.length = 0; z.d.regels = [(pad) => (pad.indexOf(waar) !== -1 ? (wat ? wat(z.d) : 'nooit') : null)]; const r = z.b.verkeer.ophaalRonde(); await rust();
+    const open = z.d.wekkers.filter((w) => !w.af), voor = z.b.verkeer.staat().bezig + ' ' + open.length + ' ' + open.map((w) => w.ms).join(); for (const w of open) { w.af = true; w.f(); } const u = await r; z.d.regels = [];
+    return voor + ' ' + u.uitkomst + ' ' + z.b.aantal() + ' ' + z.d.wekkers.filter((w) => !w.af).length + ' > ' + await z.b.ronde() + ' ' + z.b.aantal() + ' ' + z.d.wekkers.filter((w) => !w.af).length; };
+  uit.push(await nooit('/2.json:/download'), await nooit('/2.json?'), await nooit('children'), await nooit('wijzer/' + P1));
+  /* Ook het lezen van een antwoord dat er al is valt onder het vangnet. */
+  const hangt = (d) => Object.assign(d.antwoord(200, {}), { json: () => new Promise(() => {}), arrayBuffer: () => new Promise(() => {}) });
+  uit.push(await nooit('/2.json:/download', hangt), await nooit('/2.json?', hangt), await nooit('children', hangt), await nooit('wijzer/' + P1, hangt));
+  return uit.join(' | ');
+}, '1.json,2.json,3.json true 1.json?S,2.json?S,3.json?S,1.json:/download,2.json:/download,3.json:/download | klaar 1.json?S,2.json?S,3.json?S,1.json,2.json,3.json,1.json:/download,2.json:/download,3.json:/download 3 > klaar 4.json,4.json:/download 4 | klaar 1.json?S,2.json?S,3.json?S,1.json,2.json,3.json,1.json:/content,2.json:/content,3.json:/content 3 > klaar 4.json,4.json:/content 0 | 0,0,0,0,0,77 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 lijst 0 0 > klaar 3 0 | true 1 300000 klaar 0 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 afgebroken 1 0 > klaar 3 0 | true 1 300000 lijst 0 0 > klaar 3 0 | true 1 300000 klaar 0 0 > klaar 3 0');
 
 controle('wachten (AT6): bij 429 of 503 stopt de ronde met de uitkomst wacht en begint er geen nieuwe tot het zover is (zonder één verzoek); Retry-After in seconden of als datum, hooguit tien minuten, en zonder kop een halve minuut; bij een bestand telt wat ervoor kwam; bij een wijzer wordt er niets toegepast; de langste wachttijd telt', async (V) => {
   const uit = [], d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 3, 'a');
@@ -189,7 +220,7 @@ controle('wachten (AT6): bij 429 of 503 stopt de ronde met de uitkomst wacht en 
     const u = [await b.ronde(), d.geteld(), b.verkeer.staat().wachtTot - d.nu, b.aantal()]; d.regels = []; d.nu += stap - 1; u.push(await b.ronde(), d.geteld()); d.nu += 1; u.push(await b.ronde(), b.aantal()); return u.join(' '); };
   uit.push(await proef('children', 429, { 'Retry-After': '120' }, 120000), await proef('children', 503, undefined, 30000), await proef('children', 429, { 'Retry-After': ' 7 ' }, 7000), await proef('children', 429, { 'Retry-After': '99999' }, 600000));
   uit.push(await proef('children', 503, { 'Retry-After': new Date(KT + 5000000 + 45000).toUTCString() }, 45000), await proef('children', 429, { 'Retry-After': 'straks' }, 30000), await proef('children', 429, { 'Retry-After': '0' }, 30000));
-  uit.push(await proef('log/' + P1 + '/2.json?', 429, { 'Retry-After': '60' }, 60000), await proef('log/' + P1 + '/2.json:', 503, { 'Retry-After': '60' }, 60000), await proef('wijzer/' + P1, 429, { 'Retry-After': '60' }, 60000));
+  uit.push(await proef('log/' + P1 + '/2.json?', 429, { 'Retry-After': '60' }, 60000), await proef('log/' + P1 + '/2.json:/download', 503, { 'Retry-After': '60' }, 60000), await proef('wijzer/' + P1, 429, { 'Retry-After': '60' }, 60000));
   const b = await toestel(d, V, P2, 'b'); d.nu += 1000000; d.regels = [(pad) => (/log\/.*\/1\.json\?/.test(pad) ? d.antwoord(429, {}, { 'Retry-After': '300' }) : /log\/.*\/2\.json\?/.test(pad) ? d.antwoord(429, {}, { 'Retry-After': '20' }) : null)];
   uit.push(await b.ronde() + ' ' + (b.verkeer.staat().wachtTot - d.nu)); d.regels = [];
   return uit.join(' | ');
@@ -198,9 +229,9 @@ controle('wachten (AT6): bij 429 of 503 stopt de ronde met de uitkomst wacht en 
 controle('porties (AT7): de bestanden worden in porties van twintig gelezen en toegepast, elke portie een eigen opdracht, hooguit zes verzoeken tegelijk; mislukt er een bestand, dan telt wat ervoor kwam (ook in dezelfde portie) en gaat de volgende ronde verder; stopt een profiel in een portie op een bestand, dan wordt de rest van dat profiel deze ronde niet meer gevraagd en niet nog eens gemeld', async (V) => {
   const uit = [], d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 45, 'a');
   const b = await toestel(d, V, P2, 'b'); d.geteld(); d.top = 0; uit.push(await b.ronde() + ' ' + d.geteld() + ' ' + b.opdrachten + ' ' + d.top + ' ' + b.aantal() + ' ' + (b.zicht() === a.zicht()) + ' ' + b.binnen.join());
-  const c = await toestel(d, V, P3, 'c'); d.geteld(); d.regels = [(pad) => (pad.indexOf('/31.json:') !== -1 ? d.antwoord(500, {}) : null)]; uit.push(await c.ronde() + ' ' + d.geteld() + ' ' + c.opdrachten + ' ' + c.aantal());
+  const c = await toestel(d, V, P3, 'c'); d.geteld(); d.regels = [(pad) => (pad.indexOf('/31.json:/download') !== -1 ? d.antwoord(500, {}) : null)]; uit.push(await c.ronde() + ' ' + d.geteld() + ' ' + c.opdrachten + ' ' + c.aantal());
   d.regels = []; uit.push(await c.ronde() + ' ' + d.geteld() + ' ' + c.opdrachten + ' ' + c.aantal());
-  const e = await toestel(d, V, 'eeeeeee5', 'e'); d.geteld(); d.regels = [(pad) => (pad.indexOf('/21.json:') !== -1 ? d.antwoord(500, {}) : null)]; uit.push(await e.ronde() + ' ' + d.geteld() + ' ' + e.opdrachten + ' ' + e.aantal() + ' ' + e.binnen.join()); d.regels = [];
+  const e = await toestel(d, V, 'eeeeeee5', 'e'); d.geteld(); d.regels = [(pad) => (pad.indexOf('/21.json:/download') !== -1 ? d.antwoord(500, {}) : null)]; uit.push(await e.ronde() + ' ' + d.geteld() + ' ' + e.opdrachten + ' ' + e.aantal() + ' ' + e.binnen.join()); d.regels = [];
   const d2 = drive(), a2 = await toestel(d2, V, P1, 'a'); await vul(a2, 4, 'a'); await vul(a2, 1, 'b', { kapot: 5 }); await vul(a2, 20, 'c'); const c2 = await toestel(d2, V, P3, 'c'); await vul(c2, 22, 'd');
   const b2 = await toestel(d2, V, P2, 'b'); d2.geteld(); uit.push(await b2.ronde() + ' ' + d2.geteld() + ' ' + b2.opdrachten + ' ' + b2.aantal());
   return uit.join(' | ');

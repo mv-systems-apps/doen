@@ -3102,3 +3102,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   die wijzer niet meer tot dat profiel weer iets verstuurde. Hersteld (keuze A van de eigenaar): elk verzoek
   vraagt om verse inhoud (cache: no-store, zoals de bestaande sync), en de eerste ronde na het openen leest
   alle wijzers. Een test met een verouderde wijzer; vijf mutanten erbij (88).
+- I2 en K1 van review 37 (keuze A): een logbestand lezen is nu één verzoek aan Graph om de kenmerken (het
+  tijdstip van aanmaken, de grootte en het downloadadres) en dan de inhoud rechtstreeks van dat adres, zoals de
+  bestaande sync. Dat is één verzoek aan Graph per bestand in plaats van twee, en een groot bestand krijgt meer
+  tijd (de grootte gaat mee). Komt het adres niet mee met $select, dan één keer zonder en voortaan zonder; komt
+  het nooit, dan de inhoud via Graph. Daarmee vervalt de "eenvoudige, zwaardere variant" hierboven.
+- Een vangnet: een verzoek dat nooit antwoordt telt na vijf minuten als mislukt en houdt de ronde niet vast.
+- De nabouwer vond dat het vangnet het lezen van een antwoord niet dekte (een antwoord dat binnen is maar
+  waarvan het lijf nooit komt, hield de ronde vast). Het lezen hoort nu bij het verzoek, binnen dezelfde wekker;
+  een antwoord dat niet te lezen is telt als mislukt (eenvoudiger: geen aparte leesfout meer).
+- Tests: verkeer 10 controles; mutanten 101, allemaal gevangen.

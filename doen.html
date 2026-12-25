@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-D4gKL+YJUE8HeoNDpSlIUxlzK1vrV5pbofYJs66Onjs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-TEAnmlXqwCxfAFSDyG0AhQ/B2OkxHiuXhEH/j8TxMXY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6166,14 +6166,15 @@ return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilVenster });
    - Een logbestand staat op OneDrive als zijn tekst, een regeleinde en de sha256 van die tekst; boven de grens
      ingepakt (gzip). verkeerVorm maakt die vorm, verkeerOntleed leest hem terug en rekent de hash na.
    - ophaalRonde: de lijst van wijzers (alle pagina's), de wijzers die veranderd zijn, de bestanden die ontbreken
-     (per bestand eerst het tijdstip van aanmaken, dan de inhoud; hooguit zes taken tegelijk), toepassen in
-     porties, elke portie een eigen opdracht. Alleen het venster dat de baas is; nooit twee rondes tegelijk.
+     (per bestand één verzoek aan Graph om de kenmerken, dan de inhoud van het downloadadres; hooguit zes taken
+     tegelijk), toepassen in porties, elke portie een eigen opdracht. Alleen het venster dat de baas is; nooit twee rondes tegelijk.
      Vraagt OneDrive om te wachten (429, 503), dan stopt de ronde en begint er geen nieuwe tot het zover is.
    Geeft (als Syncverkeer.<naam>): verkeerMaak, verkeerVorm, verkeerOntleed.
    Tests: verkeer-tests.cjs (een nagebootste OneDrive die alles kan laten misgaan, met fake-indexeddb). */
 const Syncverkeer = (() => {
 const VERKEER_BASIS = '/me/drive/special/approot:/v2/1/', VERKEER_TEGELIJK = 6, VERKEER_PORTIE = 20, VERKEER_INPAK = 4096;
-const VERKEER_PAGINAS = 50, VERKEER_WACHT_MS = 30000, VERKEER_WACHT_MAX = 600000;
+const VERKEER_PAGINAS = 50, VERKEER_WACHT_MS = 30000, VERKEER_WACHT_MAX = 600000, VERKEER_GRENS_MS = 300000;
+const VERKEER_LINK = '@microsoft.graph.downloadUrl', VERKEER_KENMERKEN = '?$select=createdDateTime,size,' + VERKEER_LINK;
 const verkeerHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 async function verkeerHash(tekst) { return verkeerHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tekst))); }
 async function verkeerStroom(bytes, stroom) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stroom)).arrayBuffer()); }
@@ -6201,17 +6202,36 @@ function verkeerWacht(antwoord, nu) {
   const ms = /^\d+$/.test(v) ? +v * 1000 : Date.parse(v) - nu;
   return Number.isFinite(ms) && ms > 0 ? Math.min(ms, VERKEER_WACHT_MAX) : VERKEER_WACHT_MS;
 }
-/* keuze: { haal, venster, nu, toestel }. haal(pad, init) geeft een antwoord als van fetch; venster is een
-   schilVenster; nu() is de klok; toestel zijn de functies van Synctoestel (de tests geven ze zelf mee). */
+/* keuze: { haal, download, venster, nu, wekker, toestel }. haal(pad, init) doet een verzoek aan Graph (met de
+   aanmelding) en geeft een antwoord als van fetch; download(adres, grootte) haalt de inhoud van een bestand
+   van zijn downloadadres (zonder aanmelding; de grootte is voor de tijdsgrens: een groot bestand krijgt meer
+   tijd); venster is een schilVenster; nu() is de klok; wekker(f, ms) roept f na ms aan en geeft een functie
+   die dat afzegt; toestel zijn de functies van Synctoestel (de tests geven ze zelf mee). */
 function verkeerMaak(keuze) {
   const k = keuze || {}, ST = k.toestel || Synctoestel, nu = k.nu || (() => Date.now());
-  const s = { lopend: null, wachtTot: 0, allesGelezen: false };
-  /* Eén verzoek. Geeft het antwoord, of null als het mislukte (geen antwoord, 5xx, of OneDrive vraagt te wachten). */
-  async function vraag(pad) {
-    let antwoord;
-    try { antwoord = await k.haal(pad, { method: 'GET', cache: 'no-store' }); } catch (e) { return null; }
-    if (antwoord.status === 429 || antwoord.status === 503) { s.wachtTot = Math.max(s.wachtTot, nu() + verkeerWacht(antwoord, nu())); return null; }
-    return antwoord.status === 200 || antwoord.status === 404 ? antwoord : null;
+  const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
+  const s = { lopend: null, wachtTot: 0, allesGelezen: false, zonderSelect: false };
+  /* Het vangnet: haal en download horen zelf binnen een eindige tijd te eindigen; doet er een dat niet, dan
+     telt het verzoek na vijf minuten als mislukt en houdt het de ronde niet vast. Een antwoord dat daarna nog
+     komt, telt niet meer. */
+  const binnenDeTijd = (doe) => new Promise((klaar) => {
+    const zegAf = wekker(() => klaar(null), VERKEER_GRENS_MS), eind = (a) => { zegAf(); klaar(a); };
+    (async () => doe())().then(eind, () => eind(null));
+  });
+  /* Eén verzoek, met het lezen van het antwoord erbij (`soort`: 'json' of 'bytes'), samen binnen het vangnet.
+     Geeft { status: 200, lijf } of { status: 404 }, of null als het mislukte (geen antwoord, een andere status,
+     een antwoord dat niet te lezen is, of OneDrive vraagt te wachten). Met `download` gaat het naar het downloadadres van een
+     bestand, anders naar Graph. */
+  async function vraag(pad, soort, download, grootte) {
+    const u = await binnenDeTijd(async () => {
+      const antwoord = await (download ? k.download(pad, grootte) : k.haal(pad, { method: 'GET', cache: 'no-store' }));
+      if (!antwoord || antwoord.status !== 200) return { antwoord };
+      return { antwoord, lijf: await (soort === 'json' ? antwoord.json() : antwoord.arrayBuffer()) };
+    });
+    if (!u || !u.antwoord) return null;
+    if (u.antwoord.status === 429 || u.antwoord.status === 503) { s.wachtTot = Math.max(s.wachtTot, nu() + verkeerWacht(u.antwoord, nu())); return null; }
+    if (u.antwoord.status === 404) return { status: 404 };
+    return u.antwoord.status === 200 ? { status: 200, lijf: u.lijf } : null;
   }
   /* Hooguit zes taken tegelijk; de uitkomsten in de volgorde van de rij. */
   async function metZes(rij, taak) {
@@ -6227,11 +6247,10 @@ function verkeerMaak(keuze) {
     const lijst = [];
     let pad = VERKEER_BASIS + 'wijzer:/children?$select=name,eTag&$top=200';
     for (let pagina = 0; pagina < VERKEER_PAGINAS; pagina++) {
-      const antwoord = await vraag(pad);
+      const antwoord = await vraag(pad, 'json');
       if (!antwoord) return null;
       if (antwoord.status === 404) return pagina ? null : lijst;
-      let j;
-      try { j = await antwoord.json(); } catch (e) { return null; }
+      const j = antwoord.lijf;
       if (!j || !Array.isArray(j.value)) return null;
       for (const x of j.value) if (x && typeof x.name === 'string' && typeof x.eTag === 'string') lijst.push({ naam: x.name, etag: x.eTag });
       pad = j['@odata.nextLink'];
@@ -6243,26 +6262,33 @@ function verkeerMaak(keuze) {
   /* Eén wijzer: { profiel, etag, ruw } met de eTag uit de lijst (de lijst is van vóór deze lezing, dus nooit
      nieuwer dan wat hier gelezen wordt), of null als het deze ronde niet lukte. */
   async function leesWijzer(profiel, etag) {
-    const antwoord = await vraag(VERKEER_BASIS + 'wijzer/' + profiel + '.json:/content');
+    const antwoord = await vraag(VERKEER_BASIS + 'wijzer/' + profiel + '.json:/content', 'bytes');
     if (!antwoord || antwoord.status !== 200) return null;
     let ruw = null;
-    try { ruw = JSON.parse(new TextDecoder().decode(await antwoord.arrayBuffer())); } catch (e) { /* het toestel meldt hem */ }
+    try { ruw = JSON.parse(new TextDecoder().decode(antwoord.lijf)); } catch (e) { /* het toestel meldt hem */ }
     return { profiel, etag, ruw };
   }
   /* Eén logbestand: { profiel, nr, bestand, hashKlopt, gemaakt }; is het er niet, dan bestand null; mislukt het
-     lezen, dan null. Eerst het tijdstip van aanmaken: bij een bestand dat er niet is scheelt dat een verzoek. */
-  async function leesBestand(b) {
-    const pad = VERKEER_BASIS + 'log/' + b.profiel + '/' + b.nr + '.json', kop = await vraag(pad + '?$select=createdDateTime');
+     lezen, dan null. Eén verzoek aan Graph om de kenmerken (het tijdstip van aanmaken, de grootte en het
+     downloadadres), dan de inhoud rechtstreeks van dat adres, zoals de bestaande sync. Komt het adres niet mee
+     met $select, dan één keer zonder, en voortaan zonder; komt het ook dan niet, dan de inhoud via Graph. */
+  async function kenmerken(pad) {
+    const kop = await vraag(pad, 'json');
     if (!kop) return null;
-    if (kop.status === 404) return { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
-    let gemaakt = NaN;
-    try { gemaakt = Date.parse((await kop.json()).createdDateTime); } catch (e) { return null; }
-    const inhoud = await vraag(pad + ':/content');
-    if (!inhoud) return null;
-    if (inhoud.status === 404) return { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
-    let bytes;
-    try { bytes = await inhoud.arrayBuffer(); } catch (e) { return null; }
-    return Object.assign({ profiel: b.profiel, nr: b.nr, gemaakt }, await verkeerOntleed(bytes));
+    return kop.status === 404 ? { weg: true } : { j: kop.lijf || {} };
+  }
+  async function leesBestand(b) {
+    const pad = VERKEER_BASIS + 'log/' + b.profiel + '/' + b.nr + '.json';
+    const heeftLink = (x) => x && x.j && typeof x.j[VERKEER_LINK] === 'string' && x.j[VERKEER_LINK];
+    const met = !s.zonderSelect;
+    let k1 = await kenmerken(pad + (met ? VERKEER_KENMERKEN : ''));
+    if (met && k1 && !k1.weg && !heeftLink(k1)) { s.zonderSelect = true; k1 = await kenmerken(pad); }
+    if (!k1) return null;
+    if (k1.weg) return { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
+    const link = heeftLink(k1), grootte = Number.isSafeInteger(k1.j.size) && k1.j.size > 0 ? k1.j.size : 0;
+    const inhoud = link ? await vraag(link, 'bytes', true, grootte) : await vraag(pad + ':/content', 'bytes');
+    if (!inhoud || inhoud.status !== 200) return null;
+    return Object.assign({ profiel: b.profiel, nr: b.nr, gemaakt: Date.parse(k1.j.createdDateTime) }, await verkeerOntleed(inhoud.lijf));
   }
   async function ronde() {
     const gemeld = [], uit = (uitkomst) => Object.freeze({ uitkomst, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot });
