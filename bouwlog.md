@@ -3059,6 +3059,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   waarin dat niet genoeg was (er wacht niets: elke tik geweigerd; er staat een bestand klaar: klem). Daarna
   eenvoudiger gemaakt (akkoord eigenaar): het toestel zet de correctie zelf op 0, bij laden en bij een tik, en
   gaat verder op de eigen klok tot de volgende meting. Geen herstel nodig, er gaat niets opzij.
-- I2 (geen rem op herhaald herstel) en I3 (wat de regels voor de schil nog missen) zijn voor stap 5b; de kleine
-  punten staan nog open.
+- I2: besloten (besluit 24): de schil remt na het tweede herstel binnen een dag; te bouwen in stap 5b. I3 (wat
+  de regels voor de schil nog missen) en de kleine punten staan nog open.
 - Tests: opslag 47, schil 19. Mutanten: toestel 398, schil 96, allemaal gevangen.
