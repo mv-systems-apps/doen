@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor hoofdstuk AT van de regeltabel (versie 6.53): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor hoofdstuk AT van de regeltabel (versie 6.54): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -149,11 +149,15 @@ function verkeerMaak(keuze) {
       if (j === MISLUKT) return MISLUKT;
       if (j === erNiet) return erNiet;
     }
+    // versie 6.54, het tijdstip: is gemaakt geen eindig getal, dan is het lezen mislukt met reden storing; de inhoud wordt
+    // dan niet gevraagd (nagekeken na het eventuele tweede verzoek om de kenmerken)
+    const gemaakt = Date.parse(j.createdDateTime);
+    if (!Number.isFinite(gemaakt)) { meld('storing'); return MISLUKT; }
     const adres = adresVan(j), grootte = Number.isSafeInteger(j.size) && j.size > 0 ? j.size : 0;
     const inhoud = adres !== null ? await verzoekMet(() => download(adres, grootte), 'arrayBuffer') : await verzoek(pad + ':/content', 'arrayBuffer');
     if (inhoud === MISLUKT || inhoud.status !== 200) return MISLUKT;
     const o = await verkeerOntleed(inhoud.lijf);
-    return { profiel: b.profiel, nr: b.nr, gemaakt: Date.parse(j.createdDateTime), bestand: o.bestand, hashKlopt: o.hashKlopt };
+    return { profiel: b.profiel, nr: b.nr, gemaakt, bestand: o.bestand, hashKlopt: o.hashKlopt };
   }
 
   // AT7: één ronde

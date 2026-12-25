@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-hK1BCF5ctB8bbMiGKzJyDaEyUawqlanqWypLzFWIi6Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-+lRsf0jzkvkIvJJod/QLiUKnp80xccwmkkGhbdXLbCY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6291,10 +6291,13 @@ function verkeerMaak(keuze) {
     if (met && k1 && !k1.weg && !heeftLink(k1)) { s.zonderSelect = true; k1 = await kenmerken(pad); }
     if (!k1) return null;
     if (k1.weg) return { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
+    /* Zonder leesbaar tijdstip van aanmaken is het antwoord niet af: later opnieuw, in plaats van het bestand af te keuren. */
+    const gemaakt = Date.parse(k1.j.createdDateTime);
+    if (!Number.isFinite(gemaakt)) return mis('storing');
     const link = heeftLink(k1), grootte = Number.isSafeInteger(k1.j.size) && k1.j.size > 0 ? k1.j.size : 0;
     const inhoud = link ? await vraag(link, 'bytes', true, grootte) : await vraag(pad + ':/content', 'bytes');
     if (!inhoud || inhoud.status !== 200) return null;
-    return Object.assign({ profiel: b.profiel, nr: b.nr, gemaakt: Date.parse(k1.j.createdDateTime) }, await verkeerOntleed(inhoud.lijf));
+    return Object.assign({ profiel: b.profiel, nr: b.nr, gemaakt }, await verkeerOntleed(inhoud.lijf));
   }
   async function ronde() {
     const gemeld = [], uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot });

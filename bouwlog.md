@@ -3114,4 +3114,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - I3 van review 37 (keuze A): de uitkomst van een ronde noemt de reden van een mislukt verzoek: toegang (401,
   403), storing (een andere status) of netwerk (geen antwoord of niet te lezen); de zwaarste telt. Zo kan stap
   5b-2 bij "toegang" stoppen met proberen en om opnieuw aanmelden vragen.
-- Tests: verkeer 11 controles; mutanten 112, allemaal gevangen.
+- K2 van review 37 (keuze A): kenmerken zonder leesbaar tijdstip van aanmaken tellen als "lezen mislukt"
+  (reden storing); het toestel krijgt nooit een bestand zonder tijdstip. K1, K4 en K5 zijn dicht (zuiniger
+  ophalen; de nagebootste OneDrive kent nu verouderde inhoud, verzoeken die niet antwoorden en andere
+  statussen; de tekst van het ontwerp).
+- Tests: verkeer 11 controles; mutanten 115, allemaal gevangen.
