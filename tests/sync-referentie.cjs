@@ -2455,7 +2455,9 @@ function toestelVerstuurPlan(toestel, nu) {
   return alsUitkomst(() => {
     arBaas(toestel, 'toestelVerstuurPlan');
     if (!isGewoonObject(nu) || !isGeheel(nu.klok) || nu.klok < 0) throw fout('gebruik', 'toestelVerstuurPlan: geen klok');
-    const s = toestel.staat, teller = nr => '{"nr":' + nr + '}';
+    // versie 6.59: de tekst van de eigen wijzer is {"nr":<nr>,"t":<klok>} met de klok van deze aanroep: zo is de tekst bij
+    // elke schrijfactie anders en zet OneDrive er altijd een nieuw tijdstip bij; lezers kijken alleen naar nr
+    const s = toestel.staat, teller = nr => '{"nr":' + nr + ',"t":' + nu.klok + '}';
     // versie 6.40: het bevestigde nr is bestandNr, of bestandNr - 1 als het verzegelde bestand met dat nr apart staat
     const bevestigd = toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr;
     // versie 6.43: gestopt: het verzegelde bestand eerst onder de oude id proberen bij reden teller (zonder teller en

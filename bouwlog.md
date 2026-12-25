@@ -3158,3 +3158,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   de loopklok), of waarbij de klok terugging, telt wel als antwoord maar niet als meting. De grens is tien
   tellen en niet vijf: de aanmelding breekt een verzoek zelf al na tien tellen af, en met het midden is de fout
   hooguit vijf tellen. I3: een test kijkt nu welke tijd er in een verstuurd bestand staat.
+- I2 van review 38 (keuze A): opnieuw meten gebeurde door de teller nog eens te schrijven met dezelfde inhoud;
+  of OneDrive daar een nieuw tijdstip bij zet, is nooit gemeten. De teller draagt nu ook de klok van het toestel
+  ({"nr":5,"t":...}), zodat de inhoud elke keer anders is. Lezers kijken alleen naar het nr. Een wijziging in
+  het toestel (AR13), met een test en vier mutanten (toestel 406).

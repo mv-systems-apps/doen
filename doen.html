@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-yfSyDURlVIeMW3ewHXSb+482OQ77TTA1fVbCYxUFUOk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MTbKnVQ8rAAUwblGbdS66ElRPj33I+DqNxEzfwqJDlU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5562,7 +5562,9 @@ function toestelBevestigd(toestel) {
   toestelWachtlaag(t);
   return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, [['verzegeld', 'bestand']]) });
 }
-const toestelTeller = (nr) => JSON.stringify({ nr });
+/* De tekst van de eigen wijzer: het nr, en de klok van het toestel (`t`) zodat de inhoud bij elke schrijfactie anders
+   is en OneDrive er altijd een nieuw tijdstip bij zet (daar meet de schil de tijd mee). Lezers kijken alleen naar nr. */
+const toestelTeller = (nr, klok) => JSON.stringify({ nr, t: klok });
 /* Het hoogste eigen nr dat OneDrive zeker heeft: het bestand dat klaarstaat of apart ging is niet bevestigd. */
 function toestelBevestigdNr(t) { return Math.max(0, t.staat.bestandNr - (t.verzegeld || t.verzegeldApart ? 1 : 0)); }
 /* De volgende stap naar OneDrive (AR13), afgeleid uit wat er op het toestel staat. Verandert niets: zo komt elke
@@ -5573,7 +5575,7 @@ function toestelVerstuurPlan(toestel, nu) {
   /* Het hoogste nr dat OneDrive heeft. Een verzegeld bestand dat apart ging is nooit bevestigd: de teller noemt
      het niet, anders wachten lezers er voorgoed op. */
   const bevestigd = toestelBevestigdNr(t);
-  const teller = () => ({ stap: 'teller', nr: bevestigd, tekst: toestelTeller(bevestigd), etag: s.wijzerEtag });
+  const teller = () => ({ stap: 'teller', nr: bevestigd, tekst: toestelTeller(bevestigd, n.klok), etag: s.wijzerEtag });
   if (s.gestopt) {
     /* Gestopt (AR15). Het bestand dat klaarstond gaat bij de reden teller eerst nog onder de oude id, zonder
        wijzer: dan is bekend of het al op OneDrive staat. Daarna is de volgende stap een nieuwe id (AR16). */
@@ -5582,7 +5584,7 @@ function toestelVerstuurPlan(toestel, nu) {
     return Object.freeze({ stap: 'nieuweId', reden, nr: s.gestopt, oud: s.profiel, vanaf: toestelBevestigdNr(t) + 1 });
   }
   const klaar = t.verzegeld;
-  if (klaar) return Object.freeze({ stap: 'bestand', nr: klaar.nr, tekst: klaar.tekst, teller: toestelTeller(klaar.nr), etag: s.wijzerEtag });
+  if (klaar) return Object.freeze({ stap: 'bestand', nr: klaar.nr, tekst: klaar.tekst, teller: toestelTeller(klaar.nr, n.klok), etag: s.wijzerEtag });
   /* Staat er iets apart, dan herstelt de schil het toestel (AR17): een nieuwe id en alles opnieuw ophalen. */
   if (t.apart) return Object.freeze({ stap: 'herstel' });
   if (s.wijzerNr < bevestigd) return Object.freeze(teller());
