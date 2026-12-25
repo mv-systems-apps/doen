@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-zBU+/7k8yHyoG8SKGv0azZZcEvmSQwleK8DhiX8aEgs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IoEuakyZF7LlcLkaQDsGhvbyO50CvfFpw+KPn22pkew='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6043,6 +6043,10 @@ function schilHerstel(laad, keuze) {
     const lijst = inhoud.staat && Array.isArray(inhoud.staat.hersteld) ? inhoud.staat.hersteld : [];
     const eerder = lijst.filter((x) => Number.isSafeInteger(x) && x <= keuze.klok && x > keuze.klok - SCHIL_REM_MS);
     if (eerder.length >= SCHIL_REM_AANTAL && !keuze.toch) { klaar({ toestel: null, reden: 'rem', opzij: [] }); return; }
+    /* Wie herstelt, las het toestel eerder (keuze.gezien: de beurt en het venster van toen). Is dat intussen anders,
+       dan heeft een ander venster iets gedaan (misschien al hersteld): niets doen, de vrager kijkt opnieuw. */
+    const g = keuze.gezien, nu = inhoud.staat || {};
+    if (g && (nu.beurt !== g.beurt || nu.venster !== g.venster)) { klaar({ toestel: null, reden: 'bezig', opzij: [] }); return; }
     const z = keuze.zonderVerzegeld, v = inhoud.verzegeld;
     if (z && !(v && v.nr === z.nr && v.tekst === z.tekst)) { klaar({ toestel: null, reden: 'bezig', opzij: [] }); return; }
     const u = laad(z ? Object.assign({}, inhoud, { verzegeld: null }) : inhoud);
@@ -6151,7 +6155,7 @@ function schilVenster(keuze) {
     return v.komt;
   }
   /* Herstel (AR17): het toestel begint opnieuw onder een nieuwe id en neemt zijn onverstuurde werk mee; dit venster
-     wordt de baas. keuze: { profiel, klok, toch, zonderVerzegeld } (zie schilHerstel). Geeft { toestel, reden, opzij }:
+     wordt de baas. keuze: { profiel, klok, toch, zonderVerzegeld, gezien } (zie schilHerstel). Geeft { toestel, reden, opzij }:
      of het gelukt is, anders waarom niet ('rem', 'bezig': er loopt een overname of er wacht nog schrijfwerk,
      'opslag': de opslag gaf een fout, of de reden van het toestel), en hoeveel er opzij ging. */
   function herstel(keuze) {
@@ -6162,7 +6166,7 @@ function schilVenster(keuze) {
     v.komt = (async () => {
       try {
         const eigen = kenmerk(), laad = (inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: h.profiel, venster: eigen, herstel: true, klok: h.klok });
-        const u = await schilHerstel(laad, { klok: h.klok, toch: h.toch === true, zonderVerzegeld: h.zonderVerzegeld || null });
+        const u = await schilHerstel(laad, { klok: h.klok, toch: h.toch === true, zonderVerzegeld: h.zonderVerzegeld || null, gezien: h.gezien || null });
         if (!u.toestel) { uit = nee(u.reden); if (u.reden === 'rem') meld('rem'); return false; }
         Object.assign(v, { toestel: u.toestel, kenmerk: eigen, baas: true, rij: [], nietTeLezen: false });
         hersteld();
@@ -6289,7 +6293,7 @@ function verkeerMaak(keuze) {
   /* Wat ontbreekt, zou anders stil als "geen netwerk" tellen: meteen een fout bij het maken. */
   const functie = (x) => typeof x === 'function', v = k.venster || {};
   const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat, ST.toestelNieuweId];
-  const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees].concat(vanToestel).every(functie);
+  const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.naarVoren].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '' };
@@ -6623,7 +6627,8 @@ function verkeerMaak(keuze) {
       /* Het bestand staat er, maar na een gat: geen lezer komt er ooit; dan gaat het toch opzij. */
       if (zonder && klaar.nr > o.aaneen) zonder = false;
     }
-    const u = await k.venster.herstel({ profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder ? { nr: klaar.nr, tekst: klaar.tekst } : null });
+    const toen = inhoud.staat || {}, gezien = { beurt: toen.beurt, venster: toen.venster };
+    const u = await k.venster.herstel({ profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder ? { nr: klaar.nr, tekst: klaar.tekst } : null, gezien });
     if (!u.toestel) { if (u.reden === 'rem') return 'rem'; s.reden = u.reden === 'opslag' || u.reden === 'bezig' ? 'opslag' : 'toestel'; return 'mislukt'; }
     /* Een nieuw begin: alles opnieuw lezen, en eerst opnieuw meten. */
     s.allesGelezen = false; s.meting = null; s.toch = false; s.wijzer = '';
@@ -6683,9 +6688,12 @@ function verkeerMaak(keuze) {
   /* Herstel op verzoek: als het toestel niet te lezen is (het venster kon het niet laden), of als het toestel er
      zelf om vraagt (dan met `toch` na de rem). Is er niets te herstellen: 'niets'. */
   const herstelRonde = (toch) => inDeRij('herstel', async () => {
-    const uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, wachtTot: s.wachtTot }), st = k.venster.staat();
+    const uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, wachtTot: s.wachtTot });
     s.reden = '';
     if (nu() < s.wachtTot) return uit('wacht');
+    /* Niet te lezen: eerst opnieuw laden. Een ander venster kan het toestel intussen al hersteld hebben. */
+    if (k.venster.staat().nietTeLezen) await k.venster.naarVoren();
+    const st = k.venster.staat();
     if (!st.nietTeLezen) {
       if (!st.baas) return uit('baas');
       if (!await k.venster.bewaard() || !k.venster.staat().baas) return uit('baas');

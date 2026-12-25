@@ -3323,3 +3323,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   intussen een nieuw bestand klaar, dan was dat item nergens meer. Het herstel krijgt nu het nr en de tekst
   van het bestand mee; staat er iets anders klaar, dan gebeurt er niets (bezig) en volgt later een nieuwe
   poging. Regeltabel 6.78 (AX1, AX3); referentie-ci. De overige punten worden nog voorgelegd.
+- Review 40 I1 (keuze A): twee vensters herstelden allebei (twee nieuwe ids, en de rem stond er daarna
+  onterecht op). Een venster dat niet te lezen is laadt nu eerst opnieuw voordat het herstelt, en het herstel
+  krijgt mee wat de vrager zag (de beurt en het venster): is dat in de transactie anders, dan gebeurt er
+  niets. Regeltabel 6.79 (AX1, AX2, AX3); referentie-cj.

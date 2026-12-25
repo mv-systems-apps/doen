@@ -60,7 +60,7 @@ function verkeerMaak(keuze) {
   if (!heeft(keuze)) throw new Error('syncverkeer: geen keuze');
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
-  for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
+  for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees', 'naarVoren']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
   for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
@@ -360,7 +360,7 @@ function verkeerMaak(keuze) {
       if (staatEr && nrBestand > g.aaneen) staatEr = false; // het staat er, maar niet aaneen: telt als staat er niet
     }
     // 5. het venster herstelt
-    const u = await venster.herstel({ profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null }); // 6.78: { nr, tekst } van het bestand als het er staat, anders null
+    const u = await venster.herstel({ profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null, gezien: { beurt: isObject(st) ? st.beurt : undefined, venster: isObject(st) ? st.venster : undefined } }); // 6.79: gezien uit de staat van stap 1 // 6.78: { nr, tekst } van het bestand als het er staat, anders null
     if (!isObject(u) || u.toestel !== true) {
       if (isObject(u) && u.reden === 'rem') return 'rem';
       reden = isObject(u) && (u.reden === 'opslag' || u.reden === 'bezig') ? 'opslag' : 'toestel';
@@ -377,7 +377,10 @@ function verkeerMaak(keuze) {
     const baas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } };
     const wachten = () => nu() < wachtTot;
     if (wachten()) return eind('wacht');
-    let onleesbaar = false; try { onleesbaar = venster.staat().nietTeLezen === true; } catch (e) { onleesbaar = false; }
+    const nietTeLezen = () => { try { return venster.staat().nietTeLezen === true; } catch (e) { return false; } };
+    // 6.79: een venster dat niet te lezen is laadt eerst opnieuw (een ander venster kan het toestel al hersteld hebben)
+    if (nietTeLezen()) await venster.naarVoren();
+    const onleesbaar = nietTeLezen();
     if (!onleesbaar) {
       if (!baas()) return eind('baas');
       let bewaard = false; try { bewaard = (await venster.bewaard()) === true; } catch (e) { bewaard = false; }
