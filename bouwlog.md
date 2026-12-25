@@ -3355,3 +3355,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Getest met een rooktest tegen een nagebootste OneDrive en pagina (proef2-rooktest.cjs in de ontwerpmap): elke
   meting loopt, Kopiëren en Opruimen werken. De knop "A5 · Wachten" (twee minuten kijken) is alleen nagelezen,
   niet gedraaid. Tegen de echte OneDrive is nog niets gedraaid: dat is de proef zelf.
+
+## 18kq — proef.html: twee fouten van de proefpagina zelf, na de eerste uitslag van de laptop (25 dec)
+
+- Eerste uitslag (laptop): A2, A4, A5 en A6 zoals gehoopt. A3: de link ontbreekt bij de vraag die de nieuwe sync
+  stelt ($select met tijd, grootte en link) en komt wel zonder $select; dat vraagt een ontwerpkeuze. A1 gaf geen
+  uitslag door een fout van de pagina.
+- Fout 1: bij A1 las de pagina een gelukt antwoord twee keer en stopte. Dat het antwoord gelukt was (200 bij het
+  lezen van een weggegooid bestand na een schrijfactie met voorwaarde) is zelf een aanwijzing; de nieuwe meting
+  moet het laten zien. De rooktest gaf nagebootste antwoorden die wel twee keer te lezen waren en ving dit dus
+  niet; hij werkt nu met echte antwoorden en kent een OneDrive die het bestand toch aanmaakt (faalt op de oude
+  pagina).
+- Fout 2: het vooraf maken van de map gaf 400; dat is weggehaald, een bestand schrijven maakt de map zelf aan.
+- A3 vraagt elke vorm nu drie keer en kent een vijfde vorm (link vooraan), omdat twee vormen elkaar tegenspraken.

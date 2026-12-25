@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-egyC6QCRTXN+TijW/9rYfZ13b32DcAD/bBGJbeDKSWw='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jFsXIPMT9VMtoG/qbgkDz70+RnRD7CYSUoE4w0+CEkI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,14 +87,6 @@ async function g(methode, pad, o = {}) {
 }
 const inhoudPad = (naam, hoe) => MAP + '/' + naam + ':/content' + (hoe ? '?@microsoft.graph.conflictBehavior=' + hoe : '');
 const maken = (naam, tekst, o) => g('PUT', inhoudPad(naam, 'fail'), Object.assign({ tekst }, o));
-const lezen = async (naam) => { const r = await g('GET', inhoudPad(naam)); return r.status === 200 ? r.text() : '(' + r.status + ')'; };
-async function mapMaken() {
-  const r = await g('POST', '/me/drive/special/approot/children', { tekst: JSON.stringify({ name: 'proef2', folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }), kop: { 'Content-Type': 'application/json' } });
-  if (r.status === 201 || r.status === 409) { regels.delete(0); return; }
-  /* Niet gelukt: melden wat OneDrive zei en toch doorgaan; een PUT op een pad maakt de map zelf aan. */
-  const j = await r.json().catch(() => ({})), f = j.error || {};
-  zet(0, 'De map proef2/ vooraf maken', 'anders', 'status ' + (r.status || r.fout) + (f.code ? ', ' + f.code : '') + (f.message ? ': ' + String(f.message).slice(0, 160) : '') + ' · de metingen gaan door');
-}
 
 /* == De uitslag op het scherm == */
 function zet(nr, naam, uitslag, detail) {
@@ -115,7 +107,8 @@ function alsTekst() {
 }
 
 /* == De metingen (deel A) == */
-const foutcode = async (r) => { if (!r || !r.status) return String(r && r.fout || 'geen antwoord'); const j = await r.clone().json().catch(() => ({})), f = j.error || {}; return r.status + (f.code ? ' ' + f.code : ''); };
+/* Alleen bij een fout staat er een code in het antwoord; een gelukt antwoord kan al gelezen zijn. */
+const foutcode = async (r) => { if (!r || !r.status) return String(r && r.fout || 'geen antwoord'); if (r.status < 400 || r.bodyUsed) return String(r.status); const j = await r.json().catch(() => ({})), f = j.error || {}; return r.status + (f.code ? ' ' + f.code : ''); };
 const kenmerk = async (naam, velden) => { const r = await g('GET', MAP + '/' + naam + (velden ? '?$select=' + velden : '')); return { r, j: r.status === 200 ? await r.json().catch(() => ({})) : {} }; };
 const schrijf = (naam, tekst, etag) => g('PUT', MAP + '/' + naam + ':/content', { tekst, kop: etag === undefined ? {} : { 'If-Match': etag } });
 const lijst = async (map) => { const r = await g('GET', MAP + (map ? '/' + map : '') + ':/children?$select=name&$top=200'); return { r, namen: r.status === 200 ? ((await r.json().catch(() => ({}))).value || []).map((x) => x.name) : null }; };
@@ -141,15 +134,15 @@ async function a2() {
   zet(2, 'A2 · Het tijdstip van een bestand bij overschrijven', oordeel(anders > 2000 && zelfde > 2000 && !!j2.lastModifiedDateTime),
     'maken ' + m.status + ', tijd in het antwoord ' + (j1.lastModifiedDateTime ? 'ja' : 'nee') + ' (verschil met dit toestel ' + sec(ms(j1.lastModifiedDateTime) - (t0 + t1) / 2) + ') · andere inhoud na 3 s: ' + o.status + ', tijd ' + sec(anders) + ' verder (verschil ' + sec(ms(j2.lastModifiedDateTime) - (t2 + t3) / 2) + ') · zelfde inhoud na 3 s: ' + z.status + ', tijd ' + sec(zelfde) + ' verder · gemaakt blijft ' + (k.createdDateTime === j1.createdDateTime ? 'gelijk' : 'niet gelijk') + ' · eTag verandert bij zelfde inhoud: ' + (j3.eTag !== j2.eTag ? 'ja' : 'nee'));
 }
-/* A3. De downloadlink. */
+/* A3. De downloadlink: elke vorm van de vraag drie keer, want het antwoord kan per keer verschillen. */
 async function a3() {
   const naam = 'a3-' + RUN + '.txt'; await maken(naam, 'x'.repeat(500));
-  const L = '@microsoft.graph.downloadUrl', met = await kenmerk(naam, 'createdDateTime,size,' + L), kaal = await kenmerk(naam, ''), alleen = await kenmerk(naam, L), id = await kenmerk(naam, 'id,' + L);
-  const link = kaal.j[L] || met.j[L] || alleen.j[L] || id.j[L] || '';
+  const L = '@microsoft.graph.downloadUrl', vormen = [['tijd, grootte en link', 'createdDateTime,size,' + L], ['geen $select', ''], ['alleen de link', L], ['id en link', 'id,' + L], ['link vooraan', L + ',createdDateTime,size']];
+  let link = ''; const uit = [];
+  for (const [wat, velden] of vormen) { let n = 0, anders = ''; for (let i = 0; i < 3; i++) { const k = await kenmerk(naam, velden); if (k.r.status !== 200) anders = ' (status ' + k.r.status + ')'; else if (k.j[L]) { n++; link = k.j[L]; } } uit.push(wat + ': ' + n + ' van 3' + anders); }
   let zonder = '(geen link)', host = '';
   if (link) { const r = await g('GET', link, { zonderToken: true }); zonder = String(r.status || r.fout); try { host = new URL(link).host.replace(/^[^.]*\./, '*.'); } catch (e) { host = '?'; } }
-  const heeft = (x) => (x.r.status === 200 ? (x.j[L] ? 'ja' : 'nee') : 'status ' + x.r.status);
-  zet(3, 'A3 · De downloadlink', oordeel(!!kaal.j[L]), 'met $select (tijd, grootte, link): ' + heeft(met) + ' · zonder $select: ' + heeft(kaal) + ' · $select alleen de link: ' + heeft(alleen) + ' · $select id en link: ' + heeft(id) + ' · ophalen via de link zonder aanmelding: ' + zonder + (host ? ' (' + host + ')' : ''));
+  zet(3, 'A3 · De downloadlink', oordeel(/^tijd, grootte en link: 3 van 3$/.test(uit[0])), uit.join(' · ') + ' · ophalen via de link zonder aanmelding: ' + zonder + (host ? ' (' + host + ')' : ''));
 }
 /* A4. De lijst van een map die niet bestaat, en van een lege map. */
 async function a4() {
@@ -220,7 +213,7 @@ const knoppen = (aan) => { for (const id of KNOPPEN) $(id).disabled = !aan; };
 const klaarTekst = () => 'Klaar. ' + teller.verzoeken + ' verzoeken, ' + teller.geremd + ' keer geremd.';
 async function doe(werk) {
   knoppen(false);
-  try { await mapMaken(); await werk(); $('status').textContent = klaarTekst(); }
+  try { await werk(); $('status').textContent = klaarTekst(); }
   catch (e) { $('status').textContent = 'Gestopt: ' + String(e && e.message || e); }
   finally { knoppen(true); }
 }
