@@ -3173,3 +3173,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   die niet schrijft staan als eisen in onedrive-deel5.md (11.8); drie gaten in de tests gedicht (precies twee
   tellen sprong; 409 en 412 bij lezen; een schrijfverzoek vraagt geen verse inhoud). K5 was al rechtgezet.
   Daarmee is review 38 afgehandeld. Mutanten verkeer 230.
+
+## 18kk — 1352969-005: de tijdsgrens voor een ingepakt bestand (25 dec)
+- Gevonden bij review 38 (K3) en bevestigd door de eigenaar: de tijdsgrens van een verzoek groeide bij het
+  versturen alleen mee met een lijf van tekst (tien tellen plus een tel per 25 kB). Een ingepakt bestand is een
+  lijf van bytes en kreeg altijd tien tellen, hoe groot ook; dat zat ook al in de bestaande sync. metGrens telt
+  nu ook de lengte van een lijf van bytes. Een verzoek krijgt hierdoor alleen meer tijd, nooit minder.
+- Een test die de grens nakijkt voor tekst, bytes, geen lijf en een download (in verkeer-tests.cjs, omdat die
+  reeks op antwoorden kan wachten), en vier mutanten (verkeer 234).

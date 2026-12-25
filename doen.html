@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-t1gyTlkcsrEYutkEEp2WxHEiKzeYOVg8OZ/NbXzp/AM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-LNqC1VRCiBEMSDS9fxuHc2MSRC1Gn/tUa5n4GD3IQxs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352969-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352969-005</div>
   </section>
 </main>
 
@@ -6908,8 +6908,10 @@ function geenVerbinding(e) {
 }
 async function metGrens(url, init, grootte) {
   const ac = new AbortController();
-  /* grootte: de verwachte grootte bij downloaden (bytes); bij uploaden de lengte van de inhoud. */
-  const body = grootte || (init && typeof init.body === 'string' ? init.body.length : 0);
+  /* grootte: de verwachte grootte bij downloaden (bytes); bij uploaden de lengte van de inhoud: van tekst, en ook
+     van een lijf van bytes (een ingepakt bestand), dat anders altijd maar tien tellen kreeg. */
+  const lijf = init && init.body, lengte = typeof lijf === 'string' ? lijf.length : lijf && Number.isSafeInteger(lijf.byteLength) ? lijf.byteLength : 0;
+  const body = grootte || lengte;
   let klok = setTimeout(() => ac.abort(), GRENS + Math.ceil(body / 25000) * 1000);
   let res;
   try {
