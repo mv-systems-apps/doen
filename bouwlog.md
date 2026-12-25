@@ -3165,3 +3165,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - K1 van review 38 (keuze A): na twaalf stappen heette een ronde mislukt terwijl er niets mislukte (wie vlot
   doortikt, haalt de grens na vier bestanden). Nu heet dat verder: het ritme gaat er meteen op door. Met een
   test op de grens zelf. Mutanten verkeer 223.
+- K2 van review 38 (keuze A): is de eigen wijzer van OneDrive verdwenen, dan mislukte elke ronde zonder reden.
+  De module herkent het nu en geeft de reden wijzer (een intern woord; wat de gebruiker ziet is stap D). De
+  uitweg zelf hoort bij herstel in stap 5b-3. Wat het echte OneDrive antwoordt op een schrijfactie met
+  voorwaarde naar een bestand dat er niet is, staat op de lijst voor de proefpagina. Mutanten verkeer 227.

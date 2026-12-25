@@ -1,5 +1,5 @@
 'use strict';
-// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.60): het verkeer met OneDrive, stap 5b-1.
+// Referentie voor de hoofdstukken AT en AU van de regeltabel (versie 6.61): het verkeer met OneDrive, stap 5b-1.
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
@@ -225,9 +225,9 @@ function verkeerMaak(keuze) {
     return Object.assign({ uitkomst: 'gemaakt' }, metingUit(a).velden);
   }
   // AU3: de eigen wijzer schrijven
-  let traagNu = false;
+  let traagNu = false, wijzerWeg = false;
   async function schrijfWijzer(p, plan) {
-    traagNu = false;
+    traagNu = false; wijzerWeg = false;
     const W = B + 'wijzer/' + p + '.json:/content', headers = { 'Content-Type': 'application/json' };
     const metEtag = isTekst(plan.etag) && plan.etag !== '';
     if (metEtag) headers['If-Match'] = plan.etag;
@@ -239,7 +239,10 @@ function verkeerMaak(keuze) {
     if (gelukt && isTekst(j.eTag)) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: j.eTag }, m);
     // 409, 412, of gelukt zonder eTag: de eigen wijzer lezen: eerst zijn eTag, dan de wijzer zelf zoals AT4 met die eTag
     const k = await verzoek(B + 'wijzer/' + p + '.json?$select=eTag', 'json');
-    if (k === MISLUKT || k.status === 404 || k.lijf === null || k.lijf === undefined || !isTekst(k.lijf.eTag)) return { uitkomst: 'mislukt' };
+    // versie 6.61: geeft het opvragen van de eTag 404, dan is de eigen wijzer van OneDrive verdwenen: mislukt, en de
+    // verstuurronde eindigt met reden wijzer
+    if (k !== MISLUKT && k.status === 404) { wijzerWeg = true; return { uitkomst: 'mislukt' }; }
+    if (k === MISLUKT || k.lijf === null || k.lijf === undefined || !isTekst(k.lijf.eTag)) return { uitkomst: 'mislukt' };
     const w = await leesWijzer(p, [{ naam: p + '.json', etag: k.lijf.eTag }]);
     if (w === MISLUKT) return { uitkomst: 'mislukt' };
     if (gelukt && isObject(w.ruw) && w.ruw.nr === plan.nr) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: w.etag }, m);
@@ -278,7 +281,7 @@ function verkeerMaak(keuze) {
       const uit = plan.stap === 'bestand' ? await maakBestand(p, plan) : await schrijfWijzer(p, plan);
       const antwoord = Object.assign(plan.stap === 'bestand' ? { soort: 'bestand', profiel: p, nr: plan.nr } : { soort: 'teller', profiel: p }, uit);
       try { await venster.doe(tt => toestel.toestelVerstuurd(tt, antwoord)); } catch (e) { if (!baas()) return eind('baas'); throw e; }
-      if (uit.uitkomst === 'mislukt') return eind(wachten() ? 'wacht' : 'mislukt');
+      if (uit.uitkomst === 'mislukt') { if (plan.stap === 'teller' && wijzerWeg) reden = 'wijzer'; /* de reden vervangt wat er stond, zoals klok */ return eind(wachten() ? 'wacht' : 'mislukt'); }
       // een teller met uitkomst gezet waarna de meting niet vers is: mislukt, met reden netwerk als het antwoord traag was
       // en anders storing (OneDrive gaf geen tijd; niet blijven schrijven)
       if (plan.stap === 'teller' && uit.uitkomst === 'gezet' && !isVers()) { meld(traagNu ? 'netwerk' : 'storing'); return eind('mislukt'); }

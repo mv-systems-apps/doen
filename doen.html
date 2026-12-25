@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-+MXuYHY/hUop4SdemtVVjTg24k5KoIBrqMOqL3JVADk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-t1gyTlkcsrEYutkEEp2WxHEiKzeYOVg8OZ/NbXzp/AM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6390,6 +6390,8 @@ function verkeerMaak(keuze) {
     const gezet = a.status === 200 && a.lijf && typeof a.lijf.eTag === 'string';
     if (gezet) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: a.lijf.eTag }, gemeten(a));
     const k1 = await vraag(pad + '?$select=eTag', 'json');
+    /* De eigen wijzer is er niet meer (de map is opgeruimd): opnieuw proberen helpt niet; de uitweg is herstel (stap 5b-3). */
+    if (k1 && k1.status === 404) return { uitkomst: 'mislukt', wijzerWeg: true };
     if (!k1 || k1.status !== 200 || !k1.lijf || typeof k1.lijf.eTag !== 'string') return { uitkomst: 'mislukt' };
     const w = await leesWijzer(profiel, k1.lijf.eTag);
     if (!w) return { uitkomst: 'mislukt' };
@@ -6433,11 +6435,12 @@ function verkeerMaak(keuze) {
         continue;
       }
       const antwoord = plan.stap === 'bestand' ? await maakBestand(profiel, plan) : await schrijfTeller(profiel, plan);
-      const traag = antwoord.traag;
-      delete antwoord.traag;
+      const traag = antwoord.traag, wijzerWeg = antwoord.wijzerWeg;
+      delete antwoord.traag; delete antwoord.wijzerWeg;
       if (Number.isFinite(antwoord.tijdOneDrive)) s.meting = { klok: nu(), loop: loop() };
       const vol = Object.assign({ soort: plan.stap, profiel }, plan.stap === 'bestand' ? { nr: plan.nr } : {}, antwoord);
       try { k.venster.doe((t) => ST.toestelVerstuurd(t, vol)); } catch (e) { if (!baas()) return uit('baas'); throw e; }
+      if (wijzerWeg) s.reden = 'wijzer';
       if (antwoord.uitkomst === 'mislukt') return uit(nu() < s.wachtTot ? 'wacht' : 'mislukt');
       /* De teller is gezet maar het antwoord gaf geen meting (het was te traag, of OneDrive gaf geen tijd), en er
          is nog steeds geen verse: stoppen, in plaats van de teller te blijven schrijven. */
