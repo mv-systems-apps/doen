@@ -3185,3 +3185,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   reparatie van K1: na twaalf stappen heette de ronde altijd verder, ook als hij niets opschoot (de teller
   telkens geweigerd); het ritme zou dan zonder pauze blijven vragen. Nu alleen verder als er in de ronde een
   bestand is aangekomen, anders mislukt. Met een test op dat geval. Mutanten verkeer 236.
+- K1 tot K3 van de nacontrole (keuze A): voor stap 5b-3 genoteerd dat de reden wijzer ook na één losse 404
+  komt (pas herstellen als het bevestigd is); AR18 noemt dat een tik uit de tweede helft van een meetverzoek
+  de klok van het midden krijgt; een test op precies tien tellen op de loopklok; de titel van onedrive-deel5.md.
+  Daarmee is de nacontrole van review 38 afgehandeld. Mutanten verkeer 237.
