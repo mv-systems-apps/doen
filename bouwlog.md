@@ -3253,3 +3253,24 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   geweigerd wordt, telde als verdwenen en legde het versturen stil. Dat geldt nu alleen nog voor een wijzer
   die er al was; anders is het een gewone mislukte poging en lukt de volgende ronde. Regeltabel 6.70 (AU);
   referentie-ca. Mutanten verkeer 404.
+
+## 18km — 1352969-007: verder onder een nieuwe id (OneDrive stap 5b-3, deel 1) (25 dec)
+
+- Ontwerp: onedrive-deel5.md hoofdstuk 13, acht keuzes besloten (alle A). Stap 5b-3 gaat in drie delen: de
+  dubbelganger (dit deel), de beschadigde opslag, het verdwenen briefje.
+- Is het toestel gestopt omdat er een dubbelganger onder zijn id schrijft, dan handelt de verstuurronde dat
+  nu zelf af (regeltabel AW, versie 6.72): de wijzer van de oude id lezen, de lijst van zijn logbestanden
+  opvragen (nieuw verzoek, met vervolgpagina's), de wijzer goedzetten op het hoogste nr dat er zonder gaten
+  staat (hoger of lager, alleen als hij sinds het lezen niet veranderd is), en dan pas het toestel laten
+  wisselen naar een nieuwe id. Daarna gaat het werk in dezelfde ronde onder de nieuwe id weg.
+- Lukt een stap niet (geen internet, de wijzer veranderde intussen, de gekozen id kan niet), dan verandert er
+  niets en probeert een volgende ronde het opnieuw met de gewone oplopende wachttijd.
+- De nieuwe id: acht tekens uit a tot z en 1 tot 9 uit de toevalsbron van de browser; een test geeft zijn
+  eigen keuze mee. De lijst van wijzers en van een logmap delen nu één functie (lijstVan).
+- Tests: twee nieuwe controles in verkeer-tests.cjs (29): elke regel van de wissel met elk einde, en twee
+  toestellen onder dezelfde id met een derde dat alles ophaalt. De module en de nagebouwde referentie
+  (referentie-cc) geven op alle controles hetzelfde. Mutanten verkeer 444, de nieuwe alle gevangen.
+- Weggehaald in plaats van getest: een toets op de status die nooit iets anders dan 200 of 404 kan zijn, en
+  de toets of het nr van de wijzer een getal is (alles wat niet gelijk is, wordt toch geschreven).
+- Bekend en besloten (keuze 3): bij een gat gaat de wijzer van de oude id omlaag (hij zegt 5, er staan 1, 2,
+  3 en 5: hij wordt 3); wat na het gat staat lezen andere toestellen dan niet.

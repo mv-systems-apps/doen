@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-aDLTnqai/xeSv2QjHcuMsOnfNkWCLFNFoyu1hJ2vyqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rJDv9Ucy1RhVjcPdsDuOrNTJqaLSRhBhsDK65RvO8lU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352969-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352969-007</div>
   </section>
 </main>
 
@@ -6223,7 +6223,7 @@ function verkeerMaak(keuze) {
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
   /* Wat ontbreekt, zou anders stil als "geen netwerk" tellen: meteen een fout bij het maken. */
   const functie = (x) => typeof x === 'function', v = k.venster || {};
-  const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat];
+  const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat, ST.toestelNieuweId];
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null }, bezig: 0, wachtTot: 0, allesGelezen: false, zonderSelect: false,
@@ -6277,23 +6277,31 @@ function verkeerMaak(keuze) {
     await Promise.all(Array.from({ length: Math.min(VERKEER_TEGELIJK, rij.length) }, werker));
     return uit;
   }
-  /* De lijst van wijzers, alle pagina's: een rij { naam, etag }, of null als hij niet compleet is. Bestaat de map
-     nog niet, dan is de lijst leeg. */
-  async function lijstWijzers() {
+  /* De inhoud van een map, alle pagina's: een rij van wat `neem(x)` van elk bestand maakt (null telt niet), of null
+     als de lijst niet compleet is. Bestaat de map nog niet, dan is de lijst leeg. */
+  async function lijstVan(map, velden, neem) {
     const lijst = [];
-    let pad = VERKEER_BASIS + 'wijzer:/children?$select=name,eTag&$top=200';
+    let pad = VERKEER_BASIS + map + ':/children?$select=' + velden + '&$top=200';
     for (let pagina = 0; pagina < VERKEER_PAGINAS; pagina++) {
       const antwoord = await vraag(pad, 'json');
       if (!antwoord) return null;
       if (antwoord.status === 404) return pagina ? null : lijst;
       const j = antwoord.lijf;
       if (!j || !Array.isArray(j.value)) return null;
-      for (const x of j.value) if (x && typeof x.name === 'string' && typeof x.eTag === 'string') lijst.push({ naam: x.name, etag: x.eTag });
+      for (const x of j.value) { const e = x && typeof x.name === 'string' ? neem(x) : null; if (e !== null) lijst.push(e); }
       pad = j['@odata.nextLink'];
       if (pad === undefined || pad === null) return lijst;
       if (typeof pad !== 'string' || !pad) return null;
     }
     return null;
+  }
+  /* De lijst van wijzers: een rij { naam, etag }. */
+  const lijstWijzers = () => lijstVan('wijzer', 'name,eTag', (x) => (typeof x.eTag === 'string' ? { naam: x.name, etag: x.eTag } : null));
+  /* De nrs van de logbestanden van één profiel (een Set), of null. */
+  async function lijstLog(profiel) {
+    const nr = (x) => { const m = /^([1-9][0-9]*)\.json$/.exec(x.name), n = m ? +m[1] : 0; return Number.isSafeInteger(n) && n > 0 ? n : null; };
+    const nrs = await lijstVan('log/' + profiel, 'name', nr);
+    return nrs && new Set(nrs);
   }
   /* Eén wijzer: { profiel, etag, ruw } met de eTag uit de lijst (de lijst is van vóór deze lezing, dus nooit
      nieuwer dan wat hier gelezen wordt), of null als het deze ronde niet lukte. */
@@ -6440,6 +6448,52 @@ function verkeerMaak(keuze) {
   }
   /* De verstuurronde: het toestel zegt wat de volgende stap is, tot er niets meer te doen is. Eén verzoek
      tegelijk; het plan wordt pas gevraagd als alles op het toestel bewaard is. */
+  /* Een nieuwe id: acht tekens zoals de kern ze kent (zonder de nul, dan mag elk teken op elke plek), uit de
+     toevalsbron van de browser. Bytes vanaf 245 tellen niet, zodat elk teken even vaak voorkomt. */
+  const kiesProfiel = k.profiel || (() => {
+    const tekens = 'abcdefghijklmnopqrstuvwxyz123456789', b = crypto.getRandomValues(new Uint8Array(32));
+    let p = '';
+    for (let i = 0; i < b.length && p.length < 8; i++) if (b[i] < 245) p += tekens[b[i] % 35];
+    return p;
+  });
+  /* Verder onder een nieuwe id (het toestel is gestopt: er schrijft een dubbelganger onder deze id, AR16). Eerst
+     kijken wat er van de oude id op OneDrive staat en zijn wijzer goedzetten op het hoogste nr dat er zonder gaten
+     staat (hoger of lager; alleen als de wijzer sinds het lezen niet veranderd is), zodat andere toestellen alles
+     van de oude id lezen. Pas als dat gelukt is wisselt het toestel, in één keer. Lukt een stap niet, dan blijft
+     alles zoals het was en probeert een volgende ronde het opnieuw. Geeft '' of het einde van de ronde. */
+  async function wissel(plan) {
+    const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
+    const oud = plan.oud, k1 = await vraag(VERKEER_BASIS + 'wijzer/' + oud + '.json?$select=eTag', 'json');
+    if (!k1) return mis();
+    let etag = '', nr = -1;
+    if (k1.status !== 404) {
+      if (!k1.lijf || typeof k1.lijf.eTag !== 'string') return mis();
+      const w = await leesWijzer(oud, k1.lijf.eTag);
+      if (!w) return mis();
+      etag = w.etag;
+      /* Een nr dat geen nr is, is nooit gelijk aan wat er hoort te staan: de wijzer wordt dan geschreven. */
+      if (w.ruw) nr = w.ruw.nr;
+    }
+    const nrs = await lijstLog(oud);
+    if (!nrs) return mis();
+    let aaneen = plan.vanaf - 1, hoogste = 0;
+    while (nrs.has(aaneen + 1)) aaneen++;
+    for (const n of nrs) hoogste = Math.max(hoogste, n);
+    /* Geen wijzer en niets om te noemen: er hoeft er geen te komen. */
+    if (nr !== aaneen && (etag || aaneen > 0)) {
+      const a = await schrijfTeller(oud, { nr: aaneen, tekst: JSON.stringify({ nr: aaneen, t: nu() }), etag });
+      if (a.uitkomst !== 'gezet') return mis();
+      etag = a.etag;
+    }
+    if (!k.venster.staat().baas) return 'baas';
+    /* Kan de gekozen id niet (hij bestaat al), dan kiest een volgende ronde een andere. */
+    try { k.venster.doe((t) => ST.toestelNieuweId(t, { profiel: kiesProfiel(), hoogste, etag })); } catch (e) {
+      if (!k.venster.staat().baas) return 'baas';
+      if (e && e.soort === 'gebruik') return mis();
+      throw e;
+    }
+    return '';
+  }
   async function stuurRonde() {
     const uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, wachtTot: s.wachtTot });
     const toestel = () => k.venster.staat().toestel, baas = () => k.venster.staat().baas;
@@ -6454,7 +6508,8 @@ function verkeerMaak(keuze) {
       if (!await k.venster.bewaard() || !baas()) return uit('baas');
       const plan = ST.toestelVerstuurPlan(toestel(), { klok: nu(), vers: vers() }), profiel = ST.toestelStaat(toestel()).profiel;
       if (plan.stap === 'niets') return uit('klaar');
-      if (plan.stap === 'nieuweId' || plan.stap === 'herstel') return uit(plan.stap);
+      if (plan.stap === 'herstel') return uit(plan.stap);
+      if (plan.stap === 'nieuweId') { const einde = await wissel(plan); if (einde) return uit(einde); continue; }
       if (plan.stap === 'samenstel') {
         let u;
         /* Weigert het toestel de tijd, dan is de meting niet goed: één keer opnieuw meten, daarna opgeven. */

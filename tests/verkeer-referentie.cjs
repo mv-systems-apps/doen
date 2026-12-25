@@ -61,11 +61,14 @@ function verkeerMaak(keuze) {
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
   for (const n of ['staat', 'doe', 'bewaard', 'stelSamen']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
-  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
+  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
   if (keuze.wekker !== undefined && !isF(keuze.wekker)) mis('keuze.wekker');
   if (keuze.loop !== undefined && !isF(keuze.loop)) mis('keuze.loop');
+  if (keuze.profiel !== undefined && !isF(keuze.profiel)) mis('keuze.profiel');
+  // AW1: een nieuwe id: de functie van de keuze, of zelf een uit de toevalsbron (acht tekens uit a tot z en 0 tot 9, het eerste geen 0)
+  const nieuwProfiel = keuze.profiel !== undefined ? keuze.profiel : () => { const T = '123456789abcdefghijklmnopqrstuvwxyz'; let s = ''; while (s.length < 8) { const b = crypto.getRandomValues(new Uint8Array(16)); for (const x of b) { if (x >= 245) continue; /* 245 = 7 x 35: zonder scheefheid */ if (s.length < 8) s += T[x % 35]; } } return s; }; // 6.72: zonder de nul
   const loop = keuze.loop !== undefined ? keuze.loop : () => performance.now(); // AU1: een klok die niet verspringt
   const { haal, download, venster, toestel } = keuze;
   const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
@@ -259,6 +262,60 @@ function verkeerMaak(keuze) {
     if (gelukt && isObject(w.ruw) && w.ruw.nr === plan.nr) return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: w.etag }, m);
     return { uitkomst: 'gewijzigd', etag: w.etag, ruw: w.ruw };
   }
+  // AW2: de lijst van een logmap; geeft de verzameling nrs of MISLUKT (de lijst is er niet)
+  async function leesLogmap(p) {
+    const nrs = new Set(); let pad = B + 'log/' + p + ':/children?$select=name&$top=200';
+    for (let pagina = 1; ; pagina++) {
+      const antwoord = await verzoek(pad, 'json');
+      if (antwoord === MISLUKT) return MISLUKT;
+      if (antwoord.status === 404) return pagina === 1 ? nrs : MISLUKT;
+      const j = antwoord.lijf;
+      if (!isObject(j) || !Array.isArray(j.value)) return MISLUKT;
+      for (const r of j.value) if (r !== null && typeof r === 'object' && isTekst(r.name) && /^[1-9][0-9]*\.json$/.test(r.name)) { const nr = Number(r.name.slice(0, -5)); if (Number.isSafeInteger(nr)) nrs.add(nr); }
+      const verder = j['@odata.nextLink'];
+      if (verder === undefined || verder === null) return nrs;
+      if (!isTekst(verder) || verder === '') return MISLUKT;
+      if (pagina >= MAX_PAGINAS) return MISLUKT;
+      pad = verder;
+    }
+  }
+  // AW3: de wissel; geeft null (gelukt: de ronde gaat door) of de naam van de uitkomst waarmee de ronde eindigt
+  async function wissel(plan, baas, wachten) {
+    const einde = () => wachten() ? 'wacht' : 'mislukt';
+    const oud = plan.oud, vanaf = plan.vanaf;
+    if (!isTekst(oud) || !Number.isSafeInteger(vanaf)) return 'mislukt'; // RAAD 362: een plan zonder bruikbare oud of vanaf: mislukt, zonder verzoek
+    // 1. de wijzer van de oude id
+    let etag = '', wijzerNr = null, erIs = false;
+    const k = await verzoek(B + 'wijzer/' + oud + '.json?$select=eTag', 'json');
+    if (k === MISLUKT) return einde();
+    if (k.status !== 404) {
+      if (k.status !== 200 || !isObject(k.lijf) || !isTekst(k.lijf.eTag)) return einde();
+      const w = await leesWijzer(oud, [{ naam: oud + '.json', etag: k.lijf.eTag }]);
+      if (w === MISLUKT) return einde();
+      erIs = true; etag = k.lijf.eTag;
+      if (w.ruw !== null && w.ruw !== undefined) wijzerNr = w.ruw.nr; // 6.72: wat daar ook staat; alles wat niet precies het getal aaneen is, telt als niet gelijk; onbekend als de inhoud geen json is
+    }
+    // 2. de lijst van de logmap van de oude id
+    const nrs = await leesLogmap(oud);
+    if (nrs === MISLUKT) return einde();
+    let aaneen = vanaf - 1; while (nrs.has(aaneen + 1)) aaneen++;
+    let hoogste = 0; for (const nr of nrs) if (nr > hoogste) hoogste = nr;
+    // 3. de wijzer van de oude id goedzetten; dit antwoord gaat niet naar het toestel en telt niet als meting
+    if (!(typeof wijzerNr === 'number' && wijzerNr === aaneen) && (erIs || aaneen > 0)) {
+      const metingWas = meting;
+      const uit = await schrijfWijzer(oud, { nr: aaneen, tekst: '{"nr":' + aaneen + ',"t":' + nu() + '}', etag });
+      meting = metingWas; traagNu = false; wijzerWeg = false;
+      if (uit.uitkomst !== 'gezet') return einde();
+      etag = uit.etag;
+    }
+    // 4. het toestel wisselt
+    if (!baas()) return 'baas';
+    let u;
+    try { u = await venster.doe(t => toestel.toestelNieuweId(t, { profiel: nieuwProfiel(), hoogste, etag })); }
+    catch (e) { if (!baas()) return 'baas'; if (e && e.soort === 'gebruik') return 'mislukt'; throw e; }
+    if (isObject(u) && u.fout === 'gebruik') return 'mislukt'; // RAAD 361: ook een uitkomst { fout: 'gebruik' } telt zo
+    return null;
+  }
   // AU5: één verstuurronde
   async function stuurRonde() {
     reden = '';
@@ -275,7 +332,8 @@ function verkeerMaak(keuze) {
       const t = venster.staat().toestel, plan = toestel.toestelVerstuurPlan(t, { klok: nu(), vers: isVers() }), p = toestel.toestelStaat(t).profiel;
       if (!isObject(plan)) return eind('mislukt'); // RAAD 331: geen plan (een fout van het toestel) of een stap die de module niet kent: mislukt
       if (plan.stap === 'niets') return eind('klaar');
-      if (plan.stap === 'nieuweId' || plan.stap === 'herstel') return eind(plan.stap);
+      if (plan.stap === 'herstel') return eind('herstel');
+      if (plan.stap === 'nieuweId') { const w = await wissel(plan, baas, wachten); if (w !== null) return eind(w); continue; } // AW (6.71): de wissel telt als één van de twaalf stappen
       if (plan.stap === 'samenstel') {
         // RAAD 332: "een fout met soort tijd of noodrem": een gegooide fout met die soort, of een uitkomst { fout } met die naam
         let u, soort = null;
