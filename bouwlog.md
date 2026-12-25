@@ -3070,4 +3070,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De nacontrole (review-36b.md): alles dicht, 0 B, 1 I, 2 K nieuw. I1: zette het toestel zijn correctie zelf op
   0, dan wist de schil dat niet en telde zijn meting nog als vers. Nu zegt de uitkomst van laden en van een tik
   het erbij (correctieOm); de schil meet dan eerst opnieuw (stap 5b). Vier mutanten erbij (toestel 402).
+- K1 van de nacontrole (zeven overlevende fouten in de reparatie): twee tests erbij (laden dat ook met correctie
+  0 niet kan gooit niet; overnemen geeft de vraag om de waarden van apart door), elk met een mutant. Twee
+  takken vereenvoudigd omdat ze geen verschil konden maken: een tik probeert het bij elke noodrem opnieuw, en
+  mislukt de tweede poging, dan komt die fout terug (dezelfde). Drie blijven vangnet zonder voorbeeld: een
+  andere fout dan een noodrem bij het beeld of bij een tik, en de laatsteEigen in de proef van het herstel
+  (staat die te ver, dan mislukt het herstel met en zonder).
 - Tests: opslag 47, schil 19. Mutanten: toestel 400, schil 100, allemaal gevangen.

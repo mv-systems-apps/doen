@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-q82gJCFwYKhv3pNtuhqTEDv/2+0hYWEP366Fvb4re94='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-NCucMMGuSKjTPya/R/yVuigRL2PH3GmfiVB5yzoXRRQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5506,12 +5506,12 @@ function toestelTik(toestel, verzoek) {
   const oud = t.staat.volgend, verzoekKern = { handelingen: v.handelingen, klok: v.klok, gezien: t.staat.gezien };
   const erbij = (klokstand) => SK.wachtrijErbij(t.wachtrij, verzoekKern, klokstand);
   /* Kan de tik niet door de bewaarde correctie (klok en correctie samen voorbij de noodrem), dan gaat het toestel
-     verder op de eigen klok: de correctie wordt 0 en de eerstvolgende meting zet hem goed. Kan het ook zo niet,
-     dan blijft de eerste fout staan en verandert er niets. */
+     verder op de eigen klok: de correctie wordt 0 en de eerstvolgende meting zet hem goed. Kan het ook zo niet
+     (de klok zelf, gezien of de eigen sleutels staan te ver), dan komt dezelfde fout terug en verandert er niets. */
   let u, om = false;
   try { u = erbij(toestelKlok(t)); } catch (e) {
-    if (e.soort !== 'noodrem' || e.oorzaak !== 'klok' || t.staat.correctie === 0) throw e;
-    try { u = erbij({ correctie: 0, laatsteEigen: t.staat.laatsteEigen }); om = true; } catch (e2) { throw e; }
+    if (e.soort !== 'noodrem' || t.staat.correctie === 0) throw e;
+    u = erbij({ correctie: 0, laatsteEigen: t.staat.laatsteEigen }); om = true;
   }
   const ruw = SK.wachtrijSchrijf(u.wachtrij), zet = ruw.regels.filter((r) => r.nr >= oud).map((r) => ['wachtrij', r.nr, r]);
   zet.push(['staat', 'volgend', ruw.volgend]);
