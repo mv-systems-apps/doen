@@ -3590,3 +3590,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   gevangen en kregen een test (een fout paar achter de goede teksten; een kop met een eigenschap te veel).
 - Hiermee is 5c-1 (het rekenwerk van de basis) af. Nog niet: de volledige mutatiereeks en de volledige
   schermtests; 5c-2 (het verkeer) en 5c-3 (wanneer, en wat het scherm krijgt).
+
+## 18lc — stap 5c-2: het ontwerp besloten en proefpagina deel C (26 dec; onedrive-deel6.md)
+
+- Besloten: (1) een toestel ziet een nieuwe basis via de wijzer van de maker (twee getallen erbij: de laatste
+  basis die ik ken, de laatste die ik bevestigd heb): geen extra verzoek per ronde, en het laat zien wanneer een
+  ander toestel actief was; (2) een toestel dat achterloopt leest eerst tot en met de snede van de basis,
+  vergelijkt, en leest dan door (anders komt het bijna nooit op precies dat punt en wordt er nooit bevestigd).
+- `proefc.html` (los van de app, schrijft alleen in `proef2/c/`): C1 een groot stuk (1,6 MB tekst, en ingepakt)
+  schrijven en ophalen; C2 een bestaand stuk nog eens aanmaken en vooraf kijken of het er staat; C3 twee
+  toestellen maken tegelijk hetzelfde bestand aan (elk wacht op hetzelfde blok van twintig seconden op de klok;
+  precies vijf rondes). Geen knop herhaalt zonder grens; een noodrem na 40 geweigerde verzoeken.
+- Rooktest (proef2c-rooktest.cjs): elke knop gedraaid, alleen, met een tweede toestel dat de oneven rondes wint,
+  en met een verlopen aanmelding (stopt na één verzoek per knop).
