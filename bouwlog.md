@@ -2086,3 +2086,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Uit de branch sync-logboeken (1f82024): een losse proefpagina met de code van de nieuwe sync, die alleen in de map
   proef2/ en in een eigen opslag op het toestel schrijft. De app en zijn versie zijn niet veranderd.
+
+## proefb.html bijgewerkt (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (6d7fa36): een echte kopie van de opslag voor de proef met de dubbelganger, en de
+  teller van bytes terug. De app en zijn versie zijn niet veranderd.
