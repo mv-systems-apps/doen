@@ -2096,3 +2096,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Uit de branch sync-logboeken (3b705ed): de lus van knop B7 draaide bij een verlopen aanmelding zonder rem door;
   hersteld, met een eigen noodrem voor de pagina. De app en zijn versie zijn niet veranderd.
+
+## proefc.html: de tweede OneDrive-proef, deel C (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (6227538): een losse proefpagina die alleen in de map proef2/c/ schrijft: een groot
+  stuk schrijven en ophalen, een bestaand stuk nog eens aanmaken, en twee toestellen die tegelijk hetzelfde
+  bestand aanmaken. De app en zijn versie zijn niet veranderd.
