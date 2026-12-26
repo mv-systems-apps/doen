@@ -3513,3 +3513,28 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   geworden), één viel samen met een andere.
 - Nog niet: de kop en de snede, een basis lezen, vergelijken (tweede deel b); de volledige mutatiereeks en de
   volledige schermtests.
+
+## 18kz — stap 5c-1, tweede deel b: de kop van een basis, de snede en vergelijken (26 dec; regeltabel 6.86, hoofdstuk BC)
+
+- Kern: `stukNaamGeldig`, `basisKopTekst`, `basisKopLees` (één vaste tekst per kop; een nieuwere vorm is `versie`,
+  geen schade; gooit nooit) en `basisVergelijk` (bij een andere snede `overslaan`, anders `gelijk` of `anders` met
+  de laagste naam die verschilt). Toestel: `toestelSnede` (van de anderen tot waar gelezen is, van het eigen
+  profiel wat OneDrive zeker heeft) en `toestelBasis` (de tekst van de kop en welke stukken nog niet zo in de
+  vorige kop staan). Geen netwerk; de hashes rekent de aanroeper uit.
+- De nabouwer (referentie-co, na 6.86 referentie-cp): geen schending in gewoon gebruik (5.919 keer de snede nagekeken; 564 keer `gelijk`
+  tussen twee net ingedeelde toestellen, nooit `anders` zonder echte afwijking). Zijn punten, verwerkt in 6.86:
+  de zin "de stand is wat de logbestanden tot en met de snede opleveren" kent drie uitzonderingen (een paar in
+  `gelezen` dat wegviel: de veilige kant; een oude kopie in een lager stuk; schade); vergelijken heeft alleen zin
+  als het toestel ook een kop zou mogen maken; en **een fout in mijn eerste versie**: een record dat in de opslag
+  in een verkeerd stuk stond gaf toch een kop, waartegen een gezond toestel `anders` zou zeggen. `toestelBasis`
+  kijkt nu elk record na tegen de indeling van de stand en zegt dan `indelen`.
+- Opgevallen, geen fout: blijft het antwoord op een verstuurd bestand uit, dan is de eigen snede één lager dan
+  wat een ander al las en is vergelijken `overslaan` tot het antwoord er is. Telt mee bij "hoe vaak lukt
+  bevestigen" in het schaduwdraaien.
+- Tests: sync 344, opslag 54 (twee toestellen op één nagebootste OneDrive, andere porties en andere momenten van
+  indelen: bij een gelijke snede altijd `gelijk`; één veld anders geeft `anders` bij het goede stuk). Mutanten:
+  kern 31, toestel 27; alle gedraaid en gevangen. Vijf waren eerst niet gevangen en kregen elk een test (een
+  ongeldig profiel dat wel oploopt; twee verschillen waarvan de laagste naam alleen bij het toestel staat; de
+  wijzer verder dan gelezen; een profiel waarvan nog niets gelezen is; alleen een dubbel stuk).
+- Nog niet: de controle tegen de vorige basis als een ander toestel hem maakt, starten vanaf een basis (rest van
+  5c-1); de volledige mutatiereeks en de volledige schermtests.

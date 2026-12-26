@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-6xAdSAIXH+1QS6bPG9oXmmTUUnjeJMn9koM42sc1JXU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ly5QMQeEYUN/cg8d8zpftpReyKa10SmpyAGUNLYjHl8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296A-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296A-004</div>
   </section>
 </main>
 
@@ -3191,7 +3191,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-   gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, standTelling, wachtlaagIds,
+   gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
+   basisKopTekst, basisKopLees, basisVergelijk, standTelling, wachtlaagIds,
    wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
    wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis.
    Toestand: geen gegevens van de gebruiker. Wel zeven merktekens waaraan de kern herkent wat hij zelf gemaakt heeft:
@@ -4775,6 +4776,63 @@ function recordBewaart(oud, nieuw) {
   }
   return '';
 }
+/* DE KOP VAN EEN BASIS (BC). Een basis is de stand op een snede: de stukken, en een kop die zegt welke stukken het
+   zijn (naam, hash, grootte), tot waar elk profiel erin zit (de snede) en op welke kop hij volgt. De hash van een
+   tekst rekent de aanroeper uit; hier is alles zuiver. */
+const BASIS_HASH = /^[0-9a-f]{64}$/, BASIS_MAAND = /^(archief|notities)-[0-9]{4}-(0[1-9]|1[0-2])$/;
+function stukNaamGeldig(naam) {
+  if (typeof naam !== 'string') return false;
+  if (naam === 'boom' || naam === 'onvolledig' || naam === 'open-0' || BASIS_MAAND.test(naam)) return true;
+  return naam.startsWith('open-') && idGeldig(naam.slice(5));
+}
+const heelVanaf = (n, min) => Number.isSafeInteger(n) && n >= min;
+/* Is dit een rij van rijen met precies `lengte` elementen, strikt oplopend op het eerste (een tekst)? */
+function basisRij(rij, lengte, klopt) {
+  if (!Array.isArray(rij)) return false;
+  for (let i = 0; i < rij.length; i++) {
+    const e = rij[i];
+    if (!Array.isArray(e) || e.length !== lengte || typeof e[0] !== 'string' || !klopt(e)) return false;
+    if (i > 0 && !codepuntHoger(e[0], rij[i - 1][0])) return false;
+  }
+  return true;
+}
+const basisSnedeKlopt = (s) => basisRij(s, 2, (e) => profielGeldig(e[0]) && heelVanaf(e[1], 1));
+const basisStukKlopt = (e) => stukNaamGeldig(e[0]) && typeof e[1] === 'string' && BASIS_HASH.test(e[1]) && heelVanaf(e[2], 2);
+function basisKopKlopt(k) {
+  if (!gewoonObject(k) || Object.keys(k).sort().join() !== 'f,nr,snede,stukken,vorig') return false;
+  if (k.f !== 1 || !heelVanaf(k.nr, 1) || typeof k.vorig !== 'string' || (k.nr === 1 ? k.vorig !== '' : !BASIS_HASH.test(k.vorig))) return false;
+  return basisSnedeKlopt(k.snede) && basisRij(k.stukken, 3, basisStukKlopt) && k.stukken.length > 0;
+}
+function basisKopTekst(kop) {
+  if (!basisKopKlopt(kop)) syncFout('gebruik', 'dit is geen kop van een basis');
+  return JSON.stringify({ f: 1, nr: kop.nr, vorig: kop.vorig, snede: kop.snede, stukken: kop.stukken });
+}
+function basisKopLees(tekst) {
+  const nee = (reden) => Object.freeze({ kop: null, reden });
+  let k = null;
+  try { k = typeof tekst === 'string' ? JSON.parse(tekst) : null; } catch (e) { return nee('vorm'); }
+  if (gewoonObject(k) && heelVanaf(k.f, 2)) return nee('versie');
+  if (!basisKopKlopt(k) || basisKopTekst(k) !== tekst) return nee('vorm');
+  const vries = (rij) => Object.freeze(rij.map((e) => Object.freeze(e.slice())));
+  return Object.freeze({ kop: Object.freeze({ f: 1, nr: k.nr, vorig: k.vorig, snede: vries(k.snede), stukken: vries(k.stukken) }), reden: '' });
+}
+/* Zegt een toestel dat precies even ver is hetzelfde als de kop (keuze 6)? Bij een andere snede zegt een verschil
+   niets: overslaan. */
+function basisVergelijk(kop, snede, stukken) {
+  const uit = (uitkomst, bij) => Object.freeze({ uitkomst, bij });
+  const paar = (e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && typeof e[1] === 'string';
+  const eigen = Array.isArray(stukken) && stukken.every(paar) ? new Map(stukken) : null;
+  if (!basisKopKlopt(kop) || !basisSnedeKlopt(snede) || !eigen || eigen.size !== stukken.length) {
+    syncFout('gebruik', 'vergelijken vraagt een kop, een snede en de eigen stukken');
+  }
+  if (JSON.stringify(snede) !== JSON.stringify(kop.snede)) return uit('overslaan', '');
+  const zijn = new Map(kop.stukken.map((e) => [e[0], e[1]]));
+  let bij = null;
+  for (const naam of new Set(Array.from(zijn.keys()).concat(Array.from(eigen.keys())))) {
+    if (zijn.get(naam) !== eigen.get(naam) && (bij === null || codepuntHoger(bij, naam))) bij = naam;
+  }
+  return bij === null ? uit('gelijk', '') : uit('anders', bij);
+}
 /* De hele indeling van een stand (BA2): een rij van [naam, records], oplopend op naam, de records oplopend op id.
    Het stuk van een open actie hangt af van zijn lijst en de map daarvan: daarom altijd de hele stand. */
 function stukkenVan(stand) {
@@ -5293,7 +5351,8 @@ return Object.freeze({
   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-  gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, standTelling, wachtlaagIds,
+  gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
+  basisKopTekst, basisKopLees, basisVergelijk, standTelling, wachtlaagIds,
   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
   wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis
 });
@@ -5310,7 +5369,7 @@ return Object.freeze({
    Toestelopslag van de nieuwe sync); de app gebruikt dit nog niet.
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
-   toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelVakken.
+   toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
@@ -5598,6 +5657,36 @@ function toestelRonde(t, hs) {
   for (const id of ronde.gewijzigd) t.laagIds.add(id);
   return ronde.gewijzigd.map((id) => ['laag', id, SK.recordSchrijf(SK.recordVan(t.stand, null, id))]);
 }
+/* Tot waar elk profiel in de stand van dit toestel zit (BC1): van de anderen tot waar gelezen is, van het eigen
+   profiel het hoogste nr dat OneDrive zeker heeft. */
+function toestelSnede(toestel) {
+  const t = toestelVan(toestel, false), rij = [], eigen = toestelBevestigdNr(t);
+  for (const [profiel, g] of t.gelezen) if (g.nr >= 1) rij.push([profiel, g.nr]);
+  if (eigen >= 1) rij.push([t.staat.profiel, eigen]);
+  return toestelBevroren(rij.sort((a, b) => (SK.codepuntHoger(a[0], b[0]) ? 1 : -1)));
+}
+/* Een basis samenstellen uit de stukken die er staan (BC5): de tekst van de kop, en welke stukken nog naar OneDrive
+   moeten. De hashes rekent de aanroeper uit. Verandert niets. */
+function toestelBasis(toestel, keuze) {
+  const t = toestelVan(toestel, true), k = toestelObject(keuze) ? keuze : {}, v = k.vorig;
+  const hash = (x) => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x);
+  const drie = (e) => Array.isArray(e) && e.length === 3 && typeof e[0] === 'string' && hash(e[1]) && Number.isSafeInteger(e[2]) && e[2] >= 2;
+  const rijKlopt = (r) => Array.isArray(r) && r.every(drie);
+  const vorigKlopt = v === null || (toestelObject(v) && Number.isSafeInteger(v.nr) && v.nr >= 1 && hash(v.hash) && rijKlopt(v.stukken));
+  if (!rijKlopt(k.stukken) || !vorigKlopt) toestelFout('een basis vraagt { stukken, vorig }');
+  const nee = (reden) => Object.freeze({ kop: '', nr: 0, nieuw: Object.freeze([]), reden });
+  if (t.apart) return nee('schade');
+  if (t.laagIds.size || t.dubbel.size) return nee('indelen');
+  /* Elk record staat in het stuk waar het nu hoort: anders zou een ander toestel met dezelfde stand andere stukken hebben. */
+  const indeling = SK.stukkenVan(t.stand), namen = new Set(k.stukken.map((e) => e[0]));
+  if (indeling.some((paar) => paar[1].some((r) => t.plek.get(r.id) !== paar[0]))) return nee('indelen');
+  if (namen.size !== k.stukken.length || namen.size !== indeling.length || indeling.some((paar) => !namen.has(paar[0]))) return nee('controle');
+  if (!indeling.length) return nee('leeg');
+  const opNaam = (a, b) => (SK.codepuntHoger(a[0], b[0]) ? 1 : -1), stukken = k.stukken.map((e) => [e[0], e[1], e[2]]).sort(opNaam);
+  const stond = new Map(v ? v.stukken.map((e) => [e[0], e[1]]) : []), nr = v ? v.nr + 1 : 1;
+  const kop = SK.basisKopTekst({ f: 1, nr, vorig: v ? v.hash : '', snede: toestelSnede(toestel).map((e) => [e[0], e[1]]), stukken });
+  return Object.freeze({ kop, nr, nieuw: Object.freeze(stukken.filter((e) => stond.get(e[0]) !== e[1]).map((e) => e[0])), reden: '' });
+}
 /* De stand opnieuw indelen in stukken en de laag leegmaken (BA4): houdt het laden snel, en is de eerste helft van
    een basis. Alleen stukken waar iets aan veranderde worden geschreven: een stuk met een record uit de laag, een
    stuk waar een record bij kwam of uit wegging (een open actie verhuist mee met zijn lijst), en een stuk met een
@@ -5863,7 +5952,7 @@ function toestelBeeld(toestel) {
 }
 /* -- einde binnen de Synctoestel -- */
 return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelOphaalPlan,
-  toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelVakken: TOESTEL_VAKKEN });
+  toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */

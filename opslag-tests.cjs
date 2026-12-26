@@ -17,7 +17,7 @@ const html = fs.readFileSync(APP, 'utf8');
 const blok = (naam) => (new RegExp('/\\* == blok ' + naam + ' ==\\n[\\s\\S]*?\\*/\\n([\\s\\S]*?)/\\* == einde ' + naam + ' == \\*/').exec(html) || ['', ''])[1];
 const geladen = new Function("'use strict';" + blok('Synckern') + blok('Synctoestel') + '; return { Synckern, Synctoestel };')();
 const SK = geladen.Synckern, ST = geladen.Synctoestel;
-const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel } = ST;
+const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis } = ST;
 const foutSoort = (f) => { try { f(); return 'geen fout'; } catch (e) { return e.soort || 'fout zonder soort'; } };
 /* Een antwoord draagt de id waaronder het verzoek ging. Waar een test die niet noemt, is het de id van het toestel
    (een lezer of iets dat geen toestel is krijgt het antwoord zoals het is). */
@@ -357,6 +357,81 @@ controle('indelen controleert wat er stond (BB2, BB3): staat in een later stuk e
       'een ander stuk is rommel: ' + vraag(x.v, goed.map((p) => (p[0] === 'open-mpb' ? [p[0], '{'] : p)).concat([['vreemd', '{']])));
     uit.push('een lagere sleutel mag (dat is een oudere versie): ' + (() => { const y = begin(); rond(y.v, [zet('aca', 'prio', 'hoog')]); return vraag(y.v, Array.from(y.w.stukken).map((p) => (p[0] === 'open-mpa' ? [p[0], JSON.stringify(lager)] : p))); })()); }
   return gelijk(uit.join(' | '), 'nieuwer in een later stuk: controle/aca/niets/0/true true true | een record erbij: controle/zzz/niets/0/true | een hogere sleutel: controle/acb/niets/0/true | niet te lezen: controle/open-mpa/niets/0/true | een kapot record: controle/open-mpa/niets/0/true | weg: controle/open-mpa/niets/0/true | twee keer, het eerste telt: controle/acb/niets/0/true | twee stukken fout, de laagste naam wordt genoemd: controle/open-mpa/niets/0/true | een tekst die geen tekst is: controle/open-mpa/niets/0/true | een ander stuk is rommel: //zet open-mpa/1/true | een lagere sleutel mag (dat is een oudere versie): //zet open-mpa/1/true');
+});
+
+/* == De snede en de basis (BC) == */
+const sha = (tekst) => require('crypto').createHash('sha256').update(tekst, 'utf8').digest('hex');
+const metHash = (w) => Array.from(w.stukken).map(([naam, tekst]) => [naam, sha(tekst), Buffer.byteLength(tekst, 'utf8')]);
+/* Twee toestellen op één nagebootste OneDrive, elk met een eigen opslag. */
+const tweeOpEenDrive = () => { const wa = winkel(), wb = winkel(); wb.drive = wa.drive; const a = venster(wa), b = venster(wb, { profiel: P2 }); a.open(); b.open(); return { a, b, wa, wb }; };
+const stuurAlles = (v) => { for (let i = 0; i < 4; i++) v.stuur(); };
+const basisVan = (v, vorig) => beide('een basis', () => toestelBasis(v.t, { stukken: metHash(v.w), vorig }), () => REF.toestelBasis(v.r, kopie({ stukken: metHash(v.w), vorig })), () => null, () => null);
+const snedeVan = (v) => beide('de snede', () => toestelSnede(v.t), () => REF.toestelSnede(v.r), () => null, () => null);
+controle('de snede en een basis samenstellen (BC1, BC5): de snede noemt van elk ander profiel tot waar gelezen is en van het eigen profiel het hoogste nr dat OneDrive zeker heeft, oplopend op profiel; een bestand dat nog klaarstaat telt niet mee; een basis vraagt eerst indelen; de kop draagt het volgende nr, de hash van de vorige kop, de snede en de stukken op naam, en nieuw noemt alleen de stukken die niet al zo in de vorige kop staan; een toestel met schade, stukken die niet die van het toestel zijn, een lege stand en een venster dat alleen leest geven elk hun antwoord; er verandert niets aan het toestel', () => {
+  const x = tweeOpEenDrive(), a = x.a, b = x.b, uit = [], H = (c) => c.repeat(64);
+  uit.push('leeg: ' + JSON.stringify(snedeVan(a)) + ' ' + basisVan(a, null).reden);
+  a.tik(boomHs().concat([nieuw('aca'), nieuw('acb')])); stuurAlles(a); b.ronde(); b.tik([nieuw('bca', { lijst: 'lsb' })]); stuurAlles(b); a.ronde();
+  a.tik([zet('aca', 'prio', 'hoog')]); a.stuur(); // samengesteld, nog niet verstuurd: telt niet mee in de snede
+  uit.push('a: ' + JSON.stringify(snedeVan(a)) + ' b: ' + JSON.stringify(snedeVan(b)) + ' ' + Object.isFrozen(toestelSnede(a.t)) + Object.isFrozen(toestelSnede(a.t)[0]));
+  uit.push('zonder indelen: ' + basisVan(a, null).reden); a.indeel();
+  const voor = x.wa.tekst(), b1 = basisVan(a, null), k1 = SK.basisKopLees(b1.kop).kop;
+  uit.push('eerste: nr ' + b1.nr + ' vorig "' + k1.vorig + '" snede ' + JSON.stringify(k1.snede) + ' stukken ' + k1.stukken.map((e) => e[0]).join() + ' nieuw ' + b1.nieuw.join() + ' ' + (k1.stukken.every((e) => e[1] === sha(x.wa.stukken.get(e[0])) && e[2] === Buffer.byteLength(x.wa.stukken.get(e[0])))) + ' ' + [b1, b1.nieuw].every(Object.isFrozen) + ' ' + (x.wa.tekst() === voor));
+  stuurAlles(a); a.indeel(); const vorig = { nr: 1, hash: sha(b1.kop), stukken: k1.stukken.map((e) => e.slice()) }, b2 = basisVan(a, vorig), k2 = SK.basisKopLees(b2.kop).kop;
+  uit.push('tweede: nr ' + b2.nr + ' vorig klopt ' + (k2.vorig === sha(b1.kop)) + ' snede ' + JSON.stringify(k2.snede) + ' nieuw ' + b2.nieuw.join());
+  uit.push('zelfde nog eens: nieuw ' + basisVan(a, { nr: 2, hash: sha(b2.kop), stukken: k2.stukken.map((e) => e.slice()) }).nieuw.join() + '.');
+  const anders = (f) => { const s = metHash(x.wa); f(s); return toestelBasis(a.t, { stukken: s, vorig: null }).reden; };
+  uit.push('andere stukken: ' + [anders((s) => { s.pop(); }), anders((s) => { s.push(['open-zzz', H('a'), 5]); }), anders((s) => { s[0] = ['open-zzz', H('a'), 5]; }), anders((s) => { s.push(s[0].slice()); }), anders((s) => { s[0][0] = 'vreemd'; })].join());
+  uit.push('gebruik: ' + [() => toestelBasis(a.t), () => toestelBasis(a.t, { stukken: 5, vorig: null }), () => toestelBasis(a.t, { stukken: [['boom', 'x', 5]], vorig: null }), () => toestelBasis(a.t, { stukken: [['boom', H('a'), 1]], vorig: null }), () => toestelBasis(a.t, { stukken: [] }),
+    () => toestelBasis(a.t, { stukken: [], vorig: { nr: 0, hash: H('a'), stukken: [] } }), () => toestelBasis(a.t, { stukken: [], vorig: { nr: 1, hash: 'x', stukken: [] } }), () => toestelBasis(a.t, { stukken: [], vorig: { nr: 1, hash: H('a'), stukken: 5 } })].map(foutSoort).join());
+  const l = venster(x.wa); l.open(true); uit.push('alleen lezen: ' + foutSoort(() => toestelBasis(l.t, { stukken: metHash(x.wa), vorig: null })) + ' snede ' + JSON.stringify(toestelSnede(l.t)));
+  /* Een stuk dat ook onder een latere naam staat, en een stuk onder een naam waar zijn records niet horen: eerst indelen. */
+  const tekstA = x.wa.stukken.get('open-mpa'); x.wa.stukken.set('open-mpa2', tekstA); const dub = venster(x.wa); dub.open(); uit.push('dubbel: ' + toestelBasis(dub.t, { stukken: metHash(x.wa), vorig: null }).reden);
+  x.wa.stukken.delete('open-mpa2'); x.wa.stukken.delete('open-mpa'); x.wa.stukken.set('open-mpz', tekstA); const mis = venster(x.wa); mis.open(); uit.push('verkeerd stuk: ' + toestelBasis(mis.t, { stukken: metHash(x.wa), vorig: null }).reden);
+  x.wa.stukken.delete('open-mpz'); x.wa.stukken.set('open-mpa', tekstA);
+  /* Van een ander profiel telt wat gelezen is, niet wat zijn wijzer belooft; een profiel waarvan nog niets gelezen is staat er niet in. */
+  x.wa.gelezen.set(P2, Object.assign({}, x.wa.gelezen.get(P2), { tot: 5 })); x.wa.gelezen.set(P3, { nr: 0, tot: 2, etag: 'e' }); const ver = venster(x.wa); ver.open(true); uit.push('wijzer verder: ' + JSON.stringify(snedeVan(ver)));
+  x.wa.laag.set('aca', { kapot: true }); const s = venster(x.wa); s.open(); uit.push('schade: ' + toestelBasis(s.t, { stukken: metHash(x.wa), vorig: null }).reden);
+  return gelijk(uit.join(' | ').replace(/"/g, ''), 'leeg: [] leeg | a: [[aaaaaaa1,1],[bbbbbbb2,1]] b: [[aaaaaaa1,1],[bbbbbbb2,1]] truetrue | zonder indelen: indelen | eerste: nr 1 vorig  snede [[aaaaaaa1,1],[bbbbbbb2,1]] stukken boom,open-mpa,open-mpb nieuw boom,open-mpa,open-mpb true true true | tweede: nr 2 vorig klopt true snede [[aaaaaaa1,2],[bbbbbbb2,1]] nieuw open-mpa | zelfde nog eens: nieuw . | andere stukken: controle,controle,controle,controle,controle | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik | alleen lezen: gebruik snede [[aaaaaaa1,2],[bbbbbbb2,1]] | dubbel: indelen | verkeerd stuk: indelen | wijzer verder: [[aaaaaaa1,2],[bbbbbbb2,1]] | schade: schade');
+});
+
+controle('twee toestellen zeggen hetzelfde (BC4, BC6): twee toestellen die dezelfde logbestanden lezen, in andere porties en met indelen op andere momenten, geven bij een gelijke snede voor elk stuk dezelfde hash: vergelijken met de kop van de ander is gelijk; is het ene toestel verder dan het andere, dan is het overslaan; wordt bij één toestel één veld van één record in de opslag anders, dan is het anders bij het stuk van dat record; de snede van een toestel is na elke stap wat er op OneDrive van elk profiel bevestigd of gelezen is', () => {
+  const r = toeval(ZAAD + 41), tel = { gelijk: 0, overslaan: 0, anders: 0, stappen: 0, indeel: 0 };
+  for (let sessie = 0; sessie < 50; sessie++) {
+    const x = tweeOpEenDrive(), ids = []; let n = 0;
+    x.a.tik(boomHs()); stuurAlles(x.a); x.b.ronde();
+    for (let stap = 0; stap < 40; stap++) {
+      const v = r() < 0.5 ? x.a : x.b, k = r.tot(10), id = ids.length ? r.uit(ids) : null; tel.stappen++;
+      if (k < 3 || !id) { const nw = (v === x.a ? 'a' : 'b') + String(++n).padStart(3, '0'); ids.push(nw); v.tik([nieuw(nw, Object.assign({ lijst: r.uit(['lsa', 'lsb']) }, r() < 0.3 ? { aard: 'notitie' } : {}))]); }
+      else if (k === 3) v.tik([zet(id, 'klaar', r() < 0.7 ? '2026-12-21T09:00' : '')]);
+      else if (k === 4) v.tik([zet(r.uit(['lsa', 'lsb']), 'map', r.uit(['mpa', 'mpb']))]);
+      else if (k === 5) v.tik([zet(id, 'prio', r.uit(['', 'hoog']))]);
+      else if (k === 6) stuurAlles(v);
+      else if (k === 7) v.ronde();
+      else if (k === 8) { v.indeel(); tel.indeel++; }
+      else {
+        /* Vergelijken: de een maakt een kop, de ander legt zijn stukken ernaast. */
+        const m = v, o = v === x.a ? x.b : x.a; m.indeel(); o.indeel();
+        const bm = basisVan(m, null); if (bm.reden) { if (bm.reden !== 'leeg') return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': een basis na indelen gaf ' + bm.reden; continue; }
+        const kop = SK.basisKopLees(bm.kop).kop, u = SK.basisVergelijk(kop, snedeVan(o), metHash(o.w).map((e) => [e[0], e[1]])), even = JSON.stringify(snedeVan(o)) === JSON.stringify(snedeVan(m));
+        tel[u.uitkomst]++;
+        if (u.uitkomst !== (even ? 'gelijk' : 'overslaan')) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': ' + u.uitkomst + ' bij ' + u.bij + ', de snedes zijn ' + (even ? 'gelijk' : 'ongelijk');
+        if (even && zicht(m.t).replace(/\n[^\n]*\?\{[^\n]*/g, '') !== zicht(o.t).replace(/\n[^\n]*\?\{[^\n]*/g, '') && !toestelStaat(m.t).wachtend && !toestelStaat(o.t).wachtend && !toestelStaat(m.t).verzegeld && !toestelStaat(o.t).verzegeld) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': gelijk, maar de toestellen tonen iets anders';
+        if (even && ids.length) {
+          /* Eén veld van één record in de opslag van de ander anders: het stuk van dat record verschilt. */
+          const naam = r.uit(Array.from(o.w.stukken.keys())), rij = JSON.parse(o.w.stukken.get(naam)), rec = r.uit(rij), veld = Object.keys(rec.v)[0];
+          rec.v[veld] = [rec.v[veld][0], rec.v[veld][1] + 1, rec.v[veld][2]];
+          const hashes = metHash(o.w).map((e) => (e[0] === naam ? [naam, sha(JSON.stringify(rij))] : [e[0], e[1]])), u2 = SK.basisVergelijk(kop, snedeVan(o), hashes);
+          if (u2.uitkomst !== 'anders' || u2.bij !== naam) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': een veld anders in ' + naam + ' gaf ' + u2.uitkomst + ' bij ' + u2.bij;
+          tel.anders++;
+        }
+      }
+      /* De snede klopt met OneDrive: het eigen nr is wat er van dit profiel bevestigd staat, van de ander wat gelezen is. */
+      for (const t of [x.a, x.b]) { const s = new Map(snedeVan(t)), p = toestelStaat(t.t).profiel, staan = (x.wa.drive.logs.get(p) || []).filter(Boolean).length, zegt = s.get(p) || 0;
+        if (zegt > staan || zegt < staan - 1) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': de snede zegt ' + zegt + ' eigen bestanden, er staan er ' + staan; }
+    }
+  }
+  if (process.env.METING) console.log('      meting: vergelijken ' + JSON.stringify(tel));
+  return tel.gelijk > 40 && tel.overslaan > 40 && tel.anders > 30 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
 });
 
 /* == Twee vensters == */

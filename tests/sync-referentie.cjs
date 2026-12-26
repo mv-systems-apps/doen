@@ -2716,6 +2716,123 @@ function toestelIndeel(toestel, staan) {
     return diepVries({ schrijf, stukken: indeling.length, gezet: zet.length, reden: '', bij: '' });
   });
 }
+// ================= BC (6.85): de kop van een basis, de snede en vergelijken =================
+// Aanroepen in deze referentie:
+//   toestelSnede(toestel)                 bevroren rij van [profiel, nr], oplopend op profiel; mag op een toestel dat
+//                                         alleen leest; iets anders dan een toestel: { fout: 'gebruik' }
+//   basisKopTekst(kop)                    de tekst van een kop; een kop zonder de vorm van BC2 gooit gebruik
+//   basisKopLees(tekst)                   { kop, reden }: reden '' (kop bevroren), 'vorm' of 'versie' (kop null); gooit nooit
+//   basisVergelijk(kop, snede, stukken)   { uitkomst: 'overslaan' | 'anders' | 'gelijk', bij } (bevroren); gooit gebruik
+//   toestelBasis(toestel, keuze)          keuze { stukken: [[naam, hash, bytes], …], vorig: null of { nr, hash, stukken } };
+//                                         bevroren { kop, nr, nieuw, reden }; fouten als { fout: 'gebruik' }
+const BC_HASH = /^[0-9a-f]{64}$/, BC_MAAND = /^(archief|notities)-[0-9]{4}-(0[1-9]|1[0-2])$/;
+const bcHash = h => isTekst(h) && BC_HASH.test(h) && !/\n/.test(h);
+function bcStukNaam(n) {
+  if (!isTekst(n) || /\n/.test(n)) return false;
+  if (n === 'boom' || n === 'onvolledig' || n === 'open-0') return true;
+  if (n.startsWith('open-')) return isId(n.slice(5));
+  return BC_MAAND.test(n);
+}
+const bcNr = x => isGeheel(x) && x >= 1;
+function bcSnedeKlopt(s) {
+  if (!Array.isArray(s)) return false;
+  for (let i = 0; i < s.length; i++) {
+    const e = s[i];
+    if (!Array.isArray(e) || e.length !== 2 || !profielGeldig(e[0]) || !bcNr(e[1])) return false;
+    if (i > 0 && !(opTekst(s[i - 1][0], e[0]) < 0)) return false;
+  }
+  return true;
+}
+// de rij stukken van een kop: [naam, hash, bytes], oplopend op naam, geen naam twee keer, minstens één
+function bcStukkenKlopt(r) {
+  if (!Array.isArray(r) || r.length === 0) return false;
+  for (let i = 0; i < r.length; i++) {
+    const e = r[i];
+    if (!Array.isArray(e) || e.length !== 3 || !bcStukNaam(e[0]) || !bcHash(e[1]) || !(isGeheel(e[2]) && e[2] >= 2)) return false;
+    if (i > 0 && !(opTekst(r[i - 1][0], e[0]) < 0)) return false;
+  }
+  return true;
+}
+function bcKopKlopt(kop) {
+  if (!isGewoonObject(kop)) return false;
+  const namen = eigenNamen(kop);
+  if (namen.length !== 5 || !['f', 'nr', 'vorig', 'snede', 'stukken'].every(n => heeftEigen(kop, n))) return false;
+  if (kop.f !== 1 || !bcNr(kop.nr)) return false;
+  if (kop.nr === 1 ? kop.vorig !== '' : !bcHash(kop.vorig)) return false;
+  return bcSnedeKlopt(kop.snede) && bcStukkenKlopt(kop.stukken);
+}
+function basisKopTekst(kop) {
+  let goed = false; try { goed = bcKopKlopt(kop); } catch (e) { goed = false; }
+  if (!goed) throw fout('gebruik', 'basisKopTekst: geen kop met de vorm van BC2');
+  return JSON.stringify({ f: 1, nr: kop.nr, vorig: kop.vorig, snede: kop.snede.map(e => [e[0], e[1]]), stukken: kop.stukken.map(e => [e[0], e[1], e[2]]) });
+}
+function basisKopLees(tekst) {
+  const geen = reden => Object.freeze({ kop: null, reden });
+  try {
+    if (!isTekst(tekst)) return geen('vorm');
+    let x; try { x = JSON.parse(tekst); } catch (e) { return geen('vorm'); }
+    if (isGewoonObject(x) && heeftEigen(x, 'f') && isGeheel(x.f) && x.f > 1) return geen('versie');
+    if (!bcKopKlopt(x)) return geen('vorm');
+    const kop = { f: 1, nr: x.nr, vorig: x.vorig, snede: x.snede.map(e => [e[0], e[1]]), stukken: x.stukken.map(e => [e[0], e[1], e[2]]) };
+    if (basisKopTekst(kop) !== tekst) return geen('vorm');
+    return Object.freeze({ kop: diepVries(kop), reden: '' });
+  } catch (e) { return geen('vorm'); }
+}
+function basisVergelijk(kop, snede, stukken) {
+  let goed = false;
+  try { goed = bcKopKlopt(kop) && bcSnedeKlopt(snede) && Array.isArray(stukken) && stukken.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0]) && bcHash(e[1])) && new Set(stukken.map(e => e[0])).size === stukken.length; } catch (e) { goed = false; }
+  if (!goed) throw fout('gebruik', 'basisVergelijk: kop, snede of stukken heeft niet de vorm van BC4');
+  const uit = (uitkomst, bij) => Object.freeze({ uitkomst, bij });
+  if (snede.length !== kop.snede.length || snede.some((e, i) => e[0] !== kop.snede[i][0] || e[1] !== kop.snede[i][1])) return uit('overslaan', '');
+  const vanKop = new Map(kop.stukken.map(e => [e[0], e[1]])), eigen = new Map(stukken.map(e => [e[0], e[1]]));
+  const anders = [...new Set([...vanKop.keys(), ...eigen.keys()])].filter(n => vanKop.get(n) !== eigen.get(n)).sort(opTekst);
+  return anders.length ? uit('anders', anders[0]) : uit('gelijk', '');
+}
+// het bevestigde eigen nr (AR16): bestandNr, of één lager als er een verzegeld bestand staat of dat apart ging
+function arBevestigdNr(toestel) {
+  const s = toestel.staat;
+  return Math.max(0, toestel.verzegeld !== null || toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr);
+}
+function toestelSnede(toestel) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelSnede: geen toestel van deze laag');
+    const uit = [];
+    for (const [profiel, g] of toestel.gelezen) if (profiel !== toestel.staat.profiel && g.nr >= 1) uit.push([profiel, g.nr]);
+    const eigen = arBevestigdNr(toestel);
+    if (eigen >= 1) uit.push([toestel.staat.profiel, eigen]);
+    uit.sort((a, b) => opTekst(a[0], b[0]));
+    return diepVries(uit);
+  });
+}
+// RAAD 400: de volgorde is: alleen de baas, de vorm van keuze (gebruik), schade, indelen, controle, leeg.
+// 6.86: RAAD 401 is beslist (de namen van de indeling van de stand). RAAD 402: een element van keuze.stukken is een rij
+// van drie met een hash en bytes van de vorm van BC2 en een naam die een tekst is (geen tekst: gebruik, RAAD 408). RAAD 403: vorig.stukken
+// heeft de hele vorm van de rij stukken van BC2 (hij komt uit een kop die gelezen is). Andere eigenschappen van keuze
+// of vorig worden niet gelezen.
+function toestelBasis(toestel, keuze) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelBasis');
+    let goed = false;
+    try { goed = isGewoonObject(keuze) && Array.isArray(keuze.stukken) && keuze.stukken.every(e => Array.isArray(e) && e.length === 3 && isTekst(e[0]) && bcHash(e[1]) && isGeheel(e[2]) && e[2] >= 2)
+      && (keuze.vorig === null || (isGewoonObject(keuze.vorig) && bcNr(keuze.vorig.nr) && bcHash(keuze.vorig.hash) && bcStukkenKlopt(keuze.vorig.stukken))); } catch (e) { goed = false; }
+    if (!goed) throw fout('gebruik', 'toestelBasis: keuze heeft niet de vorm van BC5');
+    const geen = reden => diepVries({ kop: '', nr: 0, nieuw: [], reden });
+    if (toestel.apartAantal !== 0) return geen('schade');
+    // 6.86: indelen ook als een record in de opslag in een ander stuk staat dan waar het volgens de indeling van de stand hoort;
+    // controle tegen de namen van de indeling van de stand; leeg als de stand geen records heeft
+    const indeling = stukkenVan(toestel.stand);
+    if (toestel.laagIds.size !== 0 || toestel.dubbel.size !== 0 || indeling.some(([naam, ids]) => ids.some(id => toestel.plek.get(id) !== naam))) return geen('indelen');
+    const namen = keuze.stukken.map(e => e[0]), horen = new Set(indeling.map(s => s[0]));
+    if (new Set(namen).size !== namen.length || namen.length !== horen.size || namen.some(n => !horen.has(n))) return geen('controle');
+    if (toestel.stand.size === 0) return geen('leeg');
+    const vorig = keuze.vorig, nr = vorig === null ? 1 : vorig.nr + 1;
+    if (!isGeheel(nr)) throw fout('gebruik', 'toestelBasis: het nr van vorig is te hoog');
+    const stukken = keuze.stukken.map(e => [e[0], e[1], e[2]]).sort((a, b) => opTekst(a[0], b[0]));
+    const snede = toestelSnede(toestel).map(e => [e[0], e[1]]);
+    const stond = new Map(vorig === null ? [] : vorig.stukken.map(e => [e[0], e[1]]));
+    return diepVries({ kop: basisKopTekst({ f: 1, nr, vorig: vorig === null ? '' : vorig.hash, snede, stukken }), nr, nieuw: stukken.filter(e => stond.get(e[0]) !== e[1]).map(e => e[0]), reden: '' });
+  });
+}
 function toestelStaat(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelStaat: geen toestel van deze laag');
@@ -2756,7 +2873,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
