@@ -61,7 +61,9 @@ function drive() {
     if (rest.startsWith('wijzer/') && rest.endsWith('?$select=id,eTag')) { const b = d.bestanden.get(rest.slice(0, -16)); return b ? antwoord(200, Object.assign({ eTag: b.etag }, d.zonderId ? {} : { id: b.id })) : antwoord(404, {}); }
     /* De kenmerken van een logbestand, zoals de echte OneDrive: het downloadadres komt alleen mee zonder $select (d.link 'zonder'); bij 'nooit' komt het nooit; 'altijd' is een OneDrive die het ook met $select geeft. */
     const met = rest.endsWith(SELECT), naam = met ? rest.slice(0, -SELECT.length) : rest;
-    if ((naam.startsWith('log/') || naam.startsWith('basis/')) && naam.endsWith('.json')) { const b = d.bestanden.get(naam); if (!b) return antwoord(404, {});
+    /* Kijken of een bestand van de basis er staat (proef 2C: 200 met alleen het nummer, of 404). */
+    if (rest.startsWith('basis/') && rest.endsWith('?$select=id')) { const b = d.bestanden.get(rest.slice(0, -11)); return b ? antwoord(200, { id: b.id }) : antwoord(404, {}); }
+    if ((naam.startsWith('log/') && naam.endsWith('.json')) || naam.startsWith('basis/')) { const b = d.bestanden.get(naam); if (!b) return antwoord(404, {});
       const j = { createdDateTime: typeof b.gemaakt === 'number' ? new Date(b.gemaakt).toISOString() : b.gemaakt, size: b.bytes.length };
       if (d.link === 'altijd' || (d.link === 'zonder' && !met)) j['@microsoft.graph.downloadUrl'] = 'https://download/' + naam;
       return antwoord(200, j); }
@@ -933,6 +935,77 @@ controle('de basis van een ander in een ronde (BH): noemt de wijzer van een ande
     const r1 = await b.ronde(), s1 = await basisVan(b); uit.push('snede te ver: ' + r1 + ' items ' + b.aantal() + ' ' + s1 + ' > ' + await b.ronde() + ' ' + await basisVan(b)); }
   return uit.join(' | ');
 }, 'gewoon: verder basis/kop/000001.json,basis/kop/000001.json:/download L1 W1 K2 I2 toegepast 1:2,0:2 items 4 geen anker 1 staat in voor 1 afgewezen - anders - hash true > klaar geen items 6 true geen anker 1 staat in voor 1 afgewezen - anders - > klaar geen | wijzer van b: {"nr":0,t,"b":1,"c":1} a zag 1 | weg: klaar basis/kop/000001.json items 3 geen anker - staat in voor - afgewezen 1 anders - > klaar geen | hash: klaar basis/kop/000001.json,basis/kop/000001.json:/download items 3 geen anker - staat in voor - afgewezen 1 anders - > klaar geen | ander nr: klaar basis/kop/000001.json,basis/kop/000001.json:/download items 3 geen anker - staat in voor - afgewezen 1 anders - > klaar geen | geen kop: klaar basis/kop/000001.json,basis/kop/000001.json:/download items 3 geen anker - staat in voor - afgewezen 1 anders - > klaar geen | mislukt: klaar(netwerk) basis/kop/000001.json items 3 geen anker - staat in voor - afgewezen - anders - > klaar basis/kop/000001.json,basis/kop/000001.json:/download geen anker 1 staat in voor - afgewezen - anders - | zelf verder: klaar basis/kop/000001.json,basis/kop/000001.json:/download geen anker 1 staat in voor - afgewezen - anders - | opnieuw geopend: afgebroken(netwerk) lezen anker 1 staat in voor - afgewezen - anders - > klaar basis/kop/000001.json,basis/kop/000001.json:/download geen anker 1 staat in voor 1 afgewezen - anders - | al op de snede: klaar basis/kop/000001.json,basis/kop/000001.json:/download L1 W1 K0 I0 toegepast 1:0 geen anker 1 staat in voor 1 afgewezen - anders - | wijzer niet te lezen: klaar(netwerk) items 2 lezen anker 1 staat in voor - afgewezen - anders - > klaar(netwerk) items 3 geen anker 1 staat in voor - afgewezen - anders - > klaar items 4 | al op de snede bij het begin: hier anker 1 staat in voor - afgewezen - anders - > klaar basis/kop/000001.json,basis/kop/000001.json:/download toegepast 1:1 items 3 geen anker 1 staat in voor 1 afgewezen - anders - | opslag leest niet: verder geen anker 1 staat in voor - afgewezen - anders - > klaar items 3 | wachten bij de kop: wacht items 0 geen anker - staat in voor - afgewezen - anders - | een stuk anders: klaar geen anker 1 staat in voor - afgewezen - anders 1 | snede te ver: klaar items 2 lezen anker 1 staat in voor - afgewezen - anders - > klaar lezen anker 1 staat in voor - afgewezen - anders -');
+
+
+/* == Een basis maken en wegschrijven (BI) == */
+const basisRonde = async (x) => { const u = await x.verkeer.basisRonde(); return u.uitkomst + (u.reden ? '(' + u.reden + ')' : '') + (u.nr ? ' nr ' + u.nr : '') + (Object.isFrozen(u) ? '' : ' LOS'); };
+/* De verzoeken aan de basis, kort: K kijken, S stuk sturen, G stuk halen, k kop halen, P kop sturen (met een cijfer erachter voor het aantal). */
+const basisVerkeer = (d) => { const v = d.verzoeken.filter((p) => p.indexOf('basis/') !== -1), n = (f) => v.filter(f).length, stuk = (p) => p.indexOf('basis/stuk/') !== -1, kop = (p) => p.indexOf('basis/kop/') !== -1, put = (p) => p.startsWith('PUT ');
+  d.verzoeken.length = 0; return 'K' + n((p) => stuk(p) && p.endsWith('?$select=id')) + ' S' + n((p) => stuk(p) && put(p)) + ' G' + n((p) => stuk(p) && p.endsWith(':/download')) + ' k' + n((p) => kop(p) && p.endsWith(':/download')) + ' P' + n((p) => kop(p) && put(p)); };
+const opDrive = (d) => { const namen = Array.from(d.bestanden.keys()); return 'stukken ' + namen.filter((p) => p.startsWith('basis/stuk/')).length + ' koppen ' + namen.filter((p) => p.startsWith('basis/kop/')).map((p) => +p.slice(10, 16)).join(); };
+/* Klopt de kop op OneDrive met de stukken die er staan? */
+const kopKlopt = async (V, d, x, nr) => { const o = await V.verkeerOntleed(d.bestanden.get('basis/kop/' + String(nr).padStart(6, '0') + '.json').bytes.slice().buffer), kop = x.SK.basisKopLees(o.tekst).kop; if (!o.hashKlopt || !kop) return 'KOP LEEST NIET';
+  for (const e of kop.stukken) { const b = d.bestanden.get('basis/stuk/' + e[1]); if (!b) return 'STUK ' + e[0] + ' ONTBREEKT'; const s = await V.verkeerOntleed(b.bytes.slice().buffer); if (!s.hashKlopt || shaT(s.tekst) !== e[1] || Buffer.byteLength(s.tekst) !== e[2]) return 'STUK ' + e[0] + ' KLOPT NIET'; }
+  return 'klopt'; };
+
+controle('een basis maken en wegschrijven (BI): na indelen gaan de nieuwe stukken één voor één naar OneDrive (eerst kijken of ze er staan) en als laatste de kop; het toestel staat dan voor zijn basis in en een ander toestel vindt haar gelijk; een volgende basis stuurt alleen de stukken die veranderden; wie de vorige basis niet zelf nakeek, haalt eerst de stukken die anders zijn en kijkt ze na; van twee toestellen tegelijk maakt er één de basis en verliest de ander; een antwoord dat zoek raakt wordt teruggelezen; afbreken en opnieuw beginnen stuurt geen stuk twee keer; een toestel met werk dat wacht maakt geen basis', async (V) => {
+  const uit = [];
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b');
+    await vul(a, 2, 'a'); d.geteld(); d.verzoeken.length = 0;
+    uit.push('eerste: ' + await basisRonde(a) + ' ' + basisVerkeer(d) + ' ' + opDrive(d) + ' ' + await kopKlopt(V, d, a, 1) + ' ' + await basisVan(a));
+    await a.stuur(); await b.ronde(); uit.push('de ander: ' + await basisVan(b));
+    /* Meer werk, een tweede basis: alleen wat veranderde gaat mee, en de vorige kop is onthouden. */
+    await vul(a, 1, 'b'); d.verzoeken.length = 0; uit.push('tweede: ' + await basisRonde(a) + ' ' + basisVerkeer(d) + ' ' + opDrive(d) + ' ' + await kopKlopt(V, d, a, 2) + ' ' + await basisVan(a));
+    d.verzoeken.length = 0; uit.push('meteen nog een: ' + await basisRonde(a) + ' ' + basisVerkeer(d) + ' ' + opDrive(d));
+    /* b vond basis 1 gelijk, las door en neemt 3 over: voorbij, dus niet nagekeken. Maakt b nu een basis, dan kijkt het de vorige eerst na. */
+    await a.stuur(); await b.stuur(); await b.ronde(); await b.ronde(); const voor = await basisVan(b); d.verzoeken.length = 0;
+    uit.push('een ander maakt de volgende: ' + voor + ' > ' + await basisRonde(b) + ' ' + basisVerkeer(d) + ' ' + opDrive(d) + ' ' + await kopKlopt(V, d, b, 4) + ' ' + await basisVan(b));
+    /* Werk dat wacht: geen basis. */
+    await b.tik([nieuw('bzz')]); d.verzoeken.length = 0; uit.push('werk wacht: ' + await basisRonde(b) + ' ' + basisVerkeer(d)); }
+  /* Een toestel dat de vorige basis niet nakeek en andere stukken heeft: het haalt wat anders is. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), c = await toestel(d, V, P3, 'c');
+    await vul(a, 2, 'a'); await basisRonde(a); await a.stuur(); await vul(c, 1, 'c'); await c.ronde(); await c.ronde(); const voor = await basisVan(c); d.verzoeken.length = 0;
+    uit.push('nakijken: ' + voor + ' > ' + await basisRonde(c) + ' ' + basisVerkeer(d) + ' ' + await kopKlopt(V, d, c, 2) + ' ' + await basisVan(c));
+    /* Het stuk van de vorige basis staat er niet meer, of de vorige kop niet: geen nieuwe basis. */
+    const d2 = drive(), a2 = await toestel(d2, V, P1, 'a'), c2 = await toestel(d2, V, P3, 'c');
+    await vul(a2, 2, 'a'); await basisRonde(a2); await a2.stuur(); await vul(c2, 1, 'c'); await c2.ronde(); await c2.ronde();
+    const stuk = Array.from(d2.bestanden.keys()).filter((p) => p.startsWith('basis/stuk/')), bewaard = stuk.map((p) => [p, d2.bestanden.get(p)]); for (const p of stuk) d2.bestanden.delete(p);
+    const r1 = await basisRonde(c2); for (const [p, b] of bewaard) d2.bestanden.set(p, b); const kopB = d2.bestanden.get('basis/kop/000001.json'); d2.bestanden.delete('basis/kop/000001.json'); await c2.open();
+    const r2 = await basisRonde(c2); d2.bestanden.set('basis/kop/000001.json', kopB); uit.push('vorige basis beschadigd: stuk weg ' + r1 + ' kop weg ' + r2 + ' weer heel ' + await basisRonde(c2)); }
+  /* Twee toestellen tegelijk: één maakt de basis, de ander verliest en neemt haar aan. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b');
+    await vul(a, 2, 'a'); await b.ronde(); await vul(b, 1, 'b'); // a las het bestand van b nog niet: de twee maken een andere kop
+    const u = await Promise.all([basisRonde(a), basisRonde(b)]);
+    uit.push('tegelijk: ' + u.slice().sort().join(' en ') + ' ' + opDrive(d) + ' a ' + await basisVan(a) + ' b ' + await basisVan(b) + ' zelfde anker ' + ((await a.v.lees()).staat.basisHash === (await b.v.lees()).staat.basisHash)); }
+  /* Het antwoord op het aanmaken van de kop raakt zoek: teruglezen, en het is de eigen kop. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); d.regels = [(pad) => (pad.startsWith('PUT') && pad.indexOf('basis/kop') !== -1 ? 'verloren' : null)]; d.verzoeken.length = 0;
+    const r1 = await basisRonde(a); d.regels = []; uit.push('antwoord zoek: ' + r1 + ' ' + basisVerkeer(d) + ' ' + opDrive(d) + ' ' + await basisVan(a)); }
+  /* Afbreken: de kop komt niet aan; opnieuw beginnen stuurt geen stuk twee keer. Ook bij een stuk dat halverwege mislukt, en bij wachten. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); d.regels = [(pad) => (pad.startsWith('PUT') && pad.indexOf('basis/kop') !== -1 ? 'gooi' : null)]; d.verzoeken.length = 0;
+    const r1 = await basisRonde(a), v1 = basisVerkeer(d); d.regels = []; uit.push('kop komt niet aan: ' + r1 + ' ' + v1 + ' ' + opDrive(d) + ' ' + await basisVan(a) + ' > ' + await basisRonde(a) + ' ' + basisVerkeer(d) + ' ' + opDrive(d)); }
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); let n = 0; d.regels = [(pad) => (pad.startsWith('PUT') && pad.indexOf('basis/stuk') !== -1 && ++n === 1 ? 'gooi' : null)]; d.verzoeken.length = 0;
+    const r1 = await basisRonde(a), v1 = basisVerkeer(d); d.regels = [(pad) => (pad.indexOf('basis/stuk') !== -1 && pad.endsWith('?$select=id') ? d.antwoord(429, {}, { 'Retry-After': '5' }) : null)];
+    const r2 = await basisRonde(a), v2 = basisVerkeer(d); d.regels = []; d.nu += 10000; uit.push('een stuk mislukt: ' + r1 + ' ' + v1 + ' ' + opDrive(d) + ' > wachten ' + r2 + ' ' + v2 + ' > ' + await basisRonde(a) + ' ' + basisVerkeer(d) + ' ' + opDrive(d) + ' ' + await kopKlopt(V, d, a, 1)); }
+  /* Een bestand dat klaarstaat, een indeling die weigert, een stuk dat te groot is (in bytes, niet in tekens). */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); await a.tik([nieuw('azz')]); await a.v.stelSamen(d.nu); const klaar = a.ST.toestelStaat(a.t()); const r1 = await basisRonde(a); await a.stuur();
+    const echtIndeel = a.bespied.toestelIndeel; a.bespied.toestelIndeel = () => Object.freeze({ schrijf: null, stukken: 0, gezet: 0, reden: 'controle', bij: 'x' }); const r2 = await basisRonde(a); a.bespied.toestelIndeel = echtIndeel;
+    const echtLees = a.venster.lees; let keer = 0; a.venster.lees = async () => { const i = await echtLees(); return ++keer === 2 ? Object.assign({}, i, { stukken: [['open-0', 'é'.repeat(1100000)]] }) : i; };
+    const r3 = await basisRonde(a); a.venster.lees = echtLees; uit.push('klaarstaand: ' + klaar.wachtend + klaar.verzegeld + ' ' + r1 + ' | indelen weigert: ' + r2 + ' | te groot: ' + r3 + ' ' + opDrive(d) + ' > ' + await basisRonde(a)); }
+  /* De vorige basis heeft iets wat dit toestel niet kent: geen nieuwe basis. Een stuk met een andere inhoud dan zijn naam zegt telt als weg. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), c = await toestel(d, V, P3, 'c'); await vul(a, 2, 'a'); await basisRonde(a); await a.stuur();
+    const kopPad = 'basis/kop/000001.json', kop = JSON.parse((await V.verkeerOntleed(d.bestanden.get(kopPad).bytes.slice().buffer)).tekst), oudHash = kop.stukken[0][1];
+    const tekst = (await V.verkeerOntleed(d.bestanden.get('basis/stuk/' + oudHash).bytes.slice().buffer)).tekst, vreemd = tekst.replace('"a000"', '"zzzz"');
+    kop.stukken[0][1] = shaT(vreemd); kop.stukken[0][2] = Buffer.byteLength(vreemd); d.zet('basis/stuk/' + shaT(vreemd), await V.verkeerVorm(vreemd)); d.zet(kopPad, await V.verkeerVorm(JSON.stringify(kop)));
+    await vul(c, 1, 'c'); await c.ronde(); await c.ronde(); const voor = await basisVan(c), r1 = await basisRonde(c);
+    d.zet('basis/stuk/' + shaT(vreemd), await V.verkeerVorm('[]')); const r2 = await basisRonde(c);
+    uit.push('de vorige basis heeft meer: ' + (vreemd !== tekst) + ' ' + voor + ' > ' + r1 + ' | stuk met andere inhoud: ' + r2 + ' ' + opDrive(d)); }
+  /* Het toestel las nog niet alles wat een wijzer belooft: geen basis. Kijken dat mislukt: geen basis. Twee keer vragen: één ronde. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await vul(a, 3, 'a'); d.regels = [(pad) => (pad.indexOf('log/' + P1 + '/3.json') !== -1 ? 'gooi' : null)]; await b.ronde(); d.regels = [];
+    const r1 = await basisRonde(b); await b.ronde(); d.regels = [(pad) => (pad.indexOf('basis/stuk') !== -1 && pad.endsWith('?$select=id') ? 'gooi' : null)]; const r2 = await basisRonde(b), na = opDrive(d); d.regels = [];
+    const samen = await Promise.all([b.verkeer.basisRonde(), b.verkeer.basisRonde()]);
+    uit.push('niet bij: ' + r1 + ' | kijken mislukt: ' + r2 + ' ' + na + ' | twee keer gevraagd: ' + (samen[0] === samen[1]) + ' ' + samen[0].uitkomst + ' ' + opDrive(d)); }
+  return uit.join(' | ');
+}, 'eerste: gemaakt nr 1 K1 S1 G0 k0 P1 stukken 1 koppen 1 klopt geen anker 1 staat in voor 1 afgewezen - anders - | de ander: geen anker 1 staat in voor 1 afgewezen - anders - | tweede: gemaakt nr 2 K1 S1 G0 k0 P1 stukken 2 koppen 1,2 klopt geen anker 2 staat in voor 2 afgewezen - anders - | meteen nog een: gemaakt nr 3 K0 S0 G0 k0 P1 stukken 2 koppen 1,2,3 | een ander maakt de volgende: geen anker 3 staat in voor 3 afgewezen - anders - > gemaakt nr 4 K0 S0 G0 k0 P1 stukken 2 koppen 1,2,3,4 klopt geen anker 4 staat in voor 4 afgewezen - anders - | werk wacht: niet(bezig) K0 S0 G0 k0 P0 | nakijken: geen anker 1 staat in voor - afgewezen - anders - > gemaakt nr 2 K1 S1 G1 k0 P1 klopt geen anker 2 staat in voor 2 afgewezen - anders - | vorige basis beschadigd: stuk weg niet(vorig) kop weg niet(vorig) weer heel gemaakt nr 2 | tegelijk: gemaakt nr 1 en verloren nr 1 stukken 2 koppen 1 a geen anker 1 staat in voor 1 afgewezen - anders - b geen anker 1 staat in voor - afgewezen - anders - zelfde anker true | antwoord zoek: gemaakt(netwerk) nr 1 K1 S1 G0 k1 P1 stukken 1 koppen 1 geen anker 1 staat in voor 1 afgewezen - anders - | kop komt niet aan: mislukt(netwerk) K1 S1 G0 k0 P1 stukken 1 koppen  geen anker - staat in voor - afgewezen - anders - > gemaakt nr 1 K1 S0 G0 k0 P1 stukken 1 koppen 1 | een stuk mislukt: mislukt(netwerk) K1 S1 G0 k0 P0 stukken 0 koppen  > wachten wacht K1 S0 G0 k0 P0 > gemaakt nr 1 K1 S1 G0 k0 P1 stukken 1 koppen 1 klopt | klaarstaand: 0true niet(bezig) | indelen weigert: niet(controle) | te groot: niet(groot) stukken 0 koppen  > gemaakt nr 1 | de vorige basis heeft meer: true geen anker 1 staat in voor - afgewezen - anders - > niet(controle) | stuk met andere inhoud: niet(vorig) stukken 2 koppen 1 | niet bij: niet(achter) | kijken mislukt: mislukt(netwerk) stukken 0 koppen  | twee keer gevraagd: true gemaakt stukken 1 koppen 1');
 
 
 (async () => {

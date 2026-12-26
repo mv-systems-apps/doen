@@ -2950,7 +2950,7 @@ const arPlek = toestel => bgPlek(toestel.staat.basisSnede, toestel.staat.profiel
 function toestelBasisStand(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelBasisStand: geen toestel van deze laag');
-    return Object.freeze({ stand: arPlek(toestel), nr: toestel.staat.basisNr });
+    return Object.freeze({ stand: arPlek(toestel), nr: toestel.staat.basisNr, bevestigd: toestel.staat.basisBevestigd }); // 6.97: bevestigd erbij
   });
 }
 // BG4. Aanroep: toestelBasisKop(toestel, { kop, hash }) geeft bevroren { schrijf, reden, stand }; reden '', 'oud' of 'keten'.

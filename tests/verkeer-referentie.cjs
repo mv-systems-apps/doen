@@ -61,7 +61,7 @@ function verkeerMaak(keuze) {
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
   for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees', 'ververs']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
-  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId', 'toestelBasisKop', 'toestelBasisStand', 'toestelBasisUitkomst', 'toestelIndeel', 'toestelSnede']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
+  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId', 'toestelBasisKop', 'toestelBasisStand', 'toestelBasisUitkomst', 'toestelIndeel', 'toestelSnede', 'toestelBasis', 'toestelBasisDekt', 'toestelBasisGemaakt']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
   if (keuze.wekker !== undefined && !isF(keuze.wekker)) mis('keuze.wekker');
@@ -198,8 +198,8 @@ function verkeerMaak(keuze) {
   // BH2, BH3 (6.95): een kop lezen: basis/kop/<nr met zes cijfers>.json, als een logbestand. Geeft MISLUKT, MIST of { kop, hash }.
   // RAAD 425: de inhoud die niet 200 geeft (ook 404) is mislukt, zoals bij een logbestand; alleen de kenmerken met 404 is mist.
   const MIST = Symbol('mist');
-  async function leesKop(nr) {
-    const pad = B + 'basis/kop/' + String(nr).padStart(6, '0') + '.json';
+  // een bestand van de basis lezen als een logbestand: de kenmerken, dan de inhoud. Geeft MISLUKT, MIST of de tekst
+  async function leesBasisBestand(pad) {
     const antwoordK = await verzoek(pad, 'json');
     if (antwoordK === MISLUKT) return MISLUKT;
     if (antwoordK.status === 404) return MIST;
@@ -207,10 +207,22 @@ function verkeerMaak(keuze) {
     const inhoud = adres !== null ? await verzoekMet(() => download(adres, grootte), 'arrayBuffer', true) : await verzoek(pad + ':/content', 'arrayBuffer');
     if (inhoud === MISLUKT || inhoud.status !== 200) return MISLUKT;
     const o = await verkeerOntleed(inhoud.lijf);
-    if (!o.hashKlopt) return MIST;
-    let l; try { l = kern.basisKopLees(o.tekst); } catch (e) { return MIST; }
+    return o.hashKlopt ? o.tekst : MIST;
+  }
+  const hashVan = async tekst => sha256Hex(new TextEncoder().encode(tekst));
+  const kopPad = nr => B + 'basis/kop/' + String(nr).padStart(6, '0') + '.json';
+  async function leesKop(nr) {
+    const tekst = await leesBasisBestand(kopPad(nr));
+    if (tekst === MISLUKT || tekst === MIST) return tekst;
+    let l; try { l = kern.basisKopLees(tekst); } catch (e) { return MIST; }
     if (!isObject(l) || l.reden !== '' || !isObject(l.kop) || l.kop.nr !== nr) return MIST;
-    return { kop: l.kop, hash: await sha256Hex(new TextEncoder().encode(o.tekst)) };
+    return { kop: l.kop, hash: await hashVan(tekst) };
+  }
+  // BI2 (6.97): een stuk van een basis lezen: basis/stuk/<hash>; mist ook als de tekst niet de hash van zijn naam heeft
+  async function leesStuk(hash) {
+    const tekst = await leesBasisBestand(B + 'basis/stuk/' + hash);
+    if (tekst === MISLUKT || tekst === MIST) return tekst;
+    return (await hashVan(tekst)) === hash ? { tekst } : MIST;
   }
 
   // ---- AU: versturen en meten
@@ -599,7 +611,7 @@ function verkeerMaak(keuze) {
   // AU6: één ding tegelijk: ophaalrondes en verstuurrondes gaan in de volgorde waarin ze gevraagd zijn; wie een ronde
   // vraagt van een soort die al loopt of wacht, krijgt de belofte van die ronde; een ronde die met een fout eindigt
   // houdt de volgende niet tegen
-  let staart = Promise.resolve(); const lopend = { ophaal: null, verstuur: null, herstel: null };
+  let staart = Promise.resolve(); const lopend = { ophaal: null, verstuur: null, herstel: null, basis: null };
   const vraag = (soort, f) => {
     if (lopend[soort] === null) {
       const p = staart.then(f); lopend[soort] = p;
@@ -608,11 +620,77 @@ function verkeerMaak(keuze) {
     }
     return lopend[soort];
   };
+  // ---- BI (6.97): een basis maken en wegschrijven. Geeft bevroren { uitkomst, reden, nr }; uitkomst is baas, wacht, niet,
+  // mislukt, gemaakt of verloren.
+  const STUK_MAX = 2097152;
+  async function basisRondeKern() {
+    reden = '';
+    const eind = (uitkomst, nr) => Object.freeze({ uitkomst, reden, nr: nr || 0 }), niet = r => Object.freeze({ uitkomst: 'niet', reden: isTekst(r) && r !== '' ? r : 'gebruik', nr: 0 });
+    const wachten = () => nu() < wachtTot, tt = () => venster.staat().toestel;
+    const doeBewaard = async f => { let u; try { u = await venster.doe(f); } catch (e) { return MISLUKT; } let ok = false; try { ok = (await venster.bewaard()) === true; } catch (e) { ok = false; } return ok ? u : MISLUKT; };
+    const redenVan = u => (isObject(u) ? (isTekst(u.fout) ? u.fout : u.reden) : 'gebruik'); // RAAD 432: een fout van het toestel telt als reden
+    // a
+    if (!isBaas()) return eind('baas');
+    if (wachten()) return eind('wacht');
+    let ts; try { ts = toestel.toestelStaat(tt()); } catch (e) { ts = null; }
+    if (!isObject(ts) || ts.wachtend > 0 || ts.verzegeld === true || ts.apart > 0 || ts.gestopt === true) return niet('bezig');
+    // b
+    let inhoud; try { inhoud = await venster.lees(); } catch (e) { return niet('lees'); }
+    if (!isObject(inhoud) || !Array.isArray(inhoud.stukken)) return niet('lees');
+    const ui = await doeBewaard(t => toestel.toestelIndeel(t, inhoud.stukken)); if (ui === MISLUKT) return eind('baas');
+    if (redenVan(ui) !== '') return niet(redenVan(ui));
+    // c
+    let na; try { na = await venster.lees(); } catch (e) { return niet('lees'); }
+    if (!isObject(na) || !Array.isArray(na.stukken)) return niet('lees');
+    const stukken = [], tekstVan = new Map();
+    for (const paar of na.stukken) { if (!Array.isArray(paar) || !isTekst(paar[0]) || !isTekst(paar[1])) return niet('lees'); const bytes = new TextEncoder().encode(paar[1]); if (bytes.length > STUK_MAX) return niet('groot'); stukken.push([paar[0], await sha256Hex(bytes), bytes.length]); tekstVan.set(paar[0], paar[1]); }
+    // d
+    let st; try { st = toestel.toestelBasisStand(tt()); } catch (e) { st = null; }
+    if (!isObject(st) || !Number.isSafeInteger(st.nr)) return niet('gebruik');
+    let vorig = null, kopV = null;
+    if (st.nr > 0) {
+      let k = koppen.get(st.nr);
+      if (k === undefined) { k = await leesKop(st.nr); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (k === MISLUKT) return eind('mislukt'); if (k === MIST) return niet('vorig'); }
+      kopV = k.kop; vorig = { nr: st.nr, hash: k.hash, stukken: k.kop.stukken };
+      // e
+      if (!(st.bevestigd >= st.nr)) {
+        const paren = stukken.map(s => [s[0], s[1]]); let d1 = toestel.toestelBasisDekt(tt(), { kop: kopV, stukken: paren, teksten: [] });
+        if (isObject(d1) && d1.reden === 'ophalen') { const hashIn = new Map(kopV.stukken.map(s => [s[0], s[1]])), teksten = [];
+          for (const naam of d1.nodig) { const s = await leesStuk(hashIn.get(naam)); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (s === MISLUKT) return eind('mislukt'); if (s === MIST) return niet('vorig'); teksten.push([naam, s.tekst]); }
+          d1 = toestel.toestelBasisDekt(tt(), { kop: kopV, stukken: paren, teksten }); }
+        if (redenVan(d1) !== '') return niet(redenVan(d1));
+      }
+    }
+    // f
+    const tb = toestel.toestelBasis(tt(), { stukken, vorig });
+    if (redenVan(tb) !== '' || !isTekst(tb.kop) || !Array.isArray(tb.nieuw)) return niet(redenVan(tb));
+    // g: de nieuwe stukken, één voor één: kijken, en alleen aanmaken als het er niet staat
+    const hashNaam = new Map(stukken.map(s => [s[0], s[1]]));
+    for (const naam of tb.nieuw) { const pad = B + 'basis/stuk/' + hashNaam.get(naam);
+      const kijk = await verzoek(pad + '?$select=id', 'json'); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (kijk === MISLUKT) return eind('mislukt');
+      if (kijk.status === 200) continue;
+      const a2 = await schrijf(pad + ':/content' + NIET_BESTAAN, { 'Content-Type': 'application/octet-stream' }, await verkeerVorm(tekstVan.get(naam))); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
+      if (a2 === MISLUKT || (a2.status !== 200 && a2.status !== 409)) return eind('mislukt'); }
+    // h: de kop
+    const nr = tb.nr, hashKop = await hashVan(tb.kop);
+    const gemaakt = async () => { if ((await doeBewaard(t => toestel.toestelBasisGemaakt(t, { nr, hash: hashKop }))) === MISLUKT) return eind('baas'); let l = null; try { l = kern.basisKopLees(tb.kop); } catch (e) { l = null; } if (isObject(l) && isObject(l.kop)) koppen.set(nr, { kop: l.kop, hash: hashKop }); return eind('gemaakt', nr); };
+    const a3 = await schrijf(kopPad(nr) + ':/content' + NIET_BESTAAN, { 'Content-Type': 'application/octet-stream' }, await verkeerVorm(tb.kop));
+    if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
+    if (a3 !== MISLUKT && a3.status === 200) return gemaakt();
+    if (a3 !== MISLUKT && a3.status !== 409) return eind('mislukt');
+    // 409 of geen antwoord (RAAD 433: elk verzoek dat mislukt telt hier als "geen antwoord"): de kop met dat nr lezen
+    const k = await leesKop(nr); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
+    if (k === MISLUKT || k === MIST) return eind('mislukt');
+    if (k.hash === hashKop) return gemaakt();
+    if ((await doeBewaard(t => toestel.toestelBasisKop(t, { kop: k.kop, hash: k.hash }))) === MISLUKT) return eind('baas');
+    koppen.set(nr, k); return eind('verloren', nr);
+  }
+  const basisRonde = () => vraag('basis', basisRondeKern);
   const ophaalRonde = () => vraag('ophaal', ronde);
   const verstuurRonde = () => vraag('verstuur', stuurRonde);
   const herstelRonde = toch => vraag('herstel', () => herstelRondeKern(toch)); // RAAD 367: loopt of wacht er al een herstelronde, dan krijgt de aanroeper die belofte (met de toch van toen)
   const nietVers = () => { meting = null; };
-  const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null || lopend.herstel !== null;
+  const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null || lopend.herstel !== null || lopend.basis !== null;
   const staat = () => Object.freeze({ bezig: isBezig(), wachtTot, vers: isVers(), wijzer: wijzerStand });
   const isBaas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } };
   // AV1: klaarzetten: is het venster de baas en zegt het plan de stap bestand, dan de vorm maken en onthouden: true
@@ -660,7 +738,7 @@ function verkeerMaak(keuze) {
     staart = Promise.all([staart, belofte.then(klaar, klaar)]);
     return belofte;
   }
-  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, herstelRonde, nietVers, staat });
+  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, herstelRonde, basisRonde, nietVers, staat });
 }
 
 // ---- AV3 tot AV8: het ritme

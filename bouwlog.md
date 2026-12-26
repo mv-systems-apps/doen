@@ -3688,3 +3688,30 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   onthouden kop heeft in de huidige code altijd het goede nr; de controle blijft staan als vangnet).
 - Nog niet: een basis maken en wegschrijven, starten vanaf een basis; wanneer (5c-3); de volledige mutatiereeks
   en de volledige schermtests.
+
+## 18lh — stap 5c-2, tweede deel b: een basis maken en wegschrijven (27 dec; regeltabel 6.97, hoofdstuk BI)
+
+- `basisRonde()` is een derde ronde van het verkeer, in dezelfde rij als ophalen en versturen. De stappen: geen
+  werk dat wacht; indelen; van elk stuk de hash en de grootte (boven 2 MB: geen basis); de vorige kop (onthouden
+  of gelezen); nakijken met `toestelBasisDekt` als dit toestel niet voor de vorige basis instaat (alleen de
+  stukken die anders zijn worden gehaald); `toestelBasis`; de nieuwe stukken één voor één (eerst kijken of ze er
+  staan, dan aanmaken); als laatste de kop aanmaken.
+- Wie de kop aanmaakt heeft de basis gemaakt. Stond hij er al of bleef het antwoord uit, dan wordt hij
+  teruggelezen: de eigen kop telt als gemaakt, die van een ander wordt aangenomen (`verloren`). Maken twee
+  toestellen met precies dezelfde stand tegelijk een basis, dan is het dezelfde kop en staan beide ervoor in.
+- Afbreken mag na elke stap: een volgende ronde begint opnieuw en stuurt geen stuk twee keer (kijken kost
+  0,2 kB).
+- Wanneer een toestel een basis maakt staat hier niet in: de ronde maakt ook een basis als er niets veranderde
+  (alleen een nieuwe kop). Dat regelt 5c-3; niets roept `basisRonde` nu al aan.
+- Vereenvoudigd na een mutant: bij een gehaald stuk telt alleen dat de tekst de hash van zijn naam heeft.
+- Tests: verkeer 36 (één nieuw voorbeeld met vijftien gevallen, tegen het echte toestel; het einde-tot-einde
+  geval: het ene toestel maakt de basis met de echte code, het andere vindt haar gelijk). Mutanten: 38 nieuw, 5
+  bijgewerkt; alle gedraaid en gevangen.
+- De nabouwer (referentie-cy): alle vijftien gevallen geven bij zijn verkeer hetzelfde. Afbreken bij elk verzoek
+  (niet aangekomen, of het antwoord zoek) en opnieuw beginnen gaf steeds precies één kop en elk stuk één keer.
+  Zijn opmerkingen voor 5c-3: niets remt een tweede basis; na `gemaakt` zien andere toestellen de basis pas als
+  de volgende verstuurronde de wijzer schreef. Niet tegen elkaar gedraaid: een functie van het toestel die een
+  fout geeft in plaats van een reden (bij hem `niet`, bij ons gaat de fout door tenzij het venster de baas niet
+  meer is).
+- Nog niet: starten vanaf een basis in het verkeer; wanneer (5c-3); de volledige mutatiereeks en de volledige
+  schermtests.
