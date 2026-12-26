@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-2NuSLYwfddBfzBTqxzuuIXe2YFudk0W81I+jx0eTpNs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-TBT+wn/mqsswnlgifqtSAug8NHn3nAsJB4VnlFFbv5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296A-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296A-008</div>
   </section>
 </main>
 
@@ -3192,7 +3192,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
    gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
-   basisKopTekst, basisKopLees, basisVergelijk, standTelling, wachtlaagIds,
+   basisKopTekst, basisKopLees, basisVergelijk, basisSnedeKlopt, standTelling, wachtlaagIds,
    wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
    wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis.
    Toestand: geen gegevens van de gebruiker. Wel zeven merktekens waaraan de kern herkent wat hij zelf gemaakt heeft:
@@ -5365,7 +5365,7 @@ return Object.freeze({
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
   gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
-  basisKopTekst, basisKopLees, basisVergelijk, standTelling, wachtlaagIds,
+  basisKopTekst, basisKopLees, basisVergelijk, basisSnedeKlopt, standTelling, wachtlaagIds,
   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
   wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis
 });
@@ -5383,7 +5383,7 @@ return Object.freeze({
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
    toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt,
-   toestelBasisGemaakt, toestelVakken.
+   toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
@@ -5396,7 +5396,8 @@ const TOESTEL_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie
 /* Wat er later bij kwam: een toestel van daarvoor heeft ze niet en begint dan op deze waarden. */
 /* De basis (BF1): het anker (basisNr, basisHash), waar dit toestel voor instaat, wat de eigen wijzer zegt, en het
    hoogste dat een ander zei. */
-const TOESTEL_STAAT_BASIS = Object.freeze({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0 });
+const TOESTEL_STAAT_BASIS = Object.freeze({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0,
+  basisSnede: '', basisAfgewezen: 0, basisAnders: 0 }); // en (BG1): de open vergelijking, de afgewezen kop, de basis die anders bleek
 const TOESTEL_STAAT_ERBIJ = Object.freeze(Object.assign({ wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }, TOESTEL_STAAT_BASIS));
 const TOESTEL_STAAT_ORDE = TOESTEL_STAAT.concat(Object.keys(TOESTEL_STAAT_ERBIJ));
 function toestelFout(tekst) { const fout = new Error('synctoestel: ' + tekst); fout.soort = 'gebruik'; throw fout; }
@@ -5432,7 +5433,8 @@ function toestelStaatKlopt(s) {
   if ((heeft('wijzerNr') && !heel(s.wijzerNr, 0)) || (heeft('gestopt') && !heel(s.gestopt, 0))) return false;
   if ((heeft('wijzerEtag') && typeof s.wijzerEtag !== 'string') || (heeft('gestoptReden') && typeof s.gestoptReden !== 'string')) return false;
   for (const naam of Object.keys(TOESTEL_STAAT_BASIS)) {
-    if (heeft(naam) && (naam === 'basisHash' ? s[naam] !== '' && !TOESTEL_HASH.test(s[naam]) : !heel(s[naam], 0))) return false;
+    const tekst = typeof s[naam] === 'string', hash = tekst && (s[naam] === '' || TOESTEL_HASH.test(s[naam]));
+    if (heeft(naam) && !(naam === 'basisSnede' ? tekst : naam === 'basisHash' ? hash : heel(s[naam], 0))) return false;
   }
   return heel(s.beurt, 0) && heel(s.bestandNr, 0) && heel(s.volgend, 1) && SK.profielGeldig(s.profiel) && hlc(s.laatsteEigen) && hlc(s.gezien) &&
     Number.isSafeInteger(s.correctie) && typeof s.venster === 'string';
@@ -5769,13 +5771,77 @@ function toestelBasis(toestel, keuze) {
   const kop = SK.basisKopTekst({ f: 1, nr, vorig: v ? v.hash : '', snede: toestelSnede(toestel).map((e) => [e[0], e[1]]), stukken });
   return Object.freeze({ kop, nr, nieuw: Object.freeze(stukken.filter((e) => stond.get(e[0]) !== e[1]).map((e) => e[0])), reden: '' });
 }
+/* De plek van het toestel tegenover de open vergelijking (BG2): 'geen', 'voorbij', 'lezen' of 'hier', en wat de
+   snede per profiel wil. Heeft: van een ander tot waar gelezen is, van het eigen profiel het bevestigde nr. */
+function toestelBasisPlek(t) {
+  const geen = { plek: 'geen', wil: new Map() };
+  let snede = null;
+  try { snede = t.staat.basisSnede ? JSON.parse(t.staat.basisSnede) : null; } catch (e) { return geen; }
+  if (!snede || !SK.basisSnedeKlopt(snede)) return geen;
+  const wil = new Map(snede), heeft = new Map(Array.from(t.gelezen, (paar) => [paar[0], paar[1].nr]));
+  heeft.set(t.staat.profiel, toestelBevestigdNr(t));
+  let lezen = false;
+  for (const profiel of new Set(Array.from(wil.keys()).concat(Array.from(heeft.keys())))) {
+    const h = heeft.get(profiel) || 0, w = wil.get(profiel) || 0;
+    if (h > w) return { plek: 'voorbij', wil };
+    if (h < w) lezen = true;
+  }
+  return { plek: lezen ? 'lezen' : 'hier', wil };
+}
+function toestelBasisStand(toestel) {
+  const t = toestelVan(toestel, false);
+  return Object.freeze({ stand: toestelBasisPlek(t).plek, nr: t.staat.basisNr });
+}
+/* De kop van een basis die een ander maakte (BG4): aannemen (het anker verschuift en er staat een vergelijking
+   open), of afwijzen als hij niet op het anker volgt. */
+function toestelBasisKop(toestel, keuze) {
+  const t = toestelVan(toestel, true), s = t.staat, k = toestelObject(keuze) ? keuze : {}, zet = [];
+  const uit = (reden, stand) => Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []), reden, stand });
+  /* De kop is er niet of leest niet (BG4): niet opnieuw vragen. */
+  if (k.mist === true) {
+    if (!Number.isSafeInteger(k.nr) || k.nr < 1) toestelFout('een kop die mist noemt zijn nr');
+    toestelZetStaat(t, zet, 'basisAfgewezen', Math.max(s.basisAfgewezen, k.nr));
+    return uit('mist', toestelBasisPlek(t).plek);
+  }
+  if (typeof k.hash !== 'string' || !TOESTEL_HASH.test(k.hash)) toestelFout('een kop van een ander vraagt { kop, hash }');
+  SK.basisKopTekst(k.kop);
+  const kop = k.kop;
+  if (kop.nr < s.basisNr || (kop.nr === s.basisNr && k.hash === s.basisHash)) return uit('oud', toestelBasisPlek(t).plek);
+  if (kop.nr === s.basisNr || (kop.nr === s.basisNr + 1 && kop.vorig !== s.basisHash)) { // zonder anker is de hash leeg, net als vorig van kop 1
+    toestelZetStaat(t, zet, 'basisAfgewezen', Math.max(s.basisAfgewezen, kop.nr));
+    return uit('keten', toestelBasisPlek(t).plek);
+  }
+  /* De plek met deze snede: is het toestel er al voorbij, dan komt er geen vergelijking open te staan. */
+  const tekst = JSON.stringify(kop.snede), was = s.basisSnede;
+  s.basisSnede = tekst;
+  const plek = toestelBasisPlek(t).plek;
+  s.basisSnede = was;
+  toestelZetStaat(t, zet, 'basisNr', kop.nr); toestelZetStaat(t, zet, 'basisHash', k.hash);
+  toestelZetStaat(t, zet, 'basisSnede', plek === 'voorbij' ? '' : tekst);
+  return uit('', plek);
+}
+/* Hoe het vergelijken afliep (BG5): de vergelijking is niet meer open; bij gelijk staat het toestel voor deze
+   basis in, bij anders onthoudt het welke. */
+function toestelBasisUitkomst(toestel, keuze) {
+  const t = toestelVan(toestel, true), s = t.staat, k = toestelObject(keuze) ? keuze : {}, zet = [];
+  if (!Number.isSafeInteger(k.nr) || k.nr < 1 || ['gelijk', 'anders', 'overslaan'].indexOf(k.uitkomst) < 0) toestelFout('een uitkomst noemt { nr, uitkomst }');
+  const plek = toestelBasisPlek(t).plek, nee = (reden) => Object.freeze({ schrijf: null, reden });
+  if (k.nr !== s.basisNr || plek === 'geen') return nee('oud');
+  if (k.uitkomst !== 'overslaan' && plek !== 'hier') return nee('plek');
+  toestelZetStaat(t, zet, 'basisSnede', '');
+  if (k.uitkomst === 'gelijk') { toestelZetStaat(t, zet, 'basisBevestigd', k.nr); toestelZetStaat(t, zet, 'basisAnders', 0); }
+  if (k.uitkomst === 'anders') toestelZetStaat(t, zet, 'basisAnders', k.nr);
+  return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []), reden: '' });
+}
 /* OneDrive nam de kop van dit toestel aan (BF7): het anker verschuift en het toestel staat voor deze basis in. */
 function toestelBasisGemaakt(toestel, keuze) {
   const t = toestelVan(toestel, true), s = t.staat, k = toestelObject(keuze) ? keuze : {}, zet = [];
   if (!Number.isSafeInteger(k.nr) || k.nr < 1 || typeof k.hash !== 'string' || !TOESTEL_HASH.test(k.hash)) toestelFout('een gemaakte basis noemt { nr, hash }');
   if (k.nr < s.basisNr || (k.nr === s.basisNr && k.hash !== s.basisHash)) return Object.freeze({ schrijf: null, reden: 'oud' });
   toestelZetStaat(t, zet, 'basisNr', k.nr); toestelZetStaat(t, zet, 'basisHash', k.hash);
-  toestelZetStaat(t, zet, 'basisBevestigd', k.nr); // nooit lager: bevestigd is hooguit het anker, en het anker gaat hier niet terug
+  /* Bevestigd zakt hier nooit (het is hooguit het anker, en dat gaat niet terug); de eigen basis hoeft niet vergeleken. */
+  toestelZetStaat(t, zet, 'basisBevestigd', k.nr);
+  toestelZetStaat(t, zet, 'basisSnede', '');
   return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []), reden: '' });
 }
 /* Dekt dit toestel de vorige basis (BD)? Welke stukken van die basis nog opgehaald moeten worden, en of er in de
@@ -5946,7 +6012,8 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
     const m = toestelObject(e) && typeof e.naam === 'string' && typeof e.etag === 'string' ? /^(.*)\.json$/.exec(e.naam) : null;
     if (m && SK.profielGeldig(m[1]) && !etags.has(m[1])) etags.set(m[1], e.etag);
   }
-  const teLezen = [], bestanden = [], eigen = t.staat.profiel;
+  const teLezen = [], bestanden = [], eigen = t.staat.profiel, basis = toestelBasisPlek(t), stop = basis.plek === 'lezen', vrij = [];
+  let kop = t.staat.basisGezien; // de hoogste basis die een ander noemde, ook in de wijzers van deze ronde (BG6)
   for (const profiel of Array.from(etags.keys()).sort(toestelTekstOrde)) {
     const g = t.gelezen.get(profiel), w = gelezenWijzer.get(profiel), vers = w && w.etag === etags.get(profiel);
     /* De eigen wijzer: alleen lezen als hij anders is dan dit toestel hem het laatst zag (AR15); geen bestanden. */
@@ -5956,9 +6023,16 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
        zo houdt één onleesbaar bestand de andere profielen niet buiten de grens (alleen in het geheugen). */
     const vanaf = g ? g.nr : 0, nr = w ? toestelWijzerNr(w) : -1, tot = nr < 0 ? (g ? g.tot : 0) : nr;
     const doel = t.vast.has(profiel) ? Math.min(vanaf + 1, tot) : tot;
-    for (let n = vanaf + 1; n <= doel && bestanden.length < TOESTEL_OPHAAL_MAX; n++) bestanden.push({ profiel, nr: n });
+    /* De tussenstop (BG7): loopt het toestel achter op de snede van de open vergelijking, dan eerst tot daar. vrij is
+       het plan zonder tussenstop: valt er naar de snede toe niets te halen, dan geldt dat (zo loopt niets vast). */
+    const grens = stop ? Math.min(doel, basis.wil.get(profiel) || 0) : doel;
+    if (nr >= 0) kop = Math.max(kop, toestelWijzerBasis(w).b);
+    const vraag = (rij, tot) => { for (let n = vanaf + 1; n <= tot && rij.length < TOESTEL_OPHAAL_MAX; n++) rij.push({ profiel, nr: n }); };
+    vraag(bestanden, grens);
+    if (stop) vraag(vrij, doel);
   }
-  return toestelBevroren({ wijzers: teLezen, bestanden });
+  const haal = stop && !bestanden.length && !teLezen.length ? vrij : bestanden;
+  return toestelBevroren({ wijzers: teLezen, bestanden: haal, kop: kop > Math.max(t.staat.basisNr, t.staat.basisAfgewezen) ? kop : 0 });
 }
 /* Waarom een opgehaald bestand niet toegepast kan worden ('' als het kan), in de vaste volgorde van AR8. */
 function toestelBestandReden(b, l) {
@@ -5974,7 +6048,10 @@ function toestelOpgehaald(toestel, binnen) {
   const t = toestelVan(toestel, true), gemeld = [], nieuw = new Map(), perProfiel = new Map();
   if (!toestelObject(binnen) || !Array.isArray(binnen.wijzers) || !Array.isArray(binnen.bestanden)) toestelFout('ophalen vraagt { wijzers, bestanden }');
   const stand = (profiel) => nieuw.get(profiel) || t.gelezen.get(profiel) || { nr: 0, tot: 0, etag: '' };
-  const zetEigen = [];
+  const zetEigen = [], plekVoor = toestelBasisPlek(t).plek;
+  /* Niets loopt vast (BG8): de schil had al moeten vergelijken; een ronde later leest het toestel gewoon door. */
+  if (plekVoor === 'hier' || plekVoor === 'voorbij') toestelZetStaat(t, zetEigen, 'basisSnede', '');
+  let gevorderd = false;
   for (const w of binnen.wijzers) {
     if (!toestelObject(w) || !SK.profielGeldig(w.profiel)) continue;
     const nr = toestelWijzerNr(w), g = stand(w.profiel);
@@ -6004,7 +6081,7 @@ function toestelOpgehaald(toestel, binnen) {
       nr++;
     }
     if (nr < hoogste) t.vast.add(profiel); else if (nr > g.nr) t.vast.delete(profiel);
-    if (nr !== g.nr) nieuw.set(profiel, { nr, tot: Math.max(g.tot, nr), etag: g.etag });
+    if (nr !== g.nr) { nieuw.set(profiel, { nr, tot: Math.max(g.tot, nr), etag: g.etag }); gevorderd = true; }
   }
   const zet = zetEigen.concat(hs.length ? toestelRonde(t, hs) : []), gezien = SK.gezienNa(t.staat.gezien, hs);
   if (gezien > t.staat.gezien) { t.staat.gezien = gezien; zet.push(['staat', 'gezien', gezien]); }
@@ -6013,6 +6090,8 @@ function toestelOpgehaald(toestel, binnen) {
     if (oud && oud.nr === g.nr && oud.tot === g.tot && oud.etag === g.etag) continue;
     t.gelezen.set(paar[0], Object.freeze(g)); zet.push(['gelezen', paar[0], g]);
   }
+  /* Kwam het toestel niet dichter bij de snede, dan vervalt de open vergelijking (BG8). */
+  if (plekVoor === 'lezen' && !gevorderd) toestelZetStaat(t, zet, 'basisSnede', '');
   if (hs.length) toestelWachtlaag(t);
   gemeld.sort((a, b) => toestelTekstOrde(a.profiel, b.profiel) || a.nr - b.nr);
   return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), gemeld: toestelBevroren(gemeld) });
@@ -6071,7 +6150,7 @@ function toestelBeeld(toestel) {
 /* -- einde binnen de Synctoestel -- */
 return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelOphaalPlan,
   toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt,
-  toestelVakken: TOESTEL_VAKKEN });
+  toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */

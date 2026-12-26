@@ -3636,3 +3636,31 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   verviel als gelijkwaardig (bevestigd kan niet boven het anker liggen; de code is daar eenvoudiger van geworden).
 - Nog niet: een kop van een ander aannemen, de tussenstop in het leesplan en de uitkomst van vergelijken (deel
   b); wat de schil van dit alles te zien krijgt; de volledige mutatiereeks en de volledige schermtests.
+
+## 18lf — stap 5c-2, eerste deel b: de basis van een ander, de tussenstop en de uitkomst (26 dec; regeltabel 6.94, hoofdstuk BG)
+
+- Het ophaalplan noemt de kop die een ander in zijn wijzer noemde (`kop`). `toestelBasisKop` neemt hem aan (het
+  anker verschuift en er staat een vergelijking open), wijst hem af als hij niet op het anker volgt (`keten`), of
+  onthoudt dat hij mist, zodat het plan hem niet elke ronde opnieuw vraagt.
+- De tussenstop: loopt het toestel achter op de snede van de aangenomen kop, dan leest het plan eerst tot daar.
+  `toestelBasisStand` zegt waar het toestel staat (`geen`, `lezen`, `hier`, `voorbij`); op `hier` vergelijkt de
+  schil en meldt ze de uitkomst (`toestelBasisUitkomst`): gelijk bevestigt, anders wordt onthouden, overslaan
+  doet geen van beide.
+- **Twee vondsten van de nabouwer (referentie-cu), verwerkt in 6.94.** (1) Mijn eerste versie kon vastlopen: op
+  de snede gaf het plan niets meer, en als de schil dan `toestelOpgehaald` niet aanriep en geen uitkomst meldde,
+  las het toestel nooit meer verder. Nu zorgt het plan er zelf voor: op `hier` leest het gewoon door, en valt er
+  naar de snede toe niets te halen, dan geldt het plan zonder tussenstop. (2) Viel bij een toestel een paar in
+  `gelezen` weg, dan kan het op de snede komen met een stand die al verder is: onterecht `anders`. Dat is niet
+  dichtgemaakt (het toestel weet niet meer dat het verder was); het herstelt zichzelf bij de volgende basis, en
+  daarom mag één keer `anders` in 5c-3 nog geen melding geven.
+- Vereenvoudigd na de mutanten: twee voorwaarden bleken nooit iets te veranderen en zijn uit de code gehaald
+  (`basisNr >= 1` bij de keten; "nog steeds lezen" bij het vervallen zonder vordering).
+- Tests: opslag 61 (een vast voorbeeld over alle punten; 60 sessies waarin het toestel dat achterliep via de
+  tussenstop op de snede komt en daar gelijk vergelijkt, precies dan als het zelf niet al verder was: 46 gelijk,
+  14 overgeslagen, nooit anders). Mutanten: ruim 60 nieuw, 12 bijgewerkt; alle gedraaid en gevangen.
+- Na 6.94 (referentie-cv): met een schil die bij een leeg plan `toestelOpgehaald` niet aanroept en nooit een
+  uitkomst meldt, kwam het plan in 125 proeven steeds tot rust met alles gelezen. Eén smal geval blijft: tijdens
+  de tussenstop blijft het verzoek voor één wijzer mislukken; dan wacht het lezen boven de snede tot die wijzer
+  weer te lezen is. Voor het verkeer genoteerd: mislukt een wijzer tijdens de tussenstop, dan `overslaan` melden.
+  Een vergelijking kan open blijven staan terwijl alles gelezen is; het lezen heeft daar geen last van.
+- Het verkeer gebruikt `kop` nog niet en roept de nieuwe functies nog niet aan: dat is het volgende deel.
