@@ -61,7 +61,7 @@ function verkeerMaak(keuze) {
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
   for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees', 'ververs']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
-  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
+  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId', 'toestelBasisKop', 'toestelBasisStand', 'toestelBasisUitkomst', 'toestelIndeel', 'toestelSnede']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
   if (keuze.wekker !== undefined && !isF(keuze.wekker)) mis('keuze.wekker');
@@ -71,6 +71,12 @@ function verkeerMaak(keuze) {
   const nieuwProfiel = keuze.profiel !== undefined ? keuze.profiel : () => { const T = '123456789abcdefghijklmnopqrstuvwxyz'; let s = ''; while (s.length < 8) { const b = crypto.getRandomValues(new Uint8Array(16)); for (const x of b) { if (x >= 245) continue; /* 245 = 7 x 35: zonder scheefheid */ if (s.length < 8) s += T[x % 35]; } } return s; }; // 6.72: zonder de nul
   const loop = keuze.loop !== undefined ? keuze.loop : () => performance.now(); // AU1: een klok die niet verspringt
   const { haal, download, venster, toestel } = keuze;
+  // BH1 (6.95): kern met basisKopLees en basisVergelijk; zonder is het de Synckern (RAAD 426: hier de globale Synckern als
+  // die er is, anders de referentie van de kern in dezelfde map; een kern zonder die twee functies gooit bij het maken)
+  let kern = keuze.kern;
+  if (kern === undefined) kern = typeof globalThis.Synckern === 'object' && globalThis.Synckern !== null ? globalThis.Synckern : require('./sync-referentie.cjs');
+  for (const n of ['basisKopLees', 'basisVergelijk']) if (!heeft(kern) || !isF(kern[n])) mis('keuze.kern.' + n);
+  const koppen = new Map(); // BH4: de koppen die deze module las en meldde, bij hun nr (alleen in het geheugen)
   const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
   const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
   let wachtTot = 0, allesGelezen = false;
@@ -187,6 +193,24 @@ function verkeerMaak(keuze) {
     const uit = { profiel: b.profiel, nr: b.nr, gemaakt, bestand: o.bestand, hashKlopt: o.hashKlopt };
     if (metTekst) uit.tekst = o.tekst; // alleen voor AU2 (vergelijken na een 409); het toestel krijgt de vijf namen van AT5
     return uit;
+  }
+
+  // BH2, BH3 (6.95): een kop lezen: basis/kop/<nr met zes cijfers>.json, als een logbestand. Geeft MISLUKT, MIST of { kop, hash }.
+  // RAAD 425: de inhoud die niet 200 geeft (ook 404) is mislukt, zoals bij een logbestand; alleen de kenmerken met 404 is mist.
+  const MIST = Symbol('mist');
+  async function leesKop(nr) {
+    const pad = B + 'basis/kop/' + String(nr).padStart(6, '0') + '.json';
+    const antwoordK = await verzoek(pad, 'json');
+    if (antwoordK === MISLUKT) return MISLUKT;
+    if (antwoordK.status === 404) return MIST;
+    const j = isObject(antwoordK.lijf) ? antwoordK.lijf : {}, u = j['@microsoft.graph.downloadUrl'], adres = isTekst(u) && u !== '' ? u : null, grootte = Number.isSafeInteger(j.size) && j.size > 0 ? j.size : 0;
+    const inhoud = adres !== null ? await verzoekMet(() => download(adres, grootte), 'arrayBuffer', true) : await verzoek(pad + ':/content', 'arrayBuffer');
+    if (inhoud === MISLUKT || inhoud.status !== 200) return MISLUKT;
+    const o = await verkeerOntleed(inhoud.lijf);
+    if (!o.hashKlopt) return MIST;
+    let l; try { l = kern.basisKopLees(o.tekst); } catch (e) { return MIST; }
+    if (!isObject(l) || l.reden !== '' || !isObject(l.kop) || l.kop.nr !== nr) return MIST;
+    return { kop: l.kop, hash: await sha256Hex(new TextEncoder().encode(o.tekst)) };
   }
 
   // ---- AU: versturen en meten
@@ -497,6 +521,53 @@ function verkeerMaak(keuze) {
     // stap 5: de bestanden, in porties
     const plan2 = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers);
     if (!isObject(plan2) || !Array.isArray(plan2.bestanden)) return eind('afgebroken');
+    // ---- BH (6.95): de kop van het plan lezen en melden, en vergelijken op de plek hier
+    const plekNu = () => { try { const s = toestel.toestelBasisStand(venster.staat().toestel); return isObject(s) && isTekst(s.stand) ? s : { stand: 'geen', nr: 0 }; } catch (e) { return { stand: 'geen', nr: 0 }; } };
+    const doeBewaard = async f => { let u; try { u = await venster.doe(f); } catch (e) { return MISLUKT; } let ok = false; try { ok = (await venster.bewaard()) === true; } catch (e) { ok = false; } return ok ? u : MISLUKT; };
+    // BH5: vergelijken; geeft '' (verder), 'baas' of 'wacht'
+    const vergelijk = async () => {
+      const st = plekNu(); if (st.stand !== 'hier') return '';
+      const nr = st.nr; let k = koppen.get(nr);
+      if (k === undefined) { k = await leesKop(nr); if (wachten()) return 'wacht'; if (!baas()) return 'baas'; if (k === MISLUKT) return ''; } // mislukt: niet vergelijken en niets melden
+      let uitkomst = 'overslaan';
+      if (k !== MIST) {
+        let inhoud = null; try { inhoud = await venster.lees(); } catch (e) { inhoud = null; }
+        if (isObject(inhoud) && Array.isArray(inhoud.stukken)) {
+          const u = await doeBewaard(t => toestel.toestelIndeel(t, inhoud.stukken)); if (u === MISLUKT) return 'baas';
+          if (isObject(u) && u.reden === '') {
+            try { const na = await venster.lees(), paren = []; for (const [naam, tekst] of na.stukken) { if (!isTekst(tekst)) throw new Error('geen tekst'); paren.push([naam, await sha256Hex(new TextEncoder().encode(tekst))]); }
+              const v = kern.basisVergelijk(k.kop, toestel.toestelSnede(venster.staat().toestel), paren); if (!isObject(v) || !['gelijk', 'anders', 'overslaan'].includes(v.uitkomst)) throw new Error('geen uitkomst'); uitkomst = v.uitkomst;
+            } catch (e) { uitkomst = 'overslaan'; }
+          }
+        }
+      }
+      if (!baas()) return 'baas';
+      const st2 = plekNu(); if (st2.stand !== 'hier' || st2.nr !== nr) return ''; // staat het toestel niet meer op hier met hetzelfde nr: niets melden
+      if ((await doeBewaard(t => toestel.toestelBasisUitkomst(t, { nr, uitkomst }))) === MISLUKT) return 'baas';
+      return '';
+    };
+    let plan = plan2;
+    // BH4: noemt het tweede plan een kop boven 0: lezen en melden vóór er een bestand gehaald wordt
+    if (Number.isSafeInteger(plan2.kop) && plan2.kop > 0) {
+      const k = await leesKop(plan2.kop);
+      if (wachten()) return eind('wacht');
+      if (!baas()) return eind('baas');
+      if (k !== MISLUKT) { // mislukt: verder met het plan zoals het is
+        const melding = k === MIST ? { nr: plan2.kop, mist: true } : { kop: k.kop, hash: k.hash };
+        if ((await doeBewaard(t => toestel.toestelBasisKop(t, melding))) === MISLUKT) return eind('baas');
+        if (k !== MIST) koppen.set(k.kop.nr, k);
+      }
+    }
+    // 6.96: na de stap van de kop (of er een kop was of niet) vergelijken als het toestel op hier staat, ook als het dat bij
+    // het begin van de ronde al deed; daarna het plan altijd opnieuw vragen
+    { const e = await vergelijk(); if (e !== '') return eind(e); }
+    plan = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers);
+    if (!isObject(plan) || !Array.isArray(plan.bestanden)) return eind('afgebroken');
+    // BH7: een wijzer was deze ronde niet te lezen terwijl het toestel op lezen staat: overslaan melden en het plan opnieuw
+    // (RAAD 427: bekeken na de stap van de kop, met de plek van dat moment)
+    if (wijzers.length !== gelezenWijzers.length) { const st = plekNu();
+      if (st.stand === 'lezen' && plan.bestanden.length === 0) { /* 6.96: alleen als het plan van dat moment geen enkel bestand noemt */ if ((await doeBewaard(t => toestel.toestelBasisUitkomst(t, { nr: st.nr, uitkomst: 'overslaan' }))) === MISLUKT) return eind('baas');
+        plan = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers); if (!isObject(plan) || !Array.isArray(plan.bestanden)) return eind('afgebroken'); } }
     const gestopt = new Set(); let eerste = true;
     const pasToe = async bestanden => { // geeft false als de ronde met baas eindigt
       const w = eerste ? wijzers : [];
@@ -509,12 +580,13 @@ function verkeerMaak(keuze) {
       if (isObject(u) && Array.isArray(u.gemeld)) for (const g of u.gemeld) { gemeld.push(g); if (g && g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
       return true;
     };
-    if (plan2.bestanden.length === 0) { if (!(await pasToe([]))) return eind('baas'); return eind('klaar'); }
-    for (let i = 0; i < plan2.bestanden.length; i += PORTIE) {
-      const portie = plan2.bestanden.slice(i, i + PORTIE).filter(b => !gestopt.has(b.profiel));
+    if (plan.bestanden.length === 0) { if (!(await pasToe([]))) return eind('baas'); { const e = await vergelijk(); if (e !== '') return eind(e); } return eind('klaar'); }
+    for (let i = 0; i < plan.bestanden.length; i += PORTIE) {
+      const portie = plan.bestanden.slice(i, i + PORTIE).filter(b => !gestopt.has(b.profiel));
       const gelezen = await tegelijk(portie.map(b => () => leesBestand(b)), TEGELIJK);
       const mis = gelezen.indexOf(MISLUKT);
       if (!(await pasToe(mis < 0 ? gelezen : gelezen.slice(0, mis)))) return eind('baas');
+      { const e = await vergelijk(); if (e !== '') return eind(e); } // BH6: na elke toegepaste portie, vóór de volgende
       if (mis >= 0) return eind(wachten() ? 'wacht' : 'afgebroken');
     }
     // stap 6 (6.68): er waren bestanden, er is niets gemeld en het toestel vraagt er nu nog meer: verder

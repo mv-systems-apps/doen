@@ -3664,3 +3664,27 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   weer te lezen is. Voor het verkeer genoteerd: mislukt een wijzer tijdens de tussenstop, dan `overslaan` melden.
   Een vergelijking kan open blijven staan terwijl alles gelezen is; het lezen heeft daar geen last van.
 - Het verkeer gebruikt `kop` nog niet en roept de nieuwe functies nog niet aan: dat is het volgende deel.
+
+## 18lg — stap 5c-2, tweede deel a: het verkeer ontdekt en vergelijkt de basis van een ander (27 dec; regeltabel 6.96, hoofdstuk BH)
+
+- De ophaalronde leest de kop die het plan noemt (`basis/kop/<nr, zes cijfers>.json`, in de vorm van een
+  logbestand), meldt hem aan het toestel (aangenomen, of `mist` als hij er niet staat of niet klopt), en
+  vergelijkt zodra het toestel op de snede staat: indelen, van elk stuk de hash, `basisVergelijk`, de uitkomst
+  melden. Dat gebeurt vóór de eerste portie en na elke portie; daarna leest de volgende ronde door.
+- Een kop die mislukt (geen antwoord) houdt de ronde niet op; een kop die mist wordt één keer gevraagd en daarna
+  niet meer. Is een wijzer niet te lezen terwijl er naar de snede toe niets meer te halen valt, dan meldt de
+  ronde `overslaan` (het gat dat de nabouwer bij BG vond).
+- Indelen gebeurt hiermee voor het eerst in de echte schil, maar alleen op het moment van vergelijken.
+- Padvindersregel: het ophalen van de inhoud van een bestand is één functie (`leesInhoud`), gedeeld door een
+  logbestand en een kop; iets aan het toestel melden en wachten tot het bewaard is ook (`meld`).
+- De nabouwer (referentie-cw, het verkeer): de volgorde binnen een ronde klopt, en er wordt nooit een uitkomst
+  gemeld als het toestel niet meer op de snede staat. Op zijn punten aangepast in 6.96: een toestel dat bij het
+  begin van een ronde al op de snede stond vergeleek niet meer (nu wel, vóór de eerste portie); een opslag die
+  op dat moment niet leest is `overslaan` in plaats van een fout in de ronde.
+- Per ronde komt er één aanroep van het ophaalplan bij (rekenwerk, geen verkeer). Het vergelijken zelf kost twee
+  keer de hele opslag lezen en elk stuk hashen; dat gebeurt alleen als er een nieuwe basis is.
+- Tests: verkeer 35 (één nieuw voorbeeld met veertien gevallen, tegen het echte toestel en de nagebootste
+  OneDrive). Mutanten: 25 nieuw, 5 bijgewerkt; alle gedraaid en gevangen. Eén verviel als gelijkwaardig (de
+  onthouden kop heeft in de huidige code altijd het goede nr; de controle blijft staan als vangnet).
+- Nog niet: een basis maken en wegschrijven, starten vanaf een basis; wanneer (5c-3); de volledige mutatiereeks
+  en de volledige schermtests.

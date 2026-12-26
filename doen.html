@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-TBT+wn/mqsswnlgifqtSAug8NHn3nAsJB4VnlFFbv5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-OCkUXVR+Y+kiEECK4LnBXho6bOXBc4nCTRU4tTMBFf8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296A-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-001</div>
   </section>
 </main>
 
@@ -6671,11 +6671,14 @@ function verkeerMaak(keuze) {
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
   /* Wat ontbreekt, zou anders stil als "geen netwerk" tellen: meteen een fout bij het maken. */
   const functie = (x) => typeof x === 'function', v = k.venster || {};
+  const SK = k.kern || Synckern; // van de kern alleen de kop van een basis lezen en vergelijken (BH1)
   const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat, ST.toestelNieuweId];
+  const vanBasis = [ST.toestelBasisKop, ST.toestelBasisStand, ST.toestelBasisUitkomst, ST.toestelIndeel, ST.toestelSnede, SK.basisKopLees, SK.basisVergelijk];
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
+  if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
   const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null }, bezig: 0, wachtTot: 0, allesGelezen: false,
-    reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map() };
+    reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
      zwaarste van de ronde telt, in die volgorde. Wachten (429, 503) is geen reden: dat zegt de uitkomst. */
@@ -6786,20 +6789,35 @@ function verkeerMaak(keuze) {
     if (!kop) return null;
     return kop.status === 404 ? { weg: true } : { j: kop.lijf || {} };
   }
+  const heeftLink = (x) => x && x.j && typeof x.j[VERKEER_LINK] === 'string' && x.j[VERKEER_LINK];
+  /* De inhoud van een bestand waarvan de kenmerken er zijn: van zijn downloadadres, of van :/content als dat er
+     niet is. Geeft null (het verzoek lukte niet) of de ontlede inhoud. */
+  async function leesInhoud(pad, k1) {
+    const link = heeftLink(k1), grootte = Number.isSafeInteger(k1.j.size) && k1.j.size > 0 ? k1.j.size : 0;
+    const inhoud = link ? await vraag(link, 'bytes', true, grootte) : await vraag(pad + ':/content', 'bytes');
+    if (!inhoud || inhoud.status !== 200) return null;
+    return verkeerOntleed(inhoud.lijf);
+  }
   async function leesBestand(b) {
     const pad = VERKEER_BASIS + 'log/' + b.profiel + '/' + b.nr + '.json';
-    const heeftLink = (x) => x && x.j && typeof x.j[VERKEER_LINK] === 'string' && x.j[VERKEER_LINK];
     const k1 = await kenmerken(pad);
     if (!k1) return null;
     if (k1.weg) return { profiel: b.profiel, nr: b.nr, bestand: null, hashKlopt: false };
     /* Zonder leesbaar tijdstip van aanmaken is het antwoord niet af: later opnieuw, in plaats van het bestand af te keuren. */
     const gemaakt = Date.parse(k1.j.createdDateTime);
     if (!Number.isFinite(gemaakt)) return mis('storing');
-    const link = heeftLink(k1), grootte = Number.isSafeInteger(k1.j.size) && k1.j.size > 0 ? k1.j.size : 0;
-    const inhoud = link ? await vraag(link, 'bytes', true, grootte) : await vraag(pad + ':/content', 'bytes');
-    if (!inhoud || inhoud.status !== 200) return null;
-    const o = await verkeerOntleed(inhoud.lijf);
+    const o = await leesInhoud(pad, k1);
+    if (!o) return null;
     return { profiel: b.profiel, nr: b.nr, gemaakt, bestand: o.bestand, hashKlopt: o.hashKlopt, tekst: o.tekst };
+  }
+  /* De kop van een basis lezen (BH3): null (mislukt), { mist } of { kop, hash }. */
+  async function leesKop(nr) {
+    const pad = VERKEER_BASIS + 'basis/kop/' + String(nr).padStart(6, '0') + '.json', k1 = await kenmerken(pad);
+    if (!k1) return null;
+    const o = k1.weg ? { hashKlopt: false } : await leesInhoud(pad, k1);
+    if (!o) return null;
+    const u = o.hashKlopt ? SK.basisKopLees(o.tekst) : { kop: null };
+    return u.kop && u.kop.nr === nr ? { kop: u.kop, hash: await verkeerHash(o.tekst) } : { mist: true };
   }
   /* De eigen wijzer leek verdwenen (een schrijfactie vond hem niet). Staat hij in de lijst, dan was het een
      hapering. Staat hij er niet, dan is hij echt weg: staan de eigen logbestanden er nog, dan maakt de volgende
@@ -6830,19 +6848,72 @@ function verkeerMaak(keuze) {
     if (nu() < s.wachtTot) return uit('wacht');
     if (!baas()) return uit('baas');
     if (wijzers.length === gevraagd.length) s.allesGelezen = true;
-    const bestanden = ST.toestelOphaalPlan(toestel(), lijst, wijzers).bestanden, gestopt = new Set();
-    /* Toepassen: één opdracht, en wachten tot hij bewaard is (zo wacht het scherm nergens op). */
-    const pasToe = async (binnen) => {
+    /* Iets aan het toestel melden: één opdracht, en wachten tot hij bewaard is (zo wacht het scherm nergens op).
+       Geeft wat het toestel zei, of null als dit venster de baas niet meer is. */
+    const meld = async (f) => {
       let u;
-      try { u = k.venster.doe((t) => ST.toestelOpgehaald(t, binnen)); } catch (e) { return false; }
+      try { u = k.venster.doe(f); } catch (e) { return null; }
+      return await k.venster.bewaard() ? u : null;
+    };
+    const stand = () => ST.toestelBasisStand(toestel());
+    /* Vergelijken met de basis van een ander (BH5): alleen op de snede; eerst indelen, dan van elk stuk de hash.
+       Zegt of dit venster nog de baas is. */
+    const vergelijk = async () => {
+      const nr = stand().nr;
+      if (stand().stand !== 'hier') return true;
+      const a = s.kop && s.kop.nr === nr ? s.kop : await leesKop(nr);
+      if (!a) return true;
+      let uitkomst = 'overslaan';
+      if (a.kop) {
+        let staan = null;
+        try { staan = (await k.venster.lees()).stukken; } catch (e) { staan = null; }
+        const u = staan ? await meld((t) => ST.toestelIndeel(t, staan)) : { reden: 'lees' };
+        if (!u) return false;
+        try {
+          const hashes = [];
+          if (!u.reden) for (const paar of (await k.venster.lees()).stukken) hashes.push([paar[0], await verkeerHash(paar[1])]);
+          if (!u.reden) uitkomst = SK.basisVergelijk(a.kop, ST.toestelSnede(toestel()), hashes).uitkomst;
+        } catch (e) { uitkomst = 'overslaan'; }
+      }
+      if (!baas()) return false;
+      if (stand().stand !== 'hier' || stand().nr !== nr) return true;
+      return !!await meld((t) => ST.toestelBasisUitkomst(t, { nr, uitkomst }));
+    };
+    let plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
+    /* Het plan noemt de kop van een basis die een ander maakte (BH4): lezen en melden, vóór er een bestand komt. */
+    if (plan.kop > 0) {
+      const nr = plan.kop, a = await leesKop(nr);
+      if (nu() < s.wachtTot) return uit('wacht');
+      if (!baas()) return uit('baas');
+      if (a) {
+        if (!await meld((t) => ST.toestelBasisKop(t, a.kop ? { kop: a.kop, hash: a.hash } : { nr, mist: true }))) return uit('baas');
+        if (a.kop) s.kop = { nr, kop: a.kop };
+      }
+    }
+    /* Staat het toestel op de snede (door de kop van zojuist, of al van een eerdere ronde), dan eerst vergelijken:
+       het plan leest daar gewoon door. Daarna geldt het plan van dat moment. */
+    if (stand().stand === 'hier' && !await vergelijk()) return uit('baas');
+    plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
+    /* Een wijzer was niet te lezen terwijl het toestel naar een snede toe leest en daar nu niets voor te halen
+       valt: het lezen wacht daar niet op (BH7). */
+    if (wijzers.length < gevraagd.length && !plan.bestanden.length && stand().stand === 'lezen') {
+      if (!await meld((t) => ST.toestelBasisUitkomst(t, { nr: stand().nr, uitkomst: 'overslaan' }))) return uit('baas');
+      plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
+    }
+    const bestanden = plan.bestanden, gestopt = new Set();
+    const pasToe = async (binnen) => {
+      const u = await meld((t) => ST.toestelOpgehaald(t, binnen));
+      if (!u) return false;
       for (const g of u.gemeld) { gemeld.push(g); if (g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
-      return k.venster.bewaard();
+      return true;
     };
     let eerste = true;
     for (let van = 0; van < bestanden.length || (eerste && wijzers.length); van += VERKEER_PORTIE) {
       const portie = bestanden.slice(van, van + VERKEER_PORTIE).filter((b) => !gestopt.has(b.profiel)), gelezen = await metZes(portie, leesBestand);
       const stuk = gelezen.findIndex((b) => !b), binnen = { wijzers: eerste ? wijzers : [], bestanden: stuk < 0 ? gelezen : gelezen.slice(0, stuk) };
       if (binnen.wijzers.length || binnen.bestanden.length) { if (!await pasToe(binnen)) return uit('baas'); }
+      /* Staat het toestel nu op de snede van een basis, dan eerst vergelijken (BH6). */
+      if (!await vergelijk()) return uit('baas');
       eerste = false;
       if (stuk >= 0) return uit(nu() < s.wachtTot ? 'wacht' : 'afgebroken');
     }
