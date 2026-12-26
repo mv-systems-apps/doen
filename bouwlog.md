@@ -3429,3 +3429,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   verstuurronde vraagt om ophalen, de ophaalronde kijkt, de volgende maakt het aan; beschadigen en herstel: nieuwe
   id, zelfde vingerafdruk; dubbelganger: na een tik op beide gaan beide verder onder een nieuwe id en tonen ze
   hetzelfde; nergens een schrijfactie op naam. Niet gedraaid in de rooktest: B7, Toch herstellen, Opruimen.
+
+## 18ku — proefb.html: de eerste uitslagen van deel B, en een echte kopie voor de dubbelganger (26 dec)
+
+- Uitslagen tot nu toe: onedrive-proef2.md hoofdstuk 7. B1, B3, B5 en B6 goed tegen de echte OneDrive; B6 bevestigt
+  hoofdstuk AZ (de wijzer op nummer).
+- B4 (de dubbelganger) was te grof nagebootst: alleen de id overnemen, niet de rest van de opslag. Daardoor schreven
+  twee toestellen een ander nr onder één id en mist de telefoon in de proef één item. Nu: de knop maakt een
+  volledige kopie van de opslag, en een tweede tabblad met ?kopie achter het adres werkt op die kopie. In de
+  rooktest: het eerste toestel houdt zijn id, de kopie stapt over naar een nieuwe, en drie toestellen tonen
+  hetzelfde.
+- De teller van bytes terug bleef 0 (de kop Content-Length is voor de pagina niet te lezen): een kopie van elk
+  antwoord wordt nu uitgelezen en geteld (uitgepakt).

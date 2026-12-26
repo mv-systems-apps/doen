@@ -14,7 +14,8 @@ def vervang(oud, nieuw):
     global code
     assert code.count(oud) == 1, (oud, code.count(oud)); code = code.replace(oud, nieuw)
 vervang("const VERKEER_BASIS = '/me/drive/special/approot:/v2/1/'", "const VERKEER_BASIS = '/me/drive/special/approot:/proef2/v2/1/'")
-vervang("const SCHIL_DB = 'doen-sync'", "const SCHIL_DB = 'doen-proef2'")
+# Met ?kopie achter het adres werkt de pagina op een kopie van de opslag: een tweede toestel met precies dezelfde opslag (B4).
+vervang("const SCHIL_DB = 'doen-sync'", "const SCHIL_DB = location.search === '?kopie' ? 'doen-proef2-kopie' : 'doen-proef2'")
 assert '</script' not in code
 versie = re.search(r"versie ([0-9A-Z]+-[0-9]+)", open(os.path.join(HIER, 'ontwerp.md'), encoding='utf-8').read()).group(1)
 proef = open(os.path.join(HIER, 'proef-b.js'), encoding='utf-8').read().replace('@VERSIE@', versie)
@@ -31,12 +32,11 @@ kop = '''<!DOCTYPE html>
   body { font: 15px/1.4 system-ui, sans-serif; margin: 12px; color: #111; background: #fff; }
   h1 { font-size: 18px; margin: 0 0 8px; }
   .knoppen { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  button, input { font: inherit; padding: 8px 10px; border: 1px solid #888; border-radius: 6px; background: #f3f3f3; color: #111; }
+  button { font: inherit; padding: 8px 10px; border: 1px solid #888; border-radius: 6px; background: #f3f3f3; color: #111; }
   button.hoofd { background: #1a5fb4; color: #fff; border-color: #1a5fb4; }
   button:disabled { opacity: .5; }
-  input { width: 9em; background: #fff; }
   pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.35 ui-monospace, monospace; background: #f6f6f6; padding: 8px; border-radius: 6px; margin: 6px 0; }
-  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } pre { background: #1c1c1c; } button, input { background: #2a2a2a; color: #eee; border-color: #666; } input { background: #111; } }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } pre { background: #1c1c1c; } button { background: #2a2a2a; color: #eee; border-color: #666; } }
 </style>
 </head>
 <body>
@@ -56,8 +56,7 @@ kop = '''<!DOCTYPE html>
   <button id="toch" type="button" disabled>Toch herstellen</button>
 </div>
 <div class="knoppen">
-  <input id="andere" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="id van het andere toestel">
-  <button id="b4" type="button" disabled>B4 · Word dubbelganger</button>
+  <button id="b4" type="button" disabled>B4 · Maak een kopie van de opslag</button>
   <button id="kopie" type="button" disabled>Kopiëren</button>
   <button id="ruim" type="button" disabled>Opruimen</button>
 </div>

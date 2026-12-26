@@ -1,8 +1,9 @@
 
 /* == De proef, deel B (onedrive-proef2.md hoofdstuk 3): de code hierboven is de echte code van de nieuwe sync uit doen.html
-   (versie @VERSIE@), met alleen de map op OneDrive (proef2/) en de naam van de opslag op het toestel (doen-proef2) vervangen.
+   (versie @VERSIE@), met alleen de map op OneDrive (proef2/) en de naam van de opslag op het toestel (doen-proef2, of met
+   ?kopie achter het adres de kopie daarvan) vervangen.
    Hieronder staat alleen wat de app er straks omheen zet: de aanmelding lenen, de verzoeken doen en tellen, en de knoppen. == */
-const GRAPH = 'https://graph.microsoft.com/v1.0', MAP = '/me/drive/special/approot:/proef2';
+const GRAPH = 'https://graph.microsoft.com/v1.0', MAP = '/me/drive/special/approot:/proef2', KOPIE = location.search === '?kopie';
 const $ = (id) => document.getElementById(id);
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz123456789';
@@ -34,7 +35,15 @@ async function token() {
 /* == De verzoeken: wat de module vraagt, gaat zo de deur uit; geteld wordt het aantal en de bytes heen en terug. == */
 const tel = { verzoeken: 0, heen: 0, terug: 0, sinds: Date.now() };
 const lengte = (lijf) => (lijf === undefined || lijf === null ? 0 : typeof lijf === 'string' ? new TextEncoder().encode(lijf).length : lijf.byteLength || lijf.length || 0);
-const geteld = (res) => { tel.terug += +res.headers.get('Content-Length') || 0; return res; };
+/* De grootte van een antwoord staat niet in een kop die de pagina mag lezen: een kopie van het antwoord wordt uitgelezen
+   en geteld (uitgepakt). `open` zijn de tellingen die nog lopen. */
+const open = new Set();
+const geteld = (res) => {
+  let kopie = null;
+  try { kopie = res.clone(); } catch (e) { return res; }
+  const p = kopie.arrayBuffer().then((b) => { tel.terug += b.byteLength; }, () => {}).then(() => { open.delete(p); });
+  open.add(p); return res;
+};
 async function haal(pad, init) {
   const kop = Object.assign({ Authorization: 'Bearer ' + (aan.token || await token()) }, init.headers || {});
   token();
@@ -73,13 +82,14 @@ async function toon() {
   }
   const v = verkeer.staat(), r = ritme.staat(), min = (Date.now() - tel.sinds) / 60000;
   uit.push('verkeer: wijzer "' + v.wijzer + '" vers ' + v.vers + ' · ritme: ' + (r.uitkomst || '-') + (r.reden ? '(' + r.reden + ')' : '') + ' gestopt "' + r.gestopt + '" stil "' + r.stil + '" werk ' + r.wachtend);
-  uit.push('sinds nul: ' + tel.verzoeken + ' verzoeken, ' + tel.heen + ' bytes heen, ' + tel.terug + ' terug, in ' + Math.round(min * 10) / 10 + ' min · aanmelding nog ' + Math.max(0, Math.floor((aan.tot - Date.now()) / 60000)) + ' min');
+  uit.push('sinds nul: ' + tel.verzoeken + ' verzoeken, ' + tel.heen + ' bytes heen, ' + tel.terug + ' terug (uitgepakt), in ' + Math.round(min * 10) / 10 + ' min · aanmelding nog ' + Math.max(0, Math.floor((aan.tot - Date.now()) / 60000)) + ' min');
   $('stand').textContent = uit.join('\n');
 }
 /* Elke ronde in het logboek: de uitkomst, de verzoeken en de bytes. */
 const gelogd = (naam, f) => (...a) => {
   const v0 = tel.verzoeken, h0 = tel.heen, t0 = tel.terug, begin = Date.now(), belofte = f(...a);
-  return Promise.resolve(belofte).then((u) => {
+  return Promise.resolve(belofte).then(async (u) => {
+    await Promise.all(Array.from(open));
     const stil = naam === 'wegklikken' && (u.uitkomst === 'niets' || u.uitkomst === 'ophalen' || u.uitkomst === 'bezig');
     if (!stil) log(naam + ': ' + u.uitkomst + (u.reden ? '(' + u.reden + ')' : '') + (u.gemeld && u.gemeld.length ? ' gemeld ' + u.gemeld.map((g) => g.profiel + '/' + g.nr + ' ' + g.reden).join(', ') : '') +
       ' · ' + (tel.verzoeken - v0) + ' verzoeken, ' + (tel.heen - h0) + ' heen, ' + (tel.terug - t0) + ' terug, ' + (Date.now() - begin) + ' ms');
@@ -111,7 +121,7 @@ $('nul').addEventListener('click', () => { tel.verzoeken = 0; tel.heen = 0; tel.
 $('kenmerk').addEventListener('click', doe(async () => {
   const p = Synctoestel.toestelStaat(staatNu().toestel).profiel, pad = MAP + '/v2/1/log/' + p + '/1.json', uit = [];
   for (const [wat, vraag] of [['zonder $select', ''], ['alleen de link', '?$select=@microsoft.graph.downloadUrl'], ['tijd en grootte', '?$select=createdDateTime,size']]) {
-    const r = await haal(pad + vraag, { method: 'GET' }), t = await r.text(); uit.push(wat + ': ' + r.status + ', ' + lengte(t) + ' bytes (Content-Length ' + (r.headers.get('Content-Length') || 'geen') + ')');
+    const r = await haal(pad + vraag, { method: 'GET' }), t = await r.text(); uit.push(wat + ': ' + r.status + ', ' + lengte(t) + ' bytes');
   }
   log('kenmerken van het eigen bestand 1 · ' + uit.join(' · '));
 }));
@@ -137,19 +147,41 @@ $('b6').addEventListener('click', doe(async () => {
 $('b5').addEventListener('click', doe(async () => { log('B5: de opslag wordt beschadigd'); await inOpslag([['staat', 'profiel', 5]]); }));
 $('herstel').addEventListener('click', () => { log('herstel gevraagd'); ritme.herstel(false); });
 $('toch').addEventListener('click', () => { log('toch herstellen gevraagd'); ritme.herstel(true); });
+/* B4: een volledige kopie van de opslag van dit proeftoestel, zoals na het terugzetten van een back-up. Een tweede tabblad
+   met ?kopie achter het adres werkt op die kopie: twee toestellen met precies dezelfde opslag, dus dezelfde id. */
+const aanvraag = (q) => new Promise((klaar, mis) => { q.onsuccess = () => klaar(q.result); q.onerror = () => mis(q.error); });
+async function kopieerOpslag(van, naar) {
+  const bron = await aanvraag(indexedDB.open(van)), vakken = Array.from(bron.objectStoreNames), inhoud = [];
+  for (const naam of vakken) {
+    const vak = bron.transaction(naam).objectStore(naam);
+    inhoud.push({ naam, pad: vak.keyPath, telt: vak.autoIncrement, sleutels: await aanvraag(vak.getAllKeys()), waarden: await aanvraag(bron.transaction(naam).objectStore(naam).getAll()) });
+  }
+  const versie = bron.version; bron.close();
+  await new Promise((klaar) => { const q = indexedDB.deleteDatabase(naar); q.onsuccess = q.onerror = q.onblocked = () => klaar(); });
+  const q = indexedDB.open(naar, versie);
+  q.onupgradeneeded = () => { for (const v of inhoud) q.result.createObjectStore(v.naam, v.pad === null ? { autoIncrement: v.telt } : { keyPath: v.pad, autoIncrement: v.telt }); };
+  const doel = await aanvraag(q);
+  for (const v of inhoud) {
+    const t = doel.transaction(v.naam, 'readwrite'), vak = t.objectStore(v.naam);
+    v.waarden.forEach((w, i) => { if (v.pad === null) vak.put(w, v.sleutels[i]); else vak.put(w); });
+    await new Promise((klaar, mis) => { t.oncomplete = () => klaar(); t.onerror = t.onabort = () => mis(t.error); });
+  }
+  doel.close();
+  return inhoud.map((v) => v.naam + ' ' + v.waarden.length).join(', ');
+}
 $('b4').addEventListener('click', doe(async () => {
-  const id = $('andere').value.trim();
-  if (!Synckern.profielGeldig(id)) { log('B4: vul eerst de id van het andere toestel in (acht tekens)'); return; }
-  log('B4: dit toestel gaat verder onder de id ' + id); await inOpslag([['staat', 'profiel', id]]);
+  if (KOPIE) { log('B4: dit tabblad werkt zelf al op de kopie; maak de kopie in het gewone tabblad'); return; }
+  await venster.bewaard();
+  log('B4: kopie van de opslag gemaakt (' + await kopieerOpslag('doen-proef2', 'doen-proef2-kopie') + ') · open nu dit adres met ?kopie erachter in een tweede tabblad');
 }));
 $('kopie').addEventListener('click', async () => {
-  const tekst = 'OneDrive-proef 2B (@VERSIE@) ' + new Date().toISOString().slice(0, 16) + ' · ' + navigator.userAgent + '\n' + $('stand').textContent + '\n' + regels.join('\n');
+  const tekst = 'OneDrive-proef 2B' + (KOPIE ? ' DE KOPIE' : '') + ' (@VERSIE@) ' + new Date().toISOString().slice(0, 16) + ' · ' + navigator.userAgent + '\n' + $('stand').textContent + '\n' + regels.join('\n');
   try { await navigator.clipboard.writeText(tekst); $('status').textContent = 'Gekopieerd.'; } catch (e) { $('status').textContent = 'Kopiëren lukte niet.'; }
 });
 $('ruim').addEventListener('click', doe(async () => {
   ritme.sluit(); venster.sluit();
   const r = await haal(MAP, { method: 'DELETE' });
-  await new Promise((klaar) => { const q = indexedDB.deleteDatabase('doen-proef2'); q.onsuccess = q.onerror = q.onblocked = () => klaar(); });
+  for (const naam of ['doen-proef2', 'doen-proef2-kopie']) await new Promise((klaar) => { const q = indexedDB.deleteDatabase(naam); q.onsuccess = q.onerror = q.onblocked = () => klaar(); });
   $('status').textContent = 'Opgeruimd (OneDrive: ' + r.status + '). Laad de pagina opnieuw om opnieuw te beginnen.';
   KNOPPEN.length = 0;
 }));
@@ -167,7 +199,7 @@ $('ruim').addEventListener('click', doe(async () => {
     mobiel: () => /Android|iPhone|iPad/.test(navigator.userAgent), meld: () => { toon(); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { log('verborgen'); ritme.verborgen(); } else { log('terug'); ritme.terug(); } });
   window.addEventListener('online', () => ritme.verbonden());
-  $('status').textContent = 'Proeftoestel klaar. Schrijft alleen in de map proef2/ en in een eigen opslag.';
+  $('status').textContent = (KOPIE ? 'DE KOPIE: proeftoestel op de kopie van de opslag.' : 'Proeftoestel klaar.') + ' Schrijft alleen in de map proef2/ en in een eigen opslag.';
   knoppen(true); await toon(); ritme.terug();
   setInterval(toon, 15000);
 })().catch((e) => { $('status').textContent = 'Starten lukte niet: ' + String(e && e.message || e); });
