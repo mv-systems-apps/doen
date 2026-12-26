@@ -3567,3 +3567,26 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   alle geraakte gedraaid en gevangen.
 - Nog niet: starten vanaf een basis (laatste deel van 5c-1); de volledige mutatiereeks en de volledige
   schermtests.
+
+## 18lb — stap 5c-1, vierde deel: starten vanaf een basis (26 dec; regeltabel 6.90, hoofdstuk BE)
+
+- Herstel (AR17) neemt nu een basis mee (`keuze.basis`: de kop en de teksten van zijn stukken). Het nieuwe toestel
+  begint dan met de stand van de basis in plaats van leeg, onthoudt de snede als "gelezen tot" en leest alleen wat
+  daarna kwam. Een leeg toestel start langs dezelfde weg: er is één pad. Het onverstuurde werk gaat mee zoals bij
+  elk herstel en ligt erbovenop.
+- Een basis die niet bruikbaar is (het nieuwe profiel staat in de snede, een stuk leest niet of is leeg, een id in
+  twee stukken, een record in het verkeerde stuk) geeft reden `basis` en verandert niets: de aanroeper herstelt
+  dan zonder basis en leest alles.
+- `gezien` gaat mee omhoog tot de hoogste hlc in de basis (`recordHoogste`, kern): een eigen handeling daarna wint
+  van alles wat het toestel toont, ook met een klok die achterloopt.
+- De nabouwer (referentie-cs): 129 keer herstelde een toestel met de basis van een ander naast een tweeling zonder
+  basis: steeds dezelfde stand en hetzelfde beeld; onverstuurd werk bleef en kwam aan; een eigen tik direct na het
+  starten won 88 keer. **Zijn vondst:** een kop met een leeg stuk gold als bruikbaar, waarna het toestel
+  `controle` bleef zeggen (indelen ruimt een leeg stuk nooit op). Opgelost in 6.90: een leeg stuk maakt de basis
+  onbruikbaar. Zijn referentie heeft op dat ene punt nog de lezing van 6.89.
+- Tests: sync 345, opslag 58 (een vast voorbeeld met elk antwoord; 30 sessies waarin een toestel met en een
+  toestel zonder basis na alles lezen dezelfde stukken en hetzelfde beeld hebben als de twee die doorwerkten).
+  Mutanten: kern 6, toestel 24 nieuw, 7 bijgewerkt; alle geraakte gedraaid en gevangen. Drie waren eerst niet
+  gevangen en kregen een test (een fout paar achter de goede teksten; een kop met een eigenschap te veel).
+- Hiermee is 5c-1 (het rekenwerk van de basis) af. Nog niet: de volledige mutatiereeks en de volledige
+  schermtests; 5c-2 (het verkeer) en 5c-3 (wanneer, en wat het scherm krijgt).

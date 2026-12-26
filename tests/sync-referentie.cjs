@@ -2147,21 +2147,54 @@ function arStaatKlopt(s) {
   return !(!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster));
 }
 // AR17 (versie 6.45): herstel: het toestel begint opnieuw als een nieuw toestel dat zijn onverstuurde werk meeneemt
+// BE1 (6.89): de hoogste hlc die in een record voorkomt (gewone velden, vinkvelden, de versies van een tekstveld en de
+// genoemde sleutels). Aanroep: recordHoogste(stand.get(id)) of recordHoogste(recordUitVorm(vorm)); iets anders gooit
+// gebruik. RAAD 410: een record zonder één sleutel geeft 0.
+function recordHoogste(rec) {
+  if (!isRecord(rec) || !isTekst(rec.id)) throw fout('gebruik', 'recordHoogste: geen record');
+  let h = 0;
+  for (const d of rec.velden.values()) if (d[1] > h) h = d[1];
+  for (const d of rec.tekst.values()) { for (const sl of d.teksten.keys()) { const x = sleutelUitTekst(sl)[0]; if (x > h) h = x; } for (const sl of d.genoemd) { const x = sleutelUitTekst(sl)[0]; if (x > h) h = x; } }
+  return h;
+}
+// BE2, BE3 (6.89): de basis van een herstel nakijken. Geeft null (geen basis), of { bruikbaar, stand, plek, stukken }.
+// RAAD 411: de vorm van basis (gebruik) wordt bekeken bij de andere fouten van de aanroeper, dus vóór staat en verzegeld.
+function arBasisLees(keuze) {
+  const basis = keuze.basis;
+  if (basis === null || basis === undefined) return null;
+  let goed = false, teksten = null;
+  try { goed = isGewoonObject(basis) && bcKopKlopt(basis.kop) && Array.isArray(basis.teksten) && basis.teksten.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0]));
+    if (goed) { teksten = new Map(); for (const [naam, tekst] of basis.teksten) if (!teksten.has(naam)) teksten.set(naam, tekst); goed = basis.kop.stukken.every(e => teksten.has(e[0])); } } catch (e) { goed = false; }
+  if (!goed) throw fout('gebruik', 'toestelLaad: basis heeft niet de vorm van BE2 of een stuk van de kop ontbreekt');
+  const uit = { bruikbaar: false, kop: basis.kop, stand: new Map(), plek: new Map(), stukken: [], hoogste: 0 };
+  if (basis.kop.snede.some(e => e[0] === keuze.profiel)) return uit;
+  for (const [naam] of basis.kop.stukken) {
+    const tekst = teksten.get(naam), l = stukLees(tekst);
+    if (l.reden !== '' || l.kapotAantal > 0) return uit;
+    for (const vorm of l.vormen) { if (uit.stand.has(vorm.id)) return uit; uit.stand.set(vorm.id, recordUitVorm(vorm)); uit.plek.set(vorm.id, naam); }
+    uit.stukken.push([naam, tekst]);
+  }
+  for (const [naam, ids] of stukkenVan(uit.stand)) for (const id of ids) if (uit.plek.get(id) !== naam) return uit;
+  for (const rec of uit.stand.values()) uit.hoogste = Math.max(uit.hoogste, recordHoogste(rec));
+  uit.bruikbaar = true; return uit;
+}
 function arHerstel(inhoud, keuze) {
   if (keuze.lezen === true || !(isTekst(keuze.venster) && keuze.venster !== '') || !isGeheel(keuze.klok) || keuze.klok < 0) throw fout('gebruik', 'toestelLaad: herstel met lezen, zonder kenmerk van het venster of zonder klok');
   const paren = x => Array.isArray(x) && x.every(p => Array.isArray(p) && p.length === 2);
   if (!paren(inhoud.stukken) || !paren(inhoud.laag) || !paren(inhoud.wachtrij) || !paren(inhoud.gelezen) || !Array.isArray(inhoud.apart) || (inhoud.opzij !== undefined && !Array.isArray(inhoud.opzij)) || (inhoud.apartVol !== undefined && !paren(inhoud.apartVol))) throw fout('gebruik', 'toestelLaad: de inhoud heeft niet de vorm van AR1');
+  const basis = arBasisLees(keuze); // BE2: een basis zonder de vorm is gebruik
   const geen = reden => ({ toestel: null, reden, apart: [], schrijf: null, opzij: [], correctieOm: false });
   const s = inhoud.staat, klopt = arStaatKlopt(s), naar = keuze.profiel;
   if (!profielGeldig(naar) || (klopt && s.profiel === naar)) return geen('staat');
   const heeftVerzegeld = inhoud.verzegeld !== null && inhoud.verzegeld !== undefined;
   if (klopt && heeftVerzegeld && arVerzegeldLees(inhoud.verzegeld, s) !== null) return geen('verzegeld');
+  if (basis !== null && !basis.bruikbaar) return geen('basis'); // BE3
   // de oude staat, voor zover bruikbaar
   const o = isGewoonObject(s) ? s : {}, eig = n => heeftEigen(o, n) ? o[n] : undefined, hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX;
   const beurt = isGeheel(eig('beurt')) && eig('beurt') >= 0 ? eig('beurt') : 0, laatsteEigen = hlc0(eig('laatsteEigen')) ? eig('laatsteEigen') : 0, gezienOud = hlc0(eig('gezien')) ? eig('gezien') : 0;
   const correctie = isGeheel(eig('correctie')) ? eig('correctie') : 0, volgendOud = isGeheel(eig('volgend')) && eig('volgend') >= 1 ? eig('volgend') : 1;
   const volgend = Math.max(volgendOud, 1 + Math.max(0, ...inhoud.wachtrij.map(p => p[0]).filter(k => isGeheel(k) && k >= 1)));
-  const staat = { beurt: beurt + 1, venster: keuze.venster, profiel: naar, laatsteEigen, correctie, gezien: Math.max(gezienOud, laatsteEigen), volgend, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
+  const staat = { beurt: beurt + 1, venster: keuze.venster, profiel: naar, laatsteEigen, correctie, gezien: Math.max(gezienOud, laatsteEigen, basis !== null ? basis.hoogste : 0), volgend, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
   const opzij = [], zet = AR_STAAT_VOLGORDE.map(n => ['staat', n, staat[n]]), weg = [];
   // de wachtrij: de paren op nr zoals in AR3; gezien omhoog tot de oude laatsteEigen, klok omlaag tot de klok van de aanroep
   const isNr = k => typeof k === 'number' && !Number.isNaN(k);
@@ -2185,15 +2218,18 @@ function arHerstel(inhoud, keuze) {
     weg.push(['apart', sleutel]);
   }
   // leeg: stukken, laag en gelezen
-  for (const p of inhoud.stukken) weg.push(['stukken', p[0]]);
+  // BE4: met een basis komen de stukken van de kop en de paren van de snede erin; alleen wat daar niet bij hoort gaat weg
+  const inKop = new Set(basis !== null ? basis.kop.stukken.map(e => e[0]) : []), inSnede = new Set(basis !== null ? basis.kop.snede.map(e => e[0]) : []), gelezenNu = new Map();
+  if (basis !== null) { for (const [naam, tekst] of basis.stukken) zet.push(['stukken', naam, tekst]); for (const [profiel, nr] of basis.kop.snede) { const g = { nr, tot: nr, etag: '' }; gelezenNu.set(profiel, g); zet.push(['gelezen', profiel, { nr, tot: nr, etag: '' }]); } }
+  for (const p of inhoud.stukken) if (!inKop.has(p[0])) weg.push(['stukken', p[0]]);
   for (const p of inhoud.laag) weg.push(['laag', p[0]]);
-  for (const p of inhoud.gelezen) weg.push(['gelezen', p[0]]);
+  for (const p of inhoud.gelezen) if (!inSnede.has(p[0])) weg.push(['gelezen', p[0]]);
   for (const [sleutel, waarde] of opzij) zet.push(['opzij', sleutel, waarde]);
   // versie 6.46: de correctie gaat alleen mee als de kern er met de nieuwe wachtrij en de overgenomen laatsteEigen
   // sleutels mee kan maken; anders wordt hij 0 (de eerste meting zet hem goed)
   let correctieOm = false; // versie 6.48: waar als het toestel in deze aanroep zijn correctie zelf op 0 zette (RAAD 305: niet bij een oude correctie die onbruikbaar was en daarom als 0 telde, en niet als hij al 0 was)
   if (wachtrijHandelingen(naar, wachtrij, { correctie, laatsteEigen }).fout) { correctieOm = correctie !== 0; staat.correctie = 0; zet.find(e => e[0] === 'staat' && e[1] === 'correctie')[2] = 0; }
-  const toestel = { plek: new Map(), laagIds: new Set(), dubbel: new Set(), baas: true, staat, stand: new Map(), wachtrij, verzegeld: null, gelezen: new Map(), vast: new Set(), apartSleutels: new Set(), apartAantal: 0, opzijSleutels: new Set((inhoud.opzij || []).concat(opzij.map(p => p[0]))) };
+  const toestel = { plek: basis !== null ? basis.plek : new Map(), laagIds: new Set(), dubbel: new Set(), baas: true, staat, stand: basis !== null ? basis.stand : new Map(), wachtrij, verzegeld: null, gelezen: gelezenNu, vast: new Set(), apartSleutels: new Set(), apartAantal: 0, opzijSleutels: new Set((inhoud.opzij || []).concat(opzij.map(p => p[0]))) };
   arBeeld(toestel);
   opzij.sort((a, b) => opTekst(a[0], b[0]));
   arToestellen.add(toestel);
@@ -2905,7 +2941,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,

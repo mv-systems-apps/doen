@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-imsjIWML4r0TSA3LAOdu63ymVf8d1Sm9hxChFEGoDU8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-kLbokSLqYpIGWWZ9JTqGPVzkgpehheGGYi6cJMoARJ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296A-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296A-006</div>
   </section>
 </main>
 
@@ -3191,7 +3191,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-   gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
+   gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
    basisKopTekst, basisKopLees, basisVergelijk, standTelling, wachtlaagIds,
    wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
    wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis.
@@ -4776,6 +4776,19 @@ function recordBewaart(oud, nieuw) {
   }
   return '';
 }
+/* De hoogste hlc die in een record voorkomt (BE1): van de velden, de vinkvelden, de versies van een tekstveld en
+   de sleutels die daar genoemd zijn. Een toestel dat vanaf een basis start heeft dat allemaal gezien. */
+function recordHoogste(record) {
+  moetRecord(record);
+  const i = inhoud(record);
+  let uit = 0;
+  for (const veld of [i.velden, i.vink]) for (const e of veld.values()) if (e[1] > uit) uit = e[1];
+  for (const t of i.tekst.values()) {
+    for (const e of t.over) if (e[1] > uit) uit = e[1];
+    for (const sleutel of t.genoemd) uit = Math.max(uit, sleutelLees(sleutel)[0]);
+  }
+  return uit;
+}
 /* DE KOP VAN EEN BASIS (BC). Een basis is de stand op een snede: de stukken, en een kop die zegt welke stukken het
    zijn (naam, hash, grootte), tot waar elk profiel erin zit (de snede) en op welke kop hij volgt. De hash van een
    tekst rekent de aanroeper uit; hier is alles zuiver. */
@@ -5351,7 +5364,7 @@ return Object.freeze({
   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-  gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
+  gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
   basisKopTekst, basisKopLees, basisVergelijk, standTelling, wachtlaagIds,
   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
   wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis
@@ -5462,6 +5475,30 @@ function toestelKlok(t) { return { correctie: t.staat.correctie, laatsteEigen: t
 function toestelWachtlaag(t) {
   t.laag = SK.wachtlaagVan(t.stand, t.verzegeldHs.concat(SK.wachtrijHandelingen(t.wachtrij, toestelKlok(t))));
 }
+/* De basis waarmee een herstel begint (BE2, BE3): niets zonder basis; anders de stand van zijn stukken, het stuk
+   van elk record en de hoogste hlc, of reden 'basis' als hij niet bruikbaar is. */
+function toestelBasisLees(k) {
+  if (k.basis === null || k.basis === undefined) return null;
+  const b = k.basis, paar = (e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string';
+  if (!toestelObject(b) || !Array.isArray(b.teksten) || !b.teksten.every(paar)) toestelFout('een basis vraagt { kop, teksten }');
+  SK.basisKopTekst(b.kop);
+  const teksten = new Map(), records = new Map(), plek = new Map(), nee = Object.freeze({ reden: 'basis' }), geen = new Set();
+  for (const e of b.teksten) if (!teksten.has(e[0])) teksten.set(e[0], e[1]);
+  if (b.kop.stukken.some((e) => !teksten.has(e[0]))) toestelFout('er ontbreekt een stuk van de basis');
+  if (b.kop.snede.some((e) => e[0] === k.profiel)) return nee;
+  let hoogste = 0;
+  for (const e of b.kop.stukken) {
+    const u = SK.stukLees(teksten.get(e[0]));
+    if (u.reden || u.kapotAantal || !u.records.length) return nee; // een leeg stuk hoort bij geen record: indelen ruimt het nooit op
+    for (const r of u.records) {
+      if (records.has(r.id)) return nee;
+      records.set(r.id, r); plek.set(r.id, e[0]); hoogste = Math.max(hoogste, SK.recordHoogste(r));
+    }
+  }
+  const stand = SK.standNieuw(records);
+  if (toestelStukkenReden({ apart: 0, laagIds: geen, dubbel: geen, plek }, SK.stukkenVan(stand))) return nee;
+  return { reden: '', stukken: b.kop.stukken.map((e) => [e[0], teksten.get(e[0])]), snede: b.kop.snede, stand, plek, hoogste };
+}
 /* Herstel (AR17): opnieuw beginnen als een nieuw toestel dat zijn onverstuurde werk meeneemt. Alles wat verstuurd
    is staat op OneDrive en wordt daarna opnieuw opgehaald; wat wacht en leest gaat mee onder de nieuwe id; wat
    niet leest gaat letterlijk opzij. Werkt ook als de staat niet klopt. */
@@ -5472,6 +5509,8 @@ function toestelHerstel(i, k) {
   const oud = toestelObject(i.staat) ? i.staat : {}, klopt = toestelStaatKlopt(i.staat);
   if (!SK.profielGeldig(k.profiel) || (klopt && k.profiel === oud.profiel)) return nee('staat');
   if (klopt && i.verzegeld !== null && i.verzegeld !== undefined && toestelVerzegeldLees(i.verzegeld, oud)) return nee('verzegeld');
+  const basis = toestelBasisLees(k);
+  if (basis && basis.reden) return nee(basis.reden);
   const beurt = heel(oud.beurt, 0) ? oud.beurt : 0, eigen = hlc(oud.laatsteEigen), opzij = [], zet = [], weg = [];
   const vol = new Map(Array.isArray(i.apartVol) ? i.apartVol.filter((p) => Array.isArray(p)) : []);
   for (const sleutel of Array.isArray(i.apart) ? i.apart : []) {
@@ -5481,7 +5520,15 @@ function toestelHerstel(i, k) {
     weg.push(['apart', sleutel]);
   }
   if (i.verzegeld !== null && i.verzegeld !== undefined) { opzij.push([beurt + ':verzegeld', i.verzegeld]); weg.push(['verzegeld', 'bestand']); }
-  for (const vak of ['stukken', 'laag', 'gelezen']) for (const paar of Array.isArray(i[vak]) ? i[vak] : []) weg.push([vak, paar[0]]);
+  /* Met een basis (BE4): zijn stukken en zijn snede komen in de plaats van leeg; wat blijft staan wordt overschreven. */
+  const namen = (rij) => new Set(basis ? rij.map((e) => e[0]) : []);
+  const blijft = { stukken: namen(basis && basis.stukken), laag: new Set(), gelezen: namen(basis && basis.snede) };
+  for (const vak of ['stukken', 'laag', 'gelezen']) {
+    for (const paar of Array.isArray(i[vak]) ? i[vak] : []) if (!blijft[vak].has(paar[0])) weg.push([vak, paar[0]]);
+  }
+  const gelezenNu = new Map(basis ? basis.snede.map((e) => [e[0], Object.freeze({ nr: e[1], tot: e[1], etag: '' })]) : []);
+  if (basis) for (const e of basis.stukken) zet.push(['stukken', e[0], e[1]]);
+  for (const paar of gelezenNu) zet.push(['gelezen', paar[0], paar[1]]);
   /* De wachtrij: gezien gaat mee tot de oude laatsteEigen (de sleutels van de oude id zijn nu die van een ander),
      en een klok uit de toekomst wordt de klok van nu. */
   const getal = (p) => typeof p[0] === 'number', alle = Array.isArray(i.wachtrij) ? i.wachtrij.filter((p) => Array.isArray(p)) : [];
@@ -5505,7 +5552,7 @@ function toestelHerstel(i, k) {
   let correctie = Number.isSafeInteger(oud.correctie) ? oud.correctie : 0;
   let correctieOm = false;
   try { SK.wachtrijHandelingen(wachtrij, { correctie, laatsteEigen: eigen }); } catch (e) { correctie = 0; correctieOm = true; }
-  const gezien = Math.max(hlc(oud.gezien), eigen);
+  const gezien = Math.max(hlc(oud.gezien), eigen, basis ? basis.hoogste : 0);
   const staat = { beurt: beurt + 1, venster: k.venster, profiel: k.profiel, laatsteEigen: eigen, correctie, gezien, volgend, bestandNr: 0,
     wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
   for (const naam of TOESTEL_STAAT_ORDE) zet.push(['staat', naam, staat[naam]]);
@@ -5514,9 +5561,10 @@ function toestelHerstel(i, k) {
   for (const paar of opzij) zet.push(['opzij', paar[0], paar[1]]);
   const staan = new Set(Array.isArray(i.opzij) ? i.opzij : []);
   for (const paar of opzij) staan.add(paar[0]);
-  const t = { baas: true, staat, stand: SK.standNieuw(new Map()), wachtrij, verzegeld: null, verzegeldHs: [], laag: null, apart: 0, opzij: staan.size };
-  t.gelezen = new Map(); t.vast = new Set(); t.sinds = toestelSinds(na); t.apartSleutels = new Set(); t.verzegeldApart = false;
-  t.plek = new Map(); t.laagIds = new Set(); t.dubbel = new Set();
+  const stand = basis ? basis.stand : SK.standNieuw(new Map());
+  const t = { baas: true, staat, stand, wachtrij, verzegeld: null, verzegeldHs: [], laag: null, apart: 0, opzij: staan.size };
+  t.gelezen = gelezenNu; t.vast = new Set(); t.sinds = toestelSinds(na); t.apartSleutels = new Set(); t.verzegeldApart = false;
+  t.plek = basis ? basis.plek : new Map(); t.laagIds = new Set(); t.dubbel = new Set();
   toestelWachtlaag(t);
   const toestel = Object.freeze({});
   TOESTELLEN.set(toestel, t);

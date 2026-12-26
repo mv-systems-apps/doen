@@ -157,9 +157,10 @@ function venster(w, keuze) {
   /* Herstel zoals de schil het doet (AR17): de wijzer van de oude id op het hoogste aaneengesloten nr dat er staat
      (ook omlaag), een nieuwe id, en laden met herstel. oud: de id van voor het herstel (of niets als die niet te
      lezen is). */
-  v.herstel = (oud) => { const d = w.drive, rij = oud ? d.logs.get(oud) || [] : []; let n = 0; while (rij[n]) n++;
+  v.herstel = (oud, basis) => { const d = w.drive, rij = oud ? d.logs.get(oud) || [] : []; let n = 0; while (rij[n]) n++;
     const wz = oud ? d.wijzers.get(oud) : null; if (oud && (wz ? wz.ruw.nr !== n : n > 0)) d.zetTeller(oud, JSON.stringify({ nr: n }), wz ? wz.etag : '');
     const k = { profiel: 'h' + String(++nieuweIds).padStart(7, '0'), venster: v.naam + 'h' + nieuweIds, herstel: true, klok: (v.klok += 1000) }, i = w.inhoud();
+    if (basis) k.basis = basis;
     const u = beide('herstel', () => toestelLaad(i, k), () => { const r = REF.toestelLaad(kopie(i), k); v.r = r.toestel; return r; }, (x) => x.toestel, (x) => x.toestel);
     v.t = u.toestel; v.laatste = u; return w.voer(u.schrijf); };
   /* Bestanden van andere profielen neerzetten en ophalen. */
@@ -504,6 +505,72 @@ controle('een toestel dat alles las dekt de basis van een ander (BD3): maakt het
   }
   if (process.env.METING) console.log('      meting: dekken ' + JSON.stringify(tel));
   return tel.dekt > 40 && tel.achter > 20 && tel.controle > 30 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
+});
+
+/* == Starten vanaf een basis (BE) == */
+const derde = (x, profiel) => { const w = winkel(); w.drive = x.wa.drive; const v = venster(w, { profiel }); v.open(); return v; };
+const basisNu = (v) => { v.indeel(); const b = basisVan(v, null); return b.reden ? null : { kop: SK.basisKopLees(b.kop).kop, teksten: Array.from(v.w.stukken) }; };
+const leesAlles = (v) => { for (let i = 0; i < 6; i++) v.ronde(); };
+const kaal = (t) => zicht(t).replace(/\n[^\n]*\?\{[^\n]*/g, '');
+controle('starten vanaf een basis (BE2, BE3, BE4): herstel met een basis zet de stukken en de snede van de basis in de opslag, haalt alleen weg wat daar niet in staat, en geeft een toestel met de stand van de basis, zonder laag; gezien is minstens de hoogste hlc van de basis; het onverstuurde werk ligt erbovenop en wordt daarna verstuurd; een basis met het nieuwe profiel in de snede, een stuk dat niet leest, een id in twee stukken of een record in het verkeerde stuk is niet bruikbaar (reden basis, geen toestel, geen opdracht); een basis die de vorm niet heeft of een stuk mist is gebruik; zonder basis is het het gewone herstel', () => {
+  const x = tweeOpEenDrive(), a = x.a, b = x.b, uit = [];
+  a.tik(boomHs().concat([nieuw('aca'), nieuw('acb')])); stuurAlles(a); b.ronde(); b.tik([nieuw('bca', { lijst: 'lsb' })]); stuurAlles(b); a.ronde();
+  const basis = basisNu(a); a.tik([zet('aca', 'prio', 'hoog')]); stuurAlles(a); // na de basis komt er nog een bestand bij
+  const c = derde(x, P3); c.tik([nieuw('cca')]); c.w.stukken.set('open-mpz', '[]'); c.w.stukken.set('boom', '[]'); c.w.gelezen.set(P1, { nr: 9, tot: 9, etag: 'e' }); c.w.gelezen.set('ddddddd4', { nr: 1, tot: 1, etag: 'e' });
+  c.herstel(P3, basis); const o = c.laatste.schrijf, st = toestelStaat(c.t), hoogste = Math.max(...Array.from(a.w.stukken.values()).map((t) => Math.max(...(t.match(/\d{13,16}/g) || ['0']).map(Number))));
+  uit.push('opdracht: zet ' + o.zet.filter((z) => z[0] === 'stukken' || z[0] === 'gelezen').map((z) => z[0] + '.' + z[1] + (z[0] === 'gelezen' ? JSON.stringify(z[2]) : '')).join() + ' weg ' + o.weg.filter((g) => g[0] !== 'wachtrij').map((g) => g[0] + '.' + g[1]).join());
+  uit.push('stukken letterlijk: ' + basis.teksten.every((e) => o.zet.some((z) => z[0] === 'stukken' && z[1] === e[0] && z[2] === e[1])) + ' snede ' + JSON.stringify(snedeVan(c)) + ' gezien ' + (c.w.staat.get('gezien') >= hoogste && hoogste > 0));
+  uit.push('beeld: ' + ['aca{', 'acb{', 'bca{', 'cca{'].map((id) => zicht(c.t).indexOf(id) !== -1).join() + ' prio nog niet ' + !/aca\{[^}]*prio="hoog"/.test(zicht(c.t)) + ' wacht ' + st.wachtend);
+  c.indeel(); uit.push('na indelen: ' + JSON.stringify(c.laatste.schrijf) + ' dekt ' + dektTekst(dektVan(c, basis.kop, [])) + ' vergelijk ' + SK.basisVergelijk(basis.kop, snedeVan(c), eigenHash(c.w)).uitkomst);
+  leesAlles(c); stuurAlles(c); a.ronde(); uit.push('daarna: prio ' + /aca\{[^}]*prio="hoog"/.test(zicht(c.t)) + ' eigen werk bij a ' + (zicht(a.t).indexOf('cca{') !== -1) + ' gelijk ' + (kaal(a.t) === kaal(c.t)));
+  /* Niet bruikbaar. */
+  const probeer = (f) => { const t2 = basis.teksten.map((e) => e.slice()), k2 = JSON.parse(JSON.stringify(basis.kop)), bs = { kop: k2, teksten: t2 }, d = derde(x, 'eeeeeee5'); f(bs, d); d.tik([nieuw('dda')]);
+    const i = d.w.inhoud(), k = { profiel: 'fffffff6', venster: 'vf', herstel: true, klok: 5000, basis: bs }, u = toestelLaad(i, k); return u.reden + (u.toestel === null && u.schrijf === null ? '' : ' TOCH'); };
+  const tekstVan = (bs, naam) => bs.teksten.find((e) => e[0] === naam);
+  uit.push('niet bruikbaar: ' + [probeer((bs) => { bs.kop.snede.push(['fffffff6', 1]); }), probeer((bs) => { tekstVan(bs, 'open-mpa')[1] = '{'; }), probeer((bs) => { tekstVan(bs, 'open-mpa')[1] = 5; }), probeer((bs) => { tekstVan(bs, 'open-mpb')[1] = tekstVan(bs, 'open-mpa')[1]; }),
+    probeer((bs) => { const p = tekstVan(bs, 'open-mpa'), q = tekstVan(bs, 'open-mpb'), h = p[1]; p[1] = q[1]; q[1] = h; }), probeer((bs) => { bs.teksten.unshift(['open-mpa', '{']); }),
+    probeer((bs) => { bs.kop.stukken.push(['open-mpz', 'a'.repeat(64), 2]); bs.teksten.push(['open-mpz', '[]']); })].join());
+  uit.push('bruikbaar: ' + [probeer(() => {}), probeer((bs) => { bs.teksten.push(['open-mpa', '{'], ['vreemd', 5]); }), probeer((bs) => { bs.kop.snede = []; })].map((r) => r === ' TOCH').join());
+  const fout = (bs) => foutSoort(() => toestelLaad(derde(x, 'ggggggg7').w.inhoud(), { profiel: 'hhhhhhh8', venster: 'vh', herstel: true, klok: 5000, basis: bs }));
+  uit.push('gebruik: ' + [fout(5), fout({ kop: basis.kop }), fout({ kop: {}, teksten: basis.teksten }), fout({ kop: basis.kop, teksten: basis.teksten.slice(1) }), fout({ kop: basis.kop, teksten: [[5, 'x']] }), fout({ kop: basis.kop, teksten: [['boom']] }), fout({ kop: basis.kop, teksten: basis.teksten.concat([[5, 'x']]) }), fout({ kop: basis.kop, teksten: basis.teksten.concat([['boom']]) }),
+    fout({ kop: Object.assign({}, basis.kop, { x: 1 }), teksten: basis.teksten })].join()
+    + ' zonder: ' + [undefined, null].map((bs) => { const u = toestelLaad(derde(x, 'iiiiiii9').w.inhoud(), { profiel: 'jjjjjjj0', venster: 'vj', herstel: true, klok: 5000, basis: bs }); return u.reden === '' && toestelSnede(u.toestel).length === 0; }).join());
+  return gelijk(uit.join(' | ').replace(/"/g, ''), 'opdracht: zet stukken.boom,stukken.open-mpa,stukken.open-mpb,gelezen.aaaaaaa1{nr:1,tot:1,etag:},gelezen.bbbbbbb2{nr:1,tot:1,etag:} weg stukken.open-mpz,gelezen.ddddddd4 | stukken letterlijk: true snede [[aaaaaaa1,1],[bbbbbbb2,1]] gezien true | beeld: true,true,true,true prio nog niet true wacht 1 | na indelen: null dekt dekt vergelijk gelijk | daarna: prio true eigen werk bij a true gelijk true | niet bruikbaar: basis,basis,basis,basis,basis,basis,basis | bruikbaar: true,true,true | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik zonder: true,true');
+});
+
+controle('met of zonder basis komt het op hetzelfde uit (BE5): twee toestellen werken en een van beide maakt onderweg een basis; een nieuw toestel dat vanaf die basis start en een nieuw toestel dat zonder basis herstelt hebben, als ze alles gelezen en ingedeeld hebben, dezelfde stukken en hetzelfde beeld als de twee die doorwerkten; eigen werk van voor het herstel komt aan', () => {
+  const r = toeval(ZAAD + 47), tel = { sessies: 0, eigenWerk: 0 };
+  for (let sessie = 0; sessie < 30; sessie++) {
+    const x = tweeOpEenDrive(), ids = []; let n = 0, basis = null;
+    x.a.tik(boomHs()); stuurAlles(x.a); x.b.ronde();
+    for (let stap = 0; stap < 40; stap++) {
+      const v = r() < 0.5 ? x.a : x.b, k = r.tot(10), id = ids.length ? r.uit(ids) : null;
+      if (k < 3 || !id) { const nw = (v === x.a ? 'a' : 'b') + String(++n).padStart(3, '0'); ids.push(nw); v.tik([nieuw(nw, Object.assign({ lijst: r.uit(['lsa', 'lsb']) }, r() < 0.3 ? { aard: 'notitie' } : {}))]); }
+      else if (k === 3) v.tik([zet(id, 'klaar', r() < 0.7 ? '2026-12-21T09:00' : '')]);
+      else if (k === 4) v.tik([zet(r.uit(['lsa', 'lsb']), 'map', r.uit(['mpa', 'mpb']))]);
+      else if (k === 5) v.tik([zet(id, 'prio', r.uit(['', 'hoog']))]);
+      else if (k === 6) stuurAlles(v);
+      else if (k === 7) v.ronde();
+      else if (k === 8 && (!basis || r() < 0.3)) { v.ronde(); basis = basisNu(v) || basis; }
+    }
+    if (!basis) continue;
+    const waar = 'ZAAD=' + ZAAD + ' sessie ' + sessie + ': ', met = derde(x, P3), zonder = derde(x, 'ddddddd4'), eigen = r() < 0.5;
+    if (eigen) { met.tik([nieuw('m001')]); tel.eigenWerk++; }
+    met.herstel(P3, basis); if (met.laatste.reden) return waar + 'de basis is niet bruikbaar: ' + met.laatste.reden;
+    zonder.herstel('ddddddd4');
+    for (const v of [x.a, x.b, met, zonder]) stuurAlles(v);
+    for (let i = 0; i < 3; i++) for (const v of [x.a, x.b, met, zonder]) { leesAlles(v); stuurAlles(v); }
+    for (const v of [x.a, x.b, met, zonder]) { leesAlles(v); v.indeel(); if (v.laatste.reden) return waar + 'indelen gaf ' + v.laatste.reden + ' bij ' + v.laatste.bij; }
+    const stuk = (v) => JSON.stringify(Array.from(v.w.stukken).sort()), ref = stuk(x.a);
+    for (const [naam, v] of [['b', x.b], ['met basis', met], ['zonder basis', zonder]]) {
+      if (stuk(v) !== ref) return waar + naam + ' heeft andere stukken dan a';
+      if (kaal(v.t) !== kaal(x.a.t)) return waar + naam + ' toont iets anders dan a';
+    }
+    if (eigen && zicht(x.a.t).indexOf('m001{') === -1) return waar + 'het eigen werk van het toestel met de basis kwam niet aan';
+    tel.sessies++;
+  }
+  if (process.env.METING) console.log('      meting: starten vanaf een basis ' + JSON.stringify(tel));
+  return tel.sessies > 20 && tel.eigenWerk > 5 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
 });
 
 /* == Twee vensters == */
