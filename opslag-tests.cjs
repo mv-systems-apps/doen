@@ -17,7 +17,8 @@ const html = fs.readFileSync(APP, 'utf8');
 const blok = (naam) => (new RegExp('/\\* == blok ' + naam + ' ==\\n[\\s\\S]*?\\*/\\n([\\s\\S]*?)/\\* == einde ' + naam + ' == \\*/').exec(html) || ['', ''])[1];
 const geladen = new Function("'use strict';" + blok('Synckern') + blok('Synctoestel') + '; return { Synckern, Synctoestel };')();
 const SK = geladen.Synckern, ST = geladen.Synctoestel;
-const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld } = ST;
+const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel } = ST;
+const foutSoort = (f) => { try { f(); return 'geen fout'; } catch (e) { return e.soort || 'fout zonder soort'; } };
 /* Een antwoord draagt de id waaronder het verzoek ging. Waar een test die niet noemt, is het de id van het toestel
    (een lezer of iets dat geen toestel is krijgt het antwoord zoals het is). */
 function toestelVerstuurd(toestel, antwoord) {
@@ -125,6 +126,7 @@ function venster(w, keuze) {
     v.t = u.toestel; v.laatste = u; return lezen ? true : w.voer(u.schrijf); };
   v.tik = (handelingen) => { const verzoek = { handelingen, klok: (v.klok += 1000) }; v.opdracht = beide('een tik', () => toestelTik(v.t, verzoek), () => REF.toestelTik(v.r, kopie(verzoek)), zelf, zijn).schrijf; return w.voer(v.opdracht); };
   v.stel = () => { const tijd = v.klok + 60000, u = beide('samenstellen', () => toestelSamenstel(v.t, tijd), () => REF.toestelSamenstel(v.r, tijd), zelf, zijn); v.laatste = u; return w.voer(u.schrijf); };
+  v.indeel = () => { const u = beide('indelen', () => toestelIndeel(v.t), () => REF.toestelIndeel(v.r), zelf, zijn); v.laatste = u; v.opdracht = u.schrijf; return w.voer(u.schrijf); };
   v.bevestig = () => w.voer(beide('bevestigen', () => toestelBevestigd(v.t), () => REF.toestelBevestigd(v.r), zelf, zijn).schrijf);
   /* Eén ronde ophalen tegen de nagebootste OneDrive van de winkel: de lijst, het plan, de wijzers, het plan opnieuw,
      de bestanden, toepassen. Elke stap gaat ook naar de referentie. */
@@ -241,6 +243,96 @@ controle('uitval op elk punt (AR10 a, b, d): na elke schrijfopdracht die niet ge
   }
   if (process.env.METING) console.log('      meting: uitval ' + JSON.stringify(tel));
   return tel.uitval > 300 && tel.tik > 1000 && tel.stel > 300 && tel.bevestig > 100 && tel.haal > 150 && tel.herladen > 300 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
+});
+
+/* == De indeling in stukken (BA) == */
+const boomHs = () => [{ a: 'nieuw', id: 'cxa', s: 'context', v: { naam: 'C' } }, { a: 'nieuw', id: 'mpa', s: 'map', v: { naam: 'A', context: 'cxa' } }, { a: 'nieuw', id: 'mpb', s: 'map', v: { naam: 'B', context: 'cxa' } },
+  { a: 'nieuw', id: 'lsa', s: 'lijst', v: { naam: 'La', map: 'mpa' } }, { a: 'nieuw', id: 'lsb', s: 'lijst', v: { naam: 'Lb', map: 'mpb' } }];
+/* Wat er in de winkel aan stukken staat: per stuk de ids. */
+const stukkenTekst = (w) => Array.from(w.stukken).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([naam, tekst]) => naam + '[' + JSON.parse(tekst).map((x) => x.id).join() + ']').join(' ');
+/* Klopt de winkel met de indeling van het toestel? Elk stuk canoniek, elk record in precies één stuk, de namen die van stukkenVan, en een lege laag. */
+function winkelKlopt(w, toestel) {
+  const b = toestelBeeld(toestel), hoort = SK.stukkenVan(b.stand), gezien = new Set();
+  if (w.laag.size) return 'de laag is niet leeg: ' + Array.from(w.laag.keys()).join();
+  if (hoort.map((x) => x[0]).join() !== Array.from(w.stukken.keys()).sort().join()) return 'de namen van de stukken: ' + Array.from(w.stukken.keys()).sort().join() + ', hoort ' + hoort.map((x) => x[0]).join();
+  for (const [naam, records] of hoort) { const tekst = w.stukken.get(naam), u = SK.stukLees(tekst);
+    if (u.reden || u.kapot.length || SK.stukTekst(u.records) !== tekst) return 'het stuk ' + naam + ' is niet canoniek';
+    if (tekst !== SK.stukTekst(records)) return 'het stuk ' + naam + ' is niet dat van de stand';
+    for (const r of records) { if (gezien.has(r.id)) return r.id + ' staat in twee stukken'; gezien.add(r.id); } }
+  return '';
+}
+controle('indelen (BA4): de stand gaat in stukken (de boom, per map wat open staat, per maand wat gedaan is, notities per maand waarin ze gemaakt zijn) en de laag wordt leeg, in één opdracht; opnieuw laden toont hetzelfde; nog eens indelen schrijft niets; na een wijziging aan één item wordt alleen zijn stuk opnieuw geschreven; verhuist een lijst naar een andere map, dan verhuizen zijn open acties mee van stuk en blijven zijn notities en gedane items waar ze waren; een actie die notitie wordt verhuist, en terug ook; een stuk dat leeg raakt gaat weg; een venster dat alleen leest mag niet indelen', () => {
+  const w = winkel(), v = venster(w), uit = [], rond = (hs) => { v.tik(hs); v.stuur(); v.stuur(); v.stuur(); };
+  const na = (wat) => { const o = v.opdracht, l = venster(w); l.open(true); uit.push(wat + ': ' + (o ? 'zet ' + o.zet.map((z) => z[1]).join() + ' weg ' + o.weg.map((g) => g[0] + '.' + g[1]).join() : 'niets') + ' ' + [v.laatste.stukken, v.laatste.gezet].join('/') + ' ' + (zicht(l.t) === zicht(v.t)) + ' ' + (winkelKlopt(w, v.t) || 'klopt')); };
+  v.open();
+  rond(boomHs().concat([nieuw('aca'), nieuw('acb'), nieuw('acc', { lijst: 'lsb' }), nieuw('nta', { aard: 'notitie' }), nieuw('gda', { klaar: '2026-12-21T09:00' })]));
+  const voorLaag = w.laag.size; v.indeel(); na('eerste keer (' + voorLaag + ' in de laag)');
+  uit.push(stukkenTekst(w).replace(/\d{4}-\d{2}/g, 'JJJJ-MM'));
+  v.indeel(); na('nog eens');
+  rond([zet('acc', 'prio', 'hoog')]); v.indeel(); na('één item gewijzigd');
+  rond([zet('lsa', 'map', 'mpb')]); v.indeel(); na('de lijst verhuist');
+  uit.push(stukkenTekst(w).replace(/\d{4}-\d{2}/g, 'JJJJ-MM'));
+  rond([zet('aca', 'aard', 'notitie')]); v.indeel(); na('een actie wordt notitie');
+  rond([zet('aca', 'aard', 'actie'), zet('nta', 'klaar', '2026-12-21T09:05')]); v.indeel(); na('terug, en de notitie afgerond');
+  rond([zet('aca', 'klaar', '2026-12-21T09:05'), zet('acb', 'klaar', '2026-12-21T09:05'), zet('acc', 'klaar', '2026-12-21T09:05')]); v.indeel(); na('alles gedaan');
+  const l = venster(w); l.open(true);
+  return gelijk(uit.join(' | ') + ' | ' + foutSoort(() => toestelIndeel(l.t)) + ' ' + Object.isFrozen(v.laatste), 'eerste keer (10 in de laag): zet archief-2026-01,boom,notities-2026-01,open-mpa,open-mpb weg laag.aca,laag.acb,laag.acc,laag.cxa,laag.gda,laag.lsa,laag.lsb,laag.mpa,laag.mpb,laag.nta 5/5 true klopt | archief-JJJJ-MM[gda] boom[cxa,lsa,lsb,mpa,mpb] notities-JJJJ-MM[nta] open-mpa[aca,acb] open-mpb[acc] | nog eens: niets 5/0 true klopt | één item gewijzigd: zet open-mpb weg laag.acc 5/1 true klopt | de lijst verhuist: zet boom,open-mpb weg stukken.open-mpa,laag.lsa 4/2 true klopt | archief-JJJJ-MM[gda] boom[cxa,lsa,lsb,mpa,mpb] notities-JJJJ-MM[nta] open-mpb[aca,acb,acc] | een actie wordt notitie: zet notities-2026-01,open-mpb weg laag.aca 4/2 true klopt | terug, en de notitie afgerond: zet archief-2026-01,open-mpb weg stukken.notities-2026-01,laag.aca,laag.nta 3/2 true klopt | alles gedaan: zet archief-2026-01 weg stukken.open-mpb,laag.aca,laag.acb,laag.acc 2/1 true klopt | gebruik true');
+});
+
+controle('indelen bij een id in twee stukken en bij schade (BA3, BA4): staat een record ook in een later stuk (een oude versie), dan haalt indelen dat stuk weg of schrijft het opnieuw, zodat opnieuw laden de versie van de stand toont en niet de oude; een toestel waar iets apart staat deelt niet in en schrijft niets, ook niet als de laag vol staat; na herstel is de schade weg', () => {
+  const uit = [], rond = (v, hs) => { v.tik(hs); v.stuur(); v.stuur(); v.stuur(); };
+  /* Een oude kopie van het stuk van map A onder een latere naam, zoals na schade of een oudere indeling. */
+  { const w = winkel(); let v = venster(w); v.open(); rond(v, boomHs().concat([nieuw('aca'), nieuw('acb')])); v.indeel();
+    w.stukken.set('open-mpa2', w.stukken.get('open-mpa'));
+    v = venster(w); v.open(); rond(v, [zet('aca', 'prio', 'hoog'), zet('lsa', 'map', 'mpb')]); v.indeel();
+    const o = v.opdracht, l = venster(w); l.open(true);
+    uit.push('dubbel: zet ' + o.zet.map((z) => z[1]).join() + ' weg ' + o.weg.map((g) => g[0] + '.' + g[1]).join() + ' ' + (zicht(l.t) === zicht(v.t)) + ' ' + /aca\{[^}]*prio="hoog"/.test(zicht(l.t)) + ' ' + (winkelKlopt(w, v.t) || 'klopt')); }
+  /* Een dubbel stuk dat nog records heeft die er nu horen: het wordt opnieuw geschreven, zonder de oude versie. */
+  { const w = winkel(); let v = venster(w); v.open(); rond(v, boomHs().concat([nieuw('aca'), nieuw('acc', { lijst: 'lsb' })])); v.indeel();
+    const a = JSON.parse(w.stukken.get('open-mpa')), b = JSON.parse(w.stukken.get('open-mpb')); w.stukken.set('open-mpb', JSON.stringify(a.concat(b)));
+    v = venster(w); v.open(); rond(v, [zet('aca', 'prio', 'hoog')]); v.indeel();
+    const o = v.opdracht, l = venster(w); l.open(true);
+    uit.push('dubbel met eigen records: zet ' + o.zet.map((z) => z[1]).join() + ' ' + (zicht(l.t) === zicht(v.t)) + ' ' + /aca\{[^}]*prio="hoog"/.test(zicht(l.t)) + ' ' + (winkelKlopt(w, v.t) || 'klopt')); }
+  /* Schade: een paar in de laag is niet te lezen. */
+  { const w = winkel(); let v = venster(w); v.open(); rond(v, boomHs().concat([nieuw('aca'), nieuw('acb')])); v.indeel(); rond(v, [zet('aca', 'prio', 'hoog'), zet('acb', 'prio', 'hoog')]);
+    w.laag.set('aca', { kapot: true }); const voor = w.tekst();
+    v = venster(w); v.open(); const na = w.tekst(); v.indeel();
+    uit.push('schade: apart ' + toestelStaat(v.t).apart + ' ' + JSON.stringify([v.laatste.schrijf, v.laatste.gezet, v.laatste.stukken]) + ' ' + (w.tekst() === na) + ' ' + w.laag.has('acb') + ' ' + /aca/.test(w.stukken.get('open-mpa')) + ' ' + Object.isFrozen(v.laatste));
+    v.herstel(P1); v.indeel(); uit.push('na herstel: ' + JSON.stringify([v.laatste.schrijf, v.laatste.gezet, v.laatste.stukken]) + ' apart ' + toestelStaat(v.t).apart); void voor; }
+  return gelijk(uit.join(' | '), 'dubbel: zet boom,open-mpb weg stukken.open-mpa,stukken.open-mpa2,laag.aca,laag.lsa true true klopt | dubbel met eigen records: zet open-mpa,open-mpb true true klopt | schade: apart 1 [null,0,2] true true true true | na herstel: [null,0,0] apart 0');
+});
+
+
+controle('indelen met uitval en door elkaar (BA5): bij willekeurige tikken, afronden, terugzetten, acties die notitie worden en terug, lijsten die van map wisselen, items die van lijst wisselen, werk van een ander toestel en indelen op willekeurige momenten toont opnieuw laden altijd wat het geheugen toont; valt de opdracht van het indelen uit, dan toont opnieuw laden hetzelfde als ervoor; na elke geslaagde indeling klopt de winkel met de stand (elk stuk canoniek, elk record in precies één stuk, een lege laag) en schrijft nog eens indelen niets', () => {
+  const r = toeval(ZAAD + 31), tel = { stappen: 0, indeel: 0, uitval: 0, gezet: 0, niets: 0, verhuisd: 0 };
+  for (let sessie = 0; sessie < 40; sessie++) {
+    const w = winkel(), echt = w.voer; let v = venster(w), ids = [], n = 0; v.open(); v.tik(boomHs()); v.stuur(); v.stuur(); v.stuur();
+    for (let stap = 0; stap < 50; stap++) {
+      const k = r.tot(12), id = ids.length ? r.uit(ids) : null; let hs = null; tel.stappen++;
+      if (k < 3 || !id) { const nw = 'i' + String(++n).padStart(3, '0'); ids.push(nw); hs = [nieuw(nw, Object.assign({ lijst: r.uit(['lsa', 'lsb']) }, r() < 0.3 ? { aard: 'notitie' } : {}))]; }
+      else if (k === 3) hs = [zet(id, 'klaar', r() < 0.7 ? '2026-12-21T09:00' : '')];
+      else if (k === 4) hs = [zet(id, 'aard', r.uit(['notitie', 'actie', '']))];
+      else if (k === 5) { hs = [zet(r.uit(['lsa', 'lsb']), 'map', r.uit(['mpa', 'mpb']))]; tel.verhuisd++; }
+      else if (k === 6) hs = [zet(id, 'lijst', r.uit(['lsa', 'lsb']))];
+      else if (k === 7) hs = [zet(id, 'prio', r.uit(['', 'hoog']))];
+      else if (k === 8) { const ander = 'y' + String(++n).padStart(3, '0'), h = KT - 400000 + n; ids.push(ander); v.haal([bestandVan(P2, [Object.assign(nieuw(ander), { h })])]); }
+      if (hs) { v.tik(hs); if (r() < 0.7) { v.stuur(); v.stuur(); v.stuur(); } }
+      if (k >= 9) {
+        const voor = zicht(v.t), valtUit = r() < 0.2; tel.indeel++;
+        w.voer = valtUit ? (o) => o === null : echt; const ok = v.indeel(), schreef = v.laatste.schrijf !== null; w.voer = echt;
+        if (schreef) tel.gezet++; else tel.niets++;
+        if (valtUit && !ok) { tel.uitval++; const klok = v.klok; v = venster(w); v.klok = klok; if (!v.open()) return 'overnemen na uitval is geweigerd'; if (zicht(v.t) !== voor) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': na uitval van het indelen toont laden iets anders'; continue; }
+        const staat = toestelStaat(v.t);
+        if (!staat.apart) { const fout = winkelKlopt(w, v.t); if (fout) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': ' + fout; }
+        if (zicht(v.t) !== voor) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': indelen veranderde het beeld';
+        v.indeel(); if (v.laatste.schrijf !== null) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': nog eens indelen schreef iets';
+      }
+      if (r() < 0.25) { const l = venster(w); l.open(true); if (zicht(l.t) !== zicht(v.t)) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': opnieuw laden toont iets anders dan het geheugen'; }
+      if (r() < 0.05) { const klok = v.klok, voor = zicht(v.t); v = venster(w); v.klok = klok; v.open(); if (zicht(v.t) !== voor) return 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': overnemen toont iets anders'; }
+    }
+  }
+  if (process.env.METING) console.log('      meting: indelen ' + JSON.stringify(tel));
+  return tel.indeel > 300 && tel.uitval > 50 && tel.gezet > 150 && tel.verhuisd > 100 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
 });
 
 /* == Twee vensters == */

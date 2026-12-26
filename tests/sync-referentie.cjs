@@ -206,7 +206,11 @@
                                  ids geen rij, een id dat niet in S staat of twee keer hetzelfde id: gebruik
      stukLees(tekst)             { reden, vormen, kapot }: reden '' of 'vorm'; vormen de vorm van elk element dat
                                  klopt, in volgorde; kapot [{ plek, reden }, …] (plek vanaf 0). Gooit nooit
-     stukVan(S, id)              'onvolledig', 'boom', 'archief-JJJJ-MM' of 'open-<map-id of 0>' (AE5); een id dat
+     stukkenVan(S)               BA2 (6.83): de hele indeling: [[naam, ids], …] oplopend op naam, de ids oplopend; nieuw en los;
+                                 iets anders dan een Map: gebruik (gegooid, als bij stukVan)
+     toestelIndeel(toestel)      BA4 (6.83): { schrijf, stukken, gezet } (bevroren); schrijf is een opdracht als die van de
+                                 andere toestelfuncties, of null; niet de baas of geen toestel: { fout: 'gebruik' }
+     stukVan(S, id)              'onvolledig', 'boom', 'archief-JJJJ-MM', (BA1, 6.83) 'notities-JJJJ-MM' of 'open-<map-id of 0>' (AE5); een id dat
                                  niet in S staat is gebruik
      recordUitVorm(vorm)         hulp: het record { id, velden, tekst } van dit bestand bij een goede vorm
 
@@ -1531,11 +1535,23 @@ function stukVan(S, id) {
   if (soort === null) return 'onvolledig';
   if (soort !== 'item') return 'boom';
   if (isAfgerond(S.get(id))) return 'archief-' + jaarMaandVan(veldVan(S, id, 'klaar')[1]);
+  // BA1 (6.83): een ander item waarvan het veld aard de waarde notitie heeft: notities-JJJJ-MM, het jaar en de maand (UTC) van de hlc van het veld soort
+  if (veldWaarde(S, id, 'aard') === 'notitie') return 'notities-' + jaarMaandVan(veldVan(S, id, 'soort')[1]);
   // open-<map>: via de lijst naar de map; weggegooid of niet maakt niet uit
   const L = veldWaarde(S, id, 'lijst');
   if (boomSoort(S, L) !== 'lijst') return 'open-0';
   const M = veldWaarde(S, L, 'map');
   return boomSoort(S, M) === 'map' ? 'open-' + M : 'open-0';
+}
+
+// BA2 (6.83): de hele indeling van een stand: een rij van [naam, ids], oplopend op naam (codepunt-volgorde), de ids van
+// dat stuk oplopend op id (als in stukTekst). In deze referentie staat een record voor zijn id (zoals bij stukVan(S, id) en
+// stukTekst(S, ids)); de rij en de rijen erin zijn nieuw en los.
+function stukkenVan(S) {
+  if (!(S instanceof Map)) throw fout('gebruik', 'stukkenVan: geen stand');
+  const per = new Map();
+  for (const id of S.keys()) { const naam = stukVan(S, id); if (!per.has(naam)) per.set(naam, []); per.get(naam).push(id); }
+  return [...per.entries()].sort((a, b) => AG4.cmpCodepunt(a[0], b[0])).map(([naam, ids]) => [naam, ids.sort(opTekst)]);
 }
 
 // ---- de canonieke tekst van de hele stand (vorm: zie bovenaan)
@@ -2177,7 +2193,7 @@ function arHerstel(inhoud, keuze) {
   // sleutels mee kan maken; anders wordt hij 0 (de eerste meting zet hem goed)
   let correctieOm = false; // versie 6.48: waar als het toestel in deze aanroep zijn correctie zelf op 0 zette (RAAD 305: niet bij een oude correctie die onbruikbaar was en daarom als 0 telde, en niet als hij al 0 was)
   if (wachtrijHandelingen(naar, wachtrij, { correctie, laatsteEigen }).fout) { correctieOm = correctie !== 0; staat.correctie = 0; zet.find(e => e[0] === 'staat' && e[1] === 'correctie')[2] = 0; }
-  const toestel = { baas: true, staat, stand: new Map(), wachtrij, verzegeld: null, gelezen: new Map(), vast: new Set(), apartSleutels: new Set(), apartAantal: 0, opzijSleutels: new Set((inhoud.opzij || []).concat(opzij.map(p => p[0]))) };
+  const toestel = { plek: new Map(), laagIds: new Set(), dubbel: new Set(), baas: true, staat, stand: new Map(), wachtrij, verzegeld: null, gelezen: new Map(), vast: new Set(), apartSleutels: new Set(), apartAantal: 0, opzijSleutels: new Set((inhoud.opzij || []).concat(opzij.map(p => p[0]))) };
   arBeeld(toestel);
   opzij.sort((a, b) => opTekst(a[0], b[0]));
   arToestellen.add(toestel);
@@ -2210,17 +2226,18 @@ function toestelLaad(inhoud, keuze) {
     if (!paren(inhoud.stukken) || !paren(inhoud.laag) || !paren(inhoud.wachtrij) || !paren(inhoud.gelezen) || !Array.isArray(inhoud.apart)) throw fout('gebruik', 'toestelLaad: de inhoud heeft niet de vorm van AR1');
     const apart = [], weg = [];
     // de stukken, oplopend op hash (als tekst)
-    const stand = new Map();
+    const stand = new Map(), plek = new Map(), laagIds = new Set(), dubbel = new Set(); // BA3 (6.83): de plek van elk record uit het vak stukken, de laag-ids en de dubbele stukken
     for (const [hash, tekst] of inhoud.stukken.slice().sort((a, b) => opTekst(String(a[0]), String(b[0])))) {
       const l = stukLees(tekst);
       if (l.reden !== '') { apart.push(['stuk:' + hash, { reden: l.reden, ruw: tekst }]); weg.push(['stukken', hash]); continue; }
       if (l.kapot.length > 0) apart.push(['stuk:' + hash, { reden: 'records', kapot: l.kapot }]);
-      for (const vorm of l.vormen) if (!stand.has(vorm.id)) stand.set(vorm.id, recordUitVorm(vorm));
+      // staat een id in twee stukken, dan telt het stuk met de laagste naam; het latere stuk is een dubbel stuk
+      for (const vorm of l.vormen) if (!stand.has(vorm.id)) { stand.set(vorm.id, recordUitVorm(vorm)); plek.set(vorm.id, hash); } else if (plek.has(vorm.id)) dubbel.add(hash);
     }
     // de laag, in de gegeven volgorde
     for (const [sleutel, ruw] of inhoud.laag) {
       const m = recordMaak(ruw);
-      if (m.goed && m.vorm.id === sleutel) { stand.set(sleutel, recordUitVorm(m.vorm)); continue; }
+      if (m.goed && m.vorm.id === sleutel) { stand.set(sleutel, recordUitVorm(m.vorm)); laagIds.add(sleutel); continue; }
       // het kapotte record blijft in de laag staan (niet weggehaald); het id is uit de stand weg (besluit 25-3)
       apart.push(['laag:' + sleutel, { reden: m.goed ? 'sleutel' : m.reden, ruw }]); stand.delete(sleutel);
     }
@@ -2257,7 +2274,7 @@ function toestelLaad(inhoud, keuze) {
     const lezen = keuze.lezen === true;
     // het aantal dat apart staat: de verschillende sleutels van AR1 samen met die van dit laden
     const stond = new Set(inhoud.apart);
-    const toestel = { baas: !lezen, staat, stand, wachtrij, verzegeld, gelezen, vast: new Set(), opzijSleutels: new Set(Array.isArray(inhoud.opzij) ? inhoud.opzij : []), apartSleutels: new Set(inhoud.apart.concat(apart.map(a => a[0]))), apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
+    const toestel = { plek, laagIds, dubbel, baas: !lezen, staat, stand, wachtrij, verzegeld, gelezen, vast: new Set(), opzijSleutels: new Set(Array.isArray(inhoud.opzij) ? inhoud.opzij : []), apartSleutels: new Set(inhoud.apart.concat(apart.map(a => a[0]))), apartAantal: new Set(inhoud.apart.concat(apart.map(a => a[0]))).size };
     if (!lezen) { toestel.staat.beurt = staat.beurt + 1; toestel.staat.venster = keuze.venster; }
     // het beeld moet te maken zijn. Versie 6.46 (AR17, de correctie die niet kan): geeft dat een fout van de soort noodrem
     // (de kern kan voor wat wacht geen sleutels maken), dan is de uitkomst die van een staat die niet klopt; een andere
@@ -2340,6 +2357,7 @@ function toestelBevestigd(toestel) {
     if (toestel.verzegeld === null) throw fout('gebruik', 'toestelBevestigd: er staat geen verzegeld bestand');
     const gewijzigd = arRonde(toestel.stand, leesBestand(JSON.parse(toestel.verzegeld.tekst)).geldig);
     toestel.verzegeld = null;
+    for (const id of gewijzigd) toestel.laagIds.add(id);
     return { schrijf: arSchrijf(toestel.staat.beurt, toestel.staat.venster, gewijzigd.map(id => ['laag', id, vormVan(toestel.stand.get(id))]), [['verzegeld', 'bestand']]) };
   });
 }
@@ -2403,6 +2421,7 @@ function toestelOpgehaald(toestel, binnen) {
     // tot hier is het toestel niet veranderd; nu de ronde de stand in en gelezen bijwerken
     const gewijzigd = arRonde(toestel.stand, geldigen), hoogsteHlc = Math.max(s.gezien, ...geldigen.map(x => x.hlc));
     const zet = gewijzigd.map(id => ['laag', id, vormVan(toestel.stand.get(id))]);
+    for (const id of gewijzigd) toestel.laagIds.add(id);
     if (hoogsteHlc > s.gezien) { s.gezien = hoogsteHlc; zet.push(['staat', 'gezien', hoogsteHlc]); }
     for (const n of ['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) if (eigenNu[n] !== s[n]) { s[n] = eigenNu[n]; zet.push(['staat', n, s[n]]); }
     for (const [profiel, g] of nieuw) { const was = toestel.gelezen.get(profiel); if (!was || was.nr !== g.nr || was.tot !== g.tot || was.etag !== g.etag) { toestel.gelezen.set(profiel, g); zet.push(['gelezen', profiel, { nr: g.nr, tot: g.tot, etag: g.etag }]); } }
@@ -2521,7 +2540,7 @@ function toestelVerstuurd(toestel, antwoord) {
       const zet = []; metCorrectie(zet);
       const gewijzigd = arRonde(toestel.stand, leesBestand(JSON.parse(toestel.verzegeld.tekst)).geldig);
       toestel.verzegeld = null;
-      for (const id of gewijzigd) zet.push(['laag', id, vormVan(toestel.stand.get(id))]);
+      for (const id of gewijzigd) { zet.push(['laag', id, vormVan(toestel.stand.get(id))]); toestel.laagIds.add(id); }
       return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, [['verzegeld', 'bestand']]) });
     }
     if (uitkomst !== 'gezet' && uitkomst !== 'gewijzigd' && uitkomst !== 'mislukt') throw fout('gebruik', 'toestelVerstuurd: het antwoord op een teller klopt niet');
@@ -2623,6 +2642,33 @@ function toestelNieuweId(toestel, keuze) {
     return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), verhuisd: { van: oud, naar, hlcs: verhuisdHlcs } });
   });
 }
+// BA4 (6.83): de stand opnieuw indelen in stukken; geeft { schrijf, stukken, gezet }
+function toestelIndeel(toestel) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelIndeel');
+    const indeling = stukkenVan(toestel.stand), nuIn = new Map(), geraakt = new Set();
+    // een toestel met schade deelt niet in: er verandert niets, ook niet aan wat het toestel onthoudt
+    if (toestel.apartAantal !== 0) return diepVries({ schrijf: null, stukken: indeling.length, gezet: 0 });
+    for (const [naam, ids] of indeling) for (const id of ids) nuIn.set(id, naam);
+    // geraakt: een record erin is een laag-id; een record erin heeft een andere plek (ook: geen plek); het is de plek van een
+    // record dat nu in een ander stuk staat; of het is een dubbel stuk
+    for (const [naam, ids] of indeling) for (const id of ids) {
+      if (toestel.laagIds.has(id)) geraakt.add(naam);
+      const p = toestel.plek.get(id);
+      if (p !== naam) { geraakt.add(naam); if (p !== undefined) geraakt.add(p); }
+    }
+    const metRecords = new Set(indeling.map(s => s[0]));
+    for (const naam of toestel.dubbel) geraakt.add(naam);
+    const zet = [], weg = [];
+    for (const [naam, ids] of indeling) if (geraakt.has(naam)) zet.push(['stukken', naam, stukTekst(toestel.stand, ids)]);
+    for (const naam of geraakt) if (!metRecords.has(naam)) weg.push(['stukken', naam]);
+    for (const id of toestel.laagIds) weg.push(['laag', id]);
+    const schrijf = arSchrijf(toestel.staat.beurt, toestel.staat.venster, zet, weg);
+    // daarna: de plek van elk record van de stand is zijn stuk van nu, er zijn geen laag-ids, en andere plekken zijn vergeten
+    toestel.plek = nuIn; toestel.laagIds = new Set(); toestel.dubbel = new Set();
+    return diepVries({ schrijf, stukken: indeling.length, gezet: zet.length });
+  });
+}
 function toestelStaat(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelStaat: geen toestel van deze laag');
@@ -2663,8 +2709,8 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
-  toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, voortVerhuis,
+  toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
   herhaalt, isAfgerond, keerGedaan, herhaalVolgende, afronden, terugtikken, herhalenUit, alGedaan, periodeVorm, PAST_BIJ };

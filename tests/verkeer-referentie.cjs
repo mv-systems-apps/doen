@@ -269,7 +269,7 @@ function verkeerMaak(keuze) {
     // 404, 409, 412, of gelukt zonder eTag: de eTag lezen, en dan de wijzer zelf zoals AT4 met die eTag
     const e = await eTagLezen(p, metEtag);
     // AZ3: OneDrive spreekt zichzelf tegen: 404 op het schrijfverzoek op nummer, en de eTag lezen geeft 200 met precies dat nummer: mislukt met reden storing; de wijzer wordt niet gelezen
-    if (a.status === 404 && opNummer !== null && laatsteId === opNummer) { meld('storing'); return { uitkomst: 'mislukt' }; }
+    if (a.status === 404 && opNummer !== null && e !== null && laatsteId === opNummer) { meld('storing'); return { uitkomst: 'mislukt' }; } // 6.83: alleen als het lezen een eTag gaf (200 met een eTag die tekst is)
     if (e === null) return { uitkomst: 'mislukt' };
     const w = await leesWijzer(p, [{ naam: p + '.json', etag: e.etag }]);
     if (w === MISLUKT) return { uitkomst: 'mislukt' };

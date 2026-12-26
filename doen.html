@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-VkfgDSXsBBT3aBtjGM4G6hGHin6lXYU55fbdA0k+iBw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-b9fPSXt16zEUczzOVvkIKKj5AK1cjan0E1s3iFKHhQ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296A-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296A-002</div>
   </section>
 </main>
 
@@ -3191,7 +3191,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
+   gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, stukkenVan, standTelling, wachtlaagIds,
    wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
    wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis.
    Toestand: geen gegevens van de gebruiker. Wel zeven merktekens waaraan de kern herkent wat hij zelf gemaakt heeft:
@@ -4739,9 +4739,24 @@ function stukVan(stand, record) {
   if (!isVolledig(record)) return 'onvolledig';
   if (gewoonVeld(record, 'soort') !== 'item') return 'boom';
   if (isAfgerond(record)) return 'archief-' + hlcMaand(inhoud(record).velden.get('klaar')[1]);
+  /* Een notitie wordt nooit afgevinkt en zou zijn map tot één groot stuk maken: hij gaat op de maand waarin hij
+     gemaakt is (de sleutel van `soort`: de laagste wint, dus die staat vast). */
+  if (gewoonVeld(record, 'aard') === 'notitie') return 'notities-' + hlcMaand(inhoud(record).velden.get('soort')[1]);
   const lijst = records.get(gewoonVeld(record, 'lijst'));
   const map = isVolledig(lijst) && gewoonVeld(lijst, 'soort') === 'lijst' ? records.get(gewoonVeld(lijst, 'map')) : undefined;
   return 'open-' + (isVolledig(map) && gewoonVeld(map, 'soort') === 'map' ? map.id : '0');
+}
+/* De hele indeling van een stand (BA2): een rij van [naam, records], oplopend op naam, de records oplopend op id.
+   Het stuk van een open actie hangt af van zijn lijst en de map daarvan: daarom altijd de hele stand. */
+function stukkenVan(stand) {
+  const stukken = new Map();
+  for (const record of moetStand(stand).records.values()) {
+    const naam = stukVan(stand, record);
+    if (!stukken.has(naam)) stukken.set(naam, []);
+    stukken.get(naam).push(record);
+  }
+  const opNaam = (a, b) => (codepuntHoger(a[0], b[0]) ? 1 : -1), opId = (a, b) => (a.id < b.id ? -1 : 1);
+  return Array.from(stukken, (paar) => [paar[0], paar[1].sort(opId)]).sort(opNaam);
 }
 /* DE WACHTRIJ (regeltabel AH; opslag deel 2a). De eigen handelingen die nog niet in een logbestand verzegeld zijn,
    in de volgorde waarin ze gedaan zijn. Naar buiten is een wachtrij een leeg bevroren kaartje; de inhoud is
@@ -5249,7 +5264,7 @@ return Object.freeze({
   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-  gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, standTelling, wachtlaagIds,
+  gezienNa, begrens, recordSchrijf, recordMaak, stukTekst, stukLees, stukVan, stukkenVan, standTelling, wachtlaagIds,
   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
   wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis
 });
@@ -5266,7 +5281,7 @@ return Object.freeze({
    Toestelopslag van de nieuwe sync); de app gebruikt dit nog niet.
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
-   toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelVakken.
+   toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
@@ -5413,6 +5428,7 @@ function toestelHerstel(i, k) {
   for (const paar of opzij) staan.add(paar[0]);
   const t = { baas: true, staat, stand: SK.standNieuw(new Map()), wachtrij, verzegeld: null, verzegeldHs: [], laag: null, apart: 0, opzij: staan.size };
   t.gelezen = new Map(); t.vast = new Set(); t.sinds = toestelSinds(na); t.apartSleutels = new Set(); t.verzegeldApart = false;
+  t.plek = new Map(); t.laagIds = new Set(); t.dubbel = new Set();
   toestelWachtlaag(t);
   const toestel = Object.freeze({});
   TOESTELLEN.set(toestel, t);
@@ -5431,17 +5447,17 @@ function toestelLaad(inhoud, keuze) {
   const staat = Object.assign({}, TOESTEL_STAAT_ERBIJ);
   const bron = leeg ? begin : i.staat;
   for (const naam of TOESTEL_STAAT_ORDE) if (Object.prototype.hasOwnProperty.call(bron, naam)) staat[naam] = bron[naam];
-  const apart = [], weg = [], records = new Map();
+  const apart = [], weg = [], records = new Map(), plek = new Map(), laagIds = new Set(), dubbel = new Set();
   const tekstOrde = (a, b) => (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0);
   for (const paar of (i.stukken || []).slice().sort(tekstOrde)) {
     const u = SK.stukLees(paar[1]);
     if (u.reden) { apart.push(['stuk:' + paar[0], { reden: u.reden, ruw: paar[1] }]); weg.push(['stukken', paar[0]]); continue; }
     if (u.kapotAantal) apart.push(['stuk:' + paar[0], { reden: 'records', kapot: u.kapot }]);
-    for (const r of u.records) if (!records.has(r.id)) records.set(r.id, r);
+    for (const r of u.records) if (!records.has(r.id)) { records.set(r.id, r); plek.set(r.id, paar[0]); } else dubbel.add(paar[0]);
   }
   for (const paar of i.laag || []) {
     const u = SK.recordMaak(paar[1]);
-    if (u.record && u.record.id === paar[0]) { records.set(paar[0], u.record); continue; }
+    if (u.record && u.record.id === paar[0]) { records.set(paar[0], u.record); laagIds.add(paar[0]); continue; }
     /* Het kapotte record blijft in de laag staan: zo blijft het item ook na opnieuw laden weg (anders kwam de oude
        versie uit de basis terug), tot het opnieuw is opgehaald. */
     apart.push(['laag:' + paar[0], { reden: u.record ? 'sleutel' : u.reden, ruw: paar[1] }]); records.delete(paar[0]);
@@ -5481,6 +5497,9 @@ function toestelLaad(inhoud, keuze) {
   t.gelezen = gelezenTot; t.vast = new Set(); // vast: de profielen waarvan het volgende bestand de vorige keer niet kon
   t.sinds = toestelSinds(SK.wachtrijSchrijf(wachtrij).regels); // de klok van de eerste regel die wacht (0: er wacht niets)
   t.apartSleutels = stond; // wat er apart staat, op sleutel
+  /* Uit welk stuk elk record geladen is, welke ids een goed record in de laag hebben, en welke stukken een record
+     bevatten dat al uit een eerder stuk kwam (BA3). */
+  t.plek = plek; t.laagIds = laagIds; t.dubbel = dubbel;
   t.verzegeldApart = stond.has('verzegeld:' + staat.bestandNr); // het bestand met het laatste nr ging apart en is nooit bevestigd
   /* Kan de kern door de bewaarde correctie geen sleutels maken voor wat wacht, dan gaat het toestel verder op de
      eigen klok (correctie 0; de eerstvolgende meting zet hem goed). Kan het ook zo niet, dan is het schade. */
@@ -5547,7 +5566,32 @@ function toestelSamenstel(toestel, tijdOneDrive) {
 function toestelRonde(t, hs) {
   const ronde = SK.rondeVan(t.stand, hs);
   SK.standBijwerken(t.stand, ronde);
+  for (const id of ronde.gewijzigd) t.laagIds.add(id);
   return ronde.gewijzigd.map((id) => ['laag', id, SK.recordSchrijf(SK.recordVan(t.stand, null, id))]);
+}
+/* De stand opnieuw indelen in stukken en de laag leegmaken (BA4): houdt het laden snel, en is de eerste helft van
+   een basis. Alleen stukken waar iets aan veranderde worden geschreven: een stuk met een record uit de laag, een
+   stuk waar een record bij kwam of uit wegging (een open actie verhuist mee met zijn lijst), en een stuk met een
+   record dat ook in een eerder stuk stond (anders kwam bij het laden die oude versie terug). Eén opdracht: wordt
+   hij niet uitgevoerd, dan staat alles er nog zoals het stond. Een toestel met schade (er staat iets apart) deelt
+   niet in: een stuk kan dan de laatste goede versie hebben van een record waarvan de laag niet te lezen is. */
+function toestelIndeel(toestel) {
+  const t = toestelVan(toestel, true), indeling = SK.stukkenVan(t.stand), geraakt = new Set(t.dubbel), nu = new Map(), vol = new Map(indeling);
+  if (t.apart) return Object.freeze({ schrijf: null, stukken: indeling.length, gezet: 0 });
+  for (const [naam, records] of indeling) {
+    for (const r of records) {
+      const was = t.plek.get(r.id);
+      nu.set(r.id, naam);
+      if (t.laagIds.has(r.id) || was !== naam) geraakt.add(naam);
+      if (was !== undefined && was !== naam) geraakt.add(was);
+    }
+  }
+  const zet = [], weg = [];
+  for (const naam of geraakt) if (vol.has(naam)) zet.push(['stukken', naam, SK.stukTekst(vol.get(naam))]); else weg.push(['stukken', naam]);
+  const gezet = zet.length;
+  for (const id of t.laagIds) weg.push(['laag', id]);
+  t.plek = nu; t.laagIds = new Set(); t.dubbel = new Set();
+  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, weg), stukken: indeling.length, gezet });
 }
 /* Het verzegelde bestand is op OneDrive: zijn handelingen gaan de stand in. Geeft wat er gezet moet worden. */
 function toestelBevestig(t) {
@@ -5773,7 +5817,7 @@ function toestelBeeld(toestel) {
 }
 /* -- einde binnen de Synctoestel -- */
 return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelOphaalPlan,
-  toestelOpgehaald, toestelStaat, toestelBeeld, toestelVakken: TOESTEL_VAKKEN });
+  toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */

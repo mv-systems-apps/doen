@@ -3464,3 +3464,25 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   staan in onedrive-proef2.md hoofdstuk 7. Hoofdstuk AZ (18ks) is daarmee in het echt bevestigd.
 - Onderweg twee fouten van de proefpagina zelf (de te grove dubbelganger, 18ku; de knop B7 zonder rem, 18kv) en
   geen fout van de sync.
+
+## 18kx — stap 5c-1, eerste deel: de indeling in stukken op het toestel (26 dec; regeltabel 6.83, hoofdstuk BA)
+
+- Het ontwerp van stap 5c staat in onedrive-deel6.md: negen keuzes van de eigenaar (in stukken zoals de kern ze al
+  indeelt; notities onzichtbaar per maand; een hash per stuk; één winnaar; niets verdwijnt; wat niet geraakt is
+  blijft letterlijk gelijk; een tweede toestel vergelijkt en opruimen pas na bevestiging; elk toestel kan de basis
+  maken; alleen een melding waar iets mee te doen valt; vanaf de basis bij meer dan driehonderd bestanden).
+- **Gebouwd (zonder netwerk):** `stukVan` zet een notitie in `notities-JJJJ-MM`, de maand waarin hij gemaakt is (de
+  sleutel van `soort`), zodat een map met veel notities geen groot stuk wordt; `stukkenVan` (kern) geeft de hele
+  indeling van een stand; het toestel onthoudt uit welk stuk elk record geladen is en welke ids in de laag staan;
+  `toestelIndeel` schrijft in één opdracht de geraakte stukken en maakt de laag leeg. Tot nu toe stond de hele
+  stand als losse records in de laag.
+- **Twee vondsten van de nabouwer, verwerkt:** (1) stond een id in twee stukken (na schade of een oudere
+  indeling), dan kon na indelen bij het laden de oude versie terugkomen: het toestel onthoudt nu ook de dubbele
+  stukken en schrijft of verwijdert ze; (2) indelen kon de laatste goede versie weghalen van een record waarvan
+  het paar in de laag niet te lezen was: een toestel met schade deelt nu niet in.
+- Tests: sync 341 (was 340: notities per maand en stukkenVan), opslag 51 (was 48: een vast voorbeeld, een wilde
+  proef met uitval, en dubbele stukken en schade). De referentie van de nabouwer (referentie-cm) geeft bij elke
+  aanroep letter voor letter dezelfde opdracht. Mutanten: kern 10 nieuw, toestel 21 nieuw en 5 bijgewerkt; alle
+  geraakte gedraaid en gevangen. Eén bedachte mutant verviel met de regel waar hij bij hoorde.
+- Nog niet: wanneer er ingedeeld wordt (stap 5c-3), de basis zelf (het vervolg van 5c-1), de volledige
+  mutatiereeks en de volledige schermtests.
