@@ -2822,6 +2822,8 @@ function toestelBasis(toestel, keuze) {
     // controle tegen de namen van de indeling van de stand; leeg als de stand geen records heeft
     const indeling = stukkenVan(toestel.stand);
     if (toestel.laagIds.size !== 0 || toestel.dubbel.size !== 0 || indeling.some(([naam, ids]) => ids.some(id => toestel.plek.get(id) !== naam))) return geen('indelen');
+    // 6.88: achter als het toestel van een ander profiel minder gelezen heeft dan diens wijzer belooft (nr lager dan tot)
+    for (const [profiel, g] of toestel.gelezen) if (profiel !== toestel.staat.profiel && g.nr < g.tot) return geen('achter');
     const namen = keuze.stukken.map(e => e[0]), horen = new Set(indeling.map(s => s[0]));
     if (new Set(namen).size !== namen.length || namen.length !== horen.size || namen.some(n => !horen.has(n))) return geen('controle');
     if (toestel.stand.size === 0) return geen('leeg');
@@ -2831,6 +2833,36 @@ function toestelBasis(toestel, keuze) {
     const snede = toestelSnede(toestel).map(e => [e[0], e[1]]);
     const stond = new Map(vorig === null ? [] : vorig.stukken.map(e => [e[0], e[1]]));
     return diepVries({ kop: basisKopTekst({ f: 1, nr, vorig: vorig === null ? '' : vorig.hash, snede, stukken }), nr, nieuw: stukken.filter(e => stond.get(e[0]) !== e[1]).map(e => e[0]), reden: '' });
+  });
+}
+// BD (6.87): dekt dit toestel de vorige basis? Aanroep: toestelBasisDekt(toestel, { kop, stukken, teksten }) met kop het
+// object van basisKopLees, stukken een rij van [naam, hash] van de eigen opslag en teksten een rij van [naam, tekst].
+// Geeft bevroren { reden, bij, nodig }; reden is '', 'schade', 'indelen', 'controle', 'achter' of 'ophalen'. Alleen de
+// baas; fouten als { fout: 'gebruik' }. RAAD 409: een naam twee keer in stukken is controle (als BC5), geen gebruik (BC4).
+function toestelBasisDekt(toestel, keuze) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelBasisDekt');
+    let goed = false;
+    try { goed = isGewoonObject(keuze) && bcKopKlopt(keuze.kop) && Array.isArray(keuze.stukken) && keuze.stukken.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0]) && bcHash(e[1]))
+      && Array.isArray(keuze.teksten) && keuze.teksten.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0])); } catch (e) { goed = false; }
+    if (!goed) throw fout('gebruik', 'toestelBasisDekt: keuze heeft niet de vorm van BD1');
+    const uit = (reden, bij, nodig) => diepVries({ reden, bij, nodig });
+    if (toestel.apartAantal !== 0) return uit('schade', '', []);
+    const indeling = stukkenVan(toestel.stand);
+    if (toestel.laagIds.size !== 0 || toestel.dubbel.size !== 0 || indeling.some(([naam, ids]) => ids.some(id => toestel.plek.get(id) !== naam))) return uit('indelen', '', []);
+    const namen = keuze.stukken.map(e => e[0]), horen = new Set(indeling.map(s => s[0]));
+    if (new Set(namen).size !== namen.length || namen.length !== horen.size || namen.some(n => !horen.has(n))) return uit('controle', '', []);
+    const eigenSnede = new Map(toestelSnede(toestel)), achter = keuze.kop.snede.filter(e => !(eigenSnede.get(e[0]) >= e[1])).map(e => e[0]).sort(opTekst);
+    if (achter.length) return uit('achter', achter[0], []);
+    const eigen = new Map(keuze.stukken), nodig = keuze.kop.stukken.filter(e => eigen.get(e[0]) !== e[1]).map(e => e[0]).sort(opTekst);
+    const teksten = new Map(); for (const [naam, tekst] of keuze.teksten) if (!teksten.has(naam)) teksten.set(naam, tekst);
+    if (nodig.some(n => !teksten.has(n))) return uit('ophalen', '', nodig);
+    for (const naam of nodig) {
+      const l = stukLees(teksten.get(naam));
+      if (l.reden !== '' || l.kapotAantal > 0) return uit('controle', naam, []);
+      for (const vorm of l.vormen) if (!toestel.stand.has(vorm.id) || recordBewaart(recordUitVorm(vorm), toestel.stand.get(vorm.id)) !== '') return uit('controle', vorm.id, []);
+    }
+    return uit('', '', []);
   });
 }
 function toestelStaat(toestel) {
@@ -2873,7 +2905,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,

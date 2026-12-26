@@ -3538,3 +3538,32 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   wijzer verder dan gelezen; een profiel waarvan nog niets gelezen is; alleen een dubbel stuk).
 - Nog niet: de controle tegen de vorige basis als een ander toestel hem maakt, starten vanaf een basis (rest van
   5c-1); de volledige mutatiereeks en de volledige schermtests.
+
+## 18la — stap 5c-1, derde deel: dekt dit toestel de vorige basis? (26 dec; regeltabel 6.88, hoofdstuk BD)
+
+- `toestelBasisDekt(toestel, { kop, stukken, teksten })`: voordat een toestel basis N+1 maakt, kijkt het na dat
+  zijn stand niets mist en niets ouder heeft dan basis N, ook als een ander toestel die maakte. Het antwoord zegt
+  eerst welke stukken nodig zijn (alleen die met een andere hash dan het toestel zelf heeft), daarna of ze gedekt
+  zijn (dezelfde controle als bij indelen: `recordBewaart`). Redenen: `schade`, `indelen`, `achter` (het toestel
+  las nog niet alles wat in basis N zit), `ophalen`, `controle` (met het stuk of het record), of leeg.
+- Padvindersregel: de controle van één stuk (`toestelStukMist`) en "zijn de stukken in de opslag de indeling van de
+  stand" (`toestelStukkenReden`) zijn nu elk één functie, gedeeld door indelen, een basis maken en dekken.
+- De nabouwer (referentie-cq): de eigenschappen houden (848 keer gedekt na ophalen, 306 keer zonder, 91 keer
+  achter, nooit controle zonder afwijking; een veld later of een record erbij gaf altijd controle bij dat id).
+  **Zijn vondst:** viel bij de maker een paar in `gelezen` weg, dan beloofde de kop minder dan er in de stukken
+  zat, en zei een gezond toestel onterecht `controle` tot het verder gelezen had. Opgelost in 6.88: `toestelBasis`
+  zegt `achter` zolang het toestel niet alles gelezen heeft wat de wijzers beloven. Wat overblijft: het moment
+  tussen laden en de eerste ronde na zo'n weggevallen paar. Daarom voor 5c-3: een `controle` bij dekken leidt pas
+  tot een melding als hij blijft nadat het toestel alles gelezen heeft; en een basis maakt het verkeer alleen
+  direct na een geslaagde leesronde (5c-2).
+  De nabouwer (referentie-cr) noemt nog een tweede, zeldzamer venster: een weggevallen paar én een wijzer die
+  achterloopt op de bestanden. Beide trekken vanzelf recht zodra de bestanden gelezen zijn. `achter` komt ook in
+  gewoon gebruik even voor na een nieuwe id, tot de rest van de oude id gelezen is.
+- Niet gebouwd, bewust: het "anker" (onthouden welke kop dit toestel zelf maakte of nakeek, zodat het zijn eigen
+  vorige basis niet opnieuw hoeft op te halen). Dat hoort bij het schrijven van de kop (5c-2), want het anker
+  wordt gezet als OneDrive de kop aannam.
+- Tests: opslag 56 (een vast voorbeeld met elk antwoord; twee toestellen, 80 sessies: wie alles las dekt altijd,
+  wie niet zover is, is achter, een veld later geeft controle bij dat record). Mutanten: 26 nieuw, 11 bijgewerkt;
+  alle geraakte gedraaid en gevangen.
+- Nog niet: starten vanaf een basis (laatste deel van 5c-1); de volledige mutatiereeks en de volledige
+  schermtests.

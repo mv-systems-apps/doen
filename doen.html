@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ly5QMQeEYUN/cg8d8zpftpReyKa10SmpyAGUNLYjHl8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-imsjIWML4r0TSA3LAOdu63ymVf8d1Sm9hxChFEGoDU8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296A-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296A-005</div>
   </section>
 </main>
 
@@ -5369,7 +5369,7 @@ return Object.freeze({
    Toestelopslag van de nieuwe sync); de app gebruikt dit nog niet.
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
-   toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelVakken.
+   toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
@@ -5665,6 +5665,23 @@ function toestelSnede(toestel) {
   if (eigen >= 1) rij.push([t.staat.profiel, eigen]);
   return toestelBevroren(rij.sort((a, b) => (SK.codepuntHoger(a[0], b[0]) ? 1 : -1)));
 }
+/* Dekt de stand een stuk dat er stond of dat in een basis zit (BB2, BD2)? Geeft leeg, of waar het misgaat: de naam
+   van een stuk dat niet leest, of het id van een record dat de stand niet kent of dat teruggegaan zou zijn. */
+function toestelStukMist(t, naam, tekst) {
+  const u = SK.stukLees(tekst);
+  if (u.reden || u.kapotAantal) return naam;
+  for (const r of u.records) {
+    const b = SK.recordVan(t.stand, null, r.id);
+    if (!b || SK.recordBewaart(r, b)) return r.id;
+  }
+  return '';
+}
+/* Zijn de stukken in de opslag de indeling van de stand (BC5)? Geeft leeg, 'schade' of 'indelen'. */
+function toestelStukkenReden(t, indeling) {
+  if (t.apart) return 'schade';
+  if (t.laagIds.size || t.dubbel.size) return 'indelen';
+  return indeling.some((paar) => paar[1].some((r) => t.plek.get(r.id) !== paar[0])) ? 'indelen' : '';
+}
 /* Een basis samenstellen uit de stukken die er staan (BC5): de tekst van de kop, en welke stukken nog naar OneDrive
    moeten. De hashes rekent de aanroeper uit. Verandert niets. */
 function toestelBasis(toestel, keuze) {
@@ -5675,17 +5692,40 @@ function toestelBasis(toestel, keuze) {
   const vorigKlopt = v === null || (toestelObject(v) && Number.isSafeInteger(v.nr) && v.nr >= 1 && hash(v.hash) && rijKlopt(v.stukken));
   if (!rijKlopt(k.stukken) || !vorigKlopt) toestelFout('een basis vraagt { stukken, vorig }');
   const nee = (reden) => Object.freeze({ kop: '', nr: 0, nieuw: Object.freeze([]), reden });
-  if (t.apart) return nee('schade');
-  if (t.laagIds.size || t.dubbel.size) return nee('indelen');
   /* Elk record staat in het stuk waar het nu hoort: anders zou een ander toestel met dezelfde stand andere stukken hebben. */
-  const indeling = SK.stukkenVan(t.stand), namen = new Set(k.stukken.map((e) => e[0]));
-  if (indeling.some((paar) => paar[1].some((r) => t.plek.get(r.id) !== paar[0]))) return nee('indelen');
+  const indeling = SK.stukkenVan(t.stand), namen = new Set(k.stukken.map((e) => e[0])), niet = toestelStukkenReden(t, indeling);
+  if (niet) return nee(niet);
+  /* Alleen een toestel dat bij is maakt een basis: anders belooft de kop minder dan er in de stukken kan zitten. */
+  if (Array.from(t.gelezen.values()).some((g) => g.nr < g.tot)) return nee('achter');
   if (namen.size !== k.stukken.length || namen.size !== indeling.length || indeling.some((paar) => !namen.has(paar[0]))) return nee('controle');
   if (!indeling.length) return nee('leeg');
   const opNaam = (a, b) => (SK.codepuntHoger(a[0], b[0]) ? 1 : -1), stukken = k.stukken.map((e) => [e[0], e[1], e[2]]).sort(opNaam);
   const stond = new Map(v ? v.stukken.map((e) => [e[0], e[1]]) : []), nr = v ? v.nr + 1 : 1;
   const kop = SK.basisKopTekst({ f: 1, nr, vorig: v ? v.hash : '', snede: toestelSnede(toestel).map((e) => [e[0], e[1]]), stukken });
   return Object.freeze({ kop, nr, nieuw: Object.freeze(stukken.filter((e) => stond.get(e[0]) !== e[1]).map((e) => e[0])), reden: '' });
+}
+/* Dekt dit toestel de vorige basis (BD)? Welke stukken van die basis nog opgehaald moeten worden, en of er in de
+   opgehaalde iets staat wat de stand mist of ouder heeft. Verandert niets. */
+function toestelBasisDekt(toestel, keuze) {
+  const t = toestelVan(toestel, true), k = toestelObject(keuze) ? keuze : {};
+  const paar = (e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string';
+  if (!Array.isArray(k.stukken) || !k.stukken.every((e) => paar(e) && typeof e[1] === 'string' && /^[0-9a-f]{64}$/.test(e[1]))
+    || !Array.isArray(k.teksten) || !k.teksten.every(paar)) toestelFout('dekken vraagt { kop, stukken, teksten }');
+  SK.basisKopTekst(k.kop);
+  const uit = (reden, bij, nodig) => Object.freeze({ reden, bij, nodig: Object.freeze(nodig) });
+  const indeling = SK.stukkenVan(t.stand), eigen = new Map(k.stukken), niet = toestelStukkenReden(t, indeling);
+  if (niet) return uit(niet, '', []);
+  if (eigen.size !== k.stukken.length || eigen.size !== indeling.length || indeling.some((p) => !eigen.has(p[0]))) return uit('controle', '', []);
+  const snede = new Map(toestelSnede(toestel)), achter = k.kop.snede.find((e) => !(snede.get(e[0]) >= e[1]));
+  if (achter) return uit('achter', achter[0], []);
+  const nodig = k.kop.stukken.filter((e) => eigen.get(e[0]) !== e[1]).map((e) => e[0]), teksten = new Map();
+  for (const e of k.teksten) if (!teksten.has(e[0])) teksten.set(e[0], e[1]);
+  if (nodig.some((naam) => !teksten.has(naam))) return uit('ophalen', '', nodig);
+  for (const naam of nodig) {
+    const mis = toestelStukMist(t, naam, teksten.get(naam));
+    if (mis) return uit('controle', mis, []);
+  }
+  return uit('', '', []);
 }
 /* De stand opnieuw indelen in stukken en de laag leegmaken (BA4): houdt het laden snel, en is de eerste helft van
    een basis. Alleen stukken waar iets aan veranderde worden geschreven: een stuk met een record uit de laag, een
@@ -5713,12 +5753,8 @@ function toestelIndeel(toestel, staan) {
   for (const paar of staan) if (!stond.has(paar[0])) stond.set(paar[0], paar[1]);
   for (const naam of opNaam) {
     if (!stond.has(naam)) continue;
-    const u = SK.stukLees(stond.get(naam));
-    if (u.reden || u.kapotAantal) return nee('controle', naam);
-    for (const r of u.records) {
-      const b = SK.recordVan(t.stand, null, r.id);
-      if (!b || SK.recordBewaart(r, b)) return nee('controle', r.id);
-    }
+    const mis = toestelStukMist(t, naam, stond.get(naam));
+    if (mis) return nee('controle', mis);
   }
   for (const naam of opNaam) if (!stond.has(naam) && plekken.has(naam)) return nee('controle', naam);
   const zet = [], weg = [];
@@ -5952,7 +5988,7 @@ function toestelBeeld(toestel) {
 }
 /* -- einde binnen de Synctoestel -- */
 return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelOphaalPlan,
-  toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelVakken: TOESTEL_VAKKEN });
+  toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */

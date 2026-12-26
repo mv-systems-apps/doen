@@ -17,7 +17,7 @@ const html = fs.readFileSync(APP, 'utf8');
 const blok = (naam) => (new RegExp('/\\* == blok ' + naam + ' ==\\n[\\s\\S]*?\\*/\\n([\\s\\S]*?)/\\* == einde ' + naam + ' == \\*/').exec(html) || ['', ''])[1];
 const geladen = new Function("'use strict';" + blok('Synckern') + blok('Synctoestel') + '; return { Synckern, Synctoestel };')();
 const SK = geladen.Synckern, ST = geladen.Synctoestel;
-const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis } = ST;
+const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt } = ST;
 const foutSoort = (f) => { try { f(); return 'geen fout'; } catch (e) { return e.soort || 'fout zonder soort'; } };
 /* Een antwoord draagt de id waaronder het verzoek ging. Waar een test die niet noemt, is het de id van het toestel
    (een lezer of iets dat geen toestel is krijgt het antwoord zoals het is). */
@@ -390,8 +390,11 @@ controle('de snede en een basis samenstellen (BC1, BC5): de snede noemt van elk 
   x.wa.stukken.delete('open-mpz'); x.wa.stukken.set('open-mpa', tekstA);
   /* Van een ander profiel telt wat gelezen is, niet wat zijn wijzer belooft; een profiel waarvan nog niets gelezen is staat er niet in. */
   x.wa.gelezen.set(P2, Object.assign({}, x.wa.gelezen.get(P2), { tot: 5 })); x.wa.gelezen.set(P3, { nr: 0, tot: 2, etag: 'e' }); const ver = venster(x.wa); ver.open(true); uit.push('wijzer verder: ' + JSON.stringify(snedeVan(ver)));
+  /* Een toestel dat nog niet alles las wat een wijzer belooft maakt geen basis; schade en indelen gaan voor. */
+  const nb = venster(x.wa); nb.open(); uit.push('niet bij: ' + toestelBasis(nb.t, { stukken: metHash(x.wa), vorig: null }).reden + toestelBasis(nb.t, { stukken: [], vorig: null }).reden);
+  x.wa.stukken.set('open-mpa2', tekstA); const nb2 = venster(x.wa); nb2.open(); uit.push('niet bij en dubbel: ' + toestelBasis(nb2.t, { stukken: metHash(x.wa), vorig: null }).reden); x.wa.stukken.delete('open-mpa2'); x.wa.gelezen.delete(P3); x.wa.gelezen.set(P2, Object.assign({}, x.wa.gelezen.get(P2), { tot: x.wa.gelezen.get(P2).nr }));
   x.wa.laag.set('aca', { kapot: true }); const s = venster(x.wa); s.open(); uit.push('schade: ' + toestelBasis(s.t, { stukken: metHash(x.wa), vorig: null }).reden);
-  return gelijk(uit.join(' | ').replace(/"/g, ''), 'leeg: [] leeg | a: [[aaaaaaa1,1],[bbbbbbb2,1]] b: [[aaaaaaa1,1],[bbbbbbb2,1]] truetrue | zonder indelen: indelen | eerste: nr 1 vorig  snede [[aaaaaaa1,1],[bbbbbbb2,1]] stukken boom,open-mpa,open-mpb nieuw boom,open-mpa,open-mpb true true true | tweede: nr 2 vorig klopt true snede [[aaaaaaa1,2],[bbbbbbb2,1]] nieuw open-mpa | zelfde nog eens: nieuw . | andere stukken: controle,controle,controle,controle,controle | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik | alleen lezen: gebruik snede [[aaaaaaa1,2],[bbbbbbb2,1]] | dubbel: indelen | verkeerd stuk: indelen | wijzer verder: [[aaaaaaa1,2],[bbbbbbb2,1]] | schade: schade');
+  return gelijk(uit.join(' | ').replace(/"/g, ''), 'leeg: [] leeg | a: [[aaaaaaa1,1],[bbbbbbb2,1]] b: [[aaaaaaa1,1],[bbbbbbb2,1]] truetrue | zonder indelen: indelen | eerste: nr 1 vorig  snede [[aaaaaaa1,1],[bbbbbbb2,1]] stukken boom,open-mpa,open-mpb nieuw boom,open-mpa,open-mpb true true true | tweede: nr 2 vorig klopt true snede [[aaaaaaa1,2],[bbbbbbb2,1]] nieuw open-mpa | zelfde nog eens: nieuw . | andere stukken: controle,controle,controle,controle,controle | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik | alleen lezen: gebruik snede [[aaaaaaa1,2],[bbbbbbb2,1]] | dubbel: indelen | verkeerd stuk: indelen | wijzer verder: [[aaaaaaa1,2],[bbbbbbb2,1]] | niet bij: achterachter | niet bij en dubbel: indelen | schade: schade');
 });
 
 controle('twee toestellen zeggen hetzelfde (BC4, BC6): twee toestellen die dezelfde logbestanden lezen, in andere porties en met indelen op andere momenten, geven bij een gelijke snede voor elk stuk dezelfde hash: vergelijken met de kop van de ander is gelijk; is het ene toestel verder dan het andere, dan is het overslaan; wordt bij één toestel één veld van één record in de opslag anders, dan is het anders bij het stuk van dat record; de snede van een toestel is na elke stap wat er op OneDrive van elk profiel bevestigd of gelezen is', () => {
@@ -432,6 +435,75 @@ controle('twee toestellen zeggen hetzelfde (BC4, BC6): twee toestellen die dezel
   }
   if (process.env.METING) console.log('      meting: vergelijken ' + JSON.stringify(tel));
   return tel.gelijk > 40 && tel.overslaan > 40 && tel.anders > 30 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
+});
+
+/* == Dekt dit toestel de vorige basis (BD) == */
+const eigenHash = (w) => metHash(w).map((e) => [e[0], e[1]]);
+const dektVan = (v, kop, teksten) => beide('dekt de basis', () => toestelBasisDekt(v.t, { kop, stukken: eigenHash(v.w), teksten }), () => REF.toestelBasisDekt(v.r, kopie({ kop, stukken: eigenHash(v.w), teksten })), () => null, () => null);
+const dektTekst = (u) => (u.reden || 'dekt') + (u.bij ? ':' + u.bij : '') + (u.nodig.length ? ' nodig ' + u.nodig.join() : '');
+controle('dekt dit toestel de vorige basis (BD1, BD2): een toestel met precies de stukken van de kop dekt zonder iets op te halen; is er bij het toestel een stuk anders, dan is eerst dat stuk nodig en dekt het daarna; een toestel dat nog niet alles las is achter, bij het laagste profiel; een stuk van de basis dat niet leest, een record dat het toestel niet kent en een veld dat in de basis later is dan bij het toestel zijn controle, bij de naam of het id; schade, niet ingedeeld, andere stukken dan de eigen, een venster dat alleen leest en een keuze die niet klopt geven elk hun antwoord; er verandert niets', () => {
+  const x = tweeOpEenDrive(), a = x.a, b = x.b, uit = [], H = (c) => c.repeat(64);
+  a.tik(boomHs().concat([nieuw('aca'), nieuw('acb'), nieuw('bcb', { lijst: 'lsb' })])); stuurAlles(a); a.indeel();
+  const kop = SK.basisKopLees(basisVan(a, null).kop).kop, basis = new Map(x.wa.stukken), alle = () => Array.from(basis);
+  uit.push('achter: ' + dektTekst(dektVan(b, kop, [])) + ' ' + Object.isFrozen(toestelBasisDekt(b.t, { kop, stukken: eigenHash(b.w), teksten: [] }).nodig));
+  b.ronde(); uit.push('niet ingedeeld: ' + dektTekst(dektVan(b, kop, []))); b.indeel();
+  uit.push('zelfde stukken: ' + dektTekst(dektVan(b, kop, [])));
+  b.tik([zet('aca', 'prio', 'hoog'), nieuw('bca', { lijst: 'lsb' })]); stuurAlles(b); b.indeel(); const voor = x.wb.tekst();
+  uit.push('verder: ' + dektTekst(dektVan(b, kop, [])) + ' | half: ' + dektTekst(dektVan(b, kop, [['open-mpa', basis.get('open-mpa')]])) + ' | met: ' + dektTekst(dektVan(b, kop, alle())) + ' | dubbel, de eerste telt: ' + dektTekst(dektVan(b, kop, alle().concat([['open-mpa', 'x']]))));
+  /* De basis heeft iets wat dit toestel mist of ouder heeft. */
+  const met = (naam, f) => { const rij = JSON.parse(basis.get(naam)); f(rij); return alle().map((e) => (e[0] === naam ? [naam, JSON.stringify(rij)] : e)); };
+  const later = (r) => { const veld = Object.keys(r.v).find((n) => n !== 'soort'); r.v[veld] = [r.v[veld][0], r.v[veld][1] + 1, r.v[veld][2]]; };
+  uit.push('later in de basis: ' + dektTekst(dektVan(b, kop, met('open-mpb', (rij) => later(rij.find((r) => r.id === 'bcb'))))) + ' | onbekend record: ' + dektTekst(dektVan(b, kop, met('open-mpb', (rij) => { rij.find((r) => r.id === 'bcb').id = 'zzz'; })))
+    + ' | leest niet: ' + dektTekst(dektVan(b, kop, alle().map((e) => (e[0] === 'open-mpb' ? [e[0], '{'] : e)))) + ' | geen tekst: ' + dektTekst(dektVan(b, kop, alle().map((e) => (e[0] === 'open-mpa' ? [e[0], 5] : e)))) + ' | twee mis, de laagste naam: ' + dektTekst(dektVan(b, kop, alle().map((e) => (e[0].startsWith('open-') ? [e[0], '{'] : e)))));
+  /* Een stuk dat niet nodig is wordt niet bekeken, ook niet als het niet leest. */
+  uit.push('niet nodig: ' + dektTekst(dektVan(b, kop, alle().map((e) => (e[0] === 'boom' ? [e[0], '{'] : e)))));
+  const anders = (f) => { const s = eigenHash(x.wb); f(s); return dektTekst(toestelBasisDekt(b.t, { kop, stukken: s, teksten: alle() })); };
+  uit.push('andere stukken: ' + [anders((s) => { s.pop(); }), anders((s) => { s.push(['open-zzz', H('a')]); }), anders((s) => { s.push(s[0].slice()); }), anders((s) => { s[0][0] = 'vreemd'; })].join());
+  const k2 = Object.assign({}, kop, { snede: [[P1, kop.snede[0][1]], [P3, 1]] }); uit.push('profiel dat het toestel niet las: ' + dektTekst(dektVan(b, k2, alle())) + ' | eigen profiel verder: ' + dektTekst(dektVan(b, Object.assign({}, kop, { snede: [[P1, 1], [P2, 9]] }), alle())));
+  uit.push('gebruik: ' + [() => toestelBasisDekt(b.t), () => toestelBasisDekt(b.t, { kop: {}, stukken: [], teksten: [] }), () => toestelBasisDekt(b.t, { kop, stukken: 5, teksten: [] }), () => toestelBasisDekt(b.t, { kop, stukken: [['boom', 'x']], teksten: [] }), () => toestelBasisDekt(b.t, { kop, stukken: [[5, H('a')]], teksten: [] }),
+    () => toestelBasisDekt(b.t, { kop, stukken: [], teksten: 5 }), () => toestelBasisDekt(b.t, { kop, stukken: [], teksten: [[5, 'x']] }), () => toestelBasisDekt(b.t, { kop, stukken: [], teksten: [['boom']] }), () => toestelBasisDekt(b.t, { kop, stukken: [] })].map(foutSoort).join() + ' ' + (x.wb.tekst() !== voor));
+  const l = venster(x.wb, { profiel: P2 }); l.open(true); uit.push('alleen lezen: ' + foutSoort(() => toestelBasisDekt(l.t, { kop, stukken: eigenHash(x.wb), teksten: alle() })));
+  x.wb.laag.set('aca', { kapot: true }); const s = venster(x.wb, { profiel: P2 }); s.open(); uit.push('schade: ' + dektTekst(toestelBasisDekt(s.t, { kop, stukken: eigenHash(x.wb), teksten: alle() })));
+  return gelijk(uit.join(' | ').replace(/"/g, ''), 'achter: achter:aaaaaaa1 true | niet ingedeeld: indelen | zelfde stukken: dekt | verder: ophalen nodig open-mpa,open-mpb | half: ophalen nodig open-mpa,open-mpb | met: dekt | dubbel, de eerste telt: dekt | later in de basis: controle:bcb | onbekend record: controle:zzz | leest niet: controle:open-mpb | geen tekst: controle:open-mpa | twee mis, de laagste naam: controle:open-mpa | niet nodig: dekt | andere stukken: controle,controle,controle,controle | profiel dat het toestel niet las: achter:ccccccc3 | eigen profiel verder: achter:bbbbbbb2 | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik false | alleen lezen: gebruik | schade: schade');
+});
+
+controle('een toestel dat alles las dekt de basis van een ander (BD3): maakt het ene toestel een basis en heeft het andere alle logbestanden tot en met die snede gelezen en ingedeeld, dan dekt het andere die basis met de stukken van de maker, wat het daarna ook nog las of zelf deed; is het nog niet zover, dan is het achter; wordt in een stuk van de basis één veld later dan het toestel het heeft, dan is het controle bij dat record', () => {
+  const r = toeval(ZAAD + 43), tel = { dekt: 0, achter: 0, controle: 0, opgehaald: 0 };
+  for (let sessie = 0; sessie < 80; sessie++) {
+    const x = tweeOpEenDrive(), ids = []; let n = 0, basis = null;
+    x.a.tik(boomHs()); stuurAlles(x.a); x.b.ronde();
+    for (let stap = 0; stap < 40; stap++) {
+      const v = r() < 0.5 ? x.a : x.b, k = r.tot(10), id = ids.length ? r.uit(ids) : null, waar = 'ZAAD=' + ZAAD + ' sessie ' + sessie + ' stap ' + stap + ': ';
+      if (k < 3 || !id) { const nw = (v === x.a ? 'a' : 'b') + String(++n).padStart(3, '0'); ids.push(nw); v.tik([nieuw(nw, Object.assign({ lijst: r.uit(['lsa', 'lsb']) }, r() < 0.3 ? { aard: 'notitie' } : {}))]); }
+      else if (k === 3) v.tik([zet(id, 'klaar', r() < 0.7 ? '2026-12-21T09:00' : '')]);
+      else if (k === 4) v.tik([zet(r.uit(['lsa', 'lsb']), 'map', r.uit(['mpa', 'mpb']))]);
+      else if (k === 5) v.tik([zet(id, 'prio', r.uit(['', 'hoog']))]);
+      else if (k === 6) stuurAlles(v);
+      else if (k === 7) v.ronde();
+      else if (k === 8) { v.indeel(); const bm = basisVan(v, null); if (!bm.reden) basis = { kop: SK.basisKopLees(bm.kop).kop, teksten: Array.from(v.w.stukken), maker: v }; }
+      else if (basis) {
+        /* De ander (of de maker zelf, later) kijkt of hij de bewaarde basis dekt. */
+        const o = r() < 0.8 ? (basis.maker === x.a ? x.b : x.a) : basis.maker; o.indeel();
+        const snede = new Map(snedeVan(o)), zover = basis.kop.snede.every((e) => snede.get(e[0]) >= e[1]), eerst = dektVan(o, basis.kop, []);
+        if (!zover) { if (eerst.reden !== 'achter') return waar + 'niet zover, maar ' + dektTekst(eerst); tel.achter++; continue; }
+        if (eerst.reden !== '' && eerst.reden !== 'ophalen') return waar + 'zonder teksten: ' + dektTekst(eerst);
+        const u = dektVan(o, basis.kop, basis.teksten.filter((e) => eerst.nodig.includes(e[0])));
+        if (u.reden) return waar + 'het toestel las alles, maar ' + dektTekst(u);
+        tel.dekt++; tel.opgehaald += eerst.nodig.length;
+        if (eerst.nodig.length) {
+          const naam = r.uit(eerst.nodig), rij = JSON.parse(new Map(basis.teksten).get(naam)), rec = r.uit(rij), velden = Object.keys(rec.v).filter((nm) => nm !== 'soort'), veld = velden.length ? r.uit(velden) : '';
+          if (!veld) continue;
+          rec.v[veld] = [rec.v[veld][0], rec.v[veld][1] + 1e9, rec.v[veld][2]]; // later dan alles wat het toestel kan hebben
+          const u2 = dektVan(o, basis.kop, basis.teksten.map((e) => (e[0] === naam ? [naam, JSON.stringify(rij)] : e)));
+          /* Een eerder nodig stuk kan niet misgaan (het dekte net), dus het is dit record. */
+          if (u2.reden !== 'controle' || u2.bij !== rec.id) return waar + 'een veld later in ' + naam + ' (' + rec.id + '.' + veld + ') gaf ' + dektTekst(u2);
+          tel.controle++;
+        }
+      }
+    }
+  }
+  if (process.env.METING) console.log('      meting: dekken ' + JSON.stringify(tel));
+  return tel.dekt > 40 && tel.achter > 20 && tel.controle > 30 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
 });
 
 /* == Twee vensters == */
