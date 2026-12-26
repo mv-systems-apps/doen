@@ -2091,3 +2091,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Uit de branch sync-logboeken (6d7fa36): een echte kopie van de opslag voor de proef met de dubbelganger, en de
   teller van bytes terug. De app en zijn versie zijn niet veranderd.
+
+## proefb.html hersteld: de knop B7 (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (3b705ed): de lus van knop B7 draaide bij een verlopen aanmelding zonder rem door;
+  hersteld, met een eigen noodrem voor de pagina. De app en zijn versie zijn niet veranderd.
