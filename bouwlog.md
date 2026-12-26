@@ -3457,3 +3457,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   `toegang` stopt). De noodrem zelf is niet in de rooktest geraakt (de andere remmen grepen eerder in).
 - Les: geen knop in een proefpagina die rondes in een lus aanroept zonder teller en wachttijd, en geen knop
   uitleveren die niet gedraaid is.
+
+## 18kw — deel B van de tweede OneDrive-proef is rond (26 dec)
+
+- Alle zeven proeven goed tegen de echte OneDrive, op laptop en telefoon; de uitslagen en de punten voor later
+  staan in onedrive-proef2.md hoofdstuk 7. Hoofdstuk AZ (18ks) is daarmee in het echt bevestigd.
+- Onderweg twee fouten van de proefpagina zelf (de te grove dubbelganger, 18ku; de knop B7 zonder rem, 18kv) en
+  geen fout van de sync.
