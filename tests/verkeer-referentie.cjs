@@ -265,7 +265,7 @@ function verkeerMaak(keuze) {
     const mt = gelukt ? metingUit(a) : { velden: {}, traag: false }, m = mt.velden;
     traagNu = mt.traag; // alleen voor AU5; gaat niet mee naar het toestel
     const metId = () => { if (gelukt && isTekst(j.id) && j.id !== '') nummers.set(p, j.id); }; // AZ2: gezet terwijl het schrijfverzoek zelf gelukt was
-    if (gelukt && isTekst(j.eTag)) { metId(); return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: j.eTag }, m); }
+    if (gelukt && isTekst(j.eTag)) { metId(); return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: j.eTag, tekst: plan.tekst }, m); } // BF4 (6.91): de tekst die geschreven is gaat mee
     // 404, 409, 412, of gelukt zonder eTag: de eTag lezen, en dan de wijzer zelf zoals AT4 met die eTag
     const e = await eTagLezen(p, metEtag);
     // AZ3: OneDrive spreekt zichzelf tegen: 404 op het schrijfverzoek op nummer, en de eTag lezen geeft 200 met precies dat nummer: mislukt met reden storing; de wijzer wordt niet gelezen
@@ -273,7 +273,7 @@ function verkeerMaak(keuze) {
     if (e === null) return { uitkomst: 'mislukt' };
     const w = await leesWijzer(p, [{ naam: p + '.json', etag: e.etag }]);
     if (w === MISLUKT) return { uitkomst: 'mislukt' };
-    if (gelukt && isObject(w.ruw) && w.ruw.nr === plan.nr) { metId(); return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: w.etag }, m); }
+    if (gelukt && isObject(w.ruw) && w.ruw.nr === plan.nr) { metId(); return Object.assign({ uitkomst: 'gezet', nr: plan.nr, etag: w.etag, tekst: plan.tekst }, m); }
     return { uitkomst: 'gewijzigd', etag: w.etag, ruw: w.ruw };
   }
   // AW2: de lijst van een logmap; geeft de verzameling nrs of MISLUKT (de lijst is er niet)

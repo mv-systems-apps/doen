@@ -3612,3 +3612,27 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Twee besluiten voor 5c-2: vooraf kijken of een stuk er staat (0,2 kB) in plaats van het blind te sturen; en na
   een verzoek zonder antwoord het briefje teruglezen.
 - Een fout van de pagina: een verzoek zonder antwoord kreeg het etiket "KLOPT NIET". De meting zelf klopte.
+
+## 18le — stap 5c-2, eerste deel a: de basis in de staat en in de wijzer (26 dec; regeltabel 6.92, hoofdstuk BF)
+
+- Het eerste deel van 5c-2 is in tweeën gesplitst; dit is de helft zonder het leesplan. De staat van het toestel
+  kent nu het anker (`basisNr`, `basisHash`: de laatste kop die het maakte of aannam), `basisBevestigd` (waar het
+  voor instaat), `wijzerB`/`wijzerC` (wat de eigen wijzer daarover zegt) en `basisGezien`/`basisAnderC` (het
+  hoogste dat een ander in zijn wijzer zei).
+- De eigen wijzer is voortaan `{ nr, t, b, c }`. Het verstuurplan schrijft hem ook opnieuw als hij achterloopt op
+  wat het toestel van de basis weet, zonder dat er een nieuw bestand is. Het antwoord `gezet` geeft de tekst mee
+  die geschreven is (één regel in het verkeer), zodat het toestel precies onthoudt wat er staat.
+- `toestelBasisGemaakt(toestel, { nr, hash })`: OneDrive nam de kop van dit toestel aan; het anker verschuift en
+  het toestel staat ervoor in. Herstel met een basis begint op het anker van die basis (`basis.hash` erbij); een
+  nieuwe id vergeet wat de oude wijzer zei.
+- De nabouwer (referentie-ct, ook het verkeer): beide zelftests groen na dezelfde aanpassing als bij ons (de
+  tekst in het antwoord `gezet`). Op zijn lezing aangescherpt in 6.92: een eigen wijzer waarvan het nr niet klopt
+  geeft alleen zijn eTag door, niet wat hij over de basis zegt (mijn eerste versie zette `wijzerB` en `wijzerC` dan
+  op 0). Zijn referentie laat op een toestel dat al gestopt was `wijzerB`/`wijzerC` staan; de regeltabel zegt nu
+  dat ze meegaan met het nr. Dat ene geval is niet tegen elkaar gedraaid.
+- Tests: opslag 59 (één nieuw vast voorbeeld over alle punten), verkeer 34, sync 345; 7 verwachtingen in opslag en
+  5 in verkeer kregen `b` en `c` in de wijzertekst of de zeven namen in de staat van een herstel (nagekeken: geen
+  andere verschillen). Mutanten: 33 nieuw, 34 bijgewerkt (hun regel veranderde); alle gedraaid en gevangen. Eén
+  verviel als gelijkwaardig (bevestigd kan niet boven het anker liggen; de code is daar eenvoudiger van geworden).
+- Nog niet: een kop van een ander aannemen, de tussenstop in het leesplan en de uitkomst van vergelijken (deel
+  b); wat de schil van dit alles te zien krijgt; de volledige mutatiereeks en de volledige schermtests.

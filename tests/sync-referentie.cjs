@@ -2092,7 +2092,11 @@ function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxHandelingen, maxTe
 const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart', 'opzij'];
 const AR_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 // versie 6.39: de staat mag ook wijzerNr, wijzerEtag en gestopt hebben; in een opdracht staan ze na bestandNr, in deze volgorde
-const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']); // versie 6.42: gestoptReden erbij
+const BF_NAMEN = ['basisNr', 'basisHash', 'basisBevestigd', 'wijzerB', 'wijzerC', 'basisGezien', 'basisAnderC']; // BF1 (6.91)
+const bfKlopt = s => BF_NAMEN.every(n => !heeftEigen(s, n) || (n === 'basisHash' ? (s[n] === '' || bcHash(s[n])) : (isGeheel(s[n]) && s[n] >= 0)));
+const bfLeeg = () => ({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0 });
+const bfGetal = x => (isGeheel(x) && x >= 0 ? x : 0); // BF5: een b of c die ontbreekt of niet klopt telt als 0
+const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']).concat(BF_NAMEN); // versie 6.42: gestoptReden erbij
 const arToestellen = new WeakSet();
 function arStandKopie(stand) { const uit = new Map(); for (const [id, rec] of stand) uit.set(id, recordUitVorm(vormVan(rec))); return uit; }
 // AR2: de vaste volgorde van zet en weg: op vak; binnen staat de volgorde van AR1; binnen wachtrij oplopend op nr als
@@ -2143,7 +2147,7 @@ function arBeeld(t) {
 function arStaatKlopt(s) {
   const hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX, nat0 = x => isGeheel(x) && x >= 0;
   if (!isGewoonObject(s) || !AR_STAAT.every(n => heeftEigen(s, n))) return false;
-  if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag)) || (heeftEigen(s, 'gestoptReden') && !isTekst(s.gestoptReden))) return false;
+  if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag)) || (heeftEigen(s, 'gestoptReden') && !isTekst(s.gestoptReden)) || !bfKlopt(s)) return false;
   return !(!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster));
 }
 // AR17 (versie 6.45): herstel: het toestel begint opnieuw als een nieuw toestel dat zijn onverstuurde werk meeneemt
@@ -2163,14 +2167,14 @@ function arBasisLees(keuze) {
   const basis = keuze.basis;
   if (basis === null || basis === undefined) return null;
   let goed = false, teksten = null;
-  try { goed = isGewoonObject(basis) && bcKopKlopt(basis.kop) && Array.isArray(basis.teksten) && basis.teksten.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0]));
+  try { goed = isGewoonObject(basis) && bcKopKlopt(basis.kop) && bcHash(basis.hash) && Array.isArray(basis.teksten) && basis.teksten.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0]));
     if (goed) { teksten = new Map(); for (const [naam, tekst] of basis.teksten) if (!teksten.has(naam)) teksten.set(naam, tekst); goed = basis.kop.stukken.every(e => teksten.has(e[0])); } } catch (e) { goed = false; }
   if (!goed) throw fout('gebruik', 'toestelLaad: basis heeft niet de vorm van BE2 of een stuk van de kop ontbreekt');
-  const uit = { bruikbaar: false, kop: basis.kop, stand: new Map(), plek: new Map(), stukken: [], hoogste: 0 };
+  const uit = { bruikbaar: false, kop: basis.kop, hash: basis.hash, stand: new Map(), plek: new Map(), stukken: [], hoogste: 0 };
   if (basis.kop.snede.some(e => e[0] === keuze.profiel)) return uit;
   for (const [naam] of basis.kop.stukken) {
     const tekst = teksten.get(naam), l = stukLees(tekst);
-    if (l.reden !== '' || l.kapotAantal > 0) return uit;
+    if (l.reden !== '' || l.kapotAantal > 0 || l.vormen.length === 0) return uit; // 6.90: ook een stuk zonder records
     for (const vorm of l.vormen) { if (uit.stand.has(vorm.id)) return uit; uit.stand.set(vorm.id, recordUitVorm(vorm)); uit.plek.set(vorm.id, naam); }
     uit.stukken.push([naam, tekst]);
   }
@@ -2195,6 +2199,7 @@ function arHerstel(inhoud, keuze) {
   const correctie = isGeheel(eig('correctie')) ? eig('correctie') : 0, volgendOud = isGeheel(eig('volgend')) && eig('volgend') >= 1 ? eig('volgend') : 1;
   const volgend = Math.max(volgendOud, 1 + Math.max(0, ...inhoud.wachtrij.map(p => p[0]).filter(k => isGeheel(k) && k >= 1)));
   const staat = { beurt: beurt + 1, venster: keuze.venster, profiel: naar, laatsteEigen, correctie, gezien: Math.max(gezienOud, laatsteEigen, basis !== null ? basis.hoogste : 0), volgend, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
+  Object.assign(staat, bfLeeg()); if (basis !== null) { staat.basisNr = basis.kop.nr; staat.basisHash = basis.hash; } // BF8 (6.91)
   const opzij = [], zet = AR_STAAT_VOLGORDE.map(n => ['staat', n, staat[n]]), weg = [];
   // de wachtrij: de paren op nr zoals in AR3; gezien omhoog tot de oude laatsteEigen, klok omlaag tot de klok van de aanroep
   const isNr = k => typeof k === 'number' && !Number.isNaN(k);
@@ -2245,16 +2250,16 @@ function toestelLaad(inhoud, keuze) {
     let staat, leeg = false;
     if (inhoud.staat === null) {
       if (!profielGeldig(keuze.profiel)) return niets;
-      staat = { beurt: 0, venster: '', profiel: keuze.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }; leeg = true;
+      staat = { beurt: 0, venster: '', profiel: keuze.profiel, laatsteEigen: 0, correctie: 0, gezien: 0, volgend: 1, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }; Object.assign(staat, bfLeeg()); leeg = true;
     } else {
       const s = inhoud.staat, hlc0 = x => isGeheel(x) && x >= 0 && x <= HLC_MAX;
       // versie 6.39: de acht eigenschappen zijn er alle (als eigen eigenschap); andere namen worden niet bekeken
       if (!isGewoonObject(s) || !AR_STAAT.every(n => heeftEigen(s, n))) return niets;
       const nat0 = x => isGeheel(x) && x >= 0;
-      if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag)) || (heeftEigen(s, 'gestoptReden') && !isTekst(s.gestoptReden))) return niets;
+      if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag)) || (heeftEigen(s, 'gestoptReden') && !isTekst(s.gestoptReden)) || !bfKlopt(s)) return niets;
       if (!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster)) return niets;
       staat = {}; for (const n of AR_STAAT) staat[n] = s[n];
-      staat.wijzerNr = heeftEigen(s, 'wijzerNr') ? s.wijzerNr : 0; staat.wijzerEtag = heeftEigen(s, 'wijzerEtag') ? s.wijzerEtag : ''; staat.gestopt = heeftEigen(s, 'gestopt') ? s.gestopt : 0; staat.gestoptReden = heeftEigen(s, 'gestoptReden') ? s.gestoptReden : '';
+      staat.wijzerNr = heeftEigen(s, 'wijzerNr') ? s.wijzerNr : 0; staat.wijzerEtag = heeftEigen(s, 'wijzerEtag') ? s.wijzerEtag : ''; staat.gestopt = heeftEigen(s, 'gestopt') ? s.gestopt : 0; staat.gestoptReden = heeftEigen(s, 'gestoptReden') ? s.gestoptReden : ''; { const l0 = bfLeeg(); for (const n of BF_NAMEN) staat[n] = heeftEigen(s, n) ? s[n] : l0[n]; }
     }
     // de staat is eerst nagekeken (versie 6.35); nu het kenmerk van het venster: een niet-lege tekst, anders gebruik
     if (keuze.lezen !== true && !(isTekst(keuze.venster) && keuze.venster !== '')) throw fout('gebruik', 'toestelLaad: overnemen zonder kenmerk van het venster');
@@ -2413,16 +2418,18 @@ function toestelOpgehaald(toestel, binnen) {
     // bestandNr: staat.gestopt wordt dat nr (als er nog niet gestopt is) en { profiel, nr, reden: 'teller' } wordt gemeld
     // (RAAD 287: gemeld wordt er ook als er al gestopt was); anders worden wijzerEtag en wijzerNr die van de wijzer (ook
     // als het nr lager is dan wat er stond). Meer eigen wijzers gaan in volgorde. Niets in gelezen.
-    const eigenNu = { wijzerNr: s.wijzerNr, wijzerEtag: s.wijzerEtag, gestopt: s.gestopt, gestoptReden: s.gestoptReden };
+    const eigenNu = { wijzerNr: s.wijzerNr, wijzerEtag: s.wijzerEtag, gestopt: s.gestopt, gestoptReden: s.gestoptReden, wijzerB: s.wijzerB, wijzerC: s.wijzerC, basisGezien: s.basisGezien, basisAnderC: s.basisAnderC };
+    const uitRuw = (ruw, n) => bfGetal(heeftEigen(ruw, n) ? ruw[n] : 0);
     for (const w of binnen.wijzers) {
       if (!profielGeldig(w.profiel)) continue;
       const klopt = isGewoonObject(w.ruw) && heeftEigen(w.ruw, 'nr') && isGeheel(w.ruw.nr) && w.ruw.nr >= 0 && isTekst(w.etag);
       if (!klopt) { gemeld.push({ profiel: w.profiel, nr: 0, reden: 'wijzer' }); continue; }
       if (w.profiel === s.profiel) {
         if (w.ruw.nr > s.bestandNr) { if (eigenNu.gestopt === 0) { eigenNu.gestopt = w.ruw.nr; eigenNu.gestoptReden = 'teller'; } gemeld.push({ profiel: w.profiel, nr: w.ruw.nr, reden: 'teller' }); }
-        else { eigenNu.wijzerEtag = w.etag; eigenNu.wijzerNr = w.ruw.nr; }
+        else { eigenNu.wijzerEtag = w.etag; eigenNu.wijzerNr = w.ruw.nr; if (eigenNu.gestopt === 0) { eigenNu.wijzerB = uitRuw(w.ruw, 'b'); eigenNu.wijzerC = uitRuw(w.ruw, 'c'); } } // BF5
         continue;
       }
+      eigenNu.basisGezien = Math.max(eigenNu.basisGezien, uitRuw(w.ruw, 'b')); eigenNu.basisAnderC = Math.max(eigenNu.basisAnderC, uitRuw(w.ruw, 'c')); // BF6
       const g = van(w.profiel); g.tot = Math.max(w.ruw.nr, g.nr); g.etag = w.etag; // de laatste wijzer telt (versie 6.38): tot mag zakken, nooit onder nr
     }
     // de bestanden, per profiel oplopend, aaneengesloten vanaf het eerste nr na gelezen
@@ -2459,7 +2466,7 @@ function toestelOpgehaald(toestel, binnen) {
     const zet = gewijzigd.map(id => ['laag', id, vormVan(toestel.stand.get(id))]);
     for (const id of gewijzigd) toestel.laagIds.add(id);
     if (hoogsteHlc > s.gezien) { s.gezien = hoogsteHlc; zet.push(['staat', 'gezien', hoogsteHlc]); }
-    for (const n of ['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) if (eigenNu[n] !== s[n]) { s[n] = eigenNu[n]; zet.push(['staat', n, s[n]]); }
+    for (const n of ['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden', 'wijzerB', 'wijzerC', 'basisGezien', 'basisAnderC']) if (eigenNu[n] !== s[n]) { s[n] = eigenNu[n]; zet.push(['staat', n, s[n]]); }
     for (const [profiel, g] of nieuw) { const was = toestel.gelezen.get(profiel); if (!was || was.nr !== g.nr || was.tot !== g.tot || was.etag !== g.etag) { toestel.gelezen.set(profiel, g); zet.push(['gelezen', profiel, { nr: g.nr, tot: g.tot, etag: g.etag }]); } }
     // AR12, een profiel dat vastzit (versie 6.38): vanaf een toestelOpgehaald waarin van dat profiel een bestand zat en
     // het op een bestand stopte; niet meer na de eerste waarin gelezen van dat profiel vooruitging en het nergens op
@@ -2512,7 +2519,7 @@ function toestelVerstuurPlan(toestel, nu) {
     if (!isGewoonObject(nu) || !isGeheel(nu.klok) || nu.klok < 0) throw fout('gebruik', 'toestelVerstuurPlan: geen klok');
     // versie 6.59: de tekst van de eigen wijzer is {"nr":<nr>,"t":<klok>} met de klok van deze aanroep: zo is de tekst bij
     // elke schrijfactie anders en zet OneDrive er altijd een nieuw tijdstip bij; lezers kijken alleen naar nr
-    const s = toestel.staat, teller = nr => '{"nr":' + nr + ',"t":' + nu.klok + '}';
+    const s = toestel.staat, teller = nr => '{"nr":' + nr + ',"t":' + nu.klok + ',"b":' + s.basisNr + ',"c":' + s.basisBevestigd + '}'; // BF2 (6.91): b en c erbij
     // versie 6.40: het bevestigde nr is bestandNr, of bestandNr - 1 als het verzegelde bestand met dat nr apart staat
     const bevestigd = toestel.apartSleutels.has('verzegeld:' + s.bestandNr) ? s.bestandNr - 1 : s.bestandNr;
     // versie 6.43: gestopt: het verzegelde bestand eerst onder de oude id proberen bij reden teller (zonder teller en
@@ -2526,7 +2533,7 @@ function toestelVerstuurPlan(toestel, nu) {
     if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr), etag: s.wijzerEtag });
     // versie 6.45, stap 2b: er staat iets apart: de schil herstelt vanzelf (AR17); de stap gestopt bestaat niet meer
     if (toestel.apartAantal > 0) return Object.freeze({ stap: 'herstel' });
-    if (s.wijzerNr < bevestigd) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
+    if (s.wijzerNr < bevestigd || s.wijzerB < s.basisNr || s.wijzerC < s.basisBevestigd) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
     if (toestel.wachtrij.regels.length === 0) return Object.freeze({ stap: 'niets' });
     if (nu.vers !== true) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
     return Object.freeze({ stap: 'samenstel', tijdOneDrive: nu.klok + s.correctie });
@@ -2590,12 +2597,18 @@ function toestelVerstuurd(toestel, antwoord) {
       if (klopt && ruw.nr > s.bestandNr) { if (s.gestopt === 0) { s.gestopt = ruw.nr; s.gestoptReden = 'teller'; zetG.push(['staat', 'gestopt', s.gestopt], ['staat', 'gestoptReden', 'teller']); } } // versie 6.42: alleen als er nog niet gestopt is
       else {
         if (klopt && s.wijzerNr !== ruw.nr) { s.wijzerNr = ruw.nr; zetG.push(['staat', 'wijzerNr', s.wijzerNr]); }
+        // BF5 (6.91): waar eTag en nr worden overgenomen, ook b en c; niet als er gestopt is (RAAD 414), niet als ruw niet klopt (RAAD 415)
+        if (klopt && s.gestopt === 0) { const b = bfGetal(heeftEigen(ruw, 'b') ? ruw.b : 0), c2 = bfGetal(heeftEigen(ruw, 'c') ? ruw.c : 0); if (s.wijzerB !== b) { s.wijzerB = b; zetG.push(['staat', 'wijzerB', b]); } if (s.wijzerC !== c2) { s.wijzerC = c2; zetG.push(['staat', 'wijzerC', c2]); } }
         if (s.wijzerEtag !== antwoord.etag) { s.wijzerEtag = antwoord.etag; zetG.push(['staat', 'wijzerEtag', s.wijzerEtag]); }
       }
       return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zetG, []) });
     }
     if (!nat(antwoord.nr) || antwoord.nr > s.bestandNr || !isTekst(antwoord.etag)) throw fout('gebruik', 'toestelVerstuurd: nr of etag van de teller klopt niet');
+    // BF4 (6.91): de tekst die geschreven is; b en c daaruit worden wijzerB en wijzerC (precies die, niet het hoogste)
+    let wt = null; try { wt = isTekst(antwoord.tekst) ? JSON.parse(antwoord.tekst) : null; } catch (e) { wt = null; }
+    if (!isGewoonObject(wt) || !heeftEigen(wt, 'b') || !heeftEigen(wt, 'c') || !nat(wt.b) || !nat(wt.c)) throw fout('gebruik', 'toestelVerstuurd: de tekst van de teller klopt niet');
     const zet = []; metCorrectie(zet);
+    if (s.wijzerB !== wt.b) { s.wijzerB = wt.b; zet.push(['staat', 'wijzerB', wt.b]); } if (s.wijzerC !== wt.c) { s.wijzerC = wt.c; zet.push(['staat', 'wijzerC', wt.c]); }
     // versie 6.40: wijzerNr wordt het hoogste van wat er stond en het nr van het antwoord (een laat antwoord zet hem niet terug)
     if (antwoord.nr > s.wijzerNr) { s.wijzerNr = antwoord.nr; zet.push(['staat', 'wijzerNr', s.wijzerNr]); }
     if (s.wijzerEtag !== antwoord.etag) { s.wijzerEtag = antwoord.etag; zet.push(['staat', 'wijzerEtag', s.wijzerEtag]); }
@@ -2661,18 +2674,18 @@ function toestelNieuweId(toestel, keuze) {
     const regels = toestel.wachtrij.regels.map(r => Object.assign({}, r, { gezien: Math.max(r.gezien, s.laatsteEigen), h: voortVerhuisKern(r.h, oud, naar, hlcSet) }));
     let lees; try { lees = wachtrijLees(naar, { volgend: toestel.wachtrij.volgend, regels }, s.laatsteEigen); } catch (e) { throw fout('gebruik', 'toestelNieuweId: de wachtrij leest niet onder de nieuwe id', e); }
     if (!lees.goed || lees.apart !== null || lees.regels.length !== regels.length) throw fout('gebruik', 'toestelNieuweId: de wachtrij leest niet zonder iets apart onder de nieuwe id');
-    const nieuweStaat = Object.assign({}, s, { profiel: naar, bestandNr: verzegeld !== null ? 1 : 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '', gezien: Math.max(s.gezien, s.laatsteEigen) });
+    const nieuweStaat = Object.assign({}, s, { profiel: naar, bestandNr: verzegeld !== null ? 1 : 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '', gezien: Math.max(s.gezien, s.laatsteEigen), wijzerB: 0, wijzerC: 0 }); // BF9: wijzerB en wijzerC op 0
     const gelezen = new Map(toestel.gelezen); gelezen.set(oud, gelezenOud);
     const proef = { baas: true, staat: nieuweStaat, stand: toestel.stand, wachtrij: { volgend: lees.volgend, regels: lees.regels }, verzegeld, gelezen };
     try { arBeeld(proef); } catch (e) { throw fout('gebruik', 'toestelNieuweId: het beeld is onder de nieuwe id niet te maken', e); }
     // tot hier is het toestel niet veranderd
     const zet = [];
-    for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) if (s[n] !== nieuweStaat[n]) zet.push(['staat', n, nieuweStaat[n]]);
+    for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden', 'wijzerB', 'wijzerC']) if (s[n] !== nieuweStaat[n]) zet.push(['staat', n, nieuweStaat[n]]);
     zet.push(['gelezen', oud, gelezenOud]);
     if (verzegeld !== null) zet.push(['verzegeld', 'bestand', verzegeld]);
     const was = new Map(toestel.wachtrij.regels.map(r => [r.nr, JSON.stringify(r)]));
     for (const r of lees.regels) if (was.get(r.nr) !== JSON.stringify(r)) zet.push(['wachtrij', r.nr, r]);
-    for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']) s[n] = nieuweStaat[n];
+    for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden', 'wijzerB', 'wijzerC']) s[n] = nieuweStaat[n];
     toestel.gelezen = gelezen; toestel.verzegeld = verzegeld; toestel.wachtrij = proef.wachtrij; toestel.vast.delete(oud);
     // versie 6.44: verhuisd = { van, naar, hlcs }: de oude id, de nieuwe, en de hlc's van het hernoemde bestand (leeg zonder bestand)
     return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), verhuisd: { van: oud, naar, hlcs: verhuisdHlcs } });
@@ -2901,6 +2914,21 @@ function toestelBasisDekt(toestel, keuze) {
     return uit('', '', []);
   });
 }
+// BF7 (6.91): OneDrive nam de kop van dit toestel aan. Aanroep: toestelBasisGemaakt(toestel, { nr, hash }); geeft bevroren
+// { schrijf, reden } met reden '' of 'oud'; alleen de baas; fouten als { fout: 'gebruik' }.
+// RAAD 416: gelijk nr met dezelfde hash is niet oud: er verandert dan niets (tenzij basisBevestigd lager was) en reden is ''.
+function toestelBasisGemaakt(toestel, keuze) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelBasisGemaakt');
+    if (!isGewoonObject(keuze) || !isGeheel(keuze.nr) || keuze.nr < 1 || !bcHash(keuze.hash)) throw fout('gebruik', 'toestelBasisGemaakt: nr of hash klopt niet');
+    const s = toestel.staat, zet = [];
+    if (keuze.nr < s.basisNr || (keuze.nr === s.basisNr && keuze.hash !== s.basisHash)) return Object.freeze({ schrijf: null, reden: 'oud' });
+    if (s.basisNr !== keuze.nr) { s.basisNr = keuze.nr; zet.push(['staat', 'basisNr', keuze.nr]); }
+    if (s.basisHash !== keuze.hash) { s.basisHash = keuze.hash; zet.push(['staat', 'basisHash', keuze.hash]); }
+    if (s.basisBevestigd < keuze.nr) { s.basisBevestigd = keuze.nr; zet.push(['staat', 'basisBevestigd', keuze.nr]); }
+    return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), reden: '' });
+  });
+}
 function toestelStaat(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelStaat: geen toestel van deze laag');
@@ -2941,7 +2969,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
