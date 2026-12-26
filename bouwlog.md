@@ -3603,3 +3603,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   precies vijf rondes). Geen knop herhaalt zonder grens; een noodrem na 40 geweigerde verzoeken.
 - Rooktest (proef2c-rooktest.cjs): elke knop gedraaid, alleen, met een tweede toestel dat de oneven rondes wint,
   en met een verlopen aanmelding (stopt na één verzoek per knop).
+
+## 18ld — de uitslag van proefpagina deel C (26 dec; onedrive-deel6.md)
+
+- Alle drie zoals gehoopt, op laptop en telefoon: een stuk van 1,6 MB gaat in één verzoek in ongeveer een seconde
+  heen en terug; nog eens aanmaken wordt geweigerd en verandert niets; van twee toestellen die tegelijk hetzelfde
+  bestand aanmaken wint er precies één (vijf echte rondes, beide richtingen).
+- Twee besluiten voor 5c-2: vooraf kijken of een stuk er staat (0,2 kB) in plaats van het blind te sturen; en na
+  een verzoek zonder antwoord het briefje teruglezen.
+- Een fout van de pagina: een verzoek zonder antwoord kreeg het etiket "KLOPT NIET". De meting zelf klopte.
