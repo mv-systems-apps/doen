@@ -2081,3 +2081,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Uit de branch sync-logboeken (b06eeca): een knop voor meting A8, schrijven op het vaste nummer van een bestand.
   De app en zijn versie zijn niet veranderd.
+
+## proefb.html erbij: de tweede OneDrive-proef, deel B (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (1f82024): een losse proefpagina met de code van de nieuwe sync, die alleen in de map
+  proef2/ en in een eigen opslag op het toestel schrijft. De app en zijn versie zijn niet veranderd.
