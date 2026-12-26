@@ -3486,3 +3486,30 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   geraakte gedraaid en gevangen. Eén bedachte mutant verviel met de regel waar hij bij hoorde.
 - Nog niet: wanneer er ingedeeld wordt (stap 5c-3), de basis zelf (het vervolg van 5c-1), de volledige
   mutatiereeks en de volledige schermtests.
+
+## 18ky — stap 5c-1, tweede deel a: indelen controleert wat er stond (26 dec; regeltabel 6.84, hoofdstuk BB)
+
+- De controles van keuze 4 en 5 ("niets verdwijnt", "wat niet geraakt is blijft gelijk") gebeuren bij elke
+  indeling, tegen de tekst van de stukken die er al stonden. Dat kost geen verkeer en geen extra opslag; omdat
+  elke indeling tegen de vorige gecontroleerd is, geldt het ook tegen elke eerdere.
+- **Anders dan in keuze 5 afgesproken, en sterker:** niet "wat niet in de laag staat is letterlijk gelijk", maar
+  per veld "de sleutel gaat nooit terug, en bij dezelfde sleutel is de waarde dezelfde" (`recordBewaart`, kern).
+  Dat volgt uit hoe de kern werkt (de hoogste sleutel wint, bij soort de laagste; een genoemde tekst blijft
+  genoemd), vraagt niet bij te houden wat er sinds wanneer geraakt is, en dekt ook de records die wel geraakt
+  zijn. Aan de eigenaar gemeld.
+- `toestelIndeel(toestel, staan)` krijgt de stukken die er staan en geeft `{ schrijf, stukken, gezet, reden, bij }`:
+  reden `schade` (een toestel met schade), `controle` (er stond iets wat de stand niet kent of wat teruggegaan
+  zou zijn, een stuk leest niet of ontbreekt) of leeg. Bij weigeren verandert er niets.
+- De nabouwer (referentie-cn): in gewoon gebruik geeft de controle nooit iets (170.853 keer een eerdere tegen een
+  latere stand, 1.514 keer indelen op het toestel), en hij vangt wat hij moet vangen. Sterker: op 9.449 paren is
+  `recordBewaart(A, B)` precies leeg als de stand van B niet verandert door de handelingen van A erbij te nemen.
+  Zijn waarschuwing: het geldt voor de stand, niet voor het beeld (eigen werk krijgt bij samenstellen zijn
+  definitieve sleutel); stukken komen alleen uit de stand. Op zijn lezing aangepast: de tekst van een paar in
+  `staan` hoeft geen tekst te zijn (dat is schade, geen fout van de aanroeper).
+- Tests: sync 342, opslag 52; de referentie geeft bij elke aanroep hetzelfde. Mutanten: kern 19 nieuw, toestel 16
+  nieuw en 5 bijgewerkt; alle geraakte gedraaid en gevangen. Vijf waren eerst niet gevangen: drie kregen een test
+  erbij (zelfde hlc met een ander profiel; de reden bij schade; twee foute stukken, de laagste naam wordt
+  genoemd), één verviel als gelijkwaardig (een vinkveld heet nooit soort; de code is daar eenvoudiger van
+  geworden), één viel samen met een andere.
+- Nog niet: de kop en de snede, een basis lezen, vergelijken (tweede deel b); de volledige mutatiereeks en de
+  volledige schermtests.

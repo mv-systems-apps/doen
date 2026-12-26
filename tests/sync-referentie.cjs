@@ -2642,13 +2642,48 @@ function toestelNieuweId(toestel, keuze) {
     return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), verhuisd: { van: oud, naar, hlcs: verhuisdHlcs } });
   });
 }
-// BA4 (6.83): de stand opnieuw indelen in stukken; geeft { schrijf, stukken, gezet }
-function toestelIndeel(toestel) {
+// BB1 (6.84): kan `nieuw` een latere stand van hetzelfde record zijn dan `oud`? '' of de eerste reden.
+// Aanroep in deze referentie: twee records zoals ze in een stand staan, dus recordBewaart(standOud.get(id),
+// standNieuw.get(id)); van een vorm uit een stuk (stukLees) eerst recordUitVorm(vorm). Iets anders gooit `gebruik`.
+// RAAD 395: een tekstveld van `oud` zonder teksten en zonder genoemde sleutels (dat staat ook niet in de vorm van AE)
+// telt als "heeft het veld niet" en vraagt dus niets van `nieuw`. RAAD 396: "een record van de kern" is hier: een object
+// met een id dat een tekst is, velden en tekst als Map; de inhoud van de velden wordt niet opnieuw gekeurd.
+function recordBewaart(oud, nieuw) {
+  const isR = r => isRecord(r) && isTekst(r.id);
+  if (!isR(oud) || !isR(nieuw)) throw fout('gebruik', 'recordBewaart: geen twee records');
+  if (oud.id !== nieuw.id) return 'id';
+  const namen = [...oud.velden.keys()].sort(opTekst), isVink = n => n.startsWith('vink.');
+  for (const soortVeld of [false, true]) for (const naam of namen) {
+    if (isVink(naam) !== soortVeld) continue;
+    const o = oud.velden.get(naam), n = nieuw.velden.get(naam);
+    if (!n) return 'veld';
+    const c = sleutelCmp(n[1], n[2], o[1], o[2]);
+    if (c === 0) { if (n[0] !== o[0] && cmpCodepunt(n[0], o[0]) <= 0) return 'waarde'; }
+    else if (naam === 'soort' ? c > 0 : c < 0) return 'sleutel';
+  }
+  for (const naam of [...oud.tekst.keys()].sort(opTekst)) {
+    const o = oud.tekst.get(naam);
+    if (o.genoemd.size === 0 && [...o.teksten.values()].every(s => s.size === 0)) continue; // RAAD 395
+    const n = nieuw.tekst.get(naam);
+    if (!n) return 'tekst';
+    for (const k of o.genoemd) if (!n.genoemd.has(k)) return 'tekst';
+    for (const [k, waarden] of o.teksten) { if (n.genoemd.has(k)) continue; for (const w of waarden) if (!(n.teksten.has(k) && n.teksten.get(k).has(w))) return 'tekst'; }
+  }
+  return '';
+}
+// BA4 (6.83) en BB2 (6.84): de stand opnieuw indelen in stukken, na de controle tegen wat er stond (`staan`: een rij
+// van [naam, tekst], de inhoud van het vak stukken). Geeft { schrijf, stukken, gezet, reden, bij }.
+// RAAD 397: de volgorde is: alleen de baas, dan de vorm van `staan` (gebruik), dan schade, dan de controle.
+// RAAD 398: een paar is een rij van twee met een naam die een tekst is; de tekst zelf wordt niet gekeurd (een geraakt
+// stuk waarvan de tekst geen tekst is, leest als `vorm` en geeft dus controle bij die naam; een niet geraakt stuk
+// wordt niet gelezen). RAAD 399: "de plek van een record" is de plek die het toestel van een record onthoudt.
+function toestelIndeel(toestel, staan) {
   return alsUitkomst(() => {
     arBaas(toestel, 'toestelIndeel');
+    if (!Array.isArray(staan) || !staan.every(p => Array.isArray(p) && p.length === 2 && isTekst(p[0]))) throw fout('gebruik', 'toestelIndeel: staan is geen rij van [naam, tekst]');
     const indeling = stukkenVan(toestel.stand), nuIn = new Map(), geraakt = new Set();
     // een toestel met schade deelt niet in: er verandert niets, ook niet aan wat het toestel onthoudt
-    if (toestel.apartAantal !== 0) return diepVries({ schrijf: null, stukken: indeling.length, gezet: 0 });
+    if (toestel.apartAantal !== 0) return diepVries({ schrijf: null, stukken: indeling.length, gezet: 0, reden: 'schade', bij: '' });
     for (const [naam, ids] of indeling) for (const id of ids) nuIn.set(id, naam);
     // geraakt: een record erin is een laag-id; een record erin heeft een andere plek (ook: geen plek); het is de plek van een
     // record dat nu in een ander stuk staat; of het is een dubbel stuk
@@ -2659,6 +2694,18 @@ function toestelIndeel(toestel) {
     }
     const metRecords = new Set(indeling.map(s => s[0]));
     for (const naam of toestel.dubbel) geraakt.add(naam);
+    // BB2: de controle, vóór er iets verandert. Van twee paren met dezelfde naam telt het eerste.
+    const stond = new Map(); for (const [naam, tekst] of staan) if (!stond.has(naam)) stond.set(naam, tekst);
+    const weiger = bij => diepVries({ schrijf: null, stukken: indeling.length, gezet: 0, reden: 'controle', bij });
+    const geraaktOp = [...geraakt].sort(opTekst);
+    for (const naam of geraaktOp) {
+      if (!stond.has(naam)) continue;
+      const l = stukLees(stond.get(naam));
+      if (l.reden !== '' || l.kapotAantal > 0) return weiger(naam);
+      for (const vorm of l.vormen) if (!toestel.stand.has(vorm.id) || recordBewaart(recordUitVorm(vorm), toestel.stand.get(vorm.id)) !== '') return weiger(vorm.id);
+    }
+    const plekken = new Set(toestel.plek.values());
+    for (const naam of geraaktOp) if (!stond.has(naam) && plekken.has(naam)) return weiger(naam);
     const zet = [], weg = [];
     for (const [naam, ids] of indeling) if (geraakt.has(naam)) zet.push(['stukken', naam, stukTekst(toestel.stand, ids)]);
     for (const naam of geraakt) if (!metRecords.has(naam)) weg.push(['stukken', naam]);
@@ -2666,7 +2713,7 @@ function toestelIndeel(toestel) {
     const schrijf = arSchrijf(toestel.staat.beurt, toestel.staat.venster, zet, weg);
     // daarna: de plek van elk record van de stand is zijn stuk van nu, er zijn geen laag-ids, en andere plekken zijn vergeten
     toestel.plek = nuIn; toestel.laagIds = new Set(); toestel.dubbel = new Set();
-    return diepVries({ schrijf, stukken: indeling.length, gezet: zet.length });
+    return diepVries({ schrijf, stukken: indeling.length, gezet: zet.length, reden: '', bij: '' });
   });
 }
 function toestelStaat(toestel) {
@@ -2709,7 +2756,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
