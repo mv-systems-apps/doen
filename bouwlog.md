@@ -3441,3 +3441,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   hetzelfde.
 - De teller van bytes terug bleef 0 (de kop Content-Length is voor de pagina niet te lezen): een kopie van elk
   antwoord wordt nu uitgelezen en geteld (uitgepakt).
+
+## 18kv — proefb.html: de knop B7 draaide zonder rem door (26 dec; fout van de proefpagina, niet van de sync)
+
+- Bij de eigenaar: de aanmelding was verlopen, de lus van knop B7 kreeg van versturen `ophalen`, van ophalen een
+  weigering, en probeerde het direct opnieuw zonder te wachten en zonder te tellen: ruim 37.000 geweigerde
+  verzoeken in 39 minuten. Niets geschreven of weggegooid. De knop was uitgeleverd zonder dat de rooktest hem
+  draaide; dat stond wel in het bouwlog (18kt), maar zo had hij niet de deur uit gemogen.
+- Hersteld: B7 begint niet met minder dan tien minuten aanmelding; elke ronde die niet `klaar` is telt, ook een
+  ophaalronde, met minstens twee tellen ertussen; bij geweigerde toegang stopt hij meteen; na twintig op rij ook.
+  De pagina heeft een eigen noodrem (veertig geweigerde verzoeken op rij: niets meer tot opnieuw laden).
+  Kopiëren blijft werken terwijl er iets loopt.
+- De rooktest draait B7 nu (dertig bestanden, het andere toestel haalt ze op en toont hetzelfde) en daarna met een
+  verlopen aanmelding: gestopt na 1 verzoek, en in vier minuten daarna 5 verzoeken in totaal (het ritme, dat bij
+  `toegang` stopt). De noodrem zelf is niet in de rooktest geraakt (de andere remmen grepen eerder in).
+- Les: geen knop in een proefpagina die rondes in een lus aanroept zonder teller en wachttijd, en geen knop
+  uitleveren die niet gedraaid is.

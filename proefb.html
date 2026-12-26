@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R9yvhag/lT/T2Mriyd+PiBZENn5JEmT7UioKp6wszPo='; style-src 'unsafe-inline'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iVNA2UTkGkXWDdSD326f8oJCAwktdX/IzGLn2Efv5x4='; style-src 'unsafe-inline'; connect-src https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <title>OneDrive-proef 2 · deel B</title>
 <style>
@@ -3720,16 +3720,28 @@ const geteld = (res) => {
   const p = kopie.arrayBuffer().then((b) => { tel.terug += b.byteLength; }, () => {}).then(() => { open.delete(p); });
   open.add(p); return res;
 };
+/* De noodrem van de proefpagina zelf: na veertig geweigerde of mislukte verzoeken op rij gaat er niets meer de deur uit tot
+   de pagina opnieuw geladen is. De sync heeft zijn eigen rem (het ritme); dit is voor wat de pagina er zelf omheen doet. */
+const rem = { opRij: 0, dicht: false };
+function gewogen(status) {
+  if (status === 401 || status === 429 || status >= 500 || status === 0) rem.opRij++; else rem.opRij = 0;
+  if (rem.opRij >= 40 && !rem.dicht) { rem.dicht = true; log('NOODREM: veertig geweigerde verzoeken op rij; de pagina vraagt niets meer. Laad hem opnieuw (open eerst de app als de aanmelding verlopen is).'); }
+}
 async function haal(pad, init) {
+  if (rem.dicht) throw new Error('noodrem van de proefpagina');
   const kop = Object.assign({ Authorization: 'Bearer ' + (aan.token || await token()) }, init.headers || {});
   token();
   tel.verzoeken++; tel.heen += lengte(init.body);
   const vraag = { method: init.method, headers: kop, cache: 'no-store' };
   if (init.body !== undefined) vraag.body = init.body;
   if (init.keepalive === true) vraag.keepalive = true;
-  return geteld(await fetch(pad.indexOf('https://') === 0 ? pad : GRAPH + pad, vraag));
+  let res;
+  try { res = await fetch(pad.indexOf('https://') === 0 ? pad : GRAPH + pad, vraag); } catch (e) { gewogen(0); throw e; }
+  gewogen(res.status);
+  return geteld(res);
 }
 async function download(adres, grootte) {
+  if (rem.dicht) throw new Error('noodrem van de proefpagina');
   tel.verzoeken++;
   return geteld(await fetch(adres, { cache: 'no-store', signal: AbortSignal.timeout(10000 + Math.round((grootte || 0) / 20)) }));
 }
@@ -3785,7 +3797,8 @@ async function inOpslag(zet) {
   location.reload();
 }
 const KNOPPEN = ['tik', 'nul', 'kenmerk', 'b7', 'b6', 'b5', 'herstel', 'toch', 'b4', 'kopie', 'ruim'];
-const knoppen = (aan2) => { for (const id of KNOPPEN) $(id).disabled = !aan2; };
+/* Kopiëren blijft werken terwijl er iets loopt. */
+const knoppen = (aan2) => { for (const id of KNOPPEN) $(id).disabled = !aan2 && id !== 'kopie'; };
 const doe = (werk) => async () => {
   if (bezig) return;
   bezig = true; knoppen(false);
@@ -3801,20 +3814,25 @@ $('kenmerk').addEventListener('click', doe(async () => {
   }
   log('kenmerken van het eigen bestand 1 · ' + uit.join(' · '));
 }));
+/* B7: veel bestanden na elkaar. Elke ronde die niet 'klaar' is telt als mislukt, ook een ophaalronde; na twintig op rij,
+   of bij geweigerde toegang, stopt het. Tussen twee pogingen zit altijd minstens twee tellen. */
+const B7_AANTAL = /^#b7=\d+$/.test(location.hash || '') ? +location.hash.slice(4) : 300;
 $('b7').addEventListener('click', doe(async () => {
-  const begin = Date.now(), v0 = tel.verzoeken; let mis = 0;
-  for (let n = 1; n <= 300 && mis < 20; n++) {
+  if (aan.tot - Date.now() < 600000) { log('B7 niet begonnen: de aanmelding is korter dan tien minuten geldig. Open eerst de app en laad deze pagina opnieuw.'); return; }
+  const begin = Date.now(), v0 = tel.verzoeken; let mis = 0, klaar = 0, waarom = '';
+  while (klaar < B7_AANTAL && !waarom) {
     tik(1);
     for (;;) {
-      const u = await verkeer.verstuurRonde();
-      if (u.uitkomst === 'klaar') break;
-      if (u.uitkomst === 'ophalen') { await verkeer.ophaalRonde(); continue; }
-      if (++mis >= 20) break;
-      await wacht(Math.max(2000, Math.min(60000, u.wachtTot - Date.now())));
+      let u = await verkeer.verstuurRonde();
+      if (u.uitkomst === 'klaar') { mis = 0; klaar++; break; }
+      if (u.uitkomst === 'ophalen') u = await verkeer.ophaalRonde();
+      if (u.reden === 'toegang') { waarom = 'de toegang is geweigerd (de aanmelding is verlopen)'; break; }
+      if (++mis >= 20) { waarom = 'twintig rondes op rij mislukten (laatste: ' + u.uitkomst + (u.reden ? ', ' + u.reden : '') + ')'; break; }
+      await wacht(Math.max(2000, Math.min(60000, (u.wachtTot || 0) - Date.now())));
     }
-    if (n % 25 === 0) { log('B7: ' + n + ' van 300, ' + (tel.verzoeken - v0) + ' verzoeken, ' + Math.round((Date.now() - begin) / 1000) + ' s'); toon(); }
+    if (klaar % 25 === 0 && !waarom) { log('B7: ' + klaar + ' van ' + B7_AANTAL + ', ' + (tel.verzoeken - v0) + ' verzoeken, ' + Math.round((Date.now() - begin) / 1000) + ' s'); toon(); }
   }
-  log('B7 klaar: ' + (mis >= 20 ? 'GESTOPT na twintig mislukte rondes' : '300 bestanden') + ', ' + (tel.verzoeken - v0) + ' verzoeken, ' + Math.round((Date.now() - begin) / 1000) + ' s');
+  log('B7 ' + (waarom ? 'GESTOPT na ' + klaar + ' bestanden: ' + waarom : 'klaar: ' + klaar + ' bestanden') + ', ' + (tel.verzoeken - v0) + ' verzoeken, ' + Math.round((Date.now() - begin) / 1000) + ' s');
 }));
 $('b6').addEventListener('click', doe(async () => {
   const p = Synctoestel.toestelStaat(staatNu().toestel).profiel, r = await haal(MAP + '/v2/1/wijzer/' + p + '.json', { method: 'DELETE' });
