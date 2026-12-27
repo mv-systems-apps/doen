@@ -2107,3 +2107,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Meet waar het opruimen van de nieuwe sync op leunt: wat weghalen antwoordt, of de lijst van een map de datum van
   aanmaken noemt, en hoe lang vijftig weghalen duurt. Schrijft en verwijdert alleen in de map proef2/d/.
+
+## proefe.html: heen en terug met een echte backup (28 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (1b81fe4): kies een lokale backup, de pagina rekent hem om naar de nieuwe sync, leest hem terug en vergelijkt veld voor
+  veld. Toont alleen aantallen, veldnamen en vormen. Geen toegang tot het netwerk; de app en zijn versie zijn niet veranderd.
