@@ -339,10 +339,23 @@ function verkeerMaak(keuze) {
   }
   // AW2 (6.77): de lijst voor een besluit: komt hij leeg uit, dan één keer opnieuw vragen; de tweede uitkomst geldt
   async function leesLogmapBesluit(p) { const nrs = await leesLogmap(p); return nrs !== MISLUKT && nrs.size === 0 ? leesLogmap(p) : nrs; }
-  // AW3 stap 1 tot 3: de wijzer van de oude id goedzetten; geeft de naam van het einde, of { aaneen, hoogste, etag }
-  async function wijzerGoed(oud, vanaf, einde) {
+  // BR1 (7.25): de laatste kop: de lijst van wijzers, elke wijzer, het hoogste geldige b, en de kop van dat nr. Geeft MISLUKT,
+  // null (geen basis: geen wijzer noemt er een), MIST (genoemd, maar hij is er niet of leest niet) of de kop { kop, hash, tijd }.
+  // RAAD 437: een wijzer uit de lijst die bij het lezen 404 geeft telt als een verzoek dat mislukt.
+  // RAAD 476: de kop wordt altijd gelezen (de onthouden kop van BH4 telt hier niet) en wordt hier ook niet onthouden.
+  async function laatsteKop() {
+    const lijst = await leesLijst(); if (lijst === MISLUKT) return MISLUKT;
+    const profielen = []; for (const e of lijst) if (isTekst(e.naam) && e.naam.endsWith('.json')) { const p = e.naam.slice(0, -5); if (ID_GELDIG.test(p) && !profielen.includes(p)) profielen.push(p); }
+    const gelezen = await tegelijk(profielen.map(p => () => leesWijzer(p, lijst)), TEGELIJK); if (gelezen.includes(MISLUKT)) return MISLUKT;
+    let nr = 0; for (const w of gelezen) if (isObject(w.ruw) && Number.isSafeInteger(w.ruw.nr) && w.ruw.nr >= 0 && Number.isSafeInteger(w.ruw.b) && w.ruw.b > nr) nr = w.ruw.b;
+    return nr > 0 ? leesKop(nr) : null;
+  }
+  // AW3 stap 1 tot 3: de wijzer van de oude id goedzetten; geeft de naam van het einde, of { aaneen, hoogste, etag }.
+  // BR4, BR5 (7.25): laatste is de uitkomst van laatsteKop (null, MIST of de kop): wat de basis dekt is na opruimen geen gat
+  async function wijzerGoed(oud, vanaf, einde, laatste) {
     // 1. de wijzer van de oude id
-    let etag = '', wijzerNr = null, erIs = false;
+    let etag = '', wijzerNr = null, erIs = false, b = 0, c = 0;
+    const getal = x => (Number.isSafeInteger(x) && x >= 0 ? x : 0);
     const k = await verzoek(B + 'wijzer/' + oud + '.json?$select=id,eTag', 'json'); // AZ5 (6.82)
     if (k === MISLUKT) return einde();
     if (k.status === 404) nummers.delete(oud);
@@ -352,31 +365,37 @@ function verkeerMaak(keuze) {
       const w = await leesWijzer(oud, [{ naam: oud + '.json', etag: k.lijf.eTag }]);
       if (w === MISLUKT) return einde();
       erIs = true; etag = k.lijf.eTag;
+      if (isObject(w.ruw)) { b = getal(w.ruw.b); c = getal(w.ruw.c); } // BR5: b en c blijven staan zoals ze waren
       if (w.ruw !== null && w.ruw !== undefined) wijzerNr = w.ruw.nr; // 6.72: wat daar ook staat; alles wat niet precies het getal aaneen is, telt als niet gelijk; onbekend als de inhoud geen json is
     }
     // 2. de lijst van de logmap van de oude id
     const nrs = await leesLogmapBesluit(oud);
     if (nrs === MISLUKT) return einde();
-    let aaneen = vanaf - 1; while (nrs.has(aaneen + 1)) aaneen++;
+    // BR4: gedekt: met een kop het nr van de oude id in zijn snede; mist de kop, dan het nr van de oude wijzer (nooit omlaag); anders 0
+    let gedekt = 0;
+    if (laatste === MIST) gedekt = getal(wijzerNr);
+    else if (laatste !== null) for (const [p, nr] of laatste.kop.snede) if (p === oud) gedekt = nr;
+    let aaneen = Math.max(vanaf - 1, gedekt); while (nrs.has(aaneen + 1)) aaneen++;
     let hoogste = 0; for (const nr of nrs) if (nr > hoogste) hoogste = nr;
     // 3. de wijzer van de oude id goedzetten; dit antwoord gaat niet naar het toestel en telt niet als meting
     // 6.74: bij een lege lijst gaat de wijzer niet omlaag (een lege lijst kan ook een storing zijn)
     const leegEnOmlaag = nrs.size === 0 && typeof wijzerNr === 'number' && wijzerNr > aaneen;
     if (!(typeof wijzerNr === 'number' && wijzerNr === aaneen) && (erIs || aaneen > 0) && !leegEnOmlaag) {
       const metingWas = meting;
-      const uit = await schrijfWijzer(oud, { nr: aaneen, tekst: '{"nr":' + aaneen + ',"t":' + nu() + '}', etag });
+      const uit = await schrijfWijzer(oud, { nr: aaneen, tekst: JSON.stringify({ nr: aaneen, t: nu(), b, c }), etag });
       meting = metingWas; traagNu = false; wijzerWeg = false;
       if (uit.uitkomst !== 'gezet') return einde();
       etag = uit.etag;
     }
-    return { aaneen, hoogste, etag };
+    return { aaneen, hoogste, etag, gedekt };
   }
   // AW3: de wissel; geeft null (gelukt: de ronde gaat door) of de naam van de uitkomst waarmee de ronde eindigt
   async function wissel(plan, baas, wachten) {
     const einde = () => wachten() ? 'wacht' : 'mislukt';
     const oud = plan.oud, vanaf = plan.vanaf;
     if (!isTekst(oud) || !Number.isSafeInteger(vanaf)) return 'mislukt'; // RAAD 362: een plan zonder bruikbare oud of vanaf: mislukt, zonder verzoek
-    const g = await wijzerGoed(oud, vanaf, einde);
+    const laatste = await laatsteKop(); if (laatste === MISLUKT) return einde(); // BR3: vóór stap 1, zonder de stukken
+    const g = await wijzerGoed(oud, vanaf, einde, laatste);
     if (isTekst(g)) return g;
     const { hoogste, etag } = g;
     // 4. het toestel wisselt
@@ -398,6 +417,14 @@ function verkeerMaak(keuze) {
     const einde = () => wachten() ? 'wacht' : 'mislukt';
     // 1. de inhoud van het toestel
     let inhoud; try { inhoud = await venster.lees(); } catch (e) { reden = 'opslag'; return 'mislukt'; }
+    // BR2 (7.25): de laatste kop en de stukken van de basis (BJ2), vóór het klaarstaande bestand en de oude wijzer. Een begin vanaf
+    // de basis zonder bruikbare basis eindigt hier: er is dan niets op OneDrive veranderd
+    const laatste = await laatsteKop(); if (laatste === MISLUKT) return einde();
+    let basis = null;
+    if (laatste !== null && laatste !== MIST) { const teksten = []; let compleet = true;
+      for (const s of laatste.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
+      if (compleet) basis = { kop: laatste.kop, teksten, hash: laatste.hash, tijd: laatste.tijd }; } // BK5: met tijd
+    if (alleenBasis === true && basis === null) return 'geenbasis';
     // 2. de oude id
     const st = isObject(inhoud) ? inhoud.staat : null;
     let oud = isObject(st) && isTekst(st.profiel) && ID_GELDIG.test(st.profiel) ? st.profiel : null;
@@ -417,24 +444,12 @@ function verkeerMaak(keuze) {
     }
     // 4. de wijzer van de oude id goedzetten (AW3 stap 1 tot 3 met vanaf 1)
     if (oud !== null) {
-      const g = await wijzerGoed(oud, 1, einde);
+      const g = await wijzerGoed(oud, 1, einde, laatste);
       if (isTekst(g)) return g;
       if (staatEr && g.hoogste < nrBestand) return einde(); // 6.75: de lijst noemt het bestand niet, dus de lijst klopt niet: later een nieuwe poging
       if (staatEr && nrBestand > g.aaneen) staatEr = false; // het staat er, maar niet aaneen: telt als staat er niet
+      if (staatEr && nrBestand <= g.gedekt) staatEr = false; // BR6 (7.27), bij gemaakt en gelijk: dit nr was al opgeruimd: niemand leest het nog, dus het gaat opzij
     }
-    // BJ2 (6.98): de laatste basis halen: de lijst, elke wijzer, het hoogste b, de kop, elk stuk. Een verzoek dat mislukt:
-    // de stap eindigt (er wordt niet hersteld). RAAD 437: een wijzer uit de lijst die bij het lezen 404 geeft telt als een
-    // verzoek dat mislukt (het lezen van een wijzer kent in deze module geen "staat er niet").
-    let basis = null;
-    { const lijstB = await leesLijst(); if (lijstB === MISLUKT) return einde();
-      const profielen = []; for (const e of lijstB) if (isTekst(e.naam) && e.naam.endsWith('.json')) { const p = e.naam.slice(0, -5); if (ID_GELDIG.test(p) && !profielen.includes(p)) profielen.push(p); }
-      const gelezenB = await tegelijk(profielen.map(p => () => leesWijzer(p, lijstB)), TEGELIJK); if (gelezenB.includes(MISLUKT)) return einde();
-      let nrB = 0; for (const w of gelezenB) if (isObject(w.ruw) && Number.isSafeInteger(w.ruw.nr) && w.ruw.nr >= 0 && Number.isSafeInteger(w.ruw.b) && w.ruw.b >= 1 && w.ruw.b > nrB) nrB = w.ruw.b;
-      if (nrB > 0) { const k = await leesKop(nrB); if (k === MISLUKT) return einde();
-        if (k !== MIST) { const teksten = []; let compleet = true;
-          for (const s of k.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
-          if (compleet) basis = { kop: k.kop, teksten, hash: k.hash, tijd: k.tijd }; } } } // BK5: met tijd
-    if (alleenBasis === true && basis === null) return 'geenbasis';
     // 5. het venster herstelt (BJ3: met de basis; zegt het venster basis, dan meteen nog een keer zonder)
     const keuzeH = { profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null, gezien: { beurt: isObject(st) ? st.beurt : undefined, venster: isObject(st) ? st.venster : undefined } };
     let u = await venster.herstel(Object.assign({}, keuzeH, { basis }));

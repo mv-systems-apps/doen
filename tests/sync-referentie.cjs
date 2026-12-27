@@ -2632,7 +2632,9 @@ function toestelVerstuurd(toestel, antwoord) {
       if (!isGeheel(antwoord.nr) || !['gemaakt', 'gelijk', 'anders', 'mislukt'].includes(uitkomst)) throw fout('gebruik', 'toestelVerstuurd: het antwoord op een bestand klopt niet');
       if (anderProfiel) return Object.freeze({ schrijf: null });
       if (toestel.verzegeld === null || toestel.verzegeld.nr !== antwoord.nr || uitkomst === 'mislukt') return Object.freeze({ schrijf: null }); // een laat of dubbel antwoord, of mislukt
-      if (uitkomst === 'anders') { // versie 6.43: gestopt op het nr en gestoptReden op ander, ook als er al gestopt was (het bestand dat klaarstaat is dan zeker niet gepubliceerd)
+      // BR6 (7.28): gestopt met reden teller en gemaakt: de wijzer noemde dit nr al, dus het stond er en is opgeruimd: als anders.
+      // RAAD 478: ook de meting van dat antwoord telt dan niet, zoals bij anders
+      if (uitkomst === 'anders' || (uitkomst === 'gemaakt' && s.gestopt > 0 && s.gestoptReden === 'teller')) { // versie 6.43: gestopt op het nr en gestoptReden op ander, ook als er al gestopt was (het bestand dat klaarstaat is dan zeker niet gepubliceerd)
         const zetA = []; if (s.gestopt !== antwoord.nr) { s.gestopt = antwoord.nr; zetA.push(['staat', 'gestopt', s.gestopt]); } if (s.gestoptReden !== 'ander') { s.gestoptReden = 'ander'; zetA.push(['staat', 'gestoptReden', 'ander']); }
         return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zetA, []) }); }
       // gemaakt en gelijk: wat toestelBevestigd doet; bij gemaakt met de meting, in dezelfde opdracht

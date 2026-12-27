@@ -3965,3 +3965,24 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   een nieuw begin verdwijnt.
 - De nieuwe sync is nog niet aan de app gekoppeld; er is dus niets kwijt. Stap D begint pas als B1 tot en met B3 zijn
   opgelost en de willekeurige proeven opnieuw gedraaid zijn.
+
+## 18lz — review 41 B1 en K1: de oude wijzer na opruimen (27 dec; regeltabel 7.28, hoofdstuk BR)
+
+- Een toestel dat opnieuw begint of een nieuwe id neemt, telt zijn oude bestanden nu vanaf wat de laatste basis dekt.
+  Voorheen telde het vanaf 1, vond daar na opruimen niets en zette de wijzer op 0. Is de kop niet te lezen, dan gaat
+  de wijzer nooit omlaag. De oude wijzer houdt ook wat hij van de basis noemde (K1).
+- De tests vonden een tweede vorm die niet in de review stond: een teruggezette opslag die een nieuwe id neemt.
+- De nabouwer vond nog: een bestand dat klaarstaat onder een nr dat al is opgeruimd. Bij een nieuwe id gaat dat werk nu
+  mee, bij herstel gaat het opzij.
+- **Een fout van mij, gevonden door de nabouwer:** ik nam een regel over die ook in gewoon gebruik aansloeg (bij
+  wegklikken komt soms alleen de wijzer aan; een gezond toestel nam dan een nieuwe id). Een bestaande test ving dat wel,
+  maar mijn hulpje pinB overschreef die verwachting stil. De regel is eruit, er is een test voor, en pinB weigert
+  voortaan een bestaande verwachting te overschrijven.
+- De proeven van de reviewer opnieuw: gewoon gebruik met netwerkfouten en sluiten 0 van 250 mis (was 6 van 550); met
+  schade, gewiste en teruggezette opslag 1 van 250 (was 48), en bij die ene kwam het
+  bestand aan en werd de opslag van dat toestel gewist vóór zijn wijzer weg was (bestond al vóór 5c).
+- Kosten: een herstel doet evenveel verzoeken als eerst; een nieuwe id één voor de lijst, één per wijzer en twee voor de
+  kop erbij. Beide zijn zeldzaam.
+- Bekend en zo gelaten: teruggezette opslag, een klaarstaand bestand én een nr dat precies gelijk is of een
+  zoekgeraakt antwoord; dan heeft alleen dat toestel het werk.
+- Tests: verkeer 44 (één nieuwe controle). Mutanten: 15 nieuw, een paar bijgewerkt; gedraaid en gevangen.

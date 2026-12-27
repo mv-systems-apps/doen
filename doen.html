@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-tyGi/WD297i4OwiruW9HFslcodzh7XQE4ia8FTpomRY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-zM6abxn4G1S3RUs/dzEIP7wQy+j77evTFdJ9KE+5jsU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-00B</div>
   </section>
 </main>
 
@@ -6133,7 +6133,11 @@ function toestelVerstuurd(toestel, antwoord) {
   };
   if (bestand) {
     if (!t.verzegeld || t.verzegeld.nr !== a.nr || a.uitkomst === 'mislukt') return Object.freeze({ schrijf: null });
-    if (a.uitkomst === 'anders') toestelStop(t, zet, a.nr, 'ander'); // ook na een eerdere stop: dit bestand is zeker niet gepubliceerd
+    /* Gestopt omdat de eigen wijzer verder was dan dit toestel: dan stond dit nr er al. Kon het toch gemaakt worden, dan
+       was het opgeruimd en leest niemand het hier nog (BR6): net als anders verder onder een nieuwe id. Alleen een
+       wijzer die dit nr noemt is niet genoeg: bij wegklikken kan hij eerder aankomen dan het bestand zelf. */
+    const ingehaald = a.uitkomst === 'gemaakt' && s.gestopt > 0 && s.gestoptReden === 'teller';
+    if (a.uitkomst === 'anders' || ingehaald) toestelStop(t, zet, a.nr, 'ander'); // ook na een eerdere stop: dit bestand is zeker niet gepubliceerd
     else { for (const z of toestelBevestig(t)) zet.push(z); weg.push(['verzegeld', 'bestand']); beeld = true; if (a.uitkomst === 'gemaakt') meet(); }
   } else if (a.uitkomst === 'gezet') {
     let gezet = null;
@@ -7283,39 +7287,46 @@ function verkeerMaak(keuze) {
   });
   /* De wijzer van een id die dit toestel verlaat goedzetten op het hoogste nr dat er zonder gaten staat (hoger of
      lager; alleen als de wijzer sinds het lezen niet veranderd is), zodat andere toestellen alles van die id lezen.
-     `vanaf` − 1 is het nr dat zeker op OneDrive staat. Geeft { einde } of { aaneen, hoogste, etag }. */
-  async function zetOudeWijzer(oud, vanaf) {
+     `vanaf` − 1 is het nr dat zeker op OneDrive staat. Wat de laatste basis dekt, kan opgeruimd zijn: dat is geen gat
+     (BR), dus het tellen begint daarna. Geeft { einde } of { aaneen, hoogste, etag, gedekt }. */
+  async function zetOudeWijzer(oud, vanaf, laatste) {
     const mis = () => ({ einde: nu() < s.wachtTot ? 'wacht' : 'mislukt' });
     const e = await leesEtag(oud);
     if (e.mislukt) return mis();
-    let etag = '', nr = -1;
+    let etag = '', nr = -1, basis = { b: 0, c: 0 };
     if (!e.weg) {
       const w = await leesWijzer(oud, e.etag);
       if (!w) return mis();
       etag = w.etag;
       /* Een nr dat geen nr is, is nooit gelijk aan wat er hoort te staan: de wijzer wordt dan geschreven. */
-      if (w.ruw) nr = w.ruw.nr;
+      if (w.ruw) { nr = w.ruw.nr; basis = wijzerBasis(w.ruw); }
     }
     const nrs = await lijstLogZeker(oud);
     if (!nrs) return mis();
-    let aaneen = vanaf - 1, hoogste = 0;
+    /* Noemt een wijzer een basis waarvan de kop niet te lezen is, dan is niet te zeggen wat er opgeruimd is: dan telt
+       het nr dat de wijzer noemt, zodat hij nooit omlaag gaat. */
+    const paar = laatste.kop ? laatste.kop.snede.find((e) => e[0] === oud) : null;
+    const gedekt = laatste.kop ? (paar ? paar[1] : 0) : laatste.nr && Number.isSafeInteger(nr) ? nr : 0;
+    let aaneen = Math.max(vanaf - 1, gedekt), hoogste = 0;
     while (nrs.has(aaneen + 1)) aaneen++;
     for (const n of nrs) hoogste = Math.max(hoogste, n);
     /* Geen wijzer en niets om te noemen: er hoeft er geen te komen. En omlaag alleen op grond van bestanden die er
        staan: een lege lijst kan ook een storing zijn, en wie dan verlaagt laat andere toestellen bestanden overslaan. */
     const leegOmlaag = !nrs.size && nr > aaneen;
     if (nr !== aaneen && (etag || aaneen > 0) && !leegOmlaag) {
-      const a = await schrijfTeller(oud, { nr: aaneen, tekst: JSON.stringify({ nr: aaneen, t: nu() }), etag });
+      const a = await schrijfTeller(oud, { nr: aaneen, tekst: JSON.stringify({ nr: aaneen, t: nu(), b: basis.b, c: basis.c }), etag });
       if (a.uitkomst !== 'gezet') return mis();
       etag = a.etag;
     }
-    return { aaneen, hoogste, etag };
+    return { aaneen, hoogste, etag, gedekt };
   }
   /* Verder onder een nieuwe id (het toestel is gestopt: er schrijft een dubbelganger onder deze id, AR16). Eerst de
      wijzer van de oude id goedzetten; pas als dat gelukt is wisselt het toestel, in één keer. Lukt een stap niet,
      dan blijft alles zoals het was en probeert een volgende ronde het opnieuw. Geeft '' of het einde van de ronde. */
   async function wissel(plan) {
-    const o = await zetOudeWijzer(plan.oud, plan.vanaf);
+    const laatste = await laatsteKop();
+    if (!laatste) return nu() < s.wachtTot ? 'wacht' : 'mislukt';
+    const o = await zetOudeWijzer(plan.oud, plan.vanaf, laatste);
     if (o.einde) return o.einde;
     if (!k.venster.staat().baas) return 'baas';
     /* Kan de gekozen id niet (hij bestaat al), dan kiest een volgende ronde een andere. */
@@ -7335,19 +7346,26 @@ function verkeerMaak(keuze) {
      - de wijzer van de oude id (uit de staat, of anders die van dat bestand) wordt goedgezet; is de oude id
        onbekend, dan niet.
      Dan het herstel zelf, in één keer geschreven. `toch` heft de rem één keer op. Geeft '' of het einde. */
-  /* De laatste basis halen voor een herstel (BJ2): het hoogste nr dat een wijzer noemt, zijn kop en al zijn
-     stukken. Geeft { basis } (null: er is er geen, of hij klopt niet), of null als een verzoek mislukte. */
-  async function haalBasis() {
+  /* Wat een wijzer van de basis zegt; wat geen geldig nr is telt als 0. */
+  const wijzerBasis = (ruw) => { const heel = (x) => (Number.isSafeInteger(x) && x >= 0 ? x : 0); return { b: heel(ruw.b), c: heel(ruw.c) }; };
+  /* De kop van de laatste basis (BJ2): het hoogste nr dat een wijzer noemt. Geeft { nr: 0 } (geen basis), { nr } (de kop
+     is er niet of klopt niet), { nr, kop, hash, tijd }, of null als een verzoek mislukte. */
+  async function laatsteKop() {
     const lijst = await lijstWijzers();
     if (!lijst) return null;
     const namen = lijst.filter((x) => x.naam.endsWith('.json') && idKlopt(x.naam.slice(0, -5)));
     const wijzers = await metZes(namen, (x) => leesWijzer(x.naam.slice(0, -5), x.etag));
     if (wijzers.some((w) => !w)) return null;
     const telt = (w) => w.ruw !== null && typeof w.ruw === 'object' && Number.isSafeInteger(w.ruw.nr) && Number.isSafeInteger(w.ruw.b) && w.ruw.b >= 1;
-    const nr = wijzers.filter(telt).reduce((hoogste, w) => Math.max(hoogste, w.ruw.b), 0), geen = { basis: null };
-    if (!nr) return geen;
+    const nr = wijzers.filter(telt).reduce((hoogste, w) => Math.max(hoogste, w.ruw.b), 0);
+    if (!nr) return { nr: 0 };
     const a = await leesKop(nr);
-    if (!a) return null;
+    return a ? (a.kop ? { nr, kop: a.kop, hash: a.hash, tijd: a.tijd } : { nr }) : null;
+  }
+  /* De basis bij die kop, met al zijn stukken. Geeft { basis } (null: er is er geen, of een stuk mist), of null als een
+     verzoek mislukte. */
+  async function haalBasis(a) {
+    const geen = { basis: null };
     if (!a.kop) return geen;
     const stukken = await metZes(a.kop.stukken, (e) => leesStuk(e[1]));
     if (stukken.some((x) => !x)) return null;
@@ -7359,6 +7377,13 @@ function verkeerMaak(keuze) {
     const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
     let inhoud;
     try { inhoud = await k.venster.lees(); } catch (e) { s.reden = 'opslag'; return 'mislukt'; }
+    /* Eerst de laatste basis (BJ, BR): wat hij dekt kan opgeruimd zijn, en zonder bruikbare basis verandert een begin
+       vanaf de basis niets op OneDrive. */
+    const laatste = await laatsteKop();
+    if (!laatste) return mis();
+    const b = await haalBasis(laatste);
+    if (!b) return mis();
+    if (start && !b.basis) return 'geen';
     const v = inhoud.verzegeld;
     let oud = inhoud.staat && idKlopt(inhoud.staat.profiel) ? inhoud.staat.profiel : '', klaar = null, zonder = false;
     if (v && typeof v.tekst === 'string' && Number.isSafeInteger(v.nr) && v.nr > 0) {
@@ -7373,18 +7398,18 @@ function verkeerMaak(keuze) {
       oud = klaar.profiel;
     }
     if (oud) {
-      const o = await zetOudeWijzer(oud, 1);
+      const o = await zetOudeWijzer(oud, 1, laatste);
       if (o.einde) return o.einde;
       /* Het bestand staat er, maar de lijst noemt het niet: die lijst klopt niet (een storing); later opnieuw. */
       if (zonder && o.hoogste < klaar.nr) return mis();
       /* Het bestand staat er, maar na een gat: geen lezer komt er ooit; dan gaat het toch opzij. */
       if (zonder && klaar.nr > o.aaneen) zonder = false;
+      /* Een nr dat de basis al dekt: het kan opgeruimd zijn geweest en nu pas gemaakt, en dan leest niemand het hier nog
+         (BR6). Ook bij gelijk: dat kan van een vorige poging zijn. Liever een kopie te veel opzij. */
+      if (zonder && klaar.nr <= o.gedekt) zonder = false;
     }
     const toen = inhoud.staat || {}, gezien = { beurt: toen.beurt, venster: toen.venster };
     /* Met de laatste basis, als die er is en klopt (BJ); zegt het toestel dat hij niet bruikbaar is, dan zonder. */
-    const b = await haalBasis();
-    if (!b) return mis();
-    if (start && !b.basis) return 'geen';
     const keuze = { profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder ? { nr: klaar.nr, tekst: klaar.tekst } : null, gezien };
     let u = await k.venster.herstel(Object.assign({ basis: b.basis }, keuze));
     if (!u.toestel && u.reden === 'basis' && start) return 'geen';
