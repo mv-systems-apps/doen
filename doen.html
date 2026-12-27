@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-uIDNHvrAgyeDgwIkX6g0McXlqxlLhjp01ezQ3YnXUGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-yS50OutkQBeCKhdI2JTtan+9S0QtGalw5Tw6gAyBQeM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6688,6 +6688,8 @@ const VERKEER_VERS_MS = 900000, VERKEER_SPRONG_MS = 2000, VERKEER_STAPPEN = 12, 
 const VERKEER_KEEPALIVE = 60000, VERKEER_NA_WIJZIGING_MS = 2000, VERKEER_TUSSEN_MS = 15000, VERKEER_OPHAAL_MS = 180000, VERKEER_OPHAAL_MOBIEL_MS = 300000, VERKEER_MIN_MS = 2000, VERKEER_KLOK_TERUG_MS = 60000;
 const VERKEER_OPNIEUW_MS = Object.freeze([15000, 30000, 60000, 120000, 240000, 300000]);
 /* De uitkomsten van een basisronde die het verkeer als poging meldt (BL); bij gemaakt weet het toestel het al. */
+/* Hoe vaak een module hooguit probeert te beginnen vanaf de basis (BM): alleen na wachten komt er een volgende keer. */
+const VERKEER_START_KEER = 3;
 const VERKEER_POGING = Object.freeze(['verloren', 'niet', 'mislukt']);
 const VERKEER_LINK = '@microsoft.graph.downloadUrl', VERKEER_STUK_MAX = 2097152, VERKEER_ALS_NIEUW = ':/content?@microsoft.graph.conflictBehavior=fail';
 const verkeerHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -6735,7 +6737,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null }, bezig: 0, wachtTot: 0, allesGelezen: false, geenStart: false,
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -6972,12 +6974,15 @@ function verkeerMaak(keuze) {
     if (stand().stand === 'hier' && !await vergelijk()) return uit('baas');
     plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
     /* Een grote achterstand die de basis grotendeels wegneemt (BM): opnieuw beginnen vanaf die basis, langs de weg van
-       het herstel. Eén poging per keer dat de app open is; lukt het niet, dan gewoon verder lezen. */
-    if (plan.start && !s.geenStart && wijzers.length === gevraagd.length) {
+       het herstel. Lukt het niet, dan gewoon verder lezen, en niet opnieuw zolang de app open is. */
+    if (plan.start && s.startKeer < VERKEER_START_KEER && wijzers.length === gevraagd.length) {
+      /* Elke poging telt, ook een die met een fout eindigt; alleen na wachten mag het nog eens (tot de grens). */
+      const keer = ++s.startKeer;
+      s.startKeer = VERKEER_START_KEER;
       const einde = await herstelStap(false, true);
       if (!einde) return uit('verder');
-      if (nu() < s.wachtTot) return uit('wacht');
-      s.geenStart = true; s.reden = '';
+      if (nu() < s.wachtTot) { s.startKeer = keer; return uit('wacht'); }
+      s.reden = '';
       plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
     }
     /* Een wijzer was niet te lezen terwijl het toestel naar een snede toe leest en daar nu niets voor te halen

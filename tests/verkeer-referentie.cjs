@@ -389,6 +389,7 @@ function verkeerMaak(keuze) {
   const ID_GELDIG = /^[a-z1-9][a-z0-9]{7}$/;
   let tochOnthouden = false;
   let startMislukt = false; // BM2 (7.06): deze module probeerde het begin vanaf de basis al eens zonder succes
+  let startWacht = 0; // BM2 (7.09): het aantal pogingen dat op wachten eindigde; na de derde probeert de module het niet meer
   // BM2: met alleenBasis wordt er niet hersteld als er geen basis is ('geenbasis') of als het toestel basis zegt ('basis')
   async function herstelstap(toch, wachten, alleenBasis) {
     const einde = () => wachten() ? 'wacht' : 'mislukt';
@@ -605,15 +606,14 @@ function verkeerMaak(keuze) {
     if (!isObject(plan) || !Array.isArray(plan.bestanden)) return eind('afgebroken');
     // BM2 (7.06): het plan waarmee de bestanden gehaald worden zegt start, elke gevraagde wijzer is deze ronde gelezen en deze
     // module probeerde het nog niet zonder succes: de herstelstap met toch onwaar, alleen met een basis.
-    // RAAD 454: de volgorde van de aflopen is die van de tekst (gelukt, wacht, baas, de rest). RAAD 455: na een mislukte poging
-    // gaat de ronde verder met het plan dat ze al had (op het toestel is niets veranderd). RAAD 456: gooit de stap een fout,
-    // dan onthoudt de module de poging en gaat de fout door (de ronde wordt afgewezen; de volgende ronde leest gewoon).
+    // RAAD 455: na een mislukte poging
+    // gaat de ronde verder met het plan dat ze al had (op het toestel is niets veranderd). 7.09: gooit de stap een fout,
+    // dan probeert de module het niet meer en gaat de fout door (de ronde wordt afgewezen; de volgende ronde leest gewoon).
     if (plan.start === true && wijzers.length === gelezenWijzers.length && !startMislukt) {
       let e; try { e = await herstelstap(false, wachten, true); } catch (f) { startMislukt = true; throw f; }
       if (e === null) return eind('verder');
-      if (wachten()) return eind('wacht');
-      if (!baas()) return eind('baas');
-      startMislukt = true; reden = '';
+      if (wachten()) { startWacht++; if (startWacht >= 3) startMislukt = true; return eind('wacht'); } // 7.09: hooguit drie pogingen per module
+      startMislukt = true; reden = ''; // 7.09: ook als dit venster de baas niet meer is; dat merkt de ronde daarna vanzelf
     }
     // BH7: een wijzer was deze ronde niet te lezen terwijl het toestel op lezen staat: overslaan melden en het plan opnieuw
     // (RAAD 427: bekeken na de stap van de kop, met de plek van dat moment)
