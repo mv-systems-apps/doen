@@ -3738,3 +3738,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   aan de onze: een wijzer die niet leest telt niet mee; een wijzer uit de lijst die bij het lezen weg is, is een
   mislukt verzoek (een ronde later staat hij niet meer in de lijst); klopt de hoogste kop niet, dan wordt er
   zonder basis hersteld en niet met een oudere.
+
+## 18lj — de branch veiliggesteld en het ontwerp van 5c-3 besloten (27 dec; onedrive-deel6.md)
+
+- De volledige reeks op 135296B-003: schermtests 2205 goed, sync 345, opslag 61, schil 20, verkeer 37, app 293;
+  daarna is de branch sync-logboeken gepusht (961264d). De volledige mutatiereeks is niet gedraaid.
+- 5c-3 besloten: (1) een toestel begint alleen vanaf de basis als het meer dan 300 logbestanden achterloopt en
+  de basis dat terugbrengt tot 300 of minder; (2) de melding "de toestellen verschillen" komt pas na twee keer
+  achter elkaar `anders` bij twee verschillende bases (of twee keer achter elkaar een indeling die weigert).
+  Uitgewerkt zonder keuze: een basis na een geslaagde leesronde als er iets bij kwam en de laatste basis en de
+  eigen laatste poging oud genoeg zijn (laptop één dag, telefoon drie); hooguit één poging per dag.
