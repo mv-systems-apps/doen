@@ -3855,3 +3855,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   D3: precies vijftig bestanden maken en weghalen, zes tegelijk, met de tijd. Alleen in proef2/d/.
 - Gedraaid tegen een nagebootste OneDrive (proef2d-rooktest.cjs in de ontwerpmap) in vier soorten: gewoon, een
   lijst zonder datum, weghalen dat niets weghaalt, en een verlopen aanmelding (stopt na 8 verzoeken).
+
+## 18lr — proefpagina deel D gemeten (27 dec)
+
+- Laptop en telefoon: weghalen geeft 204 (0,3 tot 0,6 s), de tweede keer 404; daarna is het bestand ook bij lezen,
+  in de lijst, via de oude link en op nummer weg. De lijst van een map noemt de datum van aanmaken (op de seconde).
+  Vijftig weghalen, zes tegelijk: 3,4 s en 4,5 s, niets geremd. De uitkomsten staan in onedrive-deel6.md.
+- main staat op ae9503e (alleen proefd.html en een bouwlogregel erbij).
