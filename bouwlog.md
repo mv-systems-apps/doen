@@ -3986,3 +3986,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Bekend en zo gelaten: teruggezette opslag, een klaarstaand bestand én een nr dat precies gelijk is of een
   zoekgeraakt antwoord; dan heeft alleen dat toestel het werk.
 - Tests: verkeer 44 (één nieuwe controle). Mutanten: 15 nieuw, een paar bijgewerkt; gedraaid en gevangen.
+
+## 18ma — review 41 B2: een gat hangt af van OneDrive, niet van het toestel (27 dec; regeltabel 7.29, hoofdstuk BS)
+
+- Mist een toestel een bestand dat is opgeruimd, dan ziet het dat nu aan wat er op OneDrive staat (de laatste basis dekt
+  het en het staat er echt niet). Voorheen onthield het dat alleen zolang de app open bleef; na sluiten of één
+  hapering las het nooit verder. Een kop of stuk van de basis dat 404 geeft wordt nog één keer gevraagd.
+- Het restgeval van B1 is mee opgelost: noemt de eigen wijzer het nr van een klaarstaand bestand al, dan leest het
+  toestel eerst of het er staat. Hetzelfde: verstuurd. Iets anders of opgeruimd: verder onder een nieuwe id. In het gewone
+  geval kost dat niets extra. De regel van 18lz in de kern (ingehaald) kon daardoor weg.
+- **De nabouwer vond drie fouten in mijn eerste versie:** nieuw werk dat bij herstel onnodig opzij ging als de kop
+  mist, een basis die alleen de eigen wijzer noemt en niet meetelde, en rondes die elkaar meteen bleven opvolgen als de
+  wijzer van een derde niet te lezen was. Alle drie opgelost en met een test vastgelegd.
+- De proeven van de reviewer: gewoon gebruik 0 van 250 mis; met schade, gewiste en teruggezette opslag 0 van 250 (was
+  48, na B1 nog 1). p2 A tot en met C en p3 D zijn goed; p3 E, F en G (I1, I2, I3) staan nog open.
+- Nog open, bij I1 mee te nemen: (a) komt bij wegklikken alleen de wijzer aan én mist op dat moment de kop, dan blijft de
+  oude wijzer een nr noemen dat er nooit komt en maakt geen toestel nog een basis; (b) een toestel dat al eens vanaf een
+  basis begon en daarna met de app open weer achterraakt voorbij het opruimen, leest pas verder na herladen.
+- Tests: verkeer 45 (één nieuwe controle), opslag 65 (één vervallen, het gat zit niet meer in de kern). Mutanten van dit
+  deel vernieuwd, gedraaid en gevangen.

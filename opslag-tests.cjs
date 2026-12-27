@@ -1218,7 +1218,7 @@ controle('een nieuwe id na de reden teller (AR13 stap 1, AR16): staat er een bes
   const fouten = [null, {}, Object.assign({}, goed, { profiel: 'X' }), Object.assign({}, goed, { profiel: P1 }), Object.assign({}, goed, { profiel: P2 }), Object.assign({}, goed, { hoogste: -1 }), Object.assign({}, goed, { hoogste: 1.5 }), Object.assign({}, goed, { etag: 5 }), { profiel: goed.profiel, hoogste: 2 }].map((k) => probeer(s2.t, k)).join();
   const voorG = kg.tekst(), z0 = zicht(s2.t); const laag = toestelNieuweId(s2.t, Object.assign({}, goed, { hoogste: 0 }));
   log.push('gebruik:' + nietGestopt + ',' + metBestand + ',' + probeer(lezer, goed) + ',' + fouten + ':' + (voorG === kg.tekst()) + (zicht(s2.t) === z0) + ':' + JSON.stringify(laag.schrijf.zet.filter((z) => z[0] === 'gelezen').map((z) => z[2])) + ':' + toestelStaat(s2.t).profiel);
-  return gelijk(log.join(' | '), 'gelijk:["stap","nr","tekst"]>gelijk:false | nieuweIdteller:2 zet staat.profiel,staat.gezien,staat.bestandNr,staat.wijzerNr,staat.wijzerEtag,staat.gestopt,staat.gestoptReden,staat.eigenOud,gelezen.aaaaaaa1 weg :{"nr":2,"tot":3,"etag":ETAG} | true | anders:["stap","nr","tekst"]teller3 | andersander2 | nieuweIdander:true1 | achter:{"nr":1,"t":1767312004000,"b":0,"c":0}niets | niets:truetrue:{"nr":2,"tot":2,"etag":ETAG} | derde:true{"nr":2} | laat:nullfalsenull | gebruik:gebruik,gebruiktrue,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik:truetrue:[{"nr":1,"tot":1,"etag":"e"}]:nnnnnnn9');
+  return gelijk(log.join(' | '), 'gelijk:["stap","nr","tekst","noemt"]>gelijk:false | nieuweIdteller:2 zet staat.profiel,staat.gezien,staat.bestandNr,staat.wijzerNr,staat.wijzerEtag,staat.gestopt,staat.gestoptReden,staat.eigenOud,gelezen.aaaaaaa1 weg :{"nr":2,"tot":3,"etag":ETAG} | true | anders:["stap","nr","tekst","noemt"]teller3 | andersander2 | nieuweIdander:true1 | achter:{"nr":1,"t":1767312004000,"b":0,"c":0}niets | niets:truetrue:{"nr":2,"tot":2,"etag":ETAG} | derde:true{"nr":2} | laat:nullfalsenull | gebruik:gebruik,gebruiktrue,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik:truetrue:[{"nr":1,"tot":1,"etag":"e"}]:nnnnnnn9');
 });
 controle('de nieuwe id na review 35 (AR14, AR16): een antwoord zonder profiel is een fout; toestelNieuweId zegt wat verhuisd is (van, naar, de hlc\'s van het hernoemde bestand; bevroren); een noem en een nieuw met een voort naar het bestand dat klaarstond verhuizen mee; stond er een verzegeld bestand apart, dan zegt het plan na het wisselen hetzelfde als na opnieuw laden; bekend (besluit 22): ontstaat de kloon terwijl er tekst wacht, dan tonen alle toestellen daarna dezelfde tekst met één andere versie die gelijk is', () => {
   const log = [], probeer = (f) => { try { f(); return 'geen fout'; } catch (e) { return e.soort; } };
@@ -1494,27 +1494,6 @@ controle('het plan zegt hoe ver het toestel achterloopt en of beginnen vanaf de 
   proef('de wijzer van deze ronde telt', [[P1, 0, 10]], [[P1, 150]], 400);
   proef('de wijzer van deze ronde, lager', [[P1, 0, 400]], [[P1, 5]], 200);
   return gelijk(uit.join(' | '), 'geen basis: - achter 500 start false haalt 200 | 301 achter, 300 over: lezen achter 301 start true haalt 1 | 300 achter: lezen achter 300 start false haalt 1 | 301 over: lezen achter 602 start false haalt 200 | 300 over: lezen achter 602 start true haalt 200 | al een eind gelezen: lezen achter 352 start true haalt 52 | derde buiten de snede, 301: lezen achter 602 start false haalt 200 | derde buiten de snede, 300: lezen achter 601 start true haalt 200 | derde in de snede: lezen achter 602 start true haalt 200 | de snede belooft meer dan de wijzer: lezen achter 700 start false haalt 100 | op de snede: hier achter 495 start false haalt 200 | voorbij de snede: voorbij achter 491 start false haalt 200 | de wijzer van deze ronde telt: lezen achter 400 start true haalt 150 | de wijzer van deze ronde, lager: lezen achter 200 start false haalt 5');
-});
-
-/* == Een logbestand dat is opgeruimd (BQ) == */
-controle('een opgeruimd logbestand (BQ): kan een bestand niet terwijl de basis waar het toestel naartoe leest het dekt, dan zegt het antwoord van het ophalen dat er een gat is; ligt het bestand voorbij de snede, staat er geen vergelijking open of mist er niets, dan niet', () => {
-  const uit = [], proef = (naam, mist, snede) => {
-    const x = tweeOpEenDrive(), a = x.a, b = x.b, d = x.wa.drive; for (let i = 1; i <= 4; i++) { a.tik([nieuw('ac' + i)]); stuurAlles(a); } a.indeel(); const k1 = SK.basisKopLees(basisVan(a, null).kop).kop;
-    const c = derde(x, P3); c.tik([nieuw('cca')]); stuurAlles(c); x.wb.gelezen.set(P3, { nr: 1, tot: 1, etag: 'e' }); b.open();
-    if (mist > 0) d.logs.get(P1)[mist - 1] = null; else if (mist < 0) d.kapot.add(P1 + '/' + (-mist));
-    const u = snede ? kopVan(b, { kop: Object.assign({}, k1, { snede }), hash: 'c'.repeat(64) }) : { stand: '-' };
-    b.ronde(); const eerste = b.laatste; b.ronde();
-    uit.push(naam + ': ' + u.stand + ' gelezen ' + (x.wb.gelezen.get(P1) || { nr: 0 }).nr + ' gat ' + eerste.gat.map((g) => g.profiel.slice(0, 1) + g.nr).join() + ' gemeld ' + eerste.gemeld.map((g) => g.reden + g.nr).join() + ' daarna ' + standVan(b) + ' gat ' + b.laatste.gat.map((g) => g.profiel.slice(0, 1) + g.nr).join() + (Object.isFrozen(eerste) && Object.isFrozen(eerste.gat) ? '' : ' LOS')); };
-  proef('bestand 2 mist, de snede dekt het precies', 2, [[P1, 2], [P3, 1]]);
-  proef('bestand 2 mist, de snede dekt meer', 2, [[P1, 4], [P3, 1]]);
-  proef('bestand 1 mist: geen vordering, de vergelijking vervalt', 1, [[P1, 4], [P3, 1]]);
-  proef('bestand 3 mist, voorbij de snede terwijl het toestel leest', 3, [[P1, 2], [P3, 5]]);
-  proef('bestand 2 mist, geen basis', 2, null);
-  proef('bestand 1 mist, de snede noemt het profiel niet', 1, [[P3, 5]]);
-  proef('niets mist', 0, [[P1, 4], [P3, 1]]);
-  /* Een bestand dat er staat maar niet leest (de hash klopt niet) is geen gat. */
-  proef('bestand 2 is kapot', -2, [[P1, 4], [P3, 1]]);
-  return gelijk(uit.join(' | '), 'bestand 2 mist, de snede dekt het precies: lezen gelezen 1 gat a2 gemeld ontbreekt2 daarna geen1 gat a2 | bestand 2 mist, de snede dekt meer: lezen gelezen 1 gat a2 gemeld ontbreekt2 daarna geen1 gat a2 | bestand 1 mist: geen vordering, de vergelijking vervalt: lezen gelezen 0 gat a1 gemeld ontbreekt1 daarna geen1 gat  | bestand 3 mist, voorbij de snede terwijl het toestel leest: lezen gelezen 2 gat  gemeld  daarna geen1 gat  | bestand 2 mist, geen basis: - gelezen 1 gat  gemeld ontbreekt2 daarna geen0 gat  | bestand 1 mist, de snede noemt het profiel niet: lezen gelezen 0 gat  gemeld ontbreekt1 daarna geen1 gat  | niets mist: lezen gelezen 4 gat  gemeld  daarna geen1 gat  | bestand 2 is kapot: lezen gelezen 1 gat  gemeld hash2 daarna geen1 gat ');
 });
 
 /* == Twee feiten voor het scherm (BN) == */

@@ -203,8 +203,9 @@ function verkeerMaak(keuze) {
   // een bestand van de basis lezen als een logbestand: de kenmerken, dan de inhoud. Geeft MISLUKT, MIST of de tekst
   // BK (6.99), metTijd: de createdDateTime van de kenmerken moet als tijdstip lezen, anders is het lezen mislukt (reden storing,
   // zoals bij een logbestand) en wordt de inhoud niet gevraagd; de uitkomst is dan { tekst, tijd }
+  // BS4 (7.29): geven de kenmerken 404, dan wordt dat ene verzoek direct nog één keer gedaan; pas de tweede 404 telt als weg
   async function leesBasisBestand(pad, metTijd) {
-    const antwoordK = await verzoek(pad, 'json');
+    let antwoordK = await verzoek(pad, 'json'); if (antwoordK !== MISLUKT && antwoordK.status === 404) antwoordK = await verzoek(pad, 'json');
     if (antwoordK === MISLUKT) return MISLUKT;
     if (antwoordK.status === 404) return MIST;
     const tijd = metTijd ? Date.parse(isObject(antwoordK.lijf) ? antwoordK.lijf.createdDateTime : undefined) : 0;
@@ -225,6 +226,25 @@ function verkeerMaak(keuze) {
     let l; try { l = kern.basisKopLees(tekst); } catch (e) { return MIST; }
     if (!isObject(l) || l.reden !== '' || !isObject(l.kop) || l.kop.nr !== nr) return MIST;
     return { kop: l.kop, hash: await hashVan(tekst), tijd: gelezen.tijd }; // BK3: tijd is de createdDateTime van de kenmerken
+  }
+  // BS2 (7.29): de gezien kop: null (geen basis), de kop, MIST of MISLUKT. De onthouden kop van precies dat nr kost niets; een
+  // gelezen kop wordt onthouden (een kop die mist alleen binnen de ronde, BS3)
+  async function gezienKop() {
+    const st = toestel.toestelBasisStand(venster.staat().toestel), nr = isObject(st) && Number.isSafeInteger(st.gezien) ? st.gezien : 0;
+    if (nr < 1) return null;
+    if (koppen.has(nr)) return koppen.get(nr);
+    const k = await leesKop(nr); if (k !== MISLUKT && k !== MIST) onthoudKop(nr, k);
+    return k;
+  }
+  // tot welk nr een kop een profiel dekt: 0 als het niet in de snede staat
+  const inSnede = (k, p) => { for (const [q, nr] of k.kop.snede) if (q === p) return nr; return 0; };
+  // BS6 (7.29): gedekt, met de uitkomst van laatsteKop: een kop: het nr in de snede; een kop die mist: het nr dat de wijzer van
+  // dat profiel noemt (0 als die er niet is of geen veilig geheel getal noemt); geen basis: 0
+  const gedektDoor = (l, p) => (l.kop === null ? 0 : l.kop === MIST ? l.nrs.get(p) || 0 : inSnede(l.kop, p));
+  // BS6: kijken: gelijk, anders (er staat iets anders), weg (404) of mislukt
+  async function kijkBestand(p, plan) {
+    const b = await leesBestand({ profiel: p, nr: plan.nr }, true);
+    return b === MISLUKT ? 'mislukt' : b.gemaakt === undefined ? 'weg' : b.hashKlopt === true && b.tekst === plan.tekst ? 'gelijk' : 'anders';
   }
   // BI2 (6.97): een stuk van een basis lezen: basis/stuk/<hash>; mist ook als de tekst niet de hash van zijn naam heeft
   async function leesStuk(hash) {
@@ -339,8 +359,9 @@ function verkeerMaak(keuze) {
   }
   // AW2 (6.77): de lijst voor een besluit: komt hij leeg uit, dan één keer opnieuw vragen; de tweede uitkomst geldt
   async function leesLogmapBesluit(p) { const nrs = await leesLogmap(p); return nrs !== MISLUKT && nrs.size === 0 ? leesLogmap(p) : nrs; }
-  // BR1 (7.25): de laatste kop: de lijst van wijzers, elke wijzer, het hoogste geldige b, en de kop van dat nr. Geeft MISLUKT,
-  // null (geen basis: geen wijzer noemt er een), MIST (genoemd, maar hij is er niet of leest niet) of de kop { kop, hash, tijd }.
+  // BR1 (7.25): de laatste kop: de lijst van wijzers, elke wijzer, het hoogste geldige b, en de kop van dat nr. Geeft MISLUKT
+  // of { kop, nrs }: kop is null (geen basis: geen wijzer noemt er een), MIST (genoemd, maar hij is er niet of leest niet) of de
+  // kop { kop, hash, tijd }; nrs is per profiel het nr van zijn wijzer (alleen een veilig geheel getal van 0 of hoger).
   // RAAD 437: een wijzer uit de lijst die bij het lezen 404 geeft telt als een verzoek dat mislukt.
   // RAAD 476: de kop wordt altijd gelezen (de onthouden kop van BH4 telt hier niet) en wordt hier ook niet onthouden.
   async function laatsteKop() {
@@ -348,7 +369,8 @@ function verkeerMaak(keuze) {
     const profielen = []; for (const e of lijst) if (isTekst(e.naam) && e.naam.endsWith('.json')) { const p = e.naam.slice(0, -5); if (ID_GELDIG.test(p) && !profielen.includes(p)) profielen.push(p); }
     const gelezen = await tegelijk(profielen.map(p => () => leesWijzer(p, lijst)), TEGELIJK); if (gelezen.includes(MISLUKT)) return MISLUKT;
     let nr = 0; for (const w of gelezen) if (isObject(w.ruw) && Number.isSafeInteger(w.ruw.nr) && w.ruw.nr >= 0 && Number.isSafeInteger(w.ruw.b) && w.ruw.b > nr) nr = w.ruw.b;
-    return nr > 0 ? leesKop(nr) : null;
+    const nrs = new Map(); for (const w of gelezen) if (isObject(w.ruw) && Number.isSafeInteger(w.ruw.nr) && w.ruw.nr >= 0) nrs.set(w.profiel, w.ruw.nr);
+    const k = nr > 0 ? await leesKop(nr) : null; return k === MISLUKT ? MISLUKT : { kop: k, nrs };
   }
   // AW3 stap 1 tot 3: de wijzer van de oude id goedzetten; geeft de naam van het einde, of { aaneen, hoogste, etag }.
   // BR4, BR5 (7.25): laatste is de uitkomst van laatsteKop (null, MIST of de kop): wat de basis dekt is na opruimen geen gat
@@ -374,7 +396,7 @@ function verkeerMaak(keuze) {
     // BR4: gedekt: met een kop het nr van de oude id in zijn snede; mist de kop, dan het nr van de oude wijzer (nooit omlaag); anders 0
     let gedekt = 0;
     if (laatste === MIST) gedekt = getal(wijzerNr);
-    else if (laatste !== null) for (const [p, nr] of laatste.kop.snede) if (p === oud) gedekt = nr;
+    else if (laatste !== null) gedekt = inSnede(laatste, oud);
     let aaneen = Math.max(vanaf - 1, gedekt); while (nrs.has(aaneen + 1)) aaneen++;
     let hoogste = 0; for (const nr of nrs) if (nr > hoogste) hoogste = nr;
     // 3. de wijzer van de oude id goedzetten; dit antwoord gaat niet naar het toestel en telt niet als meting
@@ -387,15 +409,15 @@ function verkeerMaak(keuze) {
       if (uit.uitkomst !== 'gezet') return einde();
       etag = uit.etag;
     }
-    return { aaneen, hoogste, etag, gedekt };
+    return { aaneen, hoogste, etag };
   }
   // AW3: de wissel; geeft null (gelukt: de ronde gaat door) of de naam van de uitkomst waarmee de ronde eindigt
   async function wissel(plan, baas, wachten) {
     const einde = () => wachten() ? 'wacht' : 'mislukt';
     const oud = plan.oud, vanaf = plan.vanaf;
     if (!isTekst(oud) || !Number.isSafeInteger(vanaf)) return 'mislukt'; // RAAD 362: een plan zonder bruikbare oud of vanaf: mislukt, zonder verzoek
-    const laatste = await laatsteKop(); if (laatste === MISLUKT) return einde(); // BR3: vóór stap 1, zonder de stukken
-    const g = await wijzerGoed(oud, vanaf, einde, laatste);
+    const l = await laatsteKop(); if (l === MISLUKT) return einde(); // BR3: vóór stap 1, zonder de stukken
+    const g = await wijzerGoed(oud, vanaf, einde, l.kop);
     if (isTekst(g)) return g;
     const { hoogste, etag } = g;
     // 4. het toestel wisselt
@@ -419,8 +441,8 @@ function verkeerMaak(keuze) {
     let inhoud; try { inhoud = await venster.lees(); } catch (e) { reden = 'opslag'; return 'mislukt'; }
     // BR2 (7.25): de laatste kop en de stukken van de basis (BJ2), vóór het klaarstaande bestand en de oude wijzer. Een begin vanaf
     // de basis zonder bruikbare basis eindigt hier: er is dan niets op OneDrive veranderd
-    const laatste = await laatsteKop(); if (laatste === MISLUKT) return einde();
-    let basis = null;
+    const l = await laatsteKop(); if (l === MISLUKT) return einde();
+    const laatste = l.kop; let basis = null;
     if (laatste !== null && laatste !== MIST) { const teksten = []; let compleet = true;
       for (const s of laatste.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
       if (compleet) basis = { kop: laatste.kop, teksten, hash: laatste.hash, tijd: laatste.tijd }; } // BK5: met tijd
@@ -435,7 +457,8 @@ function verkeerMaak(keuze) {
       let b = null; try { b = JSON.parse(vz.tekst); } catch (e) { b = null; }
       if (isObject(b) && isTekst(b.p) && ID_GELDIG.test(b.p) && b.nr === vz.nr && (oud === null || b.p === oud)) {
         const metingWas = meting;
-        const uit = await maakBestand(b.p, { nr: vz.nr, tekst: vz.tekst });
+        // BS6 (7.29): hoger dan gedekt: direct aanmaken; anders kijken, en staat er niets, dan is het anders
+        const k = vz.nr <= gedektDoor(l, b.p) ? await kijkBestand(b.p, vz) : null, uit = k === null ? await maakBestand(b.p, { nr: vz.nr, tekst: vz.tekst }) : { uitkomst: k === 'weg' ? 'anders' : k };
         meting = metingWas; // RAAD 369: dit antwoord gaat niet naar het toestel en telt niet als meting (als in AW3 stap 3)
         if (uit.uitkomst === 'mislukt') return einde();
         staatEr = uit.uitkomst === 'gemaakt' || uit.uitkomst === 'gelijk'; nrBestand = vz.nr; tekstBestand = vz.tekst;
@@ -448,7 +471,6 @@ function verkeerMaak(keuze) {
       if (isTekst(g)) return g;
       if (staatEr && g.hoogste < nrBestand) return einde(); // 6.75: de lijst noemt het bestand niet, dus de lijst klopt niet: later een nieuwe poging
       if (staatEr && nrBestand > g.aaneen) staatEr = false; // het staat er, maar niet aaneen: telt als staat er niet
-      if (staatEr && nrBestand <= g.gedekt) staatEr = false; // BR6 (7.27), bij gemaakt en gelijk: dit nr was al opgeruimd: niemand leest het nog, dus het gaat opzij
     }
     // 5. het venster herstelt (BJ3: met de basis; zegt het venster basis, dan meteen nog een keer zonder)
     const keuzeH = { profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null, gezien: { beurt: isObject(st) ? st.beurt : undefined, venster: isObject(st) ? st.venster : undefined } };
@@ -527,7 +549,11 @@ function verkeerMaak(keuze) {
       if (plan.stap !== 'bestand' && plan.stap !== 'teller') return eind('mislukt');
       // AY4: bij aanmaken gaat de teller met een lege eTag (alleen aanmaken) in plaats van die van het plan
       const aanmaken = plan.stap === 'teller' && wijzerStand === 'aanmaken';
-      const uit = plan.stap === 'bestand' ? await maakBestand(p, plan) : await schrijfWijzer(p, aanmaken ? Object.assign({}, plan, { etag: '' }) : plan);
+      // BS6 (7.29): noemt de wijzer dit nr al, dan eerst kijken; staat er niets, dan pas de laatste kop: gedekt is anders, en
+      // daarboven wordt het alsnog aangemaakt
+      let kijk = null;
+      if (plan.stap === 'bestand' && plan.noemt === true) { const k = await kijkBestand(p, plan); if (k !== 'weg') kijk = { uitkomst: k }; else { const l = await laatsteKop(); if (l === MISLUKT) kijk = { uitkomst: 'mislukt' }; else if (plan.nr <= gedektDoor(l, p)) kijk = { uitkomst: 'anders' }; } }
+      const uit = kijk !== null ? kijk : plan.stap === 'bestand' ? await maakBestand(p, plan) : await schrijfWijzer(p, aanmaken ? Object.assign({}, plan, { etag: '' }) : plan);
       if (aanmaken && uit.uitkomst !== 'mislukt') wijzerStand = '';
       const antwoord = Object.assign(plan.stap === 'bestand' ? { soort: 'bestand', profiel: p, nr: plan.nr } : { soort: 'teller', profiel: p }, uit);
       try { await venster.doe(tt => toestel.toestelVerstuurd(tt, antwoord)); } catch (e) { if (!baas()) return eind('baas'); throw e; }
@@ -628,10 +654,9 @@ function verkeerMaak(keuze) {
     // gaat de ronde verder met het plan dat ze al had (op het toestel is niets veranderd). 7.09: gooit de stap een fout,
     // dan probeert de module het niet meer en gaat de fout door (de ronde wordt afgewezen; de volgende ronde leest gewoon).
     // BQ2 (7.23): een onthouden gat geldt hier als start van het plan; het blijft staan (de teller van BM2 houdt het bij drie pogingen).
-    // RAAD 474: na een gelukt begin is het gat weg (anders zou de volgende ronde opnieuw beginnen)
     if ((plan.start === true || gatOnthouden) && wijzers.length === gelezenWijzers.length && !startMislukt) {
       let e; try { e = await herstelstap(false, wachten, true); } catch (f) { startMislukt = true; throw f; }
-      if (e === null) { gatOnthouden = false; return eind('verder'); }
+      if (e === null) { startMislukt = true; return eind('verder'); } // BS3 (7.29): een gelukt begin verbruikt de pogingen
       if (wachten()) { startWacht++; if (startWacht >= 3) startMislukt = true; return eind('wacht'); } // 7.09: hooguit drie pogingen per module
       startMislukt = true; reden = ''; // 7.09: ook als dit venster de baas niet meer is; dat merkt de ronde daarna vanzelf
     }
@@ -640,7 +665,7 @@ function verkeerMaak(keuze) {
     if (wijzers.length !== gelezenWijzers.length) { const st = plekNu();
       if (st.stand === 'lezen' && plan.bestanden.length === 0) { /* 6.96: alleen als het plan van dat moment geen enkel bestand noemt */ if ((await doeBewaard(t => toestel.toestelBasisUitkomst(t, { nr: st.nr, uitkomst: 'overslaan' }))) === MISLUKT) return eind('baas');
         plan = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers); if (!isObject(plan) || !Array.isArray(plan.bestanden)) return eind('afgebroken'); } }
-    const gestopt = new Set(); let eerste = true, gatNu = false;
+    const gestopt = new Set(); let eerste = true, gatNu = false, gezienNu; /* BS3: de gezien kop van deze ronde; undefined: nog niet gevraagd (of het verzoek mislukte) */
     const pasToe = async bestanden => { // geeft false als de ronde met baas eindigt
       const w = eerste ? wijzers : [];
       if (w.length === 0 && bestanden.length === 0) return true;
@@ -649,13 +674,15 @@ function verkeerMaak(keuze) {
       try { u = await venster.doe(t => toestel.toestelOpgehaald(t, { wijzers: w, bestanden })); } catch (e) { return false; }
       let ok = false; try { ok = (await venster.bewaard()) === true; } catch (e) { ok = false; } // RAAD 316: een bewaard() die mislukt telt als onwaar
       if (!ok) return false;
-      // BQ2 (7.23): noemt het antwoord bestanden in gat, dan leest het verkeer elk daarvan direct nog één keer; staat er dan nog
-      // minstens één niet (404), dan is er een gat (een mislukt verzoek of een bestand dat er toch staat telt niet).
-      // RAAD 475: mag de module niet meer beginnen, dan wordt er ook niet opnieuw gelezen. RAAD 473: het gat is onthouden vanaf
-      // hier, ook als de ronde daarna eerder eindigt (baas, wacht, afgebroken)
-      if (isObject(u) && Array.isArray(u.gat) && u.gat.length > 0 && !startMislukt) {
-        const nogEens = await tegelijk(u.gat.filter(b => isObject(b) && isTekst(b.profiel) && ID_GELDIG.test(b.profiel) && Number.isSafeInteger(b.nr) && b.nr >= 1).map(b => () => leesBestand(b)), TEGELIJK);
-        if (nogEens.some(r => r !== MISLUKT && r.bestand === null)) { gatNu = true; gatOnthouden = true; }
+      // BS3 (7.29): voor elk gemeld bestand met reden ontbreekt, in volgorde, zolang er deze ronde nog geen gat is en de module
+      // nog mag beginnen: dekt de gezien kop het, dan het bestand nog één keer lezen; alleen een 404 maakt het een gat.
+      // RAAD 473: het gat is onthouden vanaf hier, ook als de ronde daarna eerder eindigt
+      if (isObject(u) && Array.isArray(u.gemeld)) for (const g of u.gemeld) {
+        if (gatNu || startMislukt) break;
+        if (!isObject(g) || g.reden !== 'ontbreekt' || !isTekst(g.profiel) || !Number.isSafeInteger(g.nr)) continue;
+        if (gezienNu === undefined) { const g2 = await gezienKop(); if (g2 !== MISLUKT) gezienNu = g2; }
+        const k = gezienNu; if (k === undefined || k === null || k === MIST || g.nr > inSnede(k, g.profiel)) continue;
+        const b = await leesBestand({ profiel: g.profiel, nr: g.nr }); if (b !== MISLUKT && b.bestand === null && b.gemaakt === undefined) { gatNu = true; gatOnthouden = true; }
       }
       if (isObject(u) && Array.isArray(u.gemeld)) for (const g of u.gemeld) { gemeld.push(g); if (g && g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
       return true;
@@ -669,8 +696,9 @@ function verkeerMaak(keuze) {
       { const e = await vergelijk(); if (e !== '') return eind(e); } // BH6: na elke toegepaste portie, vóór de volgende
       if (mis >= 0) return eind(wachten() ? 'wacht' : 'afgebroken');
     }
-    // BQ2 (7.21): een antwoord zei gat en de module mag nog beginnen: na alle porties verder (ook als er iets gemeld is)
-    if (gatNu && !startMislukt) return eind('verder');
+    // BS3 (7.29): er is een gat en de module mag nog beginnen: na alle porties verder (ook als er iets gemeld is)
+    // is er deze ronde een gevraagde wijzer niet gelezen, dan blijft het gat onthouden maar eindigt de ronde zoals zonder gat
+    if (gatNu && !startMislukt && wijzers.length === gelezenWijzers.length) return eind('verder');
     // stap 6 (6.68): er waren bestanden, er is niets gemeld en het toestel vraagt er nu nog meer: verder
     if (gemeld.length === 0) {
       const plan3 = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, []);
@@ -866,7 +894,7 @@ function verkeerMaak(keuze) {
     if (!allesGelezen) return zonder('ophalen');
     if (wijzerStand !== '') return zonder('niets'); // AY4
     const t = venster.staat().toestel, plan = toestel.toestelVerstuurPlan(t, { klok: nu(), vers: isVers() });
-    if (!isObject(plan) || plan.stap !== 'bestand' || !isTekst(plan.teller)) return zonder('niets');
+    if (!isObject(plan) || plan.stap !== 'bestand' || !isTekst(plan.teller) || plan.noemt === true) return zonder('niets'); // BS7 (7.29): bij noemt is er geen tijd om te kijken
     const p = toestel.toestelStaat(t).profiel;
     if (isTekst(plan.etag) && plan.etag !== '' && !nummers.has(p)) return zonder('niets'); // AZ4 (6.82): bij wegklikken kan niet eerst iets gevraagd worden
     if (!heeftVorm(plan)) return zonder('niets');

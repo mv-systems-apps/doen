@@ -2427,9 +2427,6 @@ function toestelOpgehaald(toestel, binnen) {
     if (!isGewoonObject(binnen) || !Array.isArray(binnen.wijzers) || !Array.isArray(binnen.bestanden) || !binnen.wijzers.every(isGewoonObject) || !binnen.bestanden.every(isGewoonObject)) throw fout('gebruik', 'toestelOpgehaald: binnen heeft niet de vorm van AR8');
     const s = toestel.staat, telt = p => profielGeldig(p) && p !== s.profiel;
     const plekBegin = arPlek(toestel); // BG8 (6.93)
-    // BQ1 (7.23): gat: de bestanden die in deze aanroep de reden ontbreekt krijgen terwijl er voor de aanroep een vergelijking
-    // openstond en het nr niet hoger is dan het nr van dat profiel in haar snede (in de volgorde van gemeld)
-    const snedeBegin = plekBegin !== 'geen' ? new Map(bgSnede(s.basisSnede)) : null;
     const gemeld = [], nieuw = new Map(); // nieuw: profiel -> { nr, tot, etag } zoals het wordt
     const van = p => { if (!nieuw.has(p)) { const g = toestel.gelezen.get(p); nieuw.set(p, g ? { nr: g.nr, tot: g.tot, etag: g.etag } : { nr: 0, tot: 0, etag: '' }); } return nieuw.get(p); };
     // de wijzers, in de gegeven volgorde (RAAD 281: een etag die geen tekst is: de wijzer klopt niet)
@@ -2499,9 +2496,7 @@ function toestelOpgehaald(toestel, binnen) {
     // stopte; anders blijft het zoals het was. Alleen in het geheugen (na laden vergeten).
     for (const [profiel, vast] of vastNu) { if (vast) toestel.vast.add(profiel); else if (nieuw.get(profiel).nr > nrVoor.get(profiel)) toestel.vast.delete(profiel); }
     gemeld.sort((a, b) => opTekst(a.profiel, b.profiel) || a.nr - b.nr);
-    // RAAD 471: ook de reden ontbreekt van een nr dat niet bij de aanlevering zat (terwijl er een hoger nr bij zat) telt
-    const gat = snedeBegin === null ? [] : gemeld.filter(g => g.reden === 'ontbreekt' && g.nr >= 1 && g.nr <= (snedeBegin.get(g.profiel) || 0)).map(g => ({ profiel: g.profiel, nr: g.nr }));
-    return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), gemeld, gat });
+    return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), gemeld }); // BS1 (7.29): zonder gat
   });
 }
 // AR12: wat er deze ronde van OneDrive gelezen moet worden; verandert niets
@@ -2582,11 +2577,11 @@ function toestelVerstuurPlan(toestel, nu) {
     // etag: er gaat geen wijzer mee); anders de stap nieuweId met vanaf = het bevestigde nr (stap 3) plus 1
     if (s.gestopt > 0) {
       const reden = s.gestoptReden === 'teller' ? 'teller' : 'ander';
-      if (toestel.verzegeld !== null && reden === 'teller') return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst });
+      if (toestel.verzegeld !== null && reden === 'teller') return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, noemt: true }); // BS5 (7.29): de wijzer noemde dit nr al
       // het bevestigde nr is hier bestandNr, of één lager als er een verzegeld bestand staat of dat apart ging; nooit onder 0
       return Object.freeze({ stap: 'nieuweId', reden, nr: s.gestopt, oud: s.profiel, vanaf: Math.max(0, toestel.verzegeld !== null ? s.bestandNr - 1 : bevestigd) + 1 });
     }
-    if (toestel.verzegeld !== null) return Object.freeze({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr), etag: s.wijzerEtag });
+    if (toestel.verzegeld !== null) return Object.freeze(Object.assign({ stap: 'bestand', nr: toestel.verzegeld.nr, tekst: toestel.verzegeld.tekst, teller: teller(toestel.verzegeld.nr), etag: s.wijzerEtag }, s.wijzerNr >= toestel.verzegeld.nr ? { noemt: true } : {})); // BS5 (7.29)
     // versie 6.45, stap 2b: er staat iets apart: de schil herstelt vanzelf (AR17); de stap gestopt bestaat niet meer
     if (toestel.apartAantal > 0) return Object.freeze({ stap: 'herstel' });
     if (s.wijzerNr < bevestigd || s.wijzerB < s.basisNr || s.wijzerC < s.basisBevestigd) return Object.freeze({ stap: 'teller', nr: bevestigd, tekst: teller(bevestigd), etag: s.wijzerEtag });
@@ -2632,9 +2627,7 @@ function toestelVerstuurd(toestel, antwoord) {
       if (!isGeheel(antwoord.nr) || !['gemaakt', 'gelijk', 'anders', 'mislukt'].includes(uitkomst)) throw fout('gebruik', 'toestelVerstuurd: het antwoord op een bestand klopt niet');
       if (anderProfiel) return Object.freeze({ schrijf: null });
       if (toestel.verzegeld === null || toestel.verzegeld.nr !== antwoord.nr || uitkomst === 'mislukt') return Object.freeze({ schrijf: null }); // een laat of dubbel antwoord, of mislukt
-      // BR6 (7.28): gestopt met reden teller en gemaakt: de wijzer noemde dit nr al, dus het stond er en is opgeruimd: als anders.
-      // RAAD 478: ook de meting van dat antwoord telt dan niet, zoals bij anders
-      if (uitkomst === 'anders' || (uitkomst === 'gemaakt' && s.gestopt > 0 && s.gestoptReden === 'teller')) { // versie 6.43: gestopt op het nr en gestoptReden op ander, ook als er al gestopt was (het bestand dat klaarstaat is dan zeker niet gepubliceerd)
+      if (uitkomst === 'anders') { // versie 6.43: gestopt op het nr en gestoptReden op ander, ook als er al gestopt was (het bestand dat klaarstaat is dan zeker niet gepubliceerd)
         const zetA = []; if (s.gestopt !== antwoord.nr) { s.gestopt = antwoord.nr; zetA.push(['staat', 'gestopt', s.gestopt]); } if (s.gestoptReden !== 'ander') { s.gestoptReden = 'ander'; zetA.push(['staat', 'gestoptReden', 'ander']); }
         return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zetA, []) }); }
       // gemaakt en gelijk: wat toestelBevestigd doet; bij gemaakt met de meting, in dezelfde opdracht
@@ -2996,7 +2989,7 @@ const bkKlok = x => isGeheel(x) && x >= 0;
 function toestelBasisStand(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelBasisStand: geen toestel van deze laag');
-    return Object.freeze({ stand: arPlek(toestel), nr: toestel.staat.basisNr, bevestigd: toestel.staat.basisBevestigd }); // 6.97: bevestigd erbij
+    return Object.freeze({ stand: arPlek(toestel), nr: toestel.staat.basisNr, bevestigd: toestel.staat.basisBevestigd, gezien: Math.max(toestel.staat.basisNr, toestel.staat.basisGezien) }); // 6.97: bevestigd erbij; BS1 (7.29): gezien erbij, ook een basis die afgewezen of nog niet aangenomen is
   });
 }
 // BG4. Aanroep: toestelBasisKop(toestel, { kop, hash }) geeft bevroren { schrijf, reden, stand }; reden '', 'oud' of 'keten'.
