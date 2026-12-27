@@ -4084,3 +4084,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Afgerond en Archief worden één laag: een oude archiefregel komt terug als afgerond item. Dat is de bedoeling, maar de huidige schermen tonen die dan bij gedaan.
 - Tests: overzet-tests.cjs nu 17 controles (heen en terug op 60 willekeurige werelden, bijna 1.000 willekeurige wijzigingen tegen een verse lezer).
   Mutanten: 50, gedraaid en gevangen.
+
+## 18mg — D1 deel 3, de toets met een echte backup (28 dec; tijdelijk, geen onderdeel van de app)
+
+- proefe.html (gemaakt door proef-maak-e.py uit de kern van doen.html en proef-e.js): kies een lokale backup, de pagina rekent hem om, leest hem
+  terug en vergelijkt veld voor veld. Toont alleen aantallen, veldnamen en vormen (een cijfer wordt 9, een letter a, van teksten de lengte).
+- De pagina heeft door haar CSP geen toegang tot het netwerk, bewaart niets en raakt de opslag van de app niet aan. Ze werkt ook als los bestand.
+- Uitgeprobeerd in de browser met nagemaakte backups (gewoon, 50.000 items, een ontbrekend mapbestand met een onbekend veld, alleen de mappenlijst,
+  geen backup) en met een kern waarin vier fouten zijn gezet: die verschijnen alle vier.
+- Nog te doen: de toets met de echte backup.
