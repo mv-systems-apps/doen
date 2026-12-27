@@ -4054,3 +4054,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Bekend en zo gelaten: na een begin dat niet hielp, probeert de app het pas na heropenen opnieuw. Een toestel dat zelf iets heeft dat
   niemand anders heeft én iets mist, blijft verschillen.
 - Hiermee is review 41 af. Tests: verkeer 47 (één nieuwe controle). Mutanten: 23 nieuw, gedraaid en gevangen.
+
+## 18me — stap D begint: het ontwerp en deel 1 van D1, overzetten (28 dec; regeltabel 7.33, hoofdstuk BW)
+
+- Ontwerp van stap D (stap-d.md in de ontwerpmap). Besloten: de nieuwe sync loopt eerst stil mee naast de oude (keuze 1, A), en daarvan zie je
+  alleen één regel in Instellingen met Gegevens kopiëren, geen rode stip (keuze 2, A). Volgorde: heen en terug (D1), schrijven (D2), meelopen, dan de
+  schermen.
+- Nieuw blok Overzetten in de kern: rekent de oude gegevens (doen.json en de mapbestanden, zoals de app ze heeft) om naar records van de
+  nieuwe sync. Zuiver rekenwerk, de oude gegevens worden alleen gelezen; nog niet aan de app gekoppeld.
+- Drie dingen die anders stil mis zouden gaan: het laatste vinkje van een herhalende actie die in de nieuwe regels niet herhaalt (zou afgerond
+  lijken), een kenmerk dat in twee bestanden of bij twee soorten voorkomt, en een tijd in de toekomst (zou de volgorde van latere wijzigingen storen).
+- Wat niet past, een ontbrekend mapbestand en wat de app zelf al niet kon lezen staan in een verslag, zonder de inhoud.
+- De controle op de echte gegevens (per record en per veld) hoort bij het teruglezen, deel 2: dan is het heen en terug, met één vergelijking. In
+  deel 1 rekent de test elk veld apart na, op 300 willekeurige werelden; geen verschillen. Snelheid: 7.800 records in 0,13 s, 78.000 in 1,3 s.
+- Tests: overzet-tests.cjs (10 controles), ook in de automatische controle op GitHub. Mutanten: 48, gedraaid en gevangen.

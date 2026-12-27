@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-//tqODcfOPRmu12nfw1Vk8fjSc5Lxhf/UstbDJVf8yY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-CEtwQ0xpCNeww+SCnx7i+T3todSFa+D4ludSbO+kbaU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-00F</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-010</div>
   </section>
 </main>
 
@@ -1202,6 +1202,7 @@ document.documentElement.classList.add('klaar');
    - Zoektekens: de tekens vooraan een zoekvak en de zoekfunctie op naam en notitie (in de kern).
    - Synckern: de regels van de nieuwe sync als zuivere functies (in de kern; de app gebruikt ze nog niet).
    - Synctoestel: de toestelopslag van de nieuwe sync als rekenlaag (in de kern; de app gebruikt het nog niet).
+   - Overzetten: de oude gegevens omrekenen naar records van de nieuwe sync (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
    geen regels langer dan 160 tekens). Zie ook ARCHITECTUUR.md. */
@@ -6319,6 +6320,144 @@ return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevesti
   toestelRuimNodig, toestelRuimGrens, toestelRuimPlan, toestelRuimGedaan, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
+/* == blok Overzetten ==
+   Doet: de gegevens van de oude sync (het model van doen.json en van de mapbestanden) omrekenen naar records van de nieuwe
+   sync (regeltabel BW). Dezelfde invoer geeft altijd dezelfde uitkomst, op elk toestel en in elke tijdzone. De invoer wordt
+   alleen gelezen. Wat niet past, staat in het verslag (waar en waarom, nooit de inhoud); er wordt niets stil weggelaten.
+   Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. De app gebruikt dit nog niet.
+   Geeft: Overzet.overzet.
+   Toestand: geen.
+   Tests: overzet-tests.cjs (vaste gevallen per regel, willekeurige gegevens met een eigen narekening per veld, snelheid). */
+const Overzet = (() => {
+const OVER_SK = Synckern, OVER_OUD = Date.UTC(2020, 0, 1), OVER_P = 'omzet', OVER_LINK = 'link.oud1', OVER_MAX_ID = 12;
+const OVER_ZONDER_CONTEXT = '000', OVER_ZONDER_MAP = '00000'; // Context?, en de Lijst? van de Map? daarvan (C4)
+/* Per soort de velden die blijven zoals ze zijn; de andere staan bij recordVelden, of vervallen (OVER_WEG). */
+const OVER_GELIJK = { map: ['naam', 'notitie', 'kleur', 'prio', 'tags'], lijst: ['naam', 'notitie', 'prio', 'tags'],
+  item: ['naam', 'notitie', 'datum', 'herhaalNa', 'maanddag', 'vast', 'prio', 'inbox', 'uitgesteld', 'volg'], archief: ['naam', 'notitie', 'datum'] };
+/* Een tijd uit de oude gegevens als getal; een plaatselijke tijd telt als wereldtijd (BW5). 0: er is er geen. */
+function overTijd(t) { const n = typeof t === 'string' && t.length === 16 ? Date.parse(t + ':00Z') : NaN; return Number.isFinite(n) && n > 0 ? n : 0; }
+/* Elk kenmerk één keer (BW6): geeft het kenmerk zelf, of het eerste dat vrij is, en onthoudt het. */
+function overVrij(bezet, id) {
+  const basis = id[0] === '0' ? ('a' + id).slice(0, OVER_MAX_ID) : id;
+  let vrij = basis;
+  for (let n = 2; bezet.has(vrij); n++) vrij = basis.slice(0, OVER_MAX_ID - String(n).length) + n;
+  bezet.add(vrij);
+  return vrij;
+}
+/* Alle records van een soort in een model, op kenmerk: zo hangt niets af van de volgorde in het bestand. */
+function overRij(verz) { return Array.from(verz.values()).sort((a, b) => (a.id < b.id ? -1 : 1)); }
+/* De velden van één oud record als [veld, waarde, tijd]. t(veld) is de tijd van dat veld (0: die van het record). */
+function recordVelden(soort, r, w) {
+  const uit = [], t = soort === 'item' ? overGew(r) : () => 0;
+  const zet = (veld, waarde, tijd) => { if (waarde) uit.push([veld, waarde, tijd]); };
+  zet('soort', soort === 'archief' ? 'item' : soort, 0);
+  for (const veld of OVER_GELIJK[soort]) zet(veld, r[veld], t(veld));
+  zet(OVER_LINK, r.link, t('link'));
+  if (soort === 'map') zet('context', OVER_ZONDER_CONTEXT, 0);
+  if (soort === 'lijst') zet('map', w.map, 0);
+  if (soort === 'map' || soort === 'lijst') {
+    if (r.fav) { zet('fav', '1', 0); zet('volgorde', (w.map || OVER_ZONDER_CONTEXT) + ' ' + r.fav, 0); }
+    return uit;
+  }
+  zet('lijst', w.lijst, t('lijst'));
+  if (soort === 'archief') {
+    zet('aard', r.wat, 0); zet('klaar', r.tijd, overTijd(r.tijd)); zet('herhaalde', r.herhaal, 0);
+    return uit;
+  }
+  zet('aard', r.soort, t('soort'));
+  zet('gemaakt', r.op, 0);
+  zet('van', w.van, t('van'));
+  zet('herhaal', r.herhaal, t('herhaal'));
+  zet('herhaalde', w.herhaalde, 0);
+  zet('klaar', w.klaar, overTijd(r.klaar));
+  return uit;
+}
+function overGew(r) { const m = gewLees(r); return (veld) => overTijd(m.get(veld)); }
+/* Het laatste vinkje van een herhalende actie: alleen als hij ook in de nieuwe regels herhaalt (E1, BW4). */
+function overHerhaalt(r) {
+  const past = eigen(HERHAAL_BIJ, periodeSoort(r.datum || '') || '');
+  return r.soort !== 'notitie' && !!past && past.indexOf(r.herhaal) !== -1;
+}
+/* De keuze: { centraal, mappen, moment } (BW1). Geeft { records, verslag }. */
+function overzet(keuze) {
+  const { centraal, mappen, moment } = keuze || {};
+  if (!centraal || !(mappen instanceof Map) || !OVER_SK.hlcGeldig(moment)) throw new Error('overzet: vraagt { centraal, mappen, moment }');
+  const telling = { mappen: 0, lijsten: 0, open: 0, gedaan: 0, archief: 0, gekoppeld: 0, dubbel: 0 };
+  const verslag = { aantal: telling, hernoemd: [], niet: [], mist: [] }, bezet = new Set(), records = [];
+  const niet = (b, soort, id, veld, reden) => { verslag.niet.push({ b, soort, id, veld, reden }); };
+  /* De mappen: die van doen.json, en een mapbestand zonder map uit zijn eigen kop (BW8). */
+  const mapRijen = overRij(centraal.mappen), bestanden = Array.from(mappen.keys()).sort();
+  for (const m of mapRijen) if (!mappen.has(m.id)) verslag.mist.push(m.id);
+  for (const b of bestanden) {
+    const kop = mappen.get(b).map;
+    if (centraal.mappen.has(b)) continue;
+    niet(b, 'map', b, '', kop ? 'uit-kop' : 'geen-map');
+    if (kop) mapRijen.push({ id: b, naam: kop.naam, extra: {} });
+  }
+  const delen = [['', centraal]].concat(bestanden.map((b) => [b, mappen.get(b)]));
+  /* Eerst elk kenmerk zijn plek, dan pas de records: een verwijzing kan naar iets wijzen dat later komt. */
+  const nieuw = { map: new Map(), lijst: new Map(), item: new Map(), archief: new Map() }, sleutel = (b, id) => b + '/' + id;
+  const plaats = (soort, b, id) => {
+    const vrij = overVrij(bezet, id);
+    nieuw[soort].set(sleutel(b, id), vrij);
+    if (vrij !== id) verslag.hernoemd.push({ b, soort, id, naar: vrij });
+  };
+  const dubbel = new Set(dubbeleIds(delen).map((d) => sleutel(d.b, d.id))), rijen = [];
+  for (const m of mapRijen) { plaats('map', '', m.id); rijen.push(['map', '', m]); }
+  for (const [b, model] of delen) for (const l of overRij(model.lijsten)) { plaats('lijst', b, l.id); rijen.push(['lijst', b, l]); }
+  const ergens = new Map(); // een item op kenmerk, voor een verwijzing uit een ander bestand
+  for (const [b, model] of delen) {
+    for (const r of overRij(model.items)) {
+      if (dubbel.has(sleutel(b, r.id))) { telling.dubbel++; continue; }
+      plaats('item', b, r.id); rijen.push(['item', b, r]);
+      if (!ergens.has(r.id)) ergens.set(r.id, sleutel(b, r.id));
+    }
+  }
+  for (const [b, model] of delen) {
+    const gekoppeld = new Set();
+    for (const r of model.items.values()) if (r.archief && isGedaan(r) && !dubbel.has(sleutel(b, r.id))) gekoppeld.add(r.archief);
+    for (const r of overRij(model.archief)) {
+      if (gekoppeld.has(r.id)) { telling.gekoppeld++; continue; }
+      plaats('archief', b, r.id); rijen.push(['archief', b, r]);
+    }
+  }
+  const bestand = new Map(delen);
+  for (const [soort, b, r] of rijen) {
+    const model = bestand.get(b), map = nieuw.map.get(sleutel('', b)) || '', w = {};
+    if (soort === 'lijst') w.map = map || '0' + OVER_ZONDER_CONTEXT;
+    if (soort === 'item' || soort === 'archief') w.lijst = nieuw.lijst.get(sleutel(b, r.lijst)) || (map ? '0' + map : OVER_ZONDER_MAP);
+    if (soort === 'item') {
+      const bron = r.van ? model.items.get(r.van) : null, naar = nieuw.item.get(sleutel(b, r.van)) || nieuw.item.get(ergens.get(r.van));
+      w.van = naar || r.van;
+      w.klaar = r.klaar && r.herhaal && !overHerhaalt(r) ? '' : r.klaar;
+      w.herhaalde = isGedaan(r) && bron ? bron.herhaal : '';
+    }
+    /* De tijd van het record, voor elk veld zonder eigen tijd. */
+    const basis = (soort === 'archief' ? overTijd(r.tijd) : soort === 'item' ? overTijd(r.opu) || overTijd(r.op) : 0) || OVER_OUD;
+    const ruw = { id: nieuw[soort].get(sleutel(soort === 'map' ? '' : b, r.id)), v: {} }, tekst = {};
+    for (const [veld, waarde, tijd] of recordVelden(soort, r, w).sort((x, y) => (x[0] < y[0] ? -1 : 1))) {
+      if (!OVER_SK.waardeGeldig(veld, waarde)) { niet(b, soort, r.id, veld, 'waarde'); continue; }
+      const drie = [waarde, Math.min(tijd || basis, moment), OVER_P];
+      if (OVER_SK.isTekstveld(veld)) tekst[veld] = { o: [drie], g: [] }; else ruw.v[veld] = drie;
+    }
+    if (Object.keys(tekst).length) ruw.t = tekst;
+    for (const veld of Object.keys(r.extra || {})) niet(b, soort, r.id, veld, 'onbekend');
+    const u = OVER_SK.recordMaak(ruw);
+    if (!u.record) { niet(b, soort, r.id, '', u.reden); continue; }
+    records.push(u.record);
+    if (soort === 'map') telling.mappen++; else if (soort === 'lijst') telling.lijsten++; else if (soort === 'archief') telling.archief++;
+    else if (isGedaan(r)) telling.gedaan++; else telling.open++;
+  }
+  /* Wat de app zelf al niet kon lezen, en onbekende delen van een bestand. */
+  for (const [b, model] of delen) {
+    for (const x of model.kapot || []) niet(b, DEEL[x.deel], x.id, '', 'kapot');
+    for (const deel of Object.keys(model.extra || {})) niet(b, '', '', deel, 'onbekend');
+  }
+  return { records: records.sort((x, y) => (x.id < y.id ? -1 : 1)), verslag };
+}
+return Object.freeze({ overzet });
+})();
+/* == einde Overzetten == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
    Doet: IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. */
