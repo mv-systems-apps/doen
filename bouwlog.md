@@ -3953,3 +3953,15 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   alleen opgeruimd wat door twee toestellen gedragen wordt; met één toestel blijven de kleine logbestanden staan.
 - Voor het schaduwdraaien: tellen hoeveel er dubbel wordt weggehaald (404), hoeveel ruimte de stukken van bases
   innemen, en hoeveel briefjes van oude nummers er blijven staan.
+
+## 18ly — review 41 van de basis en het opruimen (27 dec)
+
+- Een nieuwe reviewer las de code van 5c en 5d en speelde scenario's na. Uitkomst: 3 B, 3 I, 2 K (review-41.md en
+  review-41-proeven/ in de ontwerpmap). B1, B2 en B3 zijn daarna nog eens zelf nagespeeld en kloppen.
+- De rode draad: de stappen van vóór 5d gaan ervan uit dat logbestand 1 er altijd staat. Na opruimen klopt dat niet
+  meer. Dat had ik bij het ontwerp van 5d moeten nalopen.
+- B1: een nieuw begin zet de oude wijzer naar 0, waarna net verstuurd werk nergens meer gelezen wordt. B2: een gemist,
+  opgeruimd bestand wordt na sluiten vergeten en het toestel leest dan niet verder. B3: een tik tijdens het opslaan van
+  een nieuw begin verdwijnt.
+- De nieuwe sync is nog niet aan de app gekoppeld; er is dus niets kwijt. Stap D begint pas als B1 tot en met B3 zijn
+  opgelost en de willekeurige proeven opnieuw gedraaid zijn.
