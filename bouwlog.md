@@ -3862,3 +3862,20 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   in de lijst, via de oude link en op nummer weg. De lijst van een map noemt de datum van aanmaken (op de seconde).
   Vijftig weghalen, zes tegelijk: 3,4 s en 4,5 s, niets geremd. De uitkomsten staan in onedrive-deel6.md.
 - main staat op ae9503e (alleen proefd.html en een bouwlogregel erbij).
+
+## 18ls — stap 5d, eerste deel: het toestel rekent uit wat weg mag (27 dec; regeltabel 7.14, hoofdstuk BO)
+
+- Nagekeken: de hoogste basis waar dit toestel voor instaat (zelf gemaakt of gelijk bevonden) én een ander toestel
+  voor instaat. Vond dit toestel een basis anders en sindsdien geen gelijk, dan mag er niets weg.
+- `toestelRuimNodig` (hooguit één keer per dag), `toestelRuimGrens` (de jongste nagekeken kop van minstens dertig
+  dagen oud), `toestelRuimPlan` (per id de logbestanden vanaf waar het was tot de snede, hooguit 300, en nooit
+  verder dan het toestel zelf verwerkte) en `toestelRuimGedaan` (de grens schuift aaneengesloten op).
+- Het bekende gat is dicht: na een herstel telde de wijzer van de eigen oude id als "een ander toestel". De staat
+  onthoudt nu de vroegere eigen ids (`eigenOud`); hun wijzers tellen niet. Leest die lijst niet, dan telt geen
+  enkele wijzer meer als bevestiging (dan wordt er niet opgeruimd).
+- Tests: opslag 65 (één nieuwe controle). Mutanten: 45 nieuw, 37 bijgewerkt; de nieuwe en de geraakte gedraaid en
+  gevangen.
+- Nog niet in dit deel: de regel voor één toestel alleen (veertien dagen), het weghalen zelf (deel 2), een
+  opgeruimd bestand herkennen en oude stukken (deel 3).
+- Bewust zo: twee toestellen die elk dagelijks opruimen vragen allebei dezelfde bestanden weg; de tweede krijgt
+  "bestaat niet" (klein). Bij het schaduwdraaien tellen; zo nodig later slimmer.

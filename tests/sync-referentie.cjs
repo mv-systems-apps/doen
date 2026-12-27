@@ -2092,9 +2092,14 @@ function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxHandelingen, maxTe
 const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart', 'opzij'];
 const AR_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 // versie 6.39: de staat mag ook wijzerNr, wijzerEtag en gestopt hebben; in een opdracht staan ze na bestandNr, in deze volgorde
-const BF_NAMEN = ['basisNr', 'basisHash', 'basisBevestigd', 'wijzerB', 'wijzerC', 'basisGezien', 'basisAnderC', 'basisSnede', 'basisAfgewezen', 'basisAnders', 'basisTijd', 'basisSom', 'basisPoging', 'basisMis', 'basisAndersKeer', 'basisControleKeer']; // en BK1 (6.99) // BF1 (6.91) en BG1 (6.93)
-const bfKlopt = s => BF_NAMEN.every(n => !heeftEigen(s, n) || (n === 'basisHash' ? (s[n] === '' || bcHash(s[n])) : n === 'basisSnede' ? isTekst(s[n]) : (isGeheel(s[n]) && s[n] >= 0)));
-const bfLeeg = () => ({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0, basisSnede: '', basisAfgewezen: 0, basisAnders: 0, basisTijd: 0, basisSom: 0, basisPoging: 0, basisMis: 0, basisAndersKeer: 0, basisControleKeer: 0 });
+const BF_NAMEN = ['basisNr', 'basisHash', 'basisBevestigd', 'wijzerB', 'wijzerC', 'basisGezien', 'basisAnderC', 'basisSnede', 'basisAfgewezen', 'basisAnders', 'basisTijd', 'basisSom', 'basisPoging', 'basisMis', 'basisAndersKeer', 'basisControleKeer', 'eigenOud', 'ruimTot', 'ruimTijd']; // BO1 (7.13) // en BK1 (6.99) // BF1 (6.91) en BG1 (6.93)
+const bfKlopt = s => BF_NAMEN.every(n => !heeftEigen(s, n) || n === 'eigenOud' || n === 'ruimTot' /* BO1: wat niet leest telt als leeg, de staat blijft geldig */ || (n === 'basisHash' ? (s[n] === '' || bcHash(s[n])) : n === 'basisSnede' ? isTekst(s[n]) : (isGeheel(s[n]) && s[n] >= 0)));
+const bfLeeg = () => ({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0, basisSnede: '', basisAfgewezen: 0, basisAnders: 0, basisTijd: 0, basisSom: 0, basisPoging: 0, basisMis: 0, basisAndersKeer: 0, basisControleKeer: 0, eigenOud: '', ruimTot: '', ruimTijd: 0 });
+// BO1 (7.14): eigenOud leest als leeg of de JSON van een rij geldige ids (anders: leest niet, zie BO3); ruimTot als de JSON van
+// een snede (BC), anders leeg. RAAD 458: ook iets dat geen tekst is leest niet (eigenOud) of telt als leeg (ruimTot); RAAD 459: de tekst hoeft niet de vaste schrijfwijze te hebben, en een id
+// mag twee keer in eigenOud staan.
+function boEigenOud(x) { if (x === '') return []; let r = null; try { r = isTekst(x) ? JSON.parse(x) : null; } catch (e) { r = null; } return Array.isArray(r) && r.every(profielGeldig) ? r : null; } // 7.14: null als hij niet leest
+function boRuimTot(x) { let r = null; try { r = isTekst(x) && x !== '' ? JSON.parse(x) : null; } catch (e) { r = null; } return r !== null && bcSnedeKlopt(r) ? r : []; }
 const bfGetal = x => (isGeheel(x) && x >= 0 ? x : 0); // BF5: een b of c die ontbreekt of niet klopt telt als 0
 const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']).concat(BF_NAMEN); // versie 6.42: gestoptReden erbij
 const arToestellen = new WeakSet();
@@ -2200,6 +2205,10 @@ function arHerstel(inhoud, keuze) {
   const volgend = Math.max(volgendOud, 1 + Math.max(0, ...inhoud.wachtrij.map(p => p[0]).filter(k => isGeheel(k) && k >= 1)));
   const staat = { beurt: beurt + 1, venster: keuze.venster, profiel: naar, laatsteEigen, correctie, gezien: Math.max(gezienOud, laatsteEigen, basis !== null ? basis.hoogste : 0), volgend, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
   Object.assign(staat, bfLeeg()); if (basis !== null) { staat.basisNr = basis.kop.nr; staat.basisHash = basis.hash; staat.basisTijd = basis.tijd; staat.basisSom = basis.kop.snede.reduce((n, e) => n + e[1], 0); } // BF8 (6.91), BK5 (6.99)
+  // BO2 (7.13): eigenOud is die van de oude staat met de oude id erachter (als die geldig is en er nog niet in staat), hooguit
+  // de laatste 50; ruimTot gaat ongewijzigd mee als hij leest; ruimTijd wordt 0
+  { const oud = (heeftEigen(o, 'eigenOud') ? boEigenOud(eig('eigenOud')) : []) || [], was = eig('profiel'); /* 7.14: leest hij niet, dan telt hij hier als leeg */ if (profielGeldig(was) && !oud.includes(was)) oud.push(was); staat.eigenOud = oud.length ? JSON.stringify(oud.slice(-50)) : '';
+    staat.ruimTot = boRuimTot(eig('ruimTot')).length ? eig('ruimTot') : ''; staat.ruimTijd = 0; }
   const opzij = [], zet = AR_STAAT_VOLGORDE.map(n => ['staat', n, staat[n]]), weg = [];
   // de wachtrij: de paren op nr zoals in AR3; gezien omhoog tot de oude laatsteEigen, klok omlaag tot de klok van de aanroep
   const isNr = k => typeof k === 'number' && !Number.isNaN(k);
@@ -2259,7 +2268,7 @@ function toestelLaad(inhoud, keuze) {
       if ((heeftEigen(s, 'wijzerNr') && !nat0(s.wijzerNr)) || (heeftEigen(s, 'gestopt') && !nat0(s.gestopt)) || (heeftEigen(s, 'wijzerEtag') && !isTekst(s.wijzerEtag)) || (heeftEigen(s, 'gestoptReden') && !isTekst(s.gestoptReden)) || !bfKlopt(s)) return niets;
       if (!isGeheel(s.beurt) || s.beurt < 0 || !isGeheel(s.bestandNr) || s.bestandNr < 0 || !isGeheel(s.volgend) || s.volgend < 1 || !profielGeldig(s.profiel) || !hlc0(s.laatsteEigen) || !hlc0(s.gezien) || !isGeheel(s.correctie) || !isTekst(s.venster)) return niets;
       staat = {}; for (const n of AR_STAAT) staat[n] = s[n];
-      staat.wijzerNr = heeftEigen(s, 'wijzerNr') ? s.wijzerNr : 0; staat.wijzerEtag = heeftEigen(s, 'wijzerEtag') ? s.wijzerEtag : ''; staat.gestopt = heeftEigen(s, 'gestopt') ? s.gestopt : 0; staat.gestoptReden = heeftEigen(s, 'gestoptReden') ? s.gestoptReden : ''; { const l0 = bfLeeg(); for (const n of BF_NAMEN) staat[n] = heeftEigen(s, n) ? s[n] : l0[n]; }
+      staat.wijzerNr = heeftEigen(s, 'wijzerNr') ? s.wijzerNr : 0; staat.wijzerEtag = heeftEigen(s, 'wijzerEtag') ? s.wijzerEtag : ''; staat.gestopt = heeftEigen(s, 'gestopt') ? s.gestopt : 0; staat.gestoptReden = heeftEigen(s, 'gestoptReden') ? s.gestoptReden : ''; { const l0 = bfLeeg(); for (const n of BF_NAMEN) staat[n] = heeftEigen(s, n) ? s[n] : l0[n]; /* BO1: eigenOud en ruimTot blijven staan zoals ze zijn; wie ze leest beslist */ }
     }
     // de staat is eerst nagekeken (versie 6.35); nu het kenmerk van het venster: een niet-lege tekst, anders gebruik
     if (keuze.lezen !== true && !(isTekst(keuze.venster) && keuze.venster !== '')) throw fout('gebruik', 'toestelLaad: overnemen zonder kenmerk van het venster');
@@ -2420,7 +2429,7 @@ function toestelOpgehaald(toestel, binnen) {
     // (RAAD 287: gemeld wordt er ook als er al gestopt was); anders worden wijzerEtag en wijzerNr die van de wijzer (ook
     // als het nr lager is dan wat er stond). Meer eigen wijzers gaan in volgorde. Niets in gelezen.
     const eigenNu = { wijzerNr: s.wijzerNr, wijzerEtag: s.wijzerEtag, gestopt: s.gestopt, gestoptReden: s.gestoptReden, wijzerB: s.wijzerB, wijzerC: s.wijzerC, basisGezien: s.basisGezien, basisAnderC: s.basisAnderC };
-    const uitRuw = (ruw, n) => bfGetal(heeftEigen(ruw, n) ? ruw[n] : 0);
+    const uitRuw = (ruw, n) => bfGetal(heeftEigen(ruw, n) ? ruw[n] : 0), eigenOudNu = boEigenOud(s.eigenOud);
     for (const w of binnen.wijzers) {
       if (!profielGeldig(w.profiel)) continue;
       const klopt = isGewoonObject(w.ruw) && heeftEigen(w.ruw, 'nr') && isGeheel(w.ruw.nr) && w.ruw.nr >= 0 && isTekst(w.etag);
@@ -2430,7 +2439,8 @@ function toestelOpgehaald(toestel, binnen) {
         else { eigenNu.wijzerEtag = w.etag; eigenNu.wijzerNr = w.ruw.nr; eigenNu.wijzerB = uitRuw(w.ruw, 'b'); eigenNu.wijzerC = uitRuw(w.ruw, 'c'); } // BF5 (6.92): precies wanneer het nr wordt overgenomen, ook als er al gestopt was
         continue;
       }
-      eigenNu.basisGezien = Math.max(eigenNu.basisGezien, uitRuw(w.ruw, 'b')); eigenNu.basisAnderC = Math.max(eigenNu.basisAnderC, uitRuw(w.ruw, 'c')); // BF6
+      if (eigenOudNu === null) eigenNu.basisGezien = Math.max(eigenNu.basisGezien, uitRuw(w.ruw, 'b')); /* 7.14: eigenOud leest niet: basisAnderC verandert door geen enkele wijzer */
+      else if (!eigenOudNu.includes(w.profiel)) { eigenNu.basisGezien = Math.max(eigenNu.basisGezien, uitRuw(w.ruw, 'b')); eigenNu.basisAnderC = Math.max(eigenNu.basisAnderC, uitRuw(w.ruw, 'c')); } // BF6; BO3 (7.13): de wijzer van een vroegere eigen id telt niet als een ander
       const g = van(w.profiel); g.tot = Math.max(w.ruw.nr, g.nr); g.etag = w.etag; // de laatste wijzer telt (versie 6.38): tot mag zakken, nooit onder nr
     }
     // de bestanden, per profiel oplopend, aaneengesloten vanaf het eerste nr na gelezen
@@ -3063,6 +3073,60 @@ function toestelBasisNodig(toestel, keuze) {
     return Object.freeze({ nodig, erbij });
   });
 }
+// ---- BO (7.13): opruimen: het toestel rekent uit wat weg mag
+const BO_MAAND = 2592000000, BO_MEEST = 300;
+// BO4: nagekeken: het laagste van basisBevestigd en basisAnderC; 0 als basisAnders niet 0 is
+const boNagekeken = toestel => (toestel.staat.basisAnders !== 0 ? 0 : Math.min(toestel.staat.basisBevestigd, toestel.staat.basisAnderC));
+// BO5. Aanroep: toestelRuimNodig(toestel, { klok }) geeft bevroren { nodig, nagekeken }; mag op een toestel dat alleen leest
+function toestelRuimNodig(toestel, keuze) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelRuimNodig: geen toestel van deze laag');
+    if (!isGewoonObject(keuze) || !bkKlok(keuze.klok)) throw fout('gebruik', 'toestelRuimNodig: de klok klopt niet');
+    const s = toestel.staat, nagekeken = boNagekeken(toestel), nu = bkTijd(toestel, keuze.klok);
+    const nodig = toestel.baas === true && toestel.apartAantal === 0 && !(s.gestopt > 0) && nagekeken >= 1 && (s.ruimTijd === 0 || Math.abs(nu - s.ruimTijd) >= BK_DAG);
+    return Object.freeze({ nodig, nagekeken });
+  });
+}
+// BO6. Aanroep: toestelRuimGrens(toestel, { klok, koppen }) geeft bevroren { nr }. RAAD 460: mag ook op een toestel dat alleen leest
+function toestelRuimGrens(toestel, keuze) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelRuimGrens: geen toestel van deze laag');
+    if (!isGewoonObject(keuze) || !bkKlok(keuze.klok) || !Array.isArray(keuze.koppen)) throw fout('gebruik', 'toestelRuimGrens: klok of koppen klopt niet');
+    const nagekeken = boNagekeken(toestel), nu = bkTijd(toestel, keuze.klok); let nr = 0;
+    for (const k of keuze.koppen) {
+      if (!isGewoonObject(k) || !isGeheel(k.nr) || k.nr < 1 || !isGeheel(k.tijd) || k.tijd < 0) continue; // telt niet
+      if (k.nr <= nagekeken && nu - k.tijd >= BO_MAAND && k.nr > nr) nr = k.nr; // een tijd na nu telt niet
+    }
+    return Object.freeze({ nr });
+  });
+}
+// BO7. Aanroep: toestelRuimPlan(toestel, { snede }) geeft bevroren { bestanden }; alleen de baas
+function toestelRuimPlan(toestel, keuze) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelRuimPlan');
+    if (!isGewoonObject(keuze) || !bcSnedeKlopt(keuze.snede)) throw fout('gebruik', 'toestelRuimPlan: de snede klopt niet');
+    const s = toestel.staat, tot = new Map(boRuimTot(s.ruimTot)), bestanden = [];
+    for (const [profiel, nrSnede] of keuze.snede) { // de snede staat op profiel in tekstorde
+      const zelf = profiel === s.profiel ? arBevestigdNr(toestel) : (toestel.gelezen.has(profiel) ? toestel.gelezen.get(profiel).nr : 0);
+      for (let nr = (tot.get(profiel) || 0) + 1; nr <= Math.min(nrSnede, zelf) && bestanden.length < BO_MEEST; nr++) bestanden.push({ profiel, nr });
+    }
+    return diepVries({ bestanden });
+  });
+}
+// BO8. Aanroep: toestelRuimGedaan(toestel, { klok, weg }) geeft bevroren { schrijf }; alleen de baas
+function toestelRuimGedaan(toestel, keuze) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelRuimGedaan');
+    if (!isGewoonObject(keuze) || !bkKlok(keuze.klok) || !Array.isArray(keuze.weg) || !keuze.weg.every(w => isGewoonObject(w) && profielGeldig(w.profiel) && isGeheel(w.nr) && w.nr >= 1)) throw fout('gebruik', 'toestelRuimGedaan: klok of weg klopt niet');
+    const s = toestel.staat, zet = [], zs = (n, w) => { if (s[n] !== w) { s[n] = w; zet.push(['staat', n, w]); } };
+    const tot = new Map(boRuimTot(s.ruimTot)), per = new Map(); let schoof = false;
+    for (const w of keuze.weg) { if (!per.has(w.profiel)) per.set(w.profiel, new Set()); per.get(w.profiel).add(w.nr); }
+    for (const [profiel, nrs] of per) { let n = tot.get(profiel) || 0; while (nrs.has(n + 1)) n++; if (n !== (tot.get(profiel) || 0)) { tot.set(profiel, n); schoof = true; } }
+    zs('ruimTijd', bkTijd(toestel, keuze.klok));
+    if (schoof) zs('ruimTot', JSON.stringify([...tot].sort((a, b) => opTekst(a[0], b[0]))));
+    return Object.freeze({ schrijf: zet.length ? arSchrijf(s.beurt, s.venster, zet, []) : null });
+  });
+}
 // BN1 (7.12). Aanroep: toestelBasisFeiten(toestel) geeft bevroren { verschil, luktNiet }; mag ook op een toestel dat alleen
 // leest; er is geen keuze en geen klok. verschil: basisAndersKeer of basisControleKeer is 2 of hoger. luktNiet: basisMis is
 // hoger dan 0 en basisPoging min basisMis is zeven dagen of meer (de laatste mislukte poging was een week of langer na de eerste).
@@ -3114,7 +3178,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisFeiten, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelRuimNodig, toestelRuimGrens, toestelRuimPlan, toestelRuimGedaan, toestelBasisFeiten, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,
