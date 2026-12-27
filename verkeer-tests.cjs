@@ -436,10 +436,13 @@ controle('één ding tegelijk (AU6): ophalen en versturen lopen nooit door elkaa
 /* Het ritme los van de module: een nagebootst verkeer dat bijhoudt wanneer welke ronde gevraagd werd (O ophalen, V versturen, N nu bij wegklikken, met de
    tel sinds het begin) en de uitkomst geeft die de test klaarzet ('hang': de ronde komt nooit terug; 'gooi': hij eindigt met een fout). */
 function ritmeMet(V, zonder) {
-  const d = { nu: KT, wekkers: [] }, o = { zichtbaar: true, online: true, mobiel: false, gemeld: [], max: 0 }, f = { log: [], uit: { O: [], V: [], N: [], H: [], T: [] }, klaar: 0 };
-  const geef = (soort) => { f.log.push(soort + (d.nu - KT) / 1000); const u = f.uit[soort].length ? f.uit[soort].shift() : { uitkomst: soort === 'N' ? 'niets' : 'klaar', reden: '', wachtTot: 0 };
+  const d = { nu: KT, wekkers: [] }, o = { zichtbaar: true, online: true, mobiel: false, gemeld: [], max: 0 }, f = { log: [], uit: { O: [], V: [], N: [], H: [], T: [], B: [] }, klaar: 0 };
+  const geef = (soort, rij) => { f.log.push(soort + (d.nu - KT) / 1000); const u = f.uit[rij || soort].length ? f.uit[rij || soort].shift() : { uitkomst: soort === 'N' ? 'niets' : 'klaar', reden: '', wachtTot: 0 };
+    if (u && typeof u.straks === 'function') u.straks();
     return u === 'hang' ? new Promise(() => {}) : u === 'gooi' ? Promise.reject(new Error('stuk')) : Promise.resolve(Object.assign({ reden: '', wachtTot: 0 }, u)); };
   f.ophaalRonde = () => geef('O'); f.verstuurRonde = () => geef('V'); f.verstuurNu = () => geef('N'); f.herstelRonde = (toch) => geef(toch ? 'T' : 'H'); f.klaarzetten = async () => { f.klaar++; return false; };
+  /* De vraag om een basis (B, op een telefoon Bt) komt alleen in het logboek als de test er een uitkomst voor klaarzette. */
+  f.basisAlsNodig = (telefoon) => (f.uit.B.length ? geef(telefoon ? 'Bt' : 'B', 'B') : Promise.resolve({ uitkomst: 'niet', reden: 'tijd', nr: 0, wachtTot: 0 }));
   d.wekker = (fn, ms) => { const w = { fn, ms, op: d.nu + ms, af: false }; d.wekkers.push(w); return () => { w.af = true; }; };
   const open = () => d.wekkers.filter((w) => !w.af);
   const keuze = { verkeer: f, nu: () => d.nu, wekker: d.wekker, zichtbaar: () => o.zichtbaar, online: () => o.online, mobiel: () => o.mobiel, meld: (st) => o.gemeld.push(st) };
@@ -797,7 +800,7 @@ controle('een dag met het ritme (AV, eigenschap): drie toestellen met elk hun ri
     uit.push((z[0] === z[1] && z[1] === z[2]) + ':' + (ts[0].aantal() === gemaakt) + ':' + (gemaakt > 10) + ':' + rust2 + ':' + Math.max(...ts.map((x) => x.maxWek)));
   }
   return uit.join(' | ');
-}, 'L20 W0 K0 I0 1 | L12 W0 K0 I0 1 | achterstand:verder200,verder400,klaar450 L3 W1 | werk van eerder:niets false > L1 W0 K0 I0 | wijzer stuk:L6 W6 K0 I0 > niets | true:true:true:niets,niets,niets:1 | true:true:true:niets,niets,niets:1 | true:true:true:niets,niets,niets:1');
+}, 'L20 W0 K0 I0 1 | L12 W0 K0 I0 1 | achterstand:verder200,verder400,klaar450 L3 W1 S0 T1 M0 | werk van eerder:niets false > L1 W0 S0 T1 M0 K0 I0 | wijzer stuk:L6 W12 K0 I0 > teller | true:true:true:niets,niets,niets:1 | true:true:true:niets,niets,niets:1 | true:true:true:niets,niets,niets:1');
 
 controle('de tijdsgrens van een verzoek groeit mee met het lijf (metGrens; review 38 K3): tien tellen plus een tel per 25 kB, voor tekst en ook voor een lijf van bytes (een ingepakt bestand); zonder lijf tien tellen; bij een download telt de opgegeven grootte', async () => {
   const bron = stuk('function geenVerbinding(e) {', '\n}\n') + stuk('async function metGrens(url, init, grootte) {', '\n}\n'), grenzen = [];
@@ -1048,6 +1051,84 @@ controle('herstellen met een basis (BJ): een toestel dat herstelt haalt eerst de
   return uit.join(' | ');
 }, 'met basis: ophalen K0 S0 G1 k1 P0 nieuwe id hersteld 1 wacht 1 anker 1 gelezen [["a",4]] hash true > logbestanden gelezen 4 items 8 zelfde true geen anker 1 staat in voor 0 afgewezen 0 anders 0 | daarna zelf een basis: gemaakt nr 2 K1 S1 G1 k0 P1 | twee bases: ophalen K0 S0 G1 k1 P0 nieuwe id hersteld 1 wacht 1 anker 2 gelezen [["a",6],["h",1]] | de kop mist: ophalen K0 S0 G0 k0 P0 nieuwe id hersteld 1 wacht 1 anker - gelezen [] > logbestanden gelezen 8 items 8 zelfde true | een stuk mist: ophalen K0 S0 G0 k1 P0 nieuwe id hersteld 1 wacht 1 anker - gelezen [] > logbestanden gelezen 8 items 8 zelfde true | niet bruikbaar: ophalen K0 S0 G2 k1 P0 nieuwe id hersteld 1 wacht 1 anker - gelezen [] > logbestanden gelezen 8 items 8 zelfde true | stuk mislukt: mislukt(netwerk) oude id hersteld 0 wacht 1 anker 1 > ophalen nieuwe id hersteld 1 wacht 1 anker 1 | kop mislukt: mislukt(netwerk) oude id hersteld 0 wacht 1 anker 1 > ophalen nieuwe id hersteld 1 wacht 1 anker 1 | wijzer mislukt: mislukt(netwerk) oude id hersteld 0 wacht 1 anker 1 > ophalen nieuwe id hersteld 1 wacht 1 anker 1 | lijst mislukt: mislukt(netwerk) oude id hersteld 0 wacht 1 anker 1 > ophalen nieuwe id hersteld 1 wacht 1 anker 1 | geen basis: ophalen K0 S0 G0 k0 P0 nieuwe id hersteld 1 wacht 1 anker - gelezen []');
 
+
+/* == Een basis maken als het tijd is (BL) == */
+const alsNodig = async (x, telefoon) => { const u = await x.verkeer.basisAlsNodig(telefoon === true); return u.uitkomst + (u.reden ? '(' + u.reden + ')' : '') + (u.nr ? ' nr ' + u.nr : '') + (Object.isFrozen(u) && typeof u.wachtTot === 'number' ? '' : ' VORM'); };
+/* Wat het toestel van de pogingen onthoudt: de laatste poging (tellen voor nu), en of er een reeks mislukte loopt. */
+const pogingVan = async (x) => { await x.venster.bewaard(); const st = (await x.m.Syncschil.schilLees()).staat; return 'poging ' + (st.basisPoging ? Math.round((x.d.nu - st.basisPoging) / 1000) : '-') + ' mis ' + (st.basisMis ? 'ja' : '-'); };
+const DAG = 86400000;
+
+controle('een basis als het tijd is, het verkeer (BL1): vóór de eerste ophaalronde niet; zegt het toestel dat het geen tijd is, dan gaat er geen verzoek uit; anders maakt het verkeer de basis en hoort het toestel hoe het afliep, ook als het mislukte of met een fout eindigde, zodat er hooguit één poging per dag komt (op een telefoon per drie dagen); wie verliest van een ander heeft ook een poging gedaan; niet de baas of wachten telt niet als poging; twee keer tegelijk gevraagd is één keer gedaan', async (V) => {
+  const uit = [];
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); d.verzoeken.length = 0;
+    uit.push('voor de ronde: ' + await alsNodig(a) + ' ' + d.verzoeken.length + ' ' + await pogingVan(a)); await a.ronde(); d.verzoeken.length = 0;
+    uit.push('eerste: ' + await alsNodig(a) + ' ' + basisVerkeer(d) + ' ' + await pogingVan(a)); uit.push('meteen weer: ' + await alsNodig(a) + ' ' + d.verzoeken.length);
+    await a.stuur(); await vul(a, 1, 'b'); d.nu += DAG - 5000; d.verzoeken.length = 0; uit.push('net geen dag: ' + await alsNodig(a) + ' ' + d.verzoeken.length); d.nu += 5000; uit.push('een dag: ' + await alsNodig(a) + ' ' + basisVerkeer(d));
+    await a.stuur(); await vul(a, 1, 'c'); d.nu += DAG; d.verzoeken.length = 0; uit.push('telefoon na een dag: ' + await alsNodig(a, true) + ' ' + d.verzoeken.length); d.nu += 2 * DAG; uit.push('na drie: ' + await alsNodig(a, true) + ' ' + basisVerkeer(d));
+    await a.stuur(); d.nu += 5 * DAG; await a.tik([nieuw('azz')]); d.verzoeken.length = 0; uit.push('werk wacht: ' + await alsNodig(a) + ' ' + d.verzoeken.length + ' ' + await pogingVan(a));
+    let vorm; try { await a.verkeer.basisAlsNodig('ja'); vorm = 'geen fout'; } catch (e) { vorm = 'fout'; } uit.push('telefoon is geen ja of nee: ' + vorm + ' ' + d.verzoeken.length); }
+  /* Mislukt: de poging telt, een dag lang geen nieuwe; daarna lukt het en is de reeks voorbij. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); await a.ronde(); d.regels = [(pad) => (pad.indexOf('basis/stuk') !== -1 && pad.startsWith('PUT') ? 'gooi' : null)];
+    const r1 = await alsNodig(a), p1 = await pogingVan(a); d.regels = []; d.verzoeken.length = 0; const r2 = await alsNodig(a), n2 = d.verzoeken.length; d.nu += DAG;
+    uit.push('mislukt: ' + r1 + ' ' + p1 + ' > ' + r2 + ' ' + n2 + ' > ' + await alsNodig(a) + ' ' + await pogingVan(a)); }
+  /* Het maken eindigt met een fout: de poging is gemeld, de fout komt door. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); await a.ronde(); const echt = a.venster.lees; a.venster.lees = () => { throw new Error('stuk'); };
+    let r1; try { r1 = await alsNodig(a); } catch (e) { r1 = 'gooit ' + e.message; } a.venster.lees = echt; d.verzoeken.length = 0;
+    uit.push('lezen lukt niet: ' + r1 + ' ' + await pogingVan(a) + ' > ' + await alsNodig(a) + ' ' + d.verzoeken.length); }
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); await a.ronde(); const echt = a.bespied.toestelBasis; a.bespied.toestelBasis = () => { throw new Error('stuk'); };
+    let r1; try { r1 = await alsNodig(a); } catch (e) { r1 = 'gooit ' + e.message; } a.bespied.toestelBasis = echt; d.verzoeken.length = 0;
+    uit.push('een fout: ' + r1 + ' ' + await pogingVan(a) + ' > ' + await alsNodig(a) + ' ' + d.verzoeken.length + ' ' + a.verkeer.staat().bezig); }
+  /* Een ander was eerder: verloren, en ook dat was een poging. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await vul(a, 2, 'a'); await a.ronde(); await b.ronde(); await b.ronde(); const rb = await alsNodig(b); await vul(a, 1, 'c'); d.verzoeken.length = 0;
+    uit.push('verloren: ' + rb + ' > ' + await alsNodig(a) + ' ' + basisVerkeer(d) + ' ' + await pogingVan(a) + ' ' + await basisVan(a)); }
+  /* Wachten en niet de baas: geen poging. Tegelijk gevraagd, ook samen met basisRonde: één keer gedaan. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); await a.ronde(); d.regels = [(pad) => (pad.indexOf('basis/stuk') !== -1 ? d.antwoord(429, {}, { 'Retry-After': '60' }) : null)];
+    const u = await a.verkeer.basisAlsNodig(false), p1 = await pogingVan(a); d.regels = []; d.verzoeken.length = 0; const r2 = await alsNodig(a), n2 = d.verzoeken.length; d.nu += 60000;
+    const drie = [a.verkeer.basisAlsNodig(false), a.verkeer.basisAlsNodig(true), a.verkeer.basisRonde()], bezig = a.verkeer.staat().bezig, us = await Promise.all(drie);
+    uit.push('wacht: ' + u.uitkomst + ' ' + (u.wachtTot - d.nu + 60000) + ' ' + p1 + ' > ' + r2 + ' ' + n2 + ' | tegelijk: ' + bezig + ' ' + (us[0] === us[1] && us[1] === us[2]) + ' ' + us[0].uitkomst + ' ' + basisVerkeer(d) + ' ' + ('wachtTot' in await a.verkeer.basisRonde()));
+    const b = await toestel(d, V, P2, 'b', true); await b.ronde(); await b.ronde(); await vul(b, 1, 'b'); d.nu += 5 * DAG; const over = b.m.Syncschil.schilVenster({ profiel: P2, straks: () => {} }); await over.naarVoren(); await rust(); await rust(); d.verzoeken.length = 0;
+    uit.push('niet de baas: ' + b.v.staat().baas + ' ' + await alsNodig(b) + ' ' + d.verzoeken.length);
+    /* OneDrive vroeg te wachten (bij het ophalen) op een toestel dat niets te doen heeft: wacht. */
+    const c = await toestel(d, V, P3, 'c'); await c.ronde(); d.regels = [(pad) => (pad.indexOf('children') !== -1 ? d.antwoord(429, {}, { 'Retry-After': '60' }) : null)]; await c.ronde(); d.regels = []; uit.push('wachten met werk: ' + await alsNodig(c)); }
+  /* Een toestel zonder iets te doen: ook dan wacht en baas, niet "geen tijd". */
+  { const d = drive(), c = await toestel(d, V, P3, 'c', true); await c.ronde(); d.regels = [(pad) => (pad.indexOf('children') !== -1 ? d.antwoord(429, {}, { 'Retry-After': '60' }) : null)]; await c.ronde(); d.regels = [];
+    const r1 = await alsNodig(c); d.nu += 60000; const r2 = await alsNodig(c), over = c.m.Syncschil.schilVenster({ profiel: P3, straks: () => {} }); await over.naarVoren(); await rust(); await rust();
+    uit.push('niets te doen: ' + r1 + ' > ' + r2 + ' > ' + c.v.staat().baas + ' ' + await alsNodig(c)); }
+  /* De eigen wijzer is vermist (AY): eerst ophalen. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), c = await toestel(d, V, P3, 'c'); await vul(c, 1, 'c'); await a.ronde(); await a.tik([nieuw('aaa')]); await a.verstuur(); await a.tik([nieuw('aab')]); d.bestanden.delete('wijzer/' + P1 + '.json');
+    const v1 = await a.verstuur(), w = a.verkeer.staat().wijzer; d.verzoeken.length = 0; uit.push('wijzer vermist: ' + v1 + ' ' + w + ' ' + a.ST.toestelBasisNodig(a.t(), { klok: d.nu, telefoon: false }).nodig + ' ' + await alsNodig(a) + ' ' + d.verzoeken.length);
+    for (const p of Array.from(d.bestanden.keys())) if (p.startsWith('log/' + P1 + '/')) d.bestanden.delete(p);
+    await a.ronde(); const w2 = a.verkeer.staat().wijzer; d.verzoeken.length = 0; uit.push('wijzer weg: ' + w2 + ' ' + a.ST.toestelBasisNodig(a.t(), { klok: d.nu, telefoon: false }).nodig + ' ' + await alsNodig(a) + ' ' + d.verzoeken.length); }
+  /* De ophaalronde zegt of er werk is (BL3): na de basis van een ander moet de wijzer bijgewerkt; na het versturen niet meer; bij verder nooit. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await vul(a, 2, 'a'); await b.ronde(); const w0 = (await b.verkeer.ophaalRonde()).werk; await a.ronde(); await alsNodig(a); await a.stuur();
+    const w1 = (await b.verkeer.ophaalRonde()).werk, plan = b.ST.toestelVerstuurPlan(b.t(), { klok: d.nu, vers: true }).stap; await b.verstuur(); const w2 = (await b.verkeer.ophaalRonde()).werk;
+    const e = await toestel(d, V, P3, 'e'); await vul(a, 250, 'b'); await e.tik([nieuw('eaa')]); const u1 = await e.verkeer.ophaalRonde(), u2 = await e.verkeer.ophaalRonde();
+    uit.push('werk: ' + w0 + ' ' + w1 + ' ' + plan + ' ' + w2 + ' | ' + u1.uitkomst + ' ' + u1.werk + ' ' + u2.uitkomst + ' ' + u2.werk); }
+  /* Het indelen vond iets (reden controle): het toestel telt dat mee. */
+  { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); await a.ronde(); const echt = a.bespied.toestelIndeel; a.bespied.toestelIndeel = () => Object.freeze({ schrijf: null, stukken: 0, gezet: 0, reden: 'controle' });
+    const r1 = await alsNodig(a); a.bespied.toestelIndeel = echt; await a.venster.bewaard(); uit.push('controle: ' + r1 + ' keer ' + ((await a.m.Syncschil.schilLees()).staat.basisControleKeer || 0) + ' ' + await pogingVan(a)); }
+  return uit.join(' | ');
+}, 'voor de ronde: niet(ophalen) 0 poging - mis - | eerste: gemaakt nr 1 K1 S1 G0 k0 P1 poging 0 mis - | meteen weer: niet(tijd) 0 | net geen dag: niet(tijd) 0 | een dag: gemaakt nr 2 K1 S1 G0 k0 P1 | telefoon na een dag: niet(tijd) 0 | na drie: gemaakt nr 3 K1 S1 G0 k0 P1 | werk wacht: niet(tijd) 0 poging 432001 mis - | telefoon is geen ja of nee: fout 0 | mislukt: mislukt(netwerk) poging 0 mis ja > niet(tijd) 0 > gemaakt nr 1 poging 0 mis - | lezen lukt niet: niet(lees) poging 0 mis ja > niet(tijd) 0 | een fout: gooit stuk poging 0 mis ja > niet(tijd) 0 false | verloren: gemaakt nr 1 > verloren nr 1 K1 S1 G0 k1 P1 poging 0 mis - geen anker 1 staat in voor - afgewezen - anders - | wacht: wacht 60000 poging - mis - > wacht 0 | tegelijk: true true gemaakt K1 S1 G0 k0 P1 true | niet de baas: false baas 0 | wachten met werk: wacht | niets te doen: wacht > niet(tijd) > false baas | wijzer vermist: ophalen vermist true niet(ophalen) 0 | wijzer weg: weg true niet(ophalen) 0 | werk: false true teller false | verder false verder false | controle: niet(controle) keer 1 poging 0 mis ja');
+
+controle('een basis als het tijd is, het ritme (BL2, BL3): zegt een ophaalronde dat er werk is, dan volgt er een verstuurronde zonder wijziging; na een ophaalronde die klaar gaf vraagt het ritme of er een basis moet komen (met of het een telefoon is), niet na verder of een mislukte ronde en niet als er geen gewone ronde meer mag; is hij gemaakt, dan volgt meteen een verstuurronde; baas en toegang stoppen het ritme; wachten telt; al het andere, ook een fout, verandert niets en de schermen horen de uitkomst van de ophaalronde; een verkeer zonder de functie wordt geweigerd', async (V) => {
+  const uit = [];
+  const begin = async (mobiel) => { const x = ritmeMet(V); x.o.mobiel = mobiel === true; x.r.terug(); await x.loop(20); x.log(); return x; };
+  let x = await begin(); x.zet('B', 'niet:tijd'); await x.loop(200); uit.push('gevraagd: ' + x.log() + ' ' + x.r.staat().uitkomst + ' ' + x.r.staat().wachtend);
+  x = await begin(true); x.zet('B', 'niet:tijd'); await x.loop(320); uit.push('telefoon: ' + x.log());
+  x = await begin(); x.zet('B', 'gemaakt'); await x.loop(200); uit.push('gemaakt: ' + x.log() + ' ' + x.r.staat().wachtend);
+  x = await begin(); x.zet('O', 'verder', 'mislukt:netwerk', 'klaar'); x.zet('B', 'niet:tijd'); await x.loop(240); uit.push('verder en mislukt: ' + x.log());
+  x = await begin(); x.zet('B', 'baas'); await x.loop(400); uit.push('baas: ' + x.log() + ' ' + x.r.staat().gestopt);
+  x = await begin(); x.zet('B', 'mislukt:toegang'); await x.loop(400); uit.push('toegang: ' + x.log() + ' ' + x.r.staat().gestopt);
+  x = await begin(); x.zet('B', 'mislukt:netwerk', 'gooi', 'verloren', 'niet:bezig'); await x.loop(760); uit.push('de rest: ' + x.log() + ' ' + x.r.staat().uitkomst + x.r.staat().reden + ' ' + x.r.staat().gestopt + x.r.staat().stil + ' ' + x.r.staat().wachtTot);
+  x = await begin(); x.zet('B', { uitkomst: 'wacht', reden: '', wachtTot: x.d.nu + 500000 }); await x.loop(900); uit.push('wacht: ' + x.log());
+  /* De ophaalronde zei baas, of er is herstel gevraagd: geen vraag om een basis. */
+  x = await begin(); x.zet('O', 'baas'); x.zet('B', 'gemaakt'); await x.loop(400); uit.push('ophalen zei baas: ' + x.log());
+  x = await begin(); x.zet('O', { uitkomst: 'klaar', reden: '', wachtTot: 0, straks: () => x.r.herstel() }); x.zet('B', 'gemaakt'); x.zet('H', 'hang'); await x.loop(200); uit.push('herstel gevraagd: ' + x.log());
+  /* De ophaalronde zegt dat er werk is (BL3): een verstuurronde, zonder wijziging. */
+  x = await begin(); x.zet('O', { uitkomst: 'klaar', werk: true }, { uitkomst: 'verder', werk: true }); await x.loop(200); uit.push('werk: ' + x.log() + ' ' + x.r.staat().wachtend);
+  let zonder; try { ritmeMet(V, (k) => { k.verkeer = Object.assign({}, k.verkeer, { basisAlsNodig: undefined }); }); zonder = 'ok'; } catch (e) { zonder = 'geweigerd'; } uit.push('zonder de functie: ' + zonder);
+  return uit.join(' | ');
+}, 'gevraagd: O180 B180 klaar false | telefoon: O300 Bt300 | gemaakt: O180 B180 V180 false | verder en mislukt: O180 O182 O197 B197 | baas: O180 B180 baas | toegang: O180 B180 toegang | de rest: O180 B180 O360 B360 O540 B540 O720 B720 klaar  0 | wacht: O180 B180 O520 O700 O880 | ophalen zei baas: O180 | herstel gevraagd: O180 H180 | werk: O180 V182 false | zonder de functie: geweigerd');
 
 (async () => {
   let goed = 0, fout = 0;

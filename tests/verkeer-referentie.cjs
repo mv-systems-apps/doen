@@ -61,7 +61,7 @@ function verkeerMaak(keuze) {
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
   for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees', 'ververs']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
-  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId', 'toestelBasisKop', 'toestelBasisStand', 'toestelBasisUitkomst', 'toestelIndeel', 'toestelSnede', 'toestelBasis', 'toestelBasisDekt', 'toestelBasisGemaakt']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
+  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId', 'toestelBasisKop', 'toestelBasisStand', 'toestelBasisUitkomst', 'toestelIndeel', 'toestelSnede', 'toestelBasis', 'toestelBasisDekt', 'toestelBasisGemaakt', 'toestelBasisNodig', 'toestelBasisPoging']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
   if (keuze.wekker !== undefined && !isF(keuze.wekker)) mis('keuze.wekker');
@@ -524,7 +524,10 @@ function verkeerMaak(keuze) {
   // AT7: één ronde
   async function ronde() {
     const gemeld = []; reden = ''; // elke ronde begint zonder reden
-    const eind = uitkomst => vries({ uitkomst, reden, gemeld: gemeld.slice(), wachtTot });
+    // BL3 (7.04): werk is true alleen bij klaar, als toestelVerstuurPlan van dat moment een andere stap geeft dan niets.
+    // RAAD 451: een plan dat geen object met een tekst stap is (ook een fout-uitkomst) telt als geen werk; een plan dat gooit laat de belofte afwijzen.
+    const heeftWerk = () => { const plan = toestel.toestelVerstuurPlan(venster.staat().toestel, { klok: nu(), vers: isVers() }); return isObject(plan) && isTekst(plan.stap) && plan.stap !== 'niets'; };
+    const eind = uitkomst => vries({ uitkomst, reden, gemeld: gemeld.slice(), wachtTot, werk: uitkomst === 'klaar' ? heeftWerk() : false });
     const baas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } }; // RAAD 314: een staat() die gooit telt als "de baas niet"
     const wachten = () => nu() < wachtTot;
     if (!baas()) return eind('baas');
@@ -646,7 +649,7 @@ function verkeerMaak(keuze) {
   const STUK_MAX = 2097152;
   async function basisRondeKern() {
     reden = '';
-    const eind = (uitkomst, nr) => Object.freeze({ uitkomst, reden, nr: nr || 0 }), niet = r => Object.freeze({ uitkomst: 'niet', reden: isTekst(r) && r !== '' ? r : 'gebruik', nr: 0 });
+    const eind = (uitkomst, nr) => Object.freeze({ uitkomst, reden, nr: nr || 0, wachtTot }), niet = r => Object.freeze({ uitkomst: 'niet', reden: isTekst(r) && r !== '' ? r : 'gebruik', nr: 0, wachtTot }); // BL1 (7.02): ook wachtTot
     const wachten = () => nu() < wachtTot, tt = () => venster.staat().toestel;
     const doeBewaard = async f => { let u; try { u = await venster.doe(f); } catch (e) { return MISLUKT; } let ok = false; try { ok = (await venster.bewaard()) === true; } catch (e) { ok = false; } return ok ? u : MISLUKT; };
     const redenVan = u => (isObject(u) ? (isTekst(u.fout) ? u.fout : u.reden) : 'gebruik'); // RAAD 432: een fout van het toestel telt als reden
@@ -707,6 +710,26 @@ function verkeerMaak(keuze) {
     koppen.set(nr, k); return eind('verloren', nr);
   }
   const basisRonde = () => vraag('basis', basisRondeKern);
+  // BL1 (7.02): een basis maken als het tijd is. Dezelfde soort in de rij als basisRonde. Geeft bevroren { uitkomst, reden, nr, wachtTot }.
+  // 7.04: telefoon gaat ongewijzigd naar toestelBasisNodig; zegt die gebruik (of een andere fout), dan wordt de belofte afgewezen. RAAD 450: een toestelfunctie of venster dat gooit laat de belofte
+  // afwijzen, zoals bij de andere rondes (behalve venster.doe en bewaard bij het melden: dat is baas, als in BI).
+  async function basisAlsNodigKern(telefoon) {
+    reden = '';
+    const uit = (uitkomst, r, nr) => Object.freeze({ uitkomst, reden: r, nr: nr || 0, wachtTot });
+    if (!isBaas()) return uit('baas', '');
+    if (nu() < wachtTot) return uit('wacht', '');
+    if (!allesGelezen || wijzerStand === 'vermist' || wijzerStand === 'weg') return uit('niet', 'ophalen');
+    const n = toestel.toestelBasisNodig(venster.staat().toestel, { klok: nu(), telefoon });
+    if (isObject(n) && isTekst(n.fout)) throw new Error('syncverkeer: toestelBasisNodig gaf ' + n.fout);
+    if (!isObject(n) || n.nodig !== true) return uit('niet', 'tijd');
+    const meld = async (uitkomst, r) => { const melding = { klok: nu(), uitkomst, reden: r }; try { await venster.doe(t => toestel.toestelBasisPoging(t, melding)); return (await venster.bewaard()) === true; } catch (e) { return false; } };
+    let u; try { u = await basisRondeKern(); } catch (e) { await meld('mislukt', 'fout'); throw e; } // 7.04: eerst een poging mislukt met reden fout, dan de fout door
+    if (!['verloren', 'niet', 'mislukt'].includes(u.uitkomst)) return u; // baas en wacht: niets melden; gemaakt ook niet (7.04: het toestel weet het al, BK4)
+    const gemeld = await meld(u.uitkomst, isTekst(u.reden) ? u.reden : '');
+    if (!gemeld || !isBaas()) return uit('baas', '');
+    return uit(u.uitkomst, u.reden, u.nr);
+  }
+  const basisAlsNodig = telefoon => vraag('basis', () => basisAlsNodigKern(telefoon));
   const ophaalRonde = () => vraag('ophaal', ronde);
   const verstuurRonde = () => vraag('verstuur', stuurRonde);
   const herstelRonde = toch => vraag('herstel', () => herstelRondeKern(toch)); // RAAD 367: loopt of wacht er al een herstelronde, dan krijgt de aanroeper die belofte (met de toch van toen)
@@ -759,7 +782,7 @@ function verkeerMaak(keuze) {
     staart = Promise.all([staart, belofte.then(klaar, klaar)]);
     return belofte;
   }
-  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, herstelRonde, basisRonde, nietVers, staat });
+  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, herstelRonde, basisRonde, basisAlsNodig, nietVers, staat });
 }
 
 // ---- AV3 tot AV8: het ritme
@@ -770,7 +793,7 @@ function verkeerRitme(keuze) {
   const mis = wat => { throw new Error('syncverkeer: ' + wat + ' is geen functie'); };
   if (keuze === null || keuze === undefined) throw new Error('syncverkeer: geen keuze');
   const verkeer = keuze.verkeer;
-  for (const n of ['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten', 'herstelRonde']) if (verkeer === null || verkeer === undefined || !isF(verkeer[n])) mis('keuze.verkeer.' + n);
+  for (const n of ['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten', 'herstelRonde', 'basisAlsNodig']) if (verkeer === null || verkeer === undefined || !isF(verkeer[n])) mis('keuze.verkeer.' + n);
   for (const n of ['nu', 'wekker', 'zichtbaar', 'online', 'mobiel', 'meld']) if (keuze[n] !== undefined && !isF(keuze[n])) mis('keuze.' + n);
   const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
   const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
@@ -794,6 +817,7 @@ function verkeerRitme(keuze) {
     uitkomst = o.uitkomst; reden = isTekst(o.reden) ? o.reden : '';
     if (typeof o.wachtTot === 'number' && Number.isFinite(o.wachtTot)) wachtTot = Math.max(wachtTot, o.wachtTot);
     if (soort === 'verstuur') { verder = false; if (uitkomst !== 'ophalen') weerOphalen = 0; } // AV7 (6.66): elke andere uitkomst van een verstuurronde of verstuurNu zet weerOphalen op 0
+    if (soort === 'ophaal' && o.werk === true && !werk) { werk = true; werkSinds = nu(); } // BL3 (7.04): werk zonder wijziging; de tel van de wijzigingen blijft. RAAD 452: bij elke uitkomst, alleen bij precies true
     const nul = () => { keer[soort] = 0; tot[soort] = 0; };
     if (uitkomst === 'klaar') { nul(); if (soort === 'verstuur') { if (tikken === tikkenToen) werk = false; } else if (eerstOphalen) { eerstOphalen = false; verder = true; } }
     else if (uitkomst === 'verder') { nul(); if (soort === 'verstuur') verder = true; else { wilOphalen = true; if (eerstOphalen) { eerstOphalen = false; verder = true; } } } // 6.68: na een ophaalronde is er meer op te halen
@@ -848,6 +872,15 @@ function verkeerRitme(keuze) {
       if (tijdOphaal() <= nu()) {
         wilOphalen = false; begin.ophaal = nu(); meld();
         verwerk('ophaal', await wacht(() => verkeer.ophaalRonde()));
+        // BL2 (7.02): direct na een ophaalronde die klaar gaf, als er daarna nog een gewone ronde mag: een basis als het tijd is.
+        // De uitkomst en reden die het ritme meldt blijven die van de ophaalronde; de wachttijden na een mislukte ronde ook.
+        if (uitkomst === 'klaar' && mag() && herstel === '') {
+          const ub = await wacht(() => verkeer.basisAlsNodig(mobiel() === true)), b = ub !== null && typeof ub === 'object' && isTekst(ub.uitkomst) ? ub : fout;
+          if (typeof b.wachtTot === 'number' && Number.isFinite(b.wachtTot)) wachtTot = Math.max(wachtTot, b.wachtTot);
+          if (b.uitkomst === 'gemaakt') { if (!werk) { werk = true; werkSinds = nu(); } verder = true; } // er is werk (de tel van de wijzigingen blijft) en de verstuurronde komt meteen
+          else if (b.uitkomst === 'baas') gestopt = 'baas';
+          else if (b.uitkomst === 'mislukt' && b.reden === 'toegang') gestopt = 'toegang';
+        }
         await wacht(() => verkeer.klaarzetten()); // een fout daarvan telt niet
       }
       // RAAD 350: na een ophaalronde in dezelfde beurt gelden de voorwaarden van 6.65 opnieuw (behalve dat de uitkomst niets was)

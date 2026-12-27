@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Xj5XNfA2ZbWLGrZPICoKihD1p7iFFE89oZ5IrUggHyw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Ty++V3YHAD8QhCnNY8BoQ9qKRexjVb6AKjU8d4hSFqM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-005</div>
   </section>
 </main>
 
@@ -6682,6 +6682,8 @@ const VERKEER_PAGINAS = 50, VERKEER_WACHT_MS = 30000, VERKEER_WACHT_MAX = 600000
 const VERKEER_VERS_MS = 900000, VERKEER_SPRONG_MS = 2000, VERKEER_STAPPEN = 12, VERKEER_METING_MS = 10000;
 const VERKEER_KEEPALIVE = 60000, VERKEER_NA_WIJZIGING_MS = 2000, VERKEER_TUSSEN_MS = 15000, VERKEER_OPHAAL_MS = 180000, VERKEER_OPHAAL_MOBIEL_MS = 300000, VERKEER_MIN_MS = 2000, VERKEER_KLOK_TERUG_MS = 60000;
 const VERKEER_OPNIEUW_MS = Object.freeze([15000, 30000, 60000, 120000, 240000, 300000]);
+/* De uitkomsten van een basisronde die het verkeer als poging meldt (BL); bij gemaakt weet het toestel het al. */
+const VERKEER_POGING = Object.freeze(['verloren', 'niet', 'mislukt']);
 const VERKEER_LINK = '@microsoft.graph.downloadUrl', VERKEER_STUK_MAX = 2097152, VERKEER_ALS_NIEUW = ':/content?@microsoft.graph.conflictBehavior=fail';
 const verkeerHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 async function verkeerHash(tekst) { return verkeerHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tekst))); }
@@ -6907,7 +6909,7 @@ function verkeerMaak(keuze) {
   };
   const stand = () => ST.toestelBasisStand(k.venster.staat().toestel);
   async function ronde() {
-    const gemeld = [], uit = (uitkomst) => Object.freeze({ uitkomst, reden: s.reden, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot });
+    const gemeld = [], uit = (uitkomst, werk) => Object.freeze({ uitkomst, reden: s.reden, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot, werk: werk === true });
     s.reden = '';
     const toestel = () => k.venster.staat().toestel, baas = () => k.venster.staat().baas;
     if (!baas()) return uit('baas');
@@ -6990,7 +6992,9 @@ function verkeerMaak(keuze) {
     /* Het toestel vraagt per ronde een beperkt aantal bestanden. Is alles van deze ronde toegepast en wacht er nog
        meer, dan 'verder': meteen nog een ronde. Alleen als er niets gemeld is, zodat elke ronde echt opschiet. */
     const meer = bestanden.length > 0 && !gemeld.length && ST.toestelOphaalPlan(toestel(), lijst, []).bestanden.length > 0;
-    return uit(meer ? 'verder' : 'klaar');
+    /* Klaar, en het toestel heeft iets te versturen (ook zonder wijziging: de wijzer moet een basis gaan noemen): dat
+       hoort het ritme (BL3). */
+    return meer ? uit('verder') : uit('klaar', ST.toestelVerstuurPlan(toestel(), { klok: nu(), vers: vers() }).stap !== 'niets');
   }
   /* De meting: de tijd van OneDrive uit het antwoord op een eigen schrijfactie, tegen de klok van het apparaat
      halverwege het verzoek. Alleen als het verzoek kort duurde: van een traag of laat antwoord (de app lag
@@ -7247,7 +7251,7 @@ function verkeerMaak(keuze) {
      heeft de basis gemaakt. Elke stap mag afgebroken worden; er wordt niets weggegooid. */
   async function maakBasis() {
     const toestel = () => k.venster.staat().toestel, baas = () => k.venster.staat().baas;
-    const uit = (uitkomst, reden, nr) => Object.freeze({ uitkomst, reden: reden === undefined ? s.reden : reden, nr: nr || 0 });
+    const uit = (uitkomst, reden, nr) => Object.freeze({ uitkomst, reden: reden === undefined ? s.reden : reden, nr: nr || 0, wachtTot: s.wachtTot });
     const rem = () => (!baas() ? uit('baas') : nu() < s.wachtTot ? uit('wacht') : null), niet = (reden) => uit('niet', reden);
     s.reden = '';
     let r = rem();
@@ -7327,6 +7331,21 @@ function verkeerMaak(keuze) {
     return s.gevraagd[soort];
   };
   const ophaalRonde = () => inDeRij('ophalen', ronde), verstuurRonde = () => inDeRij('versturen', stuurRonde), basisRonde = () => inDeRij('basis', maakBasis);
+  /* Een basis maken als het tijd is (BL): het toestel zegt of het tijd is, en hoort daarna hoe de poging afliep, ook
+     als hij met een fout eindigde: zo komt er hooguit één poging per dag. Zonder poging gaat er geen verzoek uit. */
+  const basisAlsNodig = (telefoon) => inDeRij('basis', async () => {
+    const uit = (uitkomst, reden) => Object.freeze({ uitkomst, reden, nr: 0, wachtTot: s.wachtTot });
+    const poging = (uitkomst, reden) => meld((t) => ST.toestelBasisPoging(t, { klok: nu(), uitkomst, reden }));
+    s.reden = '';
+    if (!k.venster.staat().baas) return uit('baas', '');
+    if (nu() < s.wachtTot) return uit('wacht', '');
+    if (!s.allesGelezen || s.wijzer === 'vermist' || s.wijzer === 'weg') return uit('niet', 'ophalen');
+    if (!ST.toestelBasisNodig(k.venster.staat().toestel, { klok: nu(), telefoon }).nodig) return uit('niet', 'tijd');
+    let u;
+    try { u = await maakBasis(); } catch (e) { await poging('mislukt', 'fout'); throw e; }
+    if (VERKEER_POGING.includes(u.uitkomst) && !await poging(u.uitkomst, u.reden)) return uit('baas', '');
+    return u;
+  });
   /* Herstel op verzoek: als het toestel niet te lezen is (het venster kon het niet laden), of als het toestel er
      zelf om vraagt (dan met `toch` na de rem). Is er niets te herstellen: 'niets'. */
   const herstelRonde = (toch) => inDeRij('herstel', async () => {
@@ -7392,7 +7411,7 @@ function verkeerMaak(keuze) {
   /* De app zegt het als het toestel zijn correctie zelf op 0 zette (correctieOm): de meting is dan niet vers meer. */
   const nietVers = () => { s.meting = null; };
   const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers(), wijzer: s.wijzer });
-  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, verstuurNu, klaarzetten, nietVers, staat });
+  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, basisAlsNodig, verstuurNu, klaarzetten, nietVers, staat });
 }
 /* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
    verborgen, verbonden, aangemeld); het ritme beslist. keuze: { verkeer, nu, wekker, zichtbaar, online, mobiel,
@@ -7403,7 +7422,7 @@ function verkeerRitme(keuze) {
   const k = keuze || {}, v = k.verkeer || {}, nu = k.nu || (() => Date.now()), functie = (x) => typeof x === 'function';
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
   const zichtbaar = k.zichtbaar || (() => true), online = k.online || (() => true), mobiel = k.mobiel || (() => false);
-  const compleet = [v.ophaalRonde, v.verstuurRonde, v.herstelRonde, v.verstuurNu, v.klaarzetten, nu, wekker, zichtbaar, online, mobiel].every(functie);
+  const compleet = [v.ophaalRonde, v.verstuurRonde, v.herstelRonde, v.basisAlsNodig, v.verstuurNu, v.klaarzetten, nu, wekker, zichtbaar, online, mobiel].every(functie);
   if (!compleet || (k.meld !== undefined && !functie(k.meld))) throw new Error('syncverkeer: verkeerRitme vraagt { verkeer } van verkeerMaak');
   const NOOIT = Infinity;
   /* fout: per soort ronde (o ophalen, v versturen) hoe vaak hij achter elkaar mislukte en tot wanneer er gewacht wordt. */
@@ -7470,6 +7489,14 @@ function verkeerRitme(keuze) {
     else if (r.reden === 'wijzer') r.stil = 'wijzer';
     else wachtLanger(f);
   }
+  /* Na de vraag of er een basis moet komen (BL2): de schermen merken er niets van. Is hij gemaakt, dan gaat de
+     wijzer meteen weg, zodat de anderen hem zien. */
+  function naBasis(b) {
+    if (Number.isFinite(b.wachtTot)) r.wachtTot = Math.max(r.wachtTot, b.wachtTot);
+    if (b.uitkomst === 'gemaakt') { erIsWerk(); r.verder = true; }
+    else if (b.uitkomst === 'baas') r.gestopt = 'baas';
+    else if (b.uitkomst === 'mislukt' && b.reden === 'toegang') r.gestopt = 'toegang';
+  }
   const mislukt = () => ({ uitkomst: 'fout', reden: '', wachtTot: 0 });
   /* Na een mislukte ronde: de volgende wachttijd uit de rij, en één verder. */
   const wachtLanger = (f) => { f.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(f.keer, VERKEER_OPNIEUW_MS.length - 1)]; f.keer++; };
@@ -7504,8 +7531,11 @@ function verkeerRitme(keuze) {
       }
       if (ophaalOp() <= nu()) {
         r.wilOphalen = false; r.ophaal = nu(); meld();
-        na(await vraag(v.ophaalRonde), false);
+        const o = await vraag(v.ophaalRonde);
+        na(o, false);
+        if (o.werk === true) erIsWerk();
         await zetKlaar();
+        if (o.uitkomst === 'klaar' && kan()) naBasis(await vraag(() => v.basisAlsNodig(mobiel() === true)));
       }
       if (verstuurOp() <= nu() || (meteen && magMeteen())) {
         const tikken = r.tikken;

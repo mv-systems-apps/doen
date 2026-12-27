@@ -3781,3 +3781,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   alle gedraaid en gevangen.
 - Nog niet: het verkeer roept `basisRonde` aan als het nodig is, en begint vanaf de basis bij meer dan 300
   bestanden achterstand (deel 2); de twee feiten voor het scherm (deel 3).
+
+## 18lm — stap 5c-3, tweede deel a: een basis maken als het tijd is (27 dec; regeltabel 7.05, hoofdstuk BL)
+
+- Het verkeer kreeg `basisAlsNodig(telefoon)`: vraagt het toestel of het tijd is (BK8); zo niet, dan gaat er
+  geen verzoek uit. Zo ja, dan maakt het de basis (BI) en hoort het toestel hoe het afliep (verloren, niet,
+  mislukt, ook als het maken met een fout eindigde), zodat er hooguit één poging per dag komt.
+- Het ritme vraagt het direct na elke ophaalronde die klaar gaf, alleen als de app te zien is. Is de basis
+  gemaakt, dan volgt meteen een verstuurronde, zodat de wijzer hem noemt. De schermen merken er niets van.
+- Erbij gevonden met de dagproef van het ritme: een toestel dat de basis van een ander aannam of gelijk vond,
+  moest zijn wijzer bijwerken, maar het ritme wist niet dat er werk was (pas bij de volgende wijziging of bij
+  terugkomen). De ophaalronde zegt nu `werk` erbij en het ritme stuurt dan (BL3).
+- Vereenvoudigd na een mutant: bij `gemaakt` hoeft het verkeer geen poging te melden; het toestel weet het al.
+- Tests: verkeer 39 (twee nieuwe controles, de dagproef opnieuw vastgelegd: er wordt daar nu echt een basis
+  gemaakt). Mutanten: 39 nieuw, 13 bijgewerkt; alle gedraaid en gevangen.
+- Bekend en zo gelaten: na één mislukte poging (bijvoorbeeld het netwerk viel weg bij de kop) komt de volgende
+  pas na de wachttijd (laptop een dag, telefoon drie). De stukken die er al stonden worden dan niet opnieuw
+  gestuurd.
+- Nog niet: beginnen vanaf de basis bij meer dan 300 bestanden achterstand (deel 2b); de feiten voor het
+  scherm (deel 3). De nieuwe sync is nog niet aan de app gekoppeld.
