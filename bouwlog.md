@@ -3946,3 +3946,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   stukmaken (een stuk wordt weggehaald op het moment dat een ander het hergebruikt). Als keuze 2 van 5d in
   onedrive-deel6.md gezet. Besloten: A, de stukken blijven staan (hooguit ongeveer 85 MB per jaar; meten bij het
   schaduwdraaien). Daarmee is deel 3 van 5d af.
+
+## 18lx — stap 5d is af (27 dec)
+
+- Keuze 3 besloten: opruimen met één toestel wordt niet gebouwd (de regel van veertien dagen vervalt). Er wordt
+  alleen opgeruimd wat door twee toestellen gedragen wordt; met één toestel blijven de kleine logbestanden staan.
+- Voor het schaduwdraaien: tellen hoeveel er dubbel wordt weggehaald (404), hoeveel ruimte de stukken van bases
+  innemen, en hoeveel briefjes van oude nummers er blijven staan.
