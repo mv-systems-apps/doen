@@ -3840,3 +3840,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   een basis gelijk bevonden is of het toestel zelf weer een basis maakt; een tweede venster toont de feiten van
   het moment van laden.
 - Hiermee is 5c-3 af. Volgt: 5d (opruimen).
+
+## 18lp — 5c-3 gepusht op de branch; het ontwerp van 5d (27 dec)
+
+- De branch sync-logboeken staat op 20b43e5 (versie 135296B-007), na de volledige reeks: schermtests 2205, sync
+  345, opslag 64, schil 20, verkeer 40, app 293.
+- Het ontwerp van 5d (opruimen) staat in onedrive-deel6.md. Besloten: rustig aan (hooguit 50 per keer en 100 per
+  dag per toestel), zodat de mail van OneDrive over veel verwijderde bestanden niet komt.
