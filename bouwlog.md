@@ -4005,3 +4005,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   basis begon en daarna met de app open weer achterraakt voorbij het opruimen, leest pas verder na herladen.
 - Tests: verkeer 45 (één nieuwe controle), opslag 65 (één vervallen, het gat zit niet meer in de kern). Mutanten van dit
   deel vernieuwd, gedraaid en gevangen.
+
+## 18mb — review 41 B3: een tik tijdens het opslaan van een nieuw begin (27 dec; regeltabel 7.30, hoofdstuk BT)
+
+- Wat je doet terwijl het toestel opnieuw begint, ging naar het oude toestel en verdween. Nu niet meer: het venster
+  onthoudt het, laat het meteen zien en doet het daarna op het nieuwe toestel, vóór de schermen dat zien. Lukt het nieuwe
+  begin niet, dan gaat het gewoon in de rij van het oude. Neemt het nieuwe toestel iets niet aan, dan meldt het
+  venster `geweigerd` met het aantal (stap D moet daar iets mee doen).
+- Dezelfde fout zat in het weggooien uit opzij: meer dan één tik tijdens dat weggooien kon verdwijnen. Ook opgelost.
+- De proef van de reviewer (p8): bij alle 20 momenten blijft de tik (was 1 van 20). Willekeurig met een tik in elke ronde:
+  gewoon gebruik 0 van 250 mis; met schade, gewiste en teruggezette opslag 1 van 250 (was 31 van 150).
+- De zaden 9172 en 5048 (niet verklaard in de review) gaan nu goed. Ernaast 400 runs met valse 404's: 2 mis.
+- Alle drie de missers zijn hetzelfde bekende geval: het logbestand kwam aan en de opslag van dat toestel werd gewist
+  vóór zijn wijzer weg was. Dat bestond al vóór 5c en blijft zo.
+- Tests: schil 21 (één nieuwe controle). Mutanten: 16 nieuw, 15 bijgewerkt, één vervallen; gedraaid en gevangen.

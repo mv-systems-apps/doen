@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Ne9fRFrhwLaa7jyjhu9e9b5WRgYmukyD7DVbXvwPgTE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-oNZkNrERHj9quIxjpIYX8Gntfw/5Gt8h5HlOk9ZhWvc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-00C</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-00D</div>
   </section>
 </main>
 
@@ -6628,7 +6628,8 @@ function schilIsBaas(kenmerk) {
 /* Eén venster. keuze: { profiel, meld, kenmerk, straks, zichtbaar }. meld(wat, aantal) vertelt de schermen wat er
    gebeurde: 'geladen', 'ververst', 'overgenomen' (een ander venster is de baas; aantal: hoeveel opdrachten
    daardoor niet bewaard zijn), 'nietBewaard', 'bewaard', 'staat' (het toestel is niet te lezen), 'versie' (een
-   nieuwere versie van de app heeft de opslag veranderd: herladen). kenmerk() geeft bij elk laden een nieuw,
+   nieuwere versie van de app heeft de opslag veranderd: herladen), 'hersteld', 'rem', 'geweigerd' (aantal: hoeveel
+   handelingen tijdens een herstel het nieuwe toestel niet aannam). kenmerk() geeft bij elk laden een nieuw,
    uniek kenmerk; straks(f, ms) is de wekker; zichtbaar() zegt of het venster te zien is, vooraan() of erin gewerkt
    wordt (de focus): alleen dan probeert een mislukte overname het vanzelf opnieuw. */
 function schilVenster(keuze) {
@@ -6637,15 +6638,18 @@ function schilVenster(keuze) {
   let kanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel(SCHIL_DB) : null;
   const v = { toestel: null, baas: false, kenmerk: '', rij: [], bezig: false, gestoord: false, wekker: false, wachters: [], komt: null, nietTeLezen: false };
   v.sein = 0; v.lezing = 0; v.opnieuw = [];
+  /* Loopt er een herstel, dan staat hier wat er intussen gedaan is, als { f, schrijf } (BT); anders null. */
+  v.tijdens = null;
+  const teSchrijven = () => v.rij.length + (v.tijdens ? v.tijdens.length : 0);
   /* Een melding of een seintje dat gooit, mag het bewaren nooit raken. */
   const meld = (wat, aantal) => { try { if (k.meld) k.meld(wat, aantal); } catch (e) { /* zie hierboven */ } };
   const sein = () => { try { if (kanaal) kanaal.postMessage(Synctoestel.toestelStaat(v.toestel).beurt); } catch (e) { /* zie hierboven */ } };
-  const klaar = () => { if (!v.rij.length || !v.baas) { const w = v.wachters; v.wachters = []; for (const f of w) f(v.baas); } };
+  const klaar = () => { if (!teSchrijven() || !v.baas) { const w = v.wachters; v.wachters = []; for (const f of w) f(v.baas); } };
   /* Dit venster is de baas niet meer: wat nog in de rij stond, is niet bewaard en wordt het ook niet meer. */
   const verloren = () => {
     if (!v.baas) return;
-    const aantal = v.rij.length;
-    v.baas = false; v.rij = []; v.gestoord = false;
+    const aantal = teSchrijven();
+    v.baas = false; v.rij = []; v.tijdens = v.tijdens && []; v.gestoord = false;
     meld('overgenomen', aantal);
     klaar();
   };
@@ -6697,6 +6701,19 @@ function schilVenster(keuze) {
     })();
     return v.komt;
   }
+  /* Na een herstel: wat er intussen gedaan is alsnog doen (BT). Is er een nieuw toestel, dan daarop, nog vóór de schermen
+     het zien; anders gaat het gewoon in de rij van het oude. Geeft hoeveel het nieuwe toestel weigerde. */
+  function haalIn(nieuw) {
+    const rij = v.tijdens || [];
+    let geweigerd = 0;
+    v.tijdens = null;
+    for (const r of rij) {
+      if (!nieuw) { if (r.schrijf) v.rij.push(r.schrijf); continue; }
+      try { voer(r.f); } catch (e) { geweigerd++; }
+    }
+    pomp();
+    return geweigerd;
+  }
   /* Herstel (AR17): het toestel begint opnieuw onder een nieuwe id en neemt zijn onverstuurde werk mee; dit venster
      wordt de baas. keuze: { profiel, klok, toch, zonderVerzegeld, gezien } (zie schilHerstel). Geeft { toestel, reden, opzij }:
      of het gelukt is, anders waarom niet ('rem', 'bezig': er loopt een overname of er wacht nog schrijfwerk,
@@ -6706,17 +6723,20 @@ function schilVenster(keuze) {
     if (!Number.isSafeInteger(h.klok) || h.klok < 0) throw new Error('syncschil: herstel vraagt { profiel, klok }');
     if (v.komt || v.rij.length) return Promise.resolve(nee('bezig'));
     let uit = nee('opslag');
+    v.tijdens = [];
     v.komt = (async () => {
       try {
         const eigen = kenmerk(), laad = (inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: h.profiel, venster: eigen, herstel: true, klok: h.klok, basis: h.basis || null });
         const u = await schilHerstel(laad, { klok: h.klok, toch: h.toch === true, zonderVerzegeld: h.zonderVerzegeld || null, gezien: h.gezien || null });
         if (!u.toestel) { uit = nee(u.reden); if (u.reden === 'rem') meld('rem'); return false; }
         Object.assign(v, { toestel: u.toestel, kenmerk: eigen, baas: true, rij: [], nietTeLezen: false });
+        const geweigerd = haalIn(true);
         hersteld();
         sein(); meld('hersteld', u.opzij.length);
+        if (geweigerd) meld('geweigerd', geweigerd);
         uit = Object.freeze({ toestel: true, reden: '', opzij: u.opzij.length });
         return true;
-      } catch (e) { storing(e, weerNaarVoren); } finally { v.komt = null; }
+      } catch (e) { storing(e, weerNaarVoren); } finally { v.komt = null; if (v.tijdens) haalIn(false); }
       return false;
     })();
     return v.komt.then(() => uit);
@@ -6724,18 +6744,30 @@ function schilVenster(keuze) {
   /* Eén ding uit opzij weggooien (de gebruiker heeft het bekeken). Het toestel telt wat er opzij staat bij het
      laden; daarom wordt het daarna opnieuw geladen. Geeft of het gelukt is. */
   async function gooiWeg(sleutel) {
-    if (v.komt || !await bewaard()) return false;
+    if (v.komt) return false;
     let ok = false;
     try { ok = await schilOpzijWeg(v.kenmerk, sleutel); } catch (e) { storing(e, weerNaarVoren); return false; }
     if (!ok) { verloren(); return false; }
+    if (!await bewaard()) return false; // wat er tijdens het weggooien getikt is
     v.baas = false;
     return naarVoren();
   }
-  /* Een handeling van de baas: f(toestel) is een functie van Synctoestel en geeft { schrijf, ... }. */
-  function doe(f) {
-    if (!v.baas) throw new Error('syncschil: dit venster is de baas niet');
+  function voer(f) {
     const u = f(v.toestel);
     if (u.schrijf) v.rij.push(u.schrijf);
+    return u;
+  }
+  /* Een handeling van de baas: f(toestel) is een functie van Synctoestel en geeft { schrijf, ... }. Loopt er een herstel,
+     dan ziet het oude toestel hem meteen (het scherm klopt) en komt hij daarna op het nieuwe: f wordt dan nog eens
+     aangeroepen (BT). */
+  function doe(f) {
+    if (!v.baas) throw new Error('syncschil: dit venster is de baas niet');
+    if (v.tijdens) {
+      const u = f(v.toestel);
+      v.tijdens.push({ f, schrijf: u.schrijf });
+      return u;
+    }
+    const u = voer(f);
     pomp();
     return u;
   }
@@ -6743,6 +6775,7 @@ function schilVenster(keuze) {
   /* Samenstellen voor OneDrive: geeft { bestand, reden } pas als het bestand op het toestel staat. Is het venster
      de baas niet (meer), dan geen bestand, met reden 'overgenomen'. */
   async function stelSamen(tijdOneDrive) {
+    if (v.tijdens) await v.komt; // het bestand hoort bij het toestel van na het herstel
     if (!v.baas) return Object.freeze({ bestand: null, reden: 'overgenomen' });
     const u = doe((t) => Synctoestel.toestelSamenstel(t, tijdOneDrive));
     return (await bewaard()) ? Object.freeze({ bestand: u.bestand, reden: u.reden }) : Object.freeze({ bestand: null, reden: 'overgenomen' });
@@ -6765,7 +6798,7 @@ function schilVenster(keuze) {
     straks(() => { if (nr === v.sein && zichtbaar()) ververs().catch(() => {}); }, SCHIL_VERVERS_MS);
   };
   return Object.freeze({ naarVoren, doe, ververs, bewaard, stelSamen, herstel, gooiWeg, lees: () => schilLees(false),
-    staat: () => Object.freeze({ baas: v.baas, gestoord: v.gestoord, teSchrijven: v.rij.length, toestel: v.toestel, nietTeLezen: v.nietTeLezen }),
+    staat: () => Object.freeze({ baas: v.baas, gestoord: v.gestoord, teSchrijven: teSchrijven(), toestel: v.toestel, nietTeLezen: v.nietTeLezen }),
     sluit: () => { if (kanaal) { kanaal.onmessage = null; kanaal.close(); kanaal = null; } } });
 }
 return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilHerstel, schilVenster });
