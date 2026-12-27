@@ -2446,7 +2446,10 @@ function toestelOpgehaald(toestel, binnen) {
         continue;
       }
       if (eigenOudNu === null) eigenNu.basisGezien = Math.max(eigenNu.basisGezien, uitRuw(w.ruw, 'b')); /* 7.14: eigenOud leest niet: basisAnderC verandert door geen enkele wijzer */
-      else if (!eigenOudNu.includes(w.profiel)) { eigenNu.basisGezien = Math.max(eigenNu.basisGezien, uitRuw(w.ruw, 'b')); eigenNu.basisAnderC = Math.max(eigenNu.basisAnderC, uitRuw(w.ruw, 'c')); } // BF6; BO3 (7.13): de wijzer van een vroegere eigen id telt niet als een ander
+      else if (!eigenOudNu.includes(w.profiel)) { eigenNu.basisGezien = Math.max(eigenNu.basisGezien, uitRuw(w.ruw, 'b'));
+        // BO3 (7.16) een ander moet leven: c telt alleen als dit toestel van dat profiel al een paar had met een eTag die niet leeg is
+        // en anders dan die van deze wijzer. RAAD 464: het paar zoals het voor deze aanroep was (een eerdere wijzer in dezelfde aanroep telt niet)
+        const had = toestel.gelezen.get(w.profiel); if (had !== undefined && isTekst(had.etag) && had.etag !== '' && had.etag !== w.etag) eigenNu.basisAnderC = Math.max(eigenNu.basisAnderC, uitRuw(w.ruw, 'c')); } // BF6; BO3 (7.13): de wijzer van een vroegere eigen id telt niet als een ander
       const g = van(w.profiel); g.tot = Math.max(w.ruw.nr, g.nr); g.etag = w.etag; // de laatste wijzer telt (versie 6.38): tot mag zakken, nooit onder nr
     }
     // de bestanden, per profiel oplopend, aaneengesloten vanaf het eerste nr na gelezen

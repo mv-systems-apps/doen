@@ -3893,3 +3893,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   ook tegen de referentie. Hij zet nu de winnaar vooraan. Acht keer achter elkaar groen. De code is niet veranderd.
 - Mijn fout erbij: de vastlegging 3628b4b is gedaan terwijl deze test in die ronde rood was (ik keek niet naar de
   uitslag vóór het vastleggen). Er is niets gepusht.
+
+## 18lu — stap 5d, eerste deel: een ander moet leven (27 dec; regeltabel 7.16, BO3)
+
+- De nabouwer vond nog één weg: wie de opslag van de browser wist of de app opnieuw installeert, begint als een nieuw
+  toestel, en de wijzer van zijn vorige leven telde dan als "een ander toestel". Daar helpt de lijst van vroegere
+  eigen ids niet tegen (die is dan ook weg).
+- Nu telt wat een ander zegt alleen als zijn wijzer veranderd is sinds dit toestel hem eerder las. Een wijzer van
+  een vorig leven verandert nooit meer; die van een toestel dat in gebruik is wel. De prijs: de eerste keer dat een
+  toestel een wijzer ziet (ook na een herstel) telt nog niet; bij de volgende verandering wel.
+- Genoteerd, niets aan gedaan: het nr van een kop moet altijd dezelfde kop aanwijzen (koppen worden daarom nooit
+  opgeruimd of opnieuw genummerd); en na opruimen merkt een toestel met een teruggezette oude opslag alleen nog aan
+  zijn wijzer dat het achterloopt, niet meer aan het bestand dat er al staat.
+- Tests: opslag 65, verkeer 40 (verwachtingen bijgewerkt waar een wijzer bij de eerste lezing telde). Mutanten: 3
+  nieuw; gedraaid en gevangen.

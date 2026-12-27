@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-i9/EbgZKdd4CWBuPj9dEwA+I5U1FN3gFjGlNAQ7clMs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-cmYNyeddZjbwul8VxCYnVrkrkW3xvvI5QVfRbD5CKso='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6214,7 +6214,10 @@ function toestelOpgehaald(toestel, binnen) {
     /* Wat een ander van de basis weet (BF6); de wijzer van een vroegere eigen id is geen ander (BO3). */
     const basis = vroeger.has(w.profiel) ? { b: 0, c: 0 } : toestelWijzerBasis(w);
     toestelZetStaat(t, zetEigen, 'basisGezien', Math.max(t.staat.basisGezien, basis.b));
-    if (eigenOud) toestelZetStaat(t, zetEigen, 'basisAnderC', Math.max(t.staat.basisAnderC, basis.c));
+    /* Een ander staat pas ergens voor in als zijn wijzer veranderde sinds dit toestel hem eerder las: zo telt de
+       wijzer van een vorig leven van dit toestel (opslag gewist, opnieuw begonnen) nooit, want die verandert niet meer. */
+    const eerder = t.gelezen.get(w.profiel), leeft = !!eerder && eerder.etag !== '' && eerder.etag !== w.etag;
+    if (eigenOud && leeft) toestelZetStaat(t, zetEigen, 'basisAnderC', Math.max(t.staat.basisAnderC, basis.c));
     nieuw.set(w.profiel, { nr: g.nr, tot: Math.max(nr, g.nr), etag: w.etag }); // de laatste wijzer telt: tot mag zakken, niet onder gelezen
   }
   for (const b of binnen.bestanden) {
