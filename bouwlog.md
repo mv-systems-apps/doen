@@ -3847,3 +3847,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   345, opslag 64, schil 20, verkeer 40, app 293.
 - Het ontwerp van 5d (opruimen) staat in onedrive-deel6.md. Besloten: rustig aan (hooguit 50 per keer en 100 per
   dag per toestel), zodat de mail van OneDrive over veel verwijderde bestanden niet komt.
+
+## 18lq — proefpagina deel D (27 dec)
+
+- proefd.html: meet waar het opruimen op leunt. D1: weghalen (het antwoord, ook de tweede keer; daarna lezen, de
+  lijst, de oude link, op nummer). D2: de lijst van een map met de datum van aanmaken, vergeleken met de kenmerken.
+  D3: precies vijftig bestanden maken en weghalen, zes tegelijk, met de tijd. Alleen in proef2/d/.
+- Gedraaid tegen een nagebootste OneDrive (proef2d-rooktest.cjs in de ontwerpmap) in vier soorten: gewoon, een
+  lijst zonder datum, weghalen dat niets weghaalt, en een verlopen aanmelding (stopt na 8 verzoeken).
