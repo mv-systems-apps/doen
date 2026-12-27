@@ -391,6 +391,7 @@ function verkeerMaak(keuze) {
   const ID_GELDIG = /^[a-z1-9][a-z0-9]{7}$/;
   let tochOnthouden = false;
   let startMislukt = false; // BM2 (7.06): deze module probeerde het begin vanaf de basis al eens zonder succes
+  let gatOnthouden = false; // BQ2 (7.21): een antwoord van toestelOpgehaald zei gat; geldt in een volgende ophaalronde als start
   let startWacht = 0; // BM2 (7.09): het aantal pogingen dat op wachten eindigde; na de derde probeert de module het niet meer
   // BM2: met alleenBasis wordt er niet hersteld als er geen basis is ('geenbasis') of als het toestel basis zegt ('basis')
   async function herstelstap(toch, wachten, alleenBasis) {
@@ -611,9 +612,11 @@ function verkeerMaak(keuze) {
     // RAAD 455: na een mislukte poging
     // gaat de ronde verder met het plan dat ze al had (op het toestel is niets veranderd). 7.09: gooit de stap een fout,
     // dan probeert de module het niet meer en gaat de fout door (de ronde wordt afgewezen; de volgende ronde leest gewoon).
-    if (plan.start === true && wijzers.length === gelezenWijzers.length && !startMislukt) {
+    // BQ2 (7.23): een onthouden gat geldt hier als start van het plan; het blijft staan (de teller van BM2 houdt het bij drie pogingen).
+    // RAAD 474: na een gelukt begin is het gat weg (anders zou de volgende ronde opnieuw beginnen)
+    if ((plan.start === true || gatOnthouden) && wijzers.length === gelezenWijzers.length && !startMislukt) {
       let e; try { e = await herstelstap(false, wachten, true); } catch (f) { startMislukt = true; throw f; }
-      if (e === null) return eind('verder');
+      if (e === null) { gatOnthouden = false; return eind('verder'); }
       if (wachten()) { startWacht++; if (startWacht >= 3) startMislukt = true; return eind('wacht'); } // 7.09: hooguit drie pogingen per module
       startMislukt = true; reden = ''; // 7.09: ook als dit venster de baas niet meer is; dat merkt de ronde daarna vanzelf
     }
@@ -622,7 +625,7 @@ function verkeerMaak(keuze) {
     if (wijzers.length !== gelezenWijzers.length) { const st = plekNu();
       if (st.stand === 'lezen' && plan.bestanden.length === 0) { /* 6.96: alleen als het plan van dat moment geen enkel bestand noemt */ if ((await doeBewaard(t => toestel.toestelBasisUitkomst(t, { nr: st.nr, uitkomst: 'overslaan' }))) === MISLUKT) return eind('baas');
         plan = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers); if (!isObject(plan) || !Array.isArray(plan.bestanden)) return eind('afgebroken'); } }
-    const gestopt = new Set(); let eerste = true;
+    const gestopt = new Set(); let eerste = true, gatNu = false;
     const pasToe = async bestanden => { // geeft false als de ronde met baas eindigt
       const w = eerste ? wijzers : [];
       if (w.length === 0 && bestanden.length === 0) return true;
@@ -631,6 +634,14 @@ function verkeerMaak(keuze) {
       try { u = await venster.doe(t => toestel.toestelOpgehaald(t, { wijzers: w, bestanden })); } catch (e) { return false; }
       let ok = false; try { ok = (await venster.bewaard()) === true; } catch (e) { ok = false; } // RAAD 316: een bewaard() die mislukt telt als onwaar
       if (!ok) return false;
+      // BQ2 (7.23): noemt het antwoord bestanden in gat, dan leest het verkeer elk daarvan direct nog één keer; staat er dan nog
+      // minstens één niet (404), dan is er een gat (een mislukt verzoek of een bestand dat er toch staat telt niet).
+      // RAAD 475: mag de module niet meer beginnen, dan wordt er ook niet opnieuw gelezen. RAAD 473: het gat is onthouden vanaf
+      // hier, ook als de ronde daarna eerder eindigt (baas, wacht, afgebroken)
+      if (isObject(u) && Array.isArray(u.gat) && u.gat.length > 0 && !startMislukt) {
+        const nogEens = await tegelijk(u.gat.filter(b => isObject(b) && isTekst(b.profiel) && ID_GELDIG.test(b.profiel) && Number.isSafeInteger(b.nr) && b.nr >= 1).map(b => () => leesBestand(b)), TEGELIJK);
+        if (nogEens.some(r => r !== MISLUKT && r.bestand === null)) { gatNu = true; gatOnthouden = true; }
+      }
       if (isObject(u) && Array.isArray(u.gemeld)) for (const g of u.gemeld) { gemeld.push(g); if (g && g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
       return true;
     };
@@ -643,6 +654,8 @@ function verkeerMaak(keuze) {
       { const e = await vergelijk(); if (e !== '') return eind(e); } // BH6: na elke toegepaste portie, vóór de volgende
       if (mis >= 0) return eind(wachten() ? 'wacht' : 'afgebroken');
     }
+    // BQ2 (7.21): een antwoord zei gat en de module mag nog beginnen: na alle porties verder (ook als er iets gemeld is)
+    if (gatNu && !startMislukt) return eind('verder');
     // stap 6 (6.68): er waren bestanden, er is niets gemeld en het toestel vraagt er nu nog meer: verder
     if (gemeld.length === 0) {
       const plan3 = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, []);

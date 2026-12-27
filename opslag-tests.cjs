@@ -1496,6 +1496,27 @@ controle('het plan zegt hoe ver het toestel achterloopt en of beginnen vanaf de 
   return gelijk(uit.join(' | '), 'geen basis: - achter 500 start false haalt 200 | 301 achter, 300 over: lezen achter 301 start true haalt 1 | 300 achter: lezen achter 300 start false haalt 1 | 301 over: lezen achter 602 start false haalt 200 | 300 over: lezen achter 602 start true haalt 200 | al een eind gelezen: lezen achter 352 start true haalt 52 | derde buiten de snede, 301: lezen achter 602 start false haalt 200 | derde buiten de snede, 300: lezen achter 601 start true haalt 200 | derde in de snede: lezen achter 602 start true haalt 200 | de snede belooft meer dan de wijzer: lezen achter 700 start false haalt 100 | op de snede: hier achter 495 start false haalt 200 | voorbij de snede: voorbij achter 491 start false haalt 200 | de wijzer van deze ronde telt: lezen achter 400 start true haalt 150 | de wijzer van deze ronde, lager: lezen achter 200 start false haalt 5');
 });
 
+/* == Een logbestand dat is opgeruimd (BQ) == */
+controle('een opgeruimd logbestand (BQ): kan een bestand niet terwijl de basis waar het toestel naartoe leest het dekt, dan zegt het antwoord van het ophalen dat er een gat is; ligt het bestand voorbij de snede, staat er geen vergelijking open of mist er niets, dan niet', () => {
+  const uit = [], proef = (naam, mist, snede) => {
+    const x = tweeOpEenDrive(), a = x.a, b = x.b, d = x.wa.drive; for (let i = 1; i <= 4; i++) { a.tik([nieuw('ac' + i)]); stuurAlles(a); } a.indeel(); const k1 = SK.basisKopLees(basisVan(a, null).kop).kop;
+    const c = derde(x, P3); c.tik([nieuw('cca')]); stuurAlles(c); x.wb.gelezen.set(P3, { nr: 1, tot: 1, etag: 'e' }); b.open();
+    if (mist > 0) d.logs.get(P1)[mist - 1] = null; else if (mist < 0) d.kapot.add(P1 + '/' + (-mist));
+    const u = snede ? kopVan(b, { kop: Object.assign({}, k1, { snede }), hash: 'c'.repeat(64) }) : { stand: '-' };
+    b.ronde(); const eerste = b.laatste; b.ronde();
+    uit.push(naam + ': ' + u.stand + ' gelezen ' + (x.wb.gelezen.get(P1) || { nr: 0 }).nr + ' gat ' + eerste.gat.map((g) => g.profiel.slice(0, 1) + g.nr).join() + ' gemeld ' + eerste.gemeld.map((g) => g.reden + g.nr).join() + ' daarna ' + standVan(b) + ' gat ' + b.laatste.gat.map((g) => g.profiel.slice(0, 1) + g.nr).join() + (Object.isFrozen(eerste) && Object.isFrozen(eerste.gat) ? '' : ' LOS')); };
+  proef('bestand 2 mist, de snede dekt het precies', 2, [[P1, 2], [P3, 1]]);
+  proef('bestand 2 mist, de snede dekt meer', 2, [[P1, 4], [P3, 1]]);
+  proef('bestand 1 mist: geen vordering, de vergelijking vervalt', 1, [[P1, 4], [P3, 1]]);
+  proef('bestand 3 mist, voorbij de snede terwijl het toestel leest', 3, [[P1, 2], [P3, 5]]);
+  proef('bestand 2 mist, geen basis', 2, null);
+  proef('bestand 1 mist, de snede noemt het profiel niet', 1, [[P3, 5]]);
+  proef('niets mist', 0, [[P1, 4], [P3, 1]]);
+  /* Een bestand dat er staat maar niet leest (de hash klopt niet) is geen gat. */
+  proef('bestand 2 is kapot', -2, [[P1, 4], [P3, 1]]);
+  return gelijk(uit.join(' | '), 'bestand 2 mist, de snede dekt het precies: lezen gelezen 1 gat a2 gemeld ontbreekt2 daarna geen1 gat a2 | bestand 2 mist, de snede dekt meer: lezen gelezen 1 gat a2 gemeld ontbreekt2 daarna geen1 gat a2 | bestand 1 mist: geen vordering, de vergelijking vervalt: lezen gelezen 0 gat a1 gemeld ontbreekt1 daarna geen1 gat  | bestand 3 mist, voorbij de snede terwijl het toestel leest: lezen gelezen 2 gat  gemeld  daarna geen1 gat  | bestand 2 mist, geen basis: - gelezen 1 gat  gemeld ontbreekt2 daarna geen0 gat  | bestand 1 mist, de snede noemt het profiel niet: lezen gelezen 0 gat  gemeld ontbreekt1 daarna geen1 gat  | niets mist: lezen gelezen 4 gat  gemeld  daarna geen1 gat  | bestand 2 is kapot: lezen gelezen 1 gat  gemeld hash2 daarna geen1 gat ');
+});
+
 /* == Twee feiten voor het scherm (BN) == */
 controle('de twee feiten voor het scherm (BN): de toestellen verschillen als twee bases achter elkaar anders waren of de controle twee pogingen achter elkaar iets vond; één keer is geen melding en gelijk wist beide tellers; een basis maken lukt niet als er een reeks mislukte pogingen loopt waarvan de laatste zeven dagen of meer na de eerste was; één mislukking en dan een week dicht is geen melding', () => {
   const x = tweeOpEenDrive(), a = x.a, uit = [], D7 = 7 * 86400000, T0 = 1767312000000;

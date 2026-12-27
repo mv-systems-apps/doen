@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-KAwG4Sc1jFELtsNcYQ1FkUx5ptC8nCNnL6CwFMTZBS8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-tyGi/WD297i4OwiruW9HFslcodzh7XQE4ia8FTpomRY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-00A</div>
   </section>
 </main>
 
@@ -6201,7 +6201,8 @@ function toestelOpgehaald(toestel, binnen) {
   const t = toestelVan(toestel, true), gemeld = [], nieuw = new Map(), perProfiel = new Map();
   if (!toestelObject(binnen) || !Array.isArray(binnen.wijzers) || !Array.isArray(binnen.bestanden)) toestelFout('ophalen vraagt { wijzers, bestanden }');
   const stand = (profiel) => nieuw.get(profiel) || t.gelezen.get(profiel) || { nr: 0, tot: 0, etag: '' };
-  const zetEigen = [], plekVoor = toestelBasisPlek(t).plek;
+  const zetEigen = [], basisVoor = toestelBasisPlek(t), plekVoor = basisVoor.plek;
+  const gat = []; // de bestanden die er niet staan terwijl de basis waar het toestel naartoe leest ze dekt (BQ1)
   /* Niets loopt vast (BG8): de schil had al moeten vergelijken; een ronde later leest het toestel gewoon door. */
   if (plekVoor === 'hier' || plekVoor === 'voorbij') toestelZetStaat(t, zetEigen, 'basisSnede', '');
   let gevorderd = false;
@@ -6234,6 +6235,8 @@ function toestelOpgehaald(toestel, binnen) {
     while (nr < hoogste) {
       const b = rij.get(nr + 1) || { profiel, nr: nr + 1, bestand: null };
       const l = b.bestand === null || b.bestand === undefined ? null : SK.logbestandLees(b.bestand), reden = toestelBestandReden(b, l);
+      /* Alleen een bestand dat er niet staat: een bestand dat niet leest of om bijwerken vraagt is geen opgeruimd bestand. */
+      if (reden === 'ontbreekt' && nr + 1 <= (basisVoor.wil.get(profiel) || 0)) gat.push({ profiel, nr: nr + 1 });
       if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); break; }
       for (const h of l.hs) hs.push(h);
       nr++;
@@ -6252,7 +6255,7 @@ function toestelOpgehaald(toestel, binnen) {
   if (plekVoor === 'lezen' && !gevorderd) toestelZetStaat(t, zet, 'basisSnede', '');
   if (hs.length) toestelWachtlaag(t);
   gemeld.sort((a, b) => toestelTekstOrde(a.profiel, b.profiel) || a.nr - b.nr);
-  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), gemeld: toestelBevroren(gemeld) });
+  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), gemeld: toestelBevroren(gemeld), gat: toestelBevroren(gat) });
 }
 /* Verder onder een nieuwe id (AR16): de oude id wordt een ander profiel dat verder gelezen wordt, het bestand dat
    klaarstond wordt bestand 1 van de nieuwe id (de verwijzingen naar zijn eigen handelingen verhuizen mee), en de
@@ -6845,7 +6848,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0,
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0, gat: false,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -7133,7 +7136,7 @@ function verkeerMaak(keuze) {
     plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
     /* Een grote achterstand die de basis grotendeels wegneemt (BM): opnieuw beginnen vanaf die basis, langs de weg van
        het herstel. Lukt het niet, dan gewoon verder lezen, en niet opnieuw zolang de app open is. */
-    if (plan.start && s.startKeer < VERKEER_START_KEER && wijzers.length === gevraagd.length) {
+    if ((plan.start || s.gat) && s.startKeer < VERKEER_START_KEER && wijzers.length === gevraagd.length) {
       /* Elke poging telt, ook een die met een fout eindigt; alleen na wachten mag het nog eens (tot de grens). */
       const keer = ++s.startKeer;
       s.startKeer = VERKEER_START_KEER;
@@ -7150,10 +7153,13 @@ function verkeerMaak(keuze) {
       plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
     }
     const bestanden = plan.bestanden, gestopt = new Set();
+    let gat = false; // het toestel miste een bestand dat de basis dekt (BQ)
     const pasToe = async (binnen) => {
       const u = await meld((t) => ST.toestelOpgehaald(t, binnen));
       if (!u) return false;
       for (const g of u.gemeld) { gemeld.push(g); if (g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
+      /* Nog één keer kijken of het bestand er echt niet staat: een hapering van OneDrive is geen opgeruimd bestand. */
+      for (const g of Array.isArray(u.gat) ? u.gat : []) { const b = await leesBestand(g); if (b && (b.bestand === null || b.bestand === undefined)) gat = true; }
       return true;
     };
     let eerste = true;
@@ -7166,6 +7172,8 @@ function verkeerMaak(keuze) {
       eerste = false;
       if (stuk >= 0) return uit(nu() < s.wachtTot ? 'wacht' : 'afgebroken');
     }
+    /* Een bestand dat de basis dekt staat er niet meer (opgeruimd): de volgende ronde begint vanaf de basis (BQ2). */
+    if (gat && s.startKeer < VERKEER_START_KEER) { s.gat = true; return uit('verder'); }
     /* Het toestel vraagt per ronde een beperkt aantal bestanden. Is alles van deze ronde toegepast en wacht er nog
        meer, dan 'verder': meteen nog een ronde. Alleen als er niets gemeld is, zodat elke ronde echt opschiet. */
     const meer = bestanden.length > 0 && !gemeld.length && ST.toestelOphaalPlan(toestel(), lijst, []).bestanden.length > 0;

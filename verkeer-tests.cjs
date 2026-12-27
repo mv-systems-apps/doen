@@ -1251,6 +1251,29 @@ controle('opruimen, het ritme (BP5): na een ophaalronde die klaar gaf vraagt het
   return uit.join(' | ');
 }, 'gevraagd: O180 B180 R180 klaar false | verder en mislukt: O180 O182 O197 R197 | baas: O180 R180 baas | toegang: O180 R180 toegang | de rest: O180 R180 O360 R360 O540 R540 O720 R720 klaar  0 | wacht: O180 R180 O520 O700 O880 | de basis zei baas: O180 B180 | zonder de functie: geweigerd');
 
+/* == Een logbestand dat is opgeruimd (BQ) == */
+controle('een opgeruimd logbestand, het verkeer (BQ): een nieuw toestel dat maar een paar bestanden achterloopt terwijl de oudste zijn opgeruimd, merkt dat het eerste bestand er niet staat en begint de ronde erna vanaf de basis; daarna toont het hetzelfde als de anderen; zonder basis die het bestand dekt blijft het dat ene bestand vragen', async (V) => {
+  const uit = [];
+  { const x = await ruimKlaar(V, 5); await ruim(x.a); const h = await toestel(x.d, V, P3, 'h'), us = []; x.d.verzoeken.length = 0;
+    for (let i = 0; i < 5; i++) { const u = await h.verkeer.ophaalRonde(); us.push(u.uitkomst + (u.gemeld.length ? '[' + u.gemeld.map((g) => g.reden + g.nr).join() + ']' : '')); if (u.uitkomst === 'klaar' && i > 1) break; }
+    const v = x.d.verzoeken.splice(0); await x.a.ronde();
+    uit.push('opgeruimd: ' + us.join(' ') + ' stukken gehaald ' + v.filter((q) => q.indexOf('basis/stuk/') !== -1 && q.endsWith(':/download')).length + ' ' + (h.ST.toestelStaat(h.t()).profiel === P3 ? 'oude id' : 'nieuwe id') + ' zelfde ' + (h.ids() === x.a.ids()) + ' items ' + h.aantal()); }
+  /* De basis is niet te halen (een stuk mist): één poging, daarna leest het toestel gewoon en zegt de ronde niet meer "verder". */
+  { const x = await ruimKlaar(V, 5); await ruim(x.a); for (const q of Array.from(x.d.bestanden.keys())) if (q.startsWith('basis/stuk/')) x.d.bestanden.delete(q); const h = await toestel(x.d, V, P3, 'h'), us = [];
+    for (let i = 0; i < 5; i++) us.push((await h.verkeer.ophaalRonde()).uitkomst); uit.push('de basis is er niet: ' + us.join(' ') + ' ' + (h.ST.toestelStaat(h.t()).profiel === P3 ? 'oude id' : 'nieuwe id')); }
+  /* Een hapering: OneDrive zegt één keer dat het bestand er niet staat terwijl het er wel staat. Het verkeer kijkt nog eens en begint niet vanaf de basis. */
+  { const x = await ruimKlaar(V, 5), h = await toestel(x.d, V, P3, 'h'), us = []; let keer = 0; x.d.regels = [(pad) => (pad.indexOf('log/' + P1 + '/1.json') !== -1 && !pad.startsWith('DELETE') && keer++ === 0 ? x.d.antwoord(404, {}) : null)];
+    for (let i = 0; i < 4; i++) us.push((await h.verkeer.ophaalRonde()).uitkomst); x.d.regels = []; await x.a.ronde(); uit.push('een hapering: ' + us.join(' ') + ' ' + (h.ST.toestelStaat(h.t()).profiel === P3 ? 'oude id' : 'nieuwe id') + ' zelfde ' + (h.ids() === x.a.ids())); }
+  /* Het nog eens kijken mislukt (geen netwerk): dat telt niet als gat; het toestel begint nu niet vanaf de basis. */
+  { const x = await ruimKlaar(V, 5); await ruim(x.a); const h = await toestel(x.d, V, P3, 'h'), gezien = new Map(); x.d.regels = [(pad) => { if (!/log\/[a-z0-9]+\/1\.json/.test(pad)) return null; const n = (gezien.get(pad) || 0) + 1; gezien.set(pad, n); return n > 1 ? 'gooi' : null; }];
+    const u1 = (await h.verkeer.ophaalRonde()).uitkomst; x.d.regels = []; uit.push('nog eens kijken mislukt: ' + u1 + ' ' + (await h.verkeer.ophaalRonde()).uitkomst + ' ' + (h.ST.toestelStaat(h.t()).profiel === P3 ? 'oude id' : 'nieuwe id')); }
+  /* Een bestand mist dat geen basis dekt (het nieuwste): geen begin vanaf de basis; het toestel vraagt alleen dat bestand opnieuw. */
+  { const x = await ruimKlaar(V, 5); await vul(x.a, 1, 'n'); const n = logs(x.d, P1), h = await toestel(x.d, V, P3, 'h'), bewaard = x.d.bestanden.get('log/' + P1 + '/' + n + '.json'); x.d.bestanden.delete('log/' + P1 + '/' + n + '.json'); const us = [];
+    for (let i = 0; i < 4; i++) us.push((await h.verkeer.ophaalRonde()).uitkomst); x.d.bestanden.set('log/' + P1 + '/' + n + '.json', bewaard); us.push((await h.verkeer.ophaalRonde()).uitkomst); await x.a.ronde();
+    uit.push('niet gedekt: ' + us.join(' ') + ' ' + (h.ST.toestelStaat(h.t()).profiel === P3 ? 'oude id' : 'nieuwe id') + ' zelfde ' + (h.ids() === x.a.ids())); }
+  return uit.join(' | ');
+}, 'opgeruimd: verder[ontbreekt1,ontbreekt1] verder klaar stukken gehaald 1 nieuwe id zelfde true items 7 | de basis is er niet: verder klaar klaar klaar klaar oude id | een hapering: klaar verder klaar klaar oude id zelfde true | nog eens kijken mislukt: klaar klaar oude id | niet gedekt: verder klaar klaar klaar klaar oude id zelfde true');
+
 (async () => {
   let goed = 0, fout = 0;
   if (!controles.length) { fout++; console.log('FOUT  geen enkele controle gedraaid (ALLEEN=' + process.env.ALLEEN + ')'); }

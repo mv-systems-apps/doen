@@ -3923,3 +3923,25 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: verkeer 42 (twee nieuwe controles). Mutanten: 49 nieuw; gedraaid en gevangen.
 - Gemeten gedrag om te onthouden: mislukt bestand 7 van een portie, dan zijn 8 tot en met 50 al weg; de volgende
   dag krijgt het toestel daarvoor 43 keer "bestaat niet". Dat kost kleine verzoeken, geen gegevens.
+
+## 18lw — stap 5d, derde deel a: een logbestand dat is opgeruimd (27 dec; regeltabel 7.24, hoofdstuk BQ)
+
+- Een toestel dat een logbestand nodig heeft dat er niet meer staat, bleef dat bestand eindeloos vragen. Dekt de
+  basis waar het toestel naartoe leest dat bestand, dan zegt het ophalen nu `gat`, eindigt de ronde met `verder`,
+  en begint de volgende ronde vanaf de basis (de weg van BM). In de test: een nieuw toestel waarvan de oudste
+  bestanden zijn opgeruimd komt in drie rondes op hetzelfde uit als de anderen.
+- Mijn eerste versie werkte niet: ik liet het ophaalplan `start` zeggen, maar een ronde zonder vordering laat de
+  open vergelijking vervallen (BG8), dus de ronde erna wist het plan van niets. De test met het echte verkeer
+  bracht dat aan het licht; de toets zit nu in het antwoord van het ophalen zelf.
+- Na het verslag van de nabouwer: alleen een bestand dat er echt niet staat telt (niet een bestand dat niet leest
+  of om bijwerken vraagt: beginnen vanaf de basis zou dan een bestand van een nieuwere versie van de app
+  omzeilen), en het verkeer kijkt eerst nog één keer of het bestand er echt niet staat, zodat één hapering van
+  OneDrive geen nieuw begin geeft.
+- Is de basis niet te halen, dan blijft het zoals het was: één poging, daarna leest het toestel gewoon verder en
+  vraagt het alleen dat ene bestand opnieuw.
+- Tests: opslag 66 en verkeer 43 (elk één nieuwe controle). Mutanten: 15 nieuw; gedraaid en gevangen. Eén mutant
+  geschrapt als gelijkwaardig ("ook als er niet meer begonnen mag worden": dat geeft hooguit één ronde extra per
+  nieuwe basis, geen kring).
+- Oude stukken van bases weghalen is nog niet gebouwd: bij het uitwerken bleek dat het een nieuwe basis kan
+  stukmaken (een stuk wordt weggehaald op het moment dat een ander het hergebruikt). Als keuze 2 van 5d in
+  onedrive-deel6.md gezet.

@@ -2427,6 +2427,9 @@ function toestelOpgehaald(toestel, binnen) {
     if (!isGewoonObject(binnen) || !Array.isArray(binnen.wijzers) || !Array.isArray(binnen.bestanden) || !binnen.wijzers.every(isGewoonObject) || !binnen.bestanden.every(isGewoonObject)) throw fout('gebruik', 'toestelOpgehaald: binnen heeft niet de vorm van AR8');
     const s = toestel.staat, telt = p => profielGeldig(p) && p !== s.profiel;
     const plekBegin = arPlek(toestel); // BG8 (6.93)
+    // BQ1 (7.23): gat: de bestanden die in deze aanroep de reden ontbreekt krijgen terwijl er voor de aanroep een vergelijking
+    // openstond en het nr niet hoger is dan het nr van dat profiel in haar snede (in de volgorde van gemeld)
+    const snedeBegin = plekBegin !== 'geen' ? new Map(bgSnede(s.basisSnede)) : null;
     const gemeld = [], nieuw = new Map(); // nieuw: profiel -> { nr, tot, etag } zoals het wordt
     const van = p => { if (!nieuw.has(p)) { const g = toestel.gelezen.get(p); nieuw.set(p, g ? { nr: g.nr, tot: g.tot, etag: g.etag } : { nr: 0, tot: 0, etag: '' }); } return nieuw.get(p); };
     // de wijzers, in de gegeven volgorde (RAAD 281: een etag die geen tekst is: de wijzer klopt niet)
@@ -2496,7 +2499,9 @@ function toestelOpgehaald(toestel, binnen) {
     // stopte; anders blijft het zoals het was. Alleen in het geheugen (na laden vergeten).
     for (const [profiel, vast] of vastNu) { if (vast) toestel.vast.add(profiel); else if (nieuw.get(profiel).nr > nrVoor.get(profiel)) toestel.vast.delete(profiel); }
     gemeld.sort((a, b) => opTekst(a.profiel, b.profiel) || a.nr - b.nr);
-    return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), gemeld });
+    // RAAD 471: ook de reden ontbreekt van een nr dat niet bij de aanlevering zat (terwijl er een hoger nr bij zat) telt
+    const gat = snedeBegin === null ? [] : gemeld.filter(g => g.reden === 'ontbreekt' && g.nr >= 1 && g.nr <= (snedeBegin.get(g.profiel) || 0)).map(g => ({ profiel: g.profiel, nr: g.nr }));
+    return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), gemeld, gat });
   });
 }
 // AR12: wat er deze ronde van OneDrive gelezen moet worden; verandert niets
