@@ -1130,6 +1130,43 @@ controle('een basis als het tijd is, het ritme (BL2, BL3): zegt een ophaalronde 
   return uit.join(' | ');
 }, 'gevraagd: O180 B180 klaar false | telefoon: O300 Bt300 | gemaakt: O180 B180 V180 false | verder en mislukt: O180 O182 O197 B197 | baas: O180 B180 baas | toegang: O180 B180 toegang | de rest: O180 B180 O360 B360 O540 B540 O720 B720 klaar  0 | wacht: O180 B180 O520 O700 O880 | ophalen zei baas: O180 | herstel gevraagd: O180 H180 | werk: O180 V182 false | zonder de functie: geweigerd');
 
+/* == Beginnen vanaf de basis bij een grote achterstand (BM) == */
+controle('beginnen vanaf de basis (BM): een toestel dat meer dan 300 bestanden achterloopt terwijl de basis dat tot 300 of minder terugbrengt, begint in zijn ophaalronde opnieuw vanaf die basis (een nieuwe id, de stukken in plaats van de bestanden) en leest daarna alleen wat na de basis kwam; het toont hetzelfde als een toestel dat alles las en zijn onverstuurde werk komt aan; bij 300 of minder achterstand, of als de basis te weinig scheelt, leest het gewoon; lukt het beginnen niet (geen bruikbare basis, de rem, een mislukt verzoek), dan leest het gewoon verder en probeert het niet opnieuw; bij wachten later opnieuw', async (V) => {
+  const uit = [];
+  /* a schrijft `voor` bestanden, maakt een basis, en schrijft er `na` bij; z las alles één voor één (ter vergelijking). */
+  const begin = async (voor, na) => { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, voor, 'a'); await a.ronde(); await basisRonde(a); await a.stuur(); if (na) await vul(a, na, 'b'); return { d, a }; };
+  const loop = async (x, h, max) => { const us = []; for (let i = 0; i < (max || 6); i++) { const u = await h.verkeer.ophaalRonde(); us.push(u.uitkomst + (u.reden ? '(' + u.reden + ')' : '')); if (u.uitkomst !== 'verder') break; } return us.join(); };
+  const telling = (d) => { const v = d.verzoeken.splice(0), n = (f) => v.filter(f).length; return 'log ' + n((p) => p.indexOf('log/') !== -1 && p.endsWith(':/download')) + ' stuk ' + n((p) => p.indexOf('basis/stuk/') !== -1 && p.endsWith(':/download')); };
+  const wie = (h, p) => (h.ST.toestelStaat(h.t()).profiel === p ? 'oude id' : 'nieuwe id');
+  { const x = await begin(305, 3), h = await toestel(x.d, V, P2, 'h'), z = await toestel(x.d, V, P3, 'z'); await h.tik([nieuw('haa')]); x.d.verzoeken.length = 0;
+    const r = await loop(x, h), t = telling(x.d); await h.verstuur(); await loop(x, z, 9); await loop(x, z); await loop(x, h);
+    uit.push('305 achter: ' + r + ' ' + t + ' ' + wie(h, P2) + ' items ' + h.aantal() + ' zelfde ' + (h.ids() === z.ids()) + ' eigen werk ' + (z.ids().indexOf('haa') !== -1)); }
+  { const x = await begin(299, 1), h = await toestel(x.d, V, P2, 'h'); x.d.verzoeken.length = 0; uit.push('300 achter: ' + await loop(x, h) + ' ' + telling(x.d) + ' ' + wie(h, P2) + ' items ' + h.aantal()); }
+  { const x = await begin(2, 303), h = await toestel(x.d, V, P2, 'h'); x.d.verzoeken.length = 0; uit.push('de basis scheelt te weinig: ' + await loop(x, h) + ' ' + telling(x.d) + ' ' + wie(h, P2) + ' items ' + h.aantal()); }
+  /* Geen bruikbare basis (een stuk mist): niet beginnen, gewoon lezen; ook de volgende ronde probeert het niet opnieuw. */
+  { const x = await begin(505, 1), h = await toestel(x.d, V, P2, 'h'); const stukken = Array.from(x.d.bestanden.keys()).filter((p) => p.startsWith('basis/stuk/')), bewaard = stukken.map((p) => [p, x.d.bestanden.get(p)]); for (const p of stukken) x.d.bestanden.delete(p);
+    x.d.verzoeken.length = 0; const u1 = await h.verkeer.ophaalRonde(), t1 = telling(x.d); for (const [p, b] of bewaard) x.d.bestanden.set(p, b); const r2 = await loop(x, h), t2 = telling(x.d);
+    uit.push('een stuk mist: ' + u1.uitkomst + (u1.reden ? '(' + u1.reden + ')' : '') + ' ' + t1 + ' > ' + r2 + ' ' + t2 + ' ' + wie(h, P2) + ' items ' + h.aantal()); }
+  /* De rem (twee keer hersteld in een dag): niet beginnen, en het versturen ligt er niet stil van. */
+  { const x = await begin(305, 1), h = await toestel(x.d, V, P2, 'h'); h.v.doe((t) => ({ schrijf: null })); const st = (await h.m.Syncschil.schilLees()).staat;
+    await h.m.Syncschil.schilVoer({ beurt: st.beurt, venster: st.venster, zet: [['staat', 'hersteld', [x.d.nu - 1000, x.d.nu - 500]]], weg: [] }); await h.open(); x.d.verzoeken.length = 0;
+    const r = await loop(x, h), t = telling(x.d); await h.tik([nieuw('hab')]); uit.push('de rem: ' + r + ' ' + t + ' ' + wie(h, P2) + ' items ' + h.aantal() + ' versturen ' + await h.verstuur()); }
+  /* Een verzoek mislukt bij het halen van een stuk: gewoon lezen. OneDrive vraagt te wachten: later opnieuw, en dan lukt het. */
+  { const x = await begin(305, 1), h = await toestel(x.d, V, P2, 'h'); x.d.regels = [(pad) => (pad.indexOf('basis/stuk') !== -1 ? 'gooi' : null)]; const u1 = await h.verkeer.ophaalRonde(); x.d.regels = [];
+    uit.push('een stuk mislukt: ' + u1.uitkomst + (u1.reden ? '(' + u1.reden + ')' : '') + ' ' + wie(h, P2) + ' > ' + await loop(x, h) + ' ' + wie(h, P2) + ' items ' + h.aantal()); }
+  { const x = await begin(305, 1), h = await toestel(x.d, V, P2, 'h'); x.d.regels = [(pad) => (pad.indexOf('basis/stuk') !== -1 ? x.d.antwoord(429, {}, { 'Retry-After': '30' }) : null)]; const u1 = await h.verkeer.ophaalRonde(); x.d.regels = []; x.d.nu += 30000; x.d.verzoeken.length = 0;
+    uit.push('wachten: ' + u1.uitkomst + ' ' + wie(h, P2) + ' > ' + await loop(x, h) + ' ' + telling(x.d) + ' ' + wie(h, P2) + ' items ' + h.aantal()); }
+  /* Een wijzer was deze ronde niet te lezen: niet beginnen (deze ronde). */
+  { const x = await begin(505, 1), h = await toestel(x.d, V, P2, 'h'); x.d.zet('wijzer/' + P3 + '.json', '{"nr":0,"t":1,"b":0,"c":0}');
+    x.d.regels = [(pad) => (pad.indexOf('wijzer/' + P3 + '.json:/content') !== -1 ? x.d.antwoord(500, {}) : null)]; const u1 = await h.verkeer.ophaalRonde(); x.d.regels = [];
+    uit.push('een wijzer niet gelezen: ' + u1.uitkomst + ' ' + wie(h, P2) + ' > ' + await loop(x, h) + ' ' + wie(h, P2)); }
+  /* Het toestel vindt de basis niet bruikbaar (een leeg stuk erin): niet beginnen, ook niet zonder basis. */
+  { const x = await begin(305, 1), h = await toestel(x.d, V, P2, 'h'), kopPad = 'basis/kop/000001.json', kop = JSON.parse((await V.verkeerOntleed(x.d.bestanden.get(kopPad).bytes.slice().buffer)).tekst);
+    kop.stukken.push(['open-zzz', shaT('[]'), 2]); kop.stukken.sort((p, q) => (p[0] < q[0] ? -1 : 1)); x.d.zet('basis/stuk/' + shaT('[]'), await V.verkeerVorm('[]')); x.d.zet(kopPad, await V.verkeerVorm(JSON.stringify(kop)));
+    x.d.verzoeken.length = 0; uit.push('niet bruikbaar: ' + await loop(x, h) + ' ' + telling(x.d) + ' ' + wie(h, P2) + ' items ' + h.aantal()); }
+  return uit.join(' | ');
+}, '305 achter: verder,klaar log 3 stuk 1 nieuwe id items 309 zelfde true eigen werk true | 300 achter: verder,verder,klaar log 300 stuk 0 oude id items 300 | de basis scheelt te weinig: verder,verder,klaar log 305 stuk 0 oude id items 305 | een stuk mist: verder log 200 stuk 0 > verder,verder,klaar log 306 stuk 0 oude id items 506 | de rem: verder,verder,klaar log 306 stuk 1 oude id items 307 versturen klaar | een stuk mislukt: verder oude id > verder,klaar oude id items 306 | wachten: wacht oude id > verder,klaar log 1 stuk 1 nieuwe id items 306 | een wijzer niet gelezen: verder oude id > verder,klaar nieuwe id | niet bruikbaar: verder,verder,klaar log 306 stuk 2 oude id items 306');
+
 (async () => {
   let goed = 0, fout = 0;
   if (!controles.length) { fout++; console.log('FOUT  geen enkele controle gedraaid (ALLEEN=' + process.env.ALLEEN + ')'); }

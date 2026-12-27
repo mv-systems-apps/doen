@@ -3800,3 +3800,21 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   gestuurd.
 - Nog niet: beginnen vanaf de basis bij meer dan 300 bestanden achterstand (deel 2b); de feiten voor het
   scherm (deel 3). De nieuwe sync is nog niet aan de app gekoppeld.
+
+## 18ln — stap 5c-3, tweede deel b: beginnen vanaf de basis bij een grote achterstand (27 dec; regeltabel 7.08, hoofdstuk BM)
+
+- Het ophaalplan zegt erbij hoeveel logbestanden het toestel achterloopt (`achter`) en of beginnen vanaf de basis
+  loont (`start`): meer dan 300 achter, en na de basis 300 of minder over.
+- Het verkeer begint dan in de ophaalronde opnieuw vanaf die basis, langs de weg van het herstel (een nieuwe id,
+  het onverstuurde werk gaat mee) en leest daarna alleen wat na de basis kwam. In de test: 308 bestanden achter
+  wordt 1 stuk en 3 bestanden.
+- Lukt het niet (geen bruikbare basis, de rem, een mislukt verzoek), dan leest het toestel gewoon verder en
+  probeert het niet opnieuw zolang de app open is. De rem legt hier het versturen niet stil. Bij wachten later
+  opnieuw. Zonder bruikbare basis wordt er nooit leeg opnieuw begonnen (dat zou meer lezen kosten, niet minder).
+- Vereenvoudigd na mutanten: wat er na de basis overblijft telt per profiel vanaf de snede (het gelezen nr en het
+  eigen profiel hoeven niet apart mee); "niet meer de baas" hoeft na de poging niet apart getoetst.
+- Tests: opslag 63 (één nieuwe controle), verkeer 40 (één nieuwe). Mutanten: 30 nieuw, 4 bijgewerkt; alle gedraaid
+  en gevangen.
+- Voor stap D genoteerd: het venster meldt bij dit beginnen `hersteld` (met 0 dingen opzij), net als bij een echt
+  herstel; het scherm hoeft daar niets mee te doen. En de rem wordt pas gezien nadat de stukken gehaald zijn
+  (één keer per keer dat de app open is).

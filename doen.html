@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Ty++V3YHAD8QhCnNY8BoQ9qKRexjVb6AKjU8d4hSFqM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-uIDNHvrAgyeDgwIkX6g0McXlqxlLhjp01ezQ3YnXUGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-006</div>
   </section>
 </main>
 
@@ -6064,6 +6064,8 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
   }
   const teLezen = [], bestanden = [], eigen = t.staat.profiel, basis = toestelBasisPlek(t), stop = basis.plek === 'lezen', vrij = [];
   let kop = t.staat.basisGezien; // de hoogste basis die een ander noemde, ook in de wijzers van deze ronde (BG6)
+  /* Hoeveel logbestanden er in totaal nog komen, en hoeveel na een begin vanaf de basis van de open vergelijking (BM1). */
+  let achter = 0, rest = 0;
   for (const profiel of Array.from(etags.keys()).sort(toestelTekstOrde)) {
     const g = t.gelezen.get(profiel), w = gelezenWijzer.get(profiel), vers = w && w.etag === etags.get(profiel);
     /* De eigen wijzer: alleen lezen als hij anders is dan dit toestel hem het laatst zag (AR15); geen bestanden. */
@@ -6073,6 +6075,8 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
        zo houdt één onleesbaar bestand de andere profielen niet buiten de grens (alleen in het geheugen). */
     const vanaf = g ? g.nr : 0, nr = w ? toestelWijzerNr(w) : -1, tot = nr < 0 ? (g ? g.tot : 0) : nr;
     const doel = t.vast.has(profiel) ? Math.min(vanaf + 1, tot) : tot;
+    achter += Math.max(0, tot - vanaf);
+    if (stop) rest += Math.max(0, tot - (basis.wil.get(profiel) || 0));
     /* De tussenstop (BG7): loopt het toestel achter op de snede van de open vergelijking, dan eerst tot daar. vrij is
        het plan zonder tussenstop: valt er naar de snede toe niets te halen, dan geldt dat (zo loopt niets vast). */
     const grens = stop ? Math.min(doel, basis.wil.get(profiel) || 0) : doel;
@@ -6082,7 +6086,8 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
     if (stop) vraag(vrij, doel);
   }
   const haal = stop && !bestanden.length && !teLezen.length ? vrij : bestanden;
-  return toestelBevroren({ wijzers: teLezen, bestanden: haal, kop: kop > Math.max(t.staat.basisNr, t.staat.basisAfgewezen) ? kop : 0 });
+  const start = stop && achter > TOESTEL_BASIS_VEEL && rest <= TOESTEL_BASIS_VEEL;
+  return toestelBevroren({ wijzers: teLezen, bestanden: haal, kop: kop > Math.max(t.staat.basisNr, t.staat.basisAfgewezen) ? kop : 0, achter, start });
 }
 /* Waarom een opgehaald bestand niet toegepast kan worden ('' als het kan), in de vaste volgorde van AR8. */
 function toestelBestandReden(b, l) {
@@ -6730,7 +6735,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null }, bezig: 0, wachtTot: 0, allesGelezen: false,
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null }, bezig: 0, wachtTot: 0, allesGelezen: false, geenStart: false,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -6966,6 +6971,15 @@ function verkeerMaak(keuze) {
        het plan leest daar gewoon door. Daarna geldt het plan van dat moment. */
     if (stand().stand === 'hier' && !await vergelijk()) return uit('baas');
     plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
+    /* Een grote achterstand die de basis grotendeels wegneemt (BM): opnieuw beginnen vanaf die basis, langs de weg van
+       het herstel. Eén poging per keer dat de app open is; lukt het niet, dan gewoon verder lezen. */
+    if (plan.start && !s.geenStart && wijzers.length === gevraagd.length) {
+      const einde = await herstelStap(false, true);
+      if (!einde) return uit('verder');
+      if (nu() < s.wachtTot) return uit('wacht');
+      s.geenStart = true; s.reden = '';
+      plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
+    }
     /* Een wijzer was niet te lezen terwijl het toestel naar een snede toe leest en daar nu niets voor te halen
        valt: het lezen wacht daar niet op (BH7). */
     if (wijzers.length < gevraagd.length && !plan.bestanden.length && stand().stand === 'lezen') {
@@ -7169,7 +7183,8 @@ function verkeerMaak(keuze) {
     if (stukken.some((x) => x.mist)) return geen;
     return { basis: { kop: a.kop, hash: a.hash, tijd: a.tijd, teksten: a.kop.stukken.map((e, i) => [e[0], stukken[i].tekst]) } };
   }
-  async function herstelStap(toch) {
+  /* start (BM): beginnen vanaf de basis bij een grote achterstand; zonder bruikbare basis gebeurt er dan niets ('geen'). */
+  async function herstelStap(toch, start) {
     const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
     let inhoud;
     try { inhoud = await k.venster.lees(); } catch (e) { s.reden = 'opslag'; return 'mislukt'; }
@@ -7198,8 +7213,10 @@ function verkeerMaak(keuze) {
     /* Met de laatste basis, als die er is en klopt (BJ); zegt het toestel dat hij niet bruikbaar is, dan zonder. */
     const b = await haalBasis();
     if (!b) return mis();
+    if (start && !b.basis) return 'geen';
     const keuze = { profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder ? { nr: klaar.nr, tekst: klaar.tekst } : null, gezien };
     let u = await k.venster.herstel(Object.assign({ basis: b.basis }, keuze));
+    if (!u.toestel && u.reden === 'basis' && start) return 'geen';
     if (!u.toestel && u.reden === 'basis') u = await k.venster.herstel(Object.assign({ basis: null }, keuze));
     else if (u.toestel && b.basis) s.kop = { nr: b.basis.kop.nr, kop: b.basis.kop, hash: b.basis.hash };
     if (!u.toestel) { if (u.reden === 'rem') return 'rem'; s.reden = u.reden === 'opslag' || u.reden === 'bezig' ? 'opslag' : 'toestel'; return 'mislukt'; }

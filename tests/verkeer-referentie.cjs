@@ -388,7 +388,9 @@ function verkeerMaak(keuze) {
   // AX3: de herstelstap; geeft null (gelukt) of de naam van de uitkomst waarmee de ronde eindigt
   const ID_GELDIG = /^[a-z1-9][a-z0-9]{7}$/;
   let tochOnthouden = false;
-  async function herstelstap(toch, wachten) {
+  let startMislukt = false; // BM2 (7.06): deze module probeerde het begin vanaf de basis al eens zonder succes
+  // BM2: met alleenBasis wordt er niet hersteld als er geen basis is ('geenbasis') of als het toestel basis zegt ('basis')
+  async function herstelstap(toch, wachten, alleenBasis) {
     const einde = () => wachten() ? 'wacht' : 'mislukt';
     // 1. de inhoud van het toestel
     let inhoud; try { inhoud = await venster.lees(); } catch (e) { reden = 'opslag'; return 'mislukt'; }
@@ -428,9 +430,11 @@ function verkeerMaak(keuze) {
         if (k !== MIST) { const teksten = []; let compleet = true;
           for (const s of k.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
           if (compleet) basis = { kop: k.kop, teksten, hash: k.hash, tijd: k.tijd }; } } } // BK5: met tijd
+    if (alleenBasis === true && basis === null) return 'geenbasis';
     // 5. het venster herstelt (BJ3: met de basis; zegt het venster basis, dan meteen nog een keer zonder)
     const keuzeH = { profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null, gezien: { beurt: isObject(st) ? st.beurt : undefined, venster: isObject(st) ? st.venster : undefined } };
     let u = await venster.herstel(Object.assign({}, keuzeH, { basis }));
+    if (alleenBasis === true && isObject(u) && u.toestel !== true && u.reden === 'basis') return 'basis';
     if (basis !== null && isObject(u) && u.toestel !== true && u.reden === 'basis') { basis = null; u = await venster.herstel(Object.assign({}, keuzeH, { basis: null })); } // 6.79: gezien uit de staat van stap 1 // 6.78: { nr, tekst } van het bestand als het er staat, anders null
     if (!isObject(u) || u.toestel !== true) {
       if (isObject(u) && u.reden === 'rem') return 'rem';
@@ -599,6 +603,18 @@ function verkeerMaak(keuze) {
     { const e = await vergelijk(); if (e !== '') return eind(e); }
     plan = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers);
     if (!isObject(plan) || !Array.isArray(plan.bestanden)) return eind('afgebroken');
+    // BM2 (7.06): het plan waarmee de bestanden gehaald worden zegt start, elke gevraagde wijzer is deze ronde gelezen en deze
+    // module probeerde het nog niet zonder succes: de herstelstap met toch onwaar, alleen met een basis.
+    // RAAD 454: de volgorde van de aflopen is die van de tekst (gelukt, wacht, baas, de rest). RAAD 455: na een mislukte poging
+    // gaat de ronde verder met het plan dat ze al had (op het toestel is niets veranderd). RAAD 456: gooit de stap een fout,
+    // dan onthoudt de module de poging en gaat de fout door (de ronde wordt afgewezen; de volgende ronde leest gewoon).
+    if (plan.start === true && wijzers.length === gelezenWijzers.length && !startMislukt) {
+      let e; try { e = await herstelstap(false, wachten, true); } catch (f) { startMislukt = true; throw f; }
+      if (e === null) return eind('verder');
+      if (wachten()) return eind('wacht');
+      if (!baas()) return eind('baas');
+      startMislukt = true; reden = '';
+    }
     // BH7: een wijzer was deze ronde niet te lezen terwijl het toestel op lezen staat: overslaan melden en het plan opnieuw
     // (RAAD 427: bekeken na de stap van de kop, met de plek van dat moment)
     if (wijzers.length !== gelezenWijzers.length) { const st = plekNu();

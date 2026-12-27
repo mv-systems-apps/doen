@@ -2526,7 +2526,21 @@ function toestelOphaalPlan(toestel, lijst, wijzers) {
     let kop = toestel.staat.basisGezien;
     for (const w of wijzers) if (wKlopt(w) && profielGeldig(w.profiel) && w.profiel !== eigen) kop = Math.max(kop, bfGetal(heeftEigen(w.ruw, 'b') ? w.ruw.b : 0));
     if (!(kop > toestel.staat.basisNr && kop > toestel.staat.basisAfgewezen)) kop = 0;
-    return diepVries({ wijzers: lees, bestanden, kop });
+    // BM1 (7.06): achter: wat dit toestel in totaal nog niet las (de tussenstop, de grens van 200 en vastzitten tellen niet);
+    // start: de plek is lezen, achter is hoger dan 300 en rest (wat er na een begin vanaf die basis nog te lezen is) is 300 of lager.
+    // tot van een profiel: het nr van de (laatste) wijzer van deze ronde als die klopt, anders de onthouden tot (zonder paar: 0)
+    const snedeOpen = arPlek(toestel) === 'lezen' ? new Map(bgSnede(toestel.staat.basisSnede)) : null;
+    let achter = 0, rest = 0;
+    for (const p of profielen) {
+      const g = toestel.gelezen.get(p) || { nr: 0, tot: 0 };
+      let tot = g.tot, laatste = null;
+      for (const w of wijzers) if (isGewoonObject(w) && w.profiel === p) laatste = w;
+      if (laatste !== null && wKlopt(laatste)) tot = laatste.ruw.nr;
+      achter += Math.max(0, tot - g.nr);
+      if (snedeOpen !== null) rest += Math.max(0, tot - (snedeOpen.get(p) || 0)); // 7.07: het gelezen nr en het eigen profiel tellen niet apart (op lezen heeft het toestel van geen profiel meer dan de snede)
+    }
+    const start = snedeOpen !== null && achter > 300 && rest <= 300;
+    return diepVries({ wijzers: lees, bestanden, kop, achter, start });
   });
 }
 function toestelVakken() { return Object.freeze(AR_VAKKEN.slice()); }
