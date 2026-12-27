@@ -4019,3 +4019,23 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Alle drie de missers zijn hetzelfde bekende geval: het logbestand kwam aan en de opslag van dat toestel werd gewist
   vóór zijn wijzer weg was. Dat bestond al vóór 5c en blijft zo.
 - Tests: schil 21 (één nieuwe controle). Mutanten: 16 nieuw, 15 bijgewerkt, één vervallen; gedraaid en gevangen.
+
+## 18mc — review 41 I1, I2 en I3: een basis die verdwijnt, komt terug (27 dec; regeltabel 7.31, hoofdstuk BU)
+
+- I1: is de laatste kop weg, dan maakt een toestel dat bij is gewoon de volgende, op wat het zelf heeft (niet als het die
+  basis anders vond). Een nieuw toestel begint zolang vanaf de kop eronder.
+- I2: wie een basis maakt, kijkt voortaan elk stuk na en zet terug wat er niet staat. Dat kost per basis één klein
+  verzoek per stuk (0,2 kB). Het opruimen wacht hier niet op: de volgende basis maakt het goed.
+- I3: is de eigen wijzer weg en zijn alle eigen logbestanden opgeruimd, dan komt de wijzer terug. In een leeggehaalde map niet.
+- De twee gevallen uit 18ma zijn mee opgelost: (a) een klaarstaand bestand waarvan alleen de wijzer aankwam komt er nu onder
+  dezelfde id, ook als er geen kop meer is; (b) een toestel begint ook een tweede keer vanaf een basis zonder herladen.
+- **Gevonden door een nieuwe willekeurige proef (wild4: koppen, stukken en wijzers verdwijnen):** een toestel dat nog nooit iets
+  verstuurde en zijn wijzer kwijtraakt bleef voorgoed stil. Opgelost. De nabouwer vond daarna nog drie randgevallen, ook opgelost.
+- Weer weggehaald voor het vastleggen: een eigen rem tegen in het rond beginnen; die voegde niets toe aan de rem van AX1.
+- Proeven: p3 E, F en G goed. wild4 zonder schade 0 van 230 mis; met schade, gewiste en teruggezette opslag erbij verschilden
+  4 van 130 blijvend (niets kwijt): dat is K2, een toestel dat achter blijft op een gewist toestel waarvan ook de wijzer weg is.
+  wild3: gewoon gebruik 0 van 150; met schade 4 van 280, elke keer het bekende geval (gewist tussen bestand en wijzer).
+- Bekend en zo gelaten: BU7 (twee koppen met hetzelfde nr, een leeggehaalde map, en een teruggezette opslag op precies hetzelfde nr
+  met een verdwenen kop).
+- `toestelBasis` geeft geen `nieuw` meer; dat gebruikte niemand nog.
+- Tests: verkeer 46 (één nieuwe controle, met 35 gevallen). Mutanten vernieuwd, gedraaid en gevangen.

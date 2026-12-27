@@ -227,20 +227,30 @@ function verkeerMaak(keuze) {
     if (!isObject(l) || l.reden !== '' || !isObject(l.kop) || l.kop.nr !== nr) return MIST;
     return { kop: l.kop, hash: await hashVan(tekst), tijd: gelezen.tijd }; // BK3: tijd is de createdDateTime van de kenmerken
   }
-  // BS2 (7.29): de gezien kop: null (geen basis), de kop, MIST of MISLUKT. De onthouden kop van precies dat nr kost niets; een
-  // gelezen kop wordt onthouden (een kop die mist alleen binnen de ronde, BS3)
+  // BU2 (7.31): de kop eronder: mist de kop van nr, dan de lijst van de koppen en de kop met het hoogste nr daaronder (alleen die
+  // ene). Geeft MISLUKT, null (er is er geen, of hij leest niet) of de kop. Hij wordt nooit onthouden
+  async function kopEronder(nr) {
+    const lijst = await leesKoppenLijst(); if (lijst === MISLUKT) return MISLUKT;
+    let onder = 0; for (const e of lijst) if (e.nr < nr && e.nr > onder) onder = e.nr;
+    const k = onder > 0 ? await leesKop(onder) : null; return k === MIST ? null : k;
+  }
+  // BS2 (7.29): de gezien kop, met BU2: MISLUKT of { kop, onder }: kop is null (geen basis), MIST of de kop; onder is de kop eronder
+  // (alleen als de kop mist) of null. De onthouden kop van precies dat nr kost niets; een gelezen kop wordt onthouden
   async function gezienKop() {
     const st = toestel.toestelBasisStand(venster.staat().toestel), nr = isObject(st) && Number.isSafeInteger(st.gezien) ? st.gezien : 0;
-    if (nr < 1) return null;
-    if (koppen.has(nr)) return koppen.get(nr);
-    const k = await leesKop(nr); if (k !== MISLUKT && k !== MIST) onthoudKop(nr, k);
-    return k;
+    if (nr < 1) return { kop: null, onder: null };
+    if (koppen.has(nr)) return { kop: koppen.get(nr), onder: null };
+    const k = await leesKop(nr); if (k === MISLUKT) return MISLUKT;
+    if (k !== MIST) { onthoudKop(nr, k); return { kop: k, onder: null }; }
+    const onder = await kopEronder(nr); return onder === MISLUKT ? MISLUKT : { kop: MIST, onder };
   }
+  // de kop, of anders de kop eronder, of null
+  const kopOfOnder = u => (u.kop !== null && u.kop !== MIST ? u.kop : u.onder);
   // tot welk nr een kop een profiel dekt: 0 als het niet in de snede staat
   const inSnede = (k, p) => { for (const [q, nr] of k.kop.snede) if (q === p) return nr; return 0; };
-  // BS6 (7.29): gedekt, met de uitkomst van laatsteKop: een kop: het nr in de snede; een kop die mist: het nr dat de wijzer van
-  // dat profiel noemt (0 als die er niet is of geen veilig geheel getal noemt); geen basis: 0
-  const gedektDoor = (l, p) => (l.kop === null ? 0 : l.kop === MIST ? l.nrs.get(p) || 0 : inSnede(l.kop, p));
+  // BS6 met BU2 (7.31): gedekt, met de uitkomst van laatsteKop: een kop: het nr in de snede; een kop die mist: het hoogste van het nr in
+  // de snede van de kop eronder en één minder dan het nr dat de wijzer van dat profiel noemt (elk 0 als het er niet is); geen basis: 0
+  const gedektDoor = (l, p) => (l.kop === null ? 0 : l.kop !== MIST ? inSnede(l.kop, p) : Math.max(l.onder !== null ? inSnede(l.onder, p) : 0, (l.nrs.get(p) || 0) - 1));
   // BS6: kijken: gelijk, anders (er staat iets anders), weg (404) of mislukt
   async function kijkBestand(p, plan) {
     const b = await leesBestand({ profiel: p, nr: plan.nr }, true);
@@ -364,13 +374,15 @@ function verkeerMaak(keuze) {
   // kop { kop, hash, tijd }; nrs is per profiel het nr van zijn wijzer (alleen een veilig geheel getal van 0 of hoger).
   // RAAD 437: een wijzer uit de lijst die bij het lezen 404 geeft telt als een verzoek dat mislukt.
   // RAAD 476: de kop wordt altijd gelezen (de onthouden kop van BH4 telt hier niet) en wordt hier ook niet onthouden.
+  // BU2 (7.31): mist de kop, dan ook de kop eronder (onder)
   async function laatsteKop() {
     const lijst = await leesLijst(); if (lijst === MISLUKT) return MISLUKT;
     const profielen = []; for (const e of lijst) if (isTekst(e.naam) && e.naam.endsWith('.json')) { const p = e.naam.slice(0, -5); if (ID_GELDIG.test(p) && !profielen.includes(p)) profielen.push(p); }
     const gelezen = await tegelijk(profielen.map(p => () => leesWijzer(p, lijst)), TEGELIJK); if (gelezen.includes(MISLUKT)) return MISLUKT;
     let nr = 0; for (const w of gelezen) if (isObject(w.ruw) && Number.isSafeInteger(w.ruw.nr) && w.ruw.nr >= 0 && Number.isSafeInteger(w.ruw.b) && w.ruw.b > nr) nr = w.ruw.b;
     const nrs = new Map(); for (const w of gelezen) if (isObject(w.ruw) && Number.isSafeInteger(w.ruw.nr) && w.ruw.nr >= 0) nrs.set(w.profiel, w.ruw.nr);
-    const k = nr > 0 ? await leesKop(nr) : null; return k === MISLUKT ? MISLUKT : { kop: k, nrs };
+    const k = nr > 0 ? await leesKop(nr) : null; if (k === MISLUKT) return MISLUKT;
+    const onder = k === MIST ? await kopEronder(nr) : null; return onder === MISLUKT ? MISLUKT : { kop: k, onder, nrs };
   }
   // AW3 stap 1 tot 3: de wijzer van de oude id goedzetten; geeft de naam van het einde, of { aaneen, hoogste, etag }.
   // BR4, BR5 (7.25): laatste is de uitkomst van laatsteKop (null, MIST of de kop): wat de basis dekt is na opruimen geen gat
@@ -442,8 +454,8 @@ function verkeerMaak(keuze) {
     // BR2 (7.25): de laatste kop en de stukken van de basis (BJ2), vóór het klaarstaande bestand en de oude wijzer. Een begin vanaf
     // de basis zonder bruikbare basis eindigt hier: er is dan niets op OneDrive veranderd
     const l = await laatsteKop(); if (l === MISLUKT) return einde();
-    const laatste = l.kop; let basis = null;
-    if (laatste !== null && laatste !== MIST) { const teksten = []; let compleet = true;
+    const laatste = kopOfOnder(l); let basis = null; // BU2: is de laatste kop weg, dan telt de kop eronder
+    if (laatste !== null) { const teksten = []; let compleet = true;
       for (const s of laatste.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
       if (compleet) basis = { kop: laatste.kop, teksten, hash: laatste.hash, tijd: laatste.tijd }; } // BK5: met tijd
     if (alleenBasis === true && basis === null) return 'geenbasis';
@@ -467,7 +479,7 @@ function verkeerMaak(keuze) {
     }
     // 4. de wijzer van de oude id goedzetten (AW3 stap 1 tot 3 met vanaf 1)
     if (oud !== null) {
-      const g = await wijzerGoed(oud, 1, einde, laatste);
+      const g = await wijzerGoed(oud, 1, einde, l.kop); // BU2: hier telt de kop eronder niet
       if (isTekst(g)) return g;
       if (staatEr && g.hoogste < nrBestand) return einde(); // 6.75: de lijst noemt het bestand niet, dus de lijst klopt niet: later een nieuwe poging
       if (staatEr && nrBestand > g.aaneen) staatEr = false; // het staat er, maar niet aaneen: telt als staat er niet
@@ -483,7 +495,8 @@ function verkeerMaak(keuze) {
       return 'mislukt';
     }
     // 6. gelukt: de module begint opnieuw
-    if (basis !== null) onthoudKop(basis.kop.nr, { kop: basis.kop, hash: basis.hash }); // BJ3: de kop onthouden
+    if (basis !== null && laatste === l.kop) onthoudKop(basis.kop.nr, { kop: basis.kop, hash: basis.hash }); // BU2: de kop eronder wordt niet onthouden
+    // BJ3: de kop onthouden
     allesGelezen = false; vorm = null; meting = null; tochOnthouden = false; wijzerStand = ''; // 6.74: een onthouden toch is vergeten; AY1: wijzer is leeg
     return null;
   }
@@ -588,7 +601,10 @@ function verkeerMaak(keuze) {
     if (wijzerStand !== '') {
       const eigen = toestel.toestelStaat(venster.staat().toestel).profiel;
       if (lijst.some(e => e.naam === eigen + '.json')) wijzerStand = '';
-      else { const nrs = await leesLogmapBesluit(eigen); if (nrs !== MISLUKT) wijzerStand = nrs.size > 0 ? 'aanmaken' : 'weg'; }
+      else { const nrs = await leesLogmapBesluit(eigen); if (nrs !== MISLUKT && nrs.size > 0) wijzerStand = 'aanmaken';
+        // BU6 (7.31): geen eigen logbestanden: is gedekt (de gezien kop, opnieuw gelezen, of die eronder) niet lager dan verstuurd
+        // (de eigen snede), dan mist er niets
+        else if (nrs !== MISLUKT) { koppen.clear(); const g = await gezienKop(); if (g !== MISLUKT) { const sn = toestel.toestelSnede(venster.staat().toestel), eigenNr = Array.isArray(sn) ? inSnede({ kop: { snede: sn } }, eigen) : 0; wijzerStand = (kopOfOnder(g) !== null ? inSnede(kopOfOnder(g), eigen) : 0) >= eigenNr ? 'aanmaken' : 'weg'; } } }
     }
     // stap 4: de wijzers
     // versie 6.50: de eerste ronde leest alle wijzers: zolang dat nog niet gedaan is, is de vraaglijst de lijst met voor
@@ -656,7 +672,7 @@ function verkeerMaak(keuze) {
     // BQ2 (7.23): een onthouden gat geldt hier als start van het plan; het blijft staan (de teller van BM2 houdt het bij drie pogingen).
     if ((plan.start === true || gatOnthouden) && wijzers.length === gelezenWijzers.length && !startMislukt) {
       let e; try { e = await herstelstap(false, wachten, true); } catch (f) { startMislukt = true; throw f; }
-      if (e === null) { startMislukt = true; return eind('verder'); } // BS3 (7.29): een gelukt begin verbruikt de pogingen
+      if (e === null) { startMislukt = false; startWacht = 0; gatOnthouden = false; return eind('verder'); } // BU3 (7.31): de pogingen op 0 en het gat gewist
       if (wachten()) { startWacht++; if (startWacht >= 3) startMislukt = true; return eind('wacht'); } // 7.09: hooguit drie pogingen per module
       startMislukt = true; reden = ''; // 7.09: ook als dit venster de baas niet meer is; dat merkt de ronde daarna vanzelf
     }
@@ -681,7 +697,7 @@ function verkeerMaak(keuze) {
         if (gatNu || startMislukt) break;
         if (!isObject(g) || g.reden !== 'ontbreekt' || !isTekst(g.profiel) || !Number.isSafeInteger(g.nr)) continue;
         if (gezienNu === undefined) { const g2 = await gezienKop(); if (g2 !== MISLUKT) gezienNu = g2; }
-        const k = gezienNu; if (k === undefined || k === null || k === MIST || g.nr > inSnede(k, g.profiel)) continue;
+        const k = gezienNu === undefined ? null : kopOfOnder(gezienNu); if (k === null || g.nr > inSnede(k, g.profiel)) continue; // BU2: de kop, of die eronder
         const b = await leesBestand({ profiel: g.profiel, nr: g.nr }); if (b !== MISLUKT && b.bestand === null && b.gemaakt === undefined) { gatNu = true; gatOnthouden = true; }
       }
       if (isObject(u) && Array.isArray(u.gemeld)) for (const g of u.gemeld) { gemeld.push(g); if (g && g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
@@ -748,26 +764,26 @@ function verkeerMaak(keuze) {
     let vorig = null, kopV = null;
     if (st.nr > 0) {
       let k = koppen.get(st.nr);
-      if (k === undefined) { k = await leesKop(st.nr); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (k === MISLUKT) return eind('mislukt'); if (k === MIST) return niet('vorig'); }
-      kopV = k.kop; vorig = { nr: st.nr, hash: k.hash, stukken: k.kop.stukken };
+      if (k === undefined) { k = await leesKop(st.nr); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (k === MISLUKT) return eind('mislukt'); }
+      // BU4 (7.31): is de vorige kop weg, dan verder op wat het toestel onthield (niet als het hem anders vond); het nakijken vervalt
+      if (k === MIST && (st.anders === true || !isTekst(st.hash) || st.hash === '')) return niet('vorig');
+      kopV = k === MIST ? null : k.kop; vorig = { nr: st.nr, hash: k === MIST ? st.hash : k.hash };
       // e
-      if (!(st.bevestigd >= st.nr)) {
+      if (kopV !== null && (!(st.bevestigd >= st.nr) || vorig.hash !== st.hash)) { // BU4: ook als er een andere kop met dit nr staat
         const paren = stukken.map(s => [s[0], s[1]]); let d1 = toestel.toestelBasisDekt(tt(), { kop: kopV, stukken: paren, teksten: [] });
-        if (isObject(d1) && d1.reden === 'ophalen') { const hashIn = new Map(kopV.stukken.map(s => [s[0], s[1]])), teksten = [];
-          for (const naam of d1.nodig) { const s = await leesStuk(hashIn.get(naam)); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (s === MISLUKT) return eind('mislukt'); if (s === MIST) return niet('vorig'); teksten.push([naam, s.tekst]); }
-          d1 = toestel.toestelBasisDekt(tt(), { kop: kopV, stukken: paren, teksten }); }
+        if (isObject(d1) && d1.reden === 'ophalen') { const hashIn = new Map(kopV.stukken.map(s => [s[0], s[1]])), teksten = []; let mist = false; // BU4 (7.31): mist er een stuk, dan valt er niets na te kijken (bij anders: niet, reden vorig)
+          for (const naam of d1.nodig) { const s = await leesStuk(hashIn.get(naam)); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (s === MISLUKT) return eind('mislukt'); if (s === MIST) { if (st.anders === true) return niet('vorig'); mist = true; break; } teksten.push([naam, s.tekst]); }
+          d1 = mist ? { reden: '' } : toestel.toestelBasisDekt(tt(), { kop: kopV, stukken: paren, teksten }); }
         if (redenVan(d1) !== '') return niet(redenVan(d1));
       }
     }
     // f
     const tb = toestel.toestelBasis(tt(), { stukken, vorig });
-    if (redenVan(tb) !== '' || !isTekst(tb.kop) || !Array.isArray(tb.nieuw)) return niet(redenVan(tb));
-    // g: de nieuwe stukken, één voor één: kijken, en alleen aanmaken als het er niet staat
-    const hashNaam = new Map(stukken.map(s => [s[0], s[1]]));
-    for (const naam of tb.nieuw) { const pad = B + 'basis/stuk/' + hashNaam.get(naam);
-      const kijk = await verzoek(pad + '?$select=id', 'json'); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (kijk === MISLUKT) return eind('mislukt');
-      if (kijk.status === 200) continue;
-      const a2 = await schrijf(pad + ':/content' + NIET_BESTAAN, { 'Content-Type': 'application/octet-stream' }, await verkeerVorm(tekstVan.get(naam))); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
+    if (redenVan(tb) !== '' || !isTekst(tb.kop)) return niet(redenVan(tb));
+    // g (BU5, 7.31): van elk stuk kijken of het er staat, hooguit zes tegelijk; daarna wat 404 gaf één voor één aanmaken
+    const kijk = await tegelijk(stukken.map(s => () => verzoek(B + 'basis/stuk/' + s[1] + '?$select=id', 'json')), TEGELIJK); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas'); if (kijk.includes(MISLUKT)) return eind('mislukt');
+    for (let i = 0; i < stukken.length; i++) { if (kijk[i].status === 200) continue;
+      const a2 = await schrijf(B + 'basis/stuk/' + stukken[i][1] + ':/content' + NIET_BESTAAN, { 'Content-Type': 'application/octet-stream' }, await verkeerVorm(tekstVan.get(stukken[i][0]))); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
       if (a2 === MISLUKT || (a2.status !== 200 && a2.status !== 409)) return eind('mislukt'); }
     // h: de kop
     const nr = tb.nr, hashKop = await hashVan(tb.kop);

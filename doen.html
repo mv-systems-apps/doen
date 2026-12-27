@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-oNZkNrERHj9quIxjpIYX8Gntfw/5Gt8h5HlOk9ZhWvc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ApQ/UPGMzoMMlT9/3awQPB1CaF/g+SUvIRt69uGTWVw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-00E</div>
   </section>
 </main>
 
@@ -5770,9 +5770,9 @@ function toestelBasis(toestel, keuze) {
   const hash = (x) => typeof x === 'string' && TOESTEL_HASH.test(x);
   const drie = (e) => Array.isArray(e) && e.length === 3 && typeof e[0] === 'string' && hash(e[1]) && Number.isSafeInteger(e[2]) && e[2] >= 2;
   const rijKlopt = (r) => Array.isArray(r) && r.every(drie);
-  const vorigKlopt = v === null || (toestelObject(v) && Number.isSafeInteger(v.nr) && v.nr >= 1 && hash(v.hash) && rijKlopt(v.stukken));
+  const vorigKlopt = v === null || (toestelObject(v) && Number.isSafeInteger(v.nr) && v.nr >= 1 && hash(v.hash));
   if (!rijKlopt(k.stukken) || !vorigKlopt) toestelFout('een basis vraagt { stukken, vorig }');
-  const nee = (reden) => Object.freeze({ kop: '', nr: 0, nieuw: Object.freeze([]), reden });
+  const nee = (reden) => Object.freeze({ kop: '', nr: 0, reden });
   /* Elk record staat in het stuk waar het nu hoort: anders zou een ander toestel met dezelfde stand andere stukken hebben. */
   const indeling = SK.stukkenVan(t.stand), namen = new Set(k.stukken.map((e) => e[0])), niet = toestelStukkenReden(t, indeling);
   if (niet) return nee(niet);
@@ -5781,9 +5781,9 @@ function toestelBasis(toestel, keuze) {
   if (namen.size !== k.stukken.length || namen.size !== indeling.length || indeling.some((paar) => !namen.has(paar[0]))) return nee('controle');
   if (!indeling.length) return nee('leeg');
   const opNaam = (a, b) => (SK.codepuntHoger(a[0], b[0]) ? 1 : -1), stukken = k.stukken.map((e) => [e[0], e[1], e[2]]).sort(opNaam);
-  const stond = new Map(v ? v.stukken.map((e) => [e[0], e[1]]) : []), nr = v ? v.nr + 1 : 1;
+  const nr = v ? v.nr + 1 : 1;
   const kop = SK.basisKopTekst({ f: 1, nr, vorig: v ? v.hash : '', snede: toestelSnede(toestel).map((e) => [e[0], e[1]]), stukken });
-  return Object.freeze({ kop, nr, nieuw: Object.freeze(stukken.filter((e) => stond.get(e[0]) !== e[1]).map((e) => e[0])), reden: '' });
+  return Object.freeze({ kop, nr, reden: '' });
 }
 /* Het aantal logbestanden dat in de stand zit (BK2): de eigen bevestigde, en van elk ander tot waar gelezen is. */
 const toestelSom = (t) => Array.from(t.gelezen.values()).reduce((som, g) => som + g.nr, toestelBevestigdNr(t));
@@ -5813,7 +5813,8 @@ function toestelBasisPlek(t) {
 function toestelBasisStand(toestel) {
   const t = toestelVan(toestel, false);
   const gezien = Math.max(t.staat.basisNr, t.staat.basisGezien); // de hoogste basis waar dit toestel van weet, ook als het haar niet aannam
-  return Object.freeze({ stand: toestelBasisPlek(t).plek, nr: t.staat.basisNr, bevestigd: t.staat.basisBevestigd, gezien });
+  return Object.freeze({ stand: toestelBasisPlek(t).plek, nr: t.staat.basisNr, bevestigd: t.staat.basisBevestigd, gezien,
+    hash: t.staat.basisHash, anders: t.staat.basisAnders > 0 });
 }
 /* De kop van een basis die een ander maakte (BG4): aannemen (het anker verschuift en er staat een vergelijking
    open), of afwijzen als hij niet op het anker volgt. */
@@ -7041,14 +7042,26 @@ function verkeerMaak(keuze) {
     return typeof o.tekst === 'string' && await verkeerHash(o.tekst) === hash ? { tekst: o.tekst } : { mist: true };
   }
   /* Een bestand aanmaken, alleen als het er niet staat: 'gemaakt', 'stond' (409) of null (mislukt, of geen antwoord). */
-  /* De kop van de hoogste basis waar het toestel van weet (BQ, BR): { nr: 0 } (geen), { nr } (hij is er niet), { nr, kop,
-     hash }, of null als een verzoek mislukte. Hij wordt onthouden: een volgende keer kost het niets. */
+  /* De kop van basis nr, of als hij er niet is (BU) in `onder` de hoogste kop eronder die er wel staat: { nr, kop, hash, tijd }
+     of { nr, onder } (onder null: ook die is er niet), of null als een verzoek mislukte. */
+  async function kopOfOnder(nr) {
+    const heel = (n, a) => (a.kop ? { nr: n, kop: a.kop, hash: a.hash, tijd: a.tijd } : null), a = await leesKop(nr);
+    if (!a || a.kop) return a && heel(nr, a);
+    const koppen = await lijstKoppen();
+    if (!koppen) return null;
+    const lager = koppen.reduce((hoogste, x) => (x.nr < nr ? Math.max(hoogste, x.nr) : hoogste), 0), b = lager ? await leesKop(lager) : {};
+    return b && { nr, onder: heel(lager, b) };
+  }
+  /* De kop om vanaf te beginnen of mee te rekenen: de laatste, of die eronder; null als er geen is. */
+  const bruikbaar = (laatste) => (laatste.kop ? laatste : laatste.onder || null);
+  /* De kop van de hoogste basis waar het toestel van weet (BQ, BR): { nr: 0 } (geen) of zoals kopOfOnder. Een kop die er is
+     wordt onthouden: een volgende keer kost het niets. */
   async function gezienKop() {
     const nr = stand().gezien;
     if (!nr || (s.kop && s.kop.nr === nr)) return nr ? s.kop : { nr: 0 };
-    const a = await leesKop(nr);
+    const a = await kopOfOnder(nr);
     if (a && a.kop) s.kop = { nr, kop: a.kop, hash: a.hash };
-    return a ? (a.kop ? s.kop : { nr }) : null;
+    return a;
   }
   /* Tot welk nr de basis een id dekt. Is de kop niet te lezen, dan is niet te zeggen wat er opgeruimd is: dan telt het nr
      dat de wijzer van die id noemt. */
@@ -7060,7 +7073,8 @@ function verkeerMaak(keuze) {
   /* Is een bestand dat ontbrak opgeruimd (BQ)? De basis dekt het, en het staat er bij nog eens kijken ook niet. Dit
      hangt alleen af van wat er op OneDrive staat, zodat een toestel het na sluiten opnieuw ziet. */
   async function opgeruimd(g, laatste) {
-    if (!laatste || !laatste.kop || g.nr > gedektTot(laatste, g.profiel)) return false;
+    const basis = laatste && bruikbaar(laatste);
+    if (!basis || g.nr > gedektTot(basis, g.profiel)) return false;
     const b = await leesBestand(g);
     return !!b && ontbreekt(b);
   }
@@ -7120,12 +7134,16 @@ function verkeerMaak(keuze) {
   }
   /* De eigen wijzer leek verdwenen (een schrijfactie vond hem niet). Staat hij in de lijst, dan was het een
      hapering. Staat hij er niet, dan is hij echt weg: staan de eigen logbestanden er nog, dan maakt de volgende
-     verstuurronde hem opnieuw aan ('aanmaken'); zijn die ook weg, dan is de map opgeruimd ('weg': het versturen
-     ligt stil; de uitweg is stap 5d). Lukt het kijken niet, dan blijft het zoals het was. */
+     verstuurronde hem opnieuw aan ('aanmaken'), en ook als een basis die er nu staat dekt wat dit toestel ooit verstuurde
+     (of het verstuurde nog niets): dan zijn ze gewoon opgeruimd (BU). Anders is de map leeggehaald ('weg': het versturen ligt stil). Lukt het kijken niet, dan blijft het zoals het was. */
   async function kijkEigenWijzer(lijst, eigen) {
     if (lijst.some((x) => x.naam === eigen + '.json')) { s.wijzer = ''; return; }
     const nrs = await lijstLogZeker(eigen);
-    if (nrs) s.wijzer = nrs.size ? 'aanmaken' : 'weg';
+    if (!nrs) return;
+    s.kop = null; // wat onthouden is zegt niet dat het er nog staat
+    const laatste = nrs.size ? null : await gezienKop(), basis = laatste && bruikbaar(laatste);
+    const paar = ST.toestelSnede(k.venster.staat().toestel).find((e) => e[0] === eigen), verstuurd = paar ? paar[1] : 0;
+    if (nrs.size || laatste) s.wijzer = nrs.size || (basis ? gedektTot(basis, eigen) : 0) >= verstuurd ? 'aanmaken' : 'weg';
   }
   /* Iets aan het toestel melden: één opdracht, en wachten tot hij bewaard is (zo wacht het scherm nergens op).
      Geeft wat het toestel zei, of null als dit venster de baas niet meer is. */
@@ -7200,7 +7218,7 @@ function verkeerMaak(keuze) {
       const keer = ++s.startKeer;
       s.startKeer = VERKEER_START_KEER;
       const einde = await herstelStap(false, true);
-      if (!einde) return uit('verder');
+      if (!einde) { s.startKeer = 0; s.gat = false; return uit('verder'); }
       if (nu() < s.wachtTot) { s.startKeer = keer; return uit('wacht'); }
       s.reden = '';
       plan = ST.toestelOphaalPlan(toestel(), lijst, wijzers);
@@ -7249,13 +7267,16 @@ function verkeerMaak(keuze) {
      (gelijk) of niet (anders). Staat er niets en dekt de basis het nr, dan is het opgeruimd: aanmaken zou lukken, maar
      niemand leest het daar nog, dus ook dat heet anders. Zonder laatste wordt de laatste kop pas gelezen als er niets staat. */
   async function maakOfKijk(profiel, plan, vorm, laatste) {
-    if (laatste && plan.nr > gedektTot(laatste, profiel)) return maakBestand(profiel, plan, await vorm());
+    /* Is de laatste kop weg, dan is het de kop eronder, en alles onder het nr dat de wijzer noemt (BU). Dat nr zelf niet: bij
+       wegklikken kan alleen de wijzer aangekomen zijn. */
+    const dekt = (a) => (a.kop || !a.nr ? gedektTot(a, profiel) : Math.max(a.onder ? gedektTot(a.onder, profiel) : 0, gedektTot(a, profiel) - 1));
+    if (laatste && plan.nr > dekt(laatste)) return maakBestand(profiel, plan, await vorm());
     const b = await leesBestand({ profiel, nr: plan.nr });
     if (!b) return { uitkomst: 'mislukt' };
     if (!ontbreekt(b)) return { uitkomst: b.hashKlopt && b.tekst === plan.tekst ? 'gelijk' : 'anders' };
     const kop = laatste || await laatsteKop();
     if (!kop) return { uitkomst: 'mislukt' };
-    return plan.nr > gedektTot(kop, profiel) ? maakBestand(profiel, plan, await vorm()) : { uitkomst: 'anders' };
+    return plan.nr > dekt(kop) ? maakBestand(profiel, plan, await vorm()) : { uitkomst: 'anders' };
   }
   /* De meting: de tijd van OneDrive uit het antwoord op een eigen schrijfactie, tegen de klok van het apparaat
      halverwege het verzoek. Alleen als het verzoek kort duurde: van een traag of laat antwoord (de app lag
@@ -7426,10 +7447,8 @@ function verkeerMaak(keuze) {
     if (wijzers.some((w) => !w)) return null;
     const telt = (w) => w.ruw !== null && typeof w.ruw === 'object' && Number.isSafeInteger(w.ruw.nr) && Number.isSafeInteger(w.ruw.b) && w.ruw.b >= 1;
     const nrs = new Map(wijzers.map((w, i) => [namen[i].naam.slice(0, -5), w.ruw && Number.isSafeInteger(w.ruw.nr) ? w.ruw.nr : 0]));
-    const nr = wijzers.filter(telt).reduce((hoogste, w) => Math.max(hoogste, w.ruw.b), 0);
-    if (!nr) return { nr: 0 };
-    const a = await leesKop(nr);
-    return a ? (a.kop ? { nr, kop: a.kop, hash: a.hash, tijd: a.tijd } : { nr, nrs }) : null;
+    const nr = wijzers.filter(telt).reduce((hoogste, w) => Math.max(hoogste, w.ruw.b), 0), a = nr ? await kopOfOnder(nr) : { nr: 0 };
+    return a && Object.assign({ nrs }, a);
   }
   /* De basis bij die kop, met al zijn stukken. Geeft { basis } (null: er is er geen, of een stuk mist), of null als een
      verzoek mislukte. */
@@ -7450,7 +7469,7 @@ function verkeerMaak(keuze) {
        vanaf de basis niets op OneDrive. */
     const laatste = await laatsteKop();
     if (!laatste) return mis();
-    const b = await haalBasis(laatste);
+    const b = await haalBasis(bruikbaar(laatste) || laatste);
     if (!b) return mis();
     if (start && !b.basis) return 'geen';
     const v = inhoud.verzegeld;
@@ -7546,24 +7565,27 @@ function verkeerMaak(keuze) {
       for (const paar of (await k.venster.lees()).stukken) { rij.push([paar[0], await verkeerHash(paar[1]), new TextEncoder().encode(paar[1]).length]); teksten.set(paar[0], paar[1]); }
     } catch (e) { return niet('lees'); }
     if (rij.some((e) => e[2] > VERKEER_STUK_MAX)) return niet('groot');
-    const hashVan = new Map(rij.map((e) => [e[0], e[1]])), b = stand();
+    const b = stand();
     let vorig = null;
     try {
       if (b.nr > 0) {
         const a = s.kop && s.kop.nr === b.nr ? s.kop : await leesKop(b.nr);
         if ((r = rem())) return r;
         if (!a) return uit('mislukt');
-        if (!a.kop) return niet('vorig');
-        vorig = { nr: b.nr, hash: a.hash, stukken: a.kop.stukken };
-        /* Nakijken (BD): dit toestel maakte de vorige basis niet zelf en vond haar niet gelijk. */
-        if (b.bevestigd < b.nr) {
+        /* Is de kop weg (BU), dan bouwt dit toestel door op wat het zelf heeft; niet als het haar anders vond. */
+        if (!a.kop && b.anders) return niet('vorig');
+        vorig = { nr: b.nr, hash: a.kop ? a.hash : b.hash };
+        /* Nakijken (BD): dit toestel maakte de vorige basis niet zelf en vond haar niet gelijk, of er staat nu een andere. */
+        if (a.kop && (b.bevestigd < b.nr || a.hash !== b.hash)) {
           const eigen = rij.map((e) => [e[0], e[1]]), vorigHash = new Map(a.kop.stukken.map((e) => [e[0], e[1]])), gehaald = [];
           let d = ST.toestelBasisDekt(toestel(), { kop: a.kop, stukken: eigen, teksten: gehaald });
           for (const naam of d.reden === 'ophalen' ? d.nodig : []) {
             const stuk = await leesStuk(vorigHash.get(naam));
             if ((r = rem())) return r;
             if (!stuk) return uit('mislukt');
-            if (stuk.mist) return niet('vorig');
+            /* Een stuk dat weg is valt niet na te kijken: dan net als bij een kop die weg is. */
+            if (stuk.mist && b.anders) return niet('vorig');
+            if (stuk.mist) { d = { reden: '' }; gehaald.length = 0; break; }
             gehaald.push([naam, stuk.tekst]);
           }
           if (gehaald.length) d = ST.toestelBasisDekt(toestel(), { kop: a.kop, stukken: eigen, teksten: gehaald });
@@ -7572,13 +7594,13 @@ function verkeerMaak(keuze) {
       }
       const bs = ST.toestelBasis(toestel(), { stukken: rij, vorig });
       if (bs.reden) return niet(bs.reden);
-      /* De nieuwe stukken: eerst kijken (0,2 kB), dan pas sturen. */
-      for (const naam of bs.nieuw) {
-        const pad = stukPad(hashVan.get(naam)), staat = await vraag(pad + '?$select=id', 'json');
-        if ((r = rem())) return r;
-        if (!staat) return uit('mislukt');
-        if (staat.status !== 404) continue;
-        const gemaakt = await maakNieuw(pad, teksten.get(naam));
+      /* Alle stukken, ook die niet veranderden (BU): eerst kijken (0,2 kB per stuk), en alleen sturen wat er niet staat. Zo
+         komt een stuk dat van OneDrive verdween vanzelf terug. */
+      const staan = await metZes(rij, (e) => vraag(stukPad(e[1]) + '?$select=id', 'json'));
+      if ((r = rem())) return r;
+      if (staan.some((x) => !x)) return uit('mislukt');
+      for (const e of rij.filter((x, i) => staan[i].status === 404)) {
+        const gemaakt = await maakNieuw(stukPad(e[1]), teksten.get(e[0]));
         if ((r = rem())) return r;
         if (!gemaakt) return uit('mislukt');
       }

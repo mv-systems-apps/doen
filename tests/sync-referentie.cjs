@@ -2914,9 +2914,9 @@ function toestelBasis(toestel, keuze) {
     arBaas(toestel, 'toestelBasis');
     let goed = false;
     try { goed = isGewoonObject(keuze) && Array.isArray(keuze.stukken) && keuze.stukken.every(e => Array.isArray(e) && e.length === 3 && isTekst(e[0]) && bcHash(e[1]) && isGeheel(e[2]) && e[2] >= 2)
-      && (keuze.vorig === null || (isGewoonObject(keuze.vorig) && bcNr(keuze.vorig.nr) && bcHash(keuze.vorig.hash) && bcStukkenKlopt(keuze.vorig.stukken))); } catch (e) { goed = false; }
+      && (keuze.vorig === null || (isGewoonObject(keuze.vorig) && bcNr(keuze.vorig.nr) && bcHash(keuze.vorig.hash))); /* BU1 (7.31): een veld stukken telt niet */ } catch (e) { goed = false; }
     if (!goed) throw fout('gebruik', 'toestelBasis: keuze heeft niet de vorm van BC5');
-    const geen = reden => diepVries({ kop: '', nr: 0, nieuw: [], reden });
+    const geen = reden => diepVries({ kop: '', nr: 0, reden });
     if (toestel.apartAantal !== 0) return geen('schade');
     // 6.86: indelen ook als een record in de opslag in een ander stuk staat dan waar het volgens de indeling van de stand hoort;
     // controle tegen de namen van de indeling van de stand; leeg als de stand geen records heeft
@@ -2931,8 +2931,7 @@ function toestelBasis(toestel, keuze) {
     if (!isGeheel(nr)) throw fout('gebruik', 'toestelBasis: het nr van vorig is te hoog');
     const stukken = keuze.stukken.map(e => [e[0], e[1], e[2]]).sort((a, b) => opTekst(a[0], b[0]));
     const snede = toestelSnede(toestel).map(e => [e[0], e[1]]);
-    const stond = new Map(vorig === null ? [] : vorig.stukken.map(e => [e[0], e[1]]));
-    return diepVries({ kop: basisKopTekst({ f: 1, nr, vorig: vorig === null ? '' : vorig.hash, snede, stukken }), nr, nieuw: stukken.filter(e => stond.get(e[0]) !== e[1]).map(e => e[0]), reden: '' });
+    return diepVries({ kop: basisKopTekst({ f: 1, nr, vorig: vorig === null ? '' : vorig.hash, snede, stukken }), nr, reden: '' });
   });
 }
 // BD (6.87): dekt dit toestel de vorige basis? Aanroep: toestelBasisDekt(toestel, { kop, stukken, teksten }) met kop het
@@ -2989,7 +2988,7 @@ const bkKlok = x => isGeheel(x) && x >= 0;
 function toestelBasisStand(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelBasisStand: geen toestel van deze laag');
-    return Object.freeze({ stand: arPlek(toestel), nr: toestel.staat.basisNr, bevestigd: toestel.staat.basisBevestigd, gezien: Math.max(toestel.staat.basisNr, toestel.staat.basisGezien) }); // 6.97: bevestigd erbij; BS1 (7.29): gezien erbij, ook een basis die afgewezen of nog niet aangenomen is
+    return Object.freeze({ stand: arPlek(toestel), nr: toestel.staat.basisNr, bevestigd: toestel.staat.basisBevestigd, gezien: Math.max(toestel.staat.basisNr, toestel.staat.basisGezien), hash: toestel.staat.basisHash, anders: toestel.staat.basisAnders > 0 }); // BU1 (7.31): hash en anders erbij; // 6.97: bevestigd erbij; BS1 (7.29): gezien erbij, ook een basis die afgewezen of nog niet aangenomen is
   });
 }
 // BG4. Aanroep: toestelBasisKop(toestel, { kop, hash }) geeft bevroren { schrijf, reden, stand }; reden '', 'oud' of 'keten'.
