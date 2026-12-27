@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-sHXHffxv4aJMMHkE4U16yWAO+8LLbauhkvczs+cLh00='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-yc80oK8+sXQIgKc1L/lVb6+BOmBSS/8em2SMWK7magU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-003</div>
   </section>
 </main>
 
@@ -6543,7 +6543,7 @@ function schilVenster(keuze) {
     let uit = nee('opslag');
     v.komt = (async () => {
       try {
-        const eigen = kenmerk(), laad = (inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: h.profiel, venster: eigen, herstel: true, klok: h.klok });
+        const eigen = kenmerk(), laad = (inhoud) => Synctoestel.toestelLaad(inhoud, { profiel: h.profiel, venster: eigen, herstel: true, klok: h.klok, basis: h.basis || null });
         const u = await schilHerstel(laad, { klok: h.klok, toch: h.toch === true, zonderVerzegeld: h.zonderVerzegeld || null, gezien: h.gezien || null });
         if (!u.toestel) { uit = nee(u.reden); if (u.reden === 'rem') meld('rem'); return false; }
         Object.assign(v, { toestel: u.toestel, kenmerk: eigen, baas: true, rij: [], nietTeLezen: false });
@@ -7093,6 +7093,25 @@ function verkeerMaak(keuze) {
      - de wijzer van de oude id (uit de staat, of anders die van dat bestand) wordt goedgezet; is de oude id
        onbekend, dan niet.
      Dan het herstel zelf, in één keer geschreven. `toch` heft de rem één keer op. Geeft '' of het einde. */
+  /* De laatste basis halen voor een herstel (BJ2): het hoogste nr dat een wijzer noemt, zijn kop en al zijn
+     stukken. Geeft { basis } (null: er is er geen, of hij klopt niet), of null als een verzoek mislukte. */
+  async function haalBasis() {
+    const lijst = await lijstWijzers();
+    if (!lijst) return null;
+    const namen = lijst.filter((x) => x.naam.endsWith('.json') && idKlopt(x.naam.slice(0, -5)));
+    const wijzers = await metZes(namen, (x) => leesWijzer(x.naam.slice(0, -5), x.etag));
+    if (wijzers.some((w) => !w)) return null;
+    const telt = (w) => w.ruw !== null && typeof w.ruw === 'object' && Number.isSafeInteger(w.ruw.nr) && Number.isSafeInteger(w.ruw.b) && w.ruw.b >= 1;
+    const nr = wijzers.filter(telt).reduce((hoogste, w) => Math.max(hoogste, w.ruw.b), 0), geen = { basis: null };
+    if (!nr) return geen;
+    const a = await leesKop(nr);
+    if (!a) return null;
+    if (!a.kop) return geen;
+    const stukken = await metZes(a.kop.stukken, (e) => leesStuk(e[1]));
+    if (stukken.some((x) => !x)) return null;
+    if (stukken.some((x) => x.mist)) return geen;
+    return { basis: { kop: a.kop, hash: a.hash, teksten: a.kop.stukken.map((e, i) => [e[0], stukken[i].tekst]) } };
+  }
   async function herstelStap(toch) {
     const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
     let inhoud;
@@ -7119,7 +7138,13 @@ function verkeerMaak(keuze) {
       if (zonder && klaar.nr > o.aaneen) zonder = false;
     }
     const toen = inhoud.staat || {}, gezien = { beurt: toen.beurt, venster: toen.venster };
-    const u = await k.venster.herstel({ profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder ? { nr: klaar.nr, tekst: klaar.tekst } : null, gezien });
+    /* Met de laatste basis, als die er is en klopt (BJ); zegt het toestel dat hij niet bruikbaar is, dan zonder. */
+    const b = await haalBasis();
+    if (!b) return mis();
+    const keuze = { profiel: kiesProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: zonder ? { nr: klaar.nr, tekst: klaar.tekst } : null, gezien };
+    let u = await k.venster.herstel(Object.assign({ basis: b.basis }, keuze));
+    if (!u.toestel && u.reden === 'basis') u = await k.venster.herstel(Object.assign({ basis: null }, keuze));
+    else if (u.toestel && b.basis) s.kop = { nr: b.basis.kop.nr, kop: b.basis.kop, hash: b.basis.hash };
     if (!u.toestel) { if (u.reden === 'rem') return 'rem'; s.reden = u.reden === 'opslag' || u.reden === 'bezig' ? 'opslag' : 'toestel'; return 'mislukt'; }
     /* Een nieuw begin: alles opnieuw lezen, en eerst opnieuw meten. */
     s.allesGelezen = false; s.meting = null; s.toch = false; s.wijzer = '';

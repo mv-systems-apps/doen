@@ -3715,3 +3715,26 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   meer is).
 - Nog niet: starten vanaf een basis in het verkeer; wanneer (5c-3); de volledige mutatiereeks en de volledige
   schermtests.
+
+## 18li — stap 5c-2, tweede deel c: herstellen met een basis (27 dec; regeltabel 6.98, hoofdstuk BJ)
+
+- De herstelstap van het verkeer haalt vóór het herstel de laatste basis: de lijst van wijzers, elke wijzer (het
+  hoogste `b`), de kop en al zijn stukken, en geeft die mee aan het venster (`venster.herstel` geeft `basis` door
+  aan het toestel). Het toestel begint dan met de stand van de basis en leest alleen wat erna kwam.
+- Mislukt een verzoek bij het halen, dan wordt er niet hersteld (een ronde later opnieuw). Mist de kop of een
+  stuk, of vindt het toestel de basis niet bruikbaar, dan herstelt het in dezelfde ronde zonder basis, zoals het
+  was.
+- De prijs: elk herstel doet nu eerst de lijst en leest elke wijzer (één verzoek plus één per toestel), ook als
+  er geen basis is. De eerste ophaalronde na het herstel leest ze nog een keer. Bewust eenvoudig gehouden: een
+  herstel is zeldzaam.
+- Hiermee is 5c-2 af, op één ding na dat bij 5c-3 hoort: een leeg toestel en een toestel dat ver achterloopt
+  beginnen nog niet langs deze weg (alleen een herstel doet het).
+- Tests: verkeer 37 (één nieuw voorbeeld met elf gevallen; met de basis leest het toestel na het herstel 4
+  logbestanden in plaats van 8 en toont het hetzelfde). Mutanten: 15 nieuw, 7 bijgewerkt; alle gedraaid en
+  gevangen. Eén verviel als gelijkwaardig (een stuk dat mist zou het toestel zelf ook afkeuren; de controle
+  blijft, hij spaart een poging). Geleerd: een mutant die geen geldige code oplevert, meldt het hulpscript als
+  "niet gevangen"; zo'n mutant is herschreven.
+- De nabouwer (referentie-cz): alle gevallen geven bij zijn verkeer hetzelfde, in één keer. Zijn lezingen, gelijk
+  aan de onze: een wijzer die niet leest telt niet mee; een wijzer uit de lijst die bij het lezen weg is, is een
+  mislukt verzoek (een ronde later staat hij niet meer in de lijst); klopt de hoogste kop niet, dan wordt er
+  zonder basis hersteld en niet met een oudere.

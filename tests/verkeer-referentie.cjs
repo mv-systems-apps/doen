@@ -410,14 +410,29 @@ function verkeerMaak(keuze) {
       if (staatEr && g.hoogste < nrBestand) return einde(); // 6.75: de lijst noemt het bestand niet, dus de lijst klopt niet: later een nieuwe poging
       if (staatEr && nrBestand > g.aaneen) staatEr = false; // het staat er, maar niet aaneen: telt als staat er niet
     }
-    // 5. het venster herstelt
-    const u = await venster.herstel({ profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null, gezien: { beurt: isObject(st) ? st.beurt : undefined, venster: isObject(st) ? st.venster : undefined } }); // 6.79: gezien uit de staat van stap 1 // 6.78: { nr, tekst } van het bestand als het er staat, anders null
+    // BJ2 (6.98): de laatste basis halen: de lijst, elke wijzer, het hoogste b, de kop, elk stuk. Een verzoek dat mislukt:
+    // de stap eindigt (er wordt niet hersteld). RAAD 437: een wijzer uit de lijst die bij het lezen 404 geeft telt als een
+    // verzoek dat mislukt (het lezen van een wijzer kent in deze module geen "staat er niet").
+    let basis = null;
+    { const lijstB = await leesLijst(); if (lijstB === MISLUKT) return einde();
+      const profielen = []; for (const e of lijstB) if (isTekst(e.naam) && e.naam.endsWith('.json')) { const p = e.naam.slice(0, -5); if (ID_GELDIG.test(p) && !profielen.includes(p)) profielen.push(p); }
+      const gelezenB = await tegelijk(profielen.map(p => () => leesWijzer(p, lijstB)), TEGELIJK); if (gelezenB.includes(MISLUKT)) return einde();
+      let nrB = 0; for (const w of gelezenB) if (isObject(w.ruw) && Number.isSafeInteger(w.ruw.nr) && w.ruw.nr >= 0 && Number.isSafeInteger(w.ruw.b) && w.ruw.b >= 1 && w.ruw.b > nrB) nrB = w.ruw.b;
+      if (nrB > 0) { const k = await leesKop(nrB); if (k === MISLUKT) return einde();
+        if (k !== MIST) { const teksten = []; let compleet = true;
+          for (const s of k.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
+          if (compleet) basis = { kop: k.kop, teksten, hash: k.hash }; } } }
+    // 5. het venster herstelt (BJ3: met de basis; zegt het venster basis, dan meteen nog een keer zonder)
+    const keuzeH = { profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null, gezien: { beurt: isObject(st) ? st.beurt : undefined, venster: isObject(st) ? st.venster : undefined } };
+    let u = await venster.herstel(Object.assign({}, keuzeH, { basis }));
+    if (basis !== null && isObject(u) && u.toestel !== true && u.reden === 'basis') { basis = null; u = await venster.herstel(Object.assign({}, keuzeH, { basis: null })); } // 6.79: gezien uit de staat van stap 1 // 6.78: { nr, tekst } van het bestand als het er staat, anders null
     if (!isObject(u) || u.toestel !== true) {
       if (isObject(u) && u.reden === 'rem') return 'rem';
       reden = isObject(u) && (u.reden === 'opslag' || u.reden === 'bezig') ? 'opslag' : 'toestel';
       return 'mislukt';
     }
     // 6. gelukt: de module begint opnieuw
+    if (basis !== null) koppen.set(basis.kop.nr, { kop: basis.kop, hash: basis.hash }); // BJ3: de kop onthouden
     allesGelezen = false; vorm = null; meting = null; tochOnthouden = false; wijzerStand = ''; // 6.74: een onthouden toch is vergeten; AY1: wijzer is leeg
     return null;
   }
