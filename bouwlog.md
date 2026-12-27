@@ -4092,4 +4092,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De pagina heeft door haar CSP geen toegang tot het netwerk, bewaart niets en raakt de opslag van de app niet aan. Ze werkt ook als los bestand.
 - Uitgeprobeerd in de browser met nagemaakte backups (gewoon, 50.000 items, een ontbrekend mapbestand met een onbekend veld, alleen de mappenlijst,
   geen backup) en met een kern waarin vier fouten zijn gezet: die verschijnen alle vier.
-- Nog te doen: de toets met de echte backup.
+- De toets met de echte backup is gedaan, op de telefoon: 134 vergeleken, geen verschillen. Omrekenen en teruglezen samen ±17 ms, na een tik 0,2 ms.
+- Er werden vier regels gemeld: het deel verwerkt in elk bestand, boekhouding van de oude sync. Dat vervalt bewust; overzetten meldt het nu niet meer
+  (regeltabel 7.35, BW7), met een test en een mutant. De pagina online heeft die wijziging nog niet.
+- D1 is hiermee klaar. Het ontwerp van D2 (schrijven) staat in stap-d2.md.

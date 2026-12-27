@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-omdpOcB3EJUP8GSwVbfSP47Tsy/vV/Hzsow0PBR19m0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-q/xD15olQnwF8Z2eCr1xSzCXWsmxPRRvczbVxY/pz8A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296C-001</div>
   </section>
 </main>
 
@@ -6449,10 +6449,10 @@ function overzet(keuze) {
     if (soort === 'map') telling.mappen++; else if (soort === 'lijst') telling.lijsten++; else if (soort === 'archief') telling.archief++;
     else if (isGedaan(r)) telling.gedaan++; else telling.open++;
   }
-  /* Wat de app zelf al niet kon lezen, en onbekende delen van een bestand. */
+  /* Wat de app zelf al niet kon lezen, en onbekende delen van een bestand. Het deel verwerkt is boekhouding van de oude sync: vervalt. */
   for (const [b, model] of delen) {
     for (const x of model.kapot || []) niet(b, DEEL[x.deel], x.id, '', 'kapot');
-    for (const deel of Object.keys(model.extra || {})) niet(b, '', '', deel, 'onbekend');
+    for (const deel of Object.keys(model.extra || {})) if (deel !== 'verwerkt') niet(b, '', '', deel, 'onbekend');
   }
   return { records: records.sort((x, y) => (x.id < y.id ? -1 : 1)), verslag };
 }

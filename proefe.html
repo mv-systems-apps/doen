@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UbreNigDOZIzEyFRKKDnpDJ3rVyTjgfBSjcl8S6g2uo='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XfSLseMIOSiizM9bjPA505iuuaW/AbjTsE67rjqmoOE='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5041,10 +5041,10 @@ function overzet(keuze) {
     if (soort === 'map') telling.mappen++; else if (soort === 'lijst') telling.lijsten++; else if (soort === 'archief') telling.archief++;
     else if (isGedaan(r)) telling.gedaan++; else telling.open++;
   }
-  /* Wat de app zelf al niet kon lezen, en onbekende delen van een bestand. */
+  /* Wat de app zelf al niet kon lezen, en onbekende delen van een bestand. Het deel verwerkt is boekhouding van de oude sync: vervalt. */
   for (const [b, model] of delen) {
     for (const x of model.kapot || []) niet(b, DEEL[x.deel], x.id, '', 'kapot');
-    for (const deel of Object.keys(model.extra || {})) niet(b, '', '', deel, 'onbekend');
+    for (const deel of Object.keys(model.extra || {})) if (deel !== 'verwerkt') niet(b, '', '', deel, 'onbekend');
   }
   return { records: records.sort((x, y) => (x.id < y.id ? -1 : 1)), verslag };
 }
@@ -5348,7 +5348,7 @@ function toon(r) {
     for (const t of [naam, waarde]) { const td = document.createElement('td'); td.textContent = t; if (soort) td.className = soort; tr.appendChild(td); }
     tabel.appendChild(tr);
   }
-  kopie = ['Toets 135296B-011 · ' + (/Android/.test(navigator.userAgent) ? 'telefoon' : 'laptop'), r.kop].concat(r.rijen.map((x) => x[0] + ': ' + x[1])).join('\n');
+  kopie = ['Toets 135296C-001 · ' + (/Android/.test(navigator.userAgent) ? 'telefoon' : 'laptop'), r.kop].concat(r.rijen.map((x) => x[0] + ': ' + x[1])).join('\n');
   $('kopie').disabled = !r.rijen.length;
 }
 $('kies').addEventListener('click', () => { $('bestand').value = ''; $('bestand').click(); });
