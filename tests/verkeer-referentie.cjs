@@ -199,24 +199,30 @@ function verkeerMaak(keuze) {
   // RAAD 425: de inhoud die niet 200 geeft (ook 404) is mislukt, zoals bij een logbestand; alleen de kenmerken met 404 is mist.
   const MIST = Symbol('mist');
   // een bestand van de basis lezen als een logbestand: de kenmerken, dan de inhoud. Geeft MISLUKT, MIST of de tekst
-  async function leesBasisBestand(pad) {
+  // BK (6.99), metTijd: de createdDateTime van de kenmerken moet als tijdstip lezen, anders is het lezen mislukt (reden storing,
+  // zoals bij een logbestand) en wordt de inhoud niet gevraagd; de uitkomst is dan { tekst, tijd }
+  async function leesBasisBestand(pad, metTijd) {
     const antwoordK = await verzoek(pad, 'json');
     if (antwoordK === MISLUKT) return MISLUKT;
     if (antwoordK.status === 404) return MIST;
+    const tijd = metTijd ? Date.parse(isObject(antwoordK.lijf) ? antwoordK.lijf.createdDateTime : undefined) : 0;
+    if (metTijd && !(Number.isSafeInteger(tijd) && tijd >= 0)) { meld('storing'); return MISLUKT; }
     const j = isObject(antwoordK.lijf) ? antwoordK.lijf : {}, u = j['@microsoft.graph.downloadUrl'], adres = isTekst(u) && u !== '' ? u : null, grootte = Number.isSafeInteger(j.size) && j.size > 0 ? j.size : 0;
     const inhoud = adres !== null ? await verzoekMet(() => download(adres, grootte), 'arrayBuffer', true) : await verzoek(pad + ':/content', 'arrayBuffer');
     if (inhoud === MISLUKT || inhoud.status !== 200) return MISLUKT;
     const o = await verkeerOntleed(inhoud.lijf);
-    return o.hashKlopt ? o.tekst : MIST;
+    if (!o.hashKlopt) return MIST;
+    return metTijd ? { tekst: o.tekst, tijd } : o.tekst;
   }
   const hashVan = async tekst => sha256Hex(new TextEncoder().encode(tekst));
   const kopPad = nr => B + 'basis/kop/' + String(nr).padStart(6, '0') + '.json';
   async function leesKop(nr) {
-    const tekst = await leesBasisBestand(kopPad(nr));
-    if (tekst === MISLUKT || tekst === MIST) return tekst;
+    const gelezen = await leesBasisBestand(kopPad(nr), true);
+    if (gelezen === MISLUKT || gelezen === MIST) return gelezen;
+    const tekst = gelezen.tekst;
     let l; try { l = kern.basisKopLees(tekst); } catch (e) { return MIST; }
     if (!isObject(l) || l.reden !== '' || !isObject(l.kop) || l.kop.nr !== nr) return MIST;
-    return { kop: l.kop, hash: await hashVan(tekst) };
+    return { kop: l.kop, hash: await hashVan(tekst), tijd: gelezen.tijd }; // BK3: tijd is de createdDateTime van de kenmerken
   }
   // BI2 (6.97): een stuk van een basis lezen: basis/stuk/<hash>; mist ook als de tekst niet de hash van zijn naam heeft
   async function leesStuk(hash) {
@@ -421,7 +427,7 @@ function verkeerMaak(keuze) {
       if (nrB > 0) { const k = await leesKop(nrB); if (k === MISLUKT) return einde();
         if (k !== MIST) { const teksten = []; let compleet = true;
           for (const s of k.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
-          if (compleet) basis = { kop: k.kop, teksten, hash: k.hash }; } } }
+          if (compleet) basis = { kop: k.kop, teksten, hash: k.hash, tijd: k.tijd }; } } } // BK5: met tijd
     // 5. het venster herstelt (BJ3: met de basis; zegt het venster basis, dan meteen nog een keer zonder)
     const keuzeH = { profiel: nieuwProfiel(), klok: nu(), toch: toch === true, zonderVerzegeld: staatEr ? { nr: nrBestand, tekst: tekstBestand } : null, gezien: { beurt: isObject(st) ? st.beurt : undefined, venster: isObject(st) ? st.venster : undefined } };
     let u = await venster.herstel(Object.assign({}, keuzeH, { basis }));
@@ -580,7 +586,7 @@ function verkeerMaak(keuze) {
       if (wachten()) return eind('wacht');
       if (!baas()) return eind('baas');
       if (k !== MISLUKT) { // mislukt: verder met het plan zoals het is
-        const melding = k === MIST ? { nr: plan2.kop, mist: true } : { kop: k.kop, hash: k.hash };
+        const melding = k === MIST ? { nr: plan2.kop, mist: true } : { kop: k.kop, hash: k.hash, tijd: k.tijd };
         if ((await doeBewaard(t => toestel.toestelBasisKop(t, melding))) === MISLUKT) return eind('baas');
         if (k !== MIST) koppen.set(k.kop.nr, k);
       }
@@ -688,7 +694,7 @@ function verkeerMaak(keuze) {
       if (a2 === MISLUKT || (a2.status !== 200 && a2.status !== 409)) return eind('mislukt'); }
     // h: de kop
     const nr = tb.nr, hashKop = await hashVan(tb.kop);
-    const gemaakt = async () => { if ((await doeBewaard(t => toestel.toestelBasisGemaakt(t, { nr, hash: hashKop }))) === MISLUKT) return eind('baas'); let l = null; try { l = kern.basisKopLees(tb.kop); } catch (e) { l = null; } if (isObject(l) && isObject(l.kop)) koppen.set(nr, { kop: l.kop, hash: hashKop }); return eind('gemaakt', nr); };
+    const gemaakt = async () => { if ((await doeBewaard(t => toestel.toestelBasisGemaakt(t, { nr, hash: hashKop, klok: nu() }))) === MISLUKT) return eind('baas'); let l = null; try { l = kern.basisKopLees(tb.kop); } catch (e) { l = null; } if (isObject(l) && isObject(l.kop)) koppen.set(nr, { kop: l.kop, hash: hashKop }); return eind('gemaakt', nr); };
     const a3 = await schrijf(kopPad(nr) + ':/content' + NIET_BESTAAN, { 'Content-Type': 'application/octet-stream' }, await verkeerVorm(tb.kop));
     if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
     if (a3 !== MISLUKT && a3.status === 200) return gemaakt();
@@ -697,7 +703,7 @@ function verkeerMaak(keuze) {
     const k = await leesKop(nr); if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
     if (k === MISLUKT || k === MIST) return eind('mislukt');
     if (k.hash === hashKop) return gemaakt();
-    if ((await doeBewaard(t => toestel.toestelBasisKop(t, { kop: k.kop, hash: k.hash }))) === MISLUKT) return eind('baas');
+    if ((await doeBewaard(t => toestel.toestelBasisKop(t, { kop: k.kop, hash: k.hash, tijd: k.tijd }))) === MISLUKT) return eind('baas');
     koppen.set(nr, k); return eind('verloren', nr);
   }
   const basisRonde = () => vraag('basis', basisRondeKern);

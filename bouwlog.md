@@ -3748,3 +3748,32 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   achter elkaar `anders` bij twee verschillende bases (of twee keer achter elkaar een indeling die weigert).
   Uitgewerkt zonder keuze: een basis na een geslaagde leesronde als er iets bij kwam en de laatste basis en de
   eigen laatste poging oud genoeg zijn (laptop één dag, telefoon drie); hooguit één poging per dag.
+
+## 18lk — een wens voor de schermen (27 dec)
+
+- Herstellen ook zonder melding: een vaste plek in de instellingen om bij twijfel zelf het toestel opnieuw te
+  laten beginnen vanaf OneDrive ("alles gelijk trekken"), niet alleen als knop bij de rode stip. Voor stap D;
+  niet gebouwd. Het rekenwerk (herstel met een basis, de rem) ligt er.
+
+## 18ll — stap 5c-3, eerste deel: het toestel houdt de klok bij (27 dec; regeltabel 7.01, hoofdstuk BK)
+
+- De staat kent zes namen erbij: wanneer de kop van het anker gemaakt is (`basisTijd`, de tijd van OneDrive),
+  hoeveel logbestanden zijn snede dekt (`basisSom`), wanneer de laatste eigen poging was (`basisPoging`), sinds
+  wanneer het mislukt (`basisMis`), en hoe vaak achter elkaar een basis anders was (`basisAndersKeer`) of de
+  controle iets vond (`basisControleKeer`).
+- `toestelBasisNodig(toestel, { klok, telefoon })`: een toestel dat bij is en niets te doen heeft vindt een basis
+  nodig als er iets bij kwam en de laatste basis en de laatste eigen poging een dag oud zijn (telefoon: drie),
+  of als er meer dan 300 bij kwamen en de laatste poging een dag oud is. `toestelBasisPoging` legt vast hoe een
+  poging afliep (geen werk kunnen doen omdat er iets wachtte telt niet).
+- Het verkeer geeft de nieuwe velden door: de tijd van een gelezen kop is `createdDateTime` van zijn kenmerken
+  (leest die niet, dan is het antwoord niet af: later opnieuw); bij `gemaakt` de klok van dat moment.
+- **Een fout van mij, gevonden doordat een mutant niet gevangen werd:** `toestelBasisNodig` keek met `.length`
+  of er werk wachtte, maar de wachtrij is geen rij: het antwoord was dus "ja" terwijl er werk wachtte. Hersteld
+  (`wachtrijAantal`), met een test die op de oude code faalt. De eerdere test zag het niet omdat er op dat moment
+  nog niets bij was gekomen.
+- Vereenvoudigd na een mutant: "geen vergelijking open" hoeft niet apart getoetst; met een vergelijking open is
+  er nooit iets bij.
+- Tests: opslag 62 (één nieuw vast voorbeeld), verkeer 37 (één geval erbij). Mutanten: 52 nieuw, 19 bijgewerkt;
+  alle gedraaid en gevangen.
+- Nog niet: het verkeer roept `basisRonde` aan als het nodig is, en begint vanaf de basis bij meer dan 300
+  bestanden achterstand (deel 2); de twee feiten voor het scherm (deel 3).

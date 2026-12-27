@@ -2092,9 +2092,9 @@ function wachtrijSamenstelGrenzen(profiel, ruw, klokstand, maxHandelingen, maxTe
 const AR_VAKKEN = ['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart', 'opzij'];
 const AR_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 // versie 6.39: de staat mag ook wijzerNr, wijzerEtag en gestopt hebben; in een opdracht staan ze na bestandNr, in deze volgorde
-const BF_NAMEN = ['basisNr', 'basisHash', 'basisBevestigd', 'wijzerB', 'wijzerC', 'basisGezien', 'basisAnderC', 'basisSnede', 'basisAfgewezen', 'basisAnders']; // BF1 (6.91) en BG1 (6.93)
+const BF_NAMEN = ['basisNr', 'basisHash', 'basisBevestigd', 'wijzerB', 'wijzerC', 'basisGezien', 'basisAnderC', 'basisSnede', 'basisAfgewezen', 'basisAnders', 'basisTijd', 'basisSom', 'basisPoging', 'basisMis', 'basisAndersKeer', 'basisControleKeer']; // en BK1 (6.99) // BF1 (6.91) en BG1 (6.93)
 const bfKlopt = s => BF_NAMEN.every(n => !heeftEigen(s, n) || (n === 'basisHash' ? (s[n] === '' || bcHash(s[n])) : n === 'basisSnede' ? isTekst(s[n]) : (isGeheel(s[n]) && s[n] >= 0)));
-const bfLeeg = () => ({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0, basisSnede: '', basisAfgewezen: 0, basisAnders: 0 });
+const bfLeeg = () => ({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0, basisSnede: '', basisAfgewezen: 0, basisAnders: 0, basisTijd: 0, basisSom: 0, basisPoging: 0, basisMis: 0, basisAndersKeer: 0, basisControleKeer: 0 });
 const bfGetal = x => (isGeheel(x) && x >= 0 ? x : 0); // BF5: een b of c die ontbreekt of niet klopt telt als 0
 const AR_STAAT_VOLGORDE = AR_STAAT.concat(['wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden']).concat(BF_NAMEN); // versie 6.42: gestoptReden erbij
 const arToestellen = new WeakSet();
@@ -2167,10 +2167,10 @@ function arBasisLees(keuze) {
   const basis = keuze.basis;
   if (basis === null || basis === undefined) return null;
   let goed = false, teksten = null;
-  try { goed = isGewoonObject(basis) && bcKopKlopt(basis.kop) && bcHash(basis.hash) && Array.isArray(basis.teksten) && basis.teksten.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0]));
+  try { goed = isGewoonObject(basis) && bcKopKlopt(basis.kop) && bcHash(basis.hash) && isGeheel(basis.tijd) && basis.tijd >= 0 && Array.isArray(basis.teksten) && basis.teksten.every(e => Array.isArray(e) && e.length === 2 && isTekst(e[0]));
     if (goed) { teksten = new Map(); for (const [naam, tekst] of basis.teksten) if (!teksten.has(naam)) teksten.set(naam, tekst); goed = basis.kop.stukken.every(e => teksten.has(e[0])); } } catch (e) { goed = false; }
   if (!goed) throw fout('gebruik', 'toestelLaad: basis heeft niet de vorm van BE2 of een stuk van de kop ontbreekt');
-  const uit = { bruikbaar: false, kop: basis.kop, hash: basis.hash, stand: new Map(), plek: new Map(), stukken: [], hoogste: 0 };
+  const uit = { bruikbaar: false, kop: basis.kop, hash: basis.hash, tijd: basis.tijd, stand: new Map(), plek: new Map(), stukken: [], hoogste: 0 };
   if (basis.kop.snede.some(e => e[0] === keuze.profiel)) return uit;
   for (const [naam] of basis.kop.stukken) {
     const tekst = teksten.get(naam), l = stukLees(tekst);
@@ -2199,7 +2199,7 @@ function arHerstel(inhoud, keuze) {
   const correctie = isGeheel(eig('correctie')) ? eig('correctie') : 0, volgendOud = isGeheel(eig('volgend')) && eig('volgend') >= 1 ? eig('volgend') : 1;
   const volgend = Math.max(volgendOud, 1 + Math.max(0, ...inhoud.wachtrij.map(p => p[0]).filter(k => isGeheel(k) && k >= 1)));
   const staat = { beurt: beurt + 1, venster: keuze.venster, profiel: naar, laatsteEigen, correctie, gezien: Math.max(gezienOud, laatsteEigen, basis !== null ? basis.hoogste : 0), volgend, bestandNr: 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' };
-  Object.assign(staat, bfLeeg()); if (basis !== null) { staat.basisNr = basis.kop.nr; staat.basisHash = basis.hash; } // BF8 (6.91)
+  Object.assign(staat, bfLeeg()); if (basis !== null) { staat.basisNr = basis.kop.nr; staat.basisHash = basis.hash; staat.basisTijd = basis.tijd; staat.basisSom = basis.kop.snede.reduce((n, e) => n + e[1], 0); } // BF8 (6.91), BK5 (6.99)
   const opzij = [], zet = AR_STAAT_VOLGORDE.map(n => ['staat', n, staat[n]]), weg = [];
   // de wachtrij: de paren op nr zoals in AR3; gezien omhoog tot de oude laatsteEigen, klok omlaag tot de klok van de aanroep
   const isNr = k => typeof k === 'number' && !Number.isNaN(k);
@@ -2946,6 +2946,12 @@ function bgPlek(tekst, eigen, eigenNr, gelezenNr) {
 }
 const bgGelezenNr = toestel => new Map([...toestel.gelezen].filter(e => e[0] !== toestel.staat.profiel).map(([p, g]) => [p, g.nr]));
 const arPlek = toestel => bgPlek(toestel.staat.basisSnede, toestel.staat.profiel, arBevestigdNr(toestel), bgGelezenNr(toestel));
+// BK2 (6.99): de som van het toestel: het bevestigde eigen nr plus van elk paar in gelezen het nr
+const bkSom = toestel => arBevestigdNr(toestel) + [...toestel.gelezen].reduce((n, e) => n + (e[0] === toestel.staat.profiel ? 0 : e[1].nr), 0);
+// de tijd van OneDrive van een klok van het toestel: klok plus correctie, en 0 als dat onder 0 komt (7.00). RAAD 441 (rest):
+// boven het hoogste veilige gehele getal telt als dat getal (de staat kent alleen veilige gehele getallen)
+const bkTijd = (toestel, klok) => Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, klok + toestel.staat.correctie));
+const bkKlok = x => isGeheel(x) && x >= 0;
 // BG3. Aanroep: toestelBasisStand(toestel) geeft bevroren { stand, nr }; mag op een toestel dat alleen leest.
 function toestelBasisStand(toestel) {
   return alsUitkomst(() => {
@@ -2964,8 +2970,8 @@ function toestelBasisKop(toestel, keuze) {
       if (s0.basisAfgewezen < keuze.nr) { s0.basisAfgewezen = keuze.nr; zet0.push(['staat', 'basisAfgewezen', keuze.nr]); }
       return Object.freeze({ schrijf: arSchrijf(s0.beurt, s0.venster, zet0, []), reden: 'mist', stand: was });
     }
-    let goed = false; try { goed = isGewoonObject(keuze) && bcKopKlopt(keuze.kop) && bcHash(keuze.hash); } catch (e) { goed = false; }
-    if (!goed) throw fout('gebruik', 'toestelBasisKop: kop of hash klopt niet');
+    let goed = false; try { goed = isGewoonObject(keuze) && bcKopKlopt(keuze.kop) && bcHash(keuze.hash) && bkKlok(keuze.tijd); } catch (e) { goed = false; } // BK3 (6.99): ook tijd
+    if (!goed) throw fout('gebruik', 'toestelBasisKop: kop, hash of tijd klopt niet');
     const s = toestel.staat, kop = keuze.kop, zet = [], klaar = reden => Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), reden, stand: arPlek(toestel) });
     if (kop.nr < s.basisNr || (kop.nr === s.basisNr && keuze.hash === s.basisHash)) return klaar('oud');
     if (kop.nr === s.basisNr || (kop.nr === s.basisNr + 1 && kop.vorig !== s.basisHash)) { // 6.94: ook zonder anker (basisHash is dan leeg, net als vorig van kop 1)
@@ -2977,6 +2983,7 @@ function toestelBasisKop(toestel, keuze) {
     s.basisNr = kop.nr; zet.push(['staat', 'basisNr', kop.nr]);
     if (s.basisHash !== keuze.hash) { s.basisHash = keuze.hash; zet.push(['staat', 'basisHash', keuze.hash]); }
     if (s.basisSnede !== nieuw) { s.basisSnede = nieuw; zet.push(['staat', 'basisSnede', nieuw]); }
+    { const zs = (n, w) => { if (s[n] !== w) { s[n] = w; zet.push(['staat', n, w]); } }; zs('basisTijd', keuze.tijd); zs('basisSom', kop.snede.reduce((n, e) => n + e[1], 0)); zs('basisMis', 0); } // BK3
     return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), reden: '', stand: voorbij ? 'voorbij' : arPlek(toestel) });
   });
 }
@@ -2990,8 +2997,8 @@ function toestelBasisUitkomst(toestel, keuze) {
     if (keuze.uitkomst !== 'overslaan' && plek !== 'hier') return Object.freeze({ schrijf: null, reden: 'plek' });
     const zetS = (n, w) => { if (s[n] !== w) { s[n] = w; zet.push(['staat', n, w]); } };
     zetS('basisSnede', '');
-    if (keuze.uitkomst === 'gelijk') { zetS('basisBevestigd', keuze.nr); zetS('basisAnders', 0); }
-    if (keuze.uitkomst === 'anders') zetS('basisAnders', keuze.nr);
+    if (keuze.uitkomst === 'gelijk') { zetS('basisBevestigd', keuze.nr); zetS('basisAnders', 0); zetS('basisAndersKeer', 0); }
+    if (keuze.uitkomst === 'anders') { zetS('basisAnders', keuze.nr); zetS('basisAndersKeer', s.basisAndersKeer + 1); } // BK6
     return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), reden: '' });
   });
 }
@@ -3001,14 +3008,45 @@ function toestelBasisUitkomst(toestel, keuze) {
 function toestelBasisGemaakt(toestel, keuze) {
   return alsUitkomst(() => {
     arBaas(toestel, 'toestelBasisGemaakt');
-    if (!isGewoonObject(keuze) || !isGeheel(keuze.nr) || keuze.nr < 1 || !bcHash(keuze.hash)) throw fout('gebruik', 'toestelBasisGemaakt: nr of hash klopt niet');
+    if (!isGewoonObject(keuze) || !isGeheel(keuze.nr) || keuze.nr < 1 || !bcHash(keuze.hash) || !bkKlok(keuze.klok)) throw fout('gebruik', 'toestelBasisGemaakt: nr, hash of klok klopt niet'); // BK4 (6.99): ook klok
     const s = toestel.staat, zet = [];
     if (keuze.nr < s.basisNr || (keuze.nr === s.basisNr && keuze.hash !== s.basisHash)) return Object.freeze({ schrijf: null, reden: 'oud' });
     if (s.basisNr !== keuze.nr) { s.basisNr = keuze.nr; zet.push(['staat', 'basisNr', keuze.nr]); }
     if (s.basisHash !== keuze.hash) { s.basisHash = keuze.hash; zet.push(['staat', 'basisHash', keuze.hash]); }
     if (s.basisBevestigd !== keuze.nr) { s.basisBevestigd = keuze.nr; zet.push(['staat', 'basisBevestigd', keuze.nr]); }
     if (s.basisSnede !== '') { s.basisSnede = ''; zet.push(['staat', 'basisSnede', '']); } // BG9
+    { const t = bkTijd(toestel, keuze.klok), zs = (n, w) => { if (s[n] !== w) { s[n] = w; zet.push(['staat', n, w]); } }; zs('basisTijd', t); zs('basisSom', bkSom(toestel)); zs('basisPoging', t); zs('basisMis', 0); zs('basisControleKeer', 0); } // BK4
     return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), reden: '' });
+  });
+}
+// BK7 (6.99). Aanroep: toestelBasisPoging(toestel, { klok, uitkomst, reden }) geeft bevroren { schrijf }; alleen de baas.
+function toestelBasisPoging(toestel, keuze) {
+  return alsUitkomst(() => {
+    arBaas(toestel, 'toestelBasisPoging');
+    if (!isGewoonObject(keuze) || !bkKlok(keuze.klok) || !['gemaakt', 'verloren', 'niet', 'mislukt'].includes(keuze.uitkomst) || !isTekst(keuze.reden)) throw fout('gebruik', 'toestelBasisPoging: klok, uitkomst of reden klopt niet');
+    if (keuze.uitkomst === 'niet' && keuze.reden === 'bezig') return Object.freeze({ schrijf: null }); // dat was geen poging
+    const s = toestel.staat, zet = [], t = bkTijd(toestel, keuze.klok), zs = (n, w) => { if (s[n] !== w) { s[n] = w; zet.push(['staat', n, w]); } };
+    zs('basisPoging', t);
+    if (keuze.uitkomst === 'gemaakt' || keuze.uitkomst === 'verloren') { zs('basisMis', 0); zs('basisControleKeer', 0); }
+    else { if (s.basisMis === 0) zs('basisMis', t); if (keuze.reden === 'controle') zs('basisControleKeer', s.basisControleKeer + 1); }
+    return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []) });
+  });
+}
+// BK8 (6.99). Aanroep: toestelBasisNodig(toestel, { klok, telefoon }) geeft bevroren { nodig, erbij }; mag ook op een toestel
+// dat alleen leest (dan is nodig altijd onwaar). RAAD 442: de vorm van de keuze wordt ook op een lezer nagekeken.
+const BK_DAG = 86400000;
+function toestelBasisNodig(toestel, keuze) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelBasisNodig: geen toestel van deze laag');
+    if (!isGewoonObject(keuze) || !bkKlok(keuze.klok) || (keuze.telefoon !== true && keuze.telefoon !== false)) throw fout('gebruik', 'toestelBasisNodig: klok of telefoon klopt niet');
+    const s = toestel.staat, erbij = bkSom(toestel) - s.basisSom, nee = () => Object.freeze({ nodig: false, erbij });
+    if (toestel.baas !== true || toestel.apartAantal !== 0 || s.gestopt > 0 || toestel.wachtrij.regels.length !== 0 || toestel.verzegeld !== null) return nee();
+    // 7.00: een open vergelijking wordt niet apart getoetst (dan is erbij nooit hoger dan 0)
+    for (const [profiel, g] of toestel.gelezen) if (profiel !== s.profiel && g.nr < g.tot) return nee();
+    if (!(erbij >= 1)) return nee();
+    const nu = bkTijd(toestel, keuze.klok), wacht = BK_DAG * (keuze.telefoon ? 3 : 1), sinds = (t, w) => t === 0 || Math.abs(nu - t) >= w; // 7.01: 0 is nooit; anders telt het verschil tussen nu en die tijd, in welke richting ook
+    const nodig = (sinds(s.basisTijd, wacht) && sinds(s.basisPoging, wacht)) || (erbij > 300 && sinds(s.basisPoging, BK_DAG));
+    return Object.freeze({ nodig, erbij });
   });
 }
 function toestelStaat(toestel) {
@@ -3051,7 +3089,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,

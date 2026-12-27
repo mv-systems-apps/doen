@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-yc80oK8+sXQIgKc1L/lVb6+BOmBSS/8em2SMWK7magU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Xj5XNfA2ZbWLGrZPICoKihD1p7iFFE89oZ5IrUggHyw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-004</div>
   </section>
 </main>
 
@@ -5383,21 +5383,25 @@ return Object.freeze({
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
    toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt,
-   toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelVakken.
+   toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst,
+   toestelBasisPoging, toestelBasisNodig, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
 /* -- binnen de Synctoestel -- */
 const SK = Synckern, TOESTELLEN = new WeakMap(), TOESTEL_VEEL = 2000, TOESTEL_HLC_MAX = 4102444800000;
 const TOESTEL_VAKKEN = Object.freeze(['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart', 'opzij']);
-const TOESTEL_OPHAAL_MAX = 200, TOESTEL_DAG = 86400000;
+const TOESTEL_OPHAAL_MAX = 200, TOESTEL_DAG = 86400000, TOESTEL_BASIS_VEEL = 300;
 const TOESTEL_HASH = /^[0-9a-f]{64}$/;
 const TOESTEL_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 /* Wat er later bij kwam: een toestel van daarvoor heeft ze niet en begint dan op deze waarden. */
 /* De basis (BF1): het anker (basisNr, basisHash), waar dit toestel voor instaat, wat de eigen wijzer zegt, en het
    hoogste dat een ander zei. */
 const TOESTEL_STAAT_BASIS = Object.freeze({ basisNr: 0, basisHash: '', basisBevestigd: 0, wijzerB: 0, wijzerC: 0, basisGezien: 0, basisAnderC: 0,
-  basisSnede: '', basisAfgewezen: 0, basisAnders: 0 }); // en (BG1): de open vergelijking, de afgewezen kop, de basis die anders bleek
+  basisSnede: '', basisAfgewezen: 0, basisAnders: 0, // (BG1): de open vergelijking, de afgewezen kop, de basis die anders bleek
+  /* (BK1): wanneer de laatste basis en de laatste eigen poging waren, hoeveel logbestanden de basis dekt, sinds
+     wanneer het mislukt, en hoe vaak achter elkaar er iets niet klopte. */
+  basisTijd: 0, basisSom: 0, basisPoging: 0, basisMis: 0, basisAndersKeer: 0, basisControleKeer: 0 });
 const TOESTEL_STAAT_ERBIJ = Object.freeze(Object.assign({ wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }, TOESTEL_STAAT_BASIS));
 const TOESTEL_STAAT_ORDE = TOESTEL_STAAT.concat(Object.keys(TOESTEL_STAAT_ERBIJ));
 function toestelFout(tekst) { const fout = new Error('synctoestel: ' + tekst); fout.soort = 'gebruik'; throw fout; }
@@ -5499,7 +5503,7 @@ function toestelBasisLees(k) {
   if (k.basis === null || k.basis === undefined) return null;
   const b = k.basis, paar = (e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string';
   const vorm = toestelObject(b) && Array.isArray(b.teksten) && b.teksten.every(paar) && typeof b.hash === 'string' && TOESTEL_HASH.test(b.hash);
-  if (!vorm) toestelFout('een basis vraagt { kop, teksten, hash }');
+  if (!vorm || !toestelTijdKlopt(b.tijd)) toestelFout('een basis vraagt { kop, teksten, hash, tijd }');
   SK.basisKopTekst(b.kop);
   const teksten = new Map(), records = new Map(), plek = new Map(), nee = Object.freeze({ reden: 'basis' }), geen = new Set();
   for (const e of b.teksten) if (!teksten.has(e[0])) teksten.set(e[0], e[1]);
@@ -5516,7 +5520,8 @@ function toestelBasisLees(k) {
   }
   const stand = SK.standNieuw(records);
   if (toestelStukkenReden({ apart: 0, laagIds: geen, dubbel: geen, plek }, SK.stukkenVan(stand))) return nee;
-  return { reden: '', nr: b.kop.nr, hash: b.hash, stukken: b.kop.stukken.map((e) => [e[0], teksten.get(e[0])]), snede: b.kop.snede, stand, plek, hoogste };
+  const stukken = b.kop.stukken.map((e) => [e[0], teksten.get(e[0])]);
+  return { reden: '', nr: b.kop.nr, hash: b.hash, tijd: b.tijd, stukken, snede: b.kop.snede, stand, plek, hoogste };
 }
 /* Herstel (AR17): opnieuw beginnen als een nieuw toestel dat zijn onverstuurde werk meeneemt. Alles wat verstuurd
    is staat op OneDrive en wordt daarna opnieuw opgehaald; wat wacht en leest gaat mee onder de nieuwe id; wat
@@ -5573,7 +5578,8 @@ function toestelHerstel(i, k) {
   try { SK.wachtrijHandelingen(wachtrij, { correctie, laatsteEigen: eigen }); } catch (e) { correctie = 0; correctieOm = true; }
   const gezien = Math.max(hlc(oud.gezien), eigen, basis ? basis.hoogste : 0);
   const staat = Object.assign({ beurt: beurt + 1, venster: k.venster, profiel: k.profiel, laatsteEigen: eigen, correctie, gezien, volgend, bestandNr: 0,
-    wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }, TOESTEL_STAAT_BASIS, basis ? { basisNr: basis.nr, basisHash: basis.hash } : {});
+    wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }, TOESTEL_STAAT_BASIS,
+    basis ? { basisNr: basis.nr, basisHash: basis.hash, basisTijd: basis.tijd, basisSom: toestelSnedeSom(basis.snede) } : {});
   for (const naam of TOESTEL_STAAT_ORDE) zet.push(['staat', naam, staat[naam]]);
   const tekstOrde = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
   opzij.sort(tekstOrde);
@@ -5771,6 +5777,14 @@ function toestelBasis(toestel, keuze) {
   const kop = SK.basisKopTekst({ f: 1, nr, vorig: v ? v.hash : '', snede: toestelSnede(toestel).map((e) => [e[0], e[1]]), stukken });
   return Object.freeze({ kop, nr, nieuw: Object.freeze(stukken.filter((e) => stond.get(e[0]) !== e[1]).map((e) => e[0])), reden: '' });
 }
+/* Het aantal logbestanden dat in de stand zit (BK2): de eigen bevestigde, en van elk ander tot waar gelezen is. */
+const toestelSom = (t) => Array.from(t.gelezen.values()).reduce((som, g) => som + g.nr, toestelBevestigdNr(t));
+const toestelSnedeSom = (snede) => snede.reduce((som, e) => som + e[1], 0);
+const toestelTijdKlopt = (x) => Number.isSafeInteger(x) && x >= 0;
+/* De tijd van OneDrive bij een klok van het toestel (BK), nooit onder 0 en nooit boven het hoogste veilige getal. */
+const toestelNu = (t, klok) => Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, klok + t.staat.correctie));
+/* Is een onthouden tijd minstens zo lang geleden? Nooit (0) telt, en ook een tijd die minstens zo ver ná nu ligt (de klok stond ooit vooruit). */
+const toestelLangGeleden = (toen, nu, wacht) => toen === 0 || Math.abs(nu - toen) >= wacht;
 /* De plek van het toestel tegenover de open vergelijking (BG2): 'geen', 'voorbij', 'lezen' of 'hier', en wat de
    snede per profiel wil. Heeft: van een ander tot waar gelezen is, van het eigen profiel het bevestigde nr. */
 function toestelBasisPlek(t) {
@@ -5803,7 +5817,7 @@ function toestelBasisKop(toestel, keuze) {
     toestelZetStaat(t, zet, 'basisAfgewezen', Math.max(s.basisAfgewezen, k.nr));
     return uit('mist', toestelBasisPlek(t).plek);
   }
-  if (typeof k.hash !== 'string' || !TOESTEL_HASH.test(k.hash)) toestelFout('een kop van een ander vraagt { kop, hash }');
+  if (typeof k.hash !== 'string' || !TOESTEL_HASH.test(k.hash) || !toestelTijdKlopt(k.tijd)) toestelFout('een kop van een ander vraagt { kop, hash, tijd }');
   SK.basisKopTekst(k.kop);
   const kop = k.kop;
   if (kop.nr < s.basisNr || (kop.nr === s.basisNr && k.hash === s.basisHash)) return uit('oud', toestelBasisPlek(t).plek);
@@ -5818,6 +5832,8 @@ function toestelBasisKop(toestel, keuze) {
   s.basisSnede = was;
   toestelZetStaat(t, zet, 'basisNr', kop.nr); toestelZetStaat(t, zet, 'basisHash', k.hash);
   toestelZetStaat(t, zet, 'basisSnede', plek === 'voorbij' ? '' : tekst);
+  toestelZetStaat(t, zet, 'basisTijd', k.tijd); toestelZetStaat(t, zet, 'basisSom', toestelSnedeSom(kop.snede));
+  toestelZetStaat(t, zet, 'basisMis', 0);
   return uit('', plek);
 }
 /* Hoe het vergelijken afliep (BG5): de vergelijking is niet meer open; bij gelijk staat het toestel voor deze
@@ -5831,18 +5847,52 @@ function toestelBasisUitkomst(toestel, keuze) {
   toestelZetStaat(t, zet, 'basisSnede', '');
   if (k.uitkomst === 'gelijk') { toestelZetStaat(t, zet, 'basisBevestigd', k.nr); toestelZetStaat(t, zet, 'basisAnders', 0); }
   if (k.uitkomst === 'anders') toestelZetStaat(t, zet, 'basisAnders', k.nr);
+  /* Hoe vaak achter elkaar anders (BK6): gelijk begint opnieuw, overslaan telt niet. */
+  if (k.uitkomst !== 'overslaan') toestelZetStaat(t, zet, 'basisAndersKeer', k.uitkomst === 'anders' ? s.basisAndersKeer + 1 : 0);
   return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []), reden: '' });
 }
 /* OneDrive nam de kop van dit toestel aan (BF7): het anker verschuift en het toestel staat voor deze basis in. */
 function toestelBasisGemaakt(toestel, keuze) {
   const t = toestelVan(toestel, true), s = t.staat, k = toestelObject(keuze) ? keuze : {}, zet = [];
-  if (!Number.isSafeInteger(k.nr) || k.nr < 1 || typeof k.hash !== 'string' || !TOESTEL_HASH.test(k.hash)) toestelFout('een gemaakte basis noemt { nr, hash }');
+  const vorm = Number.isSafeInteger(k.nr) && k.nr >= 1 && typeof k.hash === 'string' && TOESTEL_HASH.test(k.hash) && toestelTijdKlopt(k.klok);
+  if (!vorm) toestelFout('een gemaakte basis noemt { nr, hash, klok }');
   if (k.nr < s.basisNr || (k.nr === s.basisNr && k.hash !== s.basisHash)) return Object.freeze({ schrijf: null, reden: 'oud' });
   toestelZetStaat(t, zet, 'basisNr', k.nr); toestelZetStaat(t, zet, 'basisHash', k.hash);
   /* Bevestigd zakt hier nooit (het is hooguit het anker, en dat gaat niet terug); de eigen basis hoeft niet vergeleken. */
   toestelZetStaat(t, zet, 'basisBevestigd', k.nr);
   toestelZetStaat(t, zet, 'basisSnede', '');
+  /* De tijd van OneDrive (BK4). */
+  const nu = toestelNu(t, k.klok);
+  toestelZetStaat(t, zet, 'basisTijd', nu); toestelZetStaat(t, zet, 'basisPoging', nu); toestelZetStaat(t, zet, 'basisSom', toestelSom(t));
+  toestelZetStaat(t, zet, 'basisMis', 0); toestelZetStaat(t, zet, 'basisControleKeer', 0);
   return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []), reden: '' });
+}
+/* Hoe een poging om een basis te maken afliep (BK7): wanneer hij was, sinds wanneer het mislukt, en hoe vaak
+   achter elkaar de controle iets vond. Geen werk kunnen doen omdat er nog iets wacht is geen poging. */
+function toestelBasisPoging(toestel, keuze) {
+  const t = toestelVan(toestel, true), s = t.staat, k = toestelObject(keuze) ? keuze : {}, zet = [];
+  const vorm = toestelTijdKlopt(k.klok) && ['gemaakt', 'verloren', 'niet', 'mislukt'].indexOf(k.uitkomst) >= 0 && typeof k.reden === 'string';
+  if (!vorm) toestelFout('een poging noemt { klok, uitkomst, reden }');
+  if (k.uitkomst === 'niet' && k.reden === 'bezig') return Object.freeze({ schrijf: null });
+  const nu = toestelNu(t, k.klok), gelukt = k.uitkomst === 'gemaakt' || k.uitkomst === 'verloren';
+  toestelZetStaat(t, zet, 'basisPoging', nu);
+  toestelZetStaat(t, zet, 'basisMis', gelukt ? 0 : s.basisMis || nu);
+  if (gelukt || k.reden === 'controle') toestelZetStaat(t, zet, 'basisControleKeer', gelukt ? 0 : s.basisControleKeer + 1);
+  return Object.freeze({ schrijf: toestelOpdracht(s.beurt, s.venster, zet, []) });
+}
+/* Is het tijd voor een basis (BK8)? Alleen een toestel dat bij is en niets te doen heeft, als er sinds de laatste
+   basis iets bij kwam en de laatste basis en de laatste eigen poging oud genoeg zijn (een dag; op een telefoon
+   drie), of als er veel bij kwam. */
+function toestelBasisNodig(toestel, keuze) {
+  const t = toestelVan(toestel, false), s = t.staat, k = toestelObject(keuze) ? keuze : {};
+  if (!toestelTijdKlopt(k.klok) || typeof k.telefoon !== 'boolean') toestelFout('is een basis nodig vraagt { klok, telefoon }');
+  const erbij = toestelSom(t) - s.basisSom, nu = toestelNu(t, k.klok), wacht = TOESTEL_DAG * (k.telefoon ? 3 : 1);
+  const rustig = t.baas && !t.apart && !s.gestopt && !SK.wachtrijAantal(t.wachtrij) && !t.verzegeld;
+  /* Met een vergelijking open is er nooit iets bij: de som is dan hooguit die van de snede van het anker. */
+  const bij = !Array.from(t.gelezen.values()).some((g) => g.nr < g.tot);
+  const oud = toestelLangGeleden(s.basisTijd, nu, wacht) && toestelLangGeleden(s.basisPoging, nu, wacht);
+  const veel = erbij > TOESTEL_BASIS_VEEL && toestelLangGeleden(s.basisPoging, nu, TOESTEL_DAG);
+  return Object.freeze({ nodig: rustig && bij && erbij >= 1 && (oud || veel), erbij });
 }
 /* Dekt dit toestel de vorige basis (BD)? Welke stukken van die basis nog opgehaald moeten worden, en of er in de
    opgehaalde iets staat wat de stand mist of ouder heeft. Verandert niets. */
@@ -6150,7 +6200,7 @@ function toestelBeeld(toestel) {
 /* -- einde binnen de Synctoestel -- */
 return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelOphaalPlan,
   toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt,
-  toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelVakken: TOESTEL_VAKKEN });
+  toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */
@@ -6816,14 +6866,17 @@ function verkeerMaak(keuze) {
   async function leesVanBasis(pad) {
     const ken = await kenmerken(pad);
     if (!ken) return null;
-    return ken.weg ? { hashKlopt: false } : leesInhoud(pad, ken);
+    const o = ken.weg ? { hashKlopt: false } : await leesInhoud(pad, ken);
+    return o && Object.assign({ gemaakt: ken.weg ? 0 : Date.parse(ken.j.createdDateTime) }, o);
   }
   /* De kop van een basis lezen (BH3): null (mislukt), { mist } of { kop, hash }. */
   async function leesKop(nr) {
     const o = await leesVanBasis(kopPad(nr));
     if (!o) return null;
     const u = o.hashKlopt ? SK.basisKopLees(o.tekst) : { kop: null };
-    return u.kop && u.kop.nr === nr ? { kop: u.kop, hash: await verkeerHash(o.tekst) } : { mist: true };
+    if (!u.kop || u.kop.nr !== nr) return { mist: true };
+    /* Zonder leesbaar tijdstip van aanmaken is het antwoord niet af (als bij een logbestand): later opnieuw. */
+    return Number.isFinite(o.gemaakt) ? { kop: u.kop, hash: await verkeerHash(o.tekst), tijd: o.gemaakt } : mis('storing');
   }
   /* Een stuk van een basis lezen (BI3e): null (mislukt), { mist } of { tekst }. De tekst heeft de hash van zijn naam. */
   async function leesStuk(hash) {
@@ -6903,7 +6956,7 @@ function verkeerMaak(keuze) {
       if (nu() < s.wachtTot) return uit('wacht');
       if (!baas()) return uit('baas');
       if (a) {
-        if (!await meld((t) => ST.toestelBasisKop(t, a.kop ? { kop: a.kop, hash: a.hash } : { nr, mist: true }))) return uit('baas');
+        if (!await meld((t) => ST.toestelBasisKop(t, a.kop ? { kop: a.kop, hash: a.hash, tijd: a.tijd } : { nr, mist: true }))) return uit('baas');
         if (a.kop) s.kop = { nr, kop: a.kop, hash: a.hash };
       }
     }
@@ -7110,7 +7163,7 @@ function verkeerMaak(keuze) {
     const stukken = await metZes(a.kop.stukken, (e) => leesStuk(e[1]));
     if (stukken.some((x) => !x)) return null;
     if (stukken.some((x) => x.mist)) return geen;
-    return { basis: { kop: a.kop, hash: a.hash, teksten: a.kop.stukken.map((e, i) => [e[0], stukken[i].tekst]) } };
+    return { basis: { kop: a.kop, hash: a.hash, tijd: a.tijd, teksten: a.kop.stukken.map((e, i) => [e[0], stukken[i].tekst]) } };
   }
   async function herstelStap(toch) {
     const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
@@ -7255,9 +7308,9 @@ function verkeerMaak(keuze) {
         if ((r = rem())) return r;
         if (!staat || !staat.kop) return uit('mislukt');
         eigen = staat.hash === hash;
-        if (!eigen) return await meld((t) => ST.toestelBasisKop(t, { kop: staat.kop, hash: staat.hash })) ? uit('verloren', undefined, nr) : uit('baas');
+        if (!eigen) return await meld((t) => ST.toestelBasisKop(t, { kop: staat.kop, hash: staat.hash, tijd: staat.tijd })) ? uit('verloren', undefined, nr) : uit('baas');
       }
-      if (!await meld((t) => ST.toestelBasisGemaakt(t, { nr, hash }))) return uit('baas');
+      if (!await meld((t) => ST.toestelBasisGemaakt(t, { nr, hash, klok: nu() }))) return uit('baas');
       s.kop = { nr, kop: SK.basisKopLees(bs.kop).kop, hash };
       return uit('gemaakt', undefined, nr);
     } catch (e) { if (!baas()) return uit('baas'); throw e; }

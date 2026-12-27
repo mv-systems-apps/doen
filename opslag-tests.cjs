@@ -17,7 +17,7 @@ const html = fs.readFileSync(APP, 'utf8');
 const blok = (naam) => (new RegExp('/\\* == blok ' + naam + ' ==\\n[\\s\\S]*?\\*/\\n([\\s\\S]*?)/\\* == einde ' + naam + ' == \\*/').exec(html) || ['', ''])[1];
 const geladen = new Function("'use strict';" + blok('Synckern') + blok('Synctoestel') + '; return { Synckern, Synctoestel };')();
 const SK = geladen.Synckern, ST = geladen.Synctoestel;
-const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst } = ST;
+const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig } = ST;
 const foutSoort = (f) => { try { f(); return 'geen fout'; } catch (e) { return e.soort || 'fout zonder soort'; } };
 /* Een antwoord draagt de id waaronder het verzoek ging. Waar een test die niet noemt, is het de id van het toestel
    (een lezer of iets dat geen toestel is krijgt het antwoord zoals het is). */
@@ -510,7 +510,7 @@ controle('een toestel dat alles las dekt de basis van een ander (BD3): maakt het
 
 /* == Starten vanaf een basis (BE) == */
 const derde = (x, profiel) => { const w = winkel(); w.drive = x.wa.drive; const v = venster(w, { profiel }); v.open(); return v; };
-const basisNu = (v) => { v.indeel(); const b = basisVan(v, null); return b.reden ? null : { kop: SK.basisKopLees(b.kop).kop, teksten: Array.from(v.w.stukken), hash: sha(b.kop) }; };
+const basisNu = (v) => { v.indeel(); const b = basisVan(v, null); return b.reden ? null : { kop: SK.basisKopLees(b.kop).kop, teksten: Array.from(v.w.stukken), hash: sha(b.kop), tijd: 1000 }; };
 const leesAlles = (v) => { for (let i = 0; i < 6; i++) v.ronde(); };
 const kaal = (t) => zicht(t).replace(/\n[^\n]*\?\{[^\n]*/g, '');
 controle('starten vanaf een basis (BE2, BE3, BE4): herstel met een basis zet de stukken en de snede van de basis in de opslag, haalt alleen weg wat daar niet in staat, en geeft een toestel met de stand van de basis, zonder laag; gezien is minstens de hoogste hlc van de basis; het onverstuurde werk ligt erbovenop en wordt daarna verstuurd; een basis met het nieuwe profiel in de snede, een stuk dat niet leest, een id in twee stukken of een record in het verkeerde stuk is niet bruikbaar (reden basis, geen toestel, geen opdracht); een basis die de vorm niet heeft of een stuk mist is gebruik; zonder basis is het het gewone herstel', () => {
@@ -525,7 +525,7 @@ controle('starten vanaf een basis (BE2, BE3, BE4): herstel met een basis zet de 
   c.indeel(); uit.push('na indelen: ' + JSON.stringify(c.laatste.schrijf) + ' dekt ' + dektTekst(dektVan(c, basis.kop, [])) + ' vergelijk ' + SK.basisVergelijk(basis.kop, snedeVan(c), eigenHash(c.w)).uitkomst);
   leesAlles(c); stuurAlles(c); a.ronde(); uit.push('daarna: prio ' + /aca\{[^}]*prio="hoog"/.test(zicht(c.t)) + ' eigen werk bij a ' + (zicht(a.t).indexOf('cca{') !== -1) + ' gelijk ' + (kaal(a.t) === kaal(c.t)));
   /* Niet bruikbaar. */
-  const probeer = (f) => { const t2 = basis.teksten.map((e) => e.slice()), k2 = JSON.parse(JSON.stringify(basis.kop)), bs = { kop: k2, teksten: t2, hash: basis.hash }, d = derde(x, 'eeeeeee5'); f(bs, d); d.tik([nieuw('dda')]);
+  const probeer = (f) => { const t2 = basis.teksten.map((e) => e.slice()), k2 = JSON.parse(JSON.stringify(basis.kop)), bs = { kop: k2, teksten: t2, hash: basis.hash, tijd: 1000 }, d = derde(x, 'eeeeeee5'); f(bs, d); d.tik([nieuw('dda')]);
     const i = d.w.inhoud(), k = { profiel: 'fffffff6', venster: 'vf', herstel: true, klok: 5000, basis: bs }, u = toestelLaad(i, k); return u.reden + (u.toestel === null && u.schrijf === null ? '' : ' TOCH'); };
   const tekstVan = (bs, naam) => bs.teksten.find((e) => e[0] === naam);
   uit.push('niet bruikbaar: ' + [probeer((bs) => { bs.kop.snede.push(['fffffff6', 1]); }), probeer((bs) => { tekstVan(bs, 'open-mpa')[1] = '{'; }), probeer((bs) => { tekstVan(bs, 'open-mpa')[1] = 5; }), probeer((bs) => { tekstVan(bs, 'open-mpb')[1] = tekstVan(bs, 'open-mpa')[1]; }),
@@ -533,11 +533,11 @@ controle('starten vanaf een basis (BE2, BE3, BE4): herstel met een basis zet de 
     probeer((bs) => { bs.kop.stukken.push(['open-mpz', 'a'.repeat(64), 2]); bs.teksten.push(['open-mpz', '[]']); })].join());
   uit.push('bruikbaar: ' + [probeer(() => {}), probeer((bs) => { bs.teksten.push(['open-mpa', '{'], ['vreemd', 5]); }), probeer((bs) => { bs.kop.snede = []; })].map((r) => r === ' TOCH').join());
   const fout = (bs) => foutSoort(() => toestelLaad(derde(x, 'ggggggg7').w.inhoud(), { profiel: 'hhhhhhh8', venster: 'vh', herstel: true, klok: 5000, basis: bs }));
-  uit.push('gebruik: ' + [fout(5), fout({ kop: basis.kop, hash: basis.hash }), fout({ kop: {}, teksten: basis.teksten, hash: basis.hash }), fout({ kop: basis.kop, teksten: basis.teksten.slice(1), hash: basis.hash }), fout({ kop: basis.kop, teksten: [[5, 'x']], hash: basis.hash }), fout({ kop: basis.kop, teksten: [['boom']], hash: basis.hash }),
-    fout({ kop: basis.kop, teksten: basis.teksten.concat([[5, 'x']]), hash: basis.hash }), fout({ kop: basis.kop, teksten: basis.teksten.concat([['boom']]), hash: basis.hash }),
-    fout({ kop: Object.assign({}, basis.kop, { x: 1 }), teksten: basis.teksten, hash: basis.hash }), fout({ kop: basis.kop, teksten: basis.teksten }), fout({ kop: basis.kop, teksten: basis.teksten, hash: 'x' })].join()
+  uit.push('gebruik: ' + [fout(5), fout({ kop: basis.kop, hash: basis.hash, tijd: 1000 }), fout({ kop: {}, teksten: basis.teksten, hash: basis.hash, tijd: 1000 }), fout({ kop: basis.kop, teksten: basis.teksten.slice(1), hash: basis.hash, tijd: 1000 }), fout({ kop: basis.kop, teksten: [[5, 'x']], hash: basis.hash, tijd: 1000 }), fout({ kop: basis.kop, teksten: [['boom']], hash: basis.hash, tijd: 1000 }),
+    fout({ kop: basis.kop, teksten: basis.teksten.concat([[5, 'x']]), hash: basis.hash, tijd: 1000 }), fout({ kop: basis.kop, teksten: basis.teksten.concat([['boom']]), hash: basis.hash, tijd: 1000 }),
+    fout({ kop: Object.assign({}, basis.kop, { x: 1 }), teksten: basis.teksten, hash: basis.hash, tijd: 1000 }), fout({ kop: basis.kop, teksten: basis.teksten }), fout({ kop: basis.kop, teksten: basis.teksten, hash: 'x', tijd: 1000 }), fout({ kop: basis.kop, teksten: basis.teksten, hash: basis.hash }), fout({ kop: basis.kop, teksten: basis.teksten, hash: basis.hash, tijd: -1 })].join()
     + ' zonder: ' + [undefined, null].map((bs) => { const u = toestelLaad(derde(x, 'iiiiiii9').w.inhoud(), { profiel: 'jjjjjjj0', venster: 'vj', herstel: true, klok: 5000, basis: bs }); return u.reden === '' && toestelSnede(u.toestel).length === 0; }).join());
-  return gelijk(uit.join(' | ').replace(/"/g, ''), 'opdracht: zet stukken.boom,stukken.open-mpa,stukken.open-mpb,gelezen.aaaaaaa1{nr:1,tot:1,etag:},gelezen.bbbbbbb2{nr:1,tot:1,etag:} weg stukken.open-mpz,gelezen.ddddddd4 | stukken letterlijk: true snede [[aaaaaaa1,1],[bbbbbbb2,1]] gezien true | beeld: true,true,true,true prio nog niet true wacht 1 | na indelen: null dekt dekt vergelijk gelijk | daarna: prio true eigen werk bij a true gelijk true | niet bruikbaar: basis,basis,basis,basis,basis,basis,basis | bruikbaar: true,true,true | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik zonder: true,true');
+  return gelijk(uit.join(' | ').replace(/"/g, ''), 'opdracht: zet stukken.boom,stukken.open-mpa,stukken.open-mpb,gelezen.aaaaaaa1{nr:1,tot:1,etag:},gelezen.bbbbbbb2{nr:1,tot:1,etag:} weg stukken.open-mpz,gelezen.ddddddd4 | stukken letterlijk: true snede [[aaaaaaa1,1],[bbbbbbb2,1]] gezien true | beeld: true,true,true,true prio nog niet true wacht 1 | na indelen: null dekt dekt vergelijk gelijk | daarna: prio true eigen werk bij a true gelijk true | niet bruikbaar: basis,basis,basis,basis,basis,basis,basis | bruikbaar: true,true,true | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik zonder: true,true');
 });
 
 controle('met of zonder basis komt het op hetzelfde uit (BE5): twee toestellen werken en een van beide maakt onderweg een basis; een nieuw toestel dat vanaf die basis start en een nieuw toestel dat zonder basis herstelt hebben, als ze alles gelezen en ingedeeld hebben, dezelfde stukken en hetzelfde beeld als de twee die doorwerkten; eigen werk van voor het herstel komt aan', () => {
@@ -580,7 +580,7 @@ const BF_NAMEN = ['basisNr', 'basisBevestigd', 'wijzerB', 'wijzerC', 'basisGezie
 const basisStaat = (w) => BF_NAMEN.map((n) => (w.staat.has(n) ? w.staat.get(n) : '-')).join('') + (w.staat.get('basisHash') ? 'h' : '');
 controle('de basis in de staat en in de wijzer (BF): de eigen wijzer noemt de basis die het toestel kent en waar het voor instaat; maakt het toestel een basis, dan verschuift het anker, staat het ervoor in en gaat de wijzer opnieuw, ook zonder nieuw bestand; een gezette teller onthoudt precies wat er geschreven is; een ander toestel onthoudt het hoogste dat het in een wijzer las; de eigen wijzer teruggelezen geeft wat er staat, en wat niet kan telt als 0; een lager nr of een andere hash bij hetzelfde nr is oud; herstel begint op nul of op het anker van zijn basis; een nieuwe id vergeet wat de oude wijzer zei; een staat met een waarde die niet kan is ongeldig', () => {
   const x = tweeOpEenDrive(), a = x.a, b = x.b, d = x.wa.drive, uit = [], H = (c) => c.repeat(64), geen = () => null;
-  const gemaakt = (v, k) => { const u = beide('een basis gemaakt', () => toestelBasisGemaakt(v.t, k), () => REF.toestelBasisGemaakt(v.r, kopie(k)), () => v.t, () => v.r); v.w.voer(u.schrijf); return (u.reden || 'ja') + (u.schrijf ? '' : '(niets)') + (Object.isFrozen(u) ? '' : ' los'); };
+  const gemaakt = (v, k0) => { const k = Object.assign({ klok: 5000 }, k0), u = beide('een basis gemaakt', () => toestelBasisGemaakt(v.t, k), () => REF.toestelBasisGemaakt(v.r, kopie(k)), () => v.t, () => v.r); v.w.voer(u.schrijf); return (u.reden || 'ja') + (u.schrijf ? '' : '(niets)') + (Object.isFrozen(u) ? '' : ' los'); };
   const wijzer = (p) => JSON.stringify(d.wijzers.get(p).ruw).replace(/"t":\d+/, 't');
   const plan = (v) => { const nu = { klok: v.klok, vers: true }, p = beide('het verstuurplan', () => toestelVerstuurPlan(v.t, nu), () => REF.toestelVerstuurPlan(v.r, kopie(nu)), geen, geen); return p.stap; };
   a.tik(boomHs().concat([nieuw('aca')])); stuurAlles(a); b.ronde();
@@ -590,8 +590,8 @@ controle('de basis in de staat en in de wijzer (BF): de eigen wijzer noemt de ba
   uit.push('wijzer: ' + wijzer(P1) + ' ' + basisStaat(x.wa) + ' plan ' + plan(a)); b.ronde();
   uit.push('de ander: ' + basisStaat(x.wb));
   uit.push('nog eens: ' + [gemaakt(a, { nr: 1, hash: h1 }), gemaakt(a, { nr: 1, hash: H('a') }), gemaakt(a, { nr: 3, hash: H('b') }), gemaakt(a, { nr: 2, hash: H('c') })].join() + ' ' + basisStaat(x.wa) + ' ' + (x.wa.staat.get('basisHash') === H('b')));
-  uit.push('gebruik: ' + [() => toestelBasisGemaakt(a.t), () => toestelBasisGemaakt(a.t, { nr: 0, hash: h1 }), () => toestelBasisGemaakt(a.t, { nr: 1.5, hash: h1 }), () => toestelBasisGemaakt(a.t, { nr: 1, hash: 'x' }), () => toestelBasisGemaakt(a.t, { nr: 1 }),
-    () => { const l = venster(x.wa); l.open(true); return toestelBasisGemaakt(l.t, { nr: 9, hash: h1 }); }].map(foutSoort).join());
+  uit.push('gebruik: ' + [() => toestelBasisGemaakt(a.t), () => toestelBasisGemaakt(a.t, { nr: 0, hash: h1, klok: 5 }), () => toestelBasisGemaakt(a.t, { nr: 1.5, hash: h1, klok: 5 }), () => toestelBasisGemaakt(a.t, { nr: 1, hash: 'x', klok: 5 }), () => toestelBasisGemaakt(a.t, { nr: 1, klok: 5 }),
+    () => { const l = venster(x.wa); l.open(true); return toestelBasisGemaakt(l.t, { nr: 9, hash: h1, klok: 5 }); }].map(foutSoort).join());
   /* De eigen wijzer teruggelezen: wat er staat telt, ook als het lager is; daarna loopt hij achter en gaat hij opnieuw. */
   a.stuur(); const zetWijzer = (ruw) => d.zetTeller(P1, JSON.stringify(ruw), d.wijzers.get(P1).etag);
   zetWijzer({ nr: 1, t: 5, b: 9, c: 8 }); a.ronde(); uit.push('eigen wijzer hoger: ' + basisStaat(x.wa) + ' plan ' + plan(a));
@@ -623,7 +623,7 @@ controle('de basis in de staat en in de wijzer (BF): de eigen wijzer noemt de ba
 const BG_NAMEN = ['basisNr', 'basisBevestigd', 'basisAfgewezen', 'basisAnders'];
 const bgStaat = (w) => BG_NAMEN.map((n) => (w.staat.has(n) ? w.staat.get(n) : '-')).join('') + (w.staat.get('basisSnede') ? 'open' : '');
 const standVan = (v) => { const u = beide('de stand van de basis', () => toestelBasisStand(v.t), () => REF.toestelBasisStand(v.r), () => null, () => null); return u.stand + u.nr; };
-const kopVan = (v, k) => { const u = beide('een kop van een ander', () => toestelBasisKop(v.t, k), () => REF.toestelBasisKop(v.r, kopie(k)), () => v.t, () => v.r); v.w.voer(u.schrijf); return u; };
+const kopVan = (v, k0) => { const k = k0.mist ? k0 : Object.assign({ tijd: 1000 }, k0), u = beide('een kop van een ander', () => toestelBasisKop(v.t, k), () => REF.toestelBasisKop(v.r, kopie(k)), () => v.t, () => v.r); v.w.voer(u.schrijf); return u; };
 const uitkomstVan = (v, k) => { const u = beide('een uitkomst', () => toestelBasisUitkomst(v.t, k), () => REF.toestelBasisUitkomst(v.r, kopie(k)), () => v.t, () => v.r); v.w.voer(u.schrijf); return u; };
 /* Wat de schil doet als het toestel op de snede staat: indelen, vergelijken, de uitkomst melden. */
 const vergelijkHier = (v, kop) => { v.indeel(); const u = v.laatste.reden ? 'overslaan' : SK.basisVergelijk(kop, snedeVan(v), eigenHash(v.w)).uitkomst; uitkomstVan(v, { nr: kop.nr, uitkomst: u }); return u; };
@@ -632,7 +632,7 @@ controle('de basis van een ander (BG): het ophaalplan noemt de kop die een ander
   a.tik(boomHs().concat([nieuw('aca'), nieuw('acb')])); stuurAlles(a); b.ronde();
   /* a werkt door en maakt een basis op bestand 2; daarna komt bestand 3. b loopt achter op bestand 1. */
   a.tik([nieuw('acc')]); stuurAlles(a); a.indeel(); const t1 = basisVan(a, null).kop, k1 = SK.basisKopLees(t1).kop, h1 = sha(t1);
-  x.wa.voer(beide('een basis gemaakt', () => toestelBasisGemaakt(a.t, { nr: 1, hash: h1 }), () => REF.toestelBasisGemaakt(a.r, { nr: 1, hash: h1 }), () => a.t, () => a.r).schrijf); a.stuur();
+  x.wa.voer(beide('een basis gemaakt', () => toestelBasisGemaakt(a.t, { nr: 1, hash: h1, klok: 5000 }), () => REF.toestelBasisGemaakt(a.r, { nr: 1, hash: h1, klok: 5000 }), () => a.t, () => a.r).schrijf); a.stuur();
   a.tik([zet('aca', 'prio', 'hoog')]); stuurAlles(a);
   const d = x.wa.drive, lijst = () => d.lijst(), planVan = (v, wijzers) => beide('het ophaalplan', () => toestelOphaalPlan(v.t, lijst(), wijzers), () => REF.toestelOphaalPlan(v.r, kopie(lijst()), kopie(wijzers)), () => null, () => null);
   const p1 = planVan(b, []), wz = p1.wijzers.map(d.wijzer), p2 = planVan(b, wz);
@@ -668,7 +668,7 @@ controle('de basis van een ander (BG): het ophaalplan noemt de kop die een ander
     + ' een lagere kop ' + kopVan(b, { kop: kopMet(3, H('2'), []), hash: H('3') }).reden + ' ' + bgStaat(x.wb));
   /* Een eigen bestand dat klaarstaat maar nog niet bevestigd is telt niet mee: het toestel staat nog op de snede. Maakt
      het toestel daarna zelf een basis, dan staat er niets meer open. */
-  { const nu2 = snedeVan(b).map((e) => e.slice()); b.tik([nieuw('bcy', { lijst: 'lsb' })]); b.stel(); const u = kopVan(b, { kop: kopMet(11, H('a'), nu2), hash: H('b') }), gm = { nr: 12, hash: H('c') };
+  { const nu2 = snedeVan(b).map((e) => e.slice()); b.tik([nieuw('bcy', { lijst: 'lsb' })]); b.stel(); const u = kopVan(b, { kop: kopMet(11, H('a'), nu2), hash: H('b') }), gm = { nr: 12, hash: H('c'), klok: 5000 };
     uit.push('klaarstaand: ' + toestelStaat(b.t).verzegeld + ' ' + u.stand + ' ' + bgStaat(x.wb));
     x.wb.voer(beide('een basis gemaakt', () => toestelBasisGemaakt(b.t, gm), () => REF.toestelBasisGemaakt(b.r, kopie(gm)), () => b.t, () => b.r).schrijf); uit.push('zelf gemaakt: ' + standVan(b) + ' ' + bgStaat(x.wb)); stuurAlles(b); }
   /* Een derde toestel staat niet in de snede: tijdens de tussenstop worden zijn bestanden niet gelezen. Komt het
@@ -685,9 +685,9 @@ controle('de basis van een ander (BG): het ophaalplan noemt de kop die een ander
   /* Wat een ander eerder noemde blijft het plan aanbieden, tot de kop gelezen is of blijkt te missen. */
   { x.wb.staat.set('basisGezien', 99); b.open(); const voor = planVan(b, []).kop, m = kopVan(b, { nr: 99, mist: true }), lager = kopVan(b, { nr: 50, mist: true });
     uit.push('eerder genoemd: kop ' + voor + ' mist ' + m.reden + ' ' + (m.schrijf ? 'geschreven' : 'niets') + ' ' + bgStaat(x.wb) + ' plan kop ' + planVan(b, []).kop + ' lager mist ' + lager.reden + ' ' + bgStaat(x.wb) + ' ' + foutSoort(() => toestelBasisKop(b.t, { mist: true })) + foutSoort(() => toestelBasisKop(b.t, { nr: 0, mist: true })) + foutSoort(() => toestelBasisKop(b.t, { nr: 5, mist: 1 }))); }
-  uit.push('gebruik: ' + [() => toestelBasisKop(b.t), () => toestelBasisKop(b.t, { kop: k1 }), () => toestelBasisKop(b.t, { kop: k1, hash: 'x' }), () => toestelBasisKop(b.t, { kop: {}, hash: h1 }), () => toestelBasisKop(b.t, { kop: Object.assign({}, k1, { x: 1 }), hash: h1 }),
+  uit.push('gebruik: ' + [() => toestelBasisKop(b.t), () => toestelBasisKop(b.t, { kop: k1, tijd: 5 }), () => toestelBasisKop(b.t, { kop: k1, hash: 'x', tijd: 5 }), () => toestelBasisKop(b.t, { kop: {}, hash: h1, tijd: 5 }), () => toestelBasisKop(b.t, { kop: Object.assign({}, k1, { x: 1 }), hash: h1, tijd: 5 }),
     () => toestelBasisUitkomst(b.t), () => toestelBasisUitkomst(b.t, { nr: 0, uitkomst: 'gelijk' }), () => toestelBasisUitkomst(b.t, { nr: 1, uitkomst: 'goed' }), () => toestelBasisUitkomst(b.t, { nr: 1.5, uitkomst: 'gelijk' }),
-    () => { const l = venster(x.wb, { profiel: P2 }); l.open(true); toestelBasisStand(l.t); return toestelBasisKop(l.t, { kop: k1, hash: h1 }); }, () => { const l = venster(x.wb, { profiel: P2 }); l.open(true); return toestelBasisUitkomst(l.t, { nr: 1, uitkomst: 'overslaan' }); }].map(foutSoort).join());
+    () => { const l = venster(x.wb, { profiel: P2 }); l.open(true); toestelBasisStand(l.t); return toestelBasisKop(l.t, { kop: k1, hash: h1, tijd: 5 }); }, () => { const l = venster(x.wb, { profiel: P2 }); l.open(true); return toestelBasisUitkomst(l.t, { nr: 1, uitkomst: 'overslaan' }); }].map(foutSoort).join());
   /* Een staat met een waarde die niet kan, en een snede die niet leest. */
   const laad = (naam, waarde) => { const i = x.wb.inhoud(); i.staat[naam] = waarde; const u = toestelLaad(i, { profiel: P2, venster: 'vz', lezen: true }); return u.reden || toestelBasisStand(u.toestel).stand; };
   uit.push('staat: ' + [laad('basisSnede', 5), laad('basisAfgewezen', -1), laad('basisAnders', 'x'), laad('basisSnede', '{'), laad('basisSnede', '[["x",1]]'), laad('basisSnede', JSON.stringify(snedeVan(b))), laad('basisSnede', '')].join());
@@ -708,7 +708,7 @@ controle('de tussenstop brengt een toestel op de snede (BG10): het ene toestel m
     werk(x.a, 4 + r.tot(8)); werk(x.b, r.tot(6)); if (r() < 0.7) stuurAlles(x.b);
     /* a leest alles, maakt de basis en zegt het in zijn wijzer; daarna werkt a door. */
     stuurAlles(x.a); leesAlles(x.a); x.a.indeel(); const bs = basisVan(x.a, null); if (bs.reden) continue;
-    const kop = SK.basisKopLees(bs.kop).kop, hash = sha(bs.kop), gm = { nr: 1, hash };
+    const kop = SK.basisKopLees(bs.kop).kop, hash = sha(bs.kop), gm = { nr: 1, hash, klok: 5000 };
     x.wa.voer(beide('een basis gemaakt', () => toestelBasisGemaakt(x.a.t, gm), () => REF.toestelBasisGemaakt(x.a.r, kopie(gm)), () => x.a.t, () => x.a.r).schrijf); x.a.stuur();
     werk(x.a, r.tot(8)); stuurAlles(x.a);
     /* b: soms intussen een eigen bestand (dan is het voorbij), anders alleen lezen. */
@@ -737,6 +737,56 @@ controle('de tussenstop brengt een toestel op de snede (BG10): het ene toestel m
   }
   if (process.env.METING) console.log('      meting: de tussenstop ' + JSON.stringify(tel));
   return tel.gelijk > 25 && tel.overslaan > 3 ? true : 'te weinig gevallen: ' + JSON.stringify(tel);
+});
+
+/* == Wanneer een basis: het toestel houdt de klok bij (BK) == */
+const BK_NAMEN = ['basisTijd', 'basisSom', 'basisPoging', 'basisMis', 'basisAndersKeer', 'basisControleKeer'];
+const bkStaat = (w) => BK_NAMEN.map((n) => (w.staat.has(n) ? w.staat.get(n) : '-')).join('/');
+controle('wanneer een basis (BK): een toestel dat bij is en niets te doen heeft vindt een basis nodig als er sinds de laatste iets bij kwam en de laatste basis en de eigen laatste poging oud genoeg zijn (een dag, op een telefoon drie), of als er meer dan 300 bestanden bij kwamen en de laatste poging een dag oud is; zonder basis meteen; een poging telt ook als hij mislukt, behalve als er nog werk wachtte; het toestel onthoudt sinds wanneer het mislukt en hoe vaak achter elkaar de controle iets vond of een basis anders was', () => {
+  const x = tweeOpEenDrive(), a = x.a, b = x.b, uit = [], H = (c) => c.repeat(64), DAG = 86400000, K0 = 1000000000;
+  const nodig = (v, klok, telefoon) => { const k = { klok, telefoon: telefoon === true }, u = beide('is een basis nodig', () => toestelBasisNodig(v.t, k), () => REF.toestelBasisNodig(v.r, kopie(k)), () => null, () => null); return (u.nodig ? 'ja' : 'nee') + u.erbij + (Object.isFrozen(u) ? '' : 'LOS'); };
+  const poging = (v, klok, uitkomst, reden) => { const k = { klok, uitkomst, reden: reden || '' }, u = beide('een poging', () => toestelBasisPoging(v.t, k), () => REF.toestelBasisPoging(v.r, kopie(k)), () => v.t, () => v.r); v.w.voer(u.schrijf); return u.schrijf ? bkStaat(v.w) : 'niets'; };
+  const gemaaktOp = (v, nr, klok) => { const k = { nr, hash: H(String(nr % 10)), klok }, u = beide('een basis gemaakt', () => toestelBasisGemaakt(v.t, k), () => REF.toestelBasisGemaakt(v.r, kopie(k)), () => v.t, () => v.r); v.w.voer(u.schrijf); return bkStaat(v.w); };
+  uit.push('leeg: ' + nodig(a, K0)); a.tik(boomHs().concat([nieuw('aca')]));
+  uit.push('werk wacht: ' + nodig(a, K0)); a.stel(); uit.push('klaarstaand: ' + nodig(a, K0)); stuurAlles(a);
+  uit.push('zonder basis: ' + nodig(a, K0) + ' ' + nodig(a, K0, true) + ' ' + nodig(a, 0) + ' ' + bkStaat(x.wa));
+  { const l = venster(x.wa); l.open(true); uit.push('alleen lezen: ' + toestelBasisNodig(l.t, { klok: K0, telefoon: false }).nodig); }
+  /* Een basis gemaakt op K0: daarna is er niets bij; komt er iets bij, dan na een dag (telefoon: drie). */
+  uit.push('gemaakt: ' + gemaaktOp(a, 1, K0) + ' ' + nodig(a, K0 + 9 * DAG)); a.tik([nieuw('acb')]); stuurAlles(a);
+  uit.push('erbij: ' + [nodig(a, K0 + DAG - 1), nodig(a, K0 + DAG), nodig(a, K0 + DAG, true), nodig(a, K0 + 3 * DAG - 1, true), nodig(a, K0 + 3 * DAG, true), nodig(a, K0 - 5)].join());
+  a.tik([nieuw('acw')]); const w1 = nodig(a, K0 + 9 * DAG); a.stel(); uit.push('erbij, maar werk wacht: ' + w1 + ' klaarstaand ' + nodig(a, K0 + 9 * DAG)); stuurAlles(a);
+  /* Een poging die mislukt telt: een dag later opnieuw; het toestel onthoudt sinds wanneer het mislukt. */
+  const K1 = K0 + DAG, K2 = K1 + DAG;
+  uit.push('mislukt: ' + poging(a, K1, 'mislukt') + ' ' + [nodig(a, K1 + DAG - 1), nodig(a, K2)].join() + ' | nog eens: ' + poging(a, K2, 'niet', 'achter') + ' | bezig: ' + poging(a, K2 + 5, 'niet', 'bezig')
+    + ' | controle: ' + poging(a, K2 + 10, 'niet', 'controle') + ' ' + poging(a, K2 + 20, 'mislukt', 'controle') + ' | verloren: ' + poging(a, K2 + 30, 'verloren') + ' | weer mis: ' + poging(a, K2 + 40, 'niet', 'controle') + ' | gemaakt: ' + gemaaktOp(a, 2, K2 + 50));
+  /* Veel erbij: ook de telefoon wacht dan maar een dag na de laatste poging, niet drie na de basis. */
+  const K3 = K2 + 50; x.wa.gelezen.set(P3, { nr: 300, tot: 300, etag: 'e' }); a.open();
+  uit.push('300 erbij: ' + nodig(a, K3 + DAG, true)); x.wa.gelezen.set(P3, { nr: 301, tot: 301, etag: 'e' }); a.open();
+  uit.push('301 erbij: ' + [nodig(a, K3 + DAG - 1, true), nodig(a, K3 + DAG, true), nodig(a, K3 + DAG - 1)].join());
+  /* Niet bij (een wijzer belooft meer), of een vergelijking open: geen basis. De klok van OneDrive telt (de correctie). */
+  x.wa.gelezen.set(P3, { nr: 301, tot: 302, etag: 'e' }); a.open(); uit.push('niet bij: ' + nodig(a, K3 + 9 * DAG)); x.wa.gelezen.set(P3, { nr: 301, tot: 301, etag: 'e' });
+  x.wa.staat.set('correctie', 1000); a.open(); uit.push('correctie: ' + [nodig(a, K3 + DAG - 1001), nodig(a, K3 + DAG - 1000)].join() + ' poging ' + poging(a, K3 + DAG, 'mislukt') + ' gemaakt ' + gemaaktOp(a, 3, K3 + 2 * DAG)); x.wa.staat.set('correctie', 0); a.open();
+  /* De klok liep terug (de onthouden tijden liggen in de toekomst): dat houdt een basis niet tegen. Een klok die met de correctie onder nul komt, wordt 0. */
+  a.tik([nieuw('acv')]); stuurAlles(a); uit.push('klok terug: ' + [nodig(a, 5000), nodig(a, x.wa.staat.get('basisTijd') - 2000), nodig(a, x.wa.staat.get('basisTijd') - 86400000), nodig(a, x.wa.staat.get('basisTijd') + 5)].join()); x.wa.staat.set('correctie', -9000); a.open(); uit.push('onder nul: ' + poging(a, 5000, 'mislukt')); x.wa.staat.set('correctie', 0); a.open();
+  /* Een kop van een ander: zijn tijd en het aantal bestanden in zijn snede; wat mislukte is voorbij. Anders telt op, gelijk begint opnieuw, overslaan telt niet. */
+  stuurAlles(a); b.ronde(); const nuB = snedeVan(b).map((e) => e.slice()), som = nuB.reduce((s, e) => s + e[1], 0), kopMet = (nr, vorig) => ({ f: 1, nr, vorig, snede: nuB, stukken: [['boom', H('a'), 5]] });
+  x.wb.staat.set('basisMis', 55); b.open(); const u1 = kopVan(b, { kop: kopMet(1, ''), hash: H('1'), tijd: 777 });
+  uit.push('kop van een ander: ' + u1.stand + ' ' + bkStaat(x.wb) + ' som ' + (x.wb.staat.get('basisSom') === som) + ' open ' + nodig(b, K3 + 99 * DAG));
+  const keer = (nr, uitkomst) => { kopVan(b, { kop: kopMet(nr, H(String(nr - 1))), hash: H(String(nr)), tijd: 777 + nr }); uitkomstVan(b, { nr, uitkomst }); return x.wb.staat.get('basisAndersKeer'); };
+  uit.push('anders: ' + [uitkomstVan(b, { nr: 1, uitkomst: 'anders' }).reden + x.wb.staat.get('basisAndersKeer'), keer(2, 'overslaan'), keer(3, 'anders'), keer(4, 'overslaan'), keer(5, 'gelijk'), keer(6, 'anders')].join());
+  /* De basis van een ander is vers, de eigen laatste poging lang geleden: toch wachten tot de basis een dag oud is. */
+  b.tik([nieuw('bcw', { lijst: 'lsb' })]); stuurAlles(b); const tijdB = x.wb.staat.get('basisTijd'); uit.push('verse basis van een ander: ' + [nodig(b, tijdB + DAG - 1), nodig(b, tijdB + DAG)].join() + ' ' + bkStaat(x.wb));
+  /* Herstel: met een basis haar tijd en haar som, zonder alles op nul. */
+  a.indeel(); const basis = basisNu(a), c1 = derde(x, 'eeeeeee5'), c2 = derde(x, 'fffffff6'); for (const c of [c1, c2]) for (const n of BK_NAMEN) c.w.staat.set(n, 9);
+  c1.herstel('eeeeeee5', Object.assign({}, basis, { tijd: 4242 })); c2.herstel('fffffff6');
+  uit.push('herstel met basis: ' + bkStaat(c1.w) + ' som ' + (c1.w.staat.get('basisSom') === basis.kop.snede.reduce((s, e) => s + e[1], 0)) + ' zonder: ' + bkStaat(c2.w));
+  uit.push('gebruik: ' + [() => toestelBasisNodig(a.t), () => toestelBasisNodig(a.t, { klok: -1, telefoon: false }), () => toestelBasisNodig(a.t, { klok: 1.5, telefoon: false }), () => toestelBasisNodig(a.t, { klok: 5 }), () => toestelBasisNodig(a.t, { klok: 5, telefoon: 1 }),
+    () => toestelBasisPoging(a.t), () => toestelBasisPoging(a.t, { klok: 5, uitkomst: 'baas', reden: '' }), () => toestelBasisPoging(a.t, { klok: 5, uitkomst: 'niet' }), () => toestelBasisPoging(a.t, { klok: -1, uitkomst: 'niet', reden: '' }),
+    () => { const l = venster(x.wa); l.open(true); return toestelBasisPoging(l.t, { klok: 5, uitkomst: 'niet', reden: '' }); }, () => toestelBasisGemaakt(a.t, { nr: 9, hash: H('9') }), () => toestelBasisGemaakt(a.t, { nr: 9, hash: H('9'), klok: -1 }),
+    () => toestelBasisKop(b.t, { kop: kopMet(9, H('8')), hash: H('9') }), () => toestelBasisKop(b.t, { kop: kopMet(9, H('8')), hash: H('9'), tijd: 1.5 })].map(foutSoort).join());
+  const laad = (naam, waarde) => { const i = x.wb.inhoud(); i.staat[naam] = waarde; return toestelLaad(i, { profiel: P2, venster: 'vz' }).reden || 'goed'; };
+  uit.push('staat: ' + BK_NAMEN.map((n) => laad(n, -1) + laad(n, 'x')).join() + ' ' + laad('basisTijd', 5));
+  return gelijk(uit.join(' | ').replace(/"/g, ''), 'leeg: nee0 | werk wacht: nee0 | klaarstaand: nee0 | zonder basis: ja1 ja1 ja1 -/-/-/-/-/- | alleen lezen: false | gemaakt: 1000000000/1/1000000000/-/-/- nee0 | erbij: nee1,ja1,nee1,nee1,ja1,nee1 | erbij, maar werk wacht: nee1 klaarstaand nee1 | mislukt: 1000000000/1/1086400000/1086400000/-/- nee2,ja2 | nog eens: 1000000000/1/1172800000/1086400000/-/- | bezig: niets | controle: 1000000000/1/1172800010/1086400000/-/1 1000000000/1/1172800020/1086400000/-/2 | verloren: 1000000000/1/1172800030/0/-/0 | weer mis: 1000000000/1/1172800040/1172800040/-/1 | gemaakt: 1172800050/3/1172800050/0/-/0 | 300 erbij: nee300 | 301 erbij: nee301,ja301,nee301 | niet bij: nee301 | correctie: nee301,ja301 poging 1172800050/3/1259201050/1259201050/-/0 gemaakt 1345601050/304/1345601050/0/-/0 | klok terug: ja1,nee1,ja1,nee1 | onder nul: 1345601050/304/0/0/-/0 | kop van een ander: hier 777/4/-/0/-/- som true open nee0 | anders: 1,1,2,2,0,1 | verse basis van een ander: nee1,ja1 783/4/-/0/1/- | herstel met basis: 4242/305/0/0/0/0 som true zonder: 0/0/0/0/0/0 | gebruik: gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik,gebruik | staat: staatstaat,staatstaat,staatstaat,staatstaat,staatstaat,staatstaat goed');
 });
 
 /* == Twee vensters == */
@@ -1350,7 +1400,7 @@ controle('herstel (AR17): na schade aan het toestel begint het opnieuw onder een
   const q8 = tweeToestellen(); q8.w.staat.set('laatsteEigen', 4102444800000 - 1); q8.w.staat.set('gezien', 4102444800000 - 1); q8.w.staat.set('correctie', 77);
   const o8 = pro(() => { const l = toestelLaad(q8.w.inhoud(), { profiel: P1, venster: 'v8' }); return (l.toestel ? 'toestel' + l.apart.length : 'geen') + ':' + l.reden + ':' + (l.schrijf === null) + ':' + l.correctieOm; });
   uit.push('correctie: ' + [lz, o1, o2, o3, o4, o5, om, o8].join(' | '));
-  return gelijk(uit.join('\n'), 'laag: herstel true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nstuk: herstel true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nwachtrij: herstel true 0 1 B:wachtrij:5 00000:1 3>1 niets true true 1 aaaaabaacbbbwa1 [] 1\nverzegeld: herstel true 0 1 B:verzegeld:3 00000:0 3>0 niets true true 1 aaaaabaacbbb [] 0\nstaat: geen toestel:staat true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nstaat weg: geen toestel:staat true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nstaat, bestand, stuk en regel: geen toestel:staat true 0 2 B:verzegeld,B:wachtrij:6[{"nr":1,"tekst":"zomaar","sleutels":[]},{"reden":"vorm","ruw":[{"nr":6,"rommel":true},{"nr":7,"blok":"b7","aantal":1,"klok":1767312014000,"gezien":1767312001300,"h":{"a":"nieuw","id":"wa3","s":"item","v":{"naam":"Actie wa3","lijst":"lsa"}}}]}] 00000:2 3>2 niets true true 2 aaaaabaacbbbwa1 [] 1\nstaat: true 5 0 true true 4321 true 2 2 neemt over zet staat.beurt,staat.venster,staat.profiel,staat.laatsteEigen,staat.correctie,staat.gezien,staat.volgend,staat.bestandNr,staat.wijzerNr,staat.wijzerEtag,staat.gestopt,staat.gestoptReden,staat.basisNr,staat.basisHash,staat.basisBevestigd,staat.wijzerB,staat.wijzerC,staat.basisGezien,staat.basisAnderC,staat.basisSnede,staat.basisAfgewezen,staat.basisAnders,W,W,W,W,W, weg gelezen.bbbbbbb2,apart.laag:aab [[true,true],[true,true],[true,true],[true,true],[true,true]] staat,stukken,laag,wachtrij,verzegeld,gelezen,apart,opzij\ngezien: true true true\ngestopt: true true 0,"",false,samenstel 0 true\ncorrectie: toesteltrue | 0,3,0,true | 1>4102444800001,GOOIT noodrem41024448000010,0,1,true | 0,bestand,1 | true:0:3:0 | true,0,4,true,true | true,true,false,false,true,false,true,false,false | geen:staat:true:false');
+  return gelijk(uit.join('\n'), 'laag: herstel true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nstuk: herstel true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nwachtrij: herstel true 0 1 B:wachtrij:5 00000:1 3>1 niets true true 1 aaaaabaacbbbwa1 [] 1\nverzegeld: herstel true 0 1 B:verzegeld:3 00000:0 3>0 niets true true 1 aaaaabaacbbb [] 0\nstaat: geen toestel:staat true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nstaat weg: geen toestel:staat true 0 0  00000:3 3>3 niets true true 0 aaaaabaacbbbwa1wa2 [] 1\nstaat, bestand, stuk en regel: geen toestel:staat true 0 2 B:verzegeld,B:wachtrij:6[{"nr":1,"tekst":"zomaar","sleutels":[]},{"reden":"vorm","ruw":[{"nr":6,"rommel":true},{"nr":7,"blok":"b7","aantal":1,"klok":1767312014000,"gezien":1767312001300,"h":{"a":"nieuw","id":"wa3","s":"item","v":{"naam":"Actie wa3","lijst":"lsa"}}}]}] 00000:2 3>2 niets true true 2 aaaaabaacbbbwa1 [] 1\nstaat: true 5 0 true true 4321 true 2 2 neemt over zet staat.beurt,staat.venster,staat.profiel,staat.laatsteEigen,staat.correctie,staat.gezien,staat.volgend,staat.bestandNr,staat.wijzerNr,staat.wijzerEtag,staat.gestopt,staat.gestoptReden,staat.basisNr,staat.basisHash,staat.basisBevestigd,staat.wijzerB,staat.wijzerC,staat.basisGezien,staat.basisAnderC,staat.basisSnede,staat.basisAfgewezen,staat.basisAnders,staat.basisTijd,staat.basisSom,staat.basisPoging,staat.basisMis,staat.basisAndersKeer,staat.basisControleKeer,W,W,W,W,W, weg gelezen.bbbbbbb2,apart.laag:aab [[true,true],[true,true],[true,true],[true,true],[true,true]] staat,stukken,laag,wachtrij,verzegeld,gelezen,apart,opzij\ngezien: true true true\ngestopt: true true 0,"",false,samenstel 0 true\ncorrectie: toesteltrue | 0,3,0,true | 1>4102444800001,GOOIT noodrem41024448000010,0,1,true | 0,bestand,1 | true:0:3:0 | true,0,4,true,true | true,true,false,false,true,false,true,false,false | geen:staat:true:false');
 });
 controle('herstel, de grenzen (AR17): staat er een verzegeld bestand dat klopt, dan eerst versturen (reden verzegeld); het plan zegt pas herstel als er niets klaarstaat en het toestel niet gestopt is; zonder geldige nieuwe id of met de eigen id is er geen toestel; verkeerd gebruik is een fout; een uitval tijdens het herstel laat het toestel zoals het was en het herstel kan opnieuw; onverstuurd werk dat al apart stond gaat met zijn waarde opzij, en zonder die waarde weigert het herstel; de wijzer van de oude id gaat terug naar het laatste bestand dat er staat, zodat een lezer niet blijft wachten; opzij telt mee in toestelStaat, ook na opnieuw laden, en bij een tweede herstel blijven de sleutels uniek', () => {
   const log = [], K = (meer) => Object.assign({ profiel: 'hhhhhhh9', venster: 'vh', herstel: true, klok: KT + 99000 }, meer), probeer = (f) => { try { const u = f(); return u.toestel ? 'toestel' : 'geen:' + u.reden; } catch (e) { return e.soort; } };
