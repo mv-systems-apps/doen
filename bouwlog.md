@@ -3944,4 +3944,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nieuwe basis, geen kring).
 - Oude stukken van bases weghalen is nog niet gebouwd: bij het uitwerken bleek dat het een nieuwe basis kan
   stukmaken (een stuk wordt weggehaald op het moment dat een ander het hergebruikt). Als keuze 2 van 5d in
-  onedrive-deel6.md gezet.
+  onedrive-deel6.md gezet. Besloten: A, de stukken blijven staan (hooguit ongeveer 85 MB per jaar; meten bij het
+  schaduwdraaien). Daarmee is deel 3 van 5d af.
