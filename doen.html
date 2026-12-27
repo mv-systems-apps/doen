@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ApQ/UPGMzoMMlT9/3awQPB1CaF/g+SUvIRt69uGTWVw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-//tqODcfOPRmu12nfw1Vk8fjSc5Lxhf/UstbDJVf8yY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-00E</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-00F</div>
   </section>
 </main>
 
@@ -6883,7 +6883,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0, gat: false,
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0, gat: false, achterNr: 0,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -7153,13 +7153,25 @@ function verkeerMaak(keuze) {
     return await k.venster.bewaard() ? u : null;
   };
   const stand = () => ST.toestelBasisStand(k.venster.staat().toestel);
+  /* De ronde is goed gegaan. Dekt de laatste basis meer van een toestel waarvan de wijzer weg is, dan komt dat langs de logbestanden nooit
+     meer: beginnen vanaf die basis (BV). Alleen met een kop die er al was vóór deze lijst van
+     wijzers: anders kan het gewoon nieuw werk zijn. Is de kop niet bekend, dan wordt hij pas gelezen als er een wijzer mist. */
+  async function blijftAchter(lijst, kopEerder) {
+    const nr = stand().gezien, t = k.venster.staat().toestel, snede = ST.toestelSnede(t), heeft = new Map(snede);
+    if (!nr || s.startKeer >= VERKEER_START_KEER) return false;
+    /* Een wijzer die er staat maar nog minder noemt, loopt alleen even achter: dat komt vanzelf. Ook de eigen kan weg zijn. */
+    const namen = new Set(lijst.map((x) => x.naam).concat(ST.toestelStaat(t).profiel + '.json')), weg = (e) => !namen.has(e[0] + '.json');
+    if (s.kop && s.kop.nr === nr) return s.kop === kopEerder && s.kop.kop.snede.some((e) => weg(e) && (heeft.get(e[0]) || 0) < e[1]);
+    if (snede.some(weg) && s.achterNr !== nr) { s.achterNr = nr; await gezienKop(); }
+    return false;
+  }
   async function ronde() {
     const gemeld = [], uit = (uitkomst, werk) => Object.freeze({ uitkomst, reden: s.reden, gemeld: Object.freeze(gemeld), wachtTot: s.wachtTot, werk: werk === true });
     s.reden = '';
     const toestel = () => k.venster.staat().toestel, baas = () => k.venster.staat().baas;
     if (!baas()) return uit('baas');
     if (nu() < s.wachtTot) return uit('wacht');
-    const lijst = await lijstWijzers();
+    const kopEerder = s.kop, lijst = await lijstWijzers();
     if (!lijst) return uit(nu() < s.wachtTot ? 'wacht' : 'lijst');
     if (!baas()) return uit('baas');
     if (s.wijzer) await kijkEigenWijzer(lijst, ST.toestelStaat(toestel()).profiel);
@@ -7261,6 +7273,8 @@ function verkeerMaak(keuze) {
     const meer = bestanden.length > 0 && !gemeld.length && ST.toestelOphaalPlan(toestel(), lijst, []).bestanden.length > 0;
     /* Klaar, en het toestel heeft iets te versturen (ook zonder wijziging: de wijzer moet een basis gaan noemen): dat
        hoort het ritme (BL3). */
+    const alles = !gemeld.length && wijzers.length === gevraagd.length;
+    if (alles && await blijftAchter(lijst, kopEerder)) { s.gat = true; return uit('verder'); }
     return meer ? uit('verder') : uit('klaar', ST.toestelVerstuurPlan(toestel(), { klok: nu(), vers: vers() }).stap !== 'niets');
   }
   /* Een klaarstaand bestand onder een nr dat misschien al gebruikt is (BR6). Staat er een bestand, dan is het hetzelfde
@@ -7460,6 +7474,14 @@ function verkeerMaak(keuze) {
     if (stukken.some((x) => x.mist)) return geen;
     return { basis: { kop: a.kop, hash: a.hash, tijd: a.tijd, teksten: a.kop.stukken.map((e, i) => [e[0], stukken[i].tekst]) } };
   }
+  /* Heeft dit toestel iets aan een begin vanaf deze basis (BV)? Alleen als het er iets van mist, en als het zelf niets heeft dat
+     daarna nergens meer te lezen is: van een ander meer gelezen dan de basis dekt en dan zijn wijzer (nrs) nog noemt. */
+  const beginHelpt = (kop, nrs) => {
+    const t = k.venster.staat().toestel, eigen = ST.toestelStaat(t).profiel, dekt = new Map(kop.snede);
+    const ander = (e) => e[0] !== eigen, snede = ST.toestelSnede(t).filter(ander), heeft = new Map(snede);
+    const mist = kop.snede.some((e) => ander(e) && (heeft.get(e[0]) || 0) < e[1]);
+    return mist && !snede.some((e) => e[1] > Math.max(dekt.get(e[0]) || 0, nrs.get(e[0]) || 0));
+  };
   /* start (BM): beginnen vanaf de basis bij een grote achterstand; zonder bruikbare basis gebeurt er dan niets ('geen'). */
   async function herstelStap(toch, start) {
     const mis = () => (nu() < s.wachtTot ? 'wacht' : 'mislukt');
@@ -7469,7 +7491,10 @@ function verkeerMaak(keuze) {
        vanaf de basis niets op OneDrive. */
     const laatste = await laatsteKop();
     if (!laatste) return mis();
-    const b = await haalBasis(bruikbaar(laatste) || laatste);
+    const bron = bruikbaar(laatste);
+    /* Bij de kop eronder telt de wijzer niet: wat hij noemt kan opgeruimd zijn op grond van de kop die weg is. */
+    if (start && (!bron || !beginHelpt(bron.kop, laatste.kop ? laatste.nrs : new Map()))) return 'geen';
+    const b = await haalBasis(bron || laatste);
     if (!b) return mis();
     if (start && !b.basis) return 'geen';
     const v = inhoud.verzegeld;

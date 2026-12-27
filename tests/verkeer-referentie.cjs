@@ -250,6 +250,10 @@ function verkeerMaak(keuze) {
   const inSnede = (k, p) => { for (const [q, nr] of k.kop.snede) if (q === p) return nr; return 0; };
   // BS6 met BU2 (7.31): gedekt, met de uitkomst van laatsteKop: een kop: het nr in de snede; een kop die mist: het hoogste van het nr in
   // de snede van de kop eronder en één minder dan het nr dat de wijzer van dat profiel noemt (elk 0 als het er niet is); geen basis: 0
+  // BV1 (7.32): de profielen buiten het eigen met hun nr in toestelSnede (RAAD 486: geen snede van het toestel: null, dan geldt BV niet)
+  const andereSnede = () => { const t = venster.staat().toestel, sn = toestel.toestelSnede(t), eigen = toestel.toestelStaat(t).profiel; return Array.isArray(sn) ? { eigen, nrs: new Map(sn.filter(e => e[0] !== eigen)) } : null; };
+  const isAchterOp = (k, lijst) => { const a = andereSnede(); return a !== null && k.kop.snede.some(([q, nr]) => q !== a.eigen && !lijst.some(e => e.naam === q + '.json') && nr > (a.nrs.get(q) || 0)); };
+  const kopGevraagd = new Set(); // BV2b: de nrs van gezien waarvoor deze module de kop al eens haalde (RAAD 487: ook als dat mislukte)
   const gedektDoor = (l, p) => (l.kop === null ? 0 : l.kop !== MIST ? inSnede(l.kop, p) : Math.max(l.onder !== null ? inSnede(l.onder, p) : 0, (l.nrs.get(p) || 0) - 1));
   // BS6: kijken: gelijk, anders (er staat iets anders), weg (404) of mislukt
   async function kijkBestand(p, plan) {
@@ -455,6 +459,11 @@ function verkeerMaak(keuze) {
     // de basis zonder bruikbare basis eindigt hier: er is dan niets op OneDrive veranderd
     const l = await laatsteKop(); if (l === MISLUKT) return einde();
     const laatste = kopOfOnder(l); let basis = null; // BU2: is de laatste kop weg, dan telt de kop eronder
+    // BV3 (7.32): alleen als het helpt, vóór er een stuk gehaald wordt: er is een kop, het toestel mist er iets van, en het heeft niets
+    // dat daarna nergens meer te lezen is (bij de kop eronder telt de wijzer als 0)
+    if (alleenBasis === true) { if (laatste === null) return 'geen'; const a = andereSnede();
+      if (a !== null) { if (!laatste.kop.snede.some(([q, nr]) => q !== a.eigen && nr > (a.nrs.get(q) || 0))) return 'geen';
+        const wijzerNr = q => (laatste === l.kop ? l.nrs.get(q) || 0 : 0); for (const [q, nr] of a.nrs) if (nr > inSnede(laatste, q) && nr > wijzerNr(q)) return 'geen'; } }
     if (laatste !== null) { const teksten = []; let compleet = true;
       for (const s of laatste.kop.stukken) { const t = await leesStuk(s[1]); if (t === MISLUKT) return einde(); if (t === MIST) { compleet = false; break; } teksten.push([s[0], t.tekst]); }
       if (compleet) basis = { kop: laatste.kop, teksten, hash: laatste.hash, tijd: laatste.tijd }; } // BK5: met tijd
@@ -594,6 +603,7 @@ function verkeerMaak(keuze) {
     const wachten = () => nu() < wachtTot;
     if (!baas()) return eind('baas');
     if (wachten()) return eind('wacht');
+    const kopVooraf = new Set(koppen.keys()); // BV2a: welke kop de module al onthield vóór de lijst van deze ronde
     const lijst = await leesLijst();
     if (lijst === MISLUKT) return eind(wachten() ? 'wacht' : 'lijst');
     if (!baas()) return eind('baas');
@@ -681,6 +691,14 @@ function verkeerMaak(keuze) {
     if (wijzers.length !== gelezenWijzers.length) { const st = plekNu();
       if (st.stand === 'lezen' && plan.bestanden.length === 0) { /* 6.96: alleen als het plan van dat moment geen enkel bestand noemt */ if ((await doeBewaard(t => toestel.toestelBasisUitkomst(t, { nr: st.nr, uitkomst: 'overslaan' }))) === MISLUKT) return eind('baas');
         plan = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, wijzers); if (!isObject(plan) || !Array.isArray(plan.bestanden)) return eind('afgebroken'); } }
+    // BV2 (7.32): de ronde zou met klaar of (er is nog meer te halen) verder eindigen, dat is `anders`: is dit toestel achter op de gezien kop, dan verder met een onthouden gat
+    const slot = async anders => {
+      if (gemeld.length > 0 || gatNu || startMislukt || wijzers.length !== gelezenWijzers.length) return eind(anders);
+      const st = toestel.toestelBasisStand(venster.staat().toestel), nr = isObject(st) && Number.isSafeInteger(st.gezien) ? st.gezien : 0; if (nr < 1) return eind(anders);
+      if (koppen.has(nr)) { if (kopVooraf.has(nr) && isAchterOp(koppen.get(nr), lijst)) { gatOnthouden = true; return eind('verder'); } return eind(anders); }
+      const a = andereSnede(); if (a === null || kopGevraagd.has(nr) || ![...a.nrs.keys()].some(q => !lijst.some(e => e.naam === q + '.json'))) return eind(anders);
+      kopGevraagd.add(nr); const was = reden; await gezienKop(); reden = was; return eind(anders); // RAAD 488: mislukt het, dan eindigt de ronde zoals ze zou eindigen, zonder reden
+    };
     const gestopt = new Set(); let eerste = true, gatNu = false, gezienNu; /* BS3: de gezien kop van deze ronde; undefined: nog niet gevraagd (of het verzoek mislukte) */
     const pasToe = async bestanden => { // geeft false als de ronde met baas eindigt
       const w = eerste ? wijzers : [];
@@ -703,7 +721,7 @@ function verkeerMaak(keuze) {
       if (isObject(u) && Array.isArray(u.gemeld)) for (const g of u.gemeld) { gemeld.push(g); if (g && g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
       return true;
     };
-    if (plan.bestanden.length === 0) { if (!(await pasToe([]))) return eind('baas'); { const e = await vergelijk(); if (e !== '') return eind(e); } return eind('klaar'); }
+    if (plan.bestanden.length === 0) { if (!(await pasToe([]))) return eind('baas'); { const e = await vergelijk(); if (e !== '') return eind(e); } return slot('klaar'); }
     for (let i = 0; i < plan.bestanden.length; i += PORTIE) {
       const portie = plan.bestanden.slice(i, i + PORTIE).filter(b => !gestopt.has(b.profiel));
       const gelezen = await tegelijk(portie.map(b => () => leesBestand(b)), TEGELIJK);
@@ -718,9 +736,9 @@ function verkeerMaak(keuze) {
     // stap 6 (6.68): er waren bestanden, er is niets gemeld en het toestel vraagt er nu nog meer: verder
     if (gemeld.length === 0) {
       const plan3 = toestel.toestelOphaalPlan(venster.staat().toestel, lijst, []);
-      if (isObject(plan3) && Array.isArray(plan3.bestanden) && plan3.bestanden.length > 0) return eind('verder'); // RAAD 356: geeft het toestel hier geen plan, dan klaar
+      if (isObject(plan3) && Array.isArray(plan3.bestanden) && plan3.bestanden.length > 0) return slot('verder'); // RAAD 356: geeft het toestel hier geen plan, dan klaar
     }
-    return eind('klaar');
+    return slot('klaar');
   }
   // AU6: één ding tegelijk: ophaalrondes en verstuurrondes gaan in de volgorde waarin ze gevraagd zijn; wie een ronde
   // vraagt van een soort die al loopt of wacht, krijgt de belofte van die ronde; een ronde die met een fout eindigt

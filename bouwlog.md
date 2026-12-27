@@ -3563,7 +3563,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   vorige basis niet opnieuw hoeft op te halen). Dat hoort bij het schrijven van de kop (5c-2), want het anker
   wordt gezet als OneDrive de kop aannam.
 - Tests: opslag 56 (een vast voorbeeld met elk antwoord; twee toestellen, 80 sessies: wie alles las dekt altijd,
-  wie niet zover is, is achter, een veld later geeft controle bij dat record). Mutanten: 26 nieuw, 11 bijgewerkt;
+  wie niet zover is, is achter, een veld later geeft controle bij dat record). Mutanten: 23 nieuw, 11 bijgewerkt;
   alle geraakte gedraaid en gevangen.
 - Nog niet: starten vanaf een basis (laatste deel van 5c-1); de volledige mutatiereeks en de volledige
   schermtests.
@@ -4039,3 +4039,18 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   met een verdwenen kop).
 - `toestelBasis` geeft geen `nieuw` meer; dat gebruikte niemand nog.
 - Tests: verkeer 46 (één nieuwe controle, met 35 gevallen). Mutanten vernieuwd, gedraaid en gevangen.
+
+## 18md — review 41 K2: een toestel dat achterblijft op de basis (27 dec; regeltabel 7.32, hoofdstuk BV)
+
+- Is de wijzer van een ander toestel weg en had dit toestel zijn laatste werk nog niet, dan bleef het voorgoed achter, zonder
+  melding. Het begint nu vanaf de basis waar dat werk in zit. Geen melding: de gebruiker kan er niets mee, het toestel wel.
+- Een begin vanaf de basis (ook bij een grote achterstand of een gat) gebeurt alleen als het iets oplevert en als dit toestel
+  niets heeft dat daarna nergens meer te lezen is. Dat wordt gekeken vóór er een stuk gehaald wordt.
+- Mijn eerste versie telde ook een wijzer die even achterloopt; gemeten gaf dat 4 onnodige begins op 80 keer 70 dagen. Nu telt
+  alleen een wijzer die echt weg is: 0 keer in 150 gezonde proeven (de teller sloeg wel aan waar het moest).
+- De nabouwer vond dat een toestel iets kon kwijtraken als de laatste kop weg is; opgelost (de wijzer telt dan niet).
+- In rust kost dit geen verzoek. Is er een wijzer weg, dan na het openen één keer de kop.
+- Proeven: wild4 met schade 0 van 130 mis (dezelfde zaden: was 4), zonder schade 0 van 100.
+- Bekend en zo gelaten: na een begin dat niet hielp, probeert de app het pas na heropenen opnieuw. Een toestel dat zelf iets heeft dat
+  niemand anders heeft én iets mist, blijft verschillen.
+- Hiermee is review 41 af. Tests: verkeer 47 (één nieuwe controle). Mutanten: 23 nieuw, gedraaid en gevangen.
