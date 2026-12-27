@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-cmYNyeddZjbwul8VxCYnVrkrkW3xvvI5QVfRbD5CKso='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-KAwG4Sc1jFELtsNcYQ1FkUx5ptC8nCNnL6CwFMTZBS8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-009</div>
   </section>
 </main>
 
@@ -6796,6 +6796,8 @@ const VERKEER_OPNIEUW_MS = Object.freeze([15000, 30000, 60000, 120000, 240000, 3
 /* De uitkomsten van een basisronde die het verkeer als poging meldt (BL); bij gemaakt weet het toestel het al. */
 /* Hoe vaak een module hooguit probeert te beginnen vanaf de basis (BM): alleen na wachten komt er een volgende keer. */
 const VERKEER_START_KEER = 3;
+/* Opruimen (BP): een portie, en hoeveel er per keer hooguit echt weggehaald wordt (een rem, ook tegen de mail van OneDrive). */
+const VERKEER_RUIM_PORTIE = 50, VERKEER_RUIM_KEER = 100, VERKEER_KOP_NAAM = /^(\d{6})\.json$/;
 const VERKEER_POGING = Object.freeze(['verloren', 'niet', 'mislukt']);
 const VERKEER_LINK = '@microsoft.graph.downloadUrl', VERKEER_STUK_MAX = 2097152, VERKEER_ALS_NIEUW = ':/content?@microsoft.graph.conflictBehavior=fail';
 const verkeerHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -6843,7 +6845,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0,
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -7000,6 +7002,56 @@ function verkeerMaak(keuze) {
     return typeof o.tekst === 'string' && await verkeerHash(o.tekst) === hash ? { tekst: o.tekst } : { mist: true };
   }
   /* Een bestand aanmaken, alleen als het er niet staat: 'gemaakt', 'stond' (409) of null (mislukt, of geen antwoord). */
+  /* Een bestand weghalen (BP1, proef 2D): 'weg' (204), 'was' (404: het stond er al niet), of null (niet gelukt). */
+  async function haalWeg(pad) {
+    const u = await binnenDeTijd(async () => ({ antwoord: await k.haal(pad, { method: 'DELETE' }) }));
+    const status = u && u.antwoord ? u.antwoord.status : 0;
+    if (!status) return mis('netwerk');
+    if (status === 429 || status === 503) { s.wachtTot = Math.max(s.wachtTot, nu() + verkeerWacht(u.antwoord, nu())); return null; }
+    if (status === 204 || status === 404) return status === 204 ? 'weg' : 'was';
+    return mis(status === 401 || status === 403 ? 'toegang' : 'storing');
+  }
+  /* De lijst van de koppen (BP2): van elke kop zijn nr en wanneer hij gemaakt is. */
+  const lijstKoppen = () => lijstVan('basis/kop', 'name,createdDateTime', (x) => {
+    const m = VERKEER_KOP_NAAM.exec(x.name), tijd = typeof x.createdDateTime === 'string' ? Date.parse(x.createdDateTime) : NaN;
+    return m ? { nr: +m[1], tijd } : null; // het toestel kijkt de vorm na (BO6)
+  });
+  /* Opruimen (BP3): wat het toestel zegt dat weg mag, in porties. Elke poging telt (hooguit één per dag). */
+  async function ruimOp() {
+    const toestel = () => k.venster.staat().toestel, baas = () => k.venster.staat().baas;
+    let echt = 0;
+    const uit = (uitkomst, reden) => Object.freeze({ uitkomst, reden: reden === undefined ? s.reden : reden, weg: echt, wachtTot: s.wachtTot });
+    const gedaan = async (weg) => !!await meld((t) => ST.toestelRuimGedaan(t, { klok: nu(), weg }));
+    /* Het einde (BP4): de genoemde uitkomst, of wachten, of mislukt. */
+    const einde = (uitkomst) => (uitkomst ? uit(uitkomst, '') : uit(nu() < s.wachtTot ? 'wacht' : 'mislukt'));
+    s.reden = '';
+    if (!baas()) return uit('baas', '');
+    if (nu() < s.wachtTot) return uit('wacht', '');
+    const eerstOphalen = !s.allesGelezen || s.wijzer === 'vermist' || s.wijzer === 'weg';
+    if (eerstOphalen) return uit('niet', 'ophalen');
+    if (!ST.toestelRuimNodig(toestel(), { klok: nu() }).nodig) return uit('niet', 'tijd');
+    /* De poging telt vanaf hier, wat er verder ook gebeurt: zo komt er hooguit één per dag. */
+    if (!await gedaan([])) return uit('baas', '');
+    const koppen = await lijstKoppen();
+    if (!koppen) return einde('');
+    const nr = ST.toestelRuimGrens(toestel(), { koppen }).nr;
+    if (!nr) return einde('niets');
+    const grens = s.kop && s.kop.nr === nr ? s.kop : await leesKop(nr);
+    if (!grens) return einde('');
+    if (!grens.kop) return einde('niets');
+    const plan = ST.toestelRuimPlan(toestel(), { koppen, kop: { nr, snede: grens.kop.snede } }).bestanden;
+    if (!plan.length) return einde('niets');
+    /* Er gaat alleen een verzoek uit voor een logbestand: een plan met iets anders erin wordt niet uitgevoerd. */
+    if (!plan.every((b) => idKlopt(b.profiel) && Number.isSafeInteger(b.nr) && b.nr >= 1)) { s.reden = 'toestel'; return einde(''); }
+    for (let van = 0; van < plan.length && echt < VERKEER_RUIM_KEER;) {
+      const portie = plan.slice(van, van + Math.min(VERKEER_RUIM_PORTIE, VERKEER_RUIM_KEER - echt));
+      const antwoorden = await metZes(portie, (b) => haalWeg(VERKEER_BASIS + 'log/' + b.profiel + '/' + b.nr + '.json'));
+      echt += antwoorden.filter((x) => x === 'weg').length; van += portie.length;
+      if (!await gedaan(portie.filter((b, i) => antwoorden[i]))) return uit('baas', '');
+      if (antwoorden.some((x) => !x) || nu() < s.wachtTot) return einde('');
+    }
+    return einde('klaar');
+  }
   async function maakNieuw(pad, tekst) {
     const a = await vraag(pad + VERKEER_ALS_NIEUW, 'json', false, 0, { headers: { 'Content-Type': 'application/octet-stream' }, body: await verkeerVorm(tekst) });
     return !a ? null : a.status === 200 ? 'gemaakt' : 'stond';
@@ -7539,7 +7591,8 @@ function verkeerMaak(keuze) {
   /* De app zegt het als het toestel zijn correctie zelf op 0 zette (correctieOm): de meting is dan niet vers meer. */
   const nietVers = () => { s.meting = null; };
   const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers(), wijzer: s.wijzer });
-  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, basisAlsNodig, verstuurNu, klaarzetten, nietVers, staat });
+  const ruimAlsNodig = () => inDeRij('ruim', ruimOp);
+  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, basisAlsNodig, ruimAlsNodig, verstuurNu, klaarzetten, nietVers, staat });
 }
 /* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
    verborgen, verbonden, aangemeld); het ritme beslist. keuze: { verkeer, nu, wekker, zichtbaar, online, mobiel,
@@ -7550,7 +7603,7 @@ function verkeerRitme(keuze) {
   const k = keuze || {}, v = k.verkeer || {}, nu = k.nu || (() => Date.now()), functie = (x) => typeof x === 'function';
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
   const zichtbaar = k.zichtbaar || (() => true), online = k.online || (() => true), mobiel = k.mobiel || (() => false);
-  const compleet = [v.ophaalRonde, v.verstuurRonde, v.herstelRonde, v.basisAlsNodig, v.verstuurNu, v.klaarzetten, nu, wekker, zichtbaar, online, mobiel].every(functie);
+  const compleet = [v.ophaalRonde, v.verstuurRonde, v.herstelRonde, v.basisAlsNodig, v.ruimAlsNodig, v.verstuurNu, v.klaarzetten, nu, wekker, zichtbaar, online, mobiel].every(functie);
   if (!compleet || (k.meld !== undefined && !functie(k.meld))) throw new Error('syncverkeer: verkeerRitme vraagt { verkeer } van verkeerMaak');
   const NOOIT = Infinity;
   /* fout: per soort ronde (o ophalen, v versturen) hoe vaak hij achter elkaar mislukte en tot wanneer er gewacht wordt. */
@@ -7625,6 +7678,12 @@ function verkeerRitme(keuze) {
     else if (b.uitkomst === 'baas') r.gestopt = 'baas';
     else if (b.uitkomst === 'mislukt' && b.reden === 'toegang') r.gestopt = 'toegang';
   }
+  /* Na het opruimen (BP5): alleen wachten, de baas en de toegang tellen; de schermen merken er niets van. */
+  function naRuim(op) {
+    if (Number.isFinite(op.wachtTot)) r.wachtTot = Math.max(r.wachtTot, op.wachtTot);
+    if (op.uitkomst === 'baas') r.gestopt = 'baas';
+    else if (op.uitkomst === 'mislukt' && op.reden === 'toegang') r.gestopt = 'toegang';
+  }
   const mislukt = () => ({ uitkomst: 'fout', reden: '', wachtTot: 0 });
   /* Na een mislukte ronde: de volgende wachttijd uit de rij, en één verder. */
   const wachtLanger = (f) => { f.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(f.keer, VERKEER_OPNIEUW_MS.length - 1)]; f.keer++; };
@@ -7664,6 +7723,7 @@ function verkeerRitme(keuze) {
         if (o.werk === true) erIsWerk();
         await zetKlaar();
         if (o.uitkomst === 'klaar' && kan()) naBasis(await vraag(() => v.basisAlsNodig(mobiel() === true)));
+        if (o.uitkomst === 'klaar' && kan()) naRuim(await vraag(v.ruimAlsNodig));
       }
       if (verstuurOp() <= nu() || (meteen && magMeteen())) {
         const tikken = r.tikken;

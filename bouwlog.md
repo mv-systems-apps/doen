@@ -3907,3 +3907,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   zijn wijzer dat het achterloopt, niet meer aan het bestand dat er al staat.
 - Tests: opslag 65, verkeer 40 (verwachtingen bijgewerkt waar een wijzer bij de eerste lezing telde). Mutanten: 3
   nieuw; gedraaid en gevangen.
+
+## 18lv — stap 5d, tweede deel: het verkeer haalt de logbestanden weg (27 dec; regeltabel 7.19, hoofdstuk BP)
+
+- `ruimAlsNodig()`: vraagt het toestel of het mag (BO5); zo niet, dan geen verzoek. Zo ja: de lijst van de koppen
+  met hun datum (één verzoek), de kop van de grens, het plan, en dan weghalen met DELETE in porties van vijftig, zes
+  tegelijk, tot hooguit honderd echt weg per keer. Wat er al niet stond (404) telt niet mee voor de honderd.
+- De poging telt vooraf: vóór het eerste verzoek meldt het verkeer het toestel dat er vandaag opgeruimd is. Raakt
+  het venster daarna de baas kwijt of valt het netwerk weg, dan komt er dezelfde dag geen tweede keer.
+- Na elke portie hoort het toestel wat weg is; mislukt een bestand, dan stopt het na die portie en gaat het de
+  volgende dag verder vanaf dat bestand.
+- Er gaat alleen een DELETE uit voor een logbestand uit het plan: een plan met iets anders erin wordt in zijn
+  geheel niet uitgevoerd. De nagebootste OneDrive in de tests gooit een fout bij een DELETE op iets anders.
+- Het ritme vraagt het direct na de vraag om een basis, na een ophaalronde die klaar gaf. De schermen merken niets.
+- Tests: verkeer 42 (twee nieuwe controles). Mutanten: 49 nieuw; gedraaid en gevangen.
+- Gemeten gedrag om te onthouden: mislukt bestand 7 van een portie, dan zijn 8 tot en met 50 al weg; de volgende
+  dag krijgt het toestel daarvoor 43 keer "bestaat niet". Dat kost kleine verzoeken, geen gegevens.

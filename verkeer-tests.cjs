@@ -47,7 +47,8 @@ function drive() {
   const lijst = (vanaf, map) => {
     const voor = (map || 'wijzer') + '/', alle = Array.from(d.bestanden.keys()).filter((p) => p.startsWith(voor)).sort();
     if (!alle.length && !d.eindeloos) return antwoord(404, { error: {} });
-    const deel = alle.slice(vanaf, vanaf + d.pagina), j = { value: deel.map((p) => (map ? { name: p.slice(voor.length) } : Object.assign({ name: p.slice(7), eTag: d.bestanden.get(p).etag }, d.zonderId ? {} : { id: d.bestanden.get(p).id }))).concat(map && d.vreemd ? d.vreemd : []) };
+    const datum = (p) => { const g = d.bestanden.get(p).gemaakt; return typeof g === 'number' ? new Date(g).toISOString() : g; };
+    const deel = alle.slice(vanaf, vanaf + d.pagina), j = { value: deel.map((p) => (map === 'basis/kop' ? { name: p.slice(voor.length), createdDateTime: datum(p) } : map ? { name: p.slice(voor.length) } : Object.assign({ name: p.slice(7), eTag: d.bestanden.get(p).etag }, d.zonderId ? {} : { id: d.bestanden.get(p).id }))).concat(map && d.vreemd ? d.vreemd : []) };
     if (vanaf + d.pagina < alle.length || d.eindeloos) j['@odata.nextLink'] = 'https://volgende/' + (map ? map + '|' : '') + (vanaf + d.pagina);
     return antwoord(200, j);
   };
@@ -57,6 +58,8 @@ function drive() {
     const rest = pad.slice(BASIS.length);
     if (rest.startsWith('wijzer:/children')) return lijst(0);
     if (rest.startsWith('log/') && rest.endsWith(':/children?$select=name&$top=200')) return lijst(0, rest.slice(0, rest.indexOf(':/children')));
+    /* De lijst van de koppen met de datum van aanmaken (proef 2D). */
+    if (rest === 'basis/kop:/children?$select=name,createdDateTime&$top=200') return lijst(0, 'basis/kop');
     if (rest.endsWith(':/content')) { const b = d.bestanden.get(rest.slice(0, -9)); return b ? antwoord(200, b.bytes) : antwoord(404, {}); }
     if (rest.startsWith('wijzer/') && rest.endsWith('?$select=id,eTag')) { const b = d.bestanden.get(rest.slice(0, -16)); return b ? antwoord(200, Object.assign({ eTag: b.etag }, d.zonderId ? {} : { id: b.id })) : antwoord(404, {}); }
     /* De kenmerken van een logbestand, zoals de echte OneDrive: het downloadadres komt alleen mee zonder $select (d.link 'zonder'); bij 'nooit' komt het nooit; 'altijd' is een OneDrive die het ook met $select geeft. */
@@ -106,7 +109,11 @@ function drive() {
   d.download = (adres, grootte) => { d.adressen.push(adres); d.groottes.push(grootte); const naam = adres.replace('https://download/', ''), b = d.bestanden.get(naam);
     return doe(BASIS + naam + ':/download', () => (b ? antwoord(200, b.bytes) : antwoord(404, {}))); };
   d.wekker = (f, ms) => { const w = { f, ms, af: false }; d.wekkers.push(w); return () => { w.af = true; }; };
-  d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); if (init && init.method === 'PUT') d.keep.push(init.keepalive === true ? 'K' : init.keepalive === undefined ? '-' : '?'); const put = init && init.method === 'PUT'; return doe(pad, () => (put ? schrijf(pad, init) : echt(pad)), put); };
+  d.haal = (pad, init) => { d.methodes = (d.methodes || new Set()).add(init && init.method + ' ' + init.cache + ' ' + Object.keys(init).length); if (init && init.method === 'PUT') d.keep.push(init.keepalive === true ? 'K' : init.keepalive === undefined ? '-' : '?'); const put = init && init.method === 'PUT';
+    /* Weghalen (proef 2D): 204, en 404 als het er niet staat; in de boekhouding met DELETE ervoor. Alleen een logbestand mag: iets anders is een fout van de test. */
+    if (init && init.method === 'DELETE') { const naam = pad.slice(BASIS.length); d.weggehaald = (d.weggehaald || []).concat([naam]);
+      return doe('DELETE ' + pad, () => { if (!/^log\/[a-z0-9]{8}\/\d+\.json$/.test(naam)) throw new Error('DELETE buiten de logbestanden: ' + naam); return d.bestanden.delete(naam) ? antwoord(204) : antwoord(404, {}); }); }
+    return doe(pad, () => (put ? schrijf(pad, init) : echt(pad)), put); };
   /* Tel de verzoeken sinds de vorige keer, per soort. */
   d.geteld = () => { const v = d.verzoeken.splice(0), n = (f) => v.filter(f).length;
     const put = n((p) => p.startsWith('PUT ')), meer = put || n((p) => p.endsWith('?$select=id,eTag')) ? ' S' + n((p) => p.startsWith('PUT log/')) + ' T' + n((p) => p.startsWith('PUT wijzer/')) + ' M' + n((p) => p.endsWith('?$select=id,eTag')) : '';
@@ -436,12 +443,13 @@ controle('één ding tegelijk (AU6): ophalen en versturen lopen nooit door elkaa
 /* Het ritme los van de module: een nagebootst verkeer dat bijhoudt wanneer welke ronde gevraagd werd (O ophalen, V versturen, N nu bij wegklikken, met de
    tel sinds het begin) en de uitkomst geeft die de test klaarzet ('hang': de ronde komt nooit terug; 'gooi': hij eindigt met een fout). */
 function ritmeMet(V, zonder) {
-  const d = { nu: KT, wekkers: [] }, o = { zichtbaar: true, online: true, mobiel: false, gemeld: [], max: 0 }, f = { log: [], uit: { O: [], V: [], N: [], H: [], T: [], B: [] }, klaar: 0 };
+  const d = { nu: KT, wekkers: [] }, o = { zichtbaar: true, online: true, mobiel: false, gemeld: [], max: 0 }, f = { log: [], uit: { O: [], V: [], N: [], H: [], T: [], B: [], R: [] }, klaar: 0 };
   const geef = (soort, rij) => { f.log.push(soort + (d.nu - KT) / 1000); const u = f.uit[rij || soort].length ? f.uit[rij || soort].shift() : { uitkomst: soort === 'N' ? 'niets' : 'klaar', reden: '', wachtTot: 0 };
     if (u && typeof u.straks === 'function') u.straks();
     return u === 'hang' ? new Promise(() => {}) : u === 'gooi' ? Promise.reject(new Error('stuk')) : Promise.resolve(Object.assign({ reden: '', wachtTot: 0 }, u)); };
   f.ophaalRonde = () => geef('O'); f.verstuurRonde = () => geef('V'); f.verstuurNu = () => geef('N'); f.herstelRonde = (toch) => geef(toch ? 'T' : 'H'); f.klaarzetten = async () => { f.klaar++; return false; };
   /* De vraag om een basis (B, op een telefoon Bt) komt alleen in het logboek als de test er een uitkomst voor klaarzette. */
+  f.ruimAlsNodig = () => (f.uit.R.length ? geef('R') : Promise.resolve({ uitkomst: 'niet', reden: 'tijd', weg: 0, wachtTot: 0 }));
   f.basisAlsNodig = (telefoon) => (f.uit.B.length ? geef(telefoon ? 'Bt' : 'B', 'B') : Promise.resolve({ uitkomst: 'niet', reden: 'tijd', nr: 0, wachtTot: 0 }));
   d.wekker = (fn, ms) => { const w = { fn, ms, op: d.nu + ms, af: false }; d.wekkers.push(w); return () => { w.af = true; }; };
   const open = () => d.wekkers.filter((w) => !w.af);
@@ -1173,6 +1181,75 @@ controle('beginnen vanaf de basis (BM): een toestel dat meer dan 300 bestanden a
     h.venster.herstel = echt; uit.push('een fout: ' + r1 + ' > ' + await loop(x, h) + ' ' + wie(h, P2) + ' items ' + h.aantal() + ' ' + h.verkeer.staat().bezig); }
   return uit.join(' | ');
 }, '305 achter: verder,klaar log 3 stuk 1 nieuwe id items 309 zelfde true eigen werk true | 300 achter: verder,verder,klaar log 300 stuk 0 oude id items 300 | de basis scheelt te weinig: verder,verder,klaar log 305 stuk 0 oude id items 305 | een stuk mist: verder log 200 stuk 0 > verder,verder,klaar log 306 stuk 0 oude id items 506 | de rem: verder,verder,klaar log 306 stuk 1 oude id items 307 versturen klaar | een stuk mislukt: verder oude id > verder,klaar oude id items 306 | wachten: wacht oude id > verder,klaar log 1 stuk 1 nieuwe id items 306 | een wijzer niet gelezen: verder oude id > verder,klaar nieuwe id | niet bruikbaar: verder,verder,klaar log 306 stuk 2 oude id items 306 | blijft wachten: wacht,wacht,wacht,verder oude id > verder,klaar oude id items 306 | een fout: gooit stuk > verder,verder,klaar oude id items 306 false');
+
+/* == Opruimen: het verkeer haalt de logbestanden weg (BP) == */
+/* Een OneDrive waar opgeruimd mag worden: a (P1) schreef `n` bestanden en maakte basis 1, b (P2) vond die gelijk en zei dat in zijn wijzer; ruim een maand later maakte a basis 2. */
+const ruimKlaar = async (V, n) => {
+  const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b'); await vul(a, n, 'a'); await a.ronde(); await b.ronde(); await b.ronde(); await b.ronde(); await b.tik([nieuw('bca')]); await b.stuur(); await a.ronde();
+  await alsNodig(a); await a.stuur(); await b.ronde(); await b.ronde(); await b.stuur(); await a.ronde(); d.nu += 31 * DAG; await a.tik([nieuw('azz')]); await a.stuur(); await a.ronde(); await alsNodig(a); await a.stuur(); d.verzoeken.length = 0; d.weggehaald = [];
+  return { d, a, b };
+};
+const ruim = async (x) => { const u = await x.verkeer.ruimAlsNodig(); return u.uitkomst + (u.reden ? '(' + u.reden + ')' : '') + ' weg ' + u.weg + (Object.isFrozen(u) && typeof u.wachtTot === 'number' ? '' : ' VORM'); };
+const logs = (d, p) => Array.from(d.bestanden.keys()).filter((q) => q.startsWith('log/' + p + '/')).length;
+const ruimVerkeer = (d) => { const v = d.verzoeken.splice(0), n = (f) => v.filter(f).length; return 'lijst ' + n((q) => q.startsWith('basis/kop:/children')) + ' kop ' + n((q) => /^basis\/kop\/\d+\.json$/.test(q)) + ' weghalen ' + n((q) => q.startsWith('DELETE ')) + ' anders ' + n((q) => !q.startsWith('basis/kop') && !q.startsWith('DELETE ')); };
+const ruimStaat = async (x) => { await x.venster.bewaard(); const st = (await x.m.Syncschil.schilLees()).staat; return (st.ruimTot || '-').replace(/"/g, '').replace(/aaaaaaa1/g, 'a').replace(/bbbbbbb2/g, 'b') + (st.ruimTijd ? ' vandaag' : ' nooit'); };
+
+controle('opruimen, het verkeer (BP): mag het volgens het toestel, dan haalt het verkeer de lijst van de koppen, leest de kop van de grens en haalt de logbestanden van het plan weg, in porties van vijftig en hooguit honderd echt weg per keer; wat er al niet stond telt niet mee voor de honderd; mislukt een bestand, dan stopt het na die portie en gaat het de volgende dag verder waar het was; elke poging telt, dus hooguit één per dag; er gaat nooit iets anders weg dan een logbestand uit het plan', async (V) => {
+  const uit = [];
+  { const d0 = drive(), n0 = await toestel(d0, V, P1, 'n'); uit.push('voor de eerste ronde: ' + await ruim(n0) + ' ' + d0.verzoeken.length); }
+  { const x = await ruimKlaar(V, 5), nodig = x.a.ST.toestelRuimNodig(x.a.t(), { klok: x.d.nu }), voor = logs(x.d, P1) + '/' + logs(x.d, P2), o0 = x.a.opdrachten;
+    uit.push('gewoon: nagekeken ' + nodig.nagekeken + ' ' + voor + ' > ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' meldingen ' + (x.a.opdrachten - o0) + ' over ' + logs(x.d, P1) + '/' + logs(x.d, P2) + ' ' + await ruimStaat(x.a) + ' alleen logbestanden ' + x.d.weggehaald.every((q) => /^log\/(aaaaaaa1|bbbbbbb2)\/\d+\.json$/.test(q)));
+    uit.push('dezelfde dag: ' + await ruim(x.a) + ' ' + x.d.verzoeken.length); x.d.nu += DAG; uit.push('de dag erna: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d));
+    /* De ander ruimt hetzelfde op: alles stond er al niet. */
+    x.d.verzoeken.length = 0; await x.b.ronde(); await x.b.ronde(); x.d.verzoeken.length = 0; uit.push('de ander: ' + await ruim(x.b) + ' ' + ruimVerkeer(x.d) + ' ' + await ruimStaat(x.b)); }
+  { const x = await ruimKlaar(V, 60), o0 = x.a.opdrachten; uit.push('zestig: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' meldingen ' + (x.a.opdrachten - o0) + ' over ' + logs(x.d, P1)); }
+  { const x = await ruimKlaar(V, 120), o0 = x.a.opdrachten; const r1 = await ruim(x.a), v1 = ruimVerkeer(x.d), m1 = x.a.opdrachten - o0, over1 = logs(x.d, P1), s1 = await ruimStaat(x.a); x.d.nu += DAG;
+    uit.push('honderdtwintig: ' + r1 + ' ' + v1 + ' meldingen ' + m1 + ' over ' + over1 + ' ' + s1 + ' > de dag erna ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' over ' + logs(x.d, P1)); }
+  /* Dertig stonden er al niet: die tellen niet mee voor de honderd. */
+  { const x = await ruimKlaar(V, 160); for (let n = 1; n <= 30; n++) x.d.bestanden.delete('log/' + P1 + '/' + n + '.json'); uit.push('al weg: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' over ' + logs(x.d, P1) + ' ' + await ruimStaat(x.a)); }
+  /* Een bestand lukt niet (500): de rest van de portie wel, daarna stopt het; de volgende dag verder vanaf dat bestand. */
+  { const x = await ruimKlaar(V, 70); x.d.regels = [(pad) => (pad.startsWith('DELETE ') && pad.indexOf('log/' + P1 + '/7.json') !== -1 ? x.d.antwoord(500, {}) : null)]; const r1 = await ruim(x.a), v1 = ruimVerkeer(x.d), s1 = await ruimStaat(x.a), over1 = logs(x.d, P1); x.d.regels = [];
+    const r2 = await ruim(x.a); x.d.nu += DAG; uit.push('een mislukt: ' + r1 + ' ' + v1 + ' over ' + over1 + ' ' + s1 + ' > ' + r2 + ' > de dag erna ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' over ' + logs(x.d, P1) + ' ' + await ruimStaat(x.a)); }
+  /* OneDrive vraagt te wachten bij het weghalen; de lijst mislukt; geen netwerk; de toegang. */
+  { const x = await ruimKlaar(V, 5); x.d.regels = [(pad) => (pad.startsWith('DELETE ') && pad.indexOf('log/' + P1 + '/2.json') !== -1 ? x.d.antwoord(429, {}, { 'Retry-After': '60' }) : null)]; const u = await x.a.verkeer.ruimAlsNodig(); x.d.regels = [];
+    uit.push('wachten: ' + u.uitkomst + ' weg ' + u.weg + ' ' + (u.wachtTot - x.d.nu) + ' ' + await ruimStaat(x.a) + ' > ' + await ruim(x.a)); }
+  for (const [wat, regel] of [['geen netwerk bij het weghalen', (pad) => (pad.startsWith('DELETE ') ? 'gooi' : null)], ['de lijst mislukt', (pad) => (pad.indexOf('basis/kop:/children') !== -1 ? 'gooi' : null)], ['de kop mislukt', (pad) => (/basis\/kop\/000001\.json/.test(pad) ? 'gooi' : null)], ['geen toegang', (pad) => (pad.startsWith('DELETE ') ? 'x401' : null)]]) {
+    const x = await ruimKlaar(V, 5); x.d.regels = [(pad) => { const u = regel(pad); return u === 'x401' ? x.d.antwoord(401, {}) : u; }]; const r1 = await ruim(x.a), v1 = ruimVerkeer(x.d); x.d.regels = []; uit.push(wat + ': ' + r1 + ' ' + v1 + ' over ' + logs(x.d, P1) + ' ' + await ruimStaat(x.a) + ' > ' + await ruim(x.a)); }
+  /* Geen kop is oud genoeg; de kop van de grens leest niet. */
+  { const x = await ruimKlaar(V, 5); x.d.bestanden.get('basis/kop/000002.json').gemaakt = x.d.bestanden.get('basis/kop/000001.json').gemaakt + 29 * DAG; uit.push('geen kop oud genoeg: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' ' + await ruimStaat(x.a)); }
+  { const x = await ruimKlaar(V, 5); x.d.bestanden.get('basis/kop/000001.json').bytes = tekstBytes('rommel'); uit.push('de kop leest niet: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' over ' + logs(x.d, P1)); }
+  /* Een naam die geen zes cijfers heeft telt niet, ook niet als hij oud genoeg lijkt. */
+  { const x = await ruimKlaar(V, 5), k1 = x.d.bestanden.get('basis/kop/000001.json'); x.d.bestanden.get('basis/kop/000002.json').gemaakt = k1.gemaakt + 29 * DAG; x.d.zet('basis/kop/00001.json', k1.bytes, k1.gemaakt - 100 * DAG); x.d.zet('basis/kop/0000001.json', k1.bytes, k1.gemaakt - 100 * DAG);
+    uit.push('een naam van vijf of zeven cijfers: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d)); }
+  /* Het toestel geeft een plan met iets vreemds erin: er gaat geen enkel verzoek om weg te halen uit. */
+  for (const vreemd of [{ profiel: '../wijzer', nr: 1 }, { profiel: P1, nr: 0 }, { profiel: P1, nr: '1' }]) { const x = await ruimKlaar(V, 5), echt = x.a.bespied.toestelRuimPlan; x.a.bespied.toestelRuimPlan = (t, k) => ({ bestanden: echt(t, k).bestanden.concat([vreemd]) });
+    uit.push('vreemd plan: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d) + ' over ' + logs(x.d, P1)); }
+  { const x = await ruimKlaar(V, 5); x.d.zet('basis/kop/notitie.txt', 'x'); x.d.zet('basis/kop/000000.json', 'x'); x.d.bestanden.get('basis/kop/000002.json').gemaakt = 'ooit'; uit.push('vreemde namen en een datum die niet leest: ' + await ruim(x.a) + ' ' + ruimVerkeer(x.d)); }
+  /* Twee keer tegelijk gevraagd is één keer gedaan; een venster dat de baas niet is doet niets. */
+  { const x = await ruimKlaar(V, 5), twee = [x.a.verkeer.ruimAlsNodig(), x.a.verkeer.ruimAlsNodig()], bezig = x.a.verkeer.staat().bezig, us = await Promise.all(twee); uit.push('tegelijk: ' + bezig + ' ' + (us[0] === us[1]) + ' ' + us[0].uitkomst + ' ' + ruimVerkeer(x.d));
+    const y = await ruimKlaar(V, 5), echt = y.a.venster.staat; y.a.venster.staat = () => Object.assign({}, echt(), { baas: false }); uit.push('niet de baas: ' + await ruim(y.a) + ' ' + y.d.verzoeken.length);
+    /* De baas kwijt tussen twee porties: de eerste portie is weg, daarna niets meer. */
+    const z = await ruimKlaar(V, 70), over = z.a.m.Syncschil.schilVenster({ profiel: P1, straks: () => {} }); z.d.regels = [async (pad) => { if (pad.startsWith('DELETE ') && pad.indexOf('/50.json') !== -1) await over.naarVoren(); return null; }];
+    const rz = await ruim(z.a), vz = ruimVerkeer(z.d); z.d.regels = []; await z.a.open(); await z.a.ronde(); z.d.verzoeken.length = 0;
+    /* Overgenomen zonder dat dit venster het al weet: de melding vooraf mislukt, er gaat geen verzoek uit. */
+    { const w = await ruimKlaar(V, 5), ander = w.a.m.Syncschil.schilVenster({ profiel: P1, straks: () => {} }); await ander.naarVoren(); w.d.verzoeken.length = 0; uit.push('overgenomen: ' + w.a.v.staat().baas + ' ' + await ruim(w.a) + ' ' + w.d.verzoeken.length + ' over ' + logs(w.d, P1)); }
+    uit.push('de baas kwijt: ' + rz + ' ' + vz + ' over ' + logs(z.d, P1) + ' > weer de baas, dezelfde dag: ' + await ruim(z.a) + ' ' + z.d.verzoeken.length); }
+  return uit.join(' | ');
+}, 'voor de eerste ronde: niet(ophalen) weg 0 0 | gewoon: nagekeken 1 6/1 > klaar weg 6 lijst 1 kop 1 weghalen 6 anders 0 meldingen 2 over 1/0 [[a,5],[b,1]] vandaag alleen logbestanden true | dezelfde dag: niet(tijd) weg 0 0 | de dag erna: niets weg 0 lijst 1 kop 1 weghalen 0 anders 0 | de ander: klaar weg 0 lijst 1 kop 1 weghalen 6 anders 0 [[a,5],[b,1]] vandaag | zestig: klaar weg 61 lijst 1 kop 1 weghalen 61 anders 0 meldingen 3 over 1 | honderdtwintig: klaar weg 100 lijst 1 kop 1 weghalen 100 anders 0 meldingen 3 over 21 [[a,100]] vandaag > de dag erna klaar weg 21 lijst 1 kop 1 weghalen 21 anders 0 over 1 | al weg: klaar weg 100 lijst 1 kop 1 weghalen 130 anders 0 over 31 [[a,130]] vandaag | een mislukt: mislukt(storing) weg 49 lijst 1 kop 1 weghalen 50 anders 0 over 22 [[a,6]] vandaag > niet(tijd) weg 0 > de dag erna klaar weg 22 lijst 1 kop 1 weghalen 65 anders 0 over 1 [[a,70],[b,1]] vandaag | wachten: wacht weg 5 60000 [[a,1],[b,1]] vandaag > wacht weg 0 | geen netwerk bij het weghalen: mislukt(netwerk) weg 0 lijst 1 kop 1 weghalen 6 anders 0 over 6 - vandaag > niet(tijd) weg 0 | de lijst mislukt: mislukt(netwerk) weg 0 lijst 1 kop 0 weghalen 0 anders 0 over 6 - vandaag > niet(tijd) weg 0 | de kop mislukt: mislukt(netwerk) weg 0 lijst 1 kop 1 weghalen 0 anders 0 over 6 - vandaag > niet(tijd) weg 0 | geen toegang: mislukt(toegang) weg 0 lijst 1 kop 1 weghalen 6 anders 0 over 6 - vandaag > niet(tijd) weg 0 | geen kop oud genoeg: niets weg 0 lijst 1 kop 0 weghalen 0 anders 0 - vandaag | de kop leest niet: niets weg 0 lijst 1 kop 1 weghalen 0 anders 0 over 6 | een naam van vijf of zeven cijfers: niets weg 0 lijst 1 kop 0 weghalen 0 anders 0 | vreemd plan: mislukt(toestel) weg 0 lijst 1 kop 1 weghalen 0 anders 0 over 6 | vreemd plan: mislukt(toestel) weg 0 lijst 1 kop 1 weghalen 0 anders 0 over 6 | vreemd plan: mislukt(toestel) weg 0 lijst 1 kop 1 weghalen 0 anders 0 over 6 | vreemde namen en een datum die niet leest: niets weg 0 lijst 1 kop 0 weghalen 0 anders 0 | tegelijk: true true klaar lijst 1 kop 1 weghalen 6 anders 0 | niet de baas: baas weg 0 0 | overgenomen: true baas weg 0 0 over 6 | de baas kwijt: baas weg 50 lijst 1 kop 1 weghalen 50 anders 0 over 21 > weer de baas, dezelfde dag: niet(tijd) weg 0 0');
+
+controle('opruimen, het ritme (BP5): na een ophaalronde die klaar gaf vraagt het ritme, na de vraag om een basis, om op te ruimen; niet na verder of een mislukte ronde; wachten telt, baas en toegang stoppen het ritme, al het andere (ook een fout) verandert niets; een verkeer zonder de functie wordt geweigerd', async (V) => {
+  const uit = [];
+  const begin = async () => { const x = ritmeMet(V); x.r.terug(); await x.loop(20); x.log(); return x; };
+  let x = await begin(); x.zet('B', 'niet:tijd'); x.zet('R', 'klaar'); await x.loop(200); uit.push('gevraagd: ' + x.log() + ' ' + x.r.staat().uitkomst + ' ' + x.r.staat().wachtend);
+  x = await begin(); x.zet('O', 'verder', 'mislukt:netwerk', 'klaar'); x.zet('R', 'klaar'); await x.loop(240); uit.push('verder en mislukt: ' + x.log());
+  x = await begin(); x.zet('R', 'baas'); await x.loop(400); uit.push('baas: ' + x.log() + ' ' + x.r.staat().gestopt);
+  x = await begin(); x.zet('R', 'mislukt:toegang'); await x.loop(400); uit.push('toegang: ' + x.log() + ' ' + x.r.staat().gestopt);
+  x = await begin(); x.zet('R', 'mislukt:netwerk', 'gooi', 'niets', 'niet:tijd'); await x.loop(760); uit.push('de rest: ' + x.log() + ' ' + x.r.staat().uitkomst + x.r.staat().reden + ' ' + x.r.staat().gestopt + x.r.staat().stil + ' ' + x.r.staat().wachtTot);
+  x = await begin(); x.zet('R', { uitkomst: 'wacht', reden: '', wachtTot: x.d.nu + 500000 }); await x.loop(900); uit.push('wacht: ' + x.log());
+  x = await begin(); x.zet('B', 'baas'); x.zet('R', 'klaar'); await x.loop(400); uit.push('de basis zei baas: ' + x.log());
+  let zonder; try { ritmeMet(V, (k) => { k.verkeer = Object.assign({}, k.verkeer, { ruimAlsNodig: undefined }); }); zonder = 'ok'; } catch (e) { zonder = 'geweigerd'; } uit.push('zonder de functie: ' + zonder);
+  return uit.join(' | ');
+}, 'gevraagd: O180 B180 R180 klaar false | verder en mislukt: O180 O182 O197 R197 | baas: O180 R180 baas | toegang: O180 R180 toegang | de rest: O180 R180 O360 R360 O540 R540 O720 R720 klaar  0 | wacht: O180 R180 O520 O700 O880 | de basis zei baas: O180 B180 | zonder de functie: geweigerd');
 
 (async () => {
   let goed = 0, fout = 0;

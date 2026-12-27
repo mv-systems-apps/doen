@@ -61,7 +61,7 @@ function verkeerMaak(keuze) {
   if (!isF(keuze.haal)) mis('keuze.haal');
   if (!isF(keuze.download)) mis('keuze.download');
   for (const n of ['staat', 'doe', 'bewaard', 'stelSamen', 'herstel', 'lees', 'ververs']) if (!heeft(keuze.venster) || !isF(keuze.venster[n])) mis('keuze.venster.' + n);
-  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId', 'toestelBasisKop', 'toestelBasisStand', 'toestelBasisUitkomst', 'toestelIndeel', 'toestelSnede', 'toestelBasis', 'toestelBasisDekt', 'toestelBasisGemaakt', 'toestelBasisNodig', 'toestelBasisPoging']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
+  for (const n of ['toestelOphaalPlan', 'toestelOpgehaald', 'toestelVerstuurPlan', 'toestelVerstuurd', 'toestelStaat', 'toestelNieuweId', 'toestelBasisKop', 'toestelBasisStand', 'toestelBasisUitkomst', 'toestelIndeel', 'toestelSnede', 'toestelBasis', 'toestelBasisDekt', 'toestelBasisGemaakt', 'toestelRuimNodig', 'toestelRuimGrens', 'toestelRuimPlan', 'toestelRuimGedaan', 'toestelBasisNodig', 'toestelBasisPoging']) if (!heeft(keuze.toestel) || !isF(keuze.toestel[n])) mis('keuze.toestel.' + n);
   // nu en wekker mogen ontbreken (RAAD 328: ontbreken is undefined; null of iets anders dat geen functie is, gooit)
   if (keuze.nu !== undefined && !isF(keuze.nu)) mis('keuze.nu');
   if (keuze.wekker !== undefined && !isF(keuze.wekker)) mis('keuze.wekker');
@@ -76,7 +76,8 @@ function verkeerMaak(keuze) {
   let kern = keuze.kern;
   if (kern === undefined) kern = typeof globalThis.Synckern === 'object' && globalThis.Synckern !== null ? globalThis.Synckern : require('./sync-referentie.cjs');
   for (const n of ['basisKopLees', 'basisVergelijk']) if (!heeft(kern) || !isF(kern[n])) mis('keuze.kern.' + n);
-  const koppen = new Map(); // BH4: de koppen die deze module las en meldde, bij hun nr (alleen in het geheugen)
+  // BH4: de module onthoudt precies één kop: de laatste die ze las, maakte of bij herstel kreeg (alleen in het geheugen)
+  const koppen = new Map(), onthoudKop = (nr, k) => { koppen.clear(); koppen.set(nr, k); };
   const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
   const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
   let wachtTot = 0, allesGelezen = false;
@@ -115,11 +116,12 @@ function verkeerMaak(keuze) {
   // en 404) mislukt met reden storing: het adres is verlopen, de volgende ronde vraagt een nieuw
   // AU1: bij een schrijfverzoek (`schrijven`) zijn 200 en 201 allebei gelukt (het lijf wordt gelezen met json()); 409 en
   // 412 zijn een eigen uitkomst (zonder reden, het lijf wordt niet gelezen); 404 is mislukt met reden storing
-  async function verzoekMet(begin, lees, vanDownload, schrijven) {
-    const gelukt = st => st === 200 || (schrijven && st === 201);
+  // BP1 (7.17): bij weghalen is alleen 204 gelukt (er is geen lijf); 404 is een antwoord
+  async function verzoekMet(begin, lees, vanDownload, schrijven, weghalen) {
+    const gelukt = st => (weghalen ? st === 204 : st === 200 || (schrijven && st === 201));
     const gelezen = await metWekker(async () => {
       const a = await begin();
-      if (a !== null && typeof a === 'object' && gelukt(a.status)) return { a, lijf: await a[lees]() };
+      if (a !== null && typeof a === 'object' && gelukt(a.status)) return { a, lijf: weghalen ? null : await a[lees]() };
       return { a };
     });
     if (gelezen === MISLUKT) { meld('netwerk'); return MISLUKT; } // geen antwoord (mislukt, gegooid, de wekker) of niet te lezen (AT11)
@@ -443,7 +445,7 @@ function verkeerMaak(keuze) {
       return 'mislukt';
     }
     // 6. gelukt: de module begint opnieuw
-    if (basis !== null) koppen.set(basis.kop.nr, { kop: basis.kop, hash: basis.hash }); // BJ3: de kop onthouden
+    if (basis !== null) onthoudKop(basis.kop.nr, { kop: basis.kop, hash: basis.hash }); // BJ3: de kop onthouden
     allesGelezen = false; vorm = null; meting = null; tochOnthouden = false; wijzerStand = ''; // 6.74: een onthouden toch is vergeten; AY1: wijzer is leeg
     return null;
   }
@@ -596,7 +598,7 @@ function verkeerMaak(keuze) {
       if (k !== MISLUKT) { // mislukt: verder met het plan zoals het is
         const melding = k === MIST ? { nr: plan2.kop, mist: true } : { kop: k.kop, hash: k.hash, tijd: k.tijd };
         if ((await doeBewaard(t => toestel.toestelBasisKop(t, melding))) === MISLUKT) return eind('baas');
-        if (k !== MIST) koppen.set(k.kop.nr, k);
+        if (k !== MIST) onthoudKop(k.kop.nr, k);
       }
     }
     // 6.96: na de stap van de kop (of er een kop was of niet) vergelijken als het toestel op hier staat, ook als het dat bij
@@ -651,7 +653,7 @@ function verkeerMaak(keuze) {
   // AU6: één ding tegelijk: ophaalrondes en verstuurrondes gaan in de volgorde waarin ze gevraagd zijn; wie een ronde
   // vraagt van een soort die al loopt of wacht, krijgt de belofte van die ronde; een ronde die met een fout eindigt
   // houdt de volgende niet tegen
-  let staart = Promise.resolve(); const lopend = { ophaal: null, verstuur: null, herstel: null, basis: null };
+  let staart = Promise.resolve(); const lopend = { ophaal: null, verstuur: null, herstel: null, basis: null, ruim: null };
   const vraag = (soort, f) => {
     if (lopend[soort] === null) {
       const p = staart.then(f); lopend[soort] = p;
@@ -713,7 +715,7 @@ function verkeerMaak(keuze) {
       if (a2 === MISLUKT || (a2.status !== 200 && a2.status !== 409)) return eind('mislukt'); }
     // h: de kop
     const nr = tb.nr, hashKop = await hashVan(tb.kop);
-    const gemaakt = async () => { if ((await doeBewaard(t => toestel.toestelBasisGemaakt(t, { nr, hash: hashKop, klok: nu() }))) === MISLUKT) return eind('baas'); let l = null; try { l = kern.basisKopLees(tb.kop); } catch (e) { l = null; } if (isObject(l) && isObject(l.kop)) koppen.set(nr, { kop: l.kop, hash: hashKop }); return eind('gemaakt', nr); };
+    const gemaakt = async () => { if ((await doeBewaard(t => toestel.toestelBasisGemaakt(t, { nr, hash: hashKop, klok: nu() }))) === MISLUKT) return eind('baas'); let l = null; try { l = kern.basisKopLees(tb.kop); } catch (e) { l = null; } if (isObject(l) && isObject(l.kop)) onthoudKop(nr, { kop: l.kop, hash: hashKop }); return eind('gemaakt', nr); };
     const a3 = await schrijf(kopPad(nr) + ':/content' + NIET_BESTAAN, { 'Content-Type': 'application/octet-stream' }, await verkeerVorm(tb.kop));
     if (wachten()) return eind('wacht'); if (!isBaas()) return eind('baas');
     if (a3 !== MISLUKT && a3.status === 200) return gemaakt();
@@ -723,7 +725,7 @@ function verkeerMaak(keuze) {
     if (k === MISLUKT || k === MIST) return eind('mislukt');
     if (k.hash === hashKop) return gemaakt();
     if ((await doeBewaard(t => toestel.toestelBasisKop(t, { kop: k.kop, hash: k.hash, tijd: k.tijd }))) === MISLUKT) return eind('baas');
-    koppen.set(nr, k); return eind('verloren', nr);
+    onthoudKop(nr, k); return eind('verloren', nr);
   }
   const basisRonde = () => vraag('basis', basisRondeKern);
   // BL1 (7.02): een basis maken als het tijd is. Dezelfde soort in de rij als basisRonde. Geeft bevroren { uitkomst, reden, nr, wachtTot }.
@@ -746,11 +748,77 @@ function verkeerMaak(keuze) {
     return uit(u.uitkomst, u.reden, u.nr);
   }
   const basisAlsNodig = telefoon => vraag('basis', () => basisAlsNodigKern(telefoon));
+  // ---- BP (7.17): opruimen: het verkeer haalt de logbestanden van het plan van het toestel weg
+  const RUIM_PORTIE = 50, RUIM_MEEST = 100;
+  // BP1: één logbestand weghalen: 'weg' (204), 'was' (404) of MISLUKT. Het pad is dat van het aanmaken (AU2) zonder :/content
+  async function haalWeg(b) {
+    const a = await verzoekMet(() => haal(B + 'log/' + b.profiel + '/' + b.nr + '.json', { method: 'DELETE' }), null, false, false, true);
+    return a === MISLUKT ? MISLUKT : a.status === 404 ? 'was' : 'weg';
+  }
+  // BP2: de lijst van de koppen: [{ nr, tijd }] of MISLUKT; bestaat de map niet: leeg. RAAD 465: met $top=200 als de andere lijsten
+  async function leesKoppenLijst() {
+    const uit = []; let pad = B + 'basis/kop:/children?$select=name,createdDateTime&$top=200';
+    for (let pagina = 1; ; pagina++) {
+      const antwoord = await verzoek(pad, 'json');
+      if (antwoord === MISLUKT) return MISLUKT;
+      if (antwoord.status === 404) return pagina === 1 ? uit : MISLUKT;
+      const j = antwoord.lijf;
+      if (!isObject(j) || !Array.isArray(j.value)) return MISLUKT;
+      for (const r of j.value) if (r !== null && typeof r === 'object' && isTekst(r.name) && /^[0-9]{6}\.json$/.test(r.name)) uit.push({ nr: Number(r.name.slice(0, 6)), tijd: Date.parse(r.createdDateTime) }); // 7.18: elke naam van zes cijfers, ook nr 0 of een datum die niet leest (tijd is dan geen getal); het toestel kijkt de vorm na
+      const verder = j['@odata.nextLink'];
+      if (verder === undefined || verder === null) return uit;
+      if (!isTekst(verder) || verder === '') return MISLUKT;
+      if (pagina >= MAX_PAGINAS) return MISLUKT;
+      pad = verder;
+    }
+  }
+  // BP3: ruimAlsNodig(). Geeft bevroren { uitkomst, reden, weg, wachtTot }.
+  // RAAD 466: geeft een toestelfunctie een fout in plaats van een antwoord, of gooit er iets, dan wordt de belofte afgewezen
+  // (na stap c2 is de poging dan al geteld). 7.18: een plan met iets anders dan een geldige id (AX3) en een nr dat een veilig
+  // geheel getal van 1 of hoger is wordt niet uitgevoerd: mislukt met reden toestel.
+  async function ruimAlsNodigKern() {
+    reden = '';
+    let echt = 0;
+    const uit = (uitkomst, r) => Object.freeze({ uitkomst, reden: r, weg: echt, wachtTot }), wachten = () => nu() < wachtTot, tt = () => venster.staat().toestel;
+    const eis = (u, wat) => { if (!isObject(u) || isTekst(u.fout)) throw new Error('syncverkeer: ' + wat + ' gaf geen antwoord' + (isObject(u) ? ' (' + u.fout + ')' : '')); return u; };
+    if (!isBaas()) return uit('baas', '');
+    if (wachten()) return uit('wacht', '');
+    if (!allesGelezen || wijzerStand === 'vermist' || wijzerStand === 'weg') return uit('niet', 'ophalen');
+    const n = eis(toestel.toestelRuimNodig(tt(), { klok: nu() }), 'toestelRuimNodig');
+    if (n.nodig !== true) return uit('niet', 'tijd');
+    // melden: false als dit venster de baas niet (meer) is
+    const meldGedaan = async weg => { let u; try { u = await venster.doe(t => toestel.toestelRuimGedaan(t, { klok: nu(), weg })); } catch (e) { return false; } let ok = false; try { ok = (await venster.bewaard()) === true; } catch (e) { ok = false; } if (!ok) return false; eis(u, 'toestelRuimGedaan'); return true; };
+    // BP4: het einde: de genoemde uitkomst, anders wacht als er gewacht moet worden, anders mislukt met de reden van het verzoek
+    const einde = naam => (naam ? uit(naam, '') : wachten() ? uit('wacht', '') : uit('mislukt', reden));
+    // c2 (7.18): de poging telt vanaf hier, voor de lijst en voor elk weghalen
+    if (!(await meldGedaan([]))) return uit('baas', '');
+    {
+      const lijstK = await leesKoppenLijst(); if (lijstK === MISLUKT) return einde();
+      const grens = eis(toestel.toestelRuimGrens(tt(), { koppen: lijstK }), 'toestelRuimGrens').nr;
+      if (!(Number.isSafeInteger(grens) && grens >= 1)) return einde('niets');
+      let k = koppen.get(grens);
+      if (k === undefined) { k = await leesKop(grens); if (k === MISLUKT) return einde(); if (k === MIST) return einde('niets'); }
+      const plan = eis(toestel.toestelRuimPlan(tt(), { koppen: lijstK, kop: { nr: grens, snede: k.kop.snede } }), 'toestelRuimPlan').bestanden;
+      if (!Array.isArray(plan) || !plan.every(b => isObject(b) && isTekst(b.profiel) && ID_GELDIG.test(b.profiel) && Number.isSafeInteger(b.nr) && b.nr >= 1)) return uit('mislukt', 'toestel');
+      if (plan.length === 0) return einde('niets');
+      for (let i = 0; i < plan.length;) {
+        if (!isBaas()) return uit('baas', ''); // geen verzoek van een venster dat de baas niet meer is
+        const portie = plan.slice(i, i + Math.min(RUIM_PORTIE, RUIM_MEEST - echt)); i += portie.length;
+        const af = await tegelijk(portie.map(b => () => haalWeg(b)), TEGELIJK);
+        echt += af.filter(a => a === 'weg').length;
+        if (!(await meldGedaan(portie.filter((b, j) => af[j] !== MISLUKT).map(b => ({ profiel: b.profiel, nr: b.nr }))))) return uit('baas', '');
+        if (af.includes(MISLUKT) || wachten()) return einde();
+        if (echt >= RUIM_MEEST) break;
+      }
+      return einde('klaar');
+    }
+  }
+  const ruimAlsNodig = () => vraag('ruim', ruimAlsNodigKern);
   const ophaalRonde = () => vraag('ophaal', ronde);
   const verstuurRonde = () => vraag('verstuur', stuurRonde);
   const herstelRonde = toch => vraag('herstel', () => herstelRondeKern(toch)); // RAAD 367: loopt of wacht er al een herstelronde, dan krijgt de aanroeper die belofte (met de toch van toen)
   const nietVers = () => { meting = null; };
-  const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null || lopend.herstel !== null || lopend.basis !== null;
+  const isBezig = () => lopend.ophaal !== null || lopend.verstuur !== null || lopend.herstel !== null || lopend.basis !== null || lopend.ruim !== null; // RAAD 468: ook het opruimen telt als bezig
   const staat = () => Object.freeze({ bezig: isBezig(), wachtTot, vers: isVers(), wijzer: wijzerStand });
   const isBaas = () => { try { return venster.staat().baas === true; } catch (e) { return false; } };
   // AV1: klaarzetten: is het venster de baas en zegt het plan de stap bestand, dan de vorm maken en onthouden: true
@@ -798,7 +866,7 @@ function verkeerMaak(keuze) {
     staart = Promise.all([staart, belofte.then(klaar, klaar)]);
     return belofte;
   }
-  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, herstelRonde, basisRonde, basisAlsNodig, nietVers, staat });
+  return Object.freeze({ ophaalRonde, verstuurRonde, verstuurNu, klaarzetten, herstelRonde, basisRonde, basisAlsNodig, ruimAlsNodig, nietVers, staat });
 }
 
 // ---- AV3 tot AV8: het ritme
@@ -809,7 +877,7 @@ function verkeerRitme(keuze) {
   const mis = wat => { throw new Error('syncverkeer: ' + wat + ' is geen functie'); };
   if (keuze === null || keuze === undefined) throw new Error('syncverkeer: geen keuze');
   const verkeer = keuze.verkeer;
-  for (const n of ['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten', 'herstelRonde', 'basisAlsNodig']) if (verkeer === null || verkeer === undefined || !isF(verkeer[n])) mis('keuze.verkeer.' + n);
+  for (const n of ['ophaalRonde', 'verstuurRonde', 'verstuurNu', 'klaarzetten', 'herstelRonde', 'basisAlsNodig', 'ruimAlsNodig']) if (verkeer === null || verkeer === undefined || !isF(verkeer[n])) mis('keuze.verkeer.' + n);
   for (const n of ['nu', 'wekker', 'zichtbaar', 'online', 'mobiel', 'meld']) if (keuze[n] !== undefined && !isF(keuze[n])) mis('keuze.' + n);
   const nu = keuze.nu !== undefined ? keuze.nu : () => Date.now();
   const wekker = keuze.wekker !== undefined ? keuze.wekker : (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); };
@@ -896,6 +964,13 @@ function verkeerRitme(keuze) {
           if (b.uitkomst === 'gemaakt') { if (!werk) { werk = true; werkSinds = nu(); } verder = true; } // er is werk (de tel van de wijzigingen blijft) en de verstuurronde komt meteen
           else if (b.uitkomst === 'baas') gestopt = 'baas';
           else if (b.uitkomst === 'mislukt' && b.reden === 'toegang') gestopt = 'toegang';
+        }
+        // BP5 (7.17): direct na basisAlsNodig, onder dezelfde voorwaarde (opnieuw getoetst: na baas of toegang mag er geen ronde meer)
+        if (uitkomst === 'klaar' && mag() && herstel === '') {
+          const ur = await wacht(() => verkeer.ruimAlsNodig()), r = ur !== null && typeof ur === 'object' && isTekst(ur.uitkomst) ? ur : fout;
+          if (typeof r.wachtTot === 'number' && Number.isFinite(r.wachtTot)) wachtTot = Math.max(wachtTot, r.wachtTot);
+          if (r.uitkomst === 'baas') gestopt = 'baas';
+          else if (r.uitkomst === 'mislukt' && r.reden === 'toegang') gestopt = 'toegang';
         }
         await wacht(() => verkeer.klaarzetten()); // een fout daarvan telt niet
       }
