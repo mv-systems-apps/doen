@@ -3863,17 +3863,23 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Vijftig weghalen, zes tegelijk: 3,4 s en 4,5 s, niets geremd. De uitkomsten staan in onedrive-deel6.md.
 - main staat op ae9503e (alleen proefd.html en een bouwlogregel erbij).
 
-## 18ls — stap 5d, eerste deel: het toestel rekent uit wat weg mag (27 dec; regeltabel 7.14, hoofdstuk BO)
+## 18ls — stap 5d, eerste deel: het toestel rekent uit wat weg mag (27 dec; regeltabel 7.15, hoofdstuk BO)
 
 - Nagekeken: de hoogste basis waar dit toestel voor instaat (zelf gemaakt of gelijk bevonden) én een ander toestel
   voor instaat. Vond dit toestel een basis anders en sindsdien geen gelijk, dan mag er niets weg.
-- `toestelRuimNodig` (hooguit één keer per dag), `toestelRuimGrens` (de jongste nagekeken kop van minstens dertig
-  dagen oud), `toestelRuimPlan` (per id de logbestanden vanaf waar het was tot de snede, hooguit 300, en nooit
+- `toestelRuimNodig` (hooguit één keer per dag), `toestelRuimGrens` (de hoogste nagekeken kop die minstens dertig
+  dagen ouder is dan de jongste), `toestelRuimPlan` (per id de logbestanden vanaf waar het was tot de snede, hooguit 300, en nooit
   verder dan het toestel zelf verwerkte) en `toestelRuimGedaan` (de grens schuift aaneengesloten op).
 - Het bekende gat is dicht: na een herstel telde de wijzer van de eigen oude id als "een ander toestel". De staat
   onthoudt nu de vroegere eigen ids (`eigenOud`); hun wijzers tellen niet. Leest die lijst niet, dan telt geen
   enkele wijzer meer als bevestiging (dan wordt er niet opgeruimd).
-- Tests: opslag 65 (één nieuwe controle). Mutanten: 45 nieuw, 37 bijgewerkt; de nieuwe en de geraakte gedraaid en
+- Na het verslag van de nabouwer (hij zocht naar wegen waarlangs er te veel weg zou gaan) aangescherpt:
+  ook een nieuwe id zet de oude id bij de vroegere eigen ids; is die lijst niet meer te vertrouwen, dan ruimt dit
+  toestel nooit meer op; de grens van dertig dagen rekent niet meer met de klok van het toestel maar met de
+  jongste kop (een klok die een maand vooruit staat maakte anders een kop van gisteren "oud"); het plan gelooft
+  de vrager niet en geeft alleen iets voor precies de kop van de grens; en de voortgang schuift nooit verder dan
+  wat het toestel zelf verwerkte.
+- Tests: opslag 65 (één nieuwe controle). Mutanten: 56 nieuw, 37 bijgewerkt; de nieuwe en de geraakte gedraaid en
   gevangen.
 - Nog niet in dit deel: de regel voor één toestel alleen (veertien dagen), het weghalen zelf (deel 2), een
   opgeruimd bestand herkennen en oude stukken (deel 3).

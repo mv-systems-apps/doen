@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-2aNDOsWF8Zpng1iRxfxvQOZCV4yQYfvBxqSN5Ytik6o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-i9/EbgZKdd4CWBuPj9dEwA+I5U1FN3gFjGlNAQ7clMs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -5404,7 +5404,8 @@ const TOESTEL_STAAT_BASIS = Object.freeze({ basisNr: 0, basisHash: '', basisBeve
   basisTijd: 0, basisSom: 0, basisPoging: 0, basisMis: 0, basisAndersKeer: 0, basisControleKeer: 0,
   /* (BO1) Opruimen: de ids die dit toestel vroeger zelf had, tot waar de logbestanden per id weg zijn, en de laatste keer. */
   eigenOud: '', ruimTot: '', ruimTijd: 0 });
-const TOESTEL_STAAT_TEKST = Object.freeze(['basisSnede', 'eigenOud', 'ruimTot']);
+/* Deze twee worden bij het laden niet nagekeken: lezen ze niet, dan blijft de staat geldig en gelden de regels van BO1 en BO3. */
+const TOESTEL_STAAT_VRIJ = Object.freeze(['eigenOud', 'ruimTot']);
 const TOESTEL_STAAT_ERBIJ = Object.freeze(Object.assign({ wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }, TOESTEL_STAAT_BASIS));
 const TOESTEL_STAAT_ORDE = TOESTEL_STAAT.concat(Object.keys(TOESTEL_STAAT_ERBIJ));
 function toestelFout(tekst) { const fout = new Error('synctoestel: ' + tekst); fout.soort = 'gebruik'; throw fout; }
@@ -5441,7 +5442,8 @@ function toestelStaatKlopt(s) {
   if ((heeft('wijzerEtag') && typeof s.wijzerEtag !== 'string') || (heeft('gestoptReden') && typeof s.gestoptReden !== 'string')) return false;
   for (const naam of Object.keys(TOESTEL_STAAT_BASIS)) {
     const tekst = typeof s[naam] === 'string', hash = tekst && (s[naam] === '' || TOESTEL_HASH.test(s[naam]));
-    if (heeft(naam) && !(TOESTEL_STAAT_TEKST.indexOf(naam) !== -1 ? tekst : naam === 'basisHash' ? hash : heel(s[naam], 0))) return false;
+    if (TOESTEL_STAAT_VRIJ.indexOf(naam) !== -1) continue;
+    if (heeft(naam) && !(naam === 'basisSnede' ? tekst : naam === 'basisHash' ? hash : heel(s[naam], 0))) return false;
   }
   return heel(s.beurt, 0) && heel(s.bestandNr, 0) && heel(s.volgend, 1) && SK.profielGeldig(s.profiel) && hlc(s.laatsteEigen) && hlc(s.gezien) &&
     Number.isSafeInteger(s.correctie) && typeof s.venster === 'string';
@@ -5584,7 +5586,7 @@ function toestelHerstel(i, k) {
     wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '' }, TOESTEL_STAAT_BASIS,
     basis ? { basisNr: basis.nr, basisHash: basis.hash, basisTijd: basis.tijd, basisSom: toestelSnedeSom(basis.snede) } : {},
     /* (BO2) De oude id hoort voortaan bij de eigen vroegere ids; tot waar er opgeruimd is blijft waar. */
-    { eigenOud: toestelIdsTekst((toestelEigenOud(oud) || []).concat(SK.profielGeldig(oud.profiel) ? [oud.profiel] : [])) },
+    { eigenOud: toestelEigenOudMet(oud) },
     { ruimTot: toestelRuimTot(oud).length ? oud.ruimTot : '' });
   for (const naam of TOESTEL_STAAT_ORDE) zet.push(['staat', naam, staat[naam]]);
   const tekstOrde = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
@@ -5903,15 +5905,21 @@ function toestelBasisNodig(toestel, keuze) {
   return Object.freeze({ nodig: rustig && bij && erbij >= 1 && (oud || veel), erbij });
 }
 /* == Opruimen (BO): wat mag er van OneDrive af == Alleen rekenwerk; het weghalen zelf doet het verkeer. */
-const TOESTEL_RUIM_OUD = 30 * 86400000, TOESTEL_RUIM_MAX = 300, TOESTEL_EIGEN_OUD_MAX = 50;
+const TOESTEL_RUIM_OUD = 30 * 86400000, TOESTEL_RUIM_MAX = 300, TOESTEL_EIGEN_OUD_MAX = 50, TOESTEL_EIGEN_ONBEKEND = '?';
 /* De vroegere eigen ids uit de staat (een tekst met een rij ids), of null als dat niet leest: dan is niet meer te
    zeggen welke wijzer van dit toestel zelf was, en telt geen enkele wijzer nog als een ander die ergens voor instaat. */
 function toestelEigenOud(staat) {
   let rij = null;
-  try { rij = typeof staat.eigenOud === 'string' && staat.eigenOud ? JSON.parse(staat.eigenOud) : []; } catch (e) { return null; }
+  if (staat.eigenOud === undefined || staat.eigenOud === '') return [];
+  try { rij = typeof staat.eigenOud === 'string' ? JSON.parse(staat.eigenOud) : null; } catch (e) { return null; }
   return Array.isArray(rij) && rij.every((id) => SK.profielGeldig(id)) ? rij : null;
 }
-const toestelIdsTekst = (rij) => { const uniek = Array.from(new Set(rij)).slice(-TOESTEL_EIGEN_OUD_MAX); return uniek.length ? JSON.stringify(uniek) : ''; };
+/* De vroegere eigen ids met de oude id erbij (BO2). Is niet meer te zeggen welke ids van dit toestel waren (de lijst
+   leest niet, de oude id is onbekend, of het worden er te veel), dan een tekst die niet leest: geen wijzer telt dan nog. */
+function toestelEigenOudMet(staat) {
+  const was = toestelEigenOud(staat), uniek = was && SK.profielGeldig(staat.profiel) ? Array.from(new Set(was.concat([staat.profiel]))) : null;
+  return uniek && uniek.length <= TOESTEL_EIGEN_OUD_MAX ? JSON.stringify(uniek) : TOESTEL_EIGEN_ONBEKEND;
+}
 /* Tot waar er per id opgeruimd is (een snede in de staat); wat niet leest telt als nog niets. */
 function toestelRuimTot(staat) {
   let snede = null;
@@ -5928,24 +5936,34 @@ function toestelRuimNodig(toestel, keuze) {
   const tijd = toestelLangGeleden(s.ruimTijd, toestelNu(t, k.klok), TOESTEL_DAG);
   return Object.freeze({ nodig: rustig && nagekeken >= 1 && tijd, nagekeken });
 }
-/* De jongste kop die nagekeken is en minstens dertig dagen oud: wat hij dekt, is ouder dan dertig dagen (BO6). */
+/* De hoogste kop die nagekeken is en minstens dertig dagen ouder dan de jongste: wat hij dekt, is ouder dan dertig dagen (BO6). */
 function toestelRuimGrens(toestel, keuze) {
   const t = toestelVan(toestel, false), k = toestelObject(keuze) ? keuze : {};
-  if (!toestelTijdKlopt(k.klok) || !Array.isArray(k.koppen)) toestelFout('de grens van het opruimen vraagt { klok, koppen }');
-  const nagekeken = toestelNagekeken(t.staat), nu = toestelNu(t, k.klok);
-  const vorm = (e) => toestelObject(e) && Number.isSafeInteger(e.nr) && e.nr >= 1 && toestelTijdKlopt(e.tijd);
-  const telt = (e) => vorm(e) && e.nr <= nagekeken && nu - e.tijd >= TOESTEL_RUIM_OUD;
-  return Object.freeze({ nr: k.koppen.filter(telt).reduce((hoogste, e) => Math.max(hoogste, e.nr), 0) });
+  if (!Array.isArray(k.koppen)) toestelFout('de grens van het opruimen vraagt { koppen }');
+  return Object.freeze({ nr: toestelRuimKop(t, k.koppen) });
 }
+/* Dertig dagen ouder dan de jongste kop van de lijst, niet dan de klok van dit toestel: zo kan een klok die
+   verkeerd staat geen jong bestand oud laten lijken. */
+function toestelRuimKop(t, koppen) {
+  const vorm = (e) => toestelObject(e) && Number.isSafeInteger(e.nr) && e.nr >= 1 && toestelTijdKlopt(e.tijd);
+  const goed = koppen.filter(vorm), jongste = goed.reduce((m, e) => Math.max(m, e.tijd), 0), nagekeken = toestelNagekeken(t.staat);
+  const telt = (e) => e.nr <= nagekeken && jongste - e.tijd >= TOESTEL_RUIM_OUD;
+  return goed.filter(telt).reduce((hoogste, e) => Math.max(hoogste, e.nr), 0);
+}
+/* Tot welk nr dit toestel de logbestanden van een id zelf verwerkt heeft. */
+const toestelZelf = (t, profiel) => (profiel === t.staat.profiel ? toestelBevestigdNr(t) : (t.gelezen.get(profiel) || { nr: 0 }).nr);
 /* Welke logbestanden weg mogen (BO7): per id van de snede vanaf waar het was tot de snede, maar nooit verder dan dit
    toestel zelf verwerkt heeft. */
 function toestelRuimPlan(toestel, keuze) {
-  const t = toestelVan(toestel, true), k = toestelObject(keuze) ? keuze : {};
-  if (!SK.basisSnedeKlopt(k.snede)) toestelFout('het plan van het opruimen vraagt { snede }');
+  const t = toestelVan(toestel, true), k = toestelObject(keuze) ? keuze : {}, kop = toestelObject(k.kop) ? k.kop : {};
+  const vorm = Array.isArray(k.koppen) && Number.isSafeInteger(kop.nr) && SK.basisSnedeKlopt(kop.snede);
+  if (!vorm) toestelFout('het plan van het opruimen vraagt { koppen, kop }');
   const was = new Map(toestelRuimTot(t.staat)), bestanden = [];
-  for (const [profiel, nr] of k.snede) { // een snede staat op id gesorteerd (BC)
-    const zelf = profiel === t.staat.profiel ? toestelBevestigdNr(t) : (t.gelezen.get(profiel) || { nr: 0 }).nr;
-    for (let n = (was.get(profiel) || 0) + 1; n <= Math.min(nr, zelf) && bestanden.length < TOESTEL_RUIM_MAX; n++) bestanden.push({ profiel, nr: n });
+  /* Het plan gelooft de vrager niet: het is alleen de snede van precies de kop van de grens. */
+  if (kop.nr < 1 || kop.nr !== toestelRuimKop(t, k.koppen)) return toestelBevroren({ bestanden });
+  for (const [profiel, nr] of kop.snede) { // een snede staat op id gesorteerd (BC)
+    const tot = Math.min(nr, toestelZelf(t, profiel));
+    for (let n = (was.get(profiel) || 0) + 1; n <= tot && bestanden.length < TOESTEL_RUIM_MAX; n++) bestanden.push({ profiel, nr: n });
   }
   return toestelBevroren({ bestanden });
 }
@@ -5957,7 +5975,8 @@ function toestelRuimGedaan(toestel, keuze) {
   const tot = new Map(toestelRuimTot(s)), weg = new Set(k.weg.map((e) => e.profiel + ' ' + e.nr));
   for (const profiel of new Set(k.weg.map((e) => e.profiel))) {
     let n = tot.get(profiel) || 0;
-    while (weg.has(profiel + ' ' + (n + 1))) n++;
+    /* Nooit verder dan dit toestel zelf verwerkte. */
+    while (n < toestelZelf(t, profiel) && weg.has(profiel + ' ' + (n + 1))) n++;
     if (n) tot.set(profiel, n);
   }
   const snede = Array.from(tot).sort((a, b) => toestelTekstOrde(a[0], b[0]));
@@ -6247,6 +6266,8 @@ function toestelNieuweId(toestel, keuze) {
   const gezien = Math.max(s.gezien, s.laatsteEigen);
   const schoon = { wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '', wijzerB: 0, wijzerC: 0 };
   const staat = Object.assign({}, s, schoon, { profiel: nieuw, gezien, bestandNr: t.verzegeld ? 1 : 0 });
+  /* (BO2) Ook de wijzer van de oude id telt voortaan niet meer als die van een ander. */
+  staat.eigenOud = toestelEigenOudMet(s);
   let verzegeld = null, verzegeldHs = [], hlcs = [];
   if (t.verzegeld) {
     const ruw = JSON.parse(t.verzegeld.tekst);
