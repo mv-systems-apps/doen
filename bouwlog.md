@@ -4096,3 +4096,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Er werden vier regels gemeld: het deel verwerkt in elk bestand, boekhouding van de oude sync. Dat vervalt bewust; overzetten meldt het nu niet meer
   (regeltabel 7.35, BW7), met een test en een mutant. De pagina online heeft die wijziging nog niet.
 - D1 is hiermee klaar. Het ontwerp van D2 (schrijven) staat in stap-d2.md.
+
+## 18mh — D2 deel 1, vertalen: de gewone wijzigingen (28 dec; regeltabel 7.36, hoofdstuk BY)
+
+- Besloten (keuze 3, A): maken twee toestellen zonder verbinding iets met dezelfde naam, dan blijven beide staan.
+- Nieuw blok Vertalen in de kern: zet de handelingen van de schermen (maken, wijzigen, weggooien, terug) om naar die van de nieuwe sync. Nog niet aan de
+  app gekoppeld. Afronden, verplaatsen en Archief volgen in deel 2 en staan zolang in een lijst van wat niet vertaald is.
+- Een aangevinkt vakje gaat als los vakje mee, niet als hele tekst. Kwam er tijdens het bewerken een andere tekst binnen, dan blijft die als andere versie staan.
+- Terugzetten haalt een record terug zoals het nu is, met wat een ander toestel intussen wijzigde.
+- Tests: vertaal-tests.cjs (12 controles), ook in de automatische controle op GitHub. Dezelfde willekeurige handelingen gaan door de oude kern en, vertaald, door
+  de nieuwe; na elke stap is de stand veld voor veld gelijk. Een bewaking kijkt of elke soort handeling en elk veld van de schermen een regel heeft.
+- Mutanten: 54, gedraaid en gevangen (vijf pas na extra tests: randen van tekst en vakjes, en hetzelfde kenmerk bij twee soorten).

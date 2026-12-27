@@ -39,6 +39,8 @@ jobs:
         run: node opslag-tests.cjs
       - name: tests van het overzetten (oude gegevens naar records van de nieuwe sync)
         run: node overzet-tests.cjs
+      - name: tests van het vertalen (handelingen van de schermen naar die van de nieuwe sync)
+        run: node vertaal-tests.cjs
       - name: kruistest (deze versie en de vorige lezen elkaars bestand)
         env:
           VORIGE_REF: ${{ github.event.before }}

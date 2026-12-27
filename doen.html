@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-q/xD15olQnwF8Z2eCr1xSzCXWsmxPRRvczbVxY/pz8A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-EKl8mu1e23/4IbeS09MI1cO/2ogUxr5NRY7Q1xoUcaA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296C-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296C-002</div>
   </section>
 </main>
 
@@ -1204,6 +1204,7 @@ document.documentElement.classList.add('klaar');
    - Synctoestel: de toestelopslag van de nieuwe sync als rekenlaag (in de kern; de app gebruikt het nog niet).
    - Overzetten: de oude gegevens omrekenen naar records van de nieuwe sync (in de kern; de app gebruikt het nog niet).
    - Teruglezen: de stand van de nieuwe sync in de vorm die de schermen kennen (in de kern; de app gebruikt het nog niet).
+   - Vertalen: de handelingen van de schermen in de vorm van de nieuwe sync (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
    geen regels langer dan 160 tekens). Zie ook ARCHITECTUUR.md. */
@@ -6326,7 +6327,7 @@ return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevesti
    sync (regeltabel BW). Dezelfde invoer geeft altijd dezelfde uitkomst, op elk toestel en in elke tijdzone. De invoer wordt
    alleen gelezen. Wat niet past, staat in het verslag (waar en waarom, nooit de inhoud); er wordt niets stil weggelaten.
    Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. De app gebruikt dit nog niet.
-   Geeft: Overzet.overzet, Overzet.vergelijk.
+   Geeft: Overzet.overzet, Overzet.vergelijk, Overzet.recordVelden (ook voor Vertalen).
    Toestand: geen.
    Tests: overzet-tests.cjs (vaste gevallen per regel, willekeurige gegevens met een eigen narekening per veld, snelheid). */
 const Overzet = (() => {
@@ -6496,7 +6497,7 @@ function vergelijk(oud, nieuw, verslag) {
   }
   return { verschil, aantal: gezien.size };
 }
-return Object.freeze({ overzet, vergelijk });
+return Object.freeze({ overzet, vergelijk, recordVelden });
 })();
 /* == einde Overzetten == */
 /* == blok Teruglezen ==
@@ -6505,7 +6506,7 @@ return Object.freeze({ overzet, vergelijk });
    mappen het model anders is. Hij vergelijkt daarvoor elk record met de vorige keer; niemand hoeft te zeggen wat er wijzigde.
    Zijn er alleen items anders, dan werkt hij alleen de modellen daarvan bij; anders deelt hij alles opnieuw in. Zuiver
    rekenwerk: geen netwerk, opslag, klok of DOM. De app gebruikt dit nog niet.
-   Geeft: Terug.terugMaak.
+   Geeft: Terug.terugMaak, Terug.linkVeld.
    Toestand: per lezer de vorige uitkomst.
    Tests: overzet-tests.cjs (heen en terug, willekeurige wijzigingen tegen een verse lezer, snelheid). */
 const Terug = (() => {
@@ -6514,7 +6515,7 @@ const TERUG_SK = Synckern, TERUG_ZONDER_NAAM = '(zonder naam)', TERUG_FAV_MAX = 
 function terugRecord(soort, r, plek) {
   const w = (veld) => TERUG_SK.veldWaarde(r, veld), o = { id: r.id, naam: w('naam') || TERUG_ZONDER_NAAM, extra: {} };
   for (const veld of Object.keys(SCHEMA[soort])) o[veld] = '';
-  o.notitie = TERUG_SK.tekstMetGetoond(r); o.link = terugLink(r); o.prio = w('prio');
+  o.notitie = TERUG_SK.tekstMetGetoond(r); o.link = linkVeld(r) && w(linkVeld(r)); o.prio = w('prio');
   if (soort !== 'item') {
     o.tags = w('tags'); o.fav = plek;
     if (soort === 'map') o.kleur = w('kleur');
@@ -6525,11 +6526,11 @@ function terugRecord(soort, r, plek) {
   o.herhaal = TERUG_SK.isAfgerond(r) ? '' : w('herhaal');
   return o;
 }
-/* De ene link die de schermen kennen: de eerste die niet leeg is. */
-function terugLink(r) {
+/* Het veld van de ene link die de schermen kennen: de eerste die niet leeg is, of '' als er geen is. */
+function linkVeld(r) {
   const namen = TERUG_SK.veldNamen(r).filter((veld) => veld.indexOf('link.') === 0);
   const rij = TERUG_SK.veldWaarde(r, 'linkvolgorde').split(' ').map((x) => 'link.' + x);
-  for (const veld of rij.concat(namen)) if (namen.indexOf(veld) !== -1 && TERUG_SK.veldWaarde(r, veld)) return TERUG_SK.veldWaarde(r, veld);
+  for (const veld of rij.concat(namen)) if (namen.indexOf(veld) !== -1 && TERUG_SK.veldWaarde(r, veld)) return veld;
   return '';
 }
 /* Een lezer (BX1). vorig: id naar { record, soort, b, plek, oud } van de vorige keer (b null: niet in beeld); modellen: bestand naar
@@ -6646,9 +6647,113 @@ function terugGelijk(a, b) {
   }
   return true;
 }
-return Object.freeze({ terugMaak });
+return Object.freeze({ terugMaak, linkVeld });
 })();
 /* == einde Teruglezen == */
+/* == blok Vertalen ==
+   Doet: de handelingen die de schermen maken (nieuw, zet, weg, terug) omzetten naar handelingen van de nieuwe sync (regeltabel BY).
+   Afronden, verplaatsen en Archief komen nog; die staan zolang in niet. Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. De app
+   gebruikt dit nog niet.
+   Geeft: Vertaal.vertaal.
+   Toestand: geen.
+   Tests: vertaal-tests.cjs (elke regel apart, en willekeurige handelingen in de oude en de nieuwe vorm naast elkaar). */
+const Vertaal = (() => {
+const VERT_SK = Synckern, VERT_VINKEN = 999, VERT_LINK = 'link.oud1';
+/* De velden van de schermen die in de sync anders heten; de andere heten hetzelfde. */
+const VERT_NAAM = { soort: 'aard', op: 'gemaakt' };
+/* Handelingen en velden waarvoor de nieuwe sync niets hoeft te doen (BY8), en die van deel 2 (BY9). */
+const VERT_NIETS = ['volgorde', 'instelling', 'bestandWeg'], VERT_VERVALLEN = ['archief', 'ontv', 'gew', 'opu'];
+const VERT_LATER = ['archief', 'logZet', 'ontvang', 'vertrek'];
+/* Twee keer hetzelfde veld wordt één keer, en een zet na een nieuw gaat in die nieuw op (BY2). */
+function vertSamen(hs) {
+  const uit = [], eerder = new Map();
+  for (const h of hs) {
+    const wie = h.soort + ' ' + (h.b || '') + ' ' + h.id, veld = wie + ' ' + h.veld;
+    if (h.actie === 'nieuw') { const n = Object.assign({}, h, { velden: Object.assign({}, h.velden) }); uit.push(n); eerder.set(wie, n); continue; }
+    if (h.actie !== 'zet') { uit.push(h); continue; }
+    if (eerder.has(wie)) { eerder.get(wie).velden[h.veld] = h.nieuw || ''; continue; }
+    if (eerder.has(veld)) { eerder.get(veld).nieuw = h.nieuw; continue; }
+    const z = Object.assign({}, h);
+    uit.push(z); eerder.set(veld, z);
+  }
+  return uit;
+}
+/* De vakjes van een tekst zoals het scherm ze toonde: de vergelijkingsbasis voor vinkBijOpslaan. */
+function vertBasis(tekst) {
+  return VERT_SK.vakjesVanTekst(tekst).filter((x) => x.volgnr).map((x) => [x.regel, x.volgnr, x.aan ? 1 : 0]);
+}
+function vertaal(keuze) {
+  const { hs, stand, laag, moment, naar } = keuze || {};
+  if (!Array.isArray(hs) || !moment || !VERT_SK.waardeGeldig('weg', moment)) throw new Error('vertaal: vraagt { hs, stand, laag, moment }');
+  const uit = [], niet = [], record = (id) => VERT_SK.recordVan(stand, laag, id);
+  const kenmerk = (soort, b, id) => (naar ? naar(soort, b, id) : id), mapVan = (b) => (b ? kenmerk('map', '', b) : '');
+  const meld = (h, reden, veld) => { niet.push({ actie: h.actie, soort: h.soort || '', veld: veld || h.veld || '', reden }); };
+  const zonderLijst = (b) => (b ? '0' + mapVan(b) : '00000'), lijstVan = (b, id) => (id ? kenmerk('lijst', b, id) : zonderLijst(b));
+  /* Eén veld van een record dat er is: alleen als het verandert en de kern de waarde aanneemt. */
+  const zetVeld = (h, r, veld, waarde, voort) => {
+    if (VERT_SK.veldWaarde(r, veld) === waarde) return;
+    if (!VERT_SK.waardeGeldig(veld, waarde)) { meld(h, 'waarde'); return; }
+    const z = { a: 'zet', id: r.id, v: veld, w: waarde };
+    if (voort && voort.length) z.vt = voort;
+    uit.push(z);
+  };
+  /* De voort van een tekst (BY5): getoond is wat het record nu toont. */
+  const voortVan = (r, veld, getoond, oud) => {
+    if (getoond === oud) return VERT_SK.voortBijOpenen(r, veld);
+    return VERT_SK.andereVersies(r, veld).filter((e) => e[0] === oud).map((e) => e[1] + '.' + e[2]);
+  };
+  const zetTekst = (h, r, veld, waarde) => { zetVeld(h, r, veld, waarde, voortVan(r, veld, VERT_SK.veldWaarde(r, veld), h.oud || '')); };
+  const zetNotitie = (h, r) => {
+    const oud = h.oud || '', waarde = h.nieuw || '', getoond = VERT_SK.tekstMetGetoond(r);
+    if (waarde === getoond) return;
+    if (!VERT_SK.waardeGeldig('notitie', waarde)) { meld(h, 'waarde'); return; }
+    if (!VERT_SK.alleenVakjesAnders(oud, waarde)) zetVeld(h, r, 'notitie', waarde, voortVan(r, 'notitie', getoond, oud));
+    const k = VERT_SK.vinkBijOpslaan(waarde, vertBasis(oud));
+    for (let i = 0; i < k.length; i += VERT_VINKEN) uit.push({ a: 'vink', id: r.id, k: k.slice(i, i + VERT_VINKEN) });
+  };
+  const zet = (h, r) => {
+    const waarde = h.nieuw || '', b = h.b || '';
+    if (VERT_VERVALLEN.indexOf(h.veld) !== -1 || (h.veld === 'vast' && h.soort === 'map')) return;
+    if (h.veld === 'klaar') { meld(h, 'later'); return; }
+    if (h.veld !== 'naam' && !(eigen(SCHEMA, h.soort) && eigen(SCHEMA[h.soort], h.veld))) { meld(h, 'onbekend'); return; }
+    if (h.veld === 'naam') { const naam = schoonTekst(waarde); if (naam) zetTekst(h, r, 'naam', naam); else meld(h, 'leeg'); return; }
+    if (h.veld === 'notitie') { zetNotitie(h, r); return; }
+    if (h.veld === 'link') { zetTekst(h, r, Terug.linkVeld(r) || VERT_LINK, waarde); return; }
+    if (h.veld === 'lijst') { zetVeld(h, r, 'lijst', lijstVan(b, waarde)); return; }
+    if (h.veld === 'van') { zetVeld(h, r, 'van', waarde && kenmerk('item', b, waarde)); return; }
+    if (h.veld === 'fav') {
+      zetVeld(h, r, 'fav', waarde && '1');
+      if (waarde) zetVeld(h, r, 'volgorde', (VERT_SK.veldWaarde(r, h.soort === 'map' ? 'context' : 'map') || '000') + ' ' + waarde);
+      return;
+    }
+    zetVeld(h, r, eigen(VERT_NAAM, h.veld) || h.veld, waarde);
+  };
+  /* Een nieuw record uit de velden van de schermen (BY3). */
+  const nieuw = (h, id, velden) => {
+    const b = h.b || '', v = {}, r = velden || {};
+    const w = { map: h.soort === 'lijst' ? mapVan(b) : '', lijst: lijstVan(b, r.lijst), van: r.van && kenmerk('item', b, r.van), klaar: r.klaar };
+    for (const [veld, waarde] of Overzet.recordVelden(h.soort, r, w)) {
+      if (veld === 'soort') continue;
+      if (VERT_SK.waardeGeldig(veld, waarde)) v[veld] = waarde; else meld(h, 'waarde', veld);
+    }
+    uit.push({ a: 'nieuw', id, s: h.soort, v });
+  };
+  for (const h of vertSamen(hs)) {
+    if (VERT_NIETS.indexOf(h.actie) !== -1) continue;
+    if (h.actie === 'vervang') { meld(h, 'backup'); continue; }
+    if (VERT_LATER.indexOf(h.actie) !== -1 || h.soort === 'archief') { meld(h, 'later'); continue; }
+    if (['nieuw', 'zet', 'weg', 'terug'].indexOf(h.actie) === -1 || ['map', 'lijst', 'item'].indexOf(h.soort) === -1) { meld(h, 'onbekend'); continue; }
+    const id = kenmerk(h.soort, h.b || '', h.id), r = record(id), er = VERT_SK.isVolledig(r);
+    if (h.actie === 'nieuw') { if (!er) nieuw(h, id, h.velden); continue; }
+    if (h.actie === 'terug') { if (er) zetVeld(h, r, 'weg', ''); else nieuw(h, id, h.record); continue; }
+    if (!er) { meld(h, 'geen-record'); continue; }
+    if (h.actie === 'zet') zet(h, r); else if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment);
+  }
+  return { handelingen: uit, niet };
+}
+return Object.freeze({ vertaal });
+})();
+/* == einde Vertalen == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
    Doet: IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. */
