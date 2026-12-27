@@ -983,7 +983,9 @@ controle('een basis maken en wegschrijven (BI): na indelen gaan de nieuwe stukke
   { const d = drive(), a = await toestel(d, V, P1, 'a'), b = await toestel(d, V, P2, 'b');
     await vul(a, 2, 'a'); await b.ronde(); await vul(b, 1, 'b'); // a las het bestand van b nog niet: de twee maken een andere kop
     const u = await Promise.all([basisRonde(a), basisRonde(b)]);
-    uit.push('tegelijk: ' + u.slice().sort().join(' en ') + ' ' + opDrive(d) + ' a ' + await basisVan(a) + ' b ' + await basisVan(b) + ' zelfde anker ' + ((await a.v.lees()).staat.basisHash === (await b.v.lees()).staat.basisHash)); }
+    /* Wie van de twee wint, hangt van het toeval af (de hash rekent buiten de klok van de test): de winnaar staat vooraan. */
+    const eerst = u[0].indexOf('gemaakt') === 0 ? [a, b] : [b, a];
+    uit.push('tegelijk: ' + u.slice().sort().join(' en ') + ' ' + opDrive(d) + ' a ' + await basisVan(eerst[0]) + ' b ' + await basisVan(eerst[1]) + ' zelfde anker ' + ((await a.v.lees()).staat.basisHash === (await b.v.lees()).staat.basisHash)); }
   /* Het antwoord op het aanmaken van de kop raakt zoek: teruglezen, en het is de eigen kop. */
   { const d = drive(), a = await toestel(d, V, P1, 'a'); await vul(a, 2, 'a'); d.regels = [(pad) => (pad.startsWith('PUT') && pad.indexOf('basis/kop') !== -1 ? 'verloren' : null)]; d.verzoeken.length = 0;
     const r1 = await basisRonde(a); d.regels = []; uit.push('antwoord zoek: ' + r1 + ' ' + basisVerkeer(d) + ' ' + opDrive(d) + ' ' + await basisVan(a)); }

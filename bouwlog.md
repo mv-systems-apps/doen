@@ -3885,3 +3885,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   opgeruimd bestand herkennen en oude stukken (deel 3).
 - Bewust zo: twee toestellen die elk dagelijks opruimen vragen allebei dezelfde bestanden weg; de tweede krijgt
   "bestaat niet" (klein). Bij het schaduwdraaien tellen; zo nodig later slimmer.
+
+## 18lt — een wankele test hersteld (27 dec)
+
+- De test "tegelijk" van BI (twee toestellen maken tegelijk een basis) ging er stil van uit dat het eerste toestel
+  wint. Wie wint hangt van het toeval af (de hash rekent buiten de klok van de test), dus de test faalde af en toe,
+  ook tegen de referentie. Hij zet nu de winnaar vooraan. Acht keer achter elkaar groen. De code is niet veranderd.
+- Mijn fout erbij: de vastlegging 3628b4b is gedaan terwijl deze test in die ronde rood was (ik keek niet naar de
+  uitslag vóór het vastleggen). Er is niets gepusht.
