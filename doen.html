@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-CEtwQ0xpCNeww+SCnx7i+T3todSFa+D4ludSbO+kbaU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-omdpOcB3EJUP8GSwVbfSP47Tsy/vV/Hzsow0PBR19m0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-011</div>
   </section>
 </main>
 
@@ -1203,6 +1203,7 @@ document.documentElement.classList.add('klaar');
    - Synckern: de regels van de nieuwe sync als zuivere functies (in de kern; de app gebruikt ze nog niet).
    - Synctoestel: de toestelopslag van de nieuwe sync als rekenlaag (in de kern; de app gebruikt het nog niet).
    - Overzetten: de oude gegevens omrekenen naar records van de nieuwe sync (in de kern; de app gebruikt het nog niet).
+   - Teruglezen: de stand van de nieuwe sync in de vorm die de schermen kennen (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
    geen regels langer dan 160 tekens). Zie ook ARCHITECTUUR.md. */
@@ -6325,7 +6326,7 @@ return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevesti
    sync (regeltabel BW). Dezelfde invoer geeft altijd dezelfde uitkomst, op elk toestel en in elke tijdzone. De invoer wordt
    alleen gelezen. Wat niet past, staat in het verslag (waar en waarom, nooit de inhoud); er wordt niets stil weggelaten.
    Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. De app gebruikt dit nog niet.
-   Geeft: Overzet.overzet.
+   Geeft: Overzet.overzet, Overzet.vergelijk.
    Toestand: geen.
    Tests: overzet-tests.cjs (vaste gevallen per regel, willekeurige gegevens met een eigen narekening per veld, snelheid). */
 const Overzet = (() => {
@@ -6455,9 +6456,199 @@ function overzet(keuze) {
   }
   return { records: records.sort((x, y) => (x.id < y.id ? -1 : 1)), verslag };
 }
-return Object.freeze({ overzet });
+/* Heen en terug vergelijken (BX6): oud en nieuw zijn elk { centraal, mappen }, nieuw zoals de lezer (Teruglezen) het geeft; verslag is
+   dat van overzet. Geeft { verschil, aantal }. */
+const OVER_VERGELIJK = { map: ['naam', 'notitie', 'link', 'kleur', 'fav', 'prio', 'tags'], lijst: ['naam', 'notitie', 'link', 'fav', 'prio', 'tags'],
+  item: ['naam', 'notitie', 'link', 'datum', 'herhaal', 'herhaalNa', 'maanddag', 'vast', 'prio', 'inbox', 'uitgesteld', 'volg', 'op'],
+  archief: ['naam', 'notitie', 'link', 'datum'] };
+function vergelijk(oud, nieuw, verslag) {
+  const verschil = [], naar = new Map(verslag.hernoemd.map((x) => [x.soort + ':' + x.b + '/' + x.id, x.naar])), gezien = new Set();
+  const wordt = (soort, b, id) => naar.get(soort + ':' + b + '/' + id) || id, delen = [['', oud.centraal]].concat(Array.from(oud.mappen));
+  const dubbel = new Set(dubbeleIds(delen).map((d) => d.b + '/' + d.id));
+  const kijk = (b, soort, r, deel, eigenVelden) => {
+    const id = wordt(soort, b, r.id), model = b ? nieuw.mappen.get(wordt('map', '', b)) : nieuw.centraal, n = model && model[deel].get(id);
+    if (!n) { verschil.push({ b, soort, id: r.id, veld: 'mist' }); return; }
+    gezien.add(id);
+    for (const veld of OVER_VERGELIJK[soort]) if ((r[veld] || '') !== (n[veld] || '')) verschil.push({ b, soort, id: r.id, veld });
+    for (const veld of Object.keys(eigenVelden)) if ((eigenVelden[veld] || '') !== (n[veld] || '')) verschil.push({ b, soort, id: r.id, veld });
+  };
+  for (const m of oud.centraal.mappen.values()) kijk('', 'map', m, 'mappen', {});
+  for (const [b, model] of delen) {
+    const lijst = (r) => (r.lijst && model.lijsten.has(r.lijst) ? wordt('lijst', b, r.lijst) : ''), gekoppeld = new Set();
+    for (const l of model.lijsten.values()) kijk(b, 'lijst', l, 'lijsten', {});
+    for (const r of model.items.values()) {
+      if (dubbel.has(b + '/' + r.id)) continue;
+      if (isGedaan(r) && r.archief) gekoppeld.add(r.archief);
+      const zelfde = model.items.has(r.van) && !dubbel.has(b + '/' + r.van) ? b : null;
+      const elders = delen.map((d) => d[0]).sort().find((c) => (c ? oud.mappen.get(c) : oud.centraal).items.has(r.van) && !dubbel.has(c + '/' + r.van));
+      const bron = zelfde === null ? elders : zelfde;
+      kijk(b, 'item', r, 'items', { soort: r.soort, lijst: lijst(r), van: r.van && (bron === undefined ? r.van : wordt('item', bron, r.van)),
+        klaar: r.herhaal && !overHerhaalt(r) ? '' : r.klaar });
+    }
+    for (const r of model.archief.values()) {
+      if (!gekoppeld.has(r.id)) kijk(b, 'archief', r, 'items', { soort: r.wat, klaar: r.tijd, herhaalde: r.herhaal, lijst: lijst(r) });
+    }
+  }
+  for (const [b, model] of [['', nieuw.centraal]].concat(Array.from(nieuw.mappen))) {
+    for (const deel of ['mappen', 'lijsten', 'items']) {
+      for (const id of model[deel].keys()) if (!gezien.has(id)) verschil.push({ b, soort: DEEL[deel], id, veld: 'extra' });
+    }
+  }
+  return { verschil, aantal: gezien.size };
+}
+return Object.freeze({ overzet, vergelijk });
 })();
 /* == einde Overzetten == */
+/* == blok Teruglezen ==
+   Doet: uit de stand van de nieuwe sync, met de wachtende wijzigingen erin, per map het model maken dat de schermen kennen
+   (regeltabel BX). Een lezer onthoudt wat hij de vorige keer gaf: wat niet veranderde blijft hetzelfde object, en hij zegt van welke
+   mappen het model anders is. Hij vergelijkt daarvoor elk record met de vorige keer; niemand hoeft te zeggen wat er wijzigde.
+   Zijn er alleen items anders, dan werkt hij alleen de modellen daarvan bij; anders deelt hij alles opnieuw in. Zuiver
+   rekenwerk: geen netwerk, opslag, klok of DOM. De app gebruikt dit nog niet.
+   Geeft: Terug.terugMaak.
+   Toestand: per lezer de vorige uitkomst.
+   Tests: overzet-tests.cjs (heen en terug, willekeurige wijzigingen tegen een verse lezer, snelheid). */
+const Terug = (() => {
+const TERUG_SK = Synckern, TERUG_ZONDER_NAAM = '(zonder naam)', TERUG_FAV_MAX = 999;
+/* Een record in de vorm van de schermen, met elk veld uit SCHEMA (leeg als het er niet is). */
+function terugRecord(soort, r, plek) {
+  const w = (veld) => TERUG_SK.veldWaarde(r, veld), o = { id: r.id, naam: w('naam') || TERUG_ZONDER_NAAM, extra: {} };
+  for (const veld of Object.keys(SCHEMA[soort])) o[veld] = '';
+  o.notitie = TERUG_SK.tekstMetGetoond(r); o.link = terugLink(r); o.prio = w('prio');
+  if (soort !== 'item') {
+    o.tags = w('tags'); o.fav = plek;
+    if (soort === 'map') o.kleur = w('kleur');
+    return o;
+  }
+  for (const veld of ['datum', 'herhaalNa', 'maanddag', 'klaar', 'vast', 'inbox', 'uitgesteld', 'volg', 'van', 'herhaalde']) o[veld] = w(veld);
+  o.soort = w('aard'); o.op = w('gemaakt'); o.lijst = plek;
+  o.herhaal = TERUG_SK.isAfgerond(r) ? '' : w('herhaal');
+  return o;
+}
+/* De ene link die de schermen kennen: de eerste die niet leeg is. */
+function terugLink(r) {
+  const namen = TERUG_SK.veldNamen(r).filter((veld) => veld.indexOf('link.') === 0);
+  const rij = TERUG_SK.veldWaarde(r, 'linkvolgorde').split(' ').map((x) => 'link.' + x);
+  for (const veld of rij.concat(namen)) if (namen.indexOf(veld) !== -1 && TERUG_SK.veldWaarde(r, veld)) return TERUG_SK.veldWaarde(r, veld);
+  return '';
+}
+/* Een lezer (BX1). vorig: id naar { record, soort, b, plek, oud } van de vorige keer (b null: niet in beeld); modellen: bestand naar
+   model. */
+function terugMaak() {
+  let vorig = new Map(), modellen = new Map();
+  /* Dezelfde inhoud blijft hetzelfde object: een wijziging die vastgelegd is, komt als een nieuw record met dezelfde velden terug. */
+  const hergebruik = (e, o) => {
+    if (!e || !e.oud || Object.keys(e.oud).length !== Object.keys(o).length) return o;
+    for (const veld of Object.keys(o)) if (veld !== 'extra' && o[veld] !== e.oud[veld]) return o;
+    return e.oud;
+  };
+  /* Wat er anders is dan de vorige keer: de kenmerken van items die nieuw of anders zijn. Of null als er een context, map of lijst bij
+     is, weg is of anders is (of een item weg is): dan kan de plaats van elk record anders zijn. */
+  const watAnders = (nu) => {
+    const rij = [];
+    let bekend = 0;
+    for (const [id, r] of nu) {
+      const e = vorig.get(id);
+      if (e) bekend++;
+      if (e && e.record === r) continue;
+      if (TERUG_SK.veldWaarde(r, 'soort') !== 'item' || (e && e.soort !== 'item')) return null;
+      rij.push(id);
+    }
+    return bekend === vorig.size && modellen.size ? rij : null;
+  };
+  /* Waar een record staat (BX4): { b, plek }. plek is van een item zijn lijst en van een map of lijst nog niets. */
+  const plaats = (soort, id, zicht) => {
+    if (soort === 'map') return { b: '', plek: '' };
+    const p = zicht(id);
+    if (soort === 'lijst') return { b: p[0] === '0' ? '' : p, plek: '' };
+    if (p[0] !== '0') return { b: plaats('lijst', p, zicht).b, plek: p };
+    return { b: p[1] === '0' ? '' : p.slice(1), plek: '' };
+  };
+  /* Het nummer van elke favoriet onder dezelfde ouder: dat uit volgorde als het voor die ouder geldt, en wie er geen heeft achteraan.
+     Zonder ouder (een map zonder context) telt het nummer ook: de kern kent daar geen plek, maar de schermen wel. */
+  const nummers = (rij, plaatsVan) => {
+    const uit = new Map(), zonder = [];
+    let hoogste = 0;
+    for (const { id, record } of rij) {
+      const [ouder, n] = TERUG_SK.veldWaarde(record, 'volgorde').split(' '), p = plaatsVan(id);
+      if (!n || (ouder !== p && !(ouder[0] === '0' && p[0] === '0'))) { zonder.push(id); continue; }
+      const nr = Math.min(+n, TERUG_FAV_MAX);
+      uit.set(id, String(nr)); hoogste = Math.max(hoogste, nr);
+    }
+    for (const id of zonder.sort()) uit.set(id, String(Math.min(++hoogste, TERUG_FAV_MAX)));
+    return uit;
+  };
+  /* Een item met zijn plaats en zijn vorm voor de schermen; b blijft null als het niet in beeld is. */
+  const itemVan = (id, r, zicht) => {
+    const e = vorig.get(id), n = { record: r, soort: 'item', b: null, plek: '', oud: null };
+    if (!TERUG_SK.isLevend(r)) return n;
+    Object.assign(n, plaats('item', id, zicht));
+    n.oud = e && e.record === r && e.plek === n.plek && e.oud ? e.oud : hergebruik(e, terugRecord('item', r, n.plek));
+    return n;
+  };
+  /* Alles opnieuw indelen; wat niet veranderde houdt zijn object. */
+  function indelen(nu, zicht) {
+    const gezien = new Map(), nieuw = new Map([['', leegModel()]]), favoriet = new Map(), gewijzigd = new Set();
+    for (const [id, r] of nu) {
+      const soort = TERUG_SK.veldWaarde(r, 'soort');
+      if (soort === 'item') { gezien.set(id, itemVan(id, r, zicht)); continue; }
+      const n = { record: r, soort, b: null, plek: '', oud: null };
+      gezien.set(id, n);
+      if (!TERUG_SK.isLevend(r) || soort === 'context') continue;
+      Object.assign(n, plaats(soort, id, zicht));
+      if (TERUG_SK.veldWaarde(r, 'fav') !== '1') continue;
+      const ouder = soort + n.b;
+      if (!favoriet.has(ouder)) favoriet.set(ouder, []);
+      favoriet.get(ouder).push({ id, record: r });
+    }
+    for (const rij of favoriet.values()) for (const [id, nr] of nummers(rij, zicht)) gezien.get(id).plek = nr;
+    for (const [id, n] of gezien) {
+      if (n.b === null || n.soort === 'item') continue;
+      n.oud = hergebruik(vorig.get(id), terugRecord(n.soort, n.record, n.plek));
+      if (n.soort === 'map') nieuw.set(id, Object.assign(leegModel(), { map: { id, naam: n.oud.naam } }));
+    }
+    for (const [id, n] of gezien) if (n.b !== null) nieuw.get(n.b)[SOORT_DEEL[n.soort]].set(id, n.oud);
+    for (const [b, m] of nieuw) if (terugGelijk(modellen.get(b), m)) nieuw.set(b, modellen.get(b)); else gewijzigd.add(b);
+    for (const b of modellen.keys()) if (!nieuw.has(b)) gewijzigd.add(b);
+    vorig = gezien; modellen = nieuw;
+    return gewijzigd;
+  }
+  /* Alleen items veranderden: alleen de modellen bijwerken waar ze in staan of stonden. Een gegeven model wijzigt nooit; er komt een
+     kopie. */
+  function bijwerken(nu, ids, zicht) {
+    const gewijzigd = new Set(), items = (b) => {
+      if (!gewijzigd.has(b)) { const m = modellen.get(b); modellen.set(b, Object.assign({}, m, { items: new Map(m.items) })); gewijzigd.add(b); }
+      return modellen.get(b).items;
+    };
+    for (const id of ids) {
+      const e = vorig.get(id), n = itemVan(id, nu.get(id), zicht);
+      vorig.set(id, n);
+      if (e && e.b === n.b && e.oud === n.oud) continue;
+      if (e && e.b !== null && e.b !== n.b) items(e.b).delete(id);
+      if (n.b !== null) items(n.b).set(id, n.oud);
+    }
+    return gewijzigd;
+  }
+  function lees(stand, laag) {
+    const nu = TERUG_SK.momentopname(stand, laag), boom = TERUG_SK.boomVan(stand), zicht = (id) => TERUG_SK.boomPlaats(boom, id, laag);
+    const ids = watAnders(nu), gewijzigd = ids ? bijwerken(nu, ids, zicht) : indelen(nu, zicht), mappen = new Map(modellen);
+    mappen.delete('');
+    return { centraal: modellen.get(''), mappen, gewijzigd };
+  }
+  return Object.freeze({ lees });
+}
+/* Staat er in twee modellen precies hetzelfde? Een record dat niet veranderde is hetzelfde object. */
+function terugGelijk(a, b) {
+  if (!a || (a.map ? a.map.naam : '') !== (b.map ? b.map.naam : '')) return false;
+  for (const deel of ['mappen', 'lijsten', 'items']) {
+    if (a[deel].size !== b[deel].size) return false;
+    for (const [id, r] of b[deel]) if (a[deel].get(id) !== r) return false;
+  }
+  return true;
+}
+return Object.freeze({ terugMaak });
+})();
+/* == einde Teruglezen == */
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
    Doet: IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. */

@@ -4068,3 +4068,19 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De controle op de echte gegevens (per record en per veld) hoort bij het teruglezen, deel 2: dan is het heen en terug, met één vergelijking. In
   deel 1 rekent de test elk veld apart na, op 300 willekeurige werelden; geen verschillen. Snelheid: 7.800 records in 0,13 s, 78.000 in 1,3 s.
 - Tests: overzet-tests.cjs (10 controles), ook in de automatische controle op GitHub. Mutanten: 48, gedraaid en gevangen.
+
+## 18mf — D1 deel 2, teruglezen (28 dec; regeltabel 7.34, hoofdstuk BX)
+
+- Nieuw blok Teruglezen in de kern: maakt uit de stand van de nieuwe sync per map het model dat de schermen kennen. Een lezer onthoudt wat hij de
+  vorige keer gaf en vergelijkt zelf elk record; wat niet veranderde blijft hetzelfde object. Nog niet aan de app gekoppeld.
+- Nieuw in Overzetten: vergelijk legt de oude gegevens naast de teruggelezen, per veld, zonder de inhoud. Dezelfde functie is straks voor de toets met
+  de echte gegevens en voor het meelopen.
+- Gevonden bij heen en terug: de kern kent geen plek voor favorieten zonder context, en dat zijn bij de overstap alle mappen. De eigen volgorde
+  zou zijn weggevallen. De lezer gebruikt nu het getal dat al in volgorde staat. Bij het maken van contexten (later in stap D) moet die volgorde
+  mee: aandachtspunt in stap-d.md.
+- Gevonden bij het nameten: een wijziging die van wachtend naar vastgelegd gaat, is een nieuw record met dezelfde inhoud; het scherm zou voor niets
+  opnieuw opbouwen. Dezelfde inhoud blijft nu hetzelfde object.
+- Snelheid na een tik op de bouwmachine: 5.000 items 1,3 ms, 50.000 items 26 ms (de eerste versie, die alles opnieuw indeelde: 4 en 86 ms).
+- Afgerond en Archief worden één laag: een oude archiefregel komt terug als afgerond item. Dat is de bedoeling, maar de huidige schermen tonen die dan bij gedaan.
+- Tests: overzet-tests.cjs nu 17 controles (heen en terug op 60 willekeurige werelden, bijna 1.000 willekeurige wijzigingen tegen een verse lezer).
+  Mutanten: 50, gedraaid en gevangen.

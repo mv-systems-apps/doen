@@ -1,5 +1,5 @@
-/* Tests voor het overzetten van de oude gegevens naar records van de nieuwe sync (het blok Overzetten in doen.html,
-   regeltabel BW), met node:   node overzet-tests.cjs
+/* Tests voor het overzetten van de oude gegevens naar records van de nieuwe sync, en weer terug (de blokken Overzetten en
+   Teruglezen in doen.html, regeltabel BW en BX), met node:   node overzet-tests.cjs
    Met APP=<pad> een andere versie controleren; ALLEEN=<stuk van de naam> draait alleen die controles; ZAAD=<getal> andere
    willekeurige gegevens. Exitcode 1 bij een fout.
 
@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const APP = process.env.APP || path.join(__dirname, 'doen.html'), html = fs.readFileSync(APP, 'utf8'), ZAAD = +process.env.ZAAD || 20261228;
 const van = html.indexOf('/* == kern == */'), tot = html.indexOf('/* == einde kern == */');
 if (van < 0 || tot < 0) throw new Error('de kern is niet gevonden');
-const K = new Function("'use strict';" + html.slice(van, tot) + '; return { Synckern, Overzet, leesBestand, FORMAAT, dubbeleIds, isGedaan };')();
+const K = new Function("'use strict';" + html.slice(van, tot) + '; return { Synckern, Overzet, Terug, leesBestand, FORMAAT, dubbeleIds, isGedaan };')();
 const SK = K.Synckern, FORMAAT = K.FORMAAT, overzet = K.Overzet.overzet;
 const controles = [];
 function controle(naam, fn) { if (!process.env.ALLEEN || naam.indexOf(process.env.ALLEEN) !== -1) controles.push([naam, fn]); }
@@ -123,6 +123,67 @@ controle('willekeurige gegevens, veld voor veld nagerekend, ook met kenmerken di
   }
   return gelijk(mis.slice(0, 5).join('; ') + [hernoemd > 100, dubbel > 20, gekoppeld > 20, n > 2000].join(), 'true,true,true,true');
 });
+/* ---------- teruglezen (BX) ---------- */
+const standVan = (records) => SK.standNieuw(new Map(records.map((r) => [r.id, r])));
+const gelezen = (ruw, p) => SK.handelingenLees(ruw, p || 'aaaaaaa1').hs;
+/* Een stand uit losse handelingen: elk [id, soort, velden]. */
+const bouw = (rij) => { const s = SK.standNieuw(new Map()); SK.standBijwerken(s, SK.rondeVan(s, gelezen(rij.map(([id, soort, velden], i) => ({ a: 'nieuw', id, s: soort, v: velden, h: 1000 + i }))))); return s; };
+const kort = (m) => ['mappen', 'lijsten', 'items'].map((d) => Array.from(m[d].values()).sort((a, b) => (a.id < b.id ? -1 : 1)).map((r) => r.id + '{' + Object.keys(r).filter((k) => k !== 'id' && r[k] && k !== 'extra').map((k) => k + '=' + r[k]).join(',') + '}').join(' ')).filter(Boolean).join(' ');
+const heel = (u) => '[' + kort(u.centraal) + ']' + Array.from(u.mappen).sort().map(([b, m]) => ' ' + b + '(' + m.map.naam + ')[' + kort(m) + ']').join('');
+controle('heen en terug (BX6): willekeurige gegevens overzetten en teruglezen geeft veld voor veld hetzelfde, ook met kenmerken die samenvallen; de vergelijking ziet elk veld dat anders is, een record dat mist en een dat te veel is', () => {
+  const mis = []; let aantal = 0;
+  for (let z = 0; z < 60; z++) { const w = wereld(maakWereld(ZAAD + z, 60, z % 2 === 1)), u = overzet(w), t = K.Terug.terugMaak().lees(standVan(u.records), null), v = K.Overzet.vergelijk(w, t, u.verslag); aantal += v.aantal;
+    if (v.verschil.length || v.aantal !== u.records.length) mis.push('zaad ' + (ZAAD + z) + ': ' + JSON.stringify(v.verschil.slice(0, 3)) + ' ' + v.aantal + '/' + u.records.length); }
+  /* Elk veld van elk record één keer anders gemaakt. */
+  const w = wereld({ '': { mappen: { map01: { naam: 'M' } }, items: { los01: { naam: 'l' } } }, map01: { lijsten: [{ id: 'lst01', naam: 'L' }], items: { itm01: { naam: 'i', lijst: 'lst01' }, act01: { naam: 'a', datum: '2026-12-29', herhaal: 'week', klaar: '2026-12-22T10:00' } }, archief: { arc01: { naam: 'r', tijd: '2026-01-01T10:00' } } } }), u = overzet(w), gemist = [];
+  for (const [b, deel, id, velden] of [['', 'mappen', 'map01', 'naam notitie link kleur fav prio tags'], ['map01', 'lijsten', 'lst01', 'naam notitie link fav prio tags'], ['map01', 'items', 'itm01', 'naam notitie link datum herhaal herhaalNa maanddag vast prio inbox uitgesteld volg op soort lijst van klaar'], ['map01', 'items', 'act01', 'klaar'], ['', 'items', 'los01', 'naam'], ['map01', 'items', 'arc01', 'naam notitie link datum soort klaar herhaalde lijst']]) for (const veld of velden.split(' ')) {
+    const t = K.Terug.terugMaak().lees(standVan(u.records), null), r = (b ? t.mappen.get(b) : t.centraal)[deel].get(id); r[veld] = 'anders'; const x = K.Overzet.vergelijk(w, t, u.verslag).verschil; if (x.length !== 1 || x[0].veld !== veld || x[0].id !== id) gemist.push(id + '.' + veld + JSON.stringify(x)); }
+  const t = K.Terug.terugMaak().lees(standVan(u.records), null); t.mappen.get('map01').items.delete('itm01'); t.centraal.items.set('erbij', { id: 'erbij' });
+  return gelijk(mis.slice(0, 4).join(' ') + gemist.join(' ') + (aantal > 2000) + ' ' + JSON.stringify(K.Overzet.vergelijk(w, t, u.verslag).verschil), 'true [{"b":"map01","soort":"item","id":"itm01","veld":"mist"},{"b":"","soort":"item","id":"erbij","veld":"extra"}]');
+});
+controle('teruglezen, de velden (BX5): de eerste link die niet leeg is, in de volgorde van linkvolgorde; de getoonde stand van de vakjes; een afgerond item zonder herhaal; zonder naam; favorieten met en zonder plek', () => {
+  const regel = SK.vakjesVanTekst('[ ] een\n[x] twee'), s = bouw([['map01', 'map', { naam: 'M', fav: '1', volgorde: '000 7', kleur: 'groen', tags: '#a' }], ['map02', 'map', { naam: 'N', fav: '1' }], ['map03', 'map', { naam: 'O', fav: '1' }], ['map04', 'map', { fav: '', volgorde: '000 9' }], ['lst02', 'lijst', { naam: 'b', map: 'map01', fav: '1', volgorde: 'map01 2' }], ['lst01', 'lijst', { naam: 'a', map: 'map01', fav: '1' }],
+    ['itm01', 'item', { naam: 'links', lijst: 'lst01', 'link.aaaa': 'https://voorbeeld.nl/a', 'link.bbbb': 'https://voorbeeld.nl/b', 'link.cccc': '', linkvolgorde: 'cccc bbbb aaaa' }], ['itm02', 'item', { naam: 'een link', lijst: '0map01', 'link.zzzz': 'https://voorbeeld.nl/z' }],
+    ['itm03', 'item', { lijst: 'lst02', notitie: '[ ] een\n[x] twee', ['vink.' + regel[0].regel + '.1']: '1', ['vink.' + regel[1].regel + '.1']: '' }], ['itm04', 'item', { naam: 'af', lijst: 'lst02', herhaal: 'week', klaar: '2026-01-01T10:00', aard: 'actie', gemaakt: '2025-01-01T10:00', herhaalde: 'maand', van: 'itm09' }], ['itm05', 'item', { naam: 'herhaalt', lijst: 'lst02', datum: '2026-01-08', herhaal: 'week', klaar: '2026-01-01T10:00' }]]);
+  return gelijk(heel(K.Terug.terugMaak().lees(s, null)), '[map01{naam=M,kleur=groen,fav=7,tags=#a} map02{naam=N,fav=8} map03{naam=O,fav=9} map04{naam=(zonder naam)}] map01(M)[lst01{naam=a,fav=3} lst02{naam=b,fav=2} itm01{naam=links,lijst=lst01,link=https://voorbeeld.nl/b} itm02{naam=een link,link=https://voorbeeld.nl/z} itm03{naam=(zonder naam),lijst=lst02,notitie=[x] een\n[ ] twee} itm04{naam=af,soort=actie,lijst=lst02,klaar=2026-01-01T10:00,van=itm09,op=2025-01-01T10:00,herhaalde=maand} itm05{naam=herhaalt,lijst=lst02,datum=2026-01-08,herhaal=week,klaar=2026-01-01T10:00}] map02(N)[] map03(O)[] map04((zonder naam))[]');
+});
+controle('teruglezen, het nummer van een favoriet (BX5): zonder ouder telt het ook; van een andere of weggegooide ouder niet; nooit boven 999; per ouder apart en zonder nummer op kenmerk', () => {
+  const lijst = (id, map, volgorde) => [id, 'lijst', Object.assign({ naam: id, map, fav: '1' }, volgorde ? { volgorde } : {})];
+  const s = bouw([['map02', 'map', { naam: 'b', fav: '1' }], ['map01', 'map', { naam: 'a', fav: '1' }], ['map03', 'map', { naam: 'weg', weg: '2026-01-01T10:00' }], ['map04', 'map', { naam: 'd', fav: '1', volgorde: '000 998' }], ['map05', 'map', { naam: 'e', fav: '1', volgorde: '000 5000' }],
+    lijst('lst01', '000', '000 4'), lijst('lst02', 'map03', 'map03 7'), lijst('lst03', 'map01', 'map02 6'), lijst('lst04', 'map01', 'map01 2'), lijst('lst09', 'map02'), lijst('lst05', 'map02')]);
+  const w = wereld({ '': { lijsten: [{ id: 'lst01', naam: 'los', fav: '3' }] } }), u = overzet(w), T = K.Terug.terugMaak(), leeg = T.lees(standVan([]), null);
+  return gelijk(heel(K.Terug.terugMaak().lees(s, null)) + ' || ' + JSON.stringify(K.Overzet.vergelijk(w, K.Terug.terugMaak().lees(standVan(u.records), null), u.verslag)) + ' leeg ' + heel(leeg) + leeg.gewijzigd.size + ' ' + heel(T.lees(bouw([['itm01', 'item', { naam: 'eerste' }]]), null)) + ' alleen items ' + heel(K.Terug.terugMaak().lees(bouw([['itm01', 'item', { naam: 'eerste' }]]), null)), '[map01{naam=a,fav=999} map02{naam=b,fav=999} map04{naam=d,fav=998} map05{naam=e,fav=999} lst01{naam=lst01,fav=4} lst02{naam=lst02,fav=5}] map01(a)[lst03{naam=lst03,fav=3} lst04{naam=lst04,fav=2}] map02(b)[lst05{naam=lst05,fav=1} lst09{naam=lst09,fav=2}] map04(d)[] map05(e)[] || {"verschil":[],"aantal":1} leeg []1 [itm01{naam=eerste}] alleen items [itm01{naam=eerste}]');
+});
+controle('teruglezen, waar iets staat (BX3, BX4): een lege map heeft een model; een lijst van een weggegooide map staat bij de losse items, met zijn items; een item van een weggegooide lijst blijft in zijn map, zonder lijst; weggegooid en onvolledig staan nergens; de context telt niet', () => {
+  const s = bouw([['ctx01', 'context', { naam: 'C' }], ['map01', 'map', { naam: 'leeg', context: 'ctx01' }], ['map02', 'map', { naam: 'M' }], ['map03', 'map', { naam: 'weg', weg: '2026-01-01T10:00' }], ['lst01', 'lijst', { naam: 'weg', map: 'map02', weg: '2026-01-01T10:00' }], ['lst02', 'lijst', { naam: 'blijft', map: 'map03' }], ['lst03', 'lijst', { naam: 'nergens' }],
+    ['itm01', 'item', { naam: 'a', lijst: 'lst01' }], ['itm02', 'item', { naam: 'b', lijst: 'lst02' }], ['itm03', 'item', { naam: 'c', lijst: '0map03' }], ['itm04', 'item', { naam: 'd', lijst: '0map02' }], ['itm05', 'item', { naam: 'e', lijst: '0map01', weg: '2026-01-01T10:00' }], ['itm06', 'item', { naam: 'f', lijst: '0ctx01' }], ['itm07', 'item', { naam: 'g' }], ['itm08', 'item', { naam: 'h', lijst: '00000' }], ['itm09', 'item', { naam: 'i', lijst: 'lst03' }]]);
+  SK.standBijwerken(s, SK.rondeVan(s, gelezen([{ a: 'zet', id: 'onv01', v: 'prio', w: 'hoog', h: 5000 }])));
+  return gelijk(heel(K.Terug.terugMaak().lees(s, null)), '[map01{naam=leeg} map02{naam=M} lst02{naam=blijft} lst03{naam=nergens} itm02{naam=b,lijst=lst02} itm03{naam=c} itm06{naam=f} itm07{naam=g} itm08{naam=h} itm09{naam=i,lijst=lst03}] map01(leeg)[] map02(M)[itm01{naam=a} itm04{naam=d}]');
+});
+controle('teruglezen na een wijziging (BX2): alleen het model waarin iets veranderde is nieuw, en daarin alleen het record; ook door een wachtende wijziging, een verhuizing, weggooien en terugzetten; een andere stand werkt ook', () => {
+  const s = bouw([['map01', 'map', { naam: 'M' }], ['map02', 'map', { naam: 'N', fav: '1' }], ['lst01', 'lijst', { naam: 'L', map: 'map01' }], ['itm01', 'item', { naam: 'a', lijst: 'lst01' }], ['itm02', 'item', { naam: 'b', lijst: 'lst01' }], ['itm03', 'item', { naam: 'c', lijst: '0map02' }], ['itm04', 'item', { naam: 'd' }]]), T = K.Terug.terugMaak(), uit = [];
+  let laag = null, u = T.lees(s, laag), h = 9000; uit.push('eerst ' + Array.from(u.gewijzigd).sort().join('+'));
+  const stap = (naam, ruw, vast) => { const oud = u, hs = gelezen(ruw.map((x) => Object.assign({ h: ++h }, x))); if (vast) { SK.standBijwerken(s, SK.rondeVan(s, hs)); laag = null; } else laag = laag ? SK.wachtlaagErbij(s, laag, hs) : SK.wachtlaagVan(s, hs); u = T.lees(s, laag);
+    const zelfde = (d) => { let n = 0, alle = 0; for (const [b, m] of [['', u.centraal]].concat(Array.from(u.mappen))) { for (const [id, r] of m[d]) { alle++; if (Array.from([['', oud.centraal]].concat(Array.from(oud.mappen))).some(([, x]) => x[d].get(id) === r)) n++; } } return n + '/' + alle; };
+    const mods = [['', u.centraal]].concat(Array.from(u.mappen)).filter(([b, m]) => m === (b ? oud.mappen.get(b) : oud.centraal)).map((x) => x[0] || 'centraal').join('+');
+    uit.push(naam + ': ' + Array.from(u.gewijzigd).map((b) => b || 'centraal').sort().join('+') + ' zelfde model ' + mods + ' items ' + zelfde('items') + (heel(u) === heel(K.Terug.terugMaak().lees(s, laag)) ? '' : ' ANDERS')); };
+  const zetHs = (id, v, w) => ({ a: 'zet', id, v, w });
+  stap('niets', []); stap('tik', [zetHs('itm01', 'prio', 'hoog')]); stap('verhuizen', [zetHs('itm02', 'lijst', '0map02')]); stap('lijst weg', [zetHs('lst01', 'weg', '2026-01-01T10:00')]); stap('lijst terug', [zetHs('lst01', 'weg', '')]); stap('map weg', [zetHs('map02', 'weg', '2026-01-01T10:00')]); stap('naam van een map', [zetHs('map01', 'naam', 'Mm')]); stap('de laag weg, iets van een ander', [zetHs('itm04', 'datum', '2026')], true); stap('vastgelegd wat al wachtte', [zetHs('itm03', 'prio', 'laag')]); stap('nu vast', [zetHs('itm03', 'prio', 'laag')], true); stap('nieuwe map', [{ a: 'nieuw', id: 'map03', s: 'map', v: { naam: 'O', fav: '1' } }], true);
+  const x = bouw([['itm09', 'item', { naam: 'ander toestel' }]]); u = T.lees(x, null); uit.push('andere stand: ' + Array.from(u.gewijzigd).map((b) => b || 'centraal').sort().join('+') + ' ' + heel(u));
+  return gelijk(uit.join(' | '), 'eerst +map01+map02 | niets:  zelfde model centraal+map01+map02 items 4/4 | tik: map01 zelfde model centraal+map02 items 3/4 | verhuizen: map01+map02 zelfde model centraal items 3/4 | lijst weg: map01 zelfde model centraal+map02 items 3/4 | lijst terug: map01 zelfde model centraal+map02 items 3/4 | map weg: centraal+map02 zelfde model map01 items 4/4 | naam van een map: centraal+map01 zelfde model  items 4/4 | de laag weg, iets van een ander: centraal+map01+map02 zelfde model  items 1/4 | vastgelegd wat al wachtte: map02 zelfde model centraal+map01 items 3/4 | nu vast:  zelfde model centraal+map01+map02 items 4/4 | nieuwe map: centraal+map03 zelfde model map01+map02 items 4/4 | andere stand: centraal+map01+map02+map03 [itm09{naam=ander toestel}]');
+});
+controle('willekeurige wijzigingen: een lezer die meeloopt geeft na elke stap hetzelfde als een verse lezer, en noemt precies de modellen die anders zijn; wat gelijk bleef is hetzelfde object', () => {
+  const mis = []; let stappen = 0, samen = 0;
+  for (let z = 0; z < 25; z++) { const w = wereld(maakWereld(ZAAD + 500 + z, 40)), r = toeval(ZAAD + 900 + z), kies = (l) => l[Math.floor(r() * l.length)], s = standVan(overzet(w).records), T = K.Terug.terugMaak(); let laag = null, u = T.lees(s, null), h = MOMENT + 1000;
+    const ids = Array.from(SK.momentopname(s).keys()), oudersVan = ids.filter((id) => SK.veldWaarde(SK.recordVan(s, null, id), 'soort') !== 'item');
+    for (let i = 0; i < 40; i++) { const id = kies(ids), rec = SK.recordVan(s, laag, id), soort = SK.veldWaarde(rec, 'soort'), ouder = { item: 'lijst', lijst: 'map', map: 'context' }[soort], n = 'n' + z + 'x' + i;
+      const ruw = r() < 0.15 ? { a: 'nieuw', id: n, s: kies(['item', 'lijst', 'map', 'context']), v: { naam: n, lijst: kies(oudersVan), map: kies(oudersVan) } } : { a: 'zet', id: r() < 0.5 ? id : kies(oudersVan), v: kies(['naam', 'weg', 'weg', ouder, ouder, 'fav', 'volgorde', 'prio', 'notitie']), h: 0 };
+      if (ruw.a === 'zet') ruw.w = { naam: 'nm' + i, weg: r() < 0.5 ? '' : '2026-01-01T10:00', fav: r() < 0.5 ? '' : '1', volgorde: '000 ' + (1 + i), prio: 'laag', notitie: '[ ] n' + i }[ruw.v] ?? kies([kies(oudersVan), '0' + kies(oudersVan), '00000', '']); if (ruw.a === 'nieuw') ids.push(n);
+      const hs = gelezen([Object.assign(ruw, { h: ++h })]); if (!hs.length) continue; if (r() < 0.4) { SK.standBijwerken(s, SK.rondeVan(s, hs)); laag = null; } else laag = laag && r() < 0.8 ? SK.wachtlaagErbij(s, laag, hs) : SK.wachtlaagVan(s, hs);
+      const oud = u, vers = K.Terug.terugMaak().lees(s, laag); u = T.lees(s, laag); stappen++; const van = (q) => new Map([['', q.centraal]].concat(Array.from(q.mappen))), a = van(oud), b = van(u), c = van(vers), een = (m) => (m ? (m.map ? m.map.naam : '') + kort(m) : null);
+      for (const k of new Set([...a.keys(), ...b.keys(), ...c.keys()])) { if (een(b.get(k)) !== een(c.get(k))) mis.push('zaad ' + z + ' stap ' + i + ' ' + k + ' ' + JSON.stringify(ruw)); const anders = een(a.get(k)) !== een(b.get(k)); if (anders !== u.gewijzigd.has(k) || (!anders && a.get(k) !== b.get(k))) mis.push('zaad ' + z + ' stap ' + i + ' gewijzigd ' + k + ' ' + JSON.stringify(ruw)); if (!anders) samen++; } } }
+  return gelijk(mis.slice(0, 3).join('; ') + [stappen > 700, samen > 2000].join(), 'true,true');
+});
 controle('de tijdzone van het toestel telt niet mee', () => {
   const b = maakWereld(ZAAD, 40), oud = process.env.TZ, uit = []; for (const tz of ['Europe/Amsterdam', 'America/Los_Angeles', 'Pacific/Auckland']) { process.env.TZ = tz; new Date().getTimezoneOffset(); uit.push(JSON.stringify(zet(b).records.map(SK.recordSchrijf))); } if (oud === undefined) delete process.env.TZ; else process.env.TZ = oud;
   return gelijk([uit[0] === uit[1], uit[1] === uit[2]].join(), 'true,true');
@@ -132,6 +193,14 @@ controle('snelheid: 5.000 items binnen 400 ms en 50.000 binnen 4 s op de bouwmac
   const meet = (n) => { const w = wereld(maakWereld(ZAAD, n)); const t = performance.now(); const u = overzet(w); return [performance.now() - t, u.records.length]; }; meet(2000); const a = meet(5000), b = meet(50000);
   console.log('      ' + a[1] + ' records in ' + a[0].toFixed(0) + ' ms, ' + b[1] + ' in ' + b[0].toFixed(0) + ' ms');
   return a[0] < 400 && b[0] < 4000 ? true : a[0].toFixed() + ' en ' + b[0].toFixed() + ' ms';
+});
+
+controle('snelheid van het teruglezen: na een tik is een model van 5.000 items binnen 25 ms bij, en van 50.000 binnen 250 ms, op de bouwmachine', () => {
+  if (process.env.MUTATIE) return true;
+  const meet = (n) => { const s = standVan(overzet(wereld(maakWereld(ZAAD, n))).records), T = K.Terug.terugMaak(), id = Array.from(SK.momentopname(s)).find(([, r]) => SK.veldWaarde(r, 'soort') === 'item')[0]; let t = performance.now(); T.lees(s, null); const eerst = performance.now() - t, rij = []; let laag = null;
+    for (let i = 0; i < 15; i++) { const hs = gelezen([{ a: 'zet', id, v: 'prio', w: i % 2 ? 'hoog' : 'laag', h: MOMENT + i }]); laag = laag ? SK.wachtlaagErbij(s, laag, hs) : SK.wachtlaagVan(s, hs); t = performance.now(); T.lees(s, laag); rij.push(performance.now() - t); } return [eerst, rij.sort((x, y) => x - y)[7]]; };
+  meet(2000); const a = meet(5000), b = meet(50000); console.log('      5.000: eerst ' + a[0].toFixed(0) + ' ms, na een tik ' + a[1].toFixed(1) + ' ms; 50.000: ' + b[0].toFixed(0) + ' en ' + b[1].toFixed(1) + ' ms');
+  return a[1] < 25 && b[1] < 250 ? true : 'te traag';
 });
 
 let goed = 0, fout = 0;
