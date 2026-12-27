@@ -3011,7 +3011,7 @@ function toestelBasisUitkomst(toestel, keuze) {
     if (keuze.uitkomst !== 'overslaan' && plek !== 'hier') return Object.freeze({ schrijf: null, reden: 'plek' });
     const zetS = (n, w) => { if (s[n] !== w) { s[n] = w; zet.push(['staat', n, w]); } };
     zetS('basisSnede', '');
-    if (keuze.uitkomst === 'gelijk') { zetS('basisBevestigd', keuze.nr); zetS('basisAnders', 0); zetS('basisAndersKeer', 0); }
+    if (keuze.uitkomst === 'gelijk') { zetS('basisBevestigd', keuze.nr); zetS('basisAnders', 0); zetS('basisAndersKeer', 0); zetS('basisControleKeer', 0); } // BN2 (7.12): gelijk wist ook de teller van het indelen
     if (keuze.uitkomst === 'anders') { zetS('basisAnders', keuze.nr); zetS('basisAndersKeer', s.basisAndersKeer + 1); } // BK6
     return Object.freeze({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), reden: '' });
   });
@@ -3063,6 +3063,17 @@ function toestelBasisNodig(toestel, keuze) {
     return Object.freeze({ nodig, erbij });
   });
 }
+// BN1 (7.12). Aanroep: toestelBasisFeiten(toestel) geeft bevroren { verschil, luktNiet }; mag ook op een toestel dat alleen
+// leest; er is geen keuze en geen klok. verschil: basisAndersKeer of basisControleKeer is 2 of hoger. luktNiet: basisMis is
+// hoger dan 0 en basisPoging min basisMis is zeven dagen of meer (de laatste mislukte poging was een week of langer na de eerste).
+const BN_WEEK = 604800000;
+function toestelBasisFeiten(toestel) {
+  return alsUitkomst(() => {
+    if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelBasisFeiten: geen toestel van deze laag');
+    const s = toestel.staat;
+    return Object.freeze({ verschil: s.basisAndersKeer >= 2 || s.basisControleKeer >= 2, luktNiet: s.basisMis > 0 && s.basisPoging - s.basisMis >= BN_WEEK });
+  });
+}
 function toestelStaat(toestel) {
   return alsUitkomst(() => {
     if (!arToestellen.has(toestel)) throw fout('gebruik', 'toestelStaat: geen toestel van deze laag');
@@ -3103,7 +3114,7 @@ module.exports = { HLC_MAX, welgevormd, bytes, cps, cmpCodepunt: AG4.cmpCodepunt
   utf8Bytes: AG4.utf8Bytes, regelHash: AG4.regelHash, regelMetVakje: AG4.regelMetVakje, vakjesVanTekst: AG4.vakjesVanTekst, getoondeVakjes, vergelijkingsbasis, tikVanVakje, opslaanK, nieuwOpBestaandK, tekstMetGetoond,
   zonderStanden, alleenVakjesAnders, isOuderVorm, isVolgordeWaarde,
   boomNiveau, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek, contextplaats, mapplaats, lijstplaats,
-  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
+  recordSchrijf, recordMaak, recordUitVorm, recordBewaart, recordHoogste, basisKopTekst, basisKopLees, basisVergelijk, toestelSnede, toestelBasis, toestelBasisFeiten, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, stukTekst, stukLees, stukVan, stukkenVan, jaarMaandVan,
   wachtrijLees, wachtrijSchrijf, wachtrijSleutels, wachtrijHandelingen, wachtrijErbij, wachtrijPers, wachtrijHandelingenLos, wachtrijVoort, wachtrijVorm, wachtrijSamenstel, wachtrijSamenstelGrenzen,
   toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelOpgehaald, toestelStaat, toestelBeeld, toestelZicht, toestelOphaalPlan, toestelVakken, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelIndeel, voortVerhuis,
   FORMAAT, REGELVERSIE, leesBestand, hlcVoorlopig, gezienNa, begrens,

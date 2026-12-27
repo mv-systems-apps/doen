@@ -3821,3 +3821,22 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Voor stap D genoteerd: het venster meldt bij dit beginnen `hersteld` (met 0 dingen opzij), net als bij een echt
   herstel; het scherm hoeft daar niets mee te doen. En de rem wordt pas gezien nadat de stukken gehaald zijn
   (één keer per keer dat de app open is).
+
+## 18lo — stap 5c-3, derde deel: twee feiten voor het scherm (27 dec; regeltabel 7.12, hoofdstuk BN)
+
+- `toestelBasisFeiten(toestel)` geeft `{ verschil, luktNiet }`. Verschil: twee bases achter elkaar anders, of de
+  controle vond twee pogingen achter elkaar iets. Lukt niet: er loopt een reeks mislukte pogingen en de laatste
+  was zeven dagen of meer na de eerste.
+- Mijn eerste versie mat "zeven dagen sinds de eerste mislukking" tegen de klok van nu. De nabouwer wees erop
+  dat één netwerkfout en dan een week dicht zo meteen een melding gaf, en een sprong in de klok ook. Nu telt
+  alleen de tijd tussen de eerste en de laatste mislukte poging; de klok van nu doet niet meer mee.
+- Erbij bedacht: `gelijk` wist nu ook de teller van het indelen. Anders bleef "verschil" waar op een toestel dat
+  zelf geen basis meer maakt omdat het andere toestel dat steeds eerder doet.
+- Het scherm zelf (de stip, de regel, de knop Herstellen) komt bij stap D; het vraagt dit dan aan het toestel
+  na een melding van het ritme. Het verkeer hoeft er niets voor door te geven.
+- Tests: opslag 64 (één nieuwe controle). Mutanten: 15 nieuw; alle gedraaid en gevangen.
+- Bekend en zo gelaten (voor stap D om te weten): "lukt niet" kan na twee mislukkingen komen als daar een week
+  tussen zat (één fout, een week dicht, bij openen weer een fout); "verschil" door de controle blijft staan tot
+  een basis gelijk bevonden is of het toestel zelf weer een basis maakt; een tweede venster toont de feiten van
+  het moment van laden.
+- Hiermee is 5c-3 af. Volgt: 5d (opruimen).

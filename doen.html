@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-yS50OutkQBeCKhdI2JTtan+9S0QtGalw5Tw6gAyBQeM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-KGwIJPdNVeB/+8a2CEBVxQhXgEsKEno5487zvecSR08='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296B-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296B-007</div>
   </section>
 </main>
 
@@ -5384,14 +5384,14 @@ return Object.freeze({
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
    toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt,
    toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst,
-   toestelBasisPoging, toestelBasisNodig, toestelVakken.
+   toestelBasisPoging, toestelBasisNodig, toestelBasisFeiten, toestelVakken.
    Toestand: geen gegevens; één merkteken (een WeakMap van het kaartje van een toestel naar zijn inhoud).
    Tests: opslag-tests.cjs (een nagebootste opslag met uitval na elke schrijfopdracht en twee vensters). */
 const Synctoestel = (() => {
 /* -- binnen de Synctoestel -- */
 const SK = Synckern, TOESTELLEN = new WeakMap(), TOESTEL_VEEL = 2000, TOESTEL_HLC_MAX = 4102444800000;
 const TOESTEL_VAKKEN = Object.freeze(['staat', 'stukken', 'laag', 'wachtrij', 'verzegeld', 'gelezen', 'apart', 'opzij']);
-const TOESTEL_OPHAAL_MAX = 200, TOESTEL_DAG = 86400000, TOESTEL_BASIS_VEEL = 300;
+const TOESTEL_OPHAAL_MAX = 200, TOESTEL_DAG = 86400000, TOESTEL_BASIS_VEEL = 300, TOESTEL_BASIS_KEER = 2, TOESTEL_BASIS_MIS = 7 * 86400000;
 const TOESTEL_HASH = /^[0-9a-f]{64}$/;
 const TOESTEL_STAAT = ['beurt', 'venster', 'profiel', 'laatsteEigen', 'correctie', 'gezien', 'volgend', 'bestandNr'];
 /* Wat er later bij kwam: een toestel van daarvoor heeft ze niet en begint dan op deze waarden. */
@@ -5846,6 +5846,8 @@ function toestelBasisUitkomst(toestel, keuze) {
   if (k.uitkomst !== 'overslaan' && plek !== 'hier') return nee('plek');
   toestelZetStaat(t, zet, 'basisSnede', '');
   if (k.uitkomst === 'gelijk') { toestelZetStaat(t, zet, 'basisBevestigd', k.nr); toestelZetStaat(t, zet, 'basisAnders', 0); }
+  /* Gelijk: de stukken van dit toestel kloppen met die van de ander, dus wat het indelen eerder vond is voorbij (BN2). */
+  if (k.uitkomst === 'gelijk') toestelZetStaat(t, zet, 'basisControleKeer', 0);
   if (k.uitkomst === 'anders') toestelZetStaat(t, zet, 'basisAnders', k.nr);
   /* Hoe vaak achter elkaar anders (BK6): gelijk begint opnieuw, overslaan telt niet. */
   if (k.uitkomst !== 'overslaan') toestelZetStaat(t, zet, 'basisAndersKeer', k.uitkomst === 'anders' ? s.basisAndersKeer + 1 : 0);
@@ -5893,6 +5895,14 @@ function toestelBasisNodig(toestel, keuze) {
   const oud = toestelLangGeleden(s.basisTijd, nu, wacht) && toestelLangGeleden(s.basisPoging, nu, wacht);
   const veel = erbij > TOESTEL_BASIS_VEEL && toestelLangGeleden(s.basisPoging, nu, TOESTEL_DAG);
   return Object.freeze({ nodig: rustig && bij && erbij >= 1 && (oud || veel), erbij });
+}
+/* Twee feiten die een scherm mag tonen (BN): de toestellen verschillen (twee bases achter elkaar anders, of de controle
+   vond twee pogingen achter elkaar iets), en een basis maken lukt niet: er loopt een reeks mislukte pogingen en de
+   laatste daarvan was zeven dagen of meer na de eerste. Zonder klok: een week dicht na één mislukking telt zo niet. */
+function toestelBasisFeiten(toestel) {
+  const s = toestelVan(toestel, false).staat;
+  const verschil = s.basisAndersKeer >= TOESTEL_BASIS_KEER || s.basisControleKeer >= TOESTEL_BASIS_KEER;
+  return Object.freeze({ verschil, luktNiet: s.basisMis > 0 && s.basisPoging - s.basisMis >= TOESTEL_BASIS_MIS });
 }
 /* Dekt dit toestel de vorige basis (BD)? Welke stukken van die basis nog opgehaald moeten worden, en of er in de
    opgehaalde iets staat wat de stand mist of ouder heeft. Verandert niets. */
@@ -6205,7 +6215,7 @@ function toestelBeeld(toestel) {
 /* -- einde binnen de Synctoestel -- */
 return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd, toestelNieuweId, toestelOphaalPlan,
   toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt,
-  toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, toestelVakken: TOESTEL_VAKKEN });
+  toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, toestelBasisFeiten, toestelVakken: TOESTEL_VAKKEN });
 })();
 /* == einde Synctoestel == */
 /* == einde kern == */

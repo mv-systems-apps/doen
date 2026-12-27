@@ -17,7 +17,7 @@ const html = fs.readFileSync(APP, 'utf8');
 const blok = (naam) => (new RegExp('/\\* == blok ' + naam + ' ==\\n[\\s\\S]*?\\*/\\n([\\s\\S]*?)/\\* == einde ' + naam + ' == \\*/').exec(html) || ['', ''])[1];
 const geladen = new Function("'use strict';" + blok('Synckern') + blok('Synctoestel') + '; return { Synckern, Synctoestel };')();
 const SK = geladen.Synckern, ST = geladen.Synctoestel;
-const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig } = ST;
+const { toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt, toestelBasisGemaakt, toestelBasisStand, toestelBasisKop, toestelBasisUitkomst, toestelBasisPoging, toestelBasisNodig, toestelBasisFeiten } = ST;
 const foutSoort = (f) => { try { f(); return 'geen fout'; } catch (e) { return e.soort || 'fout zonder soort'; } };
 /* Een antwoord draagt de id waaronder het verzoek ging. Waar een test die niet noemt, is het de id van het toestel
    (een lezer of iets dat geen toestel is krijgt het antwoord zoals het is). */
@@ -1494,6 +1494,30 @@ controle('het plan zegt hoe ver het toestel achterloopt en of beginnen vanaf de 
   proef('de wijzer van deze ronde telt', [[P1, 0, 10]], [[P1, 150]], 400);
   proef('de wijzer van deze ronde, lager', [[P1, 0, 400]], [[P1, 5]], 200);
   return gelijk(uit.join(' | '), 'geen basis: - achter 500 start false haalt 200 | 301 achter, 300 over: lezen achter 301 start true haalt 1 | 300 achter: lezen achter 300 start false haalt 1 | 301 over: lezen achter 602 start false haalt 200 | 300 over: lezen achter 602 start true haalt 200 | al een eind gelezen: lezen achter 352 start true haalt 52 | derde buiten de snede, 301: lezen achter 602 start false haalt 200 | derde buiten de snede, 300: lezen achter 601 start true haalt 200 | derde in de snede: lezen achter 602 start true haalt 200 | de snede belooft meer dan de wijzer: lezen achter 700 start false haalt 100 | op de snede: hier achter 495 start false haalt 200 | voorbij de snede: voorbij achter 491 start false haalt 200 | de wijzer van deze ronde telt: lezen achter 400 start true haalt 150 | de wijzer van deze ronde, lager: lezen achter 200 start false haalt 5');
+});
+
+/* == Twee feiten voor het scherm (BN) == */
+controle('de twee feiten voor het scherm (BN): de toestellen verschillen als twee bases achter elkaar anders waren of de controle twee pogingen achter elkaar iets vond; één keer is geen melding en gelijk wist beide tellers; een basis maken lukt niet als er een reeks mislukte pogingen loopt waarvan de laatste zeven dagen of meer na de eerste was; één mislukking en dan een week dicht is geen melding', () => {
+  const x = tweeOpEenDrive(), a = x.a, uit = [], D7 = 7 * 86400000, T0 = 1767312000000;
+  const feiten = (v) => { const u = beide('de feiten van de basis', () => toestelBasisFeiten(v.t), () => REF.toestelBasisFeiten(v.r), () => null, () => null); return (u.verschil ? 'verschil' : '-') + '/' + (u.luktNiet ? 'luktNiet' : '-') + (Object.isFrozen(u) ? '' : 'LOS'); };
+  const met = (namen) => { for (const n of ['basisAndersKeer', 'basisControleKeer', 'basisMis', 'basisPoging']) x.wa.staat.delete(n); for (const [n, w] of namen) x.wa.staat.set(n, w); a.open(); return feiten(a); };
+  uit.push('niets: ' + met([]), 'anders 1: ' + met([['basisAndersKeer', 1]]), 'anders 2: ' + met([['basisAndersKeer', 2]]), 'anders 5: ' + met([['basisAndersKeer', 5]]));
+  uit.push('controle 1: ' + met([['basisControleKeer', 1]]), 'controle 2: ' + met([['basisControleKeer', 2]]), 'elk 1: ' + met([['basisAndersKeer', 1], ['basisControleKeer', 1]]));
+  uit.push('reeks van net geen 7 dagen: ' + met([['basisMis', T0], ['basisPoging', T0 + D7 - 1]]), 'precies 7: ' + met([['basisMis', T0], ['basisPoging', T0 + D7]]), 'één mislukking: ' + met([['basisMis', T0], ['basisPoging', T0]]));
+  uit.push('geen reeks, oude poging: ' + met([['basisPoging', T0 + 9 * D7]]), 'poging voor het begin: ' + met([['basisMis', T0 + 9 * D7], ['basisPoging', T0]]), 'alle twee: ' + met([['basisMis', 5], ['basisPoging', T0], ['basisAndersKeer', 2]]));
+  { const l = venster(x.wa); l.open(true); uit.push('alleen lezen: ' + (toestelBasisFeiten(l.t).verschil ? 'verschil' : '-')); }
+  uit.push('gebruik: ' + [() => toestelBasisFeiten(), () => toestelBasisFeiten({})].map((f) => { try { f(); return 'ok'; } catch (e) { return e.soort || 'fout'; } }).join());
+  /* De echte weg: één mislukte poging en dan een week dicht is geen melding; mislukt de volgende poging ook, dan wel. */
+  { const z = tweeOpEenDrive(), v = z.a, poging = (klok) => { const k = { klok, uitkomst: 'mislukt', reden: 'netwerk' }; v.w.voer(beide('een poging', () => toestelBasisPoging(v.t, k), () => REF.toestelBasisPoging(v.r, kopie(k)), () => v.t, () => v.r).schrijf); };
+    poging(T0); const na1 = feiten(v); v.open(); const naWeek = feiten(v); poging(T0 + D7 + 5); uit.push('de echte weg: ' + na1 + ' ' + naWeek + ' ' + feiten(v)); }
+  /* Gelijk wist beide tellers; anders alleen de zijne niet. */
+  { const y = tweeOpEenDrive(); y.a.tik([nieuw('aca')]); stuurAlles(y.a); y.b.ronde(); y.a.indeel(); const t1 = basisVan(y.a, null).kop, k1 = SK.basisKopLees(t1).kop;
+    const tellers = () => (y.wb.staat.get('basisAndersKeer') || 0) + '/' + (y.wb.staat.get('basisControleKeer') || 0);
+    y.wb.staat.set('basisControleKeer', 2); y.wb.staat.set('basisAndersKeer', 1); y.b.open(); kopVan(y.b, { kop: k1, hash: sha(t1) }); uitkomstVan(y.b, { nr: 1, uitkomst: 'overslaan' }); const na1 = tellers();
+    const k2 = Object.assign({}, k1, { nr: 2, vorig: sha(t1) }); kopVan(y.b, { kop: k2, hash: 'd'.repeat(64) }); uitkomstVan(y.b, { nr: 2, uitkomst: 'anders' }); const na2 = tellers();
+    const k3 = Object.assign({}, k1, { nr: 3, vorig: 'd'.repeat(64) }); kopVan(y.b, { kop: k3, hash: 'e'.repeat(64) }); uitkomstVan(y.b, { nr: 3, uitkomst: 'gelijk' });
+    uit.push('tellers: overslaan ' + na1 + ' anders ' + na2 + ' gelijk ' + tellers()); }
+  return gelijk(uit.join(' | '), 'niets: -/- | anders 1: -/- | anders 2: verschil/- | anders 5: verschil/- | controle 1: -/- | controle 2: verschil/- | elk 1: -/- | reeks van net geen 7 dagen: -/- | precies 7: -/luktNiet | één mislukking: -/- | geen reeks, oude poging: -/- | poging voor het begin: -/- | alle twee: verschil/luktNiet | alleen lezen: verschil | gebruik: gebruik,gebruik | de echte weg: -/- -/- -/luktNiet | tellers: overslaan 1/2 anders 2/2 gelijk 0/0');
 });
 
 controle('veel wachtend (AR9, besluit bij opslag deel 4): bij 1.999 wachtende regels is `veel` onwaar, bij 2.000 waar; een tik bij 2.000 wachtende regels schrijft nog steeds alleen zijn eigen regel', () => {
