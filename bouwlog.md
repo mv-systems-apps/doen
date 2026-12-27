@@ -2102,3 +2102,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Uit de branch sync-logboeken (6227538): een losse proefpagina die alleen in de map proef2/c/ schrijft: een groot
   stuk schrijven en ophalen, een bestaand stuk nog eens aanmaken, en twee toestellen die tegelijk hetzelfde
   bestand aanmaken. De app en zijn versie zijn niet veranderd.
+
+## proefd.html: de tweede OneDrive-proef, deel D (27 dec; tijdelijk, geen onderdeel van de app)
+
+- Meet waar het opruimen van de nieuwe sync op leunt: wat weghalen antwoordt, of de lijst van een map de datum van
+  aanmaken noemt, en hoe lang vijftig weghalen duurt. Schrijft en verwijdert alleen in de map proef2/d/.
