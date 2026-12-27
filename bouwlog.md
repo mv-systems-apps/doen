@@ -3771,9 +3771,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   of er werk wachtte, maar de wachtrij is geen rij: het antwoord was dus "ja" terwijl er werk wachtte. Hersteld
   (`wachtrijAantal`), met een test die op de oude code faalt. De eerdere test zag het niet omdat er op dat moment
   nog niets bij was gekomen.
+- Uit het verslag van de nabouwer, nu regels: een klok die ooit ver vooruit stond houdt een basis niet tegen (een
+  onthouden tijd telt als lang geleden bij 0, of als het verschil met nu in welke richting ook de wachttijd of
+  meer is; een tijd die maar even na nu ligt, zoals na een bijgestelde correctie, telt gewoon als kort geleden);
+  de tijd van OneDrive komt nooit onder 0.
 - Vereenvoudigd na een mutant: "geen vergelijking open" hoeft niet apart getoetst; met een vergelijking open is
   er nooit iets bij.
-- Tests: opslag 62 (één nieuw vast voorbeeld), verkeer 37 (één geval erbij). Mutanten: 52 nieuw, 19 bijgewerkt;
+- Tests: opslag 62 (één nieuw vast voorbeeld), verkeer 37 (één geval erbij). Mutanten: 54 nieuw, 19 bijgewerkt;
   alle gedraaid en gevangen.
 - Nog niet: het verkeer roept `basisRonde` aan als het nodig is, en begint vanaf de basis bij meer dan 300
   bestanden achterstand (deel 2); de twee feiten voor het scherm (deel 3).
