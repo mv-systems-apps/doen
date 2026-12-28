@@ -4161,3 +4161,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: meeloper-tests.cjs (9 controles, met de nagebootste OneDrive), ook in de automatische controle op GitHub, en DOM 5zGM (11). Mutanten: 41 voor de meeloper en 13 voor de aansluiting,
   gedraaid en gevangen.
 - Meelopen duurt straks minstens één gewone week; een vakantieweek telt niet als meting.
+
+## 18mm — D2b deel 4, meelopen: de grote toets (28 dec; regeltabel 7.41, BY10, CB4, CC6 en hoofdstuk CD)
+
+- Nieuw: samen-tests.cjs. Een telefoon en een laptop, dagenlang willekeurig gebruik, met de oude en de nieuwe sync naast elkaar. Drie soorten: gewoon gebruik, met uitval en afbreken, en door elkaar.
+- Gewoon gebruik geeft nul verschillen (behalve na het terugtikken of nog eens doen van een keer); in de andere heeft elk verschil een verklaring, en aan het eind staat alles gelijk. Geen fouten.
+- Gevonden en hersteld in de meeloper: hij vergeleek ook als het ophalen niet compleet was (een bestand kwam niet binnen, of de basis was er nog niet); hij trok te vroeg gelijk en kon zo iets nieuws van het andere
+  toestel weggooien (een verschil telt nu pas na een dag); wat hij gemist had was na afbreken vergeten; en twee keren van dezelfde actie, in dezelfde minuut afgerond, zag hij in Archief als één.
+- Gevonden in het vertalen: wijzig je iets terwijl de nieuwe sync nog achterloopt op het scherm, dan kon de vorige wijziging alsnog winnen. Hersteld.
+- Bedoeld anders, en nu als zodanig herkend: na terugtikken en weer afronden, en een datum die je terugzet tot vóór een keer die al gedaan is.
+- Verplaatsen beide toestellen hetzelfde item tegelijk naar een andere plek, dan houdt de oude sync er twee over; de nieuwe houdt er één.
+- Dit alles raakte alleen de proefgegevens van het meelopen, nooit die van de app.
+- Staat er iets nog niet gelijk, dan zegt de regel in Instellingen dat nu (Nog niet gelijk); eerst stond er Gelijk.
+- Voor de schermen genoteerd (stap-d.md): een nieuw toestel dat de basis niet kon ophalen moet laten zien dat het niet compleet is.
+- Tests: samen-tests.cjs (3), meeloper-tests.cjs nu 13, vertaal-tests.cjs nu 26; de eerste ook in de automatische controle op GitHub. De nagebootste OneDrive en de toestellen staan nu in gedeelde hulpbestanden.

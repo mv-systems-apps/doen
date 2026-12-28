@@ -1502,7 +1502,7 @@ module.exports = async () => {
     const naam2 = async (nieuw) => { const a = w2.eval("acties.find((x) => /^Melk/.test(x.naam))"); w2.__doen.handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'naam', oud: a.naam, nieuw }]); await stil(40); };
     await naam2('Melk 4'); await naam2('Melk 5'); await naam2('Melk 6'); await rust(2500);
     controle('drie fouten: hij zet zichzelf uit en zegt dat; de app werkt gewoon door', instStand(d2, 'meelopen') === 'Uit' && /^Uit door een fout · /.test(regel2()) && w2.eval('meeloper') === null && typeof (await w2.__doen.kvGet('meelopen')) === 'number' && /Melk 6/.test(R(od.bestanden['doen.json'].tekst)), instStand(d2, 'meelopen') + ' ' + regel2());
-    d2.getElementById('meelopen').click(); await tot(() => /^Gelijk/.test(regel2())); controle('weer aan: hij sluit weer aan', /^Gelijk/.test(regel2()) && JSON.parse(w2.eval('meeloper.kopie()')).aangesloten >= 1, regel2());
+    d2.getElementById('meelopen').click(); await tot(() => /^Gelijk/.test(regel2())); controle('weer aan: hij sluit weer aan', /^Gelijk/.test(regel2()) && JSON.parse(w2.eval('meeloper.kopie()')).bedoeld.verwacht >= 1, regel2());
     const weg = []; const echtWeg = idb.deleteDatabase.bind(idb); idb.deleteDatabase = (n) => { weg.push(n); return echtWeg(n); };
     /* Weggeklikt terwijl er gewist wordt: het logboek mag er dan niet weer in komen. */
     w2.eval("kvDel = ((echt) => async (k) => { await echt(k); if (k === 'meeloopLog' && meeloper) meeloper.verborgen(); })(kvDel)");
