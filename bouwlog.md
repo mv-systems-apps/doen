@@ -4175,3 +4175,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Staat er iets nog niet gelijk, dan zegt de regel in Instellingen dat nu (Nog niet gelijk); eerst stond er Gelijk.
 - Voor de schermen genoteerd (stap-d.md): een nieuw toestel dat de basis niet kon ophalen moet laten zien dat het niet compleet is.
 - Tests: samen-tests.cjs (3), meeloper-tests.cjs nu 13, vertaal-tests.cjs nu 26; de eerste ook in de automatische controle op GitHub. De nagebootste OneDrive en de toestellen staan nu in gedeelde hulpbestanden.
+
+## 18mn — D2b, meelopen: herstel na de review (28 dec; regeltabel 7.42, BZ4, CB4, CB5, CC3 tot en met CC12, CD4)
+
+- Een onafhankelijke review vond echte fouten. De belangrijkste: het meelopen kon tegen de bedoeling in toch de gewone gegevens raken, doordat het de app langs alle mappen stuurde. Het leest de bestanden nu
+  zelf, alleen lezen, en haalt alleen wat gewijzigd is.
+- Ook gevonden en hersteld: afgemeld tijdens het vernieuwen van de aanmelding, en dan toch weer aangemeld zijn; een volle opslag waarvan de fout in de app terechtkwam; versturen dat stil bleef liggen na een
+  onderbreking; wijzigingen buiten de gewone weg om (een verwijderde map terug, een backup, vlak na het openen) die het meelopen niet hoorde; een echte fout die verborgen bleef achter iets anders wat gemist was;
+  de regel die Gelijk zei terwijl vergelijken al dagen niet lukte; uitzetten tijdens het begin dat niet alles stopte.
+- Kleiner: een venster dat niet de baas is geeft door wat het miste; een te vroeg weggegooid afgerond item is nu een verschil; kort na het openen wordt er nog niet gerekend; duizenden regels Archief tegelijk
+  verwijderen is veel sneller.
+- Nieuw: DOM 5zGN, twee keer de echte app, dagen achter elkaar, met de echte gewone sync. Die vond nog drie dingen, die ook hersteld zijn: een nieuwe map heeft in de app nog geen bestand, en dan begon het
+  meelopen nooit; werken op een scherm dat achterloopt (het andere apparaat had het item al weggegooid of afgerond) gaf een vals verschil; en de losse actie na terugtikken was later niet terug te vinden.
+- Tests: meeloper-tests.cjs nu 20, DOM 5zGO (12) en 5zGN (2). Bijna alles daarvan faalt op de versie van voor de review.
+- Een bestaande test (beschadigd ingepakt bestand) zocht de melding in de hele pagina en vond dan de programmacode zelf; hij kijkt nu echt naar de melding.

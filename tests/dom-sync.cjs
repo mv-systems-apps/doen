@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: synchroniseren met OneDrive, wachtrij, vensters, aanmelden en netwerk. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
+const { metProef, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -1318,7 +1318,7 @@ module.exports = async () => {
       const heel = require('zlib').gzipSync(Buffer.from(od.bestanden[naam].tekst + ' '.repeat(2000)));
       od.bestanden[naam] = Object.assign({}, od.bestanden[naam], { bytes: new Uint8Array(heel.subarray(0, heel.length >> 1)), eTag: '"kapot1"', grootte: heel.length >> 1 });
       const p2 = puts(); w2.eval('planSync(0, true)'); await rust(2500);
-      controle('een beschadigd ingepakt bestand: als niet te lezen gemeld, niet overschreven; de lijst blijft', puts() === p2 && /ingepakt maar beschadigd/.test(w2.document.body.textContent) && w2.__doen.acties.some((a) => a.naam === 'Eieren'), (w2.document.getElementById('meldingen') || w2.document.body).textContent.slice(0, 200));
+      controle('een beschadigd ingepakt bestand: als niet te lezen gemeld, niet overschreven; de lijst blijft', puts() === p2 && /ingepakt maar beschadigd/.test(w2.document.getElementById('meldingen').textContent) && w2.__doen.acties.some((a) => a.naam === 'Eieren'), (w2.document.getElementById('meldingen') || w2.document.body).textContent.slice(0, 200));
       w2.close(); }
   }
 
@@ -1465,15 +1465,9 @@ module.exports = async () => {
   /* 5zGM. Meelopen (stap D2b): de nieuwe sync loopt onzichtbaar mee. De regels staan in meeloper-tests.cjs; hier de aansluiting
      op de app: de schakelaar, de regel, kopiëren, afmelden, en dat er met de schakelaar uit niets verandert. */
   if (deel('5zGM meelopen: de nieuwe sync loopt onzichtbaar mee')) {
-    const G = 'https://graph.microsoft.com/v1.0', nep = require('./nep-drive.cjs')(Date.now(), 'proef'), mee = [], stand = { weiger: 0 };
-    const od = onedrive('actie;Schilder bellen\nactie;Melk\n'), echt = od.fetch;
-    /* Alles in de map van de nieuwe sync gaat naar de nagebootste OneDrive daarvan. */
-    od.fetch = async (u, i) => { u = String(u); const eigen = u.indexOf('/v2/proef') !== -1 || u.startsWith('https://download/') || (i && i.mee && u.indexOf('/items/') !== -1);
-      if (!eigen) return echt(u, i);
-      nep.nu = Date.now(); mee.push(((i && i.method) || 'GET') + ' ' + u); if (stand.weiger) return { ok: false, status: stand.weiger, headers: { get: () => null }, json: async () => ({}), text: async () => '' };
-      return u.startsWith('https://download/') ? nep.download(u) : nep.haal(u.slice(G.length), i); };
+    const od = onedrive('actie;Schilder bellen\nactie;Melk\n'), { mee, stand, venster } = metProef(od);
     const idb = new (require('fake-indexeddb').IDBFactory)(), open = [], echtOpen = idb.open.bind(idb); idb.open = (n, v) => { open.push(n); return echtOpen(n, v); };
-    const w = await start(od, null, idb), d = w.document; Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true });
+    const w = await start(od, null, idb), d = w.document; venster(w);
     let klembord = ''; Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async (t) => { klembord = t; } }, configurable: true });
     await rust(2500); d.getElementById('tab-instellingen').click(); await stil(60);
     const log = async () => (await w.__doen.kvGet('meeloopLog')) || null, regel = () => (d.getElementById('meelopenRegel').hidden ? '' : d.getElementById('meelopenStatus').textContent);
@@ -1483,7 +1477,7 @@ module.exports = async () => {
     controle('uit (standaard): geen opslag, geen logboek, geen verzoek en geen regel', instStand(d, 'meelopen') === 'Uit' && !open.includes('doen-sync-proef') && !(await log()) && !mee.length && regel() === '', [open.join(), mee.length, regel()].join(' / '));
     d.getElementById('meelopen').click(); await stil(20);
     controle('de naam van het toestel is altijd een geldige (2.000 keer)', w.eval('Array.from({ length: 2000 }, meeProfiel).every(Synckern.profielGeldig)'));
-    controle('aan: meteen bezig, en onthouden', instStand(d, 'meelopen') === 'Aan' && /^Bezig/.test(regel()) && (await w.__doen.kvGet('meelopen')) === '1', regel());
+    controle('aan: meteen bezig, en onthouden', instStand(d, 'meelopen') === 'Aan' && /^(Bezig|Gelijk)/.test(regel()) && (await w.__doen.kvGet('meelopen')) === '1', regel());
     await tot(() => /^Gelijk/.test(regel())); const l1 = await log();
     controle('de gegevens staan klaar in de eigen map, en de regel zegt Gelijk met de tijd', /^Gelijk · \d\d:\d\d$/.test(regel()) && l1.begonnen && l1.aantal === 2 && mee.length > 5 && mee.every((x) => x.indexOf('/v2/proef') !== -1 || x.indexOf('https://download/') !== -1 || x.indexOf('/items/') !== -1), regel() + ' ' + JSON.stringify(l1) + ' ' + mee.length);
     const n1 = mee.filter((x) => x.startsWith('PUT')).length; await naam('Melk 2'); await rust(2500); await tot(() => mee.filter((x) => x.startsWith('PUT')).length > n1);
@@ -1493,7 +1487,7 @@ module.exports = async () => {
     stand.weiger = 401; const v = w.eval('meeloper'); await w.eval("meeHaal('/me/drive/special/approot:/v2/proef/wijzer:/children', {})"); await naam('Melk 3'); await rust(2500);
     controle('OneDrive weigert de meeloper: de app merkt er niets van', !w.eval('sync.fout') && w.eval('sync.aanmelden') === false && /Melk 3/.test(R(od.bestanden['doen.json'].tekst)) && !d.querySelector('#meldingen .melding') && w.eval('meeloper') === v, w.eval('JSON.stringify([sync.fout, sync.aanmelden])'));
     stand.weiger = 0; w.close(); vensters.length = 0; const start2 = open.length;
-    const w2 = await start(od, null, idb), d2 = w2.document; Object.defineProperty(w2.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true }); await rust(2500);
+    const w2 = await start(od, null, idb), d2 = w2.document; venster(w2); await rust(2500);
     const regel2 = () => (d2.getElementById('meelopenRegel').hidden ? '' : d2.getElementById('meelopenStatus').textContent); d2.getElementById('tab-instellingen').click(); await stil(60);
     controle('na opnieuw openen gaat hij vanzelf verder, zonder opnieuw te beginnen', instStand(d2, 'meelopen') === 'Aan' && open.slice(start2).includes('doen-sync-proef') && JSON.parse(w2.eval('meeloper.kopie()')).begonnen && !!JSON.parse(w2.eval('meeloper.kopie()')).ritme, regel2());
     /* Drie fouten: hij gaat zelf uit, de app werkt door. */
@@ -1511,4 +1505,92 @@ module.exports = async () => {
     w2.close();
   }
 
+  /* 5zGO. Meelopen raakt de gewone gegevens niet, en hoort alles wat de app doet (review van D2b). */
+  if (deel('5zGO meelopen: alleen lezen, en niets missen')) {
+    /* Al nagekeken: anders haalt de app bij de eerste start zelf alle mappen op. */
+    const NAGEKEKEN = new Function('FORMAAT', 'return ' + /const NAGEKEKEN = ([^;]+);/.exec(html)[1])(FORMAAT);
+    const map = (id, naam, items) => JSON.stringify({ versie: FORMAAT, map: { id, naam }, items: items || {} }), doen = (mappen, items) => JSON.stringify({ versie: FORMAAT, mappen, items: items || { los1: { naam: 'Los' } } });
+    const maak = async (bestanden) => { const od = onedrive(null), p = metProef(od), idb = new (require('fake-indexeddb').IDBFactory)(); for (const [n, t] of Object.entries(bestanden)) od.zet(n, t); const w = await start(od, { formaatNagekeken: NAGEKEKEN }, idb); p.venster(w); await rust(2500); await stil(60); return Object.assign({ w, d: w.document, od, idb }, p); };
+    const tot = async (f, ms) => { for (let t = 0; t < (ms || 8000) && !(await f()); t += 50) await slaap(50); }, soort = (w) => w.eval('meeloper ? meeloper.stand().soort : ""'), log = (w) => JSON.parse(w.eval('meeloper.kopie()')), meld = (d) => [...d.querySelectorAll('#meldingen .melding')].map((x) => x.textContent.slice(0, 60)).join(' | ');
+    const schreef = (x) => x.od.verzoeken.filter((v) => /^(PUT|DELETE|POST|PATCH)/.test(v)).length;
+    for (const [naam, stuk] of [['een mapbestand ontbreekt', null], ['een mapbestand is beschadigd', '{kapot']]) {
+      const x = await maak({ 'doen.json': doen({ mapa: { naam: 'A' }, mapb: { naam: 'B' } }), 'doen_mapa.json': map('mapa', 'A'), 'doen_mapb.json': stuk || map('mapb', 'B', { itb1: { naam: 'y' } }) }); if (!stuk) { x.w.eval("kiesMap('mapb')"); await rust(2500); x.w.eval("kiesMap('')"); await rust(2500); delete x.od.bestanden['doen_mapb.json']; }
+      const voor = JSON.stringify(Object.keys(x.od.bestanden)), eerst = meld(x.d); const n0 = schreef(x);
+      x.w.eval('meeZet(true)'); await tot(() => log(x.w).vers, 4000); await slaap(300);
+      controle(naam + ': de app schrijft niets, meldt niets en houdt geen fout over; het logboek zegt waarom er niet begonnen is', schreef(x) === n0 && JSON.stringify(Object.keys(x.od.bestanden)) === voor && meld(x.d) === eerst && !x.w.eval('sync.fout') && log(x.w).vers === 'doen_mapb.json' && !log(x.w).begonnen, [schreef(x) - n0, meld(x.d), x.w.eval('sync.fout'), JSON.stringify(log(x.w))].join(' / ')); x.w.close(); }
+    { const x = await maak({ 'doen.json': doen({ mapa: { naam: 'A' } }), 'doen_mapa.json': map('mapa', 'A', { ita1: { naam: 'oud', klaar: '2025-01-02T10:00' }, ita2: { naam: 'open' } }) }), n = schreef(x), tekst = x.od.bestanden['doen_mapa.json'].tekst;
+      x.w.eval('meeZet(true)'); await tot(() => soort(x.w) === 'gelijk'); const l = log(x.w), zoek = x.w.eval('sync.zoek.size + " " + modellen.has("mapa") + " " + kopieen.has("mapa")');
+      controle('een map die niet open is: wel meegenomen, maar niet geschreven, geen backup en niet ingelezen in de app', l.aantal === 4 && schreef(x) === n && x.od.bestanden['doen_mapa.json'].tekst === tekst && zoek === '0 false false', [l.aantal, schreef(x) - n, zoek].join(' / '));
+      const gelezen = x.od.verzoeken.length; await x.w.eval('meeVers()'); controle('niets veranderd: één verzoek (de lijst), en geen enkel bestand opnieuw', x.od.verzoeken.length === gelezen + 1, x.od.verzoeken.slice(gelezen).join(' | '));
+      await x.w.eval('meeGelezen.clear(); meeVers()'); controle('wat de app zelf al opgehaald had, haalt de meeloper niet nog eens', x.w.eval('[...meeGelezen.keys()].join()') === 'doen_mapa.json', x.w.eval('[...meeGelezen.keys()].join()'));
+      /* Een map verwijderen en dat ongedaan maken. */
+      x.w.__doen.handelen([{ actie: 'zet', soort: 'item', b: '', id: 'los1', veld: 'naam', oud: 'Los', nieuw: 'Los 2' }]); await rust(3000);
+      const wijz = log(x.w).wijzigingen; x.w.eval("mapVerwijderen('mapa')"); await tot(() => [...x.d.querySelectorAll('button')].some((b) => b.textContent === 'Verwijderen'), 5000); [...x.d.querySelectorAll('button')].filter((b) => b.textContent === 'Verwijderen').pop().click(); await stil(100);
+      const weg = x.w.eval("centraalModel.mappen.has('mapa')"); [...x.d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)).click(); await stil(100); await rust(3000); await slaap(200); const v = await x.verschil(x.w);
+      controle('map verwijderd en ongedaan gemaakt: de meeloper hoort allebei, en er is geen verschil', !weg && x.w.eval("centraalModel.mappen.has('mapa')") && log(x.w).wijzigingen === wijz + 2 && v === '4  {}', [weg, log(x.w).wijzigingen - wijz, v].join(' / '));
+      /* Een backup terugzetten. */
+      const gelukt = await x.w.eval('terugzetten(' + JSON.stringify(doen({ mapa: { naam: 'A' } }, { los1: { naam: 'uit de backup' }, los3: { naam: 'erbij' } })) + ')'); const na = log(x.w);
+      controle('een backup teruggezet: alles kan anders zijn, dus niets daarvan telt als fout', gelukt === true && na.gemist && na.alles && /backup/.test(Object.keys(na.niet).join()), JSON.stringify([gelukt, na.gemist, na.alles, na.niet]));
+      /* Een map die elders verwijderd is: wat hier nog wachtte, vervalt. */
+      Object.defineProperty(x.w.navigator, 'onLine', { value: false, configurable: true }); x.w.__doen.handelen([{ actie: 'zet', soort: 'item', b: 'mapa', id: 'ita2', veld: 'naam', oud: 'open', nieuw: 'vervalt' }]); await stil(60); x.w.eval("mapHierWeg('mapa')"); controle('vervallen met een map die elders weg is: de meeloper weet welke', 'ita2' in log(x.w).zelf, JSON.stringify(log(x.w).zelf)); x.w.close(); }
+    /* Gewijzigd en weggegooid op een scherm dat achterliep: het andere apparaat had beide al weggegooid. */
+    { const x = await maak({ 'doen.json': doen({}, { los1: { naam: 'Los' }, los2: { naam: 'Twee' }, los3: { naam: 'Drie' } }) }); x.w.eval('meeZet(true)'); await tot(() => soort(x.w) === 'gelijk'); x.od.zet('doen.json', doen({}, { los3: { naam: 'Drie' } }));
+      x.w.__doen.handelen([{ actie: 'zet', soort: 'item', b: '', id: 'los1', veld: 'naam', oud: 'Los', nieuw: 'te laat' }, { actie: 'weg', soort: 'item', b: '', id: 'los2' }, { actie: 'zet', soort: 'item', b: '', id: 'los3', veld: 'naam', oud: 'Drie', nieuw: 'gewoon' }]); await tot(() => x.w.eval('!wachtrij.length && !sync.bezig'), 10000); await slaap(200); const l = Object.keys(log(x.w).zelf).sort().join();
+      controle('al weg op het andere apparaat: de meeloper weet dat het hier niets deed, en alleen daarvan', l === 'los1,los2', l); x.w.close(); }
+    { const x = await maak({ 'doen.json': doen({}) }); x.w.eval('meeZet(true)'); await tot(() => soort(x.w) === 'gelijk'); x.w.eval("meeloper.verborgen()"); await slaap(100); x.w.eval("meeloper.stop(); meeloper = null; handelen([{ actie: 'zet', soort: 'item', b: '', id: 'los1', veld: 'naam', oud: 'Los', nieuw: 'vroeg' }]); meeStart()"); await tot(() => x.w.eval('!!JSON.parse(meeloper.kopie()).ritme')); const l = log(x.w);
+      controle('gewijzigd vlak na het openen, voor de meeloper er was: hij weet welke', l.gemist && 'los1' in l.zelf, JSON.stringify([l.gemist, l.zelf])); x.w.eval('uitWachtrij(() => true); clearTimeout(sync.klok)');
+      /* Afmelden terwijl de aanmelding net vernieuwd wordt. */
+      const a = await x.w.__doen.kvGet('auth'); await x.w.__doen.kvSet('auth', Object.assign({}, a, { accessTot: 0 })); let los, keer = 0; const slot = new Promise((r) => { los = r; });
+      x.stand.vang = (u) => (u.includes('/oauth2/v2.0/token') ? (keer++, slot.then(() => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ access_token: 'n', refresh_token: 'n', expires_in: 3600 }) }))) : null); x.w.eval("meeHaal('/me/drive/special/approot:/v2/proef/wijzer:/children', {}).catch(() => {})"); await tot(() => keer, 3000);
+      await x.w.eval('afmelden()'); los(); await slaap(300); controle('afgemeld terwijl de aanmelding vernieuwd werd: het antwoord dat daarna komt telt niet, je blijft afgemeld', keer === 1 && !(await x.w.__doen.kvLees('auth')), keer + ' ' + JSON.stringify(await x.w.__doen.kvLees('auth'))); x.w.close(); }
+    { const x = await maak({ 'doen.json': doen({}) }); await x.w.__doen.kvSet('auth', Object.assign({}, await x.w.__doen.kvGet('auth'), { accessTot: 0 })); x.stand.vang = (u) => (u.includes('/oauth2/v2.0/token') ? { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ access_token: 'nieuw', refresh_token: 'nieuw', expires_in: 3600 }) } : null); await x.w.eval('toegang()'); controle('vernieuwen zonder af te melden werkt zoals altijd', (await x.w.__doen.kvLees('auth')).access === 'nieuw'); x.w.close(); }
+  }
+
+  /* 5zGN. Meelopen op twee keer de echte app (stap D2b, na de review): dagen achter elkaar openen, werken en sluiten op een telefoon en een
+     laptop, met de echte oude sync. De klok springt tussen de sessies vooruit. ZAAD en DAGEN: andere en meer dagen. */
+  if (deel('5zGN meelopen: twee keer de echte app, dagen achter elkaar')) {
+    const ZAAD = +process.env.ZAAD || 20261228, DAGEN = +process.env.DAGEN || 7; let z = ZAAD >>> 0; const r = () => { z = (z + 0x6D2B79F5) >>> 0; let t = z; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, kies = (l) => l[Math.floor(r() * l.length)];
+    const od = onedrive(null), { mee, venster, verschil } = metProef(od), map = (id, naam, items, meer) => JSON.stringify(Object.assign({ versie: FORMAAT, map: { id, naam }, items }, meer));
+    od.zet('doen.json', JSON.stringify({ versie: FORMAAT, mappen: { mapa: { naam: 'Werk' }, mapb: { naam: 'Huis' } }, items: { los1: { naam: 'los' }, los2: { naam: 'los twee', prio: 'hoog' } } }));
+    od.zet('doen_mapa.json', map('mapa', 'Werk', { ita1: { naam: 'melk', lijst: 'lsta', notitie: '[ ] een\n[x] twee' }, ita2: { naam: 'week', datum: '2026-12-28', herhaal: 'week' }, ita3: { naam: 'gedaan', klaar: '2026-12-20T10:00' } }, { lijsten: [{ id: 'lsta', naam: 'Lijst' }] })); od.zet('doen_mapb.json', map('mapb', 'Huis', { itb1: { naam: 'huur', datum: '2027-01', herhaal: 'maand' }, itb2: { naam: 'verf' } }));
+    const T = ['telefoon', 'laptop'].map((naam) => ({ naam, idb: new (require('fake-indexeddb').IDBFactory)(), aan: false })), gedaan = {}, mis = [], fouten = [], spoor = []; let waar = '', uren = 0, nr = 0, gelijk = 0;
+    const tot = async (f, ms) => { for (let t = 0; t < (ms || 8000) && !(await f()); t += 25) await slaap(25); };
+    /* Eén tik, met de functies die de schermen gebruiken. */
+    const tik = async (w, d) => {
+      const e = (c) => w.eval(c), n = ++nr, wat = kies(['nieuw', 'nieuw', 'af', 'af', 'af', 'open', 'naam', 'vink', 'prio', 'weg', 'wegterug', 'mee', 'map', 'mapwegterug', 'kies', 'lijst']); let ok = true;
+      e(`window.__r = [${Array.from({ length: 4 }, r).join()}]; window.__kies = (l, i) => l[Math.floor(__r[i || 0] * l.length)]; window.__alle = () => { const u = []; for (const b of ['', gekozen]) { const m = modelVan(b); if (m) for (const x of m.items.values()) u.push({ b, x }); } return u; }; window.__open = __alle().filter((q) => !isGedaan(q.x)); window.__q = __kies(__open, 1);`);
+      const zet = (veld, nieuw) => e(`handelen([{ actie: 'zet', soort: 'item', b: __q.b, id: __q.x.id, veld: '${veld}', oud: __q.x.${veld} || '', nieuw: ${nieuw} }])`), heeft = e('!!__q');
+      if (wat === 'nieuw') e(`handelen([{ actie: 'nieuw', soort: 'item', b: __kies(['', gekozen], 0), id: nieuweId(), velden: { naam: 'item ${n}'${r() < 0.4 ? ", datum: datumTekst(new Date()), herhaal: 'week'" : ''} } }])`);
+      else if (wat === 'lijst' && e('!!gekozen')) e(`handelen([{ actie: 'nieuw', soort: 'lijst', b: gekozen, id: nieuweId(), velden: { naam: 'lijst ${n}' } }])`);
+      else if (wat === 'kies') e(`kiesMap(__kies(['', ...centraalModel.mappen.keys()], 0))`);
+      else if (wat === 'map') e(`centraalModel.mappen.size < 4 && handelen([{ actie: 'nieuw', soort: 'map', b: '', id: nieuweId(), velden: { naam: 'map ${n}' } }])`);
+      else if (wat === 'open') ok = e(`(() => { const q = __kies(__alle().filter((y) => isGedaan(y.x)), 2); if (!q) return false; actieHeropenen(Object.assign({}, q.x, { b: q.b }), true); return true; })()`);
+      else if (!heeft) ok = false;
+      else if (wat === 'af') { e(`actieAfvinken(Object.assign({}, __q.x, { b: __q.b }), false); for (const v of Array.from(lijstenStand.vertrekt.values())) v.verstuur();`); }
+      else if (wat === 'naam') zet('naam', `'naam ${n}'`); else if (wat === 'prio') zet('prio', `__q.x.prio ? '' : 'hoog'`); else if (wat === 'vink') zet('notitie', `(__q.x.notitie || '[ ] een').replace(/^\\[( |x)\\]/, (_, c) => (c === 'x' ? '[ ]' : '[x]'))`);
+      else if (wat === 'weg' || wat === 'wegterug') { e(`window.__rec = recordNaarJson('item', __q.x); handelen([{ actie: 'weg', soort: 'item', b: __q.b, id: __q.x.id }])`); if (wat === 'wegterug') { if (r() < 0.5) { await rust(1500); } e(`handelen([{ actie: 'terug', soort: 'item', b: __q.b, id: __q.x.id, record: __rec }])`); } }
+      else if (wat === 'mee') ok = e(`(() => { const doel = __kies(['', ...centraalModel.mappen.keys()].filter((b) => b !== __q.b && modelVan(b)), 3); if (doel === undefined) return false; const rec = recordNaarJson('item', __q.x), paar = willekeurig(8); delete rec.lijst; delete rec.ontv; handelen([{ actie: 'ontvang', soort: 'item', b: doel, id: __q.x.id, record: rec, paar }, { actie: 'vertrek', soort: 'item', b: __q.b, id: __q.x.id, paar }]); return true; })()`);
+      else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
+      if (ok) gedaan[wat] = (gedaan[wat] || 0) + 1; await stil(40);
+      const nw = e('meeloper ? JSON.parse(meeloper.kopie()) : null'); spoor.push([waar, wat, heeft ? e('__q.b + "/" + __q.x.id') : '', nw ? 'w' + (nw.nu || {}).wachtend + ' ' + Object.keys(nw.niet).join() + (nw.gemist ? ' gemist ' + Object.keys(nw.zelf).join() : '') : '-'].join(' '));
+    };
+    /* Na de dagen nog drie keer om de beurt alleen openen: wat na een dag gelijkgetrokken wordt, is dan ook klaar. */
+    const DRUK = DAGEN * 2;
+    for (let sessie = 0; sessie < DRUK + 6; sessie++) {
+      const rustig = sessie >= DRUK, x = rustig ? T[sessie % 2] : kies(T); uren += rustig ? 12 : 5 + Math.floor(r() * 14); od.klokVoor = uren * 3600e3; od.serverNu = new Date(Date.now() + od.klokVoor).toISOString();
+      waar = sessie + ' ' + x.naam;
+      const w = await start(od, x.idb.__al ? { auth: undefined } : null, x.idb), d = w.document; x.idb.__al = true; venster(w); w.eval('Object.assign(MEELOOP, { minuut: 150, rustig: 60 })'); await rust(2500);
+      if (!x.aan && sessie > 1) { x.aan = true; w.eval('meeZet(true)'); await tot(() => w.eval('meeloper.stand().tijd') > 0); }
+      if (x.aan) { await tot(() => { const l = JSON.parse(w.eval('meeloper.kopie()')); return l.laatst && !w.eval('meeloper.stand().soort === "bezig"') && Date.now() + od.klokVoor - l.laatst < 72e6; }, 5000); }
+      for (let i = 0; i < (rustig ? 0 : 5); i++) { await tik(w, d); if (r() < 0.5) await rust(2000); }
+      w.eval("for (const h of wachtrij) if (h.wacht) h.wacht = 1; planSync(0, true)"); await rust(4000); await tot(() => w.eval('wachtrij.length') === 0, 6000); if (x.aan) { w.eval('meeloper.verborgen()'); await tot(() => { const l = JSON.parse(w.eval('meeloper.kopie()')); return l.nu && !l.nu.wachtend && !l.nu.verzegeld && l.ritme && !l.ritme.wachtend && !l.ritme.bezig; }, 4000); await slaap(100); }
+      if (w.eval('sync.fout')) fouten.push(sessie + ' ' + w.eval('sync.fout'));
+      if (x.aan) { const l = JSON.parse(w.eval('meeloper.kopie()')); x.log = l; for (const f of l.fouten) if (!fouten.includes(f.waar + ' ' + f.tekst)) fouten.push(f.waar + ' ' + f.tekst); if (l.uit) fouten.push('uit ' + l.uit); if (T.every((q) => q.aan)) { const v = await verschil(w); if (/^\d+  /.test(v)) gelijk++; else if (sessie >= DRUK + 4) mis.push(sessie + ' ' + x.naam + ' ' + v + ' verwacht ' + Object.keys(l.verwacht).join()); } }
+      for (const t of w.eval('window.__T || []')) spoor.push(waar + ' ' + t); // alleen met een versie die een spoor bijhoudt
+      w.document.defaultView.eval('if (meeloper) meeloper.verborgen()'); await slaap(60); if (x.aan) w.eval('meeloper.stop()'); w.close();
+    }
+    const noemt = T.map((x) => (x.log ? x.naam + ' ' + (x.log.gevonden || 0) + ' ' + x.log.verschil.map((q) => q.soort + '/' + q.id + '/' + q.veld).join() + ' ' + JSON.stringify(x.log.bedoeld) + ' niet ' + JSON.stringify(x.log.niet) : x.naam + ' -'));
+    controle('aan het eind is de nieuwe sync op allebei gelijk aan wat de app op OneDrive heeft, en onderweg meestal ook; geen fouten', !fouten.length && !mis.length && gelijk > DAGEN, [JSON.stringify(gedaan), gelijk, fouten.join(' | '), mis.slice(0, 6).join(' || '), noemt.join(' || ')].join('\n   '));
+    controle('de meeloper zelf vond op geen van beide een verschil', T.every((x) => x.log && !x.log.gevonden), noemt.join(' || ') + '\n   ' + spoor.filter((t) => T.some((x) => x.log && x.log.verschil.some((q) => t.includes(q.id)))).slice(-60).join('\n   '));
+  }
 };

@@ -158,7 +158,7 @@ function onedrive(begintekst) {
       for (const n of Object.keys(od.bestanden)) {
         if (n.indexOf(pre) !== 0) continue;
         const rest = n.slice(pre.length);
-        if (rest.indexOf('/') === -1) uit.push({ id: od.bestanden[n].id, name: rest, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd });
+        if (rest.indexOf('/') === -1) uit.push({ id: od.bestanden[n].id, name: rest, eTag: od.bestanden[n].eTag, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd });
       }
       if (!pad) for (const mp of od.mappen) if (mp.indexOf('/') === -1) uit.push({ id: 'map-' + mp, name: mp, folder: { childCount: 1 } });
       return uit;
@@ -348,5 +348,23 @@ async function instOpties(w, id) {
   const d = w.document; d.getElementById(id).click(); await new Promise((r) => setTimeout(r, 30));
   const n = [...d.querySelectorAll('#keuze .optie')].map((b) => b.querySelector('.nm').textContent + (b.getAttribute('aria-current') === 'true' ? '*' : '')).join(); w.eval('sluitKeuze()'); return n;
 }
-module.exports = { instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+/* Meelopen in de echte app: alles in de map van de nieuwe sync gaat naar de nagebootste OneDrive daarvan (nep-drive.cjs), de rest naar od.
+   mee: die verzoeken; stand.weiger: een status waarmee ze geweigerd worden; venster(w): de hash die jsdom mist. */
+function metProef(od) {
+  const G = 'https://graph.microsoft.com/v1.0', nep = require('./nep-drive.cjs')(Date.now(), 'proef'), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
+  od.fetch = async (u, i) => {
+    u = String(u); const vast = stand.vang && stand.vang(u, i); if (vast) return vast;
+    const eigen = u.indexOf('/v2/proef') !== -1 || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
+    if (!eigen) return echt(u, i);
+    nep.nu = Date.now() + (od.klokVoor || 0); mee.push(((i && i.method) || 'GET') + ' ' + u);
+    if (stand.weiger) return { ok: false, status: stand.weiger, headers: { get: () => null }, json: async () => ({}), text: async () => '' };
+    return u.startsWith('https://download/') ? nep.download(u) : nep.haal(u.slice(G.length), i);
+  };
+  const venster = (w) => Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true });
+  /* Wat er verschilt tussen de app (wat er op OneDrive staat) en de nieuwe sync: de tekst van elk verschil, bedoelde met hun soort. */
+  const verschil = async (w) => { await w.eval(`(async () => { const oud = await meeVers(); if (typeof oud === 'string') { window.__v = oud; return; } const t = Synctoestel.toestelLaad(await schilMaak(MEE_OPSLAG).schilLees(), { profiel: 'aaaaaaaa', lezen: true }).toestel, b = Synctoestel.toestelBeeld(t);
+    const u = Meeloop.vergelijk({ oud, stand: b.stand, laag: b.laag, moment: tijdstipTekst(new Date()), tijd: Date.now(), alles: true }); window.__v = u.aantal + ' ' + u.verschil.map((d) => d.soort + '/' + d.id + '/' + d.veld).join() + ' ' + JSON.stringify(u.bedoeld); })()`); return w.eval('window.__v'); };
+  return { nep, mee, stand, venster, verschil };
+}
+module.exports = { metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };
