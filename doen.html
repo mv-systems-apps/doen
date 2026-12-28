@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Gn+l7gf3K/PqDEPfURvau6m4/3RpWcuTPcPSk1yT0+E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-m/oTDeCqBuBPacA0Fr98A48jyQei0m0oWIqXlFiuRYM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1098,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296C-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296C-00B</div>
   </section>
 </main>
 
@@ -6814,7 +6814,7 @@ function vertNagaan({ vertaald, stand, laag, naar, oud }) {
     const ontbreekt = h.actie === 'nieuw' && VERT_SK.idGeldig(h.id) && !VERT_SK.isVolledig(VERT_SK.recordVan(stand, laag, h.id));
     if (ontbreekt) mis.push({ soort: h.soort, id: h.id, veld: 'nieuw' });
     if (!r) continue;
-    if (h.actie === 'weg') mis.push({ soort: h.soort, id: r.id, veld: 'weg' });
+    if (h.actie === 'weg' && h.blijft === undefined) mis.push({ soort: h.soort, id: r.id, veld: 'weg' });
     const velden = h.actie === 'nieuw' ? h.velden || {} : h.actie === 'zet' ? { [h.veld]: h.nieuw || '' } : {};
     for (const veld of Object.keys(velden)) {
       if (VERT_VERVALLEN.indexOf(veld) !== -1 || ['fav', 'van', 'map', 'herhaalde'].indexOf(veld) !== -1 || (veld === 'vast' && h.soort === 'map')) continue;
@@ -6932,6 +6932,7 @@ function vertaal(keuze) {
     }
     return hierGekoppeld.has(id) || gekoppeldIn.get(b).has(id);
   };
+  const plekBij = (h) => lijstVan(h.blijft, (oudRecord('item', h.blijft, h.id) || {}).lijst);
   /* Verplaatsen (BZ7): de nieuwe plek, en wat er anders is dan het scherm toonde. */
   const verplaats = ({ ontvang: h, vertrek }) => {
     const regel = h.soort === 'archief', b = vertrek.b || '';
@@ -6954,7 +6955,8 @@ function vertaal(keuze) {
     if (h.actie === 'archief') { if (er) zetVeld(h, r, 'weg', ''); else nieuw(h, eigenNaam('archief', b, h.id), h); return; }
     if (!er) { meld(h, 'geen-record'); return; }
     if (h.actie === 'weg') { if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment); return; }
-    bewerk(r, Object.keys(VERT_REGEL).filter((veld) => h[VERT_REGEL[veld]] !== undefined)
+    /* Het soort wijzigt nooit; wat op een handeling is de naam van de regel, voor meldingen. */
+    bewerk(r, Object.keys(VERT_REGEL).filter((veld) => veld !== 'soort' && h[VERT_REGEL[veld]] !== undefined)
       .map((veld) => ({ actie: 'zet', soort: 'item', b, id: h.id, veld, oud: o[VERT_REGEL[veld]] || '', nieuw: h[VERT_REGEL[veld]] })));
   };
   /* Een record terug (BY7, BZ5). */
@@ -6995,6 +6997,8 @@ function vertaal(keuze) {
     if (['nieuw', 'zet', 'weg', 'terug'].indexOf(h.actie) === -1 || ['map', 'lijst', 'item'].indexOf(h.soort) === -1) { meld(h, 'onbekend'); continue; }
     if (h.actie === 'terug') { recordTerug(h); continue; }
     const id = kenmerk(h.soort, h.b || '', h.id), r = record(id), er = VERT_SK.isVolledig(r);
+    /* Alleen een dubbel exemplaar weg (BY12): hier is er maar één, en dat hoort in de map waar het blijft. */
+    if (h.blijft !== undefined && er) { zetVeld(h, r, 'lijst', plekBij(h)); continue; }
     if (h.actie === 'nieuw') { if (!er) nieuw(h, id, h.velden); continue; }
     if (!er) { meld(h, 'geen-record'); continue; }
     if (!VERT_SK.isLevend(r)) verwacht.add(id);
@@ -7018,7 +7022,7 @@ return Object.freeze({ vertaal, wijzer: vertWijzer, nagaan: vertNagaan });
    Toestand: geen; wat de vorige keer gezien is, geeft de aanroeper mee.
    Tests: meeloop-tests.cjs. */
 const Meeloop = (() => {
-const MEE_SK = Synckern, MEE_VINKEN = 999, MEE_LOS = 7 * 864e5;
+const MEE_SK = Synckern, MEE_VINKEN = 999, MEE_LOS = 21 * 864e5;
 /* Waar een veld van de schermen in de sync onder staat, als dat anders heet; de link en de notitie hebben een eigen weg. */
 const MEE_VELD = { soort: ['aard'], op: ['gemaakt'], fav: ['fav', 'volgorde'] };
 /* De velden die bij een record dat terugkomt allemaal gelijkgetrokken worden. */
@@ -7123,8 +7127,8 @@ function meeVergelijk(keuze) {
     if (keren.has(keer)) { tweemaal.add(keer); tweemaal.add(r.van); } else keren.add(keer);
   }
   /* Een keer die weer open ging (BZ4): hier is die keer weggegooid en is er een losse actie met dezelfde naam en datum; in de oude ging de
-     herhalende terug. Alles van die herhalende (zijn datum en vinkje, en zijn andere keren) kan daarna anders lopen, ook na opnieuw afronden. Een
-     week lang: daarna is het allang gelijkgetrokken, en zou het een echte fout verbergen. */
+     herhalende terug. Alles van die herhalende (zijn datum en vinkje, en zijn andere keren) kan daarna anders lopen, ook na opnieuw afronden. Drie
+     weken lang (een apparaat kan een tijd dicht zijn): daarna is het allang gelijkgetrokken, en zou het een echte fout verbergen. */
   const losBij = new Set(), losse = new Set(), losVanaf = datumTekst(new Date(tijd - MEE_LOS));
   if (rij.length) for (const [id, r] of MEE_SK.momentopname(stand, laag)) {
     if (!w(id, 'van') || !MEE_SK.isAfgerond(r) || w(id, 'weg').slice(0, 10) < losVanaf) continue; // ook wat niet weg is
@@ -10191,7 +10195,7 @@ function dubbelRechtzetten(dubbel) {
   const nog = dubbel.filter((d) => { const m = modelVan(d.b), n = modelVan(d.naar); return m && n && m.items.has(d.id) && n.items.has(d.id); });
   if (!nog.length) return;
   logboek(nog.map((d) => modelVan(d.b).items.get(d.id).naam + ': stond in ' + bestandsnaam(d.b) + ' en ' + bestandsnaam(d.naar) + '; weg uit ' + bestandsnaam(d.b)));
-  handelen(nog.map((d) => ({ actie: 'weg', soort: 'item', b: d.b, id: d.id })));
+  handelen(nog.map((d) => ({ actie: 'weg', soort: 'item', b: d.b, id: d.id, blijft: d.naar }))); // blijft: in welke map hij blijft staan
 }
 /* Het model van één mapbestand: kopie plus de wachtrij voor dat bestand (zelfde regels als doen.json). */
 /* Alleen opnieuw inlezen wat veranderde: per map het model bewaren zolang de kopie (hetzelfde
@@ -19861,9 +19865,12 @@ function meeloperMaak(omgeving) {
     bewaarStil();
     teken();
   }
+  /* Wat kort geleden al genoteerd is, is hetzelfde verschil: niet nog eens tellen. */
   const noteer = (rij) => {
-    m.log.verschil = m.log.verschil.concat(rij.map((d) => ({ t: o.nu(), soort: d.soort, id: d.id, veld: d.veld }))).slice(-MEELOOP.bewaarVerschil);
-    m.log.gevonden = (m.log.gevonden || 0) + rij.length;
+    const nu = o.nu(), al = new Set(m.log.verschil.filter((d) => d.t > nu - MEELOOP.verwacht).map((d) => d.id + ' ' + d.veld));
+    const erbij = rij.filter((d) => !al.has(d.id + ' ' + d.veld));
+    m.log.verschil = m.log.verschil.concat(erbij.map((d) => ({ t: nu, soort: d.soort, id: d.id, veld: d.veld }))).slice(-MEELOOP.bewaarVerschil);
+    m.log.gevonden = (m.log.gevonden || 0) + erbij.length;
   };
   /* Deze wijzigingen kreeg de nieuwe sync niet: onthouden welke, om ze zo gelijk te trekken. Meteen bewaren, anders is dat vergeten als de
      app afgebroken wordt; niet als een ander venster de baas is, want dan is het logboek van dat venster. */
@@ -20069,6 +20076,8 @@ function meeloperMaak(omgeving) {
     const l = m.log;
     if (!l) return { soort: '', aantal: 0, tijd: 0 };
     if (l.uit) return { soort: 'uit', aantal: 0, tijd: l.uitTijd || 0 };
+    /* Het begin lukt al een dag niet: dan is Bezig niet waar. */
+    if (!l.laatst && l.sinds && o.nu() - l.sinds > MEELOOP.lang) return { soort: 'anders', aantal: 0, tijd: 0 };
     if (!l.laatst || m.bezig) return { soort: 'bezig', aantal: 0, tijd: 0 };
     /* Lang niet kunnen vergelijken terwijl de app open was, of lang niet kunnen versturen: dan is Gelijk niet waar. */
     const nu = o.nu(), wacht = m.aan && m.venster && toestel() ? ST.toestelStaat(toestel()).wachtSinds : 0;
@@ -20097,9 +20106,9 @@ async function meeLijst() {
   const uit = new Map();
   let adres = '/me/drive/special/approot/children?$select=id,name,eTag,size&$top=999';
   for (let pagina = 0; adres; pagina++) {
-    const res = await meeHaal(adres);
+    const res = await meeNet(() => meeHaal(adres));
     if (!res.ok || pagina >= 20) return null;
-    const j = await res.json(), verder = j['@odata.nextLink'];
+    const j = await meeNet(() => res.json()), verder = j['@odata.nextLink'];
     for (const x of j.value || []) uit.set(x.name, x);
     if (verder !== undefined && !(typeof verder === 'string' && verder.indexOf(GRAPH + '/') === 0)) return null;
     adres = verder || '';
@@ -20111,11 +20120,11 @@ async function meeBestand(lijst, b) {
   if (!x || !x.eTag || +x.size > MAX_BESTAND) return null;
   if (k && k.eTag === x.eTag) return k.tekst;
   if (eerder && eerder.eTag === x.eTag) return eerder.tekst;
-  const res = await meeHaal('/me/drive/items/' + x.id), adres = res.ok ? (await res.json())['@microsoft.graph.downloadUrl'] : '';
+  const res = await meeNet(() => meeHaal('/me/drive/items/' + x.id)), adres = res.ok ? (await meeNet(() => res.json()))['@microsoft.graph.downloadUrl'] : '';
   if (!adres) return null;
-  const inhoud = await metGrens(adres, { cache: 'no-store', mee: true }, +x.size || 0);
+  const inhoud = await meeNet(() => metGrens(adres, { cache: 'no-store', mee: true }, +x.size || 0));
   if (!inhoud.ok) return null;
-  const bytes = await OPSLAG.bytes(inhoud);
+  const bytes = await meeNet(() => OPSLAG.bytes(inhoud));
   if (!bytes) return null;
   const tekst = new TextDecoder().decode(bytes);
   meeGelezen.set(naam, { eTag: x.eTag, tekst });
@@ -20124,7 +20133,11 @@ async function meeBestand(lijst, b) {
 async function meeVers() {
   if (!meeOnline()) return 'geen verbinding';
   /* Een verzoek dat mislukt (zwak bereik) is geen fout van de meeloper: het telt niet voor de noodrem. De reden staat in het logboek. */
-  try { return await meeLezen(); } catch (e) { return 'lezen: ' + String((e && e.message) || e).slice(0, 120); }
+  try { return await meeLezen(); } catch (e) { if (e && e.meeNet) return e.message; throw e; }
+}
+/* Alles wat met het netwerk mis kan gaan, herkenbaar maken; een fout in de code zelf blijft een fout. */
+async function meeNet(f) {
+  try { return await f(); } catch (e) { throw Object.assign(new Error('lezen: ' + String((e && e.message) || e).slice(0, 120)), { meeNet: true }); }
 }
 async function meeLezen() {
   const lijst = await meeLijst();

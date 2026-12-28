@@ -68,7 +68,9 @@ function toestel(W, naam, meer, deel) {
     lees: async () => (schijf.log ? JSON.parse(schijf.log) : undefined), bewaar: async (l) => { x.bewaard++; schijf.log = JSON.stringify(l); }, uit: (w) => x.uit.push(w), meld: () => {} }, meer);
   x.maak = () => { x.m = K.meeloperMaak(x.omgeving); return x.m; };
   /* Een wijziging in de app, zoals handelen: eerst de meeloper, dan de app; stil: de meeloper hoort het niet. */
-  x.doe = (hs, stil) => { if (!stil && x.m) x.m.wijziging(hs); doeOud(x.w, hs); x.wacht = x.wacht.concat(hs); };
+  /* Net als handelen: elke handeling krijgt de naam van zijn record mee, een tijd en een kenmerk. */
+  const zoals = (h) => { const m = h.b ? x.w.mappen.get(h.b) : x.w.centraal, deel = m && { item: m.items, lijst: m.lijsten, map: m.mappen, archief: m.archief }[h.soort], r = deel && deel.get(h.id); return Object.assign({ fv: K0.FORMAAT }, r ? { wat: r.naam } : {}, h); };
+  x.doe = (hs0, stil) => { const hs = hs0.map(zoals); if (!stil && x.m) x.m.wijziging(hs); doeOud(x.w, hs); x.wacht = x.wacht.concat(hs); };
   x.logNu = () => JSON.parse(x.m.kopie());
   x.afvink = (b, id, kid) => { const m = b ? x.w.mappen.get(b) : x.w.centraal, r = m.items.get(id), t = x.omgeving.tijdstip(); return K0.bouwAfvinken(K0.actieVan(r, m), r, t, t.slice(0, 10), '', kid || '', false).map((h) => Object.assign({ b }, h)); };
   W.toestellen.push(x);

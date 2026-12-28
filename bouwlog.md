@@ -4207,3 +4207,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Het bijhouden hoe vaak hij achterliep op iets wat alleen dit apparaat wijzigde is vervangen door dat nakijken: het vindt de fout direct, en bij de eerste keer.
 - Met de toets op de echte app gevonden: verviel er iets op een losse actie (na terugtikken), dan herkende hij die niet onder zijn andere naam. Hersteld.
 - Tests: vertaal-tests.cjs nu 27, meeloper-tests.cjs nu 27; mutanten erbij, gedraaid en gevangen.
+
+## 18mq — D2b, meelopen: de laatste vijf punten van de review (28 dec; regeltabel 7.45, BY12, CB4, CC5, CC7, CC12)
+
+- Twee oudere fouten in het vertalen: bij het wijzigen van een regel in Archief werd zijn naam voor zijn soort aangezien; en stond een item in twee mappen, dan gooide de nieuwe sync het hele item weg in plaats van het
+  dubbele exemplaar. Voor het laatste geeft de app nu mee in welke map het item blijft; wat zij zelf doet is niet veranderd.
+- De testhulp liet weg wat de app op elke handeling zet (de naam van het record); daardoor bleef de eerste onopgemerkt. Dat zit er nu bij.
+- Klein: Bezig wordt Nog niet gelijk als het begin een dag niet lukt; een fout in de code zelf telt weer voor de noodrem; hetzelfde verschil telt één keer; na terugtikken geldt bedoeld drie weken (was een week).
+- Tests: meeloper-tests.cjs nu 30, DOM 5zGO nu 27; mutanten erbij, gedraaid en gevangen. De nieuwe toetsen falen op de vorige versie.
