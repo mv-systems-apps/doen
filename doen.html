@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-EKl8mu1e23/4IbeS09MI1cO/2ogUxr5NRY7Q1xoUcaA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ouwxVWxHTb+nf1lcKhoy7GVXRDv4l2TvkhFZgRxZP8I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296C-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296C-003</div>
   </section>
 </main>
 
@@ -6327,7 +6327,7 @@ return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevesti
    sync (regeltabel BW). Dezelfde invoer geeft altijd dezelfde uitkomst, op elk toestel en in elke tijdzone. De invoer wordt
    alleen gelezen. Wat niet past, staat in het verslag (waar en waarom, nooit de inhoud); er wordt niets stil weggelaten.
    Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. De app gebruikt dit nog niet.
-   Geeft: Overzet.overzet, Overzet.vergelijk, Overzet.recordVelden (ook voor Vertalen).
+   Geeft: Overzet.overzet, Overzet.vergelijk, Overzet.recordVelden en Overzet.herhaalt (voor Vertalen).
    Toestand: geen.
    Tests: overzet-tests.cjs (vaste gevallen per regel, willekeurige gegevens met een eigen narekening per veld, snelheid). */
 const Overzet = (() => {
@@ -6497,7 +6497,7 @@ function vergelijk(oud, nieuw, verslag) {
   }
   return { verschil, aantal: gezien.size };
 }
-return Object.freeze({ overzet, vergelijk, recordVelden });
+return Object.freeze({ overzet, vergelijk, recordVelden, herhaalt: overHerhaalt });
 })();
 /* == einde Overzetten == */
 /* == blok Teruglezen ==
@@ -6651,9 +6651,9 @@ return Object.freeze({ terugMaak, linkVeld });
 })();
 /* == einde Teruglezen == */
 /* == blok Vertalen ==
-   Doet: de handelingen die de schermen maken (nieuw, zet, weg, terug) omzetten naar handelingen van de nieuwe sync (regeltabel BY).
-   Afronden, verplaatsen en Archief komen nog; die staan zolang in niet. Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. De app
-   gebruikt dit nog niet.
+   Doet: de handelingen die de schermen maken omzetten naar handelingen van de nieuwe sync (regeltabel BY en BZ). Wat bij elkaar hoort
+   (een keer afronden, terugtikken, verplaatsen, een map verwijderen) herkent hij als één ding. Zuiver rekenwerk: geen netwerk, opslag,
+   klok of DOM. De app gebruikt dit nog niet.
    Geeft: Vertaal.vertaal.
    Toestand: geen.
    Tests: vertaal-tests.cjs (elke regel apart, en willekeurige handelingen in de oude en de nieuwe vorm naast elkaar). */
@@ -6661,9 +6661,10 @@ const Vertaal = (() => {
 const VERT_SK = Synckern, VERT_VINKEN = 999, VERT_LINK = 'link.oud1';
 /* De velden van de schermen die in de sync anders heten; de andere heten hetzelfde. */
 const VERT_NAAM = { soort: 'aard', op: 'gemaakt' };
-/* Handelingen en velden waarvoor de nieuwe sync niets hoeft te doen (BY8), en die van deel 2 (BY9). */
+/* Handelingen en velden waarvoor de nieuwe sync niets hoeft te doen (BY8). */
 const VERT_NIETS = ['volgorde', 'instelling', 'bestandWeg'], VERT_VERVALLEN = ['archief', 'ontv', 'gew', 'opu'];
-const VERT_LATER = ['archief', 'logZet', 'ontvang', 'vertrek'];
+/* Een regel uit Archief met de namen van een item (BZ9). */
+const VERT_REGEL = { naam: 'naam', notitie: 'notitie', link: 'link', lijst: 'lijst', datum: 'datum', klaar: 'tijd', soort: 'wat' };
 /* Twee keer hetzelfde veld wordt één keer, en een zet na een nieuw gaat in die nieuw op (BY2). */
 function vertSamen(hs) {
   const uit = [], eerder = new Map();
@@ -6682,12 +6683,88 @@ function vertSamen(hs) {
 function vertBasis(tekst) {
   return VERT_SK.vakjesVanTekst(tekst).filter((x) => x.volgnr).map((x) => [x.regel, x.volgnr, x.aan ? 1 : 0]);
 }
+function vertRegelVelden(r) {
+  const uit = {};
+  for (const veld of Object.keys(VERT_REGEL)) uit[veld] = r[VERT_REGEL[veld]] || '';
+  return uit;
+}
+/* Wat bij elkaar hoort in één rij (BZ3, BZ4, BZ7, BZ8). Geeft { keren, terug, mee, rest }: keren zijn de afgeronde keren van herhalende
+   acties, terug de keren die weer open gaan, mee de verplaatsingen, rest wat los staat. oudItem(b, id) geeft het oude record. */
+function vertGroep(hs, oudItem) {
+  const wie = (b, id) => (b || '') + '/' + id, item = (h, actie) => h.actie === actie && h.soort === 'item';
+  const keren = new Map(), open = new Set(), paren = new Map(), mapWeg = new Set();
+  let mapTerug = false;
+  for (const h of hs) {
+    if (item(h, 'zet') && h.veld === 'klaar') {
+      if (h.nieuw && h.bij === h.id) keren.set(wie(h.b, h.id), { h, datum: '', volg: false });
+      if (!h.nieuw) open.add(wie(h.b, h.id));
+    }
+    if (h.actie === 'bestandWeg') mapWeg.add(h.paar);
+    if (h.actie === 'terug' && h.soort === 'map') mapTerug = true;
+    if (h.actie === 'ontvang' || h.actie === 'vertrek') {
+      const p = h.soort + '/' + h.paar;
+      paren.set(p, Object.assign(paren.get(p) || {}, { [h.actie]: h }));
+    }
+  }
+  const terug = [], vanTerug = new Set();
+  for (const h of hs) {
+    const o = item(h, 'weg') ? oudItem(h.b, h.id) : null;
+    if (o && o.van && o.klaar && open.has(wie(h.b, o.van))) { terug.push(h); vanTerug.add(wie(h.b, o.van)); }
+  }
+  const mee = [], rest = hs.filter((h) => {
+    const k = h.bij ? keren.get(wie(h.b, h.bij)) : null;
+    if (k) {
+      if (item(h, 'zet') && h.veld === 'datum') k.datum = h.oud || '';
+      if (item(h, 'nieuw')) k.volg = h.velden.volg === '1';
+      return false;
+    }
+    if (terug.indexOf(h) !== -1 || (item(h, 'zet') && vanTerug.has(wie(h.b, h.id)))) return false;
+    if (mapTerug && item(h, 'weg') && !h.b) return false;
+    if (h.actie !== 'ontvang' && h.actie !== 'vertrek') return true;
+    if (mapWeg.has(h.paar)) return false;
+    const p = paren.get(h.soort + '/' + h.paar);
+    if (!p.ontvang || !p.vertrek) return true;
+    if (h === p.ontvang) mee.push(p);
+    return false;
+  });
+  return { keren, terug, mee, rest };
+}
 function vertaal(keuze) {
-  const { hs, stand, laag, moment, naar } = keuze || {};
+  const { hs, stand, laag, moment, naar, oud, nieuwId } = keuze || {};
   if (!Array.isArray(hs) || !moment || !VERT_SK.waardeGeldig('weg', moment)) throw new Error('vertaal: vraagt { hs, stand, laag, moment }');
   const uit = [], niet = [], record = (id) => VERT_SK.recordVan(stand, laag, id);
-  const kenmerk = (soort, b, id) => (naar ? naar(soort, b, id) : id), mapVan = (b) => (b ? kenmerk('map', '', b) : '');
+  const oudModel = (b) => (oud ? (b ? oud.mappen.get(b) : oud.centraal) : null);
+  const oudRecord = (soort, b, id) => { const m = oudModel(b); return (m && m[SOORT_DEEL[soort]].get(id)) || null; };
   const meld = (h, reden, veld) => { niet.push({ actie: h.actie, soort: h.soort || '', veld: veld || h.veld || '', reden }); };
+  /* Het laagste kenmerk van een afgerond record met deze velden, of ''. Loopt alles langs; alleen als het kenmerk niet af te leiden is. */
+  const zoek = (velden) => {
+    let uitkomst = '';
+    for (const [id, r] of VERT_SK.momentopname(stand, laag)) {
+      if (!VERT_SK.isAfgerond(r) || (uitkomst && id > uitkomst)) continue;
+      if (Object.keys(velden).every((veld) => VERT_SK.veldWaarde(r, veld) === velden[veld])) uitkomst = id;
+    }
+    return uitkomst;
+  };
+  const eigenNaam = (soort, b, id) => (naar ? naar(soort, b, id) : id);
+  /* Het kenmerk van een gedane keer (BZ1), of ''. */
+  const keerVan = (b, o) => {
+    if (!o || !o.van || !o.klaar) return '';
+    const van = eigenNaam('item', b, o.van), id = van + '.' + (o.datum || '');
+    return record(id) ? id : zoek({ van, klaar: o.klaar });
+  };
+  /* Het afgeronde item van een regel uit Archief (BZ1), of '' : een open item met hetzelfde kenmerk is het nooit. */
+  const regelVan = (b, id, n) => {
+    for (const x of [n, id.slice(1)]) if (VERT_SK.isAfgerond(record(x))) return x;
+    const o = oudRecord('archief', b, id);
+    return o ? zoek({ naam: o.naam, klaar: o.tijd || '' }) : '';
+  };
+  const kenmerk = (soort, b, id) => {
+    const n = eigenNaam(soort, b, id);
+    if (soort === 'archief') return regelVan(b, id, n);
+    /* Een weggegooid record met het oude kenmerk is niet wat het scherm toont (de losse actie van BZ4, weer ongedaan gemaakt). */
+    return (soort === 'item' && !VERT_SK.isLevend(record(n)) && keerVan(b, oudRecord('item', b, id))) || n;
+  };
+  const mapVan = (b) => (b ? kenmerk('map', '', b) : '');
   const zonderLijst = (b) => (b ? '0' + mapVan(b) : '00000'), lijstVan = (b, id) => (id ? kenmerk('lijst', b, id) : zonderLijst(b));
   /* Eén veld van een record dat er is: alleen als het verandert en de kern de waarde aanneemt. */
   const zetVeld = (h, r, veld, waarde, voort) => {
@@ -6698,23 +6775,22 @@ function vertaal(keuze) {
     uit.push(z);
   };
   /* De voort van een tekst (BY5): getoond is wat het record nu toont. */
-  const voortVan = (r, veld, getoond, oud) => {
-    if (getoond === oud) return VERT_SK.voortBijOpenen(r, veld);
-    return VERT_SK.andereVersies(r, veld).filter((e) => e[0] === oud).map((e) => e[1] + '.' + e[2]);
+  const voortVan = (r, veld, getoond, was) => {
+    if (getoond === was) return VERT_SK.voortBijOpenen(r, veld);
+    return VERT_SK.andereVersies(r, veld).filter((e) => e[0] === was).map((e) => e[1] + '.' + e[2]);
   };
   const zetTekst = (h, r, veld, waarde) => { zetVeld(h, r, veld, waarde, voortVan(r, veld, VERT_SK.veldWaarde(r, veld), h.oud || '')); };
   const zetNotitie = (h, r) => {
-    const oud = h.oud || '', waarde = h.nieuw || '', getoond = VERT_SK.tekstMetGetoond(r);
+    const was = h.oud || '', waarde = h.nieuw || '', getoond = VERT_SK.tekstMetGetoond(r);
     if (waarde === getoond) return;
     if (!VERT_SK.waardeGeldig('notitie', waarde)) { meld(h, 'waarde'); return; }
-    if (!VERT_SK.alleenVakjesAnders(oud, waarde)) zetVeld(h, r, 'notitie', waarde, voortVan(r, 'notitie', getoond, oud));
-    const k = VERT_SK.vinkBijOpslaan(waarde, vertBasis(oud));
+    if (!VERT_SK.alleenVakjesAnders(was, waarde)) zetVeld(h, r, 'notitie', waarde, voortVan(r, 'notitie', getoond, was));
+    const k = VERT_SK.vinkBijOpslaan(waarde, vertBasis(was));
     for (let i = 0; i < k.length; i += VERT_VINKEN) uit.push({ a: 'vink', id: r.id, k: k.slice(i, i + VERT_VINKEN) });
   };
   const zet = (h, r) => {
     const waarde = h.nieuw || '', b = h.b || '';
     if (VERT_VERVALLEN.indexOf(h.veld) !== -1 || (h.veld === 'vast' && h.soort === 'map')) return;
-    if (h.veld === 'klaar') { meld(h, 'later'); return; }
     if (h.veld !== 'naam' && !(eigen(SCHEMA, h.soort) && eigen(SCHEMA[h.soort], h.veld))) { meld(h, 'onbekend'); return; }
     if (h.veld === 'naam') { const naam = schoonTekst(waarde); if (naam) zetTekst(h, r, 'naam', naam); else meld(h, 'leeg'); return; }
     if (h.veld === 'notitie') { zetNotitie(h, r); return; }
@@ -6728,27 +6804,111 @@ function vertaal(keuze) {
     }
     zetVeld(h, r, eigen(VERT_NAAM, h.veld) || h.veld, waarde);
   };
-  /* Een nieuw record uit de velden van de schermen (BY3). */
+  /* Een nieuw record uit de velden van de schermen (BY3); soort archief wordt een afgerond item (BZ9). */
   const nieuw = (h, id, velden) => {
+    if (!VERT_SK.idGeldig(id)) { meld(h, 'kenmerk'); return; }
     const b = h.b || '', v = {}, r = velden || {};
     const w = { map: h.soort === 'lijst' ? mapVan(b) : '', lijst: lijstVan(b, r.lijst), van: r.van && kenmerk('item', b, r.van), klaar: r.klaar };
     for (const [veld, waarde] of Overzet.recordVelden(h.soort, r, w)) {
       if (veld === 'soort') continue;
       if (VERT_SK.waardeGeldig(veld, waarde)) v[veld] = waarde; else meld(h, 'waarde', veld);
     }
-    uit.push({ a: 'nieuw', id, s: h.soort, v });
+    uit.push({ a: 'nieuw', id, s: h.soort === 'archief' ? 'item' : h.soort, v });
   };
-  for (const h of vertSamen(hs)) {
+  /* Een afgeronde keer weer open (BZ4): een losse actie, met wat het scherm er verder op zette er meteen in. */
+  const losMaken = (h, r, zets) => {
+    const vrij = VERT_SK.idGeldig(h.id) && !record(h.id), id = vrij ? h.id : nieuwId ? nieuwId() : '';
+    if (!id) { meld(h, 'geen-kenmerk'); return; }
+    const [los, weg] = VERT_SK.herhaalTerug(stand, laag, r.id, { nieuwId: id, weg: moment }), v = Object.assign({}, los.v), van = uit.length;
+    for (const z of zets) zet(z, r);
+    for (const x of uit.splice(van)) if (x.a === 'zet') v[x.v] = x.w;
+    const tekst = zets.find((z) => z.veld === 'notitie');
+    if (tekst && VERT_SK.waardeGeldig('notitie', tekst.nieuw || '')) v.notitie = tekst.nieuw || '';
+    for (const veld of Object.keys(v)) if (!v[veld]) delete v[veld];
+    uit.push(Object.assign({}, los, { v }), weg);
+  };
+  /* Alle zets van één record samen, zodat te zien is wat ze bij elkaar doen. */
+  const bewerk = (r, zets) => {
+    const klaar = zets.find((z) => z.soort === 'item' && z.veld === 'klaar');
+    if (klaar && !klaar.nieuw && VERT_SK.isAfgerond(r) && VERT_SK.isLevend(r) && VERT_SK.veldWaarde(r, 'van')) { losMaken(klaar, r, zets); return; }
+    const van = uit.length;
+    for (const z of zets) zet(z, r);
+    if (!VERT_SK.herhaalt(r) || (klaar && klaar.nieuw)) return;
+    /* Herhaalt hij hierna nog? Zo niet, dan zou hij door zijn laatste vinkje ineens afgerond zijn (BZ6). */
+    const na = { soort: VERT_SK.veldWaarde(r, 'aard'), datum: VERT_SK.veldWaarde(r, 'datum'), herhaal: VERT_SK.veldWaarde(r, 'herhaal') };
+    for (const x of uit.slice(van)) if (x.a === 'zet') na[x.v === 'aard' ? 'soort' : x.v] = x.w;
+    if (Overzet.herhaalt(na)) return;
+    if (!uit.slice(van).some((x) => x.v === 'klaar')) uit.push({ a: 'zet', id: r.id, v: 'klaar', w: '' });
+  };
+  /* Hoort deze regel uit Archief bij een afgerond item dat er nog staat (BZ9)? Dan is dat item het record. */
+  const gekoppeld = (b, id) => {
+    const m = oudModel(b);
+    if (hs.some((h) => h.soort === 'item' && ((h.veld === 'archief' && h.nieuw === id) || (h.record && h.record.archief === id)))) return true;
+    if (m) for (const r of m.items.values()) if (r.archief === id && isGedaan(r)) return true;
+    return false;
+  };
+  /* Verplaatsen (BZ7): de nieuwe plek, en wat er anders is dan het scherm toonde. */
+  const verplaats = ({ ontvang: h, vertrek }) => {
+    const regel = h.soort === 'archief', b = vertrek.b || '';
+    if (regel && gekoppeld(b, h.id)) return;
+    const r = record(kenmerk(h.soort, b, h.id)), was = vertrek.basis || oudRecord(h.soort, b, h.id);
+    if (!VERT_SK.isVolledig(r)) { meld(h, 'geen-record'); return; }
+    const nu = regel ? vertRegelVelden(h.record) : h.record, toen = was && (regel ? vertRegelVelden(was) : was), zets = [];
+    if (!toen) meld(h, 'geen-basis');
+    for (const veld of VELDEN.item) {
+      const a = (toen && toen[veld]) || '', z = nu[veld] || '';
+      if (veld === 'lijst' || (toen && a !== z)) zets.push({ actie: 'zet', soort: 'item', b: h.b || '', id: h.id, veld, oud: a, nieuw: z });
+    }
+    bewerk(r, zets);
+  };
+  /* Een regel uit Archief (BZ9). */
+  const archief = (h) => {
+    const b = h.b || '';
+    if (h.bij || gekoppeld(b, h.id)) return;
+    const r = record(kenmerk('archief', b, h.id)), er = VERT_SK.isVolledig(r), o = oudRecord('archief', b, h.id) || {};
+    if (h.actie === 'archief') { if (er) zetVeld(h, r, 'weg', ''); else nieuw(h, eigenNaam('archief', b, h.id), h); return; }
+    if (!er) { meld(h, 'geen-record'); return; }
+    if (h.actie === 'weg') { if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment); return; }
+    bewerk(r, Object.keys(VERT_REGEL).filter((veld) => h[VERT_REGEL[veld]] !== undefined)
+      .map((veld) => ({ actie: 'zet', soort: 'item', b, id: h.id, veld, oud: o[VERT_REGEL[veld]] || '', nieuw: h[VERT_REGEL[veld]] })));
+  };
+  /* Een record terug (BY7, BZ5). */
+  const recordTerug = (h) => {
+    const id = eigenNaam(h.soort, h.b || '', h.id), r = record(id), er = VERT_SK.isVolledig(r);
+    const keer = VERT_SK.isAfgerond(r) ? '' : keerVan(h.b || '', h.record);
+    if (!keer) { if (er) zetVeld(h, r, 'weg', ''); else nieuw(h, id, h.record); return; }
+    zetVeld(h, record(keer), 'weg', '');
+    if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment);
+  };
+  const { keren, terug, mee, rest } = vertGroep(vertSamen(hs), (b, id) => oudRecord('item', b || '', id)), zetsVan = new Map();
+  for (const { h, datum, volg } of keren.values()) {
+    const r = record(kenmerk('item', h.b || '', h.id));
+    if (!VERT_SK.isVolledig(r)) { meld(h, 'geen-record'); continue; }
+    if (!VERT_SK.waardeGeldig('klaar', h.nieuw)) { meld(h, 'waarde'); continue; }
+    uit.push(...VERT_SK.herhaalAfronden(stand, laag, r.id, { klaar: h.nieuw, volg, datum }).handelingen);
+  }
+  for (const h of terug) {
+    const r = record(kenmerk('item', h.b || '', h.id));
+    if (!VERT_SK.isVolledig(r)) meld(h, 'geen-record'); else if (VERT_SK.isLevend(r) && VERT_SK.isAfgerond(r)) losMaken(h, r, []);
+  }
+  for (const p of mee) verplaats(p);
+  for (const h of rest) {
     if (VERT_NIETS.indexOf(h.actie) !== -1) continue;
     if (h.actie === 'vervang') { meld(h, 'backup'); continue; }
-    if (VERT_LATER.indexOf(h.actie) !== -1 || h.soort === 'archief') { meld(h, 'later'); continue; }
+    if (h.actie === 'ontvang' || h.actie === 'vertrek') { meld(h, 'half-paar'); continue; }
+    if (h.soort === 'archief' && ['archief', 'logZet', 'weg'].indexOf(h.actie) !== -1) { archief(h); continue; }
     if (['nieuw', 'zet', 'weg', 'terug'].indexOf(h.actie) === -1 || ['map', 'lijst', 'item'].indexOf(h.soort) === -1) { meld(h, 'onbekend'); continue; }
+    if (h.actie === 'terug') { recordTerug(h); continue; }
     const id = kenmerk(h.soort, h.b || '', h.id), r = record(id), er = VERT_SK.isVolledig(r);
     if (h.actie === 'nieuw') { if (!er) nieuw(h, id, h.velden); continue; }
-    if (h.actie === 'terug') { if (er) zetVeld(h, r, 'weg', ''); else nieuw(h, id, h.record); continue; }
     if (!er) { meld(h, 'geen-record'); continue; }
-    if (h.actie === 'zet') zet(h, r); else if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment);
+    if (h.actie === 'weg') { if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment); continue; }
+    /* De zets van een record gaan samen, na de rest. Wat het afronden van een keer al zette, gaat niet nog eens. */
+    if (uit.some((x) => x.id === id && x.v === h.veld)) continue;
+    if (!zetsVan.has(id)) zetsVan.set(id, { r, zets: [] });
+    zetsVan.get(id).zets.push(h);
   }
+  for (const { r, zets } of zetsVan.values()) bewerk(r, zets);
   return { handelingen: uit, niet };
 }
 return Object.freeze({ vertaal });

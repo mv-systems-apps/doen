@@ -4107,3 +4107,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: vertaal-tests.cjs (12 controles), ook in de automatische controle op GitHub. Dezelfde willekeurige handelingen gaan door de oude kern en, vertaald, door
   de nieuwe; na elke stap is de stand veld voor veld gelijk. Een bewaking kijkt of elke soort handeling en elk veld van de schermen een regel heeft.
 - Mutanten: 54, gedraaid en gevangen (vijf pas na extra tests: randen van tekst en vakjes, en hetzelfde kenmerk bij twee soorten).
+
+## 18mi — D2 deel 2, vertalen: afronden, terugtikken, verplaatsen en Archief (28 dec; regeltabel 7.37, hoofdstuk BZ)
+
+- De vertaler herkent wat bij elkaar hoort: een keer van een herhalende actie afronden, die weer openen, verplaatsen (ontvang met vertrek), een map verwijderen of
+  terugzetten. Een regel uit Archief is een afgerond item. Alle soorten handelingen van de schermen zijn nu vertaald, op het terugzetten van een backup na (stap E).
+- Een gewone actie afronden heeft geen eigen regel nodig: dat is een veld dat verandert. Alleen herhalen loopt via de kern.
+- Gevonden bij het nalezen: na terugtikken, dat ongedaan maken en dan weggooien pakte de vertaler het verkeerde record; en een regel uit Archief met het kenmerk van een open
+  item zou dat item weggooien. Beide hersteld, met een test.
+- Bedoelde verschillen met de oude sync: terugtikken van een herhalende keer geeft een losse actie (de herhalende blijft waar hij is); vooruit afronden bij herhalen na afronden
+  schuift door (de oude bleef op dezelfde maand staan); een map verwijderen laat ook zijn gedane items bestaan; een naam mag dubbel (keuze 3).
+- Aandachtspunt voor het scherm: een keer weer openen en dat ongedaan maken vindt de losse actie alleen als die het oude kenmerk kreeg. Zodra de schermen op de nieuwe sync
+  werken, moet het scherm het kenmerk van de losse actie onthouden.
+- Tests: vertaal-tests.cjs nu 25 controles. Willekeurig afronden, terugtikken, verplaatsen, weggooien en Archief gaan door de oude kern en, vertaald, door de nieuwe; ook met
+  40 andere reeksen geen verschil. Mutanten: 124 voor het vertalen, gedraaid en gevangen. Snelheid op de bouwmachine: een tik 0,1 ms, 200 tegelijk 2,4 ms, bij 5.000 items.
