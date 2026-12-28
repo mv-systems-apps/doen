@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8KYN4EJA7T9kS73G3vdNhcv0KYrdYv/zMIPPKikLNg4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-4B/SaXzj6VP1l+e1N4+gGr145q/8khEPqIkt+AsiUjc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1098,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296C-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296C-009</div>
   </section>
 </main>
 
@@ -7116,6 +7116,9 @@ function meeVergelijk(keuze) {
   for (const d of rij) {
     const x = { soort: d.soort, id: d.id, veld: d.veld, waarom: waarom(d) }, s = JSON.stringify([d.id, d.veld]);
     if (!telt(s)) { kandidaten.push(s); continue; }
+    /* Een keer die alleen de oude kent: van welke herhalende actie. */
+    const van = d.veld === 'mist' && (oudVan(d.id) || {}).van;
+    if (van) x.van = van;
     if (x.waarom) bedoeld[x.waarom] = (bedoeld[x.waarom] || 0) + 1; else verschil.push(x);
     if (!perRecord.has(d.id)) perRecord.set(d.id, { soort: d.soort, velden: [] });
     perRecord.get(d.id).velden.push(d.veld);
@@ -7127,7 +7130,9 @@ function meeVergelijk(keuze) {
     else if (!MEE_SK.isVolledig(r)) handelingen.push(meeNieuw(e, id));
     else handelingen.push({ a: 'zet', id, v: 'weg', w: '' }, ...meeGelijk(r, e, soort, MEE_ALLES[soort]));
   }
-  return { verschil, bedoeld, bewaard, kandidaten, handelingen, aantal: uitkomst.aantal };
+  /* Een map zonder bestand waar hier wel iets in staat: dat bestand hoort er te zijn. */
+  const verdwenen = (oud.leeg || []).find((b) => Array.from(extra.values()).some((x) => x.b === b)) || '';
+  return { verschil, bedoeld, bewaard, kandidaten, handelingen, aantal: uitkomst.aantal, verdwenen };
 }
 return Object.freeze({ vergelijk: meeVergelijk });
 })();
@@ -19818,15 +19823,16 @@ function meeloperMaak(omgeving) {
     } catch (e) { /* zie hierboven */ }
     if (!m.klaar || baas()) bewaarStil();
   }
+  /* Is een ander venster de baas, maar wordt er hier gewerkt: overnemen, met wat hier gemist is. */
+  const overnemen = () => { if (m.aan && m.klaar && !baas()) terug(); };
   /* Wat hier vertaald is maar in de app verviel (CC3): zo gelijktrekken. */
-  const vervallen = (hs) => { if (m.log && (!m.aan || baas())) gemist(hs); };
+  const vervallen = (hs) => { if (m.log) { gemist(hs); if (o.zichtbaar()) overnemen(); } };
   function wijziging(hs) {
     if (!m.log) { m.vroeg.push(...hs); return; }
     m.teller++; m.tik = o.nu();
     if (!m.aan || !m.klaar || !baas()) {
       gemist(hs);
-      /* Een ander venster is de baas, maar hier wordt gewerkt: overnemen, met wat hier gemist is. */
-      if (m.aan && m.klaar) terug();
+      overnemen();
       return;
     }
     let gelukt = false;
@@ -19889,11 +19895,12 @@ function meeloperMaak(omgeving) {
     /* Wat dit toestel zelf wijzigde en miste, klopt in de app en gaat meteen. */
     const eerder = (sleutel) => sinds.get(sleutel) <= nu - MEELOOP.dag || staatIn(l.zelf, van(sleutel));
     const u = Meeloop.vergelijk({ oud, stand: beeld.stand, laag: beeld.laag, moment: o.tijdstip(), tijd: nu, eerder });
+    if (u.verdwenen) { l.vers = 'geen bestand: ' + u.verdwenen; return false; }
     zet(vorm(beeld, u.handelingen));
     l.kandidaten = u.kandidaten.map((s) => [s, sinds.get(s) || nu]);
     /* Alleen wat gemist is, is te verwachten; al het andere kan een echte fout zijn. Is niet bekend wat er gemist is, dan alles. */
     if (l.gemist) for (const id of Object.keys(l.zelf).concat(l.alles ? l.kandidaten.map((k) => van(k[0])) : [])) l.verwacht[id] = nu;
-    const nieuw = u.verschil.filter((d) => !staatIn(l.verwacht, d.id));
+    const nieuw = u.verschil.filter((d) => !staatIn(l.verwacht, d.id) && !(d.van && staatIn(l.verwacht, d.van)));
     const erbij = Object.assign({}, u.bedoeld, nieuw.length < u.verschil.length ? { verwacht: u.verschil.length - nieuw.length } : {});
     for (const soort of Object.keys(erbij)) l.bedoeld[soort] = (l.bedoeld[soort] || 0) + erbij[soort];
     l.verschil = l.verschil.concat(nieuw.map((d) => ({ t: nu, soort: d.soort, id: d.id, veld: d.veld }))).slice(-MEELOOP.bewaarVerschil);
@@ -20056,19 +20063,24 @@ async function meeBestand(lijst, b) {
 }
 async function meeVers() {
   if (!meeOnline()) return 'geen verbinding';
+  /* Een verzoek dat mislukt (zwak bereik) is geen fout van de meeloper: het telt niet voor de noodrem. De reden staat in het logboek. */
+  try { return await meeLezen(); } catch (e) { return 'lezen: ' + String((e && e.message) || e).slice(0, 120); }
+}
+async function meeLezen() {
   const lijst = await meeLijst();
   if (!lijst) return 'lijst';
   const lees = async (b) => { const tekst = await meeBestand(lijst, b), g = tekst === null ? null : leesBestand(tekst); return g && g.ok ? g.model : null; };
-  const centraal = await lees(''), mappen = new Map();
+  const centraal = await lees(''), mappen = new Map(), leeg = [];
   if (!centraal) return bestandsnaam('');
   for (const b of centraal.mappen.keys()) {
-    /* Een nieuwe map krijgt pas een bestand als er iets in komt. Was er wel een (hier bekend), dan is het verdwenen: niet vergelijken. */
-    if (!lijst.has(bestandsnaam(b)) && !kopieVan(b) && !meeGelezen.has(bestandsnaam(b))) continue;
+    /* Een nieuwe map krijgt pas een bestand als er iets in komt. Was er wel een, dan is het verdwenen: niet vergelijken (CC5). */
+    if (!lijst.has(bestandsnaam(b)) && !kopieVan(b)) { leeg.push(b); continue; }
     const m = await lees(b);
     if (!m) return bestandsnaam(b);
+    m.centraal = centraal.instellingen; // de bewaartijden staan in doen.json
     mappen.set(b, m);
   }
-  return { centraal, mappen };
+  return { centraal, mappen, leeg };
 }
 /* De naam van dit toestel in de nieuwe sync: acht tekens, de eerste een letter. */
 const meeProfiel = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n, i) => (i ? n % 36 : 10 + n % 26).toString(36)).join('');
@@ -20103,14 +20115,14 @@ async function meeStart(opnieuw) {
 }
 function meeZet(aan) {
   if (meeloper) meeloper.stop();
-  meeloper = null; meeAan = aan; meeUit = 0;
+  meeloper = null; meeAan = aan; meeUit = 0; meeGelezen.clear();
   keuzeBewaren('meelopen');
   if (aan) meeStart(true);
 }
 /* Afgemeld: ook de opslag van de meeloper weg. */
 function meeWeg() {
   if (meeloper) meeloper.stop();
-  meeloper = null; meeAan = false;
+  meeloper = null; meeAan = false; meeGelezen.clear();
   try { indexedDB.deleteDatabase(MEE_OPSLAG); } catch (e) { void e; }
 }
 document.addEventListener('visibilitychange', () => { if (meeloper) { if (document.hidden) meeloper.verborgen(); else meeloper.terug(); } });

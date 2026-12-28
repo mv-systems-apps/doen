@@ -4189,3 +4189,14 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   meelopen nooit; werken op een scherm dat achterloopt (het andere apparaat had het item al weggegooid of afgerond) gaf een vals verschil; en de losse actie na terugtikken was later niet terug te vinden.
 - Tests: meeloper-tests.cjs nu 20, DOM 5zGO (12) en 5zGN (2). Bijna alles daarvan faalt op de versie van voor de review.
 - Een bestaande test (beschadigd ingepakt bestand) zocht de melding in de hele pagina en vond dan de programmacode zelf; hij kijkt nu echt naar de melding.
+
+## 18mo — D2b, meelopen: herstel na het nakijken (28 dec; regeltabel 7.43, CC2, CC5, CC6, CC10, CD4)
+
+- De reviewer keek het herstel na: van de 14 eerdere punten 12 opgelost en 2 deels. Het herstel had zelf één ernstige fout: bij zwak bereik zette het meelopen zichzelf na een minuut of zes uit. Een mislukt verzoek
+  telt nu niet meer als fout; het wordt later opnieuw geprobeerd.
+- Verder: met een kortere bewaartijd meldde het opgeruimde acties in mappen als verschil; een verdwenen mapbestand telde na opnieuw openen als een lege map; een venster op de achtergrond vergat wat er verviel; en na
+  afmelden bleef de tekst van de mappen in het geheugen. Alle hersteld.
+- De toets met twee keer de echte app was te mild: een veld dat nooit vertaald werd, viel niet op. Hij kijkt nu na elke wijziging of de nieuwe sync dezelfde waarde heeft. Daarmee gevonden: rondden beide apparaten dezelfde
+  keer af terwijl de nieuwe sync nog achterliep, dan gaf de tweede keer een vals verschil. Hersteld.
+- Open, te besluiten: twee manieren waarop een echte fout nog verborgen kan blijven (te verwachten per record, en na terugtikken voorgoed).
+- Tests: meeloper-tests.cjs nu 24, DOM 5zGO nu 24, 5zGN nu 3; 19 mutanten erbij, gedraaid en gevangen.
