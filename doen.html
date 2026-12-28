@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ouwxVWxHTb+nf1lcKhoy7GVXRDv4l2TvkhFZgRxZP8I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-N2z87CEWo+C7oQiTc+Rlqe4IqQEMwhpLf4RquKXASW8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1096,7 +1096,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296C-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296C-004</div>
   </section>
 </main>
 
@@ -3194,7 +3194,7 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
    vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
    herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-   gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
+   gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, basisBegin, stukNaamGeldig,
    basisKopTekst, basisKopLees, basisVergelijk, basisSnedeKlopt, standTelling, wachtlaagIds,
    wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
    wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis.
@@ -4849,6 +4849,10 @@ function basisVergelijk(kop, snede, stukken) {
   }
   return bij === null ? uit('gelijk', '') : uit('anders', bij);
 }
+/* De stukken van een eerste basis (CA2): [naam, tekst] van de stand met deze records. */
+function basisBegin(records) {
+  return stukkenVan(standNieuw(new Map(records.map((r) => [r.id, r])))).map(([naam, rij]) => [naam, stukTekst(rij)]);
+}
 /* De hele indeling van een stand (BA2): een rij van [naam, records], oplopend op naam, de records oplopend op id.
    Het stuk van een open actie hangt af van zijn lijst en de map daarvan: daarom altijd de hele stand. */
 function stukkenVan(stand) {
@@ -5367,7 +5371,7 @@ return Object.freeze({
   regelMetVakje, vakjesVanTekst, getoondeVakjes, tekstMetGetoond, vakjesBasis, notitieOpenen, vinkBijTik,
   vinkBijOpslaan, alleenVakjesAnders, isLevend, boomVan, boomPlaats, boomKinderen, boomInBeeld, boomGeldigePlek,
   herhaalt, isAfgerond, keerAlGedaan, herhaalAfronden, herhaalTerug, herhaalUit, logbestandLees, hlcVoorlopig,
-  gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, stukNaamGeldig,
+  gezienNa, begrens, recordSchrijf, recordMaak, recordBewaart, recordHoogste, stukTekst, stukLees, stukVan, stukkenVan, basisBegin, stukNaamGeldig,
   basisKopTekst, basisKopLees, basisVergelijk, basisSnedeKlopt, standTelling, wachtlaagIds,
   wachtrijNieuw, wachtrijLees, wachtrijSchrijf, wachtrijAantal, wachtrijHandelingen, wachtrijErbij, wachtrijPers,
   wachtrijVoort, herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis
@@ -7096,10 +7100,11 @@ async function kvDel(sleutel) {
      zichtbaar is, leest een tel na het laatste seintje één keer opnieuw (meeverversen) en schrijft daarbij niets.
    - stelSamen geeft het verzegelde bestand pas als het op het toestel staat: alleen dat mag naar OneDrive.
    Een melding of een seintje dat mislukt, raakt het bewaren nooit.
-   Geeft (als Syncschil.<naam>): schilLees, schilVoer, schilNeemOver, schilVenster.
+   Geeft (als Syncschil.<naam>): schilLees, schilVoer, schilNeemOver, schilVenster; schilMaak(naam) geeft hetzelfde met een eigen opslag.
    Tests: schil-tests.cjs (met fake-indexeddb: twee vensters, uitval van het schrijven, meeverversen). */
-const Syncschil = (() => {
-const SCHIL_DB = 'doen-sync', SCHIL_VERSIE = 3, SCHIL_VAKKEN = Synctoestel.toestelVakken, SCHIL_KLAD = 'klad';
+/* Een toestelopslag met een eigen naam (CA6): twee opslagen weten niets van elkaar. */
+const schilMaak = (SCHIL_DB) => {
+const SCHIL_VERSIE = 3, SCHIL_VAKKEN = Synctoestel.toestelVakken, SCHIL_KLAD = 'klad';
 const SCHIL_OPNIEUW_MS = 3000, SCHIL_VERVERS_MS = 1000;
 /* De rem op herhaald herstel (besluit 24): hooguit twee keer per dag vanzelf. */
 const SCHIL_REM_MS = 86400000, SCHIL_REM_AANTAL = 2;
@@ -7398,7 +7403,8 @@ function schilVenster(keuze) {
     sluit: () => { if (kanaal) { kanaal.onmessage = null; kanaal.close(); kanaal = null; } } });
 }
 return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilHerstel, schilVenster });
-})();
+};
+const Syncschil = schilMaak('doen-sync');
 /* == einde module Toestelopslag van de nieuwe sync == */
 
 /* == module OneDrive van de nieuwe sync ==
@@ -7416,17 +7422,20 @@ return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilHerstel, schilV
    - verstuurRonde: het toestel zegt telkens wat de volgende stap is (de eigen wijzer schrijven, samenstellen, het
      bestand maken) tot er niets meer te doen is. De tijd van OneDrive wordt gemeten uit het antwoord op een eigen
      schrijfactie. Ophalen en versturen lopen nooit door elkaar.
+   - beginRonde zet de eerste gegevens als basis neer (regeltabel CA); map in de keuze geeft een eigen map op OneDrive.
    - verkeerRitme bepaalt wanneer er een ronde komt, uit de seintjes van de app; bij wegklikken gaat wat klaarstaat
      meteen weg (verstuurNu).
    Geeft (als Syncverkeer.<naam>): verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed.
    Tests: verkeer-tests.cjs (een nagebootste OneDrive die alles kan laten misgaan, met fake-indexeddb). */
 const Syncverkeer = (() => {
-const VERKEER_BASIS = '/me/drive/special/approot:/v2/1/', VERKEER_TEGELIJK = 6, VERKEER_PORTIE = 20, VERKEER_INPAK = 4096;
+const VERKEER_WORTEL = '/me/drive/special/approot:/v2/', VERKEER_TEGELIJK = 6, VERKEER_PORTIE = 20, VERKEER_INPAK = 4096;
 const VERKEER_PAGINAS = 50, VERKEER_WACHT_MS = 30000, VERKEER_WACHT_MAX = 600000, VERKEER_GRENS_MS = 300000;
 const VERKEER_VERS_MS = 900000, VERKEER_SPRONG_MS = 2000, VERKEER_STAPPEN = 12, VERKEER_METING_MS = 10000;
 const VERKEER_KEEPALIVE = 60000, VERKEER_NA_WIJZIGING_MS = 2000, VERKEER_TUSSEN_MS = 15000, VERKEER_OPHAAL_MS = 180000, VERKEER_OPHAAL_MOBIEL_MS = 300000, VERKEER_MIN_MS = 2000, VERKEER_KLOK_TERUG_MS = 60000;
 const VERKEER_OPNIEUW_MS = Object.freeze([15000, 30000, 60000, 120000, 240000, 300000]);
 /* De uitkomsten van een basisronde die het verkeer als poging meldt (BL); bij gemaakt weet het toestel het al. */
+/* Het verzonnen toestel waar de eerste gegevens van komen (CA1). */
+const VERKEER_BEGINNER = 'omzetten';
 /* Hoe vaak een module hooguit probeert te beginnen vanaf de basis (BM): alleen na wachten komt er een volgende keer. */
 const VERKEER_START_KEER = 3;
 /* Opruimen (BP): een portie, en hoeveel er per keer hooguit echt weggehaald wordt (een rem, ook tegen de mail van OneDrive). */
@@ -7470,7 +7479,9 @@ function verkeerMaak(keuze) {
   const k = keuze || {}, ST = k.toestel || Synctoestel, nu = k.nu || (() => Date.now()), loop = k.loop || (() => performance.now());
   const wekker = k.wekker || ((f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); });
   /* Wat ontbreekt, zou anders stil als "geen netwerk" tellen: meteen een fout bij het maken. */
-  const functie = (x) => typeof x === 'function', v = k.venster || {};
+  const functie = (x) => typeof x === 'function', v = k.venster || {}, map = k.map === undefined ? '1' : k.map;
+  if (typeof map !== 'string' || !/^[a-z0-9]+$/.test(map)) throw new Error('syncverkeer: map is een naam van kleine letters en cijfers');
+  const VERKEER_BASIS = VERKEER_WORTEL + map + '/'; // de map op OneDrive (CA6)
   const SK = k.kern || Synckern; // van de kern alleen de kop van een basis lezen en vergelijken (BH1)
   const vanToestel = [ST.toestelOphaalPlan, ST.toestelOpgehaald, ST.toestelVerstuurPlan, ST.toestelVerstuurd, ST.toestelStaat, ST.toestelNieuweId];
   const vanBasis = [ST.toestelBasisKop, ST.toestelBasisStand, ST.toestelBasisUitkomst, ST.toestelIndeel, ST.toestelSnede, SK.basisKopLees, SK.basisVergelijk,
@@ -7478,7 +7489,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0, gat: false, achterNr: 0,
+  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null, begin: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0, gat: false, achterNr: 0,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -8240,6 +8251,38 @@ function verkeerMaak(keuze) {
       return uit('gemaakt', undefined, nr);
     } catch (e) { if (!baas()) return uit('baas'); throw e; }
   }
+  /* Het begin (CA3): de bestaande gegevens als eerste basis, onder de naam van een verzonnen toestel. */
+  async function maakBegin(records) {
+    const uit = (uitkomst, reden) => Object.freeze({ uitkomst, reden: reden === undefined ? s.reden : reden, wachtTot: s.wachtTot });
+    const mislukt = () => uit(nu() < s.wachtTot ? 'wacht' : 'mislukt');
+    s.reden = '';
+    if (!k.venster.staat().baas) return uit('baas');
+    if (nu() < s.wachtTot) return uit('wacht');
+    const lijst = await lijstWijzers();
+    if (!lijst) return mislukt();
+    if (lijst.some((x) => x.naam.endsWith('.json') && idKlopt(x.naam.slice(0, -5)))) return uit('stond');
+    const stukken = [];
+    for (const [naam, tekst] of SK.basisBegin(records)) stukken.push({ naam, tekst, hash: await verkeerHash(tekst), grootte: new TextEncoder().encode(tekst).length });
+    if (!stukken.length) return uit('leeg');
+    if (stukken.some((e) => e.grootte > VERKEER_STUK_MAX)) return uit('mislukt', 'groot');
+    /* Eén voor één, want de eerste maakt de mappen aan; daarna nakijken of ze er echt staan: naar wat de kop noemt, begint iedereen. */
+    for (const e of stukken) if (!await maakNieuw(stukPad(e.hash), e.tekst)) return mislukt();
+    const staan = await metZes(stukken, (e) => vraag(stukPad(e.hash) + '?$select=id', 'json'));
+    if (staan.some((x) => !x)) return mislukt();
+    if (staan.some((x) => x.status !== 200)) return uit('mislukt', 'stuk');
+    const kop = SK.basisKopTekst({ f: 1, nr: 1, vorig: '', snede: [[VERKEER_BEGINNER, 1]], stukken: stukken.map((e) => [e.naam, e.hash, e.grootte]) });
+    const gemaakt = await maakNieuw(kopPad(1), kop);
+    if (!gemaakt) return mislukt();
+    if (gemaakt === 'stond') {
+      const staat = await leesKop(1);
+      if (!staat) return mislukt();
+      if (!staat.kop || !staat.kop.snede.some((e) => e[0] === VERKEER_BEGINNER)) return uit('mislukt', 'kop');
+    }
+    /* Pas met de wijzer bestaat het begin voor een ander (CA4). */
+    const tekst = JSON.stringify({ nr: 1, t: nu(), b: 1, c: 1 }), pad = VERKEER_BASIS + 'wijzer/' + VERKEER_BEGINNER + '.json' + VERKEER_ALS_NIEUW;
+    if (!await vraag(pad, 'json', false, 0, { headers: { 'Content-Type': 'application/json' }, body: tekst })) return mislukt();
+    return uit(gemaakt);
+  }
   /* Eén ding tegelijk: ophalen en versturen lopen nooit door elkaar; wie iets vraagt terwijl er iets loopt, komt
      erna. Wie hetzelfde vraagt als wat al loopt of wacht, krijgt die uitkomst. */
   const inDeRij = (soort, werk) => {
@@ -8332,8 +8375,8 @@ function verkeerMaak(keuze) {
   /* De app zegt het als het toestel zijn correctie zelf op 0 zette (correctieOm): de meting is dan niet vers meer. */
   const nietVers = () => { s.meting = null; };
   const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers(), wijzer: s.wijzer });
-  const ruimAlsNodig = () => inDeRij('ruim', ruimOp);
-  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, basisAlsNodig, ruimAlsNodig, verstuurNu, klaarzetten, nietVers, staat });
+  const ruimAlsNodig = () => inDeRij('ruim', ruimOp), beginRonde = (records) => inDeRij('begin', () => maakBegin(records));
+  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, basisAlsNodig, ruimAlsNodig, beginRonde, verstuurNu, klaarzetten, nietVers, staat });
 }
 /* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
    verborgen, verbonden, aangemeld); het ritme beslist. keuze: { verkeer, nu, wekker, zichtbaar, online, mobiel,

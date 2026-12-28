@@ -4121,3 +4121,17 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   werken, moet het scherm het kenmerk van de losse actie onthouden.
 - Tests: vertaal-tests.cjs nu 25 controles. Willekeurig afronden, terugtikken, verplaatsen, weggooien en Archief gaan door de oude kern en, vertaald, door de nieuwe; ook met
   40 andere reeksen geen verschil. Mutanten: 124 voor het vertalen, gedraaid en gevangen. Snelheid op de bouwmachine: een tik 0,1 ms, 200 tegelijk 2,4 ms, bij 5.000 items.
+
+## 18mj — D2b deel 1, meelopen: het begin (28 dec; regeltabel 7.38, hoofdstuk CA; stap-d2b.md)
+
+- Besloten: de nieuwe sync loopt mee met een schakelaar per toestel, standaard uit (keuze 4 A); een verschil wordt genoteerd en daarna trekt de meeloper zich gelijk (keuze 5 A).
+- De bestaande gegevens gaan als basis 1 naar OneDrive, alsof een verzonnen toestel (omzetten) ze verstuurde en zijn logbestand is opgeruimd. Elk toestel, ook dat wat begon, haalt ze op
+  langs de weg die er al was. Eenvoudiger dan het ontwerp: er is geen eigen begin om weg te gooien als twee toestellen tegelijk beginnen. De knop Overstappen kan dit straks ook gebruiken.
+- Een naam van vijf tekens (omzet, die de kern al kende) werkte niet: het verkeer kent alleen namen van acht, en opruimen zou er elke dag op vastlopen.
+- De stukken gaan één voor één (de eerste schrijfactie maakt de mappen aan) en worden nagekeken vóór de kop: naar wat de kop noemt, begint iedereen. Of de echte OneDrive de
+  mappen zo aanmaakt, blijkt bij het meelopen; het nakijken vangt het op.
+- De map op OneDrive en de naam van de toestelopslag zijn nu een keuze (map, schilMaak); zonder keuze blijft alles zoals het was.
+- Tests: vijf controles in verkeer-tests.cjs (nu 52): op elke plek onderbroken, twee toestellen tegelijk in 40 volgordes, daarna gewoon samenwerken tot en met opruimen. Zonder de
+  onafhankelijke nabouw; de uitkomst wordt vergeleken met de gegevens van het begin. Mutanten: 28, gedraaid en gevangen.
+- Een bestaande test (een basis maken, twee toestellen tegelijk) was af en toe rood: hij ging ervan uit dat steeds hetzelfde toestel de wedloop won. Wint het andere, dan loopt de verliezer
+  terecht achter. Nagegaan door het andere expres te laten winnen, in de app en in de nabouw; de test houdt er nu rekening mee.
