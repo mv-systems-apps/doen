@@ -4198,5 +4198,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   afmelden bleef de tekst van de mappen in het geheugen. Alle hersteld.
 - De toets met twee keer de echte app was te mild: een veld dat nooit vertaald werd, viel niet op. Hij kijkt nu na elke wijziging of de nieuwe sync dezelfde waarde heeft. Daarmee gevonden: rondden beide apparaten dezelfde
   keer af terwijl de nieuwe sync nog achterliep, dan gaf de tweede keer een vals verschil. Hersteld.
-- Open, te besluiten: twee manieren waarop een echte fout nog verborgen kan blijven (te verwachten per record, en na terugtikken voorgoed).
 - Tests: meeloper-tests.cjs nu 24, DOM 5zGO nu 24, 5zGN nu 3; 19 mutanten erbij, gedraaid en gevangen.
+
+## 18mp — D2b, meelopen: een fout verbergt zichzelf niet meer (28 dec; regeltabel 7.44, BY10, BY11, CB4, CC3, CC6)
+
+- Twee besluiten (allebei A). Eerst kon een fout die een wijziging nooit overnam op achterlopen lijken zodra hetzelfde nog eens gewijzigd werd; te verwachten geldt nu per veld, en het meelopen kijkt meteen na elke
+  wijziging na of de nieuwe sync hem heeft. En na terugtikken was elk verschil in datum en vinkje van die herhalende actie voorgoed bedoeld; dat geldt nu nog een week.
+- Het bijhouden hoe vaak hij achterliep op iets wat alleen dit apparaat wijzigde is vervangen door dat nakijken: het vindt de fout direct, en bij de eerste keer.
+- Met de toets op de echte app gevonden: verviel er iets op een losse actie (na terugtikken), dan herkende hij die niet onder zijn andere naam. Hersteld.
+- Tests: vertaal-tests.cjs nu 27, meeloper-tests.cjs nu 27; mutanten erbij, gedraaid en gevangen.

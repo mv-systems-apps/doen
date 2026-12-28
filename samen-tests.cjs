@@ -82,7 +82,7 @@ async function reeks(z, soort) {
       const t = x.omgeving.tijdstip(), hs = hs0.map((h) => Object.assign({ t, tu: t }, h)); u.per[wat] = (u.per[wat] || 0) + 1; u.stappen++;
       for (const h of hs) { x.ids.add(h.id || h.b); for (const y of [h.van, h.bij, h.velden && h.velden.van, h.record && h.record.van]) if (y) x.ids.add(y); if (h.actie === 'bestandWeg') for (const y of [...x.w.mappen.get(h.b).items.keys(), ...x.w.mappen.get(h.b).lijsten.keys()]) x.ids.add(y); }
       spoor(x, 'tik ' + wat + ' ' + hs.map((h) => h.actie + ' ' + h.id + ' ' + (h.veld || '') + '=' + (h.nieuw || '')).join(' | ')); for (const h of hs) if (h.velden && h.velden.van) u.van.set(h.id, h.velden.van);
-      x.net = W.d.nu; x.doe(hs); if (x.m) for (const id of Object.keys(x.logNu().verwacht)) u.verwacht.add(id); { const y = T.find((q) => q !== x); y.bij(); for (const id of x.ids) { x.onv.add(id); if (!x.m) u.uit.add(id); if (y.onv.has(id)) u.vooruit.set(id, W.d.nu); } } for (const h of hs) if (h.actie === 'bestandWeg') x.w.mappen.delete(h.b);
+      x.net = W.d.nu; x.doe(hs); if (x.m) for (const id of Object.keys(x.logNu().verwacht)) u.verwacht.add(id.split(' ')[0]); { const y = T.find((q) => q !== x); y.bij(); for (const id of x.ids) { x.onv.add(id); if (!x.m) u.uit.add(id); if (y.onv.has(id)) u.vooruit.set(id, W.d.nu); } } for (const h of hs) if (h.actie === 'bestandWeg') x.w.mappen.delete(h.b);
       mappenBij(x.w);
     };
     x.open = async (opnieuw) => { spoor(x, 'open ' + opnieuw + (x.uitval ? ' UITVAL' : '')); x.zichtbaar = true; if (x.m && !opnieuw) await x.m.terug(); else if (x.aan) await x.maak().start(opnieuw === 'aan'); };
