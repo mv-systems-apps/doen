@@ -63,6 +63,8 @@ jobs:
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node schil-tests.cjs
       - name: tests van het verkeer met OneDrive (een nagebootste OneDrive, fake-indexeddb)
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node verkeer-tests.cjs
+      - name: tests van de meeloper (de nieuwe sync die meeloopt, op de nagebootste OneDrive)
+        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node meeloper-tests.cjs
       - name: DOM-tests
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" ONDERWERP=alles TEGELIJK=4 node doen-dom.cjs  # vier kernen op GitHub (review 15 dec)
 

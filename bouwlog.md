@@ -4148,3 +4148,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Het terugvinden van een kenmerk (BZ1) is een eigen functie geworden, gedeeld met het vertalen, en loopt alles hooguit één keer langs.
 - Tests: meeloop-tests.cjs (9 controles), ook in de automatische controle op GitHub. Gewoon gebruik geeft nooit een vals verschil, en met gemiste handelingen klopt na gelijktrekken alles; ook met 30
   andere reeksen. Mutanten: 48, gedraaid en gevangen. Vergelijken van 5.000 items: ±90 ms op de bouwmachine, hooguit één keer per dag.
+
+## 18ml — D2b deel 3, meelopen: aangesloten op de app (28 dec; regeltabel 7.40, hoofdstuk CC)
+
+- Instellingen › Synchroniseren heeft een schakelaar Meelopen, per apparaat, standaard uit. Aan: een regel met Bezig, Gelijk, het aantal verschillen of Uit door een fout, en Kopiëren.
+- Met de schakelaar uit gebeurt er niets: geen opslag, geen verzoek, geen wekker. Een fout in de meeloper raakt de app nooit; na drie op een dag, of als hij twee keer achter elkaar
+  ergens aan begon wat niet afkwam, zet hij zichzelf uit.
+- De app houdt zelf alleen de gekozen map bij. Vóór het begin en vóór elke vergelijking (hooguit eens per dag) komt er daarom één ronde langs alle mappen: een beetje extra verkeer.
+- Gevonden bij het testen, vóór er iets mee gebeurde: de naam die een toestel zichzelf gaf werd geweigerd, zodat meelopen nooit begon; snel aan en weer uit liet hem ongezien doorlopen; bij afmelden kon
+  zijn logboek na het wissen terugkomen; twee vensters schreven over elkaars logboek; en wat vlak na het openen gewijzigd werd telde niet als gemist. Alle vijf hersteld, met een test.
+- Vereenvoudigd: vergelijken wacht niet meer tot alles verstuurd is; dat was niet nodig.
+- Tests: meeloper-tests.cjs (9 controles, met de nagebootste OneDrive), ook in de automatische controle op GitHub, en DOM 5zGM (11). Mutanten: 41 voor de meeloper en 13 voor de aansluiting,
+  gedraaid en gevangen.
+- Meelopen duurt straks minstens één gewone week; een vakantieweek telt niet als meting.

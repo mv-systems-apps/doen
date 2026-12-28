@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-emriDMTSAHscRK5IcOCn/kah9ipcokvNj6m0Zqy3Vdg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7/ByB5Ee1PgH4Y3vO9cqWMFqFkZqB196QeVAnchiHBE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1007,6 +1007,8 @@
         <div class="rij" id="syncPauzeVeld"><span class="label"><span id="syncPauzeKeuzeLabel">Versturen na · wifi</span><span class="rijstatus" id="syncPauzeStatus"></span></span><button class="mveld" id="syncPauzeKeuze" type="button" aria-labelledby="syncPauzeKeuzeLabel syncPauzeKeuze" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij" id="syncPauzeMobielVeld" hidden><span class="label"><span id="syncPauzeMobielKeuzeLabel">Versturen na · mobiel</span><span class="rijstatus" id="syncPauzeMobielStatus"></span></span><button class="mveld" id="syncPauzeMobielKeuze" type="button" aria-labelledby="syncPauzeMobielKeuzeLabel syncPauzeMobielKeuze" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij" id="alleenWifiVeld" hidden><span class="label" id="alleenWifiKeuzeLabel">Alleen op wifi</span><button class="schakel" id="alleenWifiKeuze" type="button" role="switch" aria-labelledby="alleenWifiKeuzeLabel"></button></div>
+        <div class="rij"><span class="label" id="meelopenLabel">Meelopen</span><button class="schakel" id="meelopen" type="button" role="switch" aria-labelledby="meelopenLabel"></button></div>
+        <div class="rij" id="meelopenRegel" hidden><span class="label rijstatus" id="meelopenStatus"></span><button class="knop tweede" id="meelopenKopie" type="button">Kopiëren</button></div>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
@@ -1096,7 +1098,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296C-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296C-006</div>
   </section>
 </main>
 
@@ -1195,6 +1197,7 @@ document.documentElement.classList.add('klaar');
    * Tabblad Instellingen
    * Lokale backup en terugzetten
    * Vegen tussen tabbladen
+   * Meelopen
    * Levenscyclus, testhaak en start
    Binnen de kern en de modules staan blokken: een onderdeel met een vaste kop (Doet, Geeft, Toestand, Tests) en een
    einde. Nieuw werk komt in een blok; wat we aanraken, verhuist naar een blok (padvindersregel). De blokken, in
@@ -9198,6 +9201,7 @@ async function metGrens(url, init, grootte) {
     clearTimeout(klok);
     throw geenVerbinding(e);
   }
+  meeTel(init, res);
   /* Een download waarvan de inhoud in stukken te lezen is: per stuk een nieuwe klok. */
   if (grootte !== undefined && !(init && init.body) && res.body && typeof res.body.getReader === 'function') {
     const lezer = res.body.getReader();
@@ -9422,6 +9426,7 @@ async function afmelden() {
     ]);
     return;
   }
+  meeWeg(); // vóór het wissen: anders bewaart de meeloper zijn logboek er weer in
   /* Alles van deze telefoon weg (conventies: alle sleutels in de reset). */
   for (const k of ALLE_SLEUTELS) if (!eigen(KEUZES, k)) await kvDel(k);
   for (const k of await kvSleutels('kopie_')) await kvDel(k);
@@ -9433,7 +9438,7 @@ async function afmelden() {
 /* Dit venster is afgemeld (hier, of in een ander venster): niets meer in het geheugen, de aanmelding niet meer onthouden. */
 async function afgemeldHier() {
   kvVergeet('auth'); kvVergeet('map');
-  centraalKopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null;
+  centraalKopie = null; kopieen.clear(); wachtrij = []; sync.omzetten = null; meeWeg();
   bouwModel(); tekenAlles();
   meldingWeg(M.aanmelden);
   await toonStatus();
@@ -9512,6 +9517,8 @@ const KEUZES = {
       smalStand = (o.s === 'rechts' || o.s === 'links') && g ? o.s : ''; smalVorig = smalStand ? { b: o.v.b, h: o.v.h, x: o.v.x, y: o.v.y } : null; },
     waarde: () => (smalStand && smalVorig ? { s: smalStand, v: smalVorig } : ''), leeg: () => { smalStand = ''; smalVorig = null; } },
   syncPauzeMobiel: { lees: (v) => { syncPauzeMobiel = SYNC_PAUZES.indexOf(+v) !== -1 ? +v : SYNC_PAUZE_MOBIEL; }, waarde: () => (syncPauzeMobiel === SYNC_PAUZE_MOBIEL ? '' : String(syncPauzeMobiel)), leeg: () => { syncPauzeMobiel = SYNC_PAUZE_MOBIEL; } },
+  /* Meelopen: '1' aan, '' uit, of het tijdstip waarop de meeloper zichzelf uitzette. */
+  meelopen: { lees: (v) => { meeAan = v === '1'; meeUit = typeof v === 'number' ? v : 0; }, waarde: () => (meeAan ? '1' : meeUit || ''), leeg: () => { meeAan = false; meeUit = 0; } },
   alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
   syncPauze: { lees: (v) => { syncPauze = SYNC_PAUZES.indexOf(+v) !== -1 ? +v : SYNC_PAUZE; }, waarde: () => (syncPauze === SYNC_PAUZE ? '' : String(syncPauze)), leeg: () => { syncPauze = SYNC_PAUZE; } },
   muisknoppen: { lees: (v) => { muisknoppen = v !== '0'; }, waarde: () => (muisknoppen ? '' : '0'), leeg: () => { muisknoppen = true; } },
@@ -9611,7 +9618,7 @@ async function keuzesWissen(alleenPerAppMap) {
   }
 }
 /* Elke sleutel die de app op de telefoon bewaart: de verbinding en de gegevens, plus de keuzes. */
-const ALLE_SLEUTELS = ['auth', 'apparaat', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken', 'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));
+const ALLE_SLEUTELS = ['auth', 'apparaat', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap', 'formaatNagekeken', 'klad', 'botsingen', 'wegHids', 'meeloopLog'].concat(Object.keys(KEUZES));
 let linkTeken = 'uit';        // Lijsten (per apparaat): een tik op het linkteken volgt de link, opent het leesvenster, of (uit) doet wat de regel doet
 let compact = false;         // compacte modus (per apparaat): alleen iconen bij Wanneer en Herhalen
 let platLijst = false;       // Lijsten (per apparaat, alle mappen): één lijst zonder lijstkoppen; de laatste keuze blijft
@@ -10171,6 +10178,7 @@ async function handelen(lijstVanHandelingen) {
     /* hid: eigen kenmerk, zodat een venster na een ronde alleen zijn verstuurde wijzigingen uit de opgeslagen wachtrij haalt. */
     return Object.assign({ t, tu, hid: willekeurig(6), fv: FORMAAT }, sch === null ? { tuRuw: true } : {}, rec ? { wat: rec.naam } : {}, h);
   });
+  meeWijziging(nieuw); // vóór het uitvoeren: de meeloper kijkt naar hoe het was
   wachtrij.push(...nieuw);
   /* Per bestand op zijn eigen model (een mapbestand zonder kopie: een leeg model, tot de ronde het ophaalt). */
   for (const b of new Set(nieuw.map(doelVan))) {
@@ -10885,6 +10893,7 @@ async function syncRonde() {
     volgendeRondePlannen();
     nieuwereWijzigingenMelden();
     zwerversAfhandelen();
+    meeNaRonde();
     /* De gekozen map kon niet worden opgehaald (geen verbinding): terug naar de vorige (§4.4). */
     if (gekozen && !kopieVan(gekozen) && (sync.offline || sync.fout)) mapNietBeschikbaar();
   }
@@ -18754,6 +18763,7 @@ const herplan = () => { if (aantalNuTeVersturen(wachtrij)) planSync(syncPauzeNu(
 const INST_KEUZES = [
   { id: 'gedaanVlag', soort: 'schakel', nu: () => gedaanVlag, zet: (v) => { gedaanVlag = v; keuzeBewaren('gedaanVlag'); } },
   { id: 'alleenWifiKeuze', soort: 'schakel', nu: () => alleenWifi, zet: (v) => { alleenWifi = v; keuzeBewaren('alleenWifi'); if (!wifiWacht() && sync.wifi) planSync(0, true); else tekenWolk(); } },
+  { id: 'meelopen', soort: 'schakel', nu: () => meeAan, zet: meeZet },
   { id: 'muisknoppenKeuze', soort: 'schakel', nu: () => muisknoppen, zet: (v) => { muisknoppen = v; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); tekenMuisbalk(); } },
   { id: 'tagStandKeuze', soort: 'veld', titel: 'Taglijstje', keuzes: () => [['regel', 'Bij de regel'], ['strook', 'Onderaan']], nu: () => (tagStrook ? 'strook' : 'regel'),
     zet: (x) => { tagStrook = x === 'strook'; keuzeBewaren('tagStand'); } },
@@ -18800,6 +18810,7 @@ function tekenInstellingen() {
   $('alleenWifiVeld').hidden = !verbindingSoort(); // alleen als de browser het soort verbinding meldt (Android)
   $('syncPauzeMobielVeld').hidden = !verbindingSoort(); // idem: zonder melding geldt altijd wifi
   syncAdvies();
+  meeTeken();
   archiefOpruimTal();
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
@@ -19693,6 +19704,289 @@ document.querySelector('header').addEventListener('touchend', veegEind);
 for (const b of document.querySelectorAll('.onderbalk')) { b.addEventListener('touchstart', (e) => veegStart(e, true), { passive: true }); b.addEventListener('touchend', veegEind, { passive: true }); }
 /* == einde module Vegen tussen tabbladen == */
 
+/* == module Meelopen ==
+   Doet: de nieuwe sync onzichtbaar mee laten lopen naast de gewone (regeltabel CC; stap-d2b.md in het ontwerp). Tijdelijk: tot de
+   overstap. Met een schakelaar per apparaat, standaard uit; dan gebeurt er niets.
+   - meeloperMaak is de meeloper zelf en krijgt alles van buiten aangereikt; meeOmgeving is de aansluiting op de app.
+   - De app roept meeWijziging aan bij elke wijziging en meeNaRonde na elke ronde. Beide kunnen de app nooit raken.
+   Geeft: meeloperMaak, meeWijziging, meeNaRonde, meeTel, meeStart, meeZet, meeTekst, meeKopie.
+   Toestand: meeloper (null als hij uit staat).
+   Tests: meeloper-tests.cjs (met een nagebootste OneDrive), DOM 5zGM. */
+const MEELOOP = { minuut: 60000, opnieuw: 300000, gemist: 600000, kandidaten: 3600000, dag: 72000000, fouten: 3, bewaarFouten: 50,
+  bewaarVerschil: 200, dagen: 14, portie: 200 };
+/* omgeving: { schil, haal, download, nu, loop, wekker, zichtbaar, online, mobiel, profiel, tijdstip, dag, live, vers, rustig, lees, bewaar, uit, meld }.
+   live() geeft de modellen van de app van dit moment; vers() die van alle mappen, net bijgewerkt, of null; rustig() of de app rond is;
+   lees en bewaar zijn het logboek; uit(waarom) zet de schakelaar uit; meld() tekent de regel in Instellingen. */
+function meeloperMaak(omgeving) {
+  const o = omgeving, SK = Synckern, ST = Synctoestel;
+  /* log is het logboek op het toestel; teDoen zijn vertaalde handelingen die nog in de stand moeten; teller en tik: hoeveel wijzigingen en
+     wanneer de laatste; straks: niet eerder opnieuw proberen; vroeg: gewijzigd voor het logboek er was; af: gestopt, voorgoed. */
+  const m = { aan: false, af: false, vroeg: false, klaar: false, bezig: false, log: null, venster: null, verkeer: null, ritme: null, zegAf: null, teDoen: null,
+    teller: 0, tik: 0, straks: 0 };
+  const leegLog = () => ({ begonnen: false, laatst: 0, gemist: true, kandidaten: [], verschil: [], bedoeld: {}, bewaard: 0, fouten: [], niet: {},
+    uit: '', starts: 0, wijzigingen: 0, telling: {} });
+  const bewaar = () => (m.af ? Promise.resolve() : o.bewaar(m.log));
+  const teken = () => { try { o.meld(); } catch (e) { void e; } };
+  /* Uit, met de reden; blijft uit tot de schakelaar weer aan gaat. */
+  const zetUit = (waarom) => { m.log.uit = waarom; m.log.uitTijd = o.nu();
+    Promise.resolve(bewaar()).catch(() => {}); stop(); o.uit(waarom); teken(); };
+  function fout(waar, e) {
+    if (!m.log) return;
+    const dag = o.dag(), tekst = e instanceof Error ? e.name + ': ' + String(e.message).slice(0, 120) : 'onbekend';
+    m.log.gemist = true; m.log.fouten.push({ t: o.nu(), dag, waar, tekst });
+    m.log.fouten = m.log.fouten.slice(-MEELOOP.bewaarFouten);
+    if (m.aan && m.log.fouten.filter((f) => f.dag === dag).length >= MEELOOP.fouten) zetUit('fout');
+    else Promise.resolve(bewaar()).catch(() => {});
+  }
+  const veilig = (waar, f) => { try { return f(); } catch (e) { fout(waar, e); return undefined; } };
+  const veiligStraks = async (waar, f) => { try { return await f(); } catch (e) { fout(waar, e); return undefined; } };
+  const baas = () => !!m.venster && m.venster.staat().baas, toestel = () => m.venster.staat().toestel;
+  /* Handelingen in de stand zetten. De verwijzingen naar tekst die nog wacht moeten kloppen met de wachtrij van dit moment. */
+  const zet = (hs) => {
+    for (let i = 0; i < hs.length; i += MEELOOP.portie) {
+      const deel = hs.slice(i, i + MEELOOP.portie);
+      m.venster.doe((t) => ST.toestelTik(t, { handelingen: deel, klok: o.nu() }));
+    }
+    if (hs.length && m.ritme) m.ritme.gewijzigd();
+  };
+  const vorm = (beeld, hs) => SK.wachtrijVorm(beeld.wachtrij, beeld.klokstand, hs);
+  const doeWatWacht = () => { const hs = m.teDoen; m.teDoen = null; if (hs) zet(hs); };
+  function wijziging(hs) {
+    if (!m.log) { m.vroeg = true; return; }
+    m.teller++; m.tik = o.nu();
+    if (!m.aan || !m.klaar || !baas()) { m.log.gemist = true; return; }
+    veilig('wijziging', () => {
+      doeWatWacht();
+      const beeld = ST.toestelBeeld(toestel());
+      const u = Vertaal.vertaal({ hs, stand: beeld.stand, laag: beeld.laag, moment: o.tijdstip(), oud: o.live(), nieuwId: o.nieuwId });
+      m.log.wijzigingen++;
+      for (const n of u.niet) { const s = [n.actie, n.soort, n.veld, n.reden].join(' '); m.log.niet[s] = (m.log.niet[s] || 0) + 1; m.log.gemist = true; }
+      m.teDoen = vorm(beeld, u.handelingen);
+      o.wekker(() => veilig('wijziging', () => {
+        if (m.aan && baas()) doeWatWacht(); else if (m.teDoen) { m.teDoen = null; m.log.gemist = true; }
+      }), 0);
+    });
+  }
+  /* Ophalen tot er niets meer te halen is; zegt of dat lukte. */
+  async function ophalen() {
+    for (let i = 0; i < 20 && m.aan; i++) {
+      const u = await m.verkeer.ophaalRonde();
+      if (u.uitkomst !== 'verder') return u.uitkomst === 'klaar';
+    }
+    return false;
+  }
+  function ritmeMaken() {
+    m.ritme = Syncverkeer.verkeerRitme({ verkeer: m.verkeer, nu: o.nu, wekker: o.wekker, zichtbaar: o.zichtbaar, online: o.online, mobiel: o.mobiel });
+    m.klaar = true; m.ritme.terug();
+  }
+  async function beginnen() {
+    const oud = await o.vers();
+    if (!oud || !m.aan) return false;
+    const u = await m.verkeer.beginRonde(Overzet.overzet({ centraal: oud.centraal, mappen: oud.mappen, moment: o.nu() }).records);
+    m.log.begin = u.uitkomst + (u.reden ? ' ' + u.reden : '');
+    if ((u.uitkomst !== 'gemaakt' && u.uitkomst !== 'stond') || !await ophalen()) return false;
+    m.log.begonnen = true; m.log.gemist = true; m.log.laatst = 0;
+    ritmeMaken();
+    await bewaar();
+    return true;
+  }
+  /* Wanneer de volgende vergelijking mag (CC6). */
+  const vergelijkOp = () => { const l = m.log; return l.laatst + (l.gemist ? MEELOOP.gemist : l.kandidaten.length ? MEELOOP.kandidaten : MEELOOP.dag); };
+  async function vergelijken() {
+    const begin = m.teller, oud = await o.vers();
+    if (!oud || !m.aan || !await ophalen() || !baas()) return false;
+    if (m.teller !== begin || !o.rustig()) return false;
+    const alles = m.log.gemist, beeld = ST.toestelBeeld(toestel()), nu = o.nu();
+    const u = Meeloop.vergelijk({ oud, stand: beeld.stand, laag: beeld.laag, moment: o.tijdstip(), tijd: nu, eerder: m.log.kandidaten, alles });
+    zet(vorm(beeld, u.handelingen));
+    const l = m.log;
+    if (alles) l.aangesloten = (l.aangesloten || 0) + u.verschil.length;
+    else {
+      l.verschil = l.verschil.concat(u.verschil.map((d) => ({ t: nu, soort: d.soort, id: d.id, veld: d.veld }))).slice(-MEELOOP.bewaarVerschil);
+      for (const s of Object.keys(u.bedoeld)) l.bedoeld[s] = (l.bedoeld[s] || 0) + u.bedoeld[s];
+      l.gevonden = (l.gevonden || 0) + u.verschil.length;
+    }
+    l.gemist = false; l.laatst = nu; l.kandidaten = u.kandidaten; l.bewaard = u.bewaard; l.aantal = u.aantal;
+    await bewaar(); await m.venster.bewaard();
+    return true;
+  }
+  /* Is er iets te doen? Eén tegelijk; lukt het niet, dan later opnieuw. */
+  async function kijk() {
+    const nu = o.nu();
+    if (!m.aan || m.bezig || nu < m.straks || !o.zichtbaar() || !o.online() || !o.rustig() || !baas()) return;
+    const begonnen = m.log.begonnen;
+    if (begonnen && (nu < vergelijkOp() || nu - m.tik < MEELOOP.minuut)) return;
+    m.bezig = true; teken();
+    try {
+      m.log.starts++;
+      await bewaar();
+      const gelukt = await veiligStraks(begonnen ? 'vergelijken' : 'beginnen', begonnen ? vergelijken : beginnen);
+      m.straks = gelukt ? 0 : o.nu() + (begonnen ? MEELOOP.minuut : MEELOOP.opnieuw);
+      if (gelukt && !begonnen) o.wekker(() => { kijk(); }, 0);
+      m.log.starts = 0;
+      await bewaar();
+    } finally { m.bezig = false; teken(); }
+  }
+  const klok = () => { if (m.aan) m.zegAf = o.wekker(() => { klok(); kijk(); }, MEELOOP.minuut); };
+  /* starts telt wat begon en niet afkwam: liep de app daarop vast, dan probeert hij het niet eindeloos opnieuw. */
+  async function start(opnieuw) {
+    m.log = Object.assign(leegLog(), await o.lees());
+    if (m.vroeg) m.log.gemist = true;
+    if (opnieuw) Object.assign(m.log, { uit: '', starts: 0, gemist: true, laatst: 0, fouten: m.log.fouten.map((f) => Object.assign({}, f, { dag: '' })) });
+    if (m.log.uit) { o.uit(m.log.uit); teken(); return; }
+    if (m.log.starts >= 2) { zetUit('start'); return; }
+    m.log.starts++;
+    await bewaar();
+    if (m.af) return;
+    m.aan = true;
+    await veiligStraks('starten', async () => {
+      m.venster = o.schil.schilVenster({ profiel: o.profiel(), zichtbaar: o.zichtbaar, vooraan: o.zichtbaar, straks: o.wekker,
+        meld: (wat) => { if (wat === 'staat' && m.ritme) m.ritme.herstel(); if (wat === 'nietBewaard') m.log.gemist = true; } });
+      m.verkeer = Syncverkeer.verkeerMaak({ haal: o.haal, download: o.download, venster: m.venster, nu: o.nu, loop: o.loop, wekker: o.wekker, map: 'proef' });
+      await m.venster.naarVoren();
+      if (m.log.begonnen && m.aan) ritmeMaken();
+    });
+    m.log.starts = 0;
+    await bewaar();
+    if (m.aan) { klok(); teken(); kijk(); }
+  }
+  function stop() {
+    m.aan = false; m.klaar = false; m.af = true;
+    if (m.zegAf) m.zegAf();
+    if (m.ritme) m.ritme.sluit();
+    if (m.venster) m.venster.sluit();
+    m.zegAf = null; m.ritme = null;
+  }
+  /* Weer in beeld. Was een ander venster intussen de baas, dan geldt het logboek van dat venster. */
+  const terug = () => veiligStraks('terug', async () => {
+    if (!m.aan || !m.venster) return;
+    const was = baas();
+    await m.venster.naarVoren();
+    if (!was) m.log = Object.assign(leegLog(), await o.lees(), m.log.gemist ? { gemist: true } : {});
+    if (m.aan && m.log.begonnen && !m.ritme) ritmeMaken(); else if (m.aan && m.ritme) m.ritme.terug();
+    kijk();
+  });
+  const verborgen = () => veilig('verborgen', () => {
+    if (!m.log) return;
+    const midden = m.log.starts > 0;
+    m.log.starts = 0;
+    if (m.aan && baas()) doeWatWacht();
+    if (m.ritme) m.ritme.verborgen();
+    if (midden || baas()) Promise.resolve(bewaar()).catch(() => {});
+  });
+  /* Het verbruik: wie ('app' of 'mee'), hoeveel er heen en terug ging. */
+  function tel(wie, heen, terugBytes) {
+    if (!m.log) return;
+    const dag = o.dag(), t = m.log.telling;
+    if (!t[dag]) { t[dag] = {}; for (const d of Object.keys(t).sort().slice(0, -MEELOOP.dagen)) delete t[d]; }
+    const r = t[dag][wie] || [0, 0, 0];
+    t[dag][wie] = [r[0] + 1, r[1] + heen, r[2] + terugBytes];
+  }
+  /* Voor de regel in Instellingen: { soort, aantal, tijd }. */
+  function stand() {
+    const l = m.log;
+    if (!l) return { soort: '', aantal: 0, tijd: 0 };
+    if (l.uit) return { soort: 'uit', aantal: 0, tijd: l.uitTijd || 0 };
+    if (!l.laatst || m.bezig) return { soort: 'bezig', aantal: 0, tijd: 0 };
+    return { soort: l.verschil.length ? 'verschil' : 'gelijk', aantal: l.gevonden || 0, tijd: l.laatst };
+  }
+  const nuStaat = () => (m.aan && m.venster && toestel() ? { nu: ST.toestelStaat(toestel()), ritme: m.ritme && m.ritme.staat() } : {});
+  const kopie = () => JSON.stringify(Object.assign({}, m.log, nuStaat()));
+  return Object.freeze({ start: (opnieuw) => veiligStraks('starten', () => start(opnieuw)), stop: () => { stop(); teken(); },
+    wijziging, naRonde: () => { kijk(); }, terug, verborgen, tel, stand, kopie });
+}
+/* -- de aansluiting op de app -- */
+/* Instellingen › Synchroniseren › Meelopen (per apparaat); meeUit: wanneer hij zichzelf uitzette (0: niet). */
+const MEE_OPSLAG = 'doen-sync-proef';
+let meeAan = false, meeUit = 0, meeVroeg = false, meeloper = null;
+/* Een verzoek van de meeloper: met de aanmelding van de app, maar zonder gevolgen voor de app (CC8). */
+async function meeHaal(pad, init) {
+  const opt = Object.assign({}, init, { mee: true });
+  opt.headers = Object.assign({ Authorization: 'Bearer ' + await toegang() }, opt.headers || {});
+  return metGrens(pad.startsWith('http') ? pad : GRAPH + pad, opt);
+}
+/* Alle mappen net bijgewerkt en gelezen, of null (CC5). Leest de kopieën zelf: de modellen van de schermen blijven zoals ze zijn. */
+async function meeVers() {
+  if (!navigator.onLine || !gekoppeld || wachtrij.length) return null;
+  const erbij = Array.from(centraalModel.mappen.keys()).filter((b) => !sync.zoek.has(b));
+  for (const b of erbij) sync.zoek.add(b);
+  let ok = false;
+  try { ok = await wachtOpRonde(20000); } finally { if (!alleZoek.aan) for (const b of erbij) sync.zoek.delete(b); }
+  if (!ok || sync.fout || sync.bezig || wachtrij.length || !centraalKopie) return null;
+  const c = leesBestand(centraalKopie.tekst), mappen = new Map();
+  if (!c.ok) return null;
+  for (const b of c.model.mappen.keys()) {
+    const k = kopieVan(b), g = k ? leesBestand(k.tekst) : null;
+    if (!g || !g.ok) return null;
+    mappen.set(b, g.model);
+  }
+  return { centraal: c.model, mappen };
+}
+/* De naam van dit toestel in de nieuwe sync: acht tekens, de eerste een letter. */
+const meeProfiel = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n, i) => (i ? n % 36 : 10 + n % 26).toString(36)).join('');
+const meeOnline = () => navigator.onLine && gekoppeld && !sync.aanmelden && !wifiWacht() && sync.drukTot <= Date.now();
+const meeOmgeving = () => ({
+  schil: schilMaak(MEE_OPSLAG), haal: meeHaal, download: (adres, grootte) => metGrens(adres, { cache: 'no-store', mee: true }, grootte),
+  nu: () => Date.now(), loop: () => performance.now(),
+  wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); },
+  zichtbaar: () => document.visibilityState === 'visible', online: meeOnline, mobiel: () => verbindingSoort() === 'cellular',
+  profiel: meeProfiel, nieuwId: nieuweId, tijdstip: () => tijdstipTekst(new Date()), dag: () => datumTekst(new Date()),
+  live: () => ({ centraal: centraalModel, mappen: { get: modelVan } }), vers: meeVers,
+  rustig: () => !wachtrij.length && !sync.bezig && !sync.fout && !!sync.laatst,
+  lees: () => kvGet('meeloopLog'), bewaar: (log) => kvSet('meeloopLog', log),
+  uit: () => { meeAan = false; meeUit = Date.now(); meeloper = null; keuzeBewaren('meelopen'); }, meld: meeTeken });
+/* Gewijzigd voor de meeloper er was (vlak na het openen): dat telt als gemist. */
+function meeWijziging(hs) { if (meeloper) meeloper.wijziging(hs); else if (meeAan) meeVroeg = true; }
+function meeNaRonde() { if (meeloper) meeloper.naRonde(); }
+/* Het verbruik van één verzoek; de grootte van het antwoord zoals de server haar noemt. */
+function meeTel(init, res) {
+  if (!meeloper) return;
+  const lijf = init && init.body, n = res.headers && res.headers.get ? +res.headers.get('Content-Length') || 0 : 0;
+  meeloper.tel(init && init.mee ? 'mee' : 'app', typeof lijf === 'string' ? lijf.length : (lijf && lijf.byteLength) || 0, n);
+}
+async function meeStart(opnieuw) {
+  if (!meeAan || meeloper) return;
+  meeloper = meeloperMaak(meeOmgeving());
+  if (meeVroeg) meeloper.wijziging([]);
+  meeVroeg = false;
+  await meeloper.start(opnieuw);
+}
+function meeZet(aan) {
+  if (meeloper) meeloper.stop();
+  meeloper = null; meeAan = aan; meeUit = 0;
+  keuzeBewaren('meelopen');
+  if (aan) meeStart(true);
+}
+/* Afgemeld: ook de opslag van de meeloper weg. */
+function meeWeg() {
+  if (meeloper) meeloper.stop();
+  meeloper = null; meeAan = false;
+  try { indexedDB.deleteDatabase(MEE_OPSLAG); } catch (e) { void e; }
+}
+document.addEventListener('visibilitychange', () => { if (meeloper) { if (document.hidden) meeloper.verborgen(); else meeloper.terug(); } });
+/* De regel onder de schakelaar: de tekst, of '' (niets te melden). */
+function meeTekst() {
+  const s = meeUit ? { soort: 'uit', aantal: 0, tijd: meeUit } : meeloper ? meeloper.stand() : { soort: '' };
+  if (!s.soort) return '';
+  const d = new Date(s.tijd), vandaag = datumTekst(d) === datumTekst(new Date());
+  const dag = vandaag ? '' : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) + ' ';
+  const tijd = s.tijd ? ' · ' + dag + d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '';
+  return { bezig: 'Bezig…', gelijk: 'Gelijk', verschil: telTekst(s.aantal, 'verschil', 'verschillen'), uit: 'Uit door een fout' }[s.soort] + tijd;
+}
+function meeTeken() {
+  const t = meeTekst();
+  $('meelopenRegel').hidden = !t; $('meelopenStatus').textContent = t; $('meelopen').setAttribute('aria-checked', String(meeAan));
+}
+$('meelopenKopie').addEventListener('click', async () => {
+  let gelukt = 'Gekopieerd';
+  try {
+    await navigator.clipboard.writeText('Meelopen ' + (meeloper ? meeloper.kopie() : JSON.stringify(await kvGet('meeloopLog'))));
+  } catch (e) { gelukt = 'Kopiëren lukte niet'; }
+  $('meelopenStatus').textContent = gelukt;
+  setTimeout(meeTeken, 2000);
+});
+/* == einde module Meelopen == */
+
 /* == module Levenscyclus, testhaak en start ==
    Doet: Terugkomen in de app, online en offline, fouten loggen; wat de tests van buiten mogen aanroepen; het opstarten. */
 /* De browser mag opslag bij ruimtegebrek wissen; vastzetten voorkomt dat, zodat
@@ -19800,6 +20094,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     await toonStatus();
     planSync(0);
     lokaalHerinneren();
+    meeStart();
   } catch (e) {
     melding(M.start, 'De app kon zijn gegevens in de browser niet openen (' + (e.message || e) + ').', []);
   }

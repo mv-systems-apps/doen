@@ -265,7 +265,7 @@ MUTATIES = [
   ('icoon: kleurnamen in de tekening niet ingevuld', ".replace(/\\{(\\w+)\\}/g, (_, n) => KLEUR[n])", ""),
   ('velden: deel.focus niet gedeclareerd', "wissel: false, focus: null };", "wissel: false };"),
   ('velden: kopVol niet gedeclareerd (backup)', "laag: null, kopVol: false };", "laag: null };"),
-  ('sleutels: wegHids niet in de reset', "'klad', 'botsingen', 'wegHids'].concat(Object.keys(KEUZES));", "'klad', 'botsingen'].concat(Object.keys(KEUZES));"),
+  ('sleutels: wegHids niet in de reset', "'klad', 'botsingen', 'wegHids', 'meeloopLog'].concat(Object.keys(KEUZES));", "'klad', 'botsingen', 'meeloopLog'].concat(Object.keys(KEUZES));"),
   ('css: dode regel terug', '  .actierij .notitie .ntekst,.keuzerij', '  .item .notitie .ntekst,.actierij .notitie .ntekst,.keuzerij'),
   ('css: selector weer dubbel', '  .kopbalk .volgorde{position:relative;left:-2px;margin-right:-8px}', '  .kopbalk .volgorde{position:relative;left:-2px}.kopbalk .volgorde{margin-right:-8px}'),
   ('opmaak: meldingknop gevuld', ".melding .knop{background:var(--oppervlak);color:var(--accent);", ".melding .knop{background:var(--accent);color:var(--accent);"),
@@ -3726,6 +3726,47 @@ MUTATIES = [
     ('meeloop: terug zonder zijn velden', "handelingen.push({ a: 'zet', id, v: 'weg', w: '' }, ...meeGelijk(r, e, soort, MEE_ALLES[soort]));", "handelingen.push({ a: 'zet', id, v: 'weg', w: '' });"),
     ('meeloop: wat er niet is komt terug', 'else if (!MEE_SK.isVolledig(r)) handelingen.push(meeNieuw(e, id));', 'else if (!r) handelingen.push(meeNieuw(e, id));'),
     ('meeloop: een map zonder regel in de mappenlijst is te veel', "if (soort !== 'map' || !verwacht.has(d.id)) extra.set(", 'extra.set('),
+    ('meeloper: na uit nog bewaren', 'const bewaar = () => (m.af ? Promise.resolve() : o.bewaar(m.log));', 'const bewaar = () => o.bewaar(m.log);'),
+    ('meeloper: een fout blijft aan', "if (m.aan && m.log.fouten.filter((f) => f.dag === dag).length >= MEELOOP.fouten) zetUit('fout');", "if (false) zetUit('fout');"),
+    ('meeloper: fouten over dagen tellen samen', 'm.log.fouten.filter((f) => f.dag === dag).length', 'm.log.fouten.length'),
+    ('meeloper: een fout is niets gemist', 'm.log.gemist = true; m.log.fouten.push(', 'm.log.fouten.push('),
+    ('meeloper: een fout raakt de app', 'const veilig = (waar, f) => { try { return f(); } catch (e) { fout(waar, e); return undefined; } };', 'const veilig = (waar, f) => { try { return f(); } catch (e) { fout(waar, e); throw e; } };'),
+    ('meeloper: te vroeg gewijzigd is niet gemist', 'if (!m.log) { m.vroeg = true; return; }', 'if (!m.log) return;'),
+    ('meeloper: niet begonnen is niet gemist', 'if (!m.aan || !m.klaar || !baas()) { m.log.gemist = true; return; }', 'if (!m.aan || !m.klaar || !baas()) return;'),
+    ('meeloper: de vorige wijziging wacht nog', '      doeWatWacht();\n      const beeld = ST.toestelBeeld(toestel());\n      const u = Vertaal', '      const beeld = ST.toestelBeeld(toestel());\n      const u = Vertaal'),
+    ('meeloper: bij wegklikken blijft het liggen', 'if (m.aan && baas()) doeWatWacht();\n    if (m.ritme) m.ritme.verborgen();', 'if (m.ritme) m.ritme.verborgen();'),
+    ('meeloper: het ritme hoort de wijziging niet', 'if (hs.length && m.ritme) m.ritme.gewijzigd();', ''),
+    ('meeloper: aansluiten na het begin vergeten', 'm.log.begonnen = true; m.log.gemist = true; m.log.laatst = 0;', 'm.log.begonnen = true; m.log.gemist = false; m.log.laatst = o.nu();'),
+    ('meeloper: een kandidaat pas na een dag', 'l.kandidaten.length ? MEELOOP.kandidaten : MEELOOP.dag', 'MEELOOP.dag'),
+    ('meeloper: elke keer na tien minuten', '(l.gemist ? MEELOOP.gemist : l.kandidaten.length ? MEELOOP.kandidaten : MEELOOP.dag)', 'MEELOOP.gemist'),
+    ('meeloper: tijdens het ophalen gewijzigd geeft niet', 'if (m.teller !== begin || !o.rustig()) return false;', ''),
+    ('meeloper: vergelijken zonder op te halen', "if (!oud || !m.aan || !await ophalen() || !baas()) return false;", 'if (!oud || !m.aan || !baas()) return false;'),
+    ('meeloper: aansluiten is een verschil', 'if (alles) l.aangesloten = (l.aangesloten || 0) + u.verschil.length;', 'if (false) l.aangesloten = 0;'),
+    ('meeloper: altijd aansluiten', 'const alles = m.log.gemist, beeld', 'const alles = true, beeld'),
+    ('meeloper: het blijft gemist', 'l.gemist = false; l.laatst = nu;', 'l.laatst = nu;'),
+    ('meeloper: zonder gelijktrekken', '    zet(vorm(beeld, u.handelingen));\n    const l = m.log;', '    const l = m.log;'),
+    ('meeloper: op de achtergrond ook', 'nu < m.straks || !o.zichtbaar() || !o.online()', 'nu < m.straks || !o.online()'),
+    ('meeloper: zonder verbinding ook', 'nu < m.straks || !o.zichtbaar() || !o.online()', 'nu < m.straks || !o.zichtbaar()'),
+    ('meeloper: de app hoeft niet rond', '!o.online() || !o.rustig() || !baas()) return;', '!o.online() || !baas()) return;'),
+    ('meeloper: geen minuut rust', '|| nu - m.tik < MEELOOP.minuut)) return;', ')) return;'),
+    ('meeloper: meteen opnieuw', 'm.straks = gelukt ? 0 : o.nu() + (begonnen ? MEELOOP.minuut : MEELOOP.opnieuw);', 'm.straks = 0;'),
+    ('meeloper: na het begin niet kijken', 'if (gelukt && !begonnen) o.wekker(() => { kijk(); }, 0);', ''),
+    ('meeloper: een mislukte start telt niet', "if (m.log.starts >= 2) { zetUit('start'); return; }", ''),
+    ('meeloper: uit begint vanzelf weer', "if (m.log.uit) { o.uit(m.log.uit); teken(); return; }", ''),
+    ('meeloper: een gelukte start blijft tellen', '    m.log.starts = 0;\n    await bewaar();\n    if (m.aan) {', '    await bewaar();\n    if (m.aan) {'),
+    ('meeloper: kijken blijft tellen', '      m.log.starts = 0;\n      await bewaar();\n    } finally', '      await bewaar();\n    } finally'),
+    ('meeloper: kijken telt niet', '      m.log.starts++;\n      await bewaar();\n      const gelukt', '      const gelukt'),
+    ('meeloper: wegklikken blijft tellen', '    m.log.starts = 0;\n    if (m.aan && baas())', '    if (m.aan && baas())'),
+    ('meeloper: uit tijdens het starten', '    if (m.af) return;\n    m.aan = true;', '    m.aan = true;'),
+    ('meeloper: weer aan houdt de fouten van vandaag', "fouten: m.log.fouten.map((f) => Object.assign({}, f, { dag: '' })) });", 'fouten: m.log.fouten });'),
+    ('meeloper: weer aan is niets gemist', "{ uit: '', starts: 0, gemist: true, laatst: 0, fouten:", "{ uit: '', starts: 0, laatst: 0, fouten:"),
+    ('meeloper: uit houdt zijn wekker', '    if (m.zegAf) m.zegAf();\n    if (m.ritme) m.ritme.sluit();', '    if (m.ritme) m.ritme.sluit();'),
+    ('meeloper: het logboek van het andere venster kwijt', 'if (!was) m.log = Object.assign(leegLog(), await o.lees(), m.log.gemist ? { gemist: true } : {});', ''),
+    ('meeloper: een venster zonder ritme', 'if (m.aan && m.log.begonnen && !m.ritme) ritmeMaken(); else if', 'if'),
+    ('meeloper: het andere venster bewaart ook', 'if (midden || baas()) Promise.resolve(bewaar())', 'Promise.resolve(bewaar())'),
+    ('meeloper: te veel dagen verbruik', 'for (const d of Object.keys(t).sort().slice(0, -MEELOOP.dagen)) delete t[d];', ''),
+    ('meeloper: te veel verschillen bewaard', 'veld: d.veld }))).slice(-MEELOOP.bewaarVerschil);', 'veld: d.veld })));'),
+    ('meeloper: de regel toont wat bewaard is', 'aantal: l.gevonden || 0, tijd: l.laatst };', 'aantal: l.verschil.length, tijd: l.laatst };'),
     ('synckern: nrs: een nr hoeft niet hoger te zijn dan het vorige', "  if (!Number.isSafeInteger(r.nr) || r.nr <= vorigeNr || r.nr >= volgend) return 'nr';", "  if (!Number.isSafeInteger(r.nr) || r.nr < 1 || r.nr >= volgend) return 'nr';"),
     ('synckern: nrs: een nr mag gelijk zijn aan het vorige', "  if (!Number.isSafeInteger(r.nr) || r.nr <= vorigeNr || r.nr >= volgend) return 'nr';", "  if (!Number.isSafeInteger(r.nr) || r.nr < vorigeNr || r.nr >= volgend) return 'nr';"),
     ('synckern: nrs: een nr mag op volgend staan', "  if (!Number.isSafeInteger(r.nr) || r.nr <= vorigeNr || r.nr >= volgend) return 'nr';", "  if (!Number.isSafeInteger(r.nr) || r.nr <= vorigeNr || r.nr > volgend) return 'nr';"),
@@ -3787,8 +3828,8 @@ for naam, van, naar in MUTATIES:
     # De mutaties van de nieuwe kern (naam begint met "synckern:") vangt sync-tests.cjs, die van de toestelopslag
     # ("synctoestel:") opslag-tests.cjs, die van de schil ("syncschil:") schil-tests.cjs (die vraagt NODE_PATH met
     # fake-indexeddb, zoals doen-dom.cjs), die van het verkeer met OneDrive ("syncverkeer:") verkeer-tests.cjs
-    # (ook met NODE_PATH), die van het overzetten ("overzet:") overzet-tests.cjs, die van het vertalen ("vertaal:") vertaal-tests.cjs, die van het meelopen ("meeloop:") meeloop-tests.cjs; de andere doen-tests.cjs.
-    test = 'sync-tests.cjs' if naam.startswith('synckern:') else 'opslag-tests.cjs' if naam.startswith('synctoestel:') else 'schil-tests.cjs' if naam.startswith('syncschil:') else 'verkeer-tests.cjs' if naam.startswith('syncverkeer:') else 'overzet-tests.cjs' if naam.startswith('overzet:') else 'vertaal-tests.cjs' if naam.startswith('vertaal:') else 'meeloop-tests.cjs' if naam.startswith('meeloop:') else 'doen-tests.cjs'
+    # (ook met NODE_PATH), die van het overzetten ("overzet:") overzet-tests.cjs, die van het vertalen ("vertaal:") vertaal-tests.cjs, die van het meelopen ("meeloop:") meeloop-tests.cjs, die van de meeloper ("meeloper:", met NODE_PATH) meeloper-tests.cjs; de andere doen-tests.cjs.
+    test = 'sync-tests.cjs' if naam.startswith('synckern:') else 'opslag-tests.cjs' if naam.startswith('synctoestel:') else 'schil-tests.cjs' if naam.startswith('syncschil:') else 'verkeer-tests.cjs' if naam.startswith('syncverkeer:') else 'overzet-tests.cjs' if naam.startswith('overzet:') else 'vertaal-tests.cjs' if naam.startswith('vertaal:') else 'meeloop-tests.cjs' if naam.startswith('meeloop:') else 'meeloper-tests.cjs' if naam.startswith('meeloper:') else 'doen-tests.cjs'
     # Een mutatie die de tests laat hangen of heel traag maakt, telt na vijf minuten als gevangen (review 17, K5).
     try:
         r = subprocess.run(['node', os.path.join(hier, test)], env=dict(os.environ, APP=os.path.join(map_, 'doen.html'), MUTATIE='1'), capture_output=True, text=True, timeout=300)

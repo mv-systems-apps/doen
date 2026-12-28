@@ -1462,4 +1462,53 @@ module.exports = async () => {
     w.close();
   }
 
+  /* 5zGM. Meelopen (stap D2b): de nieuwe sync loopt onzichtbaar mee. De regels staan in meeloper-tests.cjs; hier de aansluiting
+     op de app: de schakelaar, de regel, kopiëren, afmelden, en dat er met de schakelaar uit niets verandert. */
+  if (deel('5zGM meelopen: de nieuwe sync loopt onzichtbaar mee')) {
+    const G = 'https://graph.microsoft.com/v1.0', nep = require('./nep-drive.cjs')(Date.now(), 'proef'), mee = [], stand = { weiger: 0 };
+    const od = onedrive('actie;Schilder bellen\nactie;Melk\n'), echt = od.fetch;
+    /* Alles in de map van de nieuwe sync gaat naar de nagebootste OneDrive daarvan. */
+    od.fetch = async (u, i) => { u = String(u); const eigen = u.indexOf('/v2/proef') !== -1 || u.startsWith('https://download/') || (i && i.mee && u.indexOf('/items/') !== -1);
+      if (!eigen) return echt(u, i);
+      nep.nu = Date.now(); mee.push(((i && i.method) || 'GET') + ' ' + u); if (stand.weiger) return { ok: false, status: stand.weiger, headers: { get: () => null }, json: async () => ({}), text: async () => '' };
+      return u.startsWith('https://download/') ? nep.download(u) : nep.haal(u.slice(G.length), i); };
+    const idb = new (require('fake-indexeddb').IDBFactory)(), open = [], echtOpen = idb.open.bind(idb); idb.open = (n, v) => { open.push(n); return echtOpen(n, v); };
+    const w = await start(od, null, idb), d = w.document; Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true });
+    let klembord = ''; Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async (t) => { klembord = t; } }, configurable: true });
+    await rust(2500); d.getElementById('tab-instellingen').click(); await stil(60);
+    const log = async () => (await w.__doen.kvGet('meeloopLog')) || null, regel = () => (d.getElementById('meelopenRegel').hidden ? '' : d.getElementById('meelopenStatus').textContent);
+    const tot = async (f, ms) => { for (let t = 0; t < (ms || 8000) && !(await f()); t += 50) await slaap(50); };
+    const naam = async (nieuw) => { const a = w.eval("acties.find((x) => /^Melk/.test(x.naam))"); w.__doen.handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'naam', oud: a.naam, nieuw }]); await stil(60); };
+    await naam('Melk 1'); await rust(2500);
+    controle('uit (standaard): geen opslag, geen logboek, geen verzoek en geen regel', instStand(d, 'meelopen') === 'Uit' && !open.includes('doen-sync-proef') && !(await log()) && !mee.length && regel() === '', [open.join(), mee.length, regel()].join(' / '));
+    d.getElementById('meelopen').click(); await stil(20);
+    controle('de naam van het toestel is altijd een geldige (2.000 keer)', w.eval('Array.from({ length: 2000 }, meeProfiel).every(Synckern.profielGeldig)'));
+    controle('aan: meteen bezig, en onthouden', instStand(d, 'meelopen') === 'Aan' && /^Bezig/.test(regel()) && (await w.__doen.kvGet('meelopen')) === '1', regel());
+    await tot(() => /^Gelijk/.test(regel())); const l1 = await log();
+    controle('de gegevens staan klaar in de eigen map, en de regel zegt Gelijk met de tijd', /^Gelijk · \d\d:\d\d$/.test(regel()) && l1.begonnen && l1.aantal === 2 && mee.length > 5 && mee.every((x) => x.indexOf('/v2/proef') !== -1 || x.indexOf('https://download/') !== -1 || x.indexOf('/items/') !== -1), regel() + ' ' + JSON.stringify(l1) + ' ' + mee.length);
+    const n1 = mee.filter((x) => x.startsWith('PUT')).length; await naam('Melk 2'); await rust(2500); await tot(() => mee.filter((x) => x.startsWith('PUT')).length > n1);
+    controle('een wijziging in de app gaat ook met de nieuwe sync mee; de gewone sync werkt als altijd', mee.filter((x) => x.startsWith('PUT')).length > n1 && w.eval('meeloper.kopie()').includes('"wijzigingen":1') && /Melk 2/.test(R(od.bestanden['doen.json'].tekst)));
+    d.getElementById('meelopenKopie').click(); await stil(40);
+    controle('Kopiëren: het logboek zonder namen of teksten, met het verbruik van de app en de meeloper', /^Meelopen \{/.test(klembord) && !/Melk|Schilder/.test(klembord) && /"app":\[\d+,\d+,\d+\]/.test(klembord) && /"mee":\[\d+,\d+,\d+\]/.test(klembord) && regel() === 'Gekopieerd', klembord.slice(0, 300) + ' ' + regel());
+    stand.weiger = 401; const v = w.eval('meeloper'); await w.eval("meeHaal('/me/drive/special/approot:/v2/proef/wijzer:/children', {})"); await naam('Melk 3'); await rust(2500);
+    controle('OneDrive weigert de meeloper: de app merkt er niets van', !w.eval('sync.fout') && w.eval('sync.aanmelden') === false && /Melk 3/.test(R(od.bestanden['doen.json'].tekst)) && !d.querySelector('#meldingen .melding') && w.eval('meeloper') === v, w.eval('JSON.stringify([sync.fout, sync.aanmelden])'));
+    stand.weiger = 0; w.close(); vensters.length = 0; const start2 = open.length;
+    const w2 = await start(od, null, idb), d2 = w2.document; Object.defineProperty(w2.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true }); await rust(2500);
+    const regel2 = () => (d2.getElementById('meelopenRegel').hidden ? '' : d2.getElementById('meelopenStatus').textContent); d2.getElementById('tab-instellingen').click(); await stil(60);
+    controle('na opnieuw openen gaat hij vanzelf verder, zonder opnieuw te beginnen', instStand(d2, 'meelopen') === 'Aan' && open.slice(start2).includes('doen-sync-proef') && JSON.parse(w2.eval('meeloper.kopie()')).begonnen && !!JSON.parse(w2.eval('meeloper.kopie()')).ritme, regel2());
+    /* Drie fouten: hij gaat zelf uit, de app werkt door. */
+    w2.eval('meeloper.stop(); { const o = meeOmgeving(); o.live = () => { throw new Error("kapot"); }; meeloper = meeloperMaak(o); meeloper.start(); }');
+    await tot(() => w2.eval('!!JSON.parse(meeloper.kopie()).ritme'));
+    const naam2 = async (nieuw) => { const a = w2.eval("acties.find((x) => /^Melk/.test(x.naam))"); w2.__doen.handelen([{ actie: 'zet', soort: 'item', id: a.id, veld: 'naam', oud: a.naam, nieuw }]); await stil(40); };
+    await naam2('Melk 4'); await naam2('Melk 5'); await naam2('Melk 6'); await rust(2500);
+    controle('drie fouten: hij zet zichzelf uit en zegt dat; de app werkt gewoon door', instStand(d2, 'meelopen') === 'Uit' && /^Uit door een fout · /.test(regel2()) && w2.eval('meeloper') === null && typeof (await w2.__doen.kvGet('meelopen')) === 'number' && /Melk 6/.test(R(od.bestanden['doen.json'].tekst)), instStand(d2, 'meelopen') + ' ' + regel2());
+    d2.getElementById('meelopen').click(); await tot(() => /^Gelijk/.test(regel2())); controle('weer aan: hij sluit weer aan', /^Gelijk/.test(regel2()) && JSON.parse(w2.eval('meeloper.kopie()')).aangesloten >= 1, regel2());
+    const weg = []; const echtWeg = idb.deleteDatabase.bind(idb); idb.deleteDatabase = (n) => { weg.push(n); return echtWeg(n); };
+    /* Weggeklikt terwijl er gewist wordt: het logboek mag er dan niet weer in komen. */
+    w2.eval("kvDel = ((echt) => async (k) => { await echt(k); if (k === 'meeloopLog' && meeloper) meeloper.verborgen(); })(kvDel)");
+    await w2.eval('afmelden()'); await stil(100); await slaap(300);
+    controle('afgemeld: de meeloper stopt, zijn opslag en logboek zijn weg en de schakelaar staat uit', weg.includes('doen-sync-proef') && w2.eval('meeloper') === null && !(await w2.__doen.kvGet('meeloopLog')) && w2.eval('meeAan') === false && !(await idb.databases()).some((x) => x.name === 'doen-sync-proef'), weg.join() + ' ' + JSON.stringify(await w2.__doen.kvGet('meeloopLog')));
+    w2.close();
+  }
+
 };

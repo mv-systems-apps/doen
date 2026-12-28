@@ -813,7 +813,7 @@ controle('een dag met het ritme (AV, eigenschap): drie toestellen met elk hun ri
 
 controle('de tijdsgrens van een verzoek groeit mee met het lijf (metGrens; review 38 K3): tien tellen plus een tel per 25 kB, voor tekst en ook voor een lijf van bytes (een ingepakt bestand); zonder lijf tien tellen; bij een download telt de opgegeven grootte', async () => {
   const bron = stuk('function geenVerbinding(e) {', '\n}\n') + stuk('async function metGrens(url, init, grootte) {', '\n}\n'), grenzen = [];
-  const metGrens = new Function('fetch', 'setTimeout', 'clearTimeout', 'AbortController', 'GRENS', bron + '; return metGrens;')(async () => ({ status: 200 }), (f, ms) => { grenzen.push(ms); return 0; }, () => {}, class { constructor() { this.signal = {}; } abort() {} }, 10000);
+  const metGrens = new Function('fetch', 'setTimeout', 'clearTimeout', 'AbortController', 'GRENS', 'meeTel', bron + '; return metGrens;')(async () => ({ status: 200 }), (f, ms) => { grenzen.push(ms); return 0; }, () => {}, class { constructor() { this.signal = {}; } abort() {} }, 10000, () => {});
   for (const lijf of [undefined, 'x'.repeat(50000), new Uint8Array(50000), new Uint8Array(50000).buffer, new Uint8Array(1), 'x', new Uint8Array(0), { byteLength: 'veel' }, 5]) await metGrens('https://x', lijf === undefined ? { method: 'GET' } : { method: 'PUT', body: lijf });
   await metGrens('https://x', { cache: 'no-store' }, 100000); await metGrens('https://x', undefined, 0); await metGrens('https://x');
   return grenzen.join();
