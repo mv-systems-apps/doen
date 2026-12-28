@@ -41,6 +41,8 @@ jobs:
         run: node overzet-tests.cjs
       - name: tests van het vertalen (handelingen van de schermen naar die van de nieuwe sync)
         run: node vertaal-tests.cjs
+      - name: tests van het vergelijken en gelijktrekken (meelopen)
+        run: node meeloop-tests.cjs
       - name: kruistest (deze versie en de vorige lezen elkaars bestand)
         env:
           VORIGE_REF: ${{ github.event.before }}

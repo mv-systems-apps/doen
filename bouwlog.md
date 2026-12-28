@@ -4135,3 +4135,16 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   onafhankelijke nabouw; de uitkomst wordt vergeleken met de gegevens van het begin. Mutanten: 28, gedraaid en gevangen.
 - Een bestaande test (een basis maken, twee toestellen tegelijk) was af en toe rood: hij ging ervan uit dat steeds hetzelfde toestel de wedloop won. Wint het andere, dan loopt de verliezer
   terecht achter. Nagegaan door het andere expres te laten winnen, in de app en in de nabouw; de test houdt er nu rekening mee.
+
+## 18mk — D2b deel 2, meelopen: vergelijken en gelijktrekken (28 dec; regeltabel 7.39, hoofdstuk CB)
+
+- Nieuw blok Meelopen, het rekenwerk: legt de gegevens van de app naast de stand van de meelopende sync, per record en per veld. Een verschil telt pas als het er de volgende keer
+  nog is, en wordt daarna gelijkgetrokken. Nog niet aan de app gekoppeld.
+- Bedoelde verschillen tellen apart: een losse actie na terugtikken, doorgeschoven bij herhalen na afronden, een verwijderde map, dubbele namen, kleinigheden. Afgeronde items die de oude
+  opruimde blijven staan (alleen het aantal). Grens hiervan: gooi je een afgerond item weg en mist de meeloper dat, dan ziet hij het niet als verschil.
+- Gelijktrekken schrijft rechtstreeks uit de omgerekende oude gegevens, niet via de vertaler: die zou van een teruggezette keer opnieuw een losse actie maken.
+- Gevonden met de willekeurige toets: een hernoemde herhalende actie na terugtikken telde als fout; van iets dat in een andere map staat werden de andere velden niet bekeken; de oude app kan bij herhalen
+  na afronden dezelfde maand twee keer gedaan hebben; een mapbestand zonder regel in de mappenlijst telde als te veel. Alle vier hersteld, met een test.
+- Het terugvinden van een kenmerk (BZ1) is een eigen functie geworden, gedeeld met het vertalen, en loopt alles hooguit één keer langs.
+- Tests: meeloop-tests.cjs (9 controles), ook in de automatische controle op GitHub. Gewoon gebruik geeft nooit een vals verschil, en met gemiste handelingen klopt na gelijktrekken alles; ook met 30
+  andere reeksen. Mutanten: 48, gedraaid en gevangen. Vergelijken van 5.000 items: ±90 ms op de bouwmachine, hooguit één keer per dag.
