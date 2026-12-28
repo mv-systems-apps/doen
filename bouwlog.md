@@ -4215,3 +4215,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De testhulp liet weg wat de app op elke handeling zet (de naam van het record); daardoor bleef de eerste onopgemerkt. Dat zit er nu bij.
 - Klein: Bezig wordt Nog niet gelijk als het begin een dag niet lukt; een fout in de code zelf telt weer voor de noodrem; hetzelfde verschil telt één keer; na terugtikken geldt bedoeld drie weken (was een week).
 - Tests: meeloper-tests.cjs nu 30, DOM 5zGO nu 27; mutanten erbij, gedraaid en gevangen. De nieuwe toetsen falen op de vorige versie.
+- De nachtreeks op GitHub: de kernmutaties in tien stukken naast elkaar, met het testgereedschap dat de nieuwe sync nodig heeft. Eerst liepen ze achter elkaar met een grens van dertig minuten; met 3.909 mutaties paste dat niet meer.

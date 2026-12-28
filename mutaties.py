@@ -3915,12 +3915,18 @@ MUTATIES = [
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
-map_ = tempfile.mkdtemp(prefix='doen-mut-'); shutil.copy(os.path.join(hier, 'sw-doen.js'), map_); shutil.copy(os.path.join(hier, 'manifest.json'), map_)
-for _f in ('index.html', 'README.md'): shutil.copy(os.path.join(hier, _f), map_)
-slecht = 0
-for naam, van, naar in MUTATIES:
+# Een deel van de mutaties (voor de nachtreeks op GitHub, in stukken naast elkaar): SCHIJF=2/10 = het tweede van tien. Om en om verdeeld:
+# zo zitten de zware (de kern van de nieuwe sync) en de lichte in elk stuk. PARALLEL: zoveel tegelijk (standaard 1).
+if os.environ.get('SCHIJF'):
+    _i, _n = (int(x) for x in os.environ['SCHIJF'].split('/'))
+    MUTATIES = MUTATIES[_i - 1::_n]
+    print('schijf %d/%d: %d mutaties' % (_i, _n, len(MUTATIES)), flush=True)
+def proef(m):
+    naam, van, naar = m
     if t.count(van) != 1:  # precies één keer: anders verandert de mutatie misschien een andere plek (3 dec)
-        print(f'{naam}: grijpt niet aan (tekst {t.count(van)} keer gevonden)'); slecht += 1; continue
+        return naam, None, f'grijpt niet aan (tekst {t.count(van)} keer gevonden)'
+    map_ = tempfile.mkdtemp(prefix='doen-mut-')
+    for _f in ('sw-doen.js', 'manifest.json', 'index.html', 'README.md'): shutil.copy(os.path.join(hier, _f), map_)
     open(os.path.join(map_, 'doen.html'), 'w', encoding='utf-8').write(t.replace(van, naar, 1))
     # De mutaties van de nieuwe kern (naam begint met "synckern:") vangt sync-tests.cjs, die van de toestelopslag
     # ("synctoestel:") opslag-tests.cjs, die van de schil ("syncschil:") schil-tests.cjs (die vraagt NODE_PATH met
@@ -3935,7 +3941,13 @@ for naam, van, naar in MUTATIES:
         # Wat er tot de tijdgrens rood was, blijft zichtbaar (review 24, k1).
         tot = te.stdout.decode('utf-8', 'replace') if isinstance(te.stdout, bytes) else (te.stdout or '')
         rood = [l.split(' — ')[0][6:] for l in tot.splitlines() if l.startswith('FOUT ')] + ['langer dan vijf minuten']
-    print(f"{naam}: {len(rood)} rood" + (' — ' + '; '.join(rood[:2]) if rood else ''))
-    if not rood: slecht += 1
-shutil.rmtree(map_)
+    shutil.rmtree(map_, ignore_errors=True)
+    return naam, rood, ''
+from concurrent.futures import ThreadPoolExecutor
+slecht = 0
+with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '1'))) as ex:
+    for naam, rood, waarom in ex.map(proef, MUTATIES):
+        if rood is None: print(f'{naam}: {waarom}', flush=True); slecht += 1; continue
+        print(f"{naam}: {len(rood)} rood" + (' — ' + '; '.join(rood[:2]) if rood else ''), flush=True)
+        if not rood: slecht += 1; print('NIET GEVANGEN: ' + naam, flush=True)
 sys.exit(1 if slecht else 0)

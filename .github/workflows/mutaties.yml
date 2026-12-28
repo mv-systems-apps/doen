@@ -42,18 +42,27 @@ jobs:
             echo "draaien=nee" >> "$GITHUB_OUTPUT"; echo "Niets nieuws in de afgelopen twee dagen: overgeslagen."
           fi
 
+  # De kernmutaties in tien stukken tegelijk (SCHIJF), elk met vier tegelijk: met de nieuwe sync erbij duren ze achter elkaar
+  # vele uren. Met de hand gestart met helft 1 slaat hij ze over: die liepen al mee met helft 0.
   kern:
-    name: kernmutaties
+    name: kernmutaties ${{ matrix.schijf }}/10
     needs: nodig
-    if: needs.nodig.outputs.draaien == 'ja'
+    if: needs.nodig.outputs.draaien == 'ja' && github.event.inputs.helft != '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        schijf: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python3 mutaties.py
+      - name: testgereedschap
+        run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
+      - name: kernmutaties
+        run: SCHIJF=${{ matrix.schijf }}/10 PARALLEL=4 NODE_PATH="$(cd ../testenv/node_modules && pwd)" python3 mutaties.py
 
   dom:
     name: DOM-mutaties ${{ matrix.schijf }}/6 (helft ${{ needs.nodig.outputs.helft }})
