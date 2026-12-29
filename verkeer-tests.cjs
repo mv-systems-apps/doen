@@ -568,7 +568,7 @@ controle('herstel (AX1 tot AX4): staat er iets apart, dan herstelt de verstuurro
   uit.push('lijst zonder het bestand:' + await klaar(null, (d) => (pad) => (pad.indexOf('log/' + PH + ':/children') !== -1 ? d.antwoord(404, {}) : null)));
   /* Een bestand dat geen bestand is (geen tekst, nr 0, geen geldige id, een ander nr, of van een andere id dan de staat noemt): niet aanmaken; het gaat opzij. */
   const vreemd = async (maak, staatStuk) => { const x = await begin(true); const v = (await x.h.m.Syncschil.schilLees()).verzegeld, kop = JSON.parse(v.tekst); await voer(x.h, [['verzegeld', 'bestand', maak(v, kop)]]); await voer(x.h, [staatStuk || ['staat', 'profiel', 5]]); await x.h.open(); x.d.geteld();
-    const u = await her(x); return u + ' ' + x.d.verzoeken.filter((p) => p.startsWith('PUT log/')).length + ' aangemaakt, opzij ' + (await x.h.m.Syncschil.schilLees()).opzij.length; };
+    const u = await her(x); return u + ' ' + x.d.verzoeken.filter((p) => p.startsWith('PUT log/')).length + ' aangemaakt, opzij ' + (await x.h.m.Syncschil.schilLees()).opzij.length + (x.d.verzoeken.some((p) => p.indexOf('/0.json') !== -1) ? ' EN GEVRAAGD OM BESTAND 0' : ''); };
   uit.push('geen tekst:' + await vreemd((v) => Object.assign({}, v, { tekst: [v.tekst] })), 'nr 0:' + await vreemd((v, kop) => Object.assign({}, v, { nr: 0, tekst: JSON.stringify(Object.assign({}, kop, { nr: 0 })) })));
   uit.push('geen id:' + await vreemd((v, kop) => Object.assign({}, v, { tekst: JSON.stringify(Object.assign({}, kop, { p: 'Fout' })) })), 'ander nr:' + await vreemd((v) => Object.assign({}, v, { nr: 7 })));
   uit.push('andere id:' + await vreemd((v, kop) => Object.assign({}, v, { tekst: JSON.stringify(Object.assign({}, kop, { p: 'zzzzzzz9' })) }), ['staat', 'bestandNr', 'x']));

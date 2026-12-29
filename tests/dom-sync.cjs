@@ -680,6 +680,20 @@ module.exports = async () => {
     controle('herladen in venster B bewaart de wachtrij samengevoegd: Appels uit venster A gaat niet verloren', namen === 'Appels,Schilder bellen', namen);
     C.close();
   }
+  /* Vensters geven elkaar een seintje na elke opslag (5zB9). Mist een venster dat (bijvoorbeeld omdat het sliep), dan mag er nog steeds niets
+     verloren gaan of terugkomen: dat bewaakt de opgeslagen wachtrij zelf. Hier luistert geen van beide naar het seintje. */
+  if (deel('5zGP twee vensters die het seintje missen: niets verloren, niets terug, en meteen in beeld')) {
+    const od = onedrive('actie;Schilder bellen\n'), idb = new (require('fake-indexeddb').IDBFactory)(), A = await start(od, null, idb), B = await start(od, null, idb); await rust(2500);
+    for (const w of [A, B]) w.eval('window.__plan = planSync; planSync = () => {}; standNagaan = async () => false; herlaadMetWachtendeWorker = () => {};');
+    const nieuw = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), op = async () => (await A.__doen.kvLees('wachtrij')).map((h) => h.id).sort().join(), inB = (id) => !!B.document.querySelector('#doenLijst .actierij[data-id="' + id + '"]');
+    await nieuw(A, 'v0001', 'Van A'); controle('vooraf: B weet nog van niets', !B.__doen.wachtrij.length && !inB('v0001'));
+    controle('elke nieuwe wijziging draagt het formaat van de gegevens', A.__doen.wachtrij.length === 1 && A.__doen.wachtrij[0].fv === FORMAAT, JSON.stringify(A.__doen.wachtrij));
+    await nieuw(B, 'v0002', 'Van B'); controle('B bewaart: wat A bewaarde blijft staan', await op() === 'v0001,v0002', await op()); controle('en B toont het meteen', inB('v0001'));
+    await A.eval("uitWachtrij((h) => h.id === 'v0001'); bewaar('wachtrij', wachtrij)"); await nieuw(B, 'v0003', 'Nog een van B'); controle('A haalde een wijziging eruit: B bewaart hem niet opnieuw', !/v0001/.test(await op()) && /v0003/.test(await op()), await op());
+    await nieuw(A, 'v0004', 'Vlak voor herladen'); await B.eval('herlaadVoorUpdate({ anderVenster: true })'); controle('B herlaadt na een update: wat A net bewaarde blijft staan', /v0004/.test(await op()), await op());
+    await nieuw(A, 'v0005', 'Vlak voor de ronde'); controle('vooraf: B kent de laatste van A niet', !B.__doen.wachtrij.some((h) => h.id === 'v0005')); await B.eval('syncRonde()'); await rust(1500);
+    controle('B synchroniseert: wat A bewaarde gaat mee, en staat in beeld', /Vlak voor de ronde/.test(od.bestanden['doen.json'].tekst) && inB('v0005'), od.bestanden['doen.json'].tekst.slice(0, 200)); A.close(); B.close(); vensters.length = 0;
+  }
   if (deel('5zB9 twee vensters in beeld: een opslag in het ene venster staat meteen in het andere (3 dec)')) {
     const od = onedrive('actie;Schilder bellen\n');
     const idb = new (require('fake-indexeddb').IDBFactory)();

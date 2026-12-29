@@ -4216,3 +4216,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Klein: Bezig wordt Nog niet gelijk als het begin een dag niet lukt; een fout in de code zelf telt weer voor de noodrem; hetzelfde verschil telt één keer; na terugtikken geldt bedoeld drie weken (was een week).
 - Tests: meeloper-tests.cjs nu 30, DOM 5zGO nu 27; mutanten erbij, gedraaid en gevangen. De nieuwe toetsen falen op de vorige versie.
 - De nachtreeks op GitHub: de kernmutaties in tien stukken naast elkaar, met het testgereedschap dat de nieuwe sync nodig heeft. Eerst liepen ze achter elkaar met een grens van dertig minuten; met 3.909 mutaties paste dat niet meer.
+
+## 18mr — tests: gaten uit de nachtreeks (29 dec)
+
+- De nachtreeks op de branch: van de mutaties in de rekenregels drie niet opgemerkt, van de schermmutaties 52 (47 daarvan op de hoofdtak ook). In de app zelf geen fout gevonden.
+- Zes over de wachtrij van de gewone sync: sinds twee vensters elkaar een seintje geven (5zB9) kwamen de oude toetsen niet meer in de situatie die ze bewaken. DOM 5zGP: twee vensters die het seintje missen; alle zes worden
+  nu gevangen.
+- De drie van de nieuwe sync: een draaide bij de verkeerde testreeks, een maakte de code onleesbaar in plaats van fout, en voor een is een toets erbij (een nutteloos verzoek bij herstel).
+- Nog te doen: de 46 kleine van de gewone app.

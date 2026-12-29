@@ -2900,6 +2900,8 @@ controle('een eigen handeling erbij (AH11): een nieuw blok met de volgende numme
   const doe = (verzoek) => { const u = wachtrijErbij(w, Object.assign({ klok: KT + 10 * wachtrijAantal(w), gezien: 100 }, verzoek), K0); w = u.wachtrij; laag = u.opnieuw ? wachtlaagVan(st, wachtrijHandelingen(w, K0)) : wachtlaagErbij(st, laag, u.erbij); return u; };
   const typ = (tekst) => doe({ handelingen: [wZ(tekst, wachtrijVoort(w, K0, voortBijOpenen(recordVan(st, laag, 'abc'), 'naam')))] });
   const u1 = typ('Een'), w1 = w, u2 = typ('Twee'), u3 = typ('Drie'), geschreven = wachtrijSchrijf(w).regels.map((r) => r.nr + ':' + r.blok + ':' + JSON.stringify(r.h.vt)).join(' ');
+  /* De rij die erin ging blijft zoals hij was. */
+  const rij = Array.from(voortBijOpenen(recordVan(st, laag, 'abc'), 'naam')), was = JSON.stringify(rij), om = JSON.stringify(wachtrijVoort(w, K0, rij)); if (JSON.stringify(rij) !== was || om === was) throw new Error('de voort die binnenkwam is gewijzigd: ' + was + ' ' + JSON.stringify(rij));
   const u4 = doe({ handelingen: [{ a: 'zet', id: 'abc', v: 'prio', w: 'hoog' }, wZ('Vier', wachtrijVoort(w, K0, voortBijOpenen(recordVan(st, laag, 'abc'), 'naam')).concat([sk(90), sk(99, P2), sk(100, P2)])), { a: 'noem', id: 'abc', v: 'naam', vt: ['#5'] }], aanroep: { f: 'uit', id: 'abc' } });
   const alles = wachtrijHandelingen(w, K0), voor = JSON.stringify(wachtrijSchrijf(w)), fout = (verzoek, k) => { try { wachtrijErbij(w, verzoek, k || K0); return 'geen fout'; } catch (e) { return e.soort + (JSON.stringify(wachtrijSchrijf(w)) === voor ? '' : ' EN GEWIJZIGD'); } };
   const v = (h, extra) => Object.assign({ handelingen: [h], klok: KT + 99, gezien: 100 }, extra || {});
