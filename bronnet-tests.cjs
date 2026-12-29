@@ -11,7 +11,7 @@ function venster(W, x, meer) {
   const o = x.omgeving, v = { x, zichtbaar: true, online: true, vers: 0, seintjes: 0, anders: [], meld: [], niet: [] };
   v.bron = x.K.bronMaak(Object.assign({ schil: o.schil, profiel: o.profiel, nu: o.nu, tijdstip: o.tijdstip, nieuwId: o.nieuwId, zichtbaar: () => v.zichtbaar, straks: (f, ms) => { x.wekker(f, ms); },
     vers: async () => { v.vers++; return x.eigen === undefined ? wereldVan(x.tekst || beginTekst()) : x.eigen; }, veranderd: (a) => v.anders.push(a.size), meld: (w) => v.meld.push(w), niet: (r) => v.niet.push(...r.map((d) => [d.soort, d.veld, d.reden].join('/'))),
-    net: { haal: (p, i) => { v.vraagt = (v.vraagt || 0) + 1; if (v.stilNa && v.stilNa()) return new Promise(() => {}); return (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.haal(p, i)); }, download: (a, g) => (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.download(a, g)), loop: o.loop, wekker: x.wekker, online: () => v.online, mobiel: () => false, map: 'proef', sync: () => { v.seintjes++; } } }, meer));
+    net: { haal: (p, i) => { v.vraagt = (v.vraagt || 0) + 1; if (v.stilNa && v.stilNa()) return new Promise(() => {}); return (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.haal(p, i)); }, download: (a, g) => (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.download(a, g)), loop: o.loop, wekker: x.wekker, online: () => v.online, mobiel: () => false, map: async () => { v.mapVraag = (v.mapVraag || 0) + 1; return v.geenMap ? { reden: v.geenMap } : { map: 'proef' }; }, sync: () => { v.seintjes++; } } }, meer));
   return v;
 }
 const beginTekst = () => [JSON.stringify({ versie: K0.FORMAAT, mappen: { map01: { naam: 'A' }, map02: { naam: 'B' } }, items: { los01: { naam: 'los' } } }),
@@ -29,6 +29,11 @@ controle('beginnen en meedoen: het eerste apparaat zet zijn gegevens neer; het t
   const lx = toestel(W, 'l'); lx.tekst = [JSON.stringify({ versie: K0.FORMAAT, items: { and01: { naam: 'iets anders' } } }), []]; const l = venster(W, lx); await l.bron.open(); await vooruit(W, 5000); uit.push(staat(l), zicht(l) === ALLES);
   const px = toestel(W, 'p'); px.eigen = null; const p = venster(W, px); await p.bron.open(); await vooruit(W, 5000); uit.push(staat(p), zicht(p) === ALLES, 'niet ' + [t, l, p].map((v) => v.niet.length).join());
   return gelijk(uit.join('\n'), '\nniet compleet wacht 0 nooit\ncompleet wacht 0\ntrue\ncompleet wacht 0\ntrue\ncompleet wacht 0\ntrue\nniet 0,0,0');
+});
+controle('de map op OneDrive: tot hij bekend is geen verzoek en de reden erbij, daarna gaat het verder; hij wordt één keer gevraagd', async () => {
+  const W = wereld(), t = venster(W, toestel(W, 't')), uit = []; t.geenMap = 'storing'; await t.bron.open(); await vooruit(W, 5000); uit.push(staat(t), 'verzoeken ' + W.d.verzoeken.length); t.geenMap = ''; await vooruit(W, MIN); uit.push(staat(t)); const n = t.mapVraag; t.bron.handelen([zet('', 'los01', 'naam', 'los', 'x')]); await vooruit(W, 10 * MIN); uit.push(staat(t), t.mapVraag - n);
+  const lx = toestel(W, 'l'), l = venster(W, lx); lx.uitval = true; await l.bron.open(); await vooruit(W, 5 * MIN); uit.push(staat(l), 'gevraagd ' + l.mapVraag); lx.uitval = false; await vooruit(W, 6 * MIN); uit.push(staat(l), 'gevraagd ' + l.mapVraag);
+  return gelijk(uit.join('\n'), 'niet compleet wacht 0 nooit storing\nverzoeken 0\ncompleet wacht 0\ncompleet wacht 0\n0\nniet compleet wacht 0 nooit netwerk\ngevraagd 1\ncompleet wacht 0\ngevraagd 1');
 });
 controle('een wijziging komt op het andere apparaat, heen en terug; wat op beide tegelijk gebeurt gaat samen', async () => {
   const W = wereld(), [t, l] = await twee(W), uit = []; t.bron.handelen([zet('map01', 'itm01', 'naam', 'melk', 'karnemelk')]); uit.push(staat(t)); await vooruit(W, 4 * MIN); uit.push(staat(t), /karnemelk/.test(zicht(l)), 'anders ' + (l.anders.length > 0));

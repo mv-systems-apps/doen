@@ -361,23 +361,31 @@ async function instOpties(w, id) {
 }
 /* Meelopen in de echte app: alles in de map van de nieuwe sync gaat naar de nagebootste OneDrive daarvan (nep-drive.cjs), de rest naar od.
    mee: die verzoeken; stand.weiger: een status waarmee ze geweigerd worden; venster(w): de hash die jsdom mist. */
-/* map: de map van de nieuwe sync: proef (het meelopen) of proef2 (de proef). Elk venster krijgt dan meteen een echte hash (subtle). */
+/* map: proef (het meelopen) of proefnr (de proef: een map per nummer, elk met een eigen nagebootste OneDrive in neps; nep is die van nummer 1).
+   Bij de proef krijgt elk venster meteen een echte hash (subtle). */
 function metProef(od, map = 'proef') {
   od.metSubtle = map !== 'proef';
-  const G = 'https://graph.microsoft.com/v1.0', nep = require('./nep-drive.cjs')(Date.now(), map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
+  const G = 'https://graph.microsoft.com/v1.0', proefnr = map === 'proefnr', neps = new Map(), van = (naam) => { if (!neps.has(naam)) { const n = require('./nep-drive.cjs')(Date.now(), naam); n.teller = neps.size * 1e6; neps.set(naam, n); } return neps.get(naam); }, nep = van(proefnr ? 'proefnr1' : map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
   od.fetch = async (u, i) => {
     u = String(u); const vast = stand.vang && stand.vang(u, i); if (vast) return vast;
-    const eigen = u.indexOf('/v2/' + map + '/') !== -1 || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
+    const antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
+    const wortel = proefnr && /\/v2(:\/children|\/(proefnr\d+)$)/.exec(u);
+    const eigen = !!wortel || (proefnr ? /\/v2\/proefnr\d+\// : new RegExp('/v2/' + map + '/')).test(u) || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
     if (!eigen) return echt(u, i);
-    nep.nu = Date.now() + (od.klokVoor || 0); mee.push(((i && i.method) || 'GET') + ' ' + u);
+    for (const n of neps.values()) n.nu = Date.now() + (od.klokVoor || 0); mee.push(((i && i.method) || 'GET') + ' ' + u);
     if (stand.weiger) return { ok: false, status: stand.weiger, headers: { get: () => null }, json: async () => ({}), text: async () => '' };
-    return u.startsWith('https://download/') ? nep.download(u) : nep.haal(u.slice(G.length), i);
+    /* De nummers die er staan, en een hele map weg. */
+    if (wortel && !wortel[2]) { const er = [...neps].filter(([, n]) => n.bestanden.size).map(([naam]) => ({ name: naam })); return er.length ? antw(200, { value: er.concat([{ name: 'proef' }]) }) : antw(404, {}); }
+    if (wortel) { const er = neps.has(wortel[2]) && neps.get(wortel[2]).bestanden.size; if (er) neps.get(wortel[2]).bestanden.clear(); return antw(er ? 204 : 404); }
+    const m = /\/v2\/(proefnr\d+)\//.exec(u), alle = [...neps.values()].reverse(), pad = u.replace('https://download/', ''), id = (/\/items\/([^/:?]+)/.exec(u) || [])[1];
+    const n = !proefnr ? nep : m ? van(m[1]) : (u.startsWith('https://download/') ? alle.find((x) => x.bestanden.has(pad)) : alle.find((x) => x.nummers.has(decodeURIComponent(id || '')))) || nep;
+    return u.startsWith('https://download/') ? n.download(u) : n.haal(u.slice(G.length), i);
   };
   const venster = (w) => Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true });
   /* Wat er verschilt tussen de app (wat er op OneDrive staat) en de nieuwe sync: de tekst van elk verschil, bedoelde met hun soort. */
   const verschil = async (w) => { await w.eval(`(async () => { const oud = await meeVers(); if (typeof oud === 'string') { window.__v = oud; return; } const t = Synctoestel.toestelLaad(await schilMaak(MEE_OPSLAG).schilLees(), { profiel: 'aaaaaaaa', lezen: true }).toestel, b = Synctoestel.toestelBeeld(t);
     const u = Meeloop.vergelijk({ oud, stand: b.stand, laag: b.laag, moment: tijdstipTekst(new Date()), tijd: Date.now(), alles: true }); window.__v = u.aantal + ' ' + u.verschil.map((d) => d.soort + '/' + d.id + '/' + d.veld).join() + ' ' + JSON.stringify(u.bedoeld); })()`); return w.eval('window.__v'); };
-  return { nep, mee, stand, venster, verschil };
+  return { nep, neps, mee, stand, venster, verschil };
 }
 module.exports = { metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

@@ -568,6 +568,7 @@ Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen.
 ## De bron met OneDrive eronder (bronnet-tests.cjs)
 
 - beginnen en meedoen: het eerste apparaat zet zijn gegevens neer; het tweede krijgt die, ook als het zelf iets anders heeft of niets
+- de map op OneDrive: tot hij bekend is geen verzoek en de reden erbij, daarna gaat het verder; hij wordt één keer gevraagd
 - een wijziging komt op het andere apparaat, heen en terug; wat op beide tegelijk gebeurt gaat samen
 - openen zonder verbinding: niet compleet, toevoegen kan al; met verbinding komt alles, en wat er toegevoegd was gaat mee naar het andere apparaat
 - het begin valt telkens ergens weg, of het antwoord raakt zoek: het lukt later vanzelf, met precies dezelfde gegevens en één begin

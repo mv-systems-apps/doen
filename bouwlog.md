@@ -4347,3 +4347,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   Instellingen › Synchroniseren zegt in één blok wat er is, met hooguit één knop. Versturen na en de map op OneDrive staan niet in de proef.
 - Van de gewone opslag schrijft de proef alleen de aanmelding, als het toegangsbewijs vernieuwd is.
 - Onderweg gevonden: bij terugkomen las de proef de aanmelding uit het geheugen, waardoor Opnieuw aanmelden bleef staan; en een verlopen aanmelding gaf ook nog de melding van de gewone app. DOM 5zGS.
+
+## 18nb — de proef: opnieuw beginnen op alle apparaten (29 dec)
+
+- Stap 3, deel 1 van D3-1 deel 3: elke proef een eigen genummerde map op OneDrive; een ander apparaat merkt het hogere nummer en gaat vanzelf mee. Zonder verbinding, of als het begin halverwege wegvalt, gaat het later in
+  dezelfde map verder. bronNet vraagt de map pas als het verkeer begint. DOM 5zGT.
