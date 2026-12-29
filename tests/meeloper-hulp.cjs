@@ -1,5 +1,5 @@
 'use strict';
-/* De hulp van meeloper-tests.cjs en samen-tests.cjs: de echte kern, toestelopslag (op fake-indexeddb), het echte verkeer en de meeloper uit
+/* De hulp van meeloper-tests.cjs, bronnet-tests.cjs en samen-tests.cjs: de echte kern, toestelopslag (op fake-indexeddb), het echte verkeer en de meeloper uit
    doen.html, op de nagebootste OneDrive (nep-drive.cjs), met een klok die de test vooruit zet. De gewone sync van de app is hier eenvoudig
    nagebootst (ronde): eigen wijzigingen naar de server met de echte oude kern, en de rest ophalen. */
 const fs = require('fs'), path = require('path');
@@ -7,11 +7,11 @@ const { IDBFactory } = require('fake-indexeddb');
 const APP = process.env.APP || path.join(__dirname, '..', 'doen.html'), html = fs.readFileSync(APP, 'utf8'), ZAAD = +process.env.ZAAD || 20261228;
 const stuk = (begin, eind, erbij) => { const a = html.indexOf(begin), b = html.indexOf(eind, a); if (a < 0 || b < 0) throw new Error('niet gevonden: ' + begin); return html.slice(a, b + (erbij ? eind.length : 0)); };
 const CODE = stuk('/* == kern == */', '/* == einde kern == */') + stuk('/* == module Toestelopslag van de nieuwe sync ==', '/* == einde module Toestelopslag van de nieuwe sync == */', true) +
-  stuk('/* == module OneDrive van de nieuwe sync ==', '/* == einde module OneDrive van de nieuwe sync == */', true) + stuk('/* == module Meelopen ==', '/* -- de aansluiting op de app -- */');
+  stuk('/* == module OneDrive van de nieuwe sync ==', '/* == einde module OneDrive van de nieuwe sync == */', true) + stuk('/* == module Bron van de nieuwe sync ==', '/* == einde module Bron van de nieuwe sync == */', true) + stuk('/* == module Meelopen ==', '/* -- de aansluiting op de app -- */');
 /* Inpakken in de beurt zelf (de echte rekent ernaast, op een moment dat elke keer anders is). */
 const zlib = require('zlib'), stroom = (pak) => class extends TransformStream { constructor() { const stukken = []; super({ transform(s) { stukken.push(Buffer.from(s)); }, flush(uit) { uit.enqueue(new Uint8Array(pak(Buffer.concat(stukken)))); } }); } };
 const inpak = stroom((b) => zlib.gzipSync(b)), uitpak = stroom((b) => zlib.gunzipSync(b));
-const laadMet = new Function('CompressionStream', 'DecompressionStream', 'indexedDB', 'BroadcastChannel', 'crypto', 'setTimeout', "'use strict';" + CODE + '; return { Synckern, Synctoestel, schilMaak, meeloperMaak, Terug, Overzet, leesBestand, schrijfBestand, FORMAAT, pasAllesToe, SCHEMA, bouwAfvinken, bouwTerugGedaan, actieVan, recordNaarJson, opruimen, archiefId, archiefVelden };');
+const laadMet = new Function('CompressionStream', 'DecompressionStream', 'indexedDB', 'BroadcastChannel', 'crypto', 'setTimeout', "'use strict';" + CODE + '; return { Synckern, Synctoestel, schilMaak, bronMaak, meeloperMaak, Terug, Overzet, leesBestand, schrijfBestand, FORMAAT, pasAllesToe, SCHEMA, bouwAfvinken, bouwTerugGedaan, actieVan, recordNaarJson, opruimen, archiefId, archiefVelden };');
 const laad = (...a) => laadMet(inpak, uitpak, ...a);
 const drive = () => require('./nep-drive.cjs')(Date.UTC(2026, 11, 28, 9, 0), 'proef');
 const controles = [];

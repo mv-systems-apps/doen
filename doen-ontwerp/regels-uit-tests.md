@@ -549,5 +549,37 @@ Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen.
 - te verwachten per veld (CC6): een ander veld van hetzelfde item blijft een verschil
 - het verbruik en de grenzen van het logboek (CC7): per dag, van de app en van de meeloper, veertien dagen; de regel zegt bezig, gelijk of het aantal
 
+## De bron voor de schermen (bron-tests.cjs)
+
+- beginnen: alles van de gewone gegevens, veld voor veld; opnieuw openen geeft hetzelfde en kopieert niet nog eens
+- wijzigen: meteen te zien, alleen die map anders, en na opnieuw openen staat het er nog
+- afvinken van een herhalende met het kenmerk van het scherm: ongedaan maken, weggooien en wijzigen van de gedane keer komen op de goede terecht
+- beginnen dat afbreekt: nooit een halve kopie; de volgende keer alles
+- beginnen kan niet: zonder gewone gegevens staat er niets en lukt het later wel; komt een ander venster ertussen, dan verder met wat dat neerzette; blijft dat gebeuren, dan houdt hij op
+- een toestel dat niet te lezen is: niet beginnen en niets overschrijven
+- het schrijven mislukt even: het scherm klopt meteen, er komt een melding, en later staat alles er alsnog, in volgorde
+- twee vensters: wat het ene doet ziet het andere, en wie wijzigt neemt over; er gaat niets verloren en alles komt in volgorde
+- een ander venster neemt over terwijl hier nog geschreven moet worden: dat komt er alsnog bij, één keer
+- na het uitvoeren wordt nagekeken of het er echt staat; zo niet, dan wordt dat genoemd
+- wat niet kan, wordt genoemd en houdt de rest niet tegen: een onbekende handeling, een record dat er niet is, en een fout in het rekenen
+- willekeurig maken, wijzigen, verplaatsen en weggooien, met tussendoor opnieuw openen en een ander venster: steeds gelijk aan de oude kern
+- snel genoeg met 2000 items: beginnen, openen en een wijziging
+
+## De bron met OneDrive eronder (bronnet-tests.cjs)
+
+- beginnen en meedoen: het eerste apparaat zet zijn gegevens neer; het tweede krijgt die, ook als het zelf iets anders heeft of niets
+- een wijziging komt op het andere apparaat, heen en terug; wat op beide tegelijk gebeurt gaat samen
+- openen zonder verbinding: niet compleet, toevoegen kan al; met verbinding komt alles, en wat er toegevoegd was gaat mee naar het andere apparaat
+- het begin valt telkens ergens weg, of het antwoord raakt zoek: het lukt later vanzelf, met precies dezelfde gegevens en één begin
+- opnieuw openen: niet nog eens beginnen; wat nog wachtte gaat alsnog weg; zonder verbinding staat alles er gewoon
+- blijft een antwoord uit vlak na het begin, dan staat alles er al; valt de verbinding weg tijdens het ophalen, dan is het nog niet compleet; na sluiten gaat er niets meer uit
+- waar het begin of het meedoen ook afbreekt, en dan opnieuw geopend zonder verbinding: staat er compleet, dan is alles er ook
+- wat wacht wordt goed geteld: per item, een afgevinkte herhalende is één, en ook wat al in een bestand zit dat niet weg kan
+- geen gewone gegevens en nog niemand begonnen: niet compleet; begint een ander, dan doet dit apparaat vanzelf mee
+- de aanmelding is verlopen, bij het begin en later: het zegt toegang en blijft niet proberen; na aanmelden gaat alles verder
+- twee vensters op één apparaat: alleen de baas doet het verkeer; wie overneemt gaat verder, en het andere ziet het
+- wegklikken vlak na een wijziging: die gaat meteen weg; niet in beeld komt er verder niets; terug in beeld haalt meteen op
+- willekeurig gebruik, dagen achter elkaar, met uitval, sluiten en opnieuw openen: geen fouten, niets kwijt, en aan het eind zijn beide apparaten gelijk
+
 ## Meelopen: twee toestellen, dagenlang (samen-tests.cjs)
 

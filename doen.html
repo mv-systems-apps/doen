@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-QC3qccgzzie54SlHkZnwcv345sMHzoyYjwQBs6GrziM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-6NCBO6RHlMffFVhmskYt1OClhK1ponfs4D11oNeZX6s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1172,8 +1172,8 @@ document.documentElement.classList.add('klaar');
    (dan de kern, tussen "== kern ==" en "== einde kern ==": code zonder DOM die de kerntests los laden)
    * Opslag op het apparaat
    * Toestelopslag van de nieuwe sync
-   * Bron van de nieuwe sync
    * OneDrive van de nieuwe sync
+   * Bron van de nieuwe sync
    * Schermbasis
    * Aanmelden en netwerk
    * Instellingen per apparaat
@@ -7683,124 +7683,6 @@ return Object.freeze({ schilLees, schilVoer, schilNeemOver, schilHerstel, schilV
 const Syncschil = schilMaak('doen-sync');
 /* == einde module Toestelopslag van de nieuwe sync == */
 
-/* == module Bron van de nieuwe sync ==
-   Doet: de schermen van gegevens voorzien uit de nieuwe sync (stap-d3-1.md in het ontwerp): beginnen met een kopie van de gewone
-   gegevens, per map het model geven dat de schermen kennen, en hun handelingen vertalen en bewaren. Nog zonder netwerk; alleen de
-   module Proef gebruikt dit.
-   - Beginnen gaat in één schrijfopdracht: valt hij weg, dan staat er niets en begint de volgende keer opnieuw; nooit een halve kopie.
-   - Een handeling is meteen in de modellen te zien en gaat daarna naar de opslag. Is een ander venster de baas, dan neemt dit
-     venster eerst over; de handeling wacht daarop en gaat niet verloren.
-   - Neemt een ander venster over terwijl hier nog iets geschreven moest worden, dan doet dit venster dat daarna opnieuw. Stond het er
-     toch al, dan verandert het niets.
-   Geeft: bronMaak.
-   Toestand: per bron het venster, de lezer, de modellen, wat nog geschreven moet worden en wat op overnemen wacht.
-   Tests: bron-tests.cjs (met fake-indexeddb: opnieuw openen, uitval van het schrijven, twee vensters). */
-/* omgeving: { schil, profiel, nu, tijdstip, nieuwId, zichtbaar, straks, vers, veranderd, meld, niet }. vers() geeft de gewone gegevens
-   { centraal, mappen }, of null als die er niet zijn; veranderd(mappen) zegt dat er van buiten iets anders werd; meld(wat, aantal) is
-   die van schilVenster; niet(rij) noemt wat niet of anders overkwam, als { soort, veld, reden }. */
-const BRON_OPNIEUW = 3;
-function bronMaak(omgeving) {
-  const o = omgeving, SK = Synckern, ST = Synctoestel;
-  /* keer: van het kenmerk dat een scherm aan een gedane keer gaf naar dat van de nieuwe sync (de actie en zijn datum). */
-  const q = { venster: null, lezer: Terug.terugMaak(), modellen: null, klaar: false, wacht: [], onderweg: [], keer: new Map() };
-  const beeld = () => ST.toestelBeeld(q.venster.staat().toestel), baas = () => !!q.venster && q.venster.staat().baas;
-  const levend = (b, id) => SK.isLevend(SK.recordVan(b.stand, b.laag, id));
-  function lees() {
-    const b = beeld();
-    q.modellen = q.lezer.lees(b.stand, b.laag);
-    return q.modellen.gewijzigd;
-  }
-  const zet = (b, hs) => {
-    if (!hs.length) return;
-    const handelingen = SK.wachtrijVorm(b.wachtrij, b.klokstand, hs);
-    q.venster.doe((t) => ST.toestelTik(t, { handelingen, klok: o.nu() }));
-  };
-  const leeg = () => {
-    const b = beeld(), s = ST.toestelStaat(q.venster.staat().toestel);
-    return !s.wachtend && !s.verzegeld && !Array.from(SK.momentopname(b.stand, b.laag)).length;
-  };
-  /* De eerste keer: alles van de gewone gegevens als één handeling. Geeft '' als het op het toestel staat, 'begin' als er geen gegevens
-     zijn, en 'ander' als een ander venster ertussen kwam (dat is dan zelf al begonnen). */
-  async function begin() {
-    const oud = await o.vers();
-    if (!oud) return 'begin';
-    if (!baas()) return 'ander';
-    const b = beeld(), alles = Meeloop.vergelijk({ oud, stand: b.stand, laag: b.laag, moment: o.tijdstip(), tijd: o.nu(), eerder: () => true });
-    zet(b, alles.handelingen);
-    return (await q.venster.bewaard()) ? '' : 'ander';
-  }
-  /* Iets van buiten: opnieuw lezen en zeggen welke mappen anders zijn. Wat op overnemen wachtte, gaat nu. */
-  function vanBuiten() {
-    if (!q.klaar) return;
-    const anders = lees();
-    if (anders.size) o.veranderd(anders);
-    doeWatWacht();
-  }
-  function meld(wat, aantal) {
-    if (wat === 'overgenomen' && aantal) {
-      q.wacht.unshift(...q.onderweg.slice(-aantal));
-      q.onderweg = [];
-      neemOver();
-    }
-    if (wat === 'geladen' || wat === 'ververst' || wat === 'hersteld') vanBuiten();
-    o.meld(wat, aantal);
-  }
-  /* Openen. Geeft '' als het gelukt is, anders waarom niet: 'opslag', 'staat' (niet te lezen), 'begin' (geen gegevens om mee te beginnen)
-     of 'ander' (er kwam telkens een ander venster tussen). */
-  async function open(keer = 0) {
-    q.venster = o.schil.schilVenster({ profiel: o.profiel(), zichtbaar: o.zichtbaar, vooraan: o.zichtbaar, straks: o.straks, meld });
-    if (!await q.venster.naarVoren()) return stop(q.venster.staat().nietTeLezen ? 'staat' : 'opslag');
-    const reden = leeg() ? await begin() : '';
-    if (reden) { stop(reden); return reden === 'ander' && keer < BRON_OPNIEUW ? open(keer + 1) : reden; }
-    lees();
-    q.klaar = true;
-    return '';
-  }
-  function stop(reden) {
-    if (q.venster) q.venster.sluit();
-    q.venster = null; q.klaar = false;
-    return reden;
-  }
-  /* De handelingen van een scherm uitvoeren. Een gedane keer heet hier naar de actie en zijn datum. */
-  function voer(hs0) {
-    const b = beeld(), oud = { centraal: q.modellen.centraal, mappen: q.modellen.mappen }, mis = [];
-    for (const h of hs0) if (h.actie === 'nieuw' && h.soort === 'item' && h.bij) q.keer.set(h.id, h.bij + '.' + (h.velden.datum || ''));
-    const hs = hs0.map((h) => (h.actie !== 'nieuw' && q.keer.has(h.id) && levend(b, q.keer.get(h.id)) ? Object.assign({}, h, { id: q.keer.get(h.id) }) : h));
-    const u = Vertaal.vertaal({ hs, stand: b.stand, laag: b.laag, moment: o.tijdstip(), oud, nieuwId: o.nieuwId });
-    for (const n of u.niet) mis.push({ soort: n.soort, veld: n.veld, reden: n.reden });
-    zet(b, u.handelingen);
-    if (u.handelingen.length) { q.onderweg.push(hs0); q.onderweg = q.onderweg.slice(-Math.max(1, q.venster.staat().teSchrijven)); }
-    const na = beeld();
-    for (const d of Vertaal.nagaan({ vertaald: u, stand: na.stand, laag: na.laag, oud })) mis.push({ soort: d.soort, veld: d.veld, reden: 'anders' });
-    if (mis.length) o.niet(mis);
-  }
-  /* Gaat het mis, dan is er niets half gedaan (één opdracht) en hoort het scherm het; het volgende gaat gewoon door. */
-  function voerVeilig(hs) {
-    try { voer(hs); } catch (e) { o.niet([{ soort: '', veld: '', reden: 'fout: ' + String((e && e.message) || e).slice(0, 120) }]); }
-  }
-  const neemOver = () => { q.venster.naarVoren().then(doeWatWacht, () => {}); };
-  function doeWatWacht() {
-    if (!q.wacht.length || !baas()) return;
-    for (const hs of q.wacht.splice(0)) voerVeilig(hs);
-    const anders = lees();
-    if (anders.size) o.veranderd(anders);
-  }
-  /* Geeft de mappen waarvan het model anders werd; null als dit venster eerst moet overnemen (dan komt het via veranderd). */
-  function handelen(hs) {
-    if (!q.klaar) throw new Error('bron: nog niet open');
-    if (!baas()) {
-      q.wacht.push(hs);
-      neemOver();
-      return null;
-    }
-    voerVeilig(hs);
-    return lees();
-  }
-  return Object.freeze({ open: () => open(), handelen, modellen: () => q.modellen, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren: () => q.venster.naarVoren(),
-    staat: () => Object.freeze({ klaar: q.klaar, baas: baas(), wacht: q.wacht.length, gestoord: !!q.venster && q.venster.staat().gestoord }) });
-}
-/* == einde module Bron van de nieuwe sync == */
-
 /* == module OneDrive van de nieuwe sync ==
    Doet: de verzoeken naar OneDrive voor de nieuwe sync en de ophaalronde (regeltabel AT; onedrive-deel5.md in het
    ontwerp). De app gebruikt dit nog niet: de oude sync blijft tot de overstap.
@@ -7819,7 +7701,7 @@ function bronMaak(omgeving) {
    - beginRonde zet de eerste gegevens als basis neer (regeltabel CA); map in de keuze geeft een eigen map op OneDrive.
    - verkeerRitme bepaalt wanneer er een ronde komt, uit de seintjes van de app; bij wegklikken gaat wat klaarstaat
      meteen weg (verstuurNu).
-   Geeft (als Syncverkeer.<naam>): verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed.
+   Geeft (als Syncverkeer.<naam>): verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, BEGINNER.
    Tests: verkeer-tests.cjs (een nagebootste OneDrive die alles kan laten misgaan, met fake-indexeddb). */
 const Syncverkeer = (() => {
 const VERKEER_WORTEL = '/me/drive/special/approot:/v2/', VERKEER_TEGELIJK = 6, VERKEER_PORTIE = 20, VERKEER_INPAK = 4096;
@@ -8966,9 +8848,209 @@ function verkeerRitme(keuze) {
   const sluit = () => { r.dicht = true; zet(); };
   return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, herstel, sluit, staat });
 }
-return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed });
+return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, BEGINNER: VERKEER_BEGINNER });
 })();
 /* == einde module OneDrive van de nieuwe sync == */
+
+/* == module Bron van de nieuwe sync ==
+   Doet: de schermen van gegevens voorzien uit de nieuwe sync (stap-d3-1.md in het ontwerp): beginnen met een kopie van de gewone
+   gegevens, per map het model geven dat de schermen kennen, hun handelingen vertalen en bewaren, en (met net) alles met OneDrive
+   gelijk houden. Alleen de module Proef gebruikt dit, nog zonder net.
+   - Beginnen gaat in één schrijfopdracht: valt hij weg, dan staat er niets en begint de volgende keer opnieuw; nooit een halve kopie.
+   - Een handeling is meteen in de modellen te zien en gaat daarna naar de opslag. Is een ander venster de baas, dan neemt dit
+     venster eerst over; de handeling wacht daarop en gaat niet verloren.
+   - Neemt een ander venster over terwijl hier nog iets geschreven moest worden, dan doet dit venster dat daarna opnieuw. Stond het er
+     toch al, dan verandert het niets.
+   - Met net (bronNet) staat het begin op OneDrive: het eerste apparaat zet zijn gegevens neer, een volgend doet mee en krijgt die. Dat loopt
+     op de achtergrond; tot het klaar is, is de bron niet compleet. Toevoegen kan dan al, en gaat daarna gewoon mee.
+   Geeft: bronMaak.
+   Toestand: per bron het venster, de lezer, de modellen, wat nog geschreven moet worden en wat op overnemen wacht.
+   Tests: bron-tests.cjs (met fake-indexeddb: opnieuw openen, uitval van het schrijven, twee vensters) en bronnet-tests.cjs (twee
+   apparaten op de nagebootste OneDrive). */
+/* omgeving: { schil, profiel, nu, tijdstip, nieuwId, zichtbaar, straks, vers, veranderd, meld, niet }. vers() geeft de gewone gegevens
+   { centraal, mappen }, of null als die er niet zijn; veranderd(mappen) zegt dat er van buiten iets anders werd; meld(wat, aantal) is
+   die van schilVenster; niet(rij) noemt wat niet of anders overkwam, als { soort, veld, reden }. net (mag ontbreken): { haal, download,
+   loop, wekker, online, mobiel, map, sync }; sync() zegt dat er iets veranderde aan hoe het met het synchroniseren staat. */
+const BRON_OPNIEUW = 3, BRON_NET_OPNIEUW = Object.freeze([15000, 30000, 60000, 120000, 300000]), BRON_OPHAAL_KEER = 50;
+/* Het net onder een bron. venster is het schilVenster, records() geeft de eerste gegevens (leeg als er hier geen zijn), gelezen() zegt
+   dat er opgehaald is: dan leest de bron opnieuw, één keer per ronde. */
+function bronNet({ o, venster, records, gelezen }) {
+  const ST = Synctoestel, net = o.net, n = { ritme: null, bezig: false, dicht: false, keer: 0, zegAf: null, laatst: 0, reden: '' };
+  const verkeer = Syncverkeer.verkeerMaak({ haal: net.haal, download: net.download, venster, nu: o.nu, loop: net.loop, wekker: net.wekker, map: net.map });
+  const toestel = () => venster.staat().toestel;
+  /* Compleet: de gegevens van het begin staan in de stand. Dat er een basis is weet een toestel eerder dan dat het haar inhoud heeft. */
+  const compleet = () => !!toestel() && ST.toestelSnede(toestel()).some((e) => e[0] === Syncverkeer.BEGINNER);
+  const zeg = () => { try { net.sync(); } catch (e) { void e; } };
+  function ritmeMaken() {
+    if (n.ritme || n.dicht) return;
+    n.ritme = Syncverkeer.verkeerRitme({ verkeer, nu: o.nu, wekker: net.wekker, zichtbaar: o.zichtbaar, online: net.online, mobiel: net.mobiel,
+      meld: (r) => { if (!r.bezig) { if (r.uitkomst === 'klaar' || r.uitkomst === 'verder') n.laatst = o.nu(); gelezen(); } zeg(); } });
+    n.ritme.terug();
+  }
+  /* Beginnen of meedoen, en dan alles ophalen. Geeft '' als dat gelukt is, anders waarom niet. */
+  async function eersteKeer() {
+    const u = await verkeer.beginRonde(await records());
+    if (u.uitkomst !== 'gemaakt' && u.uitkomst !== 'stond') return u.reden || u.uitkomst;
+    for (let i = 0; i < BRON_OPHAAL_KEER && !n.dicht; i++) {
+      const r = await verkeer.ophaalRonde();
+      zeg();
+      if (r.uitkomst !== 'verder') return compleet() ? '' : r.reden || r.uitkomst;
+    }
+    return 'afgebroken';
+  }
+  /* Starten, of verder als het nog niet lukte: na 15 tellen, en dan steeds iets later; ook bij terugkomen en bij weer verbinding. */
+  async function start() {
+    if (n.zegAf) n.zegAf();
+    n.zegAf = null;
+    if (n.dicht || n.bezig || !venster.staat().baas) return;
+    if (compleet()) { ritmeMaken(); return; }
+    if (!net.online() || !o.zichtbaar()) return;
+    n.bezig = true; zeg();
+    try { n.reden = await eersteKeer(); } catch (e) { n.reden = 'fout'; }
+    n.bezig = false;
+    if (n.dicht) return;
+    if (!n.reden) { n.keer = 0; n.laatst = o.nu(); gelezen(); ritmeMaken(); }
+    else if (n.reden !== 'toegang') n.zegAf = net.wekker(start, BRON_NET_OPNIEUW[Math.min(n.keer++, BRON_NET_OPNIEUW.length - 1)]);
+    zeg();
+  }
+  const metRitme = (f) => { if (n.ritme) f(n.ritme); else start(); };
+  /* Van hoeveel items, lijsten en mappen er iets alleen nog hier staat, ook als dat al in een bestand zit dat nog weg moet. Een gedane keer
+     telt met zijn herhalende actie als één. */
+  function wachtend(t) {
+    const b = ST.toestelBeeld(t);
+    return new Set(Synckern.wachtlaagIds(b.stand, b.laag).map((id) => id.split('.')[0])).size;
+  }
+  /* Hoe het ervoor staat: compleet (alles van OneDrive is er), bezig, wacht en sinds (wat alleen nog hier staat), laatst (de laatste
+     geslaagde ronde), en waarom het niet verder gaat: gestopt, stil of reden, met de woorden van het verkeer. */
+  function staat() {
+    const t = toestel(), r = n.ritme ? n.ritme.staat() : null;
+    return Object.freeze({ compleet: compleet(), bezig: n.bezig || !!(r && r.bezig), wacht: t ? wachtend(t) : 0, sinds: t ? ST.toestelStaat(t).wachtSinds : 0, laatst: n.laatst,
+      gestopt: r ? r.gestopt : n.reden === 'toegang' ? 'toegang' : '', stil: r ? r.stil : '', reden: r ? r.reden : n.reden });
+  }
+  return Object.freeze({ start, staat, gewijzigd: () => { if (n.ritme) n.ritme.gewijzigd(); }, nietVers: () => verkeer.nietVers(),
+    terug: () => metRitme((r) => r.terug()), verbonden: () => metRitme((r) => r.verbonden()), aangemeld: () => metRitme((r) => r.aangemeld()),
+    verborgen: () => { if (n.ritme) n.ritme.verborgen(); },
+    sluit: () => { n.dicht = true; if (n.zegAf) n.zegAf(); if (n.ritme) n.ritme.sluit(); } });
+}
+function bronMaak(omgeving) {
+  const o = omgeving, SK = Synckern, ST = Synctoestel;
+  /* keer: van het kenmerk dat een scherm aan een gedane keer gaf naar dat van de nieuwe sync (de actie en zijn datum). */
+  const q = { venster: null, lezer: Terug.terugMaak(), modellen: null, klaar: false, wacht: [], onderweg: [], keer: new Map(), net: null };
+  const beeld = () => ST.toestelBeeld(q.venster.staat().toestel), baas = () => !!q.venster && q.venster.staat().baas;
+  const levend = (b, id) => SK.isLevend(SK.recordVan(b.stand, b.laag, id));
+  function lees() {
+    const b = beeld();
+    q.modellen = q.lezer.lees(b.stand, b.laag);
+    return q.modellen.gewijzigd;
+  }
+  const zet = (b, hs) => {
+    if (!hs.length) return;
+    const handelingen = SK.wachtrijVorm(b.wachtrij, b.klokstand, hs);
+    const u = q.venster.doe((t) => ST.toestelTik(t, { handelingen, klok: o.nu() }));
+    if (!q.net) return;
+    if (u.correctieOm) q.net.nietVers();
+    q.net.gewijzigd();
+  };
+  const leeg = () => {
+    const b = beeld(), s = ST.toestelStaat(q.venster.staat().toestel);
+    return !s.wachtend && !s.verzegeld && !Array.from(SK.momentopname(b.stand, b.laag)).length;
+  };
+  /* De eerste keer: alles van de gewone gegevens als één handeling. Geeft '' als het op het toestel staat, 'begin' als er geen gegevens
+     zijn, en 'ander' als een ander venster ertussen kwam (dat is dan zelf al begonnen). */
+  async function begin() {
+    const oud = await o.vers();
+    if (!oud) return 'begin';
+    if (!baas()) return 'ander';
+    const b = beeld(), alles = Meeloop.vergelijk({ oud, stand: b.stand, laag: b.laag, moment: o.tijdstip(), tijd: o.nu(), eerder: () => true });
+    zet(b, alles.handelingen);
+    return (await q.venster.bewaard()) ? '' : 'ander';
+  }
+  /* De gewone gegevens als records, voor het begin op OneDrive; zonder gewone gegevens geen: dan kan dit apparaat alleen meedoen. */
+  async function eersteRecords() {
+    const oud = await o.vers();
+    return oud ? Overzet.overzet({ centraal: oud.centraal, mappen: oud.mappen, moment: o.nu() }).records : [];
+  }
+  /* Iets van buiten: opnieuw lezen en zeggen welke mappen anders zijn. Wat op overnemen wachtte, gaat nu. */
+  function vanBuiten() {
+    if (!q.klaar) return;
+    const anders = lees();
+    if (anders.size) o.veranderd(anders);
+    doeWatWacht();
+  }
+  function meld(wat, aantal) {
+    if (wat === 'overgenomen' && aantal) {
+      q.wacht.unshift(...q.onderweg.slice(-aantal));
+      q.onderweg = [];
+      neemOver();
+    }
+    if (wat === 'geladen' || wat === 'ververst' || wat === 'hersteld') vanBuiten();
+    o.meld(wat, aantal);
+  }
+  /* Openen. Geeft '' als het gelukt is, anders waarom niet: 'opslag', 'staat' (niet te lezen), 'begin' (geen gegevens om mee te beginnen)
+     of 'ander' (er kwam telkens een ander venster tussen). */
+  async function open(keer = 0) {
+    q.venster = o.schil.schilVenster({ profiel: o.profiel(), zichtbaar: o.zichtbaar, vooraan: o.zichtbaar, straks: o.straks, meld });
+    if (!await q.venster.naarVoren()) return stop(q.venster.staat().nietTeLezen ? 'staat' : 'opslag');
+    if (o.net) q.net = bronNet({ o, venster: q.venster, records: eersteRecords, gelezen: vanBuiten });
+    const reden = !o.net && leeg() ? await begin() : '';
+    if (reden) { stop(reden); return reden === 'ander' && keer < BRON_OPNIEUW ? open(keer + 1) : reden; }
+    lees();
+    q.klaar = true;
+    if (q.net) q.net.start();
+    return '';
+  }
+  function stop(reden) {
+    if (q.net) q.net.sluit();
+    if (q.venster) q.venster.sluit();
+    q.net = null; q.venster = null; q.klaar = false;
+    return reden;
+  }
+  /* De handelingen van een scherm uitvoeren. Een gedane keer heet hier naar de actie en zijn datum. */
+  function voer(hs0) {
+    const b = beeld(), oud = { centraal: q.modellen.centraal, mappen: q.modellen.mappen }, mis = [];
+    for (const h of hs0) if (h.actie === 'nieuw' && h.soort === 'item' && h.bij) q.keer.set(h.id, h.bij + '.' + (h.velden.datum || ''));
+    const hs = hs0.map((h) => (h.actie !== 'nieuw' && q.keer.has(h.id) && levend(b, q.keer.get(h.id)) ? Object.assign({}, h, { id: q.keer.get(h.id) }) : h));
+    const u = Vertaal.vertaal({ hs, stand: b.stand, laag: b.laag, moment: o.tijdstip(), oud, nieuwId: o.nieuwId });
+    for (const n of u.niet) mis.push({ soort: n.soort, veld: n.veld, reden: n.reden });
+    zet(b, u.handelingen);
+    if (u.handelingen.length) { q.onderweg.push(hs0); q.onderweg = q.onderweg.slice(-Math.max(1, q.venster.staat().teSchrijven)); }
+    const na = beeld();
+    for (const d of Vertaal.nagaan({ vertaald: u, stand: na.stand, laag: na.laag, oud })) mis.push({ soort: d.soort, veld: d.veld, reden: 'anders' });
+    if (mis.length) o.niet(mis);
+  }
+  /* Gaat het mis, dan is er niets half gedaan (één opdracht) en hoort het scherm het; het volgende gaat gewoon door. */
+  function voerVeilig(hs) {
+    try { voer(hs); } catch (e) { o.niet([{ soort: '', veld: '', reden: 'fout: ' + String((e && e.message) || e).slice(0, 120) }]); }
+  }
+  /* De baas worden; wie de baas is, doet ook het verkeer. */
+  async function naarVoren() {
+    const gelukt = await q.venster.naarVoren();
+    if (gelukt && q.net) q.net.terug();
+    return gelukt;
+  }
+  const neemOver = () => { naarVoren().then(doeWatWacht, () => {}); };
+  function doeWatWacht() {
+    if (!q.wacht.length || !baas()) return;
+    for (const hs of q.wacht.splice(0)) voerVeilig(hs);
+    const anders = lees();
+    if (anders.size) o.veranderd(anders);
+  }
+  /* Geeft de mappen waarvan het model anders werd; null als dit venster eerst moet overnemen (dan komt het via veranderd). */
+  function handelen(hs) {
+    if (!q.klaar) throw new Error('bron: nog niet open');
+    if (!baas()) {
+      q.wacht.push(hs);
+      neemOver();
+      return null;
+    }
+    voerVeilig(hs);
+    return lees();
+  }
+  return Object.freeze({ open: () => open(), handelen, modellen: () => q.modellen, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
+    sync: () => (q.net ? q.net.staat() : null), verborgen: () => { if (q.net) q.net.verborgen(); }, verbonden: () => { if (q.net) q.net.verbonden(); }, aangemeld: () => { if (q.net) q.net.aangemeld(); },
+    staat: () => Object.freeze({ klaar: q.klaar, baas: baas(), wacht: q.wacht.length, gestoord: !!q.venster && q.venster.staat().gestoord }) });
+}
+/* == einde module Bron van de nieuwe sync == */
 
 /* == module Schermbasis ==
    Doet: Meldingen, de terugknop en lagen, deelschermen, tabbladen, de donkere stand en alles opnieuw tekenen. */

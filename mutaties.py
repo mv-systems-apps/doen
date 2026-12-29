@@ -3917,14 +3917,36 @@ MUTATIES = [
     ('synckern: verhuis: uitgang: de app geeft voortVerhuis niet', 'herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis\n});', 'herhaalVolgende, wachtrijVorm, wachtrijSamenstel\n});'),
     ('synckern: verhuis: een rij met iets dat geen tekst is wordt toch omgezet', "    if (!Array.isArray(r) || !r.some((x) => om.has(x)) || !r.every((x) => typeof x === 'string')) return r;", '    if (!Array.isArray(r) || !r.some((x) => om.has(x))) return r;'),
     ('synckern: verhuis: een rij zonder omzetting wordt toch geordend', "    if (!Array.isArray(r) || !r.some((x) => om.has(x)) || !r.every((x) => typeof x === 'string')) return r;", "    if (!Array.isArray(r) || !r.every((x) => typeof x === 'string')) return r;"),
-    ('bron: elke keer opnieuw beginnen', "const reden = leeg() ? await begin() : '';", "const reden = await begin();"),
-    ('bron: nooit beginnen', "const reden = leeg() ? await begin() : '';", "const reden = '';"),
+    ('bronnet: opnieuw beginnen terwijl er al begonnen is', '    if (compleet()) { ritmeMaken(); return; }\n', '    if (false) { ritmeMaken(); return; }\n'),
+    ('bronnet: compleet zodra er een basis bekend is', "ST.toestelSnede(toestel()).some((e) => e[0] === Syncverkeer.BEGINNER);", "ST.toestelBasisStand(toestel()).nr > 0;"),
+    ('bronnet: beginnen zonder verbinding', 'if (!net.online() || !o.zichtbaar()) return;', 'if (!o.zichtbaar()) return;'),
+    ('bronnet: het begin wordt niet opnieuw geprobeerd', "else if (n.reden !== 'toegang') n.zegAf = net.wekker(start,", 'else if (false) n.zegAf = net.wekker(start,'),
+    ('bronnet: zonder aanmelding blijft het proberen', "else if (n.reden !== 'toegang') n.zegAf = net.wekker(start,", 'else n.zegAf = net.wekker(start,'),
+    ('bronnet: na het begin geen ritme', 'n.laatst = o.nu(); gelezen(); ritmeMaken(); }', 'n.laatst = o.nu(); gelezen(); }'),
+    ('bronnet: na het begin niet gelezen', 'n.laatst = o.nu(); gelezen(); ritmeMaken(); }', 'n.laatst = o.nu(); ritmeMaken(); }'),
+    ('bronnet: na een ronde niet gelezen', 'n.laatst = o.nu(); gelezen(); } zeg(); } });', 'n.laatst = o.nu(); } zeg(); } });'),
+    ('bronnet: half opgehaald heet compleet', "if (r.uitkomst !== 'verder') return compleet() ? '' : r.reden || r.uitkomst;", "if (r.uitkomst !== 'verder') return '';"),
+    ('bronnet: meedoen lukt niet', "if (u.uitkomst !== 'gemaakt' && u.uitkomst !== 'stond') return", "if (u.uitkomst !== 'gemaakt') return"),
+    ('bronnet: een gedane keer telt apart', "(id) => id.split('.')[0])).size;", '(id) => id)).size;'),
+    ('bronnet: een wijziging komt niet bij het ritme', 'q.net.nietVers();\n    q.net.gewijzigd();\n', 'q.net.nietVers();\n'),
+    ('bronnet: de baas worden zet het verkeer niet aan', 'if (gelukt && q.net) q.net.terug();', 'void gelukt;'),
+    ('bronnet: sluiten laat het verkeer doorlopen', 'n.dicht = true; if (n.zegAf) n.zegAf(); if (n.ritme) n.ritme.sluit(); }', 'void 0; }'),
+    ('bronnet: wegklikken verstuurt niet', 'verborgen: () => { if (n.ritme) n.ritme.verborgen(); },', 'verborgen: () => {},'),
+    ('bronnet: weer verbinding doet niets voor het begin', 'const metRitme = (f) => { if (n.ritme) f(n.ritme); else start(); };', 'const metRitme = (f) => { if (n.ritme) f(n.ritme); };'),
+    ('bronnet: na aanmelden niet verder', 'aangemeld: () => metRitme((r) => r.aangemeld()),', 'aangemeld: () => {},'),
+    ('bronnet: zonder gewone gegevens een fout', 'mappen: oud.mappen, moment: o.nu() }).records : [];', 'mappen: oud.mappen, moment: o.nu() }).records : null;'),
+    ('bronnet: sinds wanneer er iets wacht is niet bekend', 'sinds: t ? ST.toestelStaat(t).wachtSinds : 0, laatst', 'sinds: 0, laatst'),
+    ('bronnet: de laatste ronde heeft geen tijd', "r.uitkomst === 'verder') n.laatst = o.nu(); gelezen();", "r.uitkomst === 'verder') void 0; gelezen();"),
+    ('bronnet: niemand hoort hoe het staat', 'const zeg = () => { try { net.sync(); } catch (e) { void e; } };', 'const zeg = () => {};'),
+    ('bronnet: de reden van het stoppen ontbreekt', "gestopt: r ? r.gestopt : n.reden === 'toegang' ? 'toegang' : '',", "gestopt: '',"),
+    ('bron: elke keer opnieuw beginnen', "const reden = !o.net && leeg() ? await begin() : '';", "const reden = await begin();"),
+    ('bron: nooit beginnen', "const reden = !o.net && leeg() ? await begin() : '';", "const reden = '';"),
     ('bron: beginnen zonder gewone gegevens lukt', "if (!oud) return 'begin';\n", "if (!oud) return '';\n"),
     ('bron: beginnen terwijl een ander venster de baas werd', "if (!baas()) return 'ander';\n", ''),
     ('bron: beginnen in losse stukken', "    zet(b, alles.handelingen);\n", "    for (const h of alles.handelingen) zet(beeld(), [h]);\n"),
     ('bron: na het beginnen niet gelezen', "open(keer + 1) : reden; }\n    lees();\n", "open(keer + 1) : reden; }\n"),
     ('bron: niet te lezen heet een fout van de opslag', "q.venster.staat().nietTeLezen ? 'staat' : 'opslag'", "'opslag'"),
-    ('bron: het venster blijft open als openen niet lukt', '    if (q.venster) q.venster.sluit();\n    q.venster = null; q.klaar = false;\n', '    q.venster = null; q.klaar = false;\n'),
+    ('bron: het venster blijft open als openen niet lukt', '    if (q.venster) q.venster.sluit();\n    q.net = null;', '    q.net = null;'),
     ('bron: kwam er een ander tussen, dan niet opnieuw', "return reden === 'ander' && keer < BRON_OPNIEUW ? open(keer + 1) : reden;", 'return reden;'),
     ('bron: ook zonder gegevens telkens opnieuw', "return reden === 'ander' && keer < BRON_OPNIEUW ?", 'return keer < BRON_OPNIEUW ?'),
     ('bron: van buiten wordt niet gelezen', "if (wat === 'geladen' || wat === 'ververst' || wat === 'hersteld') vanBuiten();", ''),
@@ -3965,7 +3987,7 @@ def proef(m):
     # ("synctoestel:") opslag-tests.cjs, die van de schil ("syncschil:") schil-tests.cjs (die vraagt NODE_PATH met
     # fake-indexeddb, zoals doen-dom.cjs), die van het verkeer met OneDrive ("syncverkeer:") verkeer-tests.cjs
     # (ook met NODE_PATH), die van het overzetten ("overzet:") overzet-tests.cjs, die van het vertalen ("vertaal:") vertaal-tests.cjs, die van het meelopen ("meeloop:") meeloop-tests.cjs, die van de meeloper ("meeloper:", met NODE_PATH) meeloper-tests.cjs; de andere doen-tests.cjs.
-    test = 'sync-tests.cjs' if naam.startswith('synckern:') else 'opslag-tests.cjs' if naam.startswith('synctoestel:') else 'schil-tests.cjs' if naam.startswith('syncschil:') else 'verkeer-tests.cjs' if naam.startswith('syncverkeer:') else 'overzet-tests.cjs' if naam.startswith('overzet:') else 'vertaal-tests.cjs' if naam.startswith('vertaal:') else 'meeloop-tests.cjs' if naam.startswith('meeloop:') else 'meeloper-tests.cjs' if naam.startswith('meeloper:') else 'bron-tests.cjs' if naam.startswith('bron:') else 'doen-tests.cjs'
+    test = 'sync-tests.cjs' if naam.startswith('synckern:') else 'opslag-tests.cjs' if naam.startswith('synctoestel:') else 'schil-tests.cjs' if naam.startswith('syncschil:') else 'verkeer-tests.cjs' if naam.startswith('syncverkeer:') else 'overzet-tests.cjs' if naam.startswith('overzet:') else 'vertaal-tests.cjs' if naam.startswith('vertaal:') else 'meeloop-tests.cjs' if naam.startswith('meeloop:') else 'meeloper-tests.cjs' if naam.startswith('meeloper:') else 'bron-tests.cjs' if naam.startswith('bron:') else 'bronnet-tests.cjs' if naam.startswith('bronnet:') else 'doen-tests.cjs'
     # Een mutatie die de tests laat hangen of heel traag maakt, telt na vijf minuten als gevangen (review 17, K5).
     try:
         r = subprocess.run(['node', os.path.join(hier, test)], env=dict(os.environ, APP=os.path.join(map_, 'doen.html'), MUTATIE='1'), capture_output=True, text=True, timeout=300)

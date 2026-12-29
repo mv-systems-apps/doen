@@ -4334,3 +4334,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Stap 4 van D3-1 deel 2: de knop Opnieuw beginnen, een melding voor een map die niet op dit apparaat staat, alle schermtests in de proef (IN_PROEF=1) met een verklaring per afwijking, en de snelheid gemeten. De uitkomst
   staat in doen-ontwerp/stap-d3-1.md.
+
+## 18mz — de bron met OneDrive eronder (29 dec)
+
+- Stap 1 van D3-1 deel 3 (doen-ontwerp/stap-d3-2.md): bronNet in de module Bron. Het eerste apparaat zet zijn gegevens neer, een volgend doet mee; dat loopt op de achtergrond en gaat vanzelf verder na uitval. De proef
+  gebruikt het nog niet. Tests in bronnet-tests.cjs, ook op GitHub.
+- Compleet is een apparaat pas als de inhoud van het begin er staat, niet als het weet dat er een begin is. Wat wacht telt per item, ook als het al in een bestand zit dat nog weg moet.

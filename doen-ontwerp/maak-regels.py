@@ -5,7 +5,7 @@ import re, os
 hier = os.path.dirname(os.path.abspath(__file__)); top = os.path.dirname(hier)
 BESTANDEN = [('sync', 'De kern: sleutels, records, samenvoegen, tekst, vinkjes, volgorde, boom, wachtrij, basis'), ('opslag', 'Het toestel: laden, tikken, versturen, ophalen, herstel, basis, opruimen'),
              ('schil', 'De schil: de opslag in de browser en de vensters'), ('verkeer', 'Het verkeer met OneDrive en het ritme'), ('overzet', 'De oude gegevens overzetten en teruglezen'),
-             ('vertaal', 'Wat de schermen doen vertalen naar de nieuwe sync'), ('meeloop', 'Meelopen: vergelijken'), ('meeloper', 'Meelopen: de aansturing'), ('samen', 'Meelopen: twee toestellen, dagenlang')]
+             ('vertaal', 'Wat de schermen doen vertalen naar de nieuwe sync'), ('meeloop', 'Meelopen: vergelijken'), ('meeloper', 'Meelopen: de aansturing'), ('bron', 'De bron voor de schermen'), ('bronnet', 'De bron met OneDrive eronder'), ('samen', 'Meelopen: twee toestellen, dagenlang')]
 uit = ['# De regels van de nieuwe sync, zoals de tests ze bewaken', '', 'Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen. De codes (AR17, BY10) horen bij de hoofdstukken van de regeltabel.', '']
 n = 0
 for naam, titel in BESTANDEN:

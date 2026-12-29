@@ -20,7 +20,8 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
 
 ## Bouwvoorstel
 
-- 3a. **De bron met OneDrive.** Beginnen of meedoen via OneDrive, versturen, ophalen, het ritme. Zonder scherm, met twee nagebootste apparaten.
+- 3a. **Gebouwd** (bronNet, bronnet-tests.cjs). Beginnen of meedoen via OneDrive op de achtergrond, versturen, ophalen, het ritme. Compleet = de gegevens van het begin staan in de stand (het verzonnen begin-apparaat staat bij
+  wat gelezen is). Zolang het niet compleet is kan er al toegevoegd worden. Wat wacht telt per item, lijst of map; een gedane keer met zijn herhalende samen als één.
 - 3b. **Wat je ziet.** `syncStand()`, het wolkje, het blok in Instellingen, Alleen op wifi, de aanmelding, Ophalen… op een apparaat dat nog niet alles heeft.
 - 3c. **Als het misgaat.** Herstellen, aanmelding verlopen, OneDrive vol of traag, twee vensters met verkeer, Opnieuw beginnen voor alle apparaten (hoe een ander apparaat dat merkt moet nog uitgezocht worden).
 - 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik; daarna de knop Proef openen.

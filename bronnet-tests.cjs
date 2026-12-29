@@ -1,0 +1,125 @@
+/* De bron van de nieuwe sync met OneDrive eronder (de module "Bron van de nieuwe sync" in doen.html, bronNet). Draaien:
+     NODE_PATH=<map met fake-indexeddb> node bronnet-tests.cjs
+   Omgeving: APP (een andere doen.html), ALLEEN (een deel van de naam), ZAAD (ander toeval), REEKSEN (meer reeksen).
+   Twee apparaten (telefoon t en laptop l) met de echte kern, toestelopslag en het echte verkeer op de nagebootste OneDrive, met een klok
+   die de test vooruit zet (tests/meeloper-hulp.cjs). */
+'use strict';
+const { controle, gelijk, klaar, wereld, toestel, vooruit, rust, zet, nieuwH, wereldVan, MIN, UUR, DAG, ZAAD, K0 } = require('./tests/meeloper-hulp.cjs');
+const REEKSEN = +process.env.REEKSEN || 6;
+/* Een venster van een apparaat met een bron. eigen: de gewone gegevens van dit apparaat (null: geen). */
+function venster(W, x, meer) {
+  const o = x.omgeving, v = { x, zichtbaar: true, online: true, vers: 0, seintjes: 0, anders: [], meld: [], niet: [] };
+  v.bron = x.K.bronMaak(Object.assign({ schil: o.schil, profiel: o.profiel, nu: o.nu, tijdstip: o.tijdstip, nieuwId: o.nieuwId, zichtbaar: () => v.zichtbaar, straks: (f, ms) => { x.wekker(f, ms); },
+    vers: async () => { v.vers++; return x.eigen === undefined ? wereldVan(x.tekst || beginTekst()) : x.eigen; }, veranderd: (a) => v.anders.push(a.size), meld: (w) => v.meld.push(w), niet: (r) => v.niet.push(...r.map((d) => [d.soort, d.veld, d.reden].join('/'))),
+    net: { haal: (p, i) => { v.vraagt = (v.vraagt || 0) + 1; if (v.stilNa && v.stilNa()) return new Promise(() => {}); return (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.haal(p, i)); }, download: (a, g) => (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.download(a, g)), loop: o.loop, wekker: x.wekker, online: () => v.online, mobiel: () => false, map: 'proef', sync: () => { v.seintjes++; } } }, meer));
+  return v;
+}
+const beginTekst = () => [JSON.stringify({ versie: K0.FORMAAT, mappen: { map01: { naam: 'A' }, map02: { naam: 'B' } }, items: { los01: { naam: 'los' } } }),
+  [['map01', JSON.stringify({ versie: K0.FORMAAT, map: { id: 'map01', naam: 'A' }, lijsten: [{ id: 'lst01', naam: 'L' }], items: { itm01: { naam: 'melk', lijst: 'lst01', notitie: '[ ] een\n[x] twee' }, wek01: { naam: 'vuilnis', datum: '2026-12-28', herhaal: 'week' } } })],
+    ['map02', JSON.stringify({ versie: K0.FORMAAT, map: { id: 'map02', naam: 'B' }, items: { itm02: { naam: 'i2' }, af001: { naam: 'af', klaar: '2026-12-01T10:00' } } })]]];
+const zicht = (v) => { const u = v.bron.modellen(), toon = (m) => Array.from(m.items.values()).map((r) => r.id + '=' + r.naam + (r.notitie ? '(' + r.notitie.replace(/\n/g, '/') + ')' : '') + (r.prio ? '!' + r.prio : '') + (r.klaar ? '*' : '') + (r.datum ? ' ' + r.datum : '')).sort().join(', '); return [['', u.centraal]].concat(Array.from(u.mappen).sort()).map(([b, m]) => b + ': ' + toon(m)).join(' | '); };
+const ALLES = ': los01=los | map01: itm01=melk([ ] een/[x] twee), wek01=vuilnis 2026-12-28 | map02: af001=af*, itm02=i2';
+const staat = (v) => { const s = v.bron.sync(); return (s.compleet ? 'compleet' : 'niet compleet') + ' wacht ' + s.wacht + (s.laatst ? '' : ' nooit') + [s.gestopt, s.stil, s.reden].map((x) => (x ? ' ' + x : '')).join(''); };
+const puts = (W) => W.d.verzoeken.splice(0).filter((p) => p.startsWith('PUT')).length;
+/* Twee apparaten, allebei open en compleet. */
+async function twee(W) { const t = venster(W, toestel(W, 't')), l = venster(W, toestel(W, 'l')); await t.bron.open(); await vooruit(W, 5000); await l.bron.open(); await vooruit(W, 5000); return [t, l]; }
+
+controle('beginnen en meedoen: het eerste apparaat zet zijn gegevens neer; het tweede krijgt die, ook als het zelf iets anders heeft of niets', async () => {
+  const W = wereld(), t = venster(W, toestel(W, 't')), uit = [await t.bron.open(), staat(t)]; await vooruit(W, 5000); uit.push(staat(t), zicht(t) === ALLES);
+  const lx = toestel(W, 'l'); lx.tekst = [JSON.stringify({ versie: K0.FORMAAT, items: { and01: { naam: 'iets anders' } } }), []]; const l = venster(W, lx); await l.bron.open(); await vooruit(W, 5000); uit.push(staat(l), zicht(l) === ALLES);
+  const px = toestel(W, 'p'); px.eigen = null; const p = venster(W, px); await p.bron.open(); await vooruit(W, 5000); uit.push(staat(p), zicht(p) === ALLES, 'niet ' + [t, l, p].map((v) => v.niet.length).join());
+  return gelijk(uit.join('\n'), '\nniet compleet wacht 0 nooit\ncompleet wacht 0\ntrue\ncompleet wacht 0\ntrue\ncompleet wacht 0\ntrue\nniet 0,0,0');
+});
+controle('een wijziging komt op het andere apparaat, heen en terug; wat op beide tegelijk gebeurt gaat samen', async () => {
+  const W = wereld(), [t, l] = await twee(W), uit = []; t.bron.handelen([zet('map01', 'itm01', 'naam', 'melk', 'karnemelk')]); uit.push(staat(t)); await vooruit(W, 4 * MIN); uit.push(staat(t), /karnemelk/.test(zicht(l)), 'anders ' + (l.anders.length > 0));
+  l.bron.handelen([nieuwH('', 'vanl1', 'van l') && { actie: 'nieuw', soort: 'item', b: '', id: 'vanl1', velden: { naam: 'van l' } }]); await vooruit(W, 4 * MIN); uit.push(/vanl1=van l/.test(zicht(t)));
+  t.online = l.online = false; t.bron.handelen([zet('map01', 'itm01', 'prio', '', 'hoog')]); l.bron.handelen([zet('map01', 'itm01', 'notitie', '[ ] een\n[x] twee', '[x] een\n[x] twee')]); t.bron.handelen([zet('map02', 'itm02', 'naam', 'i2', 'twee')]); await vooruit(W, 10 * MIN); uit.push('zonder net: ' + staat(t) + ' / ' + staat(l));
+  t.online = l.online = true; t.bron.verbonden(); l.bron.verbonden(); await vooruit(W, 8 * MIN); uit.push(zicht(t) === zicht(l), zicht(t).split(' | ')[1]);
+  return gelijk(uit.join('\n'), 'compleet wacht 1\ncompleet wacht 0\ntrue\nanders true\ntrue\nzonder net: compleet wacht 2 / compleet wacht 1\ntrue\nmap01: itm01=karnemelk([x] een/[x] twee)!hoog, wek01=vuilnis 2026-12-28');
+});
+controle('openen zonder verbinding: niet compleet, toevoegen kan al; met verbinding komt alles, en wat er toegevoegd was gaat mee naar het andere apparaat', async () => {
+  const W = wereld(), t = venster(W, toestel(W, 't')); await t.bron.open(); await vooruit(W, 5000); const l = venster(W, toestel(W, 'l')); l.online = false; const uit = [await l.bron.open()]; await vooruit(W, MIN); uit.push(staat(l), zicht(l) + '.');
+  l.bron.handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'vroeg', velden: { naam: 'vroeg' } }]); await l.bron.bewaard(); uit.push(zicht(l), 'verzoeken ' + (l.vraagt || 0)); l.bron.sluit();
+  /* Tussendoor gesloten: ook dan nog niet compleet, en het item staat er nog. */
+  const m = venster(W, l.x); m.online = false; await m.bron.open(); uit.push(staat(m), zicht(m)); m.online = true; m.bron.verbonden(); await vooruit(W, 5 * MIN); uit.push(staat(m), zicht(m) === zicht(t), /vroeg/.test(zicht(t)));
+  return gelijk(uit.join('\n'), '\nniet compleet wacht 0 nooit\n: .\n: vroeg=vroeg\nverzoeken 0\nniet compleet wacht 1 nooit\n: vroeg=vroeg\ncompleet wacht 0\ntrue\ntrue');
+});
+controle('het begin valt telkens ergens weg, of het antwoord raakt zoek: het lukt later vanzelf, met precies dezelfde gegevens en één begin', async () => {
+  const mis = [];
+  for (const soort of ['gooi', 'verloren']) for (let n = 0; n < 14; n++) {
+    const W = wereld(), t = venster(W, toestel(W, 't')); let i = 0; W.d.regels = [() => (i++ === n ? soort : null)]; await t.bron.open(); await vooruit(W, 3 * MIN); const l = venster(W, toestel(W, 'l')); await l.bron.open(); await vooruit(W, MIN);
+    if (zicht(t) !== ALLES || zicht(l) !== ALLES || !t.bron.sync().compleet) mis.push(soort + n + ' ' + staat(t) + ' ' + zicht(t) + ' / ' + zicht(l));
+  }
+  return gelijk(mis.join('\n'), '');
+});
+controle('opnieuw openen: niet nog eens beginnen; wat nog wachtte gaat alsnog weg; zonder verbinding staat alles er gewoon', async () => {
+  const W = wereld(), [t, l] = await twee(W), uit = []; t.online = false; t.bron.handelen([zet('', 'los01', 'naam', 'los', 'vast')]); await t.bron.bewaard(); t.bron.sluit(); const a = venster(W, t.x); a.online = false; puts(W); await a.bron.open(); await vooruit(W, MIN); uit.push(staat(a), zicht(a).split(' | ')[0], 'verstuurd ' + puts(W), 'gelezen ' + a.vers);
+  a.online = true; a.bron.verbonden(); await vooruit(W, 4 * MIN); uit.push(staat(a), /vast/.test(zicht(l)), 'gelezen ' + a.vers); return gelijk(uit.join('\n'), 'compleet wacht 1 nooit\n: los01=vast\nverstuurd 0\ngelezen 0\ncompleet wacht 0\ntrue\ngelezen 0');
+});
+controle('blijft een antwoord uit vlak na het begin, dan staat alles er al; valt de verbinding weg tijdens het ophalen, dan is het nog niet compleet; na sluiten gaat er niets meer uit', async () => {
+  const uit = []; { const W = wereld(), t = venster(W, toestel(W, 't')); t.stilNa = () => t.bron.sync().compleet; await t.bron.open(); await vooruit(W, 5000); uit.push(zicht(t) === ALLES, 'gemeld ' + (t.seintjes > 2)); }
+  /* Meedoen als er na het begin al iets veranderd is: ook dat staat er meteen. */
+  { const W = wereld(), t = venster(W, toestel(W, 't')); await t.bron.open(); await vooruit(W, 5000); t.bron.handelen([zet('', 'los01', 'naam', 'los', 'later')]); await vooruit(W, MIN); const l = venster(W, toestel(W, 'l')); l.stilNa = () => l.bron.sync().laatst > 0; await l.bron.open(); await vooruit(W, 5000); uit.push(/later/.test(zicht(l))); }
+  { const W = wereld(), t = venster(W, toestel(W, 't')); let klaar = false, dicht = true; W.d.regels = [(p) => { if (klaar && dicht) return 'gooi'; if (/^PUT .*wijzer\/omzetten/.test(p)) klaar = true; return null; }]; await t.bron.open(); await vooruit(W, 5000); uit.push(staat(t)); dicht = false; await vooruit(W, MIN); uit.push(staat(t));
+    t.bron.handelen([zet('', 'los01', 'naam', 'los', 'x')]); await t.bron.bewaard(); t.bron.sluit(); W.d.verzoeken.length = 0; await vooruit(W, UUR); uit.push('na sluiten ' + W.d.verzoeken.length); }
+  { const W = wereld(), t = venster(W, toestel(W, 't')); W.d.regels = [() => 'gooi']; await t.bron.open(); await vooruit(W, 5000); t.bron.sluit(); W.d.verzoeken.length = 0; await vooruit(W, UUR); uit.push('na sluiten tijdens het begin ' + W.d.verzoeken.length); }
+  return gelijk(uit.join('\n'), 'true\ngemeld true\ntrue\nniet compleet wacht 0 nooit netwerk\ncompleet wacht 0\nna sluiten 0\nna sluiten tijdens het begin 0');
+});
+controle('waar het begin of het meedoen ook afbreekt, en dan opnieuw geopend zonder verbinding: staat er compleet, dan is alles er ook', async () => {
+  const mis = []; let wel = 0, niet = 0;
+  for (const wie of ['begin', 'mee']) for (let n = 0; n < 36; n++) {
+    const W = wereld(); if (wie === 'mee') { const a = venster(W, toestel(W, 'a')); await a.bron.open(); await vooruit(W, 5000); a.bron.sluit(); }
+    const x = toestel(W, 't'), t = venster(W, x); let i = 0; W.d.regels = [() => (i++ >= n ? 'gooi' : null)]; await t.bron.open(); await vooruit(W, 3000); if (t.bron.sync().compleet && zicht(t) !== ALLES) mis.push(wie + n + ' open ' + zicht(t)); t.bron.sluit(); await rust(); const u = venster(W, x); u.online = false; await u.bron.open(); await rust();
+    if (u.bron.sync().compleet) { wel++; if (zicht(u) !== ALLES) mis.push(wie + n + ' ' + zicht(u)); } else niet++; u.bron.sluit();
+  }
+  return gelijk(mis.join('\n') + ' ' + (wel > 3) + ' ' + (niet > 10), ' true true');
+});
+controle('wat wacht wordt goed geteld: per item, een afgevinkte herhalende is één, en ook wat al in een bestand zit dat niet weg kan', async () => {
+  const W = wereld(), [t] = await twee(W), uit = [], m = () => t.bron.modellen().mappen.get('map01'); t.online = false; t.bron.handelen([zet('map01', 'itm01', 'naam', 'melk', 'a'), zet('map01', 'itm01', 'prio', '', 'hoog')]); uit.push(t.bron.sync().wacht);
+  const rec = m().items.get('wek01'); t.bron.handelen(K0.bouwAfvinken(K0.actieVan(rec, m()), rec, '2026-12-28T10:00', '2026-12-28', '', 'kid01', false).map((h) => Object.assign({ b: 'map01' }, h))); uit.push(t.bron.sync().wacht); const sinds = t.bron.sync().sinds; uit.push(sinds > 0 && sinds <= W.d.nu);
+  let dicht = true; W.d.regels = [(p) => (dicht && p.startsWith('PUT') ? 'gooi' : null)]; t.online = true; t.bron.verbonden(); await vooruit(W, 2 * MIN); uit.push(t.bron.sync().wacht); dicht = false; await vooruit(W, 10 * MIN); uit.push(t.bron.sync().wacht, t.bron.sync().sinds); return gelijk(uit.join(), '1,2,true,2,0,0');
+});
+controle('geen gewone gegevens en nog niemand begonnen: niet compleet; begint een ander, dan doet dit apparaat vanzelf mee', async () => {
+  const W = wereld(), lx = toestel(W, 'l'); lx.eigen = null; const l = venster(W, lx), uit = []; await l.bron.open(); await vooruit(W, MIN); uit.push(staat(l), 'verstuurd ' + puts(W)); const t = venster(W, toestel(W, 't')); await t.bron.open(); await vooruit(W, 6 * MIN); uit.push(staat(l), zicht(l) === ALLES); return gelijk(uit.join('\n'), 'niet compleet wacht 0 nooit leeg\nverstuurd 0\ncompleet wacht 0\ntrue');
+});
+controle('de aanmelding is verlopen, bij het begin en later: het zegt toegang en blijft niet proberen; na aanmelden gaat alles verder', async () => {
+  const W = wereld(), nee = { ok: false, status: 401, headers: { get: () => null }, json: async () => ({}), arrayBuffer: async () => new ArrayBuffer(0) }, uit = []; let dicht = true; W.d.regels = [() => (dicht ? nee : null)]; const t = venster(W, toestel(W, 't')); await t.bron.open(); await vooruit(W, 10 * MIN); uit.push(staat(t), 'verzoeken ' + W.d.verzoeken.splice(0).length);
+  dicht = false; t.bron.aangemeld(); await vooruit(W, MIN); uit.push(staat(t)); dicht = true; W.d.verzoeken.length = 0; t.bron.handelen([zet('', 'los01', 'naam', 'los', 'x')]); await vooruit(W, 10 * MIN); uit.push(staat(t), 'verzoeken ' + (W.d.verzoeken.splice(0).length < 4)); dicht = false; t.bron.aangemeld(); await vooruit(W, MIN); uit.push(staat(t));
+  return gelijk(uit.join('\n'), 'niet compleet wacht 0 nooit toegang toegang\nverzoeken 1\ncompleet wacht 0\ncompleet wacht 1 toegang toegang\nverzoeken true\ncompleet wacht 0');
+});
+controle('twee vensters op één apparaat: alleen de baas doet het verkeer; wie overneemt gaat verder, en het andere ziet het', async () => {
+  const W = wereld(), x = toestel(W, 't'), a = venster(W, x), x2 = toestel(W, 't', null, { fabriek: x.fabriek, schijf: x.schijf }), b = venster(W, x2), uit = []; await a.bron.open(); await vooruit(W, 5000); await b.bron.open(); await vooruit(W, 5000); uit.push(a.bron.staat().baas + ' ' + b.bron.staat().baas, staat(b), 'gelezen ' + a.vers + b.vers);
+  W.d.verzoeken.length = 0; a.bron.handelen([zet('', 'los01', 'naam', 'los', 'uit a')]); await vooruit(W, MIN); uit.push(a.bron.staat().baas + ' ' + b.bron.staat().baas, /uit a/.test(zicht(b)), staat(a)); const l = venster(W, toestel(W, 'l')); await l.bron.open(); await vooruit(W, MIN); uit.push(/uit a/.test(zicht(l))); l.bron.handelen([zet('', 'los01', 'naam', 'uit a', 'uit l')]); await vooruit(W, 5 * MIN); uit.push(/uit l/.test(zicht(a)) + ' ' + /uit l/.test(zicht(b)));
+  return gelijk(uit.join('\n'), 'false true\ncompleet wacht 0\ngelezen 10\ntrue false\ntrue\ncompleet wacht 0\ntrue\ntrue true');
+});
+controle('wegklikken vlak na een wijziging: die gaat meteen weg; niet in beeld komt er verder niets; terug in beeld haalt meteen op', async () => {
+  const W = wereld(), [t, l] = await twee(W), uit = []; await vooruit(W, MIN); t.bron.handelen([zet('', 'los01', 'naam', 'los', 'snel')]); t.zichtbaar = false; t.bron.verborgen(); await vooruit(W, 500); uit.push(staat(t)); W.d.verzoeken.length = 0; l.zichtbaar = false; l.bron.verborgen(); await vooruit(W, UUR); uit.push('verzoeken ' + W.d.verzoeken.length); l.zichtbaar = true; await l.bron.naarVoren(); await vooruit(W, 3000); uit.push(/snel/.test(zicht(l)));
+  return gelijk(uit.join('\n'), 'compleet wacht 0\nverzoeken 0\ntrue');
+});
+/* Dagen willekeurig gebruik op twee apparaten, met een netwerk dat wegvalt, sluiten en opnieuw openen. Aan het eind zijn ze gelijk. */
+controle('willekeurig gebruik, dagen achter elkaar, met uitval, sluiten en opnieuw openen: geen fouten, niets kwijt, en aan het eind zijn beide apparaten gelijk', async () => {
+  const mis = []; let stappen = 0, gemaakt = 0;
+  for (let z = 0; z < REEKSEN; z++) {
+    let s = (ZAAD + z * 7919) >>> 0; const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, kies = (l) => l[Math.floor(r() * l.length)];
+    const W = wereld(), v = await twee(W), blijft = new Map(), niet = []; let slecht = 0; W.d.regels = [() => (r() < slecht ? kies(['gooi', 'verloren']) : null)];
+    for (let i = 0; i < 80; i++) {
+      const k = r() < 0.5 ? 0 : 1, a = v[k], u = a.bron.modellen(), b = kies([''].concat(Array.from(u.mappen.keys()))), m = b ? u.mappen.get(b) : u.centraal, id = kies(Array.from(m.items.keys())), it = id && m.items.get(id), wat = kies(['nieuw', 'nieuw', 'naam', 'prio', 'vink', 'weg', 'af', 'net', 'dicht', 'tijd', 'tijd', 'weg uit beeld']); let hs = [];
+      if (wat === 'nieuw') { const nid = 'n' + z + 'x' + i, naam = 'nieuw ' + i; hs = [{ actie: 'nieuw', soort: 'item', b, id: nid, velden: { naam } }]; blijft.set(nid, naam); gemaakt++; }
+      if (it && wat === 'naam') { hs = [zet(b, id, 'naam', it.naam, 'naam ' + i)]; if (blijft.has(id)) blijft.set(id, null); }
+      if (it && wat === 'prio') hs = [zet(b, id, 'prio', it.prio || '', kies(['hoog', 'laag', '']))];
+      if (it && wat === 'vink' && /\[.\]/.test(it.notitie || '')) hs = [zet(b, id, 'notitie', it.notitie, it.notitie.replace(/\[ \]/, '[x]'))];
+      if (it && wat === 'weg' && r() < 0.4) { hs = [{ actie: 'weg', soort: 'item', b, id }]; blijft.delete(id); }
+      if (it && wat === 'af' && !it.herhaal && !it.klaar) hs = [zet(b, id, 'klaar', '', '2026-12-29T10:00')];
+      if (wat === 'net') { slecht = kies([0, 0, 0.3]); a.online = r() < 0.7; if (a.online) a.bron.verbonden(); }
+      if (wat === 'dicht') { await a.bron.bewaard(); if (r() < 0.5) a.bron.verborgen(); a.bron.sluit(); await rust(); niet.push(...a.niet); v[k] = venster(W, a.x); v[k].online = a.online; const reden = await v[k].bron.open(); if (reden) mis.push(z + ' open ' + reden); }
+      if (wat === 'weg uit beeld') { a.zichtbaar = false; a.bron.verborgen(); await vooruit(W, Math.floor(r() * 5) * UUR); a.zichtbaar = true; await a.bron.naarVoren(); }
+      if (hs.length) { stappen++; a.bron.handelen(hs); }
+      if (wat === 'tijd') await vooruit(W, Math.floor(r() * 600) * 1000);
+    }
+    slecht = 0; for (const a of v) { a.online = true; a.zichtbaar = true; await a.bron.naarVoren(); a.bron.verbonden(); } await vooruit(W, 30 * MIN); for (const a of v) niet.push(...a.niet);
+    const kwijt = Array.from(blijft).filter(([id, naam]) => { const n = [v[0].bron.modellen().centraal, ...v[0].bron.modellen().mappen.values()].map((q) => q.items.get(id)).find(Boolean); return !n || (naam && n.naam !== naam); });
+    if (zicht(v[0]) !== zicht(v[1])) mis.push(z + ' ongelijk\n' + zicht(v[0]) + '\n' + zicht(v[1])); if (kwijt.length) mis.push(z + ' kwijt ' + JSON.stringify(kwijt)); if (niet.length) mis.push(z + ' niet ' + niet.join()); for (const a of v) if (staat(a) !== 'compleet wacht 0') mis.push(z + ' ' + staat(a));
+  }
+  return gelijk(mis.slice(0, 4).join('\n') + (stappen > REEKSEN * 25 && gemaakt > REEKSEN * 5), 'true');
+});
+klaar('bron met net');
