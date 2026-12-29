@@ -291,6 +291,7 @@ async function startEcht(od, vooraf, gedeeld, adres) {
         w.__kortOpen = () => kort.size + frames.size;
       } else w.__kortOpen = () => kort.size;
       w.indexedDB = idb;
+      if (od && od.metSubtle) Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true });
       /* Vensters op dezelfde opslag (gedeeld): ook een BroadcastChannel tussen die vensters, zoals in een browser
          (jsdom heeft er geen). Per opslag, zodat vensters uit andere delen elkaar niet horen. */
       if (gedeeld) w.BroadcastChannel = kanaalVoor(gedeeld);
@@ -360,11 +361,13 @@ async function instOpties(w, id) {
 }
 /* Meelopen in de echte app: alles in de map van de nieuwe sync gaat naar de nagebootste OneDrive daarvan (nep-drive.cjs), de rest naar od.
    mee: die verzoeken; stand.weiger: een status waarmee ze geweigerd worden; venster(w): de hash die jsdom mist. */
-function metProef(od) {
-  const G = 'https://graph.microsoft.com/v1.0', nep = require('./nep-drive.cjs')(Date.now(), 'proef'), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
+/* map: de map van de nieuwe sync: proef (het meelopen) of proef2 (de proef). Elk venster krijgt dan meteen een echte hash (subtle). */
+function metProef(od, map = 'proef') {
+  od.metSubtle = map !== 'proef';
+  const G = 'https://graph.microsoft.com/v1.0', nep = require('./nep-drive.cjs')(Date.now(), map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
   od.fetch = async (u, i) => {
     u = String(u); const vast = stand.vang && stand.vang(u, i); if (vast) return vast;
-    const eigen = u.indexOf('/v2/proef') !== -1 || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
+    const eigen = u.indexOf('/v2/' + map + '/') !== -1 || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
     if (!eigen) return echt(u, i);
     nep.nu = Date.now() + (od.klokVoor || 0); mee.push(((i && i.method) || 'GET') + ' ' + u);
     if (stand.weiger) return { ok: false, status: stand.weiger, headers: { get: () => null }, json: async () => ({}), text: async () => '' };

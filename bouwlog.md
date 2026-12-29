@@ -4340,3 +4340,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Stap 1 van D3-1 deel 3 (doen-ontwerp/stap-d3-2.md): bronNet in de module Bron. Het eerste apparaat zet zijn gegevens neer, een volgend doet mee; dat loopt op de achtergrond en gaat vanzelf verder na uitval. De proef
   gebruikt het nog niet. Tests in bronnet-tests.cjs, ook op GitHub.
 - Compleet is een apparaat pas als de inhoud van het begin er staat, niet als het weet dat er een begin is. Wat wacht telt per item, ook als het al in een bestand zit dat nog weg moet.
+
+## 18na — de proef met OneDrive (29 dec)
+
+- Stap 2 van D3-1 deel 3: de proef gebruikt nu bronNet, in een eigen map op OneDrive (proef2) die alle apparaten delen. Het wolkje toont een vinkje, een getal of een streep, met een rode stip als er iets te doen is;
+  Instellingen › Synchroniseren zegt in één blok wat er is, met hooguit één knop. Versturen na en de map op OneDrive staan niet in de proef.
+- Van de gewone opslag schrijft de proef alleen de aanmelding, als het toegangsbewijs vernieuwd is.
+- Onderweg gevonden: bij terugkomen las de proef de aanmelding uit het geheugen, waardoor Opnieuw aanmelden bleef staan; en een verlopen aanmelding gaf ook nog de melding van de gewone app. DOM 5zGS.
