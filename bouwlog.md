@@ -4299,7 +4299,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18ms — een week over de jaarwisseling (29 dec)
 
 - Gevonden met de klok op 1 januari: de week van nu heette dan 28 dec – 3 jan '26, het oude jaar achter de laatste dag. Het jaartal staat er nu alleen als geen van de dagen in dit jaar valt, en is dan dat van de laatste dag.
-- Test in DOM 5z49 (faalt op de vorige versie), twee mutaties erbij. Nagedraaid met de klok op 1 en 4 januari.
+- Test in DOM 5z49 (faalt op de vorige versie), twee mutaties erbij. In datumvormen.json was de fout in één van de 255 gevallen meegeschreven; alleen dat geval is aangepast. Nagedraaid met de klok op 1 en 4 januari.
 
 ## 18mt — de ontwerpstukken in de repo (29 dec)
 
