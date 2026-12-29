@@ -57,7 +57,11 @@ Opnieuw opgeschreven op 29 december 2026.
 
 ## 5. Volgorde
 
+**Besloten (29 december): eerst de huidige schermen op de nieuwe sync laten draaien, dan pas scherm voor scherm verbouwen.** Het lezen gaat via het blok Teruglezen en het schrijven via het blok
+Vertalen, achter een verborgen schakelaar die uit staat. Tegen: een deel van het vertaalwerk gaat er later weer uit.
+
 1. D1, D2 en D2b: klaar.
-2. **D3, Archief op één laag** (een gedaan item blijft een volledig item) en **D4, het bewerkscherm**: de zwaarste. Eerst een ontwerp, keuze voor keuze.
-3. D5 tot en met D8: de andere schermen, het tonen, het hernoemen. De precieze indeling was opgeschreven en is weg; opnieuw te maken bij het ontwerp van D3.
-4. De tweede volledige review na D5, vóór live.
+2. **D3-0, de proef:** de schermen op de nieuwe sync in de tests, zonder OneDrive. Meten hoeveel van de bestaande schermtests zo slagen, en waarom de rest niet. Valt het tegen, dan toch per scherm.
+3. **D3-1:** de schakelaar in de app, met het echte verkeer, het venster en het tonen van de toestand.
+4. **Archief op één laag** (stap-d3.md), daarna het bewerkscherm (D4) en de andere schermen.
+5. De tweede volledige review, vóór live.
