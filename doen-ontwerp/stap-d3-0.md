@@ -24,4 +24,10 @@ noemt [map] nog.
 **Snelheid** (Chrome, 4x vertraagd, 2000 acties, zonder opslaan van de nieuwe sync): een wijziging 21 ms (oud 16), met tekenen 57 (oud 43); een map maken 27 (oud 14). De gewone schermmetingen blijven binnen de grens;
 die met een groot archief zijn in de proef niet geldig.
 
-**Advies:** doorgaan met D3-1.
+**Besloten (29 december):** Ongedaan maken direct na het afvinken van een herhalende actie zet alles terug zoals het was: de keer weg, en datum en vinkje van de herhalende terug. Een gedane keer later
+terugzetten (Archief) blijft een losse actie (BZ4). Het vertalen moet die twee dus uit elkaar kunnen houden: Ongedaan maken geeft dat zelf mee.
+
+**Hierna, D3-1 in delen:**
+1. Vertalen: Ongedaan maken na afvinken, en Terugzetten met niet-opgeslagen tekst (5s).
+2. De verborgen schakelaar, standaard uit: de schermen op de nieuwe sync, met zijn eigen opslag en meer vensters. Nog zonder OneDrive.
+3. Het echte verkeer eronder, met het wolkje en de meldingen.
