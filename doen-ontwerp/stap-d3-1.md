@@ -14,4 +14,6 @@ In ontwerp. Deel 1 (vertalen) is gebouwd, zie stap-d3-0.md.
 
 1. **Een aparte proefkopie.** Bij het begin krijgt de nieuwe sync een kopie van alles van dat moment; wat er daarna in de proef gebeurt raakt de gewone gegevens nooit. De oude sync staat in de proef stil. In de
    titelbalk staat dan steeds "Proef". Niet dubbel bijhouden: een fout zou dan in de echte gegevens komen, en na het verbouwen van Archief past het niet meer.
-2. Hoe de proef aan gaat: (open)
+2. **Een knop Proef openen** in Instellingen, onder Meelopen; verborgen tot de proef af is. De app opent opnieuw met de proefkopie; na sluiten en openen is het weer de gewone app. De app wisselt dus nooit
+   tijdens het gebruik van sync.
+3. Bij opnieuw openen verder met dezelfde proefkopie, of telkens een verse: (open)
