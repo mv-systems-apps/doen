@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-jMzevXHusxx2YKqyLcXlEy48zjBm4yhUxsXbP8mmlYE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-HgMVI0HB9OQyhI6Jt3wdwHesc4bE0UAPjI6QSXC1R74='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -9634,7 +9634,7 @@ async function aanmelden(e) {
 async function naarMicrosoft(stil) {
   const verifier = willekeurig(48);
   const state = willekeurig(16);
-  await kvSet('pkce', { verifier, state, t: Date.now(), stil: !!stil });
+  await kvSet('pkce', Object.assign({ verifier, state, t: Date.now(), stil: !!stil }, PROEF ? { proef: true } : null));
   const p = new URLSearchParams(Object.assign({
     client_id: CLIENT_ID,
     response_type: 'code',
@@ -9705,6 +9705,8 @@ async function terugVanMicrosoft() {
     await tokenAanvraag({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier });
     meldingWeg(M.aanmelden);
     await appMapNaamLezen();
+    /* Begonnen vanuit de proef: daar ook weer heen (Microsoft kent alleen het adres van de app zelf). */
+    if (pkce.proef) { proefNaar(location.pathname + '?proef'); return true; }
   } catch (e) {
     melding(M.aanmelden, 'Aanmelden is niet gelukt (' + e.message + ').', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
   }
@@ -10669,9 +10671,10 @@ async function gegevensLaden() {
    van de gewone gegevens en keuzes, de modellen van de bron doorgeven, en handelingen naar de bron. De gewone sync staat dan stil:
    geen ronde, geen wachtrij. De proef heeft een eigen map op OneDrive, voor alle apparaten samen; de aanmelding is die van de gewone app.
    proefStand is de enige ingang voor wat het wolkje en Instellingen tonen (stap-d3-2.md).
-   Geeft: proefOpenen, proefModel, proefHandelen, proefKopie, proefStatus, proefTekenen, proefVerbinding, proefKnop, proefOphalen, proefWachtMap.
+   Geeft: proefOpenen, proefModel, proefHandelen, proefKopie, proefStatus, proefTekenen, proefVerbinding, proefKnop, proefOphalen, proefWachtMap,
+     proefNaar.
    Toestand: proefBron, proefNet.
-   Tests: DOM 5zGQ tot en met 5zGU; bron-tests.cjs voor de bron zelf. */
+   Tests: DOM 5zGQ tot en met 5zGV; bron-tests.cjs voor de bron zelf. */
 const PROEF_OPSLAG = 'doen-proefapp-sync';
 /* Opslag van de losse testpagina's van de sync en van de eerste versie van de proef: weg ermee. */
 const PROEF_OUD = ['doen-proef', 'doen-proef2', 'doen-proef2-kopie', 'doen-proef-sync'];
@@ -10811,6 +10814,13 @@ if (PROEF && vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
   proefLos();
   setTimeout(proefHerladen, PROEF_LOS_MS);
 });
+/* In de gewone app is er afgemeld: dan is ook de opslag van de proef weg. Hier niets meer laten staan of bewaren; terug naar de gewone app. */
+function proefWeg() {
+  proefLos();
+  centraalModel = leegModel(); modellen.clear();
+  proefNaar(location.pathname);
+}
+if (PROEF && typeof BroadcastChannel === 'function') new BroadcastChannel('doen-vensters').onmessage = (e) => { if (e.data && e.data.type === 'afgemeld') proefWeg(); };
 /* De modellen van de bron zijn die van de schermen. nu: de tijd van dit moment, zoals een gewoon model hem heeft. */
 function proefModel() {
   const u = proefBron && proefBron.modellen();
@@ -10833,11 +10843,12 @@ const PROEF_KOPIE = Object.freeze({ tekst: '', eTag: '', fileId: '', tijd: Infin
 function proefKopie(b) { return proefBron && (b ? modellen.has(b) : proefBron.sync().compleet) ? PROEF_KOPIE : null; }
 /* -- het net -- */
 const PROEF_NAAM = 'proefnr', PROEF_WORTEL = '/me/drive/special/approot:/v2', PROEF_NAGAAN_MS = 900000, PROEF_TERUG_MS = 60000;
-const PROEF_GETAL_MS = 30000, PROEF_LANG_MS = 86400000, PROEF_NU_MS = 60000;
+const PROEF_GETAL_MS = 30000, PROEF_LANG_MS = 86400000, PROEF_NU_MS = 60000, PROEF_VEEL = 2000;
+const PROEF_LUKT = ['', 'wacht', 'klaar', 'verder', 'afgebroken', 'baas']; // geen fout: het gaat vanzelf verder
 /* aan: er is een aanmelding (op: van wanneer); nuTot: tot dan mag het ook op mobiel (Nu synchroniseren); compleet: zoals getekend; map: de
    gekozen map die pas komt als alles er is; klok: wanneer het getal verschijnt; nagegaan: wanneer naar de nummers gekeken is;
-   herstelt: de gebruiker vroeg te herstellen. */
-const proefNet = { aan: false, op: 0, nuTot: 0, compleet: false, map: '', klok: 0, nagegaan: 0, herstelt: false };
+   herstelt: de gebruiker vroeg te herstellen; vol: OneDrive weigerde te schrijven omdat hij vol is. */
+const proefNet = { aan: false, op: 0, nuTot: 0, compleet: false, map: '', klok: 0, nagegaan: 0, herstelt: false, vol: false };
 const proefOnline = () => navigator.onLine && proefNet.aan && (!wifiWacht() || Date.now() < proefNet.nuTot);
 /* Een verzoek met de aanmelding van de app. Geldt het toegangsbewijs niet meer, dan één keer een nieuw; is de aanmelding zelf verlopen,
    dan het antwoord dat het verkeer als "toegang" kent. */
@@ -10845,6 +10856,8 @@ const PROEF_GEEN_TOEGANG = Object.freeze({ ok: false, status: 401, headers: { ge
 async function proefHaal(pad, init, tweede) {
   let res;
   try { res = await meeHaal(pad, init); } catch (e) { if (e && (e.opnieuwAanmelden || !proefNet.aan)) return PROEF_GEEN_TOEGANG; throw e; }
+  /* Vol: schrijven gaat niet, lezen nog wel. Voorbij zodra er weer iets geschreven is. */
+  if (init && init.method === 'PUT' && (res.ok || res.status === 507)) proefNet.vol = !res.ok;
   if (res.status !== 401 || tweede === true) return res;
   await kvSet('auth', Object.assign({}, await kvGet('auth'), { access: '', accessTot: 0 }));
   return proefHaal(pad, init, true);
@@ -10904,10 +10917,13 @@ function proefStand() {
   if (s.anders && s.compleet) return vast('Niet gelijk aan ander apparaat', 'herstel', { stip: true });
   if (!navigator.onLine) return vast('Geen verbinding', '');
   if (!proefOnline()) return vast('Wacht op wifi', 'nu');
-  if (s.reden === 'netwerk' && !s.bezig) return vast('Geen verbinding', 'nu');
+  if (proefNet.vol) return vast('OneDrive is vol', 'nu', { stip: true });
+  /* Een storing gaat meestal vanzelf over: geen stip. Lukt het na een dag nog niet, of wacht er heel veel, dan wel. */
+  const lukt = s.bezig || PROEF_LUKT.indexOf(s.reden) !== -1, stip = uit.oranje || s.wacht >= PROEF_VEEL;
+  if (s.reden === 'netwerk' && !s.bezig) return vast('Geen verbinding', 'nu', { stip });
   if (!s.compleet && s.reden === 'leeg') return Object.assign(uit, { woord: 'Nog geen gegevens', knop: 'nu' });
+  if (!lukt) return Object.assign(uit, { woord: 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
   if (!s.compleet) return Object.assign(uit, { woord: 'Ophalen…' });
-  if (s.reden && !s.bezig) return Object.assign(uit, { woord: 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht });
   const lang = s.wacht > 0 && nu - s.sinds >= PROEF_GETAL_MS;
   return Object.assign(uit, { teken: lang ? '' : 'vink', getal: lang ? s.wacht : 0,
     woord: s.laatst && !s.bezig ? 'Bijgewerkt ' + uur(s.laatst) : 'Bezig…', knop: 'nu' });
@@ -10930,6 +10946,7 @@ function proefTekenen() {
   $('btnSyncNu').hidden = !t.knop;
   $('btnSyncNu').textContent = PROEF_KNOP[t.knop] || 'Nu synchroniseren';
   $('proefGegevens').hidden = !(s && s.anders);
+  for (const e of document.querySelectorAll('.proefophalen')) e.textContent = t.woord;
   /* Het getal verschijnt vanzelf, ook als er verder niets gebeurt. */
   clearTimeout(proefNet.klok);
   if (s && s.wacht && !t.getal) proefNet.klok = setTimeout(proefTekenen, Math.max(500, s.sinds + PROEF_GETAL_MS - Date.now()));
@@ -11012,6 +11029,7 @@ function proefKnop(e) {
 async function proefStatus() {
   kvVergeet('auth');
   const auth = await kvGet('auth'), was = proefNet.op;
+  if (proefNet.aan && !auth) { proefWeg(); return; }
   proefNet.aan = !!(auth && auth.refresh); proefNet.op = (auth && auth.aangemeldOp) || 0;
   gekoppeld = !!proefBron;
   if (proefBron && proefNet.aan && proefNet.op !== was) proefBron.aangemeld();
@@ -21000,7 +21018,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     opslagVastzetten();
     await kladTerug().catch(() => {});
     await botsingenTerug().catch(() => {});
-    await terugVanMicrosoft();
+    if (await terugVanMicrosoft()) return; // de proef gaat open
     stilMag = true; // 5.1: alleen bij het starten
     await aanmeldingOpTijd();
     await toonStatus();

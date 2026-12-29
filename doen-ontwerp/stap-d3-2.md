@@ -35,8 +35,10 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
      begint het toestel opnieuw vanaf de basis met wat het nog niet verstuurd had; tot alles gelezen is staat er Ophalen…. Staat er op OneDrive niets om mee te herstellen, dan verandert er niets. Een toestel dat niet te
      lezen is herstelt bij het openen vanzelf; te vaak op een dag, dan wacht het op de gebruiker. Nog niet: een basis die een week niet lukt (stip en Gegevens kopiëren), en Niet gelukt voor wat opzij ging.
      Wat je toevoegt terwijl een onleesbaar toestel nog hersteld moet worden, staat alleen in het geheugen: sluiten vóór er verbinding is kost die regel. Oplossen vóór de echte overstap.
-  3. OneDrive vol (507): eigen woord met de stip, want alleen de gebruiker kan ruimte maken; wat wacht blijft staan. Traag of een storing: geen stip, wel oranje na een dag. Langer dan een dag wachten met internet: stip.
-  4. Aanmelden en vensters: aanmelden vanuit de proef komt terug in de proef; afmelden in de gewone app sluit een open proef netjes af; twee vensters met verkeer, van wie er steeds één verstuurt.
+  3. **Gebouwd** (DOM 5zGV). OneDrive vol (507 bij het schrijven): eigen woord met de stip tot er weer iets geschreven is. Een storing of traag: geen stip; wel na een dag, of bij 2.000 wijzigingen die wachten. Een storing bij
+     de eerste keer staat er als storing en niet als Ophalen…. Een account dat OneDrive om de ruimte blokkeert geeft misschien 403; dat heet nu Opnieuw aanmelden (niet geprobeerd).
+  4. **Gebouwd** (DOM 5zGV). Aanmelden vanuit de proef komt terug in de proef; mislukt het, dan staat de melding in de gewone app. Afmelden in de gewone app sluit een open proef, ook als die het seintje miste. Twee vensters: om
+     de beurt de baas, elke wijziging gaat één keer weg.
 - 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik.
 
 **Eén uitzondering op "de gewone opslag blijft gelijk":** de aanmelding. Die is van beide; wordt het toegangsbewijs in de proef vernieuwd, dan moet het nieuwe ook in de gewone opslag staan. Alleen die ene sleutel (`auth`), en

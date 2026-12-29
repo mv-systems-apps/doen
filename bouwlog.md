@@ -4367,3 +4367,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De losse testpagina van de OneDrive-proef liet een opslag met de naam doen-proef achter, met een andere indeling; de proef opende die. De opslag heet nu doen-proefapp en doen-proefapp-sync; de restjes gaan weg bij het
   openen en bij afmelden. DOM 5zGU.
 - Meelopen: de eerste vergelijking na het aanzetten begon terwijl de vorige stap nog werd opgeslagen, sloeg dan over en kwam pas een minuut later. Nu meteen erna.
+
+## 18nf — de proef: OneDrive vol, storing, aanmelden en afmelden (29 dec)
+
+- Stap 3, deel 3 en 4 van D3-1 deel 3: OneDrive is vol als eigen melding; een storing krijgt pas na een dag de stip; aanmelden vanuit de proef komt terug in de proef; afmelden in de gewone app sluit een open proef. DOM 5zGV.
