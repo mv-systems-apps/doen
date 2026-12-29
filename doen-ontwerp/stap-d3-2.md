@@ -12,4 +12,6 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
 
 ## Keuzes
 
-1. Het wolkje: (open)
+1. **Alleen het wolkje, zonder tijd of woord:** een vinkje (alles is bij), een getal (zoveel wijzigingen staan alleen nog hier; pas na een halve minuut, of meteen zonder verbinding), een streep (geen verbinding, met het getal
+   erbij). De rode stip alleen als er iets te doen is; een tik gaat naar Instellingen › Synchroniseren, waar ook de tijd van de laatste ronde staat. In de proef staat Proef ernaast.
+2. Welke instellingen voor synchroniseren blijven: (open)
