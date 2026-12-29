@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-XIsKvGAgEc4w8NEaNTTsygnZDt2c/WE5v7dOfTqBm78='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-pDz0aPrOjWq1ecbcXJ5d9purnXvzUPLTgXtAcy39kHo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1014,6 +1014,7 @@
         <div class="rij" id="alleenWifiVeld" hidden><span class="label" id="alleenWifiKeuzeLabel">Alleen op wifi</span><button class="schakel" id="alleenWifiKeuze" type="button" role="switch" aria-labelledby="alleenWifiKeuzeLabel"></button></div>
         <div class="rij"><span class="label" id="meelopenLabel">Meelopen</span><button class="schakel" id="meelopen" type="button" role="switch" aria-labelledby="meelopenLabel"></button></div>
         <div class="rij" id="meelopenRegel" hidden><span class="label rijstatus" id="meelopenStatus"></span><button class="knop tweede" id="meelopenKopie" type="button">Kopiëren</button></div>
+        <button class="rij knoprij" id="proefWissel" type="button"><span class="label">Proef openen</span></button>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
@@ -10684,6 +10685,7 @@ async function proefOpenen() {
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'naarBackups', 'appToken']) $(id).closest('.rij').hidden = true;
   $('meelopen').closest('.rij').hidden = true; $('btnAfmelden').parentNode.hidden = true;
   $('proefOpnieuw').hidden = false;
+  $('proefWissel').firstElementChild.textContent = 'Proef sluiten';
   await proefVers();
   await proefKeuzes();
   const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: proefBegin,
@@ -10720,6 +10722,9 @@ function proefMeld(wat) {
 async function proefNaarVoren() { if (proefBron && !document.hidden) { await proefBron.naarVoren(); proefNagaan(PROEF_TERUG_MS); } }
 if (PROEF) for (const wat of ['focus', 'pointerdown', 'keydown']) window.addEventListener(wat, () => { if (proefBron && !proefBron.staat().baas) proefNaarVoren(); }, { capture: true, passive: true });
 function proefHerladen() { location.reload(); }
+/* Naar de proef en terug: de app opent opnieuw, dus nooit twee soorten gegevens in één venster. Sluiten en openen geeft ook de gewone app. */
+function proefNaar(adres) { location.replace(adres); }
+$('proefWissel').addEventListener('click', () => proefNaar(location.pathname + (PROEF ? '' : '?proef')));
 /* Opnieuw beginnen geldt voor alle apparaten. Elke proef heeft een eigen genummerde map op OneDrive; opnieuw beginnen is het volgende
    nummer, met een verse kopie van de gewone gegevens. Een apparaat dat nog bij een lager nummer is, schrijft dus nooit in de nieuwe; het
    merkt het hogere nummer, gooit zijn proef weg en haalt de nieuwe op (proefNagaan). Eerst staat in de opslag van de proef wat er moet

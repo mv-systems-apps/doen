@@ -4352,3 +4352,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Stap 3, deel 1 van D3-1 deel 3: elke proef een eigen genummerde map op OneDrive; een ander apparaat merkt het hogere nummer en gaat vanzelf mee. Zonder verbinding, of als het begin halverwege wegvalt, gaat het later in
   dezelfde map verder. bronNet vraagt de map pas als het verkeer begint. DOM 5zGT.
+
+## 18nc — de knop Proef openen (29 dec)
+
+- Instellingen › Synchroniseren, onder Meelopen: Proef openen; in de proef staat daar Proef sluiten. De app opent opnieuw. Eerder dan bedoeld (vóór Herstellen en de grote controle), om met de echte OneDrive te proberen.

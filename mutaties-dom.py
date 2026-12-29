@@ -896,6 +896,8 @@ M = [
     ('proefnet: weer verbinding doet niets', "window.addEventListener('online', () => { if (PROEF) proefVerbinding();", "window.addEventListener('online', () => { if (PROEF) void 0;", '5zGS'),
     ('proefnet: aangemeld in de gewone app helpt niet', "if (proefBron && proefNet.aan && proefNet.op !== was) proefBron.aangemeld();", "", '5zGS'),
     ('proefnet: een wijziging tekent het wolkje niet', "  tekenAlles();\n  proefTekenen();\n", "  tekenAlles();\n", '5zGS'),
+    ('proef: Proef openen gaat naar de gewone app', "proefNaar(location.pathname + (PROEF ? '' : '?proef'))", "proefNaar(location.pathname + '')", '5zGQ'),
+    ('proef: Proef sluiten blijft in de proef', "proefNaar(location.pathname + (PROEF ? '' : '?proef'))", "proefNaar(location.pathname + '?proef')", '5zGQ'),
     ('proefnr: opnieuw beginnen in dezelfde map', "const nr = Math.max(0, ...nrs) + (p.vers || !nrs.length ? 1 : 0);", "const nr = Math.max(1, ...nrs);", '5zGT'),
     ('proefnr: meedoen maakt een nieuw nummer', "const nr = Math.max(0, ...nrs) + (p.vers || !nrs.length ? 1 : 0);", "const nr = Math.max(0, ...nrs) + 1;", '5zGT'),
     ('proefnr: het nummer niet bewaard', "  await kvSet('proefMap', { nr });\n", "", '5zGT'),

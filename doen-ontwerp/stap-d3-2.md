@@ -19,6 +19,7 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
    (Herstellen, en een regel Gegevens kopiëren). Daaronder Alleen op wifi.
 4. **Opnieuw beginnen geldt voor alle apparaten, en een ander apparaat gaat vanzelf mee:** het merkt dat er opnieuw begonnen is, gooit zijn oude proef weg en haalt de nieuwe op. De vraag vooraf zegt dat het voor alle
    apparaten is. Alleen in de proef: in de echte app gooit een apparaat nooit vanzelf gegevens weg.
+5. **De proef gaat eerder live,** met de knop Proef openen (en Proef sluiten), vóór Herstellen, OneDrive vol en het terugkomen na aanmelden: uitproberen met de echte OneDrive, terwijl de rest gebouwd wordt.
 
 ## Bouwvoorstel
 
@@ -33,7 +34,7 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
   2. Herstellen (stap-d.md §3): één tik, eerst bewaren wat er stond en wachtte. Als knop in het blok bij een verschil, met de stip en Gegevens kopiëren; en altijd als regel onder Gegevens.
   3. OneDrive vol (507): eigen woord met de stip, want alleen de gebruiker kan ruimte maken; wat wacht blijft staan. Traag of een storing: geen stip, wel oranje na een dag. Langer dan een dag wachten met internet: stip.
   4. Aanmelden en vensters: aanmelden vanuit de proef komt terug in de proef; afmelden in de gewone app sluit een open proef netjes af; twee vensters met verkeer, van wie er steeds één verstuurt.
-- 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik; daarna de knop Proef openen.
+- 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik.
 
 **Eén uitzondering op "de gewone opslag blijft gelijk":** de aanmelding. Die is van beide; wordt het toegangsbewijs in de proef vernieuwd, dan moet het nieuwe ook in de gewone opslag staan. Alleen die ene sleutel (`auth`), en
 een test bewaakt dat de rest letter voor letter gelijk blijft.
