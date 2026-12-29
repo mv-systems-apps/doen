@@ -1,0 +1,15 @@
+# Stap D3-1: de schakelaar, de schermen op de nieuwe sync
+
+In ontwerp. Deel 1 (vertalen) is gebouwd, zie stap-d3-0.md.
+
+## Gemeten in de code (29 december)
+
+- De schermen zelf raken de oude sync weinig: buiten Sync en Stand en model komt `wachtrij` vooral voor in Lokale backup (10), Mappen (3) en Aanmelden (3); de kopieën in Mappen (9), Lokale backup (8), Bewerkscherm (6) en
+  Instellingen (4). De rest loopt via `centraalModel`, `modelVan` en `handelen`.
+- Er moet dus één plek komen die zegt waar de gegevens vandaan komen, onder: laden bij de start, `modelVan`, `handelen`, opnieuw opbouwen, terugkomen in beeld, een nieuwe dag, en een ronde plannen.
+- De nieuwe opslag heeft al: één venster dat de baas is, overnemen, opnieuw proberen als bewaren mislukt, meeverversen in een ander venster.
+- Lokale backup en terugzetten horen bij stap E: met de schakelaar aan doen die het nog niet.
+
+## Keuzes
+
+1. Waar de gegevens staan als de schakelaar aan is: (open)
