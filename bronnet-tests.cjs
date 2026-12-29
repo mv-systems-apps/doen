@@ -116,6 +116,13 @@ controle('een toestel dat niet te lezen is herstelt vanzelf bij het openen; wat 
   uit.push('klaar ' + v.bron.staat().klaar + ' ' + staat(v), zicht(v) === zicht(t), /intussen/.test(zicht(t)), 'beeld ' + (v.anders.length > 0)); await opnieuw(); await vooruit(W, 5 * MIN); uit.push('nog eens: klaar ' + v.bron.staat().klaar + ' ' + staat(v)); await v.bron.herstel(); await vooruit(W, 5 * MIN); uit.push('toch: ' + staat(v), zicht(v) === zicht(t));
   return gelijk(uit.join('\n'), 'open "" klaar false niet compleet wacht 0 nooit\n\nklaar false\nklaar true compleet wacht 0\ntrue\ntrue\nbeeld true\nnog eens: klaar false niet compleet wacht 0 nooit baas rem\ntoch: compleet wacht 0\ntrue');
 });
+controle('meedoen terwijl de basis een tijd niet te halen is, en de rest wel: het lukt vanzelf zodra het kan, zonder opnieuw openen', async () => {
+  const uit = []; for (const deel of ['basis/', 'basis/stuk', 'basis/kop']) for (const wat of ['gooi', 'fout']) { const W = wereld(), t = venster(W, toestel(W, 't')); await t.bron.open(); await vooruit(W, 5000); let stuk = true; W.d.regels = [(p) => (stuk && p.includes(deel) ? (wat === 'gooi' ? 'gooi' : W.d.antwoord(500, {})) : null)]; const l = venster(W, toestel(W, 'l')); await l.bron.open(); await vooruit(W, 20 * MIN); const toen = l.bron.sync().compleet; stuk = false; await vooruit(W, 6 * MIN); uit.push(toen + ' ' + staat(l) + ' ' + (zicht(l) === ALLES)); }
+  return gelijk(Array.from(new Set(uit)).join('\n'), 'false compleet wacht 0 true');
+});
+controle('een ronde die met een fout van de app zelf eindigt: dat is te zien', async () => {
+  const W = wereld(), [t] = await twee(W), echt = t.x.omgeving.nu; let scheef = false; await t.bron.bewaard(); t.bron.sluit(); const v = venster(W, t.x, { nu: () => echt() + (scheef ? 0.5 : 0) }); await v.bron.open(); await vooruit(W, 5000); v.bron.handelen([zet('', 'los01', 'naam', 'los', 'x')]); await vooruit(W, 10); scheef = true; await vooruit(W, MIN); const toen = v.bron.sync(); return gelijk([toen.reden, toen.wacht].join(' '), 'fout 1');
+});
 controle('wegklikken vlak na een wijziging: die gaat meteen weg; niet in beeld komt er verder niets; terug in beeld haalt meteen op', async () => {
   const W = wereld(), [t, l] = await twee(W), uit = []; await vooruit(W, MIN); t.bron.handelen([zet('', 'los01', 'naam', 'los', 'snel')]); t.zichtbaar = false; t.bron.verborgen(); await vooruit(W, 500); uit.push(staat(t)); W.d.verzoeken.length = 0; l.zichtbaar = false; l.bron.verborgen(); await vooruit(W, UUR); uit.push('verzoeken ' + W.d.verzoeken.length); l.zichtbaar = true; await l.bron.naarVoren(); await vooruit(W, 3000); uit.push(/snel/.test(zicht(l)));
   return gelijk(uit.join('\n'), 'compleet wacht 0\nverzoeken 0\ntrue');

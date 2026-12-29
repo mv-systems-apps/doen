@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-HgMVI0HB9OQyhI6Jt3wdwHesc4bE0UAPjI6QSXC1R74='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-9iD0PIboHq2T/1KMiZz4t5lOwzfref2AtuxOFMi/JTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -8903,6 +8903,8 @@ return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, B
    loop, wekker, online, mobiel, map, sync }; map() geeft de map op OneDrive als { map }, of { reden } als die nog niet te weten is;
    sync() zegt dat er iets veranderde aan hoe het met het synchroniseren staat. */
 const BRON_OPNIEUW = 3, BRON_NET_OPNIEUW = Object.freeze([15000, 30000, 60000, 120000, 300000]), BRON_OPHAAL_KEER = 50;
+/* Een fout van de app zelf, als regel voor niet(). */
+const bronFout = (e) => ({ soort: '', veld: '', reden: 'fout: ' + String((e && e.message) || e).slice(0, 120) });
 /* Het net onder een bron. venster is het schilVenster, records() geeft de eerste gegevens (leeg als er hier geen zijn), gelezen() zegt
    dat er opgehaald is: dan leest de bron opnieuw, één keer per ronde. */
 function bronNet({ o, venster, records, gelezen }) {
@@ -8957,9 +8959,16 @@ function bronNet({ o, venster, records, gelezen }) {
     const was = begonnen() || !!n.herstel;
     if (!was && (!net.online() || !o.zichtbaar())) return;
     n.bezig = true; zeg();
-    try { n.reden = await verkeerKlaar() || (was ? '' : await eersteKeer()); } catch (e) { n.reden = 'fout'; }
+    try { n.reden = await verkeerKlaar() || (was ? '' : await eersteKeer()); } catch (e) {
+      /* Wat vers() niet kon halen zegt zelf waarom; al het andere is een fout van de app, en hoort in het logboek. */
+      n.reden = (e && e.reden) || 'fout';
+      if (n.reden === 'fout') o.niet([bronFout(e)]);
+    }
     n.bezig = false;
     if (n.dicht) return;
+    /* Klaar en toch niet compleet: het ophalen van de basis lukte niet. Het verkeer probeert dat hooguit een paar keer; met een nieuw verkeer mag
+       het weer. */
+    if (!was && n.reden === 'klaar') verkeer = null;
     if (!n.reden) {
       n.keer = 0;
       if (!was) { n.laatst = o.nu(); gelezen(); }
@@ -8987,7 +8996,7 @@ function bronNet({ o, venster, records, gelezen }) {
   function staat() {
     const t = toestel(), r = n.ritme ? n.ritme.staat() : null;
     return Object.freeze({ compleet: compleet(), bezig: n.bezig || !!(r && r.bezig), wacht: t ? wachtend(t) : 0, sinds: t ? ST.toestelStaat(t).wachtSinds : 0, laatst: n.laatst,
-      gestopt: r ? r.gestopt : n.reden === 'toegang' ? 'toegang' : '', stil: r ? r.stil : '', reden: r ? r.reden : n.reden,
+      gestopt: r ? r.gestopt : n.reden === 'toegang' ? 'toegang' : '', stil: r ? r.stil : '', reden: r ? r.reden || (r.uitkomst === 'fout' ? 'fout' : '') : n.reden,
       anders: !!t && ST.toestelBasisFeiten(t).verschil });
   }
   return Object.freeze({ start, staat, herstel, hersteld: () => { n.leest = true; }, gewijzigd: () => { if (n.ritme) n.ritme.gewijzigd(); }, nietVers: () => { if (verkeer) verkeer.nietVers(); },
@@ -9092,7 +9101,7 @@ function bronMaak(omgeving) {
   }
   /* Gaat het mis, dan is er niets half gedaan (één opdracht) en hoort het scherm het; het volgende gaat gewoon door. */
   function voerVeilig(hs) {
-    try { voer(hs); } catch (e) { o.niet([{ soort: '', veld: '', reden: 'fout: ' + String((e && e.message) || e).slice(0, 120) }]); }
+    try { voer(hs); } catch (e) { o.niet([bronFout(e)]); }
   }
   /* De baas worden; wie de baas is, doet ook het verkeer. */
   async function naarVoren() {
@@ -10714,11 +10723,12 @@ async function proefBegin() {
     return model;
   };
   const centraal = doe(hoofd.model, ''), mappen = new Map(), haal = async (b) => {
-    lijst = lijst || await meeLijst();
-    if (!lijst) throw new Error('de lijst van de mappen komt niet');
+    const nietTeHalen = (reden) => Object.assign(new Error('een map komt niet'), { reden }), weg = (e) => { throw e && e.meeNet ? nietTeHalen('netwerk') : e; };
+    lijst = lijst || await meeLijst().catch(weg);
+    if (!lijst) throw nietTeHalen('storing');
     if (!lijst.has(bestandsnaam(b))) return ''; // een nieuwe map krijgt pas een bestand als er iets in komt
-    const tekst = await meeBestand(lijst, b);
-    if (tekst === null) throw new Error('een map komt niet');
+    const tekst = await meeBestand(lijst, b).catch(weg);
+    if (tekst === null) throw nietTeHalen('storing');
     return tekst;
   };
   for (const [b, c] of centraal.mappen) {
@@ -10922,7 +10932,7 @@ function proefStand() {
   const lukt = s.bezig || PROEF_LUKT.indexOf(s.reden) !== -1, stip = uit.oranje || s.wacht >= PROEF_VEEL;
   if (s.reden === 'netwerk' && !s.bezig) return vast('Geen verbinding', 'nu', { stip });
   if (!s.compleet && s.reden === 'leeg') return Object.assign(uit, { woord: 'Nog geen gegevens', knop: 'nu' });
-  if (!lukt) return Object.assign(uit, { woord: 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
+  if (!lukt) return Object.assign(uit, { woord: s.reden === 'fout' ? 'Synchroniseren lukt niet' : 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
   if (!s.compleet) return Object.assign(uit, { woord: 'Ophalen…' });
   const lang = s.wacht > 0 && nu - s.sinds >= PROEF_GETAL_MS;
   return Object.assign(uit, { teken: lang ? '' : 'vink', getal: lang ? s.wacht : 0,

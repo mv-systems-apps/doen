@@ -39,7 +39,11 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
      de eerste keer staat er als storing en niet als Ophalen…. Een account dat OneDrive om de ruimte blokkeert geeft misschien 403; dat heet nu Opnieuw aanmelden (niet geprobeerd).
   4. **Gebouwd** (DOM 5zGV). Aanmelden vanuit de proef komt terug in de proef; mislukt het, dan staat de melding in de gewone app. Afmelden in de gewone app sluit een open proef, ook als die het seintje miste. Twee vensters: om
      de beurt de baas, elke wijziging gaat één keer weg.
-- 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik.
+- 3d. **Gedaan** (DOM 5zGW; ZAAD, DAGEN en CIJFERS voor andere reeksen). Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval, sluiten midden in iets, Herstellen en Opnieuw beginnen: steeds gelijk en niets
+  kwijt. Zes ingebouwde fouten werden alle zes gevonden. Hij vond er twee: een nieuw apparaat dat de basis een paar keer niet kon halen bleef op Ophalen… staan tot opnieuw openen (nu vanzelf verder), en een ronde die op
+  een fout van de app zelf stukliep was niet te zien (nu Synchroniseren lukt niet).
+  Snelheid (Chrome, 4x vertraagd, gewone app naast de proef): lijst in beeld na 0,72 en 0,84 s met 400 items, 0,83 en 0,96 s met 2000; een wijziging 12 en 19 ms, met 2000 items 24 en 33 ms. Verbruik, een dag meelopen met 134
+  items en 9 wijzigingen, het begin meegeteld: de nieuwe sync 90 verzoeken, 30 kB heen en 28 kB terug; de gewone app 89 verzoeken, 178 kB heen en 6 kB terug.
 
 **Eén uitzondering op "de gewone opslag blijft gelijk":** de aanmelding. Die is van beide; wordt het toegangsbewijs in de proef vernieuwd, dan moet het nieuwe ook in de gewone opslag staan. Alleen die ene sleutel (`auth`), en
 een test bewaakt dat de rest letter voor letter gelijk blijft.

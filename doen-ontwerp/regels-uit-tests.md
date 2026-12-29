@@ -583,6 +583,8 @@ Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen.
 - herstellen op verzoek: een toestel dat stil afwijkt is daarna gelijk aan het andere, met wat het nog niet verstuurd had; tot alles gelezen is heet het niet compleet
 - herstellen terwijl er op OneDrive niets staat: het toestel blijft zoals het is, met de reden erbij
 - een toestel dat niet te lezen is herstelt vanzelf bij het openen; wat er intussen bij kwam wacht en komt erin; te vaak op een dag en het stopt, tot de gebruiker toch wil
+- meedoen terwijl de basis een tijd niet te halen is, en de rest wel: het lukt vanzelf zodra het kan, zonder opnieuw openen
+- een ronde die met een fout van de app zelf eindigt: dat is te zien
 - wegklikken vlak na een wijziging: die gaat meteen weg; niet in beeld komt er verder niets; terug in beeld haalt meteen op
 - willekeurig gebruik, dagen achter elkaar, met uitval, sluiten en opnieuw openen: geen fouten, niets kwijt, en aan het eind zijn beide apparaten gelijk
 

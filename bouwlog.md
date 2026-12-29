@@ -4371,3 +4371,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18nf — de proef: OneDrive vol, storing, aanmelden en afmelden (29 dec)
 
 - Stap 3, deel 3 en 4 van D3-1 deel 3: OneDrive is vol als eigen melding; een storing krijgt pas na een dag de stip; aanmelden vanuit de proef komt terug in de proef; afmelden in de gewone app sluit een open proef. DOM 5zGV.
+
+## 18ng — de grote controle van de proef (29 dec)
+
+- D3-1 deel 3, stap 4: twee keer de echte app in de proef, dagen willekeurig gebruik met uitval (DOM 5zGW, apart te draaien of met de hele reeks). Uitkomst, snelheid en verbruik in doen-ontwerp/stap-d3-2.md.
+- Hersteld: een nieuw apparaat dat de basis een tijd niet kon halen gaat nu vanzelf verder; een fout van de app zelf is te zien en staat in het logboek; mist er bij het begin een map, dan heet dat Geen verbinding.
