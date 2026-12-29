@@ -4305,3 +4305,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - De ontwerpstukken stonden buiten de repo en zijn verloren gegaan. Ze staan nu in doen-ontwerp/: wat terug was in de oude stand, en opnieuw opgeschreven stap-d.md, stap-d2b.md, bouwplan.md en regeltabel-vervolg.md.
 - regels-uit-tests.md: alle regels van de nieuwe sync uit de namen van de tests, gemaakt met maak-regels.py. Verwijzingen in de code naar regelcodes zijn daarin terug te vinden.
+
+## 18mu — Ongedaan maken en Terugzetten, ook voor de nieuwe sync (29 dec)
+
+- De proef met de huidige schermen op de nieuwe sync (doen-ontwerp/stap-d3-0.md) gaf twee dingen in het vertalen. Ongedaan maken na Selecteren › Afronden maakte van een herhalende een losse actie; nu draait het elke
+  stap om (BZ10). Terugzetten van een item dat verwijderd werd terwijl het open stond, vergat wat er getypt was (BY13). Dat laatste speelde alleen in de nieuwe sync.
+- In de gewone app: Ongedaan maken na Afronden zet nu ook belangrijk, vastgezet en uitgesteld terug.

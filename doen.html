@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-CDi+Ffp/2Tc90VWpHhtQvUegFb2zE0ohKWS6r2flAjY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IsKW/RcpQNM7NZD3n5XP3aUDOs//wgmzrmFiOTlKX0E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1097,7 +1097,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296D-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296D-003</div>
   </section>
 </main>
 
@@ -6715,10 +6715,11 @@ function vertGroep(hs, oudItem) {
       paren.set(p, Object.assign(paren.get(p) || {}, { [h.actie]: h }));
     }
   }
+  /* Met ongedaan is het afronden zelf ongedaan gemaakt: dan is alles weer zoals ervoor, zonder losse actie (BZ10). */
   const terug = [], vanTerug = new Set();
   for (const h of hs) {
     const o = item(h, 'weg') ? oudItem(h.b, h.id) : null;
-    if (o && o.van && o.klaar && open.has(wie(h.b, o.van))) { terug.push(h); vanTerug.add(wie(h.b, o.van)); }
+    if (o && o.van && o.klaar && !h.ongedaan && open.has(wie(h.b, o.van))) { terug.push(h); vanTerug.add(wie(h.b, o.van)); }
   }
   const mee = [], rest = hs.filter((h) => {
     const k = h.bij ? keren.get(wie(h.b, h.bij)) : null;
@@ -6814,7 +6815,8 @@ function vertNagaan({ vertaald, stand, laag, naar, oud }) {
     if (ontbreekt) mis.push({ soort: h.soort, id: h.id, veld: 'nieuw' });
     if (!r) continue;
     if (h.actie === 'weg' && h.blijft === undefined) mis.push({ soort: h.soort, id: r.id, veld: 'weg' });
-    const velden = h.actie === 'nieuw' ? h.velden || {} : h.actie === 'zet' ? { [h.veld]: h.nieuw || '' } : {};
+    const getypt = () => Object.fromEntries(Object.keys(h.zelf || {}).map((veld) => [veld, h.record[veld] || '']));
+    const velden = h.actie === 'terug' ? getypt() : h.actie === 'nieuw' ? h.velden || {} : h.actie === 'zet' ? { [h.veld]: h.nieuw || '' } : {};
     for (const veld of Object.keys(velden)) {
       if (VERT_VERVALLEN.indexOf(veld) !== -1 || ['fav', 'van', 'map', 'herhaalde'].indexOf(veld) !== -1 || (veld === 'vast' && h.soort === 'map')) continue;
       const waarde = velden[veld] || '';
@@ -6958,16 +6960,19 @@ function vertaal(keuze) {
     bewerk(r, Object.keys(VERT_REGEL).filter((veld) => veld !== 'soort' && h[VERT_REGEL[veld]] !== undefined)
       .map((veld) => ({ actie: 'zet', soort: 'item', b, id: h.id, veld, oud: o[VERT_REGEL[veld]] || '', nieuw: h[VERT_REGEL[veld]] })));
   };
-  /* Een record terug (BY7, BZ5). */
+  /* Een record terug (BY7, BZ5), met wat er in het bewerkscherm al aan veranderd was: zelf geeft per veld wat er eerst stond (BY13). */
   const recordTerug = (h) => {
     /* De losse actie van een teruggetikte keer heet hier anders (BZ4); hoort het record nog bij de herhalende, dan is het de keer zelf. */
     const n = eigenNaam(h.soort, h.b || '', h.id), l = h.soort === 'item' ? record(vertLos(n)) : null;
     const los = VERT_SK.isVolledig(l) && (VERT_SK.isLevend(l) || !(h.record && h.record.van));
     const id = los ? vertLos(n) : n, r = record(id), er = VERT_SK.isVolledig(r);
     const keer = VERT_SK.isAfgerond(r) ? '' : keerVan(h.b || '', h.record);
-    if (er && !keer) for (const veld of VELDEN[h.soort] || []) kijkAchter({ b: h.b, veld, oud: h.record && h.record[veld] }, r);
-    if (!keer) { if (er) zetVeld(h, r, 'weg', ''); else nieuw(h, id, h.record); return; }
-    zetVeld(h, record(keer), 'weg', '');
+    const zelf = h.zelf || {}, getypt = (x) => {
+      for (const veld of Object.keys(zelf)) zet({ actie: 'zet', soort: h.soort, b: h.b, id: h.id, veld, oud: zelf[veld], nieuw: h.record[veld] || '' }, x);
+    };
+    if (er && !keer) for (const veld of VELDEN[h.soort] || []) if (!eigen(zelf, veld)) kijkAchter({ b: h.b, veld, oud: h.record && h.record[veld] }, r);
+    if (!keer) { if (er) { zetVeld(h, r, 'weg', ''); getypt(r); } else nieuw(h, id, h.record); return; }
+    zetVeld(h, record(keer), 'weg', ''); getypt(record(keer));
     if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment);
   };
   const groep = vertGroep(vertSamen(hs), (b, id) => oudRecord('item', b || '', id)), { keren, terug, mee, rest } = groep, zetsVan = new Map();
@@ -13580,16 +13585,16 @@ function lijstenKiesItems() {
 const keerTekst = (n) => (n === 1 ? '1 item' : n + ' items');
 function lijstenKiesAfronden() {
   const xs = lijstenKiesItems(); if (!xs.length) return;
-  const t = tijdstipTekst(new Date()), v = datumTekst(new Date()), kopie = new Map(), hs = [];
-  for (const a of xs) { const kid = a.herhaal ? nieuweId() : ''; if (kid) kopie.set(a.id, kid); hs.push(...metDoel(bouwAfvinken(a, itemVan(a), t, v, '', kid, false), a.b)); }
+  const t = tijdstipTekst(new Date()), v = datumTekst(new Date()), hs = [];
+  for (const a of xs) hs.push(...metDoel(bouwAfvinken(a, itemVan(a), t, v, '', a.herhaal ? nieuweId() : '', false), a.b));
   lijstenKiesStop(); handelen(hs);
-  /* Terug zoals een tik in Gedaan: een herhalende via zijn gedane kopie. */
+  /* Precies terug naar hoe het was: elke stap omgekeerd, en de gedane keer van een herhalende weg. Staat een item niet meer op dit afronden, dan blijft het zoals het is. */
   ongedaanMelding([{ vet: keerTekst(xs.length) }, ' afgerond.'], () => {
-    const terug = [];
-    for (const a of xs) {
-      const m = modelVan(a.b || ''); if (!m) continue;
-      const kid = kopie.get(a.id), rec = m.items.get(kid || a.id);
-      if (rec && rec.klaar) terug.push(...metDoel(bouwTerugGedaan({ id: rec.id, van: rec.van || '' }, rec, kid ? m.items.get(a.id) || null : null, m.archief), a.b));
+    const kan = (a) => { const m = modelVan(a.b || ''), r = m && m.items.get(a.id); return !!r && r.klaar === t; };
+    const weer = new Set(xs.filter(kan).map((a) => a.id)), terug = [];
+    for (const h of hs.slice().reverse()) {
+      if (!weer.has(h.bij || h.id)) continue;
+      terug.push(h.actie === 'zet' ? { actie: 'zet', soort: 'item', b: h.b, id: h.id, veld: h.veld, oud: h.nieuw, nieuw: h.oud } : { actie: 'weg', soort: 'item', b: h.b, id: h.id, ongedaan: true });
     }
     if (terug.length) handelen(terug);
   });
@@ -18563,20 +18568,22 @@ function actieBijwerken() {
   }
   if ((o.b || '') && centraalModel && centraalModel.items.has(o.id)) { actieDicht(); sluitMelding(mid(M.weg, o.id), [{ vet: o.naam }, ' staat nu in Map?.'], 'info'); return; }
   /* Intussen verwijderd: niet stil sluiten. */
-  const link = linkVanInvoer(bewerkStand.link) || '';
+  const link = linkVanInvoer(bewerkStand.link) || '', was = { naam: o.naam, notitie: o.notitie || '', link: o.link || '', datum: o.datum || '', herhaal: o.herhaal || '' };
   const record = { naam: schoonTekst(bewerkStand.naam) || o.naam };
   if (schoonNotitie(bewerkStand.notitie)) record.notitie = schoonNotitie(bewerkStand.notitie);
   if (link) record.link = link;
   if (bewerkStand.datum) { record.datum = bewerkStand.datum; if (bewerkStand.herhaal) record.herhaal = bewerkStand.herhaal; }
   if (o.soort === 'notitie') record.soort = 'notitie';
+  const zelf = {};
+  for (const veld of Object.keys(was)) if ((record[veld] || '') !== was[veld]) zelf[veld] = was[veld];
   actieDicht();
-  weerTerugMelding(o.id, 'item', record, o.b);
+  weerTerugMelding(o.id, record, o.b, zelf);
 }
-/* "… is intussen verwijderd" met Terugzetten (met wat je had ingevuld). */
-function weerTerugMelding(id, soort, record, b) {
+/* "… is intussen verwijderd" met Terugzetten (met wat je had ingevuld; zelf: wat er eerst stond in de velden die je veranderde). */
+function weerTerugMelding(id, record, b, zelf) {
   const mid = M.wegVoor + id;
   melding(mid, [{ vet: record.naam }, ' is intussen verwijderd.'], [
-    { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen(b === undefined ? [{ actie: 'terug', soort, id, record }] : metDoel([{ actie: 'terug', soort, id, record }], b)); } },
+    { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen([{ actie: 'terug', soort: 'item', b: b || '', id, record, zelf }]); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid) }]);
 }
 function actieOpslaan() {

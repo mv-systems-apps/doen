@@ -28,6 +28,7 @@ die met een groot archief zijn in de proef niet geldig.
 terugzetten (Archief) blijft een losse actie (BZ4). Het vertalen moet die twee dus uit elkaar kunnen houden: Ongedaan maken geeft dat zelf mee.
 
 **Hierna, D3-1 in delen:**
-1. Vertalen: Ongedaan maken na afvinken, en Terugzetten met niet-opgeslagen tekst (5s).
+1. **Gebouwd:** Ongedaan maken na afronden (BZ10) en Terugzetten met niet-opgeslagen tekst (BY13). De knop Ongedaan maken bestaat alleen bij Selecteren › Afronden; een gewone tik op het rondje is binnen
+   1,5 s terug te tikken en dan is er niets gebeurd.
 2. De verborgen schakelaar, standaard uit: de schermen op de nieuwe sync, met zijn eigen opslag en meer vensters. Nog zonder OneDrive.
 3. Het echte verkeer eronder, met het wolkje en de meldingen.

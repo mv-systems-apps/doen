@@ -38,7 +38,7 @@ achterblijven. Zo'n toestel begint vanaf de basis.
    volgende ronde vanaf de basis. Werd de kop pas in deze ronde bekend, dan nog niet. Hooguit drie pogingen.
 3. **Alleen als het helpt.** Mist het toestel er niets van, of heeft het iets dat daarna nergens meer te lezen is, dan begint het niet vanaf de basis.
 
-## BY10 tot en met BY12. Vertalen: achterlopen, nagaan, een dubbel exemplaar
+## BY10 tot en met BY13 en BZ10. Vertalen: achterlopen, nagaan, een dubbel exemplaar, terug
 
 - **BY10, `verwacht`.** Loopt de nieuwe sync achter op wat het scherm toonde, dan wint de laatste tik toch. De vertaling noemt waar een verschil met de app dan te verwachten is: een veld van
   een record (kenmerk, spatie, veld), of het hele record (alleen het kenmerk; bij afronden en terugtikken ook de keer, de losse actie en de herhalende).
@@ -46,6 +46,10 @@ achterblijven. Zo'n toestel begint vanaf de basis.
   al gemeld is, wat als heel record te verwachten is, en een vakje op een tekst die nog moet binnenkomen.
 - **BY12, een dubbel exemplaar.** Staat een item in twee mappen, dan haalt de app er een weg en geeft op die `weg` mee waar het blijft (`blijft`). De nieuwe sync kent er maar één; het blijft
   bestaan en krijgt de plek van het exemplaar dat blijft.
+- **BY13, Terugzetten met wat er getypt was.** Is een item verwijderd terwijl het open stond, dan zegt de `terug` per veld dat in het bewerkscherm veranderd was wat er eerst stond (`zelf`). Die
+  velden gaan mee; de rest blijft zoals het nu is (BY7).
+- **BZ10, Ongedaan maken na afronden** (Selecteren › Afronden) draait elke stap om; de `weg` van de gedane keer draagt `ongedaan`. De herhalende staat dan weer zoals ervoor en er komt geen losse
+  actie. Later terugzetten uit Archief blijft BZ4.
 - **BZ4, de losse actie na terugtikken** krijgt het oude kenmerk als dat vrij is, anders dat met een `l` erachter (zo blijft hij terug te vinden), en pas daarna een nieuw kenmerk.
 
 ## CB. Meelopen: vergelijken

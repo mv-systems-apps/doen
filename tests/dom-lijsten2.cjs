@@ -600,12 +600,22 @@ module.exports = async () => {
     controle('Welke lijst?: beide naar Tuin, de notitie uit Nieuw; melding "2 items naar Tuin."', rec('si002').lijst === 'sl001' && rec('si003').lijst === 'sl001' && !rec('si003').inbox && /2 items naar Tuin\./.test(d.querySelector('.melding').textContent));
     await ongedaan();
     controle('… en terug: zonder lijst, de notitie weer in Nieuw', !rec('si002').lijst && !rec('si003').lijst && rec('si003').inbox === '1');
-    await kies('si001', 'si002'); await meer('Afronden'); await stil(20);
+    /* Eerst belangrijk, vastgezet en uitgesteld erop: Afronden haalt dat weg, Ongedaan maken zet het terug. */
+    w.__doen.handelen(w.__doen.metDoel([['si001', 'prio', 'hoog'], ['si001', 'vast', '1'], ['si002', 'uitgesteld', '1']].map(([id, veld, nieuw]) => ({ actie: 'zet', soort: 'item', id, veld, oud: rec(id)[veld] || '', nieuw })), huis)); await stil(30);
+    const alles = () => JSON.stringify(['si001', 'si002'].map((id) => w.eval('recordNaarJson("item", modelVan(' + JSON.stringify(huis) + ').items.get("' + id + '"))'))), voorAf = alles();
+    await kies('si001'); w.eval('lijstenStand').kies.add(huis + ':si002'); w.eval('lijstenKiesBij()'); await meer('Afronden'); await stil(20);
     const kopie = [...w.eval('modelVan(' + JSON.stringify(huis) + ')').items.values()].find((x) => x.van === 'si002');
     controle('Afronden: de gewone is gedaan, de herhalende schuift door met een gedane kopie; melding "2 items afgerond."', !!rec('si001').klaar && rec('si002').datum === dag(7) && !!kopie && !!kopie.klaar && /2 items afgerond\./.test(d.querySelector('.melding').textContent), [rec('si001').klaar, rec('si002').datum, !!kopie].join());
     await ongedaan();
     const kopie2 = [...w.eval('modelVan(' + JSON.stringify(huis) + ')').items.values()].find((x) => x.van === 'si002');
     controle('… en Ongedaan maken: beide weer open, de herhalende weer op vandaag, de kopie weg', !rec('si001').klaar && !rec('si002').klaar && rec('si002').datum === vandaag && !kopie2, [rec('si001').klaar, rec('si002').datum, !!kopie2].join());
+    controle('… en alles precies zoals ervoor, ook belangrijk, vastgezet en uitgesteld', alles() === voorAf && /prio/.test(voorAf) && /vast/.test(voorAf) && /uitgesteld/.test(voorAf), voorAf + ' / ' + alles());
+    /* Is een van de twee intussen al weer open gezet, dan blijft die zoals hij is. */
+    await kies('si001'); w.eval('lijstenStand').kies.add(huis + ':si002'); w.eval('lijstenKiesBij()'); await meer('Afronden'); await stil(20);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'si001', veld: 'klaar', oud: rec('si001').klaar, nieuw: '' }], huis)); await stil(20); await ongedaan();
+    { const h = w.__doen.wachtrij.filter((x) => x.actie === 'weg').pop(); controle('… en de gedane keer gaat weg met het teken dat het ongedaan is', !!h && h.ongedaan === true, JSON.stringify(h)); }
+    controle('… staat er een intussen al weer open, dan blijft die zoals hij is; de andere gaat terug', !rec('si001').klaar && !rec('si001').prio && !rec('si001').vast && !rec('si002').klaar && rec('si002').datum === vandaag, alles());
+    w.__doen.handelen(w.__doen.metDoel([['si001', 'prio'], ['si001', 'vast'], ['si002', 'uitgesteld']].map(([id, veld]) => ({ actie: 'zet', soort: 'item', id, veld, oud: rec(id)[veld] || '', nieuw: '' })), huis)); await stil(30);
     await kies('si001', 'si003'); await meer('Welke map?');
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Werk')).click(); await stil(120);
     controle('Welke map?: beide naar Werk, zonder lijst; melding "2 items staan nu in Werk."', !rec('si001') && !!rec('si001', werk) && !rec('si001', werk).lijst && !!rec('si003', werk) && /2 items staan nu in Werk\./.test(d.querySelector('.melding').textContent), d.querySelector('.melding') && d.querySelector('.melding').textContent);

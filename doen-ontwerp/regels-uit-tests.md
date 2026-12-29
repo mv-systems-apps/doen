@@ -491,6 +491,8 @@ Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen.
 - afronden, randen (BZ3): een datum die het scherm nog toonde maar die al gedaan is, doet niets; een actie die er niet is; een tijdstip dat niet kan
 - terugtikken (BZ4): een gewone weer open; een keer van een herhalende wordt een losse actie en de herhalende blijft; het oude kenmerk als het vrij is, anders een nieuw; wat het scherm erbij zette staat er meteen in
 - terugtikken weer ongedaan (BZ5): de keer komt terug en de losse actie gaat weg; een weggegooide keer komt gewoon terug
+- Ongedaan maken na afronden (BZ10): de gedane keer weg en de herhalende terug zoals hij was, zonder losse actie; daarna afronden geeft dezelfde keer weer; zonder dat teken blijft het een losse actie
+- Terugzetten met wat er getypt was (BY13): dat komt erin, de rest blijft zoals het nu is; ook in een gedane keer; bestaat het record hier niet, dan staat het er meteen in; nagaan kijkt het na
 - stoppen met herhalen (BZ6): klaar gaat altijd mee leeg; ook als de datum of de soort niet meer past; zet het scherm zelf klaar, dan geldt dat
 - verplaatsen (BZ7): alleen de nieuwe plek en wat er anders is; ook van en naar items zonder map; zonder basis tegen het oude record; een half paar wordt gemeld
 - een map verwijderen en terug (BZ8): alleen de map; de items blijven en staan zonder map in beeld, met hun lijst; terug staat alles weer in de map

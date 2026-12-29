@@ -113,6 +113,7 @@ module.exports = async () => {
     const m = dK.getElementById('m-weg-' + kid);
     controle('editor: intussen verwijderd = melding met Terugzetten, niet stil (K12)', dK.getElementById('actieScherm').hidden && !!m && /Kaars kopen is intussen verwijderd/.test(m.textContent));
     [...m.querySelectorAll('button')].find((b) => /Terugzetten/.test(b.textContent)).click(); await stil(50);
+    { const h = wK.__doen.wachtrij.filter((x) => x.actie === 'terug').pop(); controle('… en de handeling zegt wat er getypt was, en wat er eerst stond', !!h && JSON.stringify(h.zelf) === '{"notitie":""}', JSON.stringify(h)); }
     controle('terugzetten met mijn wijzigingen: actie terug, met de nieuwe notitie', (wK.__doen.acties.find((a) => a.naam === 'Kaars kopen') || {}).notitie === 'wit');
     dK.getElementById('doenTekst').value = 'kaars KOPEN'; dK.getElementById('doenTekst').dispatchEvent(new wK.Event('input'));
     dK.defaultView.__doen.actieToevoegen(); await stil(30);

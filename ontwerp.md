@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (29-12-2026): in gebruik, versie 135296D-002, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (29-12-2026): in gebruik, versie 135296D-003, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -280,7 +280,7 @@ het doosje van Gedaan.
 - **Meer tegelijk bewaren als tekst.** Lijsten: Selecteren… in het menu van de titelbalk (geen hokje in de filterbalk:
   te vol). De balk in plaats van de filters: kruisje, het getal en **Meer** (⋯, pas te zien als er iets gekozen is);
   alles staat onder Meer (rustig). Meer: **Afronden** (alles tegelijk; een herhalende schuift door met een gedane
-  kopie), Vandaag, Morgen, Volgende week, **Kies periode…** (de periodeknoppen en de regel eronder zoals in
+  kopie; Ongedaan maken zet alles precies terug, ook belangrijk, vastgezet en uitgesteld), Vandaag, Morgen, Volgende week, **Kies periode…** (de periodeknoppen en de regel eronder zoals in
   het bewerkscherm, dan Zetten), Zonder datum (alleen acties; uit Nieuw en niet meer uitgesteld; een herhaling die niet
   bij de periode past wordt die van de periode, zonder datum geen herhaling), **Welke lijst?** (de lijsten van de gekozen
   map; uit Nieuw) en **Welke map?** (zoals bij één item: geen lijst, niet meer Nieuw, een bezette naam met de herkomst
