@@ -2044,6 +2044,75 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   worker en niet in het menu. Gaat na de proef weer weg. Nagespeeld tegen een nagemaakte OneDrive; de echte uitslag
   komt van de apparaten zelf.
 
+## 18ij (hoofdtak) — 1352963-006: het aantal in de eerste kop bij Inklappen in de titelbalk (19 dec)
+- Staat Inklappen in de titelbalk, dan is de knop in de eerste kop weg. De lege groep eromheen hield nog een
+  tussenruimte van 8 px over, waardoor het aantal in die kop 8 px links van de andere stond. De groep neemt nu geen
+  ruimte meer in als zijn enige knop in de titelbalk staat. Opmaaktest erbij (faalt zonder de herstelling: −8).
+
+## 18ik (hoofdtak) — 1352964-001: alles klappen altijd in de bovenste kop (20 dec)
+- Wens van de gebruiker: op de laptop is de knop in de titelbalk te ver weg voor de muis. De knop Alles in-/uitklappen
+  staat weer altijd in de bovenste kop, ook als Inklappen in de titelbalk aan staat (die knop komt er dan bij), en ook
+  als de bovenste kop de lege kop Vastgezet is. De klasse intitel en zijn twee opmaakregels zijn weg.
+- Tests die falen op de oude code: schermtest 5zFY (drie controles) en 5zE2 (één); de opmaaktest van 18ij meet nu dat
+  het aantal op dezelfde plek blijft. Drie mutaties in plaats van de twee die niet meer aangrepen.
+- Het versienummer 1352964-001 bestaat ook op de tak sync-logboeken (daar de synckern); bij het samenvoegen krijgt
+  de app een nieuw nummer.
+
+## 18il (hoofdtak) — 1352964-002: Gedaan opent met, en Smal venster grijs als het venster gemaximaliseerd is (20 dec)
+- Wens van de gebruiker: de schakelaar "Gedaan met vlagfilter" was niet terug te vinden als startfilter en kende geen
+  Herhaal. Het is nu het keuzeveld "Gedaan opent met": Alles, Volgen of Herhaal. De bewaarde waarde houdt de oude naam
+  (gedaanVlag; "1" is Volgen), zodat een eerdere keuze blijft staan. Herhaalt er niets, dan opent Gedaan op Alles.
+- Melding van de gebruiker: de knop Smal venster verscheen niet na aanzetten. Oorzaak: in een gemaximaliseerd venster
+  was de knop weg (besluit van 16 dec). Nu blijft hij staan, grijs en niet te bedienen, zoals Per lijst en Inklappen.
+- Tests die falen op de oude code: 5zE9 (keuzeveld, Herhaal, terugval op Alles) en 5zDJ (gemaximaliseerd). Vijf
+  mutaties erbij, alle gevangen door deze delen.
+
+## proef.html vervangen door de tweede OneDrive-proef, deel A (25 dec; tijdelijk, geen onderdeel van de app)
+
+- Alleen proef.html is vervangen (uit de branch sync-logboeken, 3f5a8e4); de app en zijn versie zijn niet veranderd.
+- De pagina staat op main omdat hij alleen daar op het adres van de app te openen is. Schrijft alleen in proef2/.
+
+## proef.html hersteld na de eerste uitslagen (25 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (33fe47b): A1 las een gelukt antwoord twee keer en gaf daardoor geen uitslag; het
+  vooraf maken van de map (400) is weg; A3 vraagt elke vorm drie keer. De app en zijn versie zijn niet veranderd.
+
+## proef.html: meting A8 erbij (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (b06eeca): een knop voor meting A8, schrijven op het vaste nummer van een bestand.
+  De app en zijn versie zijn niet veranderd.
+
+## proefb.html erbij: de tweede OneDrive-proef, deel B (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (1f82024): een losse proefpagina met de code van de nieuwe sync, die alleen in de map
+  proef2/ en in een eigen opslag op het toestel schrijft. De app en zijn versie zijn niet veranderd.
+
+## proefb.html bijgewerkt (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (6d7fa36): een echte kopie van de opslag voor de proef met de dubbelganger, en de
+  teller van bytes terug. De app en zijn versie zijn niet veranderd.
+
+## proefb.html hersteld: de knop B7 (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (3b705ed): de lus van knop B7 draaide bij een verlopen aanmelding zonder rem door;
+  hersteld, met een eigen noodrem voor de pagina. De app en zijn versie zijn niet veranderd.
+
+## proefc.html: de tweede OneDrive-proef, deel C (26 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (6227538): een losse proefpagina die alleen in de map proef2/c/ schrijft: een groot
+  stuk schrijven en ophalen, een bestaand stuk nog eens aanmaken, en twee toestellen die tegelijk hetzelfde
+  bestand aanmaken. De app en zijn versie zijn niet veranderd.
+
+## proefd.html: de tweede OneDrive-proef, deel D (27 dec; tijdelijk, geen onderdeel van de app)
+
+- Meet waar het opruimen van de nieuwe sync op leunt: wat weghalen antwoordt, of de lijst van een map de datum van
+  aanmaken noemt, en hoe lang vijftig weghalen duurt. Schrijft en verwijdert alleen in de map proef2/d/.
+
+## proefe.html: heen en terug met een echte backup (28 dec; tijdelijk, geen onderdeel van de app)
+
+- Uit de branch sync-logboeken (1b81fe4): kies een lokale backup, de pagina rekent hem om naar de nieuwe sync, leest hem terug en vergelijkt veld voor
+  veld. Toont alleen aantallen, veldnamen en vormen. Geen toegang tot het netwerk; de app en zijn versie zijn niet veranderd.
+
 ## 18ig — 1352963-006: stap A1 van de nieuwe sync, het blok Synckern (19 dec; tak sync-logboeken)
 - De eerste zuivere functies van de nieuwe sync, in de kern: de sleutel (hlc, profiel), de patronen van id, ?-id,
   veldnaam en waarde (de veldtabel), het lezen van een handeling uit een logbestand, en het toepassen van `nieuw` en
@@ -4224,3 +4293,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   nu gevangen.
 - De drie van de nieuwe sync: een draaide bij de verkeerde testreeks, een maakte de code onleesbaar in plaats van fout, en voor een is een toets erbij (een nutteloos verzoek bij herstel).
 - Nog te doen: de 46 kleine van de gewone app.
+- De laatste wijzigingen van de hoofdtak (19 en 20 dec, en de proefpagina's) samengevoegd met deze tak; hun stukken hierboven heten (hoofdtak).

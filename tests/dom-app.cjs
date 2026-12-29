@@ -649,13 +649,13 @@ module.exports = async () => {
       w.eval("smalStand = ''; smalVorig = null; smalKnop()"); maten.length = 0; ks().click(); await stil(30);
       controle('smal met een scrollbalk van 15 px: 360 + 15 + de rand (16) = 391 breed', maten[0] === '391x1000', maten.join());
       delete m.offsetWidth; delete m.clientWidth; w.eval('smalTot = 0'); ks().click(); await stil(30); ks().click(); await stil(30); maten.length = 0; }
-    /* 16 dec: gemaximaliseerd kan een webapp het venster niet van grootte veranderen: geen knop, geen menukeuze, Alt+S niets. */
+    /* Gemaximaliseerd kan een webapp het venster niet van grootte veranderen: de knop grijs, geen menukeuze, Alt+S niets. */
     { const zet = (k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
       zet('outerWidth', 1616); zet('outerHeight', 1016); w.dispatchEvent(new w.Event('resize')); await slaap(300);
       const m = await menuNamen(); w.eval('titelMenuDicht()'); const voor = maten.length, as = await alt('s', 'KeyS');
-      const gemax = ks().hidden && !/Smal venster/.test(m) && !as && maten.length === voor;
+      const gemax = !ks().hidden && ks().disabled && !/Smal venster/.test(m) && !as && maten.length === voor;
       zet('outerWidth', 1016); zet('outerHeight', 700); w.dispatchEvent(new w.Event('resize')); await slaap(300);
-      controle('gemaximaliseerd: geen knop, geen Smal venster in het menu, Alt+S doet niets; daarna niet meer: de knop terug', gemax && !ks().hidden, String(gemax) + ' ' + m); }
+      controle('gemaximaliseerd: de knop blijft staan, grijs en niet te bedienen (20 dec); geen Smal venster in het menu, Alt+S doet niets; daarna niet meer: de knop weer te bedienen', gemax && !ks().hidden && !ks().disabled, String(gemax) + ' ' + m); }
     maten.length = 0; plek.length = 0;
     const a1 = await alt('s', 'KeyS');
     controle('Alt+S: gaat ook rond (weer rechts)', a1 && maten.join() === '376x1000' && plek.join() === '1224,0', maten.join() + ' ' + plek.join());
@@ -1252,21 +1252,21 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'ik003', velden: { naam: 'Oud gedaan', klaar: w.eval('verschuif(datumTekst(new Date()), -40, "dag")') + 'T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'ik004', velden: { naam: 'Ouder gedaan', klaar: w.eval('verschuif(datumTekst(new Date()), -80, "dag")') + 'T10:00' } }], w.__doen.gekozen)); await stil(60);
     d.getElementById('tab-doen').click(); await stil(60);
     const k = d.getElementById('kopKlap'), boven = () => d.querySelector('#scherm-doen .alleskl');
-    const zien = (e) => !!e && !e.classList.contains('intitel') && w.getComputedStyle(e).display !== 'none';
+    const zien = (e) => !!e && w.getComputedStyle(e).display !== 'none' && !e.hidden;
     controle('standaard uit: geen knop in de titelbalk; de knop in de kop is te zien', k.hidden && zien(boven()));
     d.getElementById('tab-instellingen').click(); await stil(30); await titelbalkVink(w, 'klap'); await stil(30);
     controle('Weergave › Titelbalk: Inklappen aangevinkt (bewaard); op Instellingen staat de knop er, grijs en niet te bedienen, met icoon en label', JSON.stringify(await w.__doen.kvGet('titelKlap')) === '"1"' && !k.hidden && k.disabled && !!k.querySelector('svg') && !!k.getAttribute('aria-label') && +w.getComputedStyle(k).opacity < 0.5, [k.hidden, k.disabled, k.getAttribute('aria-label')].join());
     d.getElementById('tab-doen').click(); await stil(60);
     const kn = [...d.querySelectorAll('header button')].map((b) => b.id);
     controle('op Lijsten: de knop in de titelbalk, te bedienen, met het label van de knop in de kop', !k.hidden && !k.disabled && kn.indexOf('kopKlap') !== -1 && k.getAttribute('aria-label') === boven().getAttribute('aria-label') && !!k.querySelector('svg'), [kn.join(), k.getAttribute('aria-label')].join(' / '));
-    controle('… en de knop in de eerste kop is dan weg uit beeld (19 dec; hij blijft bestaan als bron)', !!boven() && !zien(boven()) && w.getComputedStyle(boven()).display === 'none');
+    controle('… en de knop in de bovenste kop blijft daarnaast te zien (los van de titelbalk)', zien(boven()));
     const l0 = k.getAttribute('aria-label'); k.click(); await stil(60);
     controle('een tik doet wat de knop in de kop doet (alles dicht), het label volgt', l0 === 'Alles dichtklappen' && boven().getAttribute('aria-label') === 'Alles openklappen' && k.getAttribute('aria-label') === 'Alles openklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 0, [l0, k.getAttribute('aria-label'), d.querySelectorAll('#scherm-doen .actierij').length].join());
     k.click(); await stil(60);
-    controle('nog een tik: alles weer open; ook na opnieuw tekenen is de knop in de kop niet te zien', k.getAttribute('aria-label') === 'Alles dichtklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 2 && !zien(boven()));
+    controle('nog een tik: alles weer open; ook na opnieuw tekenen is de knop in de kop te zien', k.getAttribute('aria-label') === 'Alles dichtklappen' && d.querySelectorAll('#scherm-doen .actierij').length === 2 && zien(boven()));
     d.getElementById('tab-gedaan').click(); await stil(60);
     { const gb = () => d.querySelector('#scherm-gedaan .alleskl'), g0 = gb() && gb().getAttribute('aria-label');
-      controle('in Gedaan: de knop in de eerste kop is niet te zien', !!gb() && !zien(gb()));
+      controle('in Gedaan: de knop in de eerste kop is ook te zien', zien(gb()));
       controle('in Gedaan (twee maanden): de knop, met het label van de knop in de kop', !!gb() && !k.hidden && k.getAttribute('aria-label') === g0, [!!gb(), k.hidden, g0, k.getAttribute('aria-label')].join());
       k.click(); await stil(60);
       controle('… een tik klapt Gedaan om, het label volgt', !!gb() && gb().getAttribute('aria-label') !== g0 && k.getAttribute('aria-label') === gb().getAttribute('aria-label'), [g0, gb() && gb().getAttribute('aria-label'), k.getAttribute('aria-label')].join()); }
@@ -1278,7 +1278,7 @@ module.exports = async () => {
     controle('tijdens zoeken (niets in te klappen): de knop blijft staan, grijs; een tik doet niets', !boven() && !k.hidden && k.disabled && k.getAttribute('aria-label') === zl, [!!boven(), k.hidden, k.disabled].join());
     d.getElementById('doenTekst').value = ''; d.getElementById('doenTekst').dispatchEvent(new w.Event('input')); await stil(200);
     controle('zoeken leeg: de knop is weer te bedienen', !!boven() && !k.hidden && !k.disabled, [!!boven(), k.hidden, k.disabled].join());
-    controle('… en de knop in de kop daar is niet te zien als hij in de titelbalk staat', !ms.querySelector('.alleskl') || !zien(ms.querySelector('.alleskl')));
+    controle('… en de knop in de kop daar blijft te zien als hij ook in de titelbalk staat', !ms.querySelector('.alleskl') || zien(ms.querySelector('.alleskl')));
     w.eval('deelDicht()'); await stil(30); d.getElementById('tab-instellingen').click(); await stil(30); await titelbalkVink(w, 'klap'); await stil(30);
     d.getElementById('tab-doen').click(); await stil(60);
     controle('Inklappen weer uit de titelbalk: de knop in de eerste kop is terug', k.hidden && zien(boven()), [k.hidden, boven() && boven().className].join());
@@ -1289,11 +1289,13 @@ module.exports = async () => {
     const appMuis = (w) => { const mm = w.matchMedia; w.matchMedia = (q) => (/display-mode|pointer: fine|hover: hover/.test(q) ? { matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm.call(w, q)); };
     const zet = (w, k, v) => Object.defineProperty(w, k, { configurable: true, value: v });
     let w = await start(od, null, idb); await rust(1200); let d = w.document;
+    Object.defineProperty(w.screen, 'availWidth', { configurable: true, value: w.outerWidth }); Object.defineProperty(w.screen, 'availHeight', { configurable: true, value: w.outerHeight });
     appMuis(w); await zetKeuze(w, 'titelSmal', '1'); w.eval('weergaveToepassen()'); await stil(30);
     const maten = [], plek = [];
     const mock = (w) => { w.resizeTo = (b, h) => { maten.push(b + 'x' + h); zet(w, 'outerWidth', b); zet(w, 'innerWidth', b - 16); zet(w, 'outerHeight', h); w.dispatchEvent(new w.Event('resize')); }; w.moveTo = (x, y) => { plek.push(x + ',' + y); zet(w, 'screenX', x); zet(w, 'screenY', y); }; };
     mock(w); zet(w, 'outerWidth', 1016); zet(w, 'innerWidth', 1000); zet(w, 'outerHeight', 700); zet(w, 'screenX', 120); zet(w, 'screenY', 80);
     for (const [k, v] of [['availWidth', 1600], ['availHeight', 1000], ['availLeft', 0], ['availTop', 0]]) Object.defineProperty(w.screen, k, { configurable: true, value: v });
+    w.eval('smalKnop()'); // de knop kijkt opnieuw: het venster is niet gemaximaliseerd (anders is hij grijs en doet een tik niets)
     d.getElementById('kopSmal').click(); await stil(80);
     const bewaard = await w.eval("kvGet('smal')");
     controle('smal gezet: de stand blijft rechts (het venster is nu smal) en is met de vorige grootte en plek bewaard', w.eval('smalStand') === 'rechts' && JSON.stringify(bewaard) === JSON.stringify({ s: 'rechts', v: { b: 1016, h: 700, x: 120, y: 80 } }), w.eval('smalStand') + ' ' + JSON.stringify(bewaard));
