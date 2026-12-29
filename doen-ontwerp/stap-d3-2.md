@@ -17,6 +17,8 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
 2. **Alleen op wifi blijft; Versturen na (wifi en mobiel) vervalt.** Het ritme regelt dat zelf: twee tellen na de laatste wijziging, hooguit eens per 15 tellen.
 3. **Eén blok met wat er aan de hand is,** hooguit één regel eronder en één knop: bijgewerkt (Nu synchroniseren, blijft altijd staan), geen verbinding (geen knop), opnieuw aanmelden, niet gelijk aan een ander apparaat
    (Herstellen, en een regel Gegevens kopiëren). Daaronder Alleen op wifi.
+4. **Opnieuw beginnen geldt voor alle apparaten, en een ander apparaat gaat vanzelf mee:** het merkt dat er opnieuw begonnen is, gooit zijn oude proef weg en haalt de nieuwe op. De vraag vooraf zegt dat het voor alle
+   apparaten is. Alleen in de proef: in de echte app gooit een apparaat nooit vanzelf gegevens weg.
 
 ## Bouwvoorstel
 
@@ -24,8 +26,12 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
   wat gelezen is). Zolang het niet compleet is kan er al toegevoegd worden. Wat wacht telt per item, lijst of map; een gedane keer met zijn herhalende samen als één.
 - 3b. **Gebouwd** (module Proef, DOM 5zGS). `proefStand()` is de enige ingang voor wat je ziet: het wolkje, het blok in Instellingen en de titel ervan. Alleen op wifi, de aanmelding van de gewone app, en Ophalen… op een
   apparaat dat nog niet alles heeft (toevoegen kan dan al). De proef gaat nooit uit zichzelf naar Microsoft en toont geen eigen melding over aanmelden.
-- 3c. **Als het misgaat.** Herstellen, aanmelding verlopen, OneDrive vol of traag, twee vensters met verkeer, Opnieuw beginnen voor alle apparaten (hoe een ander apparaat dat merkt moet nog uitgezocht worden).
-  Ook: aanmelden vanuit de proef komt nu terug in de gewone app, niet in de proef; en afmelden in de gewone app terwijl de proef nog open staat.
+- 3c. **Als het misgaat**, in vier delen, elk met eigen tests:
+  1. Opnieuw beginnen voor alle apparaten: de map proef2 op OneDrive weg, een verse kopie neer, en elk ander apparaat (en venster) dat dit merkt gooit zijn proef weg en haalt de nieuwe op. Valt het halverwege uit, dan
+     gaat het de volgende keer verder. Een lege map door iets anders dan Opnieuw beginnen telt hier hetzelfde.
+  2. Herstellen (stap-d.md §3): één tik, eerst bewaren wat er stond en wachtte. Als knop in het blok bij een verschil, met de stip en Gegevens kopiëren; en altijd als regel onder Gegevens.
+  3. OneDrive vol (507): eigen woord met de stip, want alleen de gebruiker kan ruimte maken; wat wacht blijft staan. Traag of een storing: geen stip, wel oranje na een dag. Langer dan een dag wachten met internet: stip.
+  4. Aanmelden en vensters: aanmelden vanuit de proef komt terug in de proef; afmelden in de gewone app sluit een open proef netjes af; twee vensters met verkeer, van wie er steeds één verstuurt.
 - 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik; daarna de knop Proef openen.
 
 **Eén uitzondering op "de gewone opslag blijft gelijk":** de aanmelding. Die is van beide; wordt het toegangsbewijs in de proef vernieuwd, dan moet het nieuwe ook in de gewone opslag staan. Alleen die ene sleutel (`auth`), en
