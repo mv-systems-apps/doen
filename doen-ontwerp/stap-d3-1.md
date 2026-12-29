@@ -35,4 +35,26 @@ In ontwerp. Deel 1 (vertalen) is gebouwd, zie stap-d3-0.md.
   naar buiten wordt geweigerd. `kopieVan` zegt in de proef van elke map die bestaat dat hij er is. Afmelden ruimt ook de proef op.
 - 2c. **Gebouwd** (DOM 5zGR). Een venster dat je aanraakt neemt over; wat het andere doet komt vanzelf binnen, ook in een open bewerkscherm. Een wijziging in een venster dat de baas niet is, komt een tel later. Op de
   achtergrond gebeurt er niets; terug in beeld wordt er meteen gelezen. Gaat de opslag bij het openen niet, dan een melding met Opnieuw proberen. Wat bij een herstel hoort (rem, hersteld, geweigerd) komt in deel 3.
-- 2d. Alle schermtests in de proef, elke afwijking verklaard; de snelheid gemeten; de knop Opnieuw beginnen. Proef openen blijft verborgen.
+- 2d. **Gebouwd.** Opnieuw beginnen staat in de proef onder Gegevens, met een vraag; andere vensters laten de opslag los en herladen een tel later. Een map die niet op dit apparaat staat is leeg in de proef, met een
+  melding (in deel 3 haalt het begin alles van OneDrive). Proef openen is er nog niet.
+
+## De grote controle van de proef (29 december)
+
+Elk onderdeel van de schermtests apart, in de echte proef (`IN_PROEF=1`): 286 onderdelen, 156 helemaal goed, 1614 controles goed en 280 fout; 57 onderdelen stopten halverwege. De rest naast de uitkomst van D3-0
+(daar deed de oude sync de bestanden nog, en slaagden 241 van de 284):
+
+| Waarom niet | Onderdelen |
+|---|---|
+| Gaat over synchroniseren, aanmelden, de wachtrij of twee vensters van de oude sync | 58 van sync, en 5k 5z35 5z75 5zDE 5zEO |
+| Gaat over backups, terugzetten of het bestand zelf | 16 van gegevens |
+| Kijkt in het bestand op OneDrive of naar de kopie | 5z81 5z85 5z87 5z93 5z91 5zE2 5zE8 5zCF 5zAH 5m 5z73 5z86 5z96 5zEI |
+| Archief is één laag geworden (D3) | 22 van archief, en de 8 van D3-0 |
+| Een keer terugzetten geeft een losse actie (BZ4) | 5z83 5z84 |
+| Licht en donker wordt voor de volgende start niet onthouden, en het logboek begint leeg | 5zC8 5zD7 5z1e |
+| Een item met een lijst die niet bestaat staat bij Map? | 5z92 |
+| Kijkt naar de wachtrij voor wat er meegegeven werd; de uitkomst op het scherm klopt | 5zFZ 5s |
+
+Gevonden en opgelost: een map die nog nooit was opgehaald, was in de proef stil leeg. Van sync en gegevens is per onderdeel alleen de eerste melding bekeken.
+
+**Snelheid** (Chrome, 4x vertraagd, 8 mappen; gewone app naast de proef): met 400 items staat de lijst er na 0,7 en 0,85 s, met 2000 na 0,85 en 1,3 s; een wijziging met tekenen 12 en 18 ms, met 2000 items 23 en 31 ms. Het openen
+is trager omdat alle mappen meteen gelezen worden en de hele kopie nog als onverstuurd werk staat; in deel 3 opnieuw meten.

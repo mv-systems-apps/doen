@@ -4329,3 +4329,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Stap 3 van D3-1 deel 2: twee vensters (aanraken neemt over, het andere volgt vanzelf), bewaren dat even mislukt, terug in beeld, een nieuwe dag, een open item dat elders verandert of weg gaat, en een gekozen map
   die elders verwijderd wordt. DOM 5zGR.
 - Openen twee vensters de proef tegelijk voor het eerst, dan gaat het tweede verder met wat het eerste neerzette.
+
+## 18my — de proef: opnieuw beginnen en de grote controle (29 dec)
+
+- Stap 4 van D3-1 deel 2: de knop Opnieuw beginnen, een melding voor een map die niet op dit apparaat staat, alle schermtests in de proef (IN_PROEF=1) met een verklaring per afwijking, en de snelheid gemeten. De uitkomst
+  staat in doen-ontwerp/stap-d3-1.md.

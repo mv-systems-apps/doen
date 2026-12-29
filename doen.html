@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-uFR3/5Ka5/5jIzqXOrpVcKxQAs0LTnDpy2orrYfc7Rs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-QC3qccgzzie54SlHkZnwcv345sMHzoyYjwQBs6GrziM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1087,6 +1087,7 @@
       <div class="kaart">
         <button class="rij knoprij" id="naarBackups" type="button"><span class="label">Backups</span><span class="waarde" id="backupAantal"></span>
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        <button class="rij knoprij" id="proefOpnieuw" type="button" hidden><span class="label">Opnieuw beginnen</span></button>
         <button class="rij knoprij" id="naarLogboek" type="button"><span class="label">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><span class="waarde" id="logboekAantal"></span>
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
@@ -10533,11 +10534,14 @@ async function proefBegin() {
     if (alias.size) rij = rij.map((h) => vervangIds(h, alias));
     return model;
   };
-  const centraal = doe(hoofd.model, ''), mappen = new Map();
+  const centraal = doe(hoofd.model, ''), mappen = new Map(), mist = [];
   for (const b of centraal.mappen.keys()) {
     const k = alle.get('kopie_' + b), g = k && leesBestand(k.tekst);
+    if (!g || !g.ok) mist.push(centraal.mappen.get(b).naam);
     mappen.set(b, doe(g && g.ok ? g.model : Object.assign(leegModel(), { map: { id: b, naam: centraal.mappen.get(b).naam } }), b));
   }
+  /* Een map die nog nooit is opgehaald, is hier leeg: zeggen, niet stil. */
+  if (mist.length) sluitMelding(M.map, ['Niet op dit apparaat, dus leeg in de proef: ', { vet: mist.join(', ') }, '.']);
   return { centraal, mappen };
 }
 const PROEF_REDEN = { begin: 'Er zijn nog geen gegevens om mee te beginnen.', staat: 'De proefkopie is niet te lezen.', opslag: 'De opslag van de proef ging niet open.',
@@ -10545,12 +10549,13 @@ const PROEF_REDEN = { begin: 'Er zijn nog geen gegevens om mee te beginnen.', st
 async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'naarBackups', 'appToken']) $(id).closest('.rij').hidden = true;
+  $('proefOpnieuw').hidden = false;
   const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: proefBegin,
     zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: proefVanBuiten, meld: proefMeld,
     niet: (rij) => { logboek(rij.map((x) => 'Proef: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' '))); } });
   const reden = await bron.open();
   proefBron = reden ? null : bron;
-  if (reden) melding(M.start, PROEF_REDEN[reden], reden === 'opslag' || reden === 'ander' ? [{ tekst: 'Opnieuw proberen', actie: () => location.reload() }] : []);
+  if (reden) melding(M.start, PROEF_REDEN[reden], reden === 'opslag' || reden === 'ander' ? [{ tekst: 'Opnieuw proberen', actie: proefHerladen }] : []);
   bouwModel(); tekenLijsten();
 }
 /* Een ander venster wijzigde iets. De gekozen map kan daar verwijderd zijn: dan Zonder map, met dezelfde melding als in de gewone app. */
@@ -10568,11 +10573,34 @@ function proefVanBuiten() {
 function proefMeld(wat) {
   if (wat === 'nietBewaard') melding(M.opslag, 'Opslaan niet gelukt', []);
   if (wat === 'bewaard') meldingWeg(M.opslag);
-  if (wat === 'versie') melding(M.opslag, 'Er is een nieuwere versie van de app.', [{ tekst: 'Herladen', actie: () => location.reload() }]);
+  if (wat === 'versie') melding(M.opslag, 'Er is een nieuwere versie van de app.', [{ tekst: 'Herladen', actie: proefHerladen }]);
 }
 /* Dit venster wordt gebruikt: alvast de baas worden en lezen wat een ander venster deed, zodat een wijziging hierna meteen kan. */
 async function proefNaarVoren() { if (proefBron && !document.hidden) await proefBron.naarVoren(); }
 if (PROEF) for (const wat of ['focus', 'pointerdown', 'keydown']) window.addEventListener(wat, () => { if (proefBron && !proefBron.staat().baas) proefNaarVoren(); }, { capture: true, passive: true });
+function proefHerladen() { location.reload(); }
+/* Opnieuw beginnen: de opslag van de proef weg en herladen; dan komt er een verse kopie van de gewone gegevens. Andere vensters laten de
+   opslag eerst los en herladen een tel later: anders schreven ze hun oude stand er weer in. */
+const PROEF_LOS_MS = 1500;
+function proefLos() {
+  if (proefBron) proefBron.sluit();
+  proefBron = null;
+}
+async function proefOpnieuw() {
+  if (vensterKanaal) vensterKanaal.postMessage({ type: 'proefOpnieuw' });
+  proefLos();
+  await Promise.all(['doen-proef', PROEF_OPSLAG].map((naam) => new Promise((klaar) => {
+    const req = indexedDB.deleteDatabase(naam);
+    req.onsuccess = req.onerror = klaar;
+  })));
+  proefHerladen();
+}
+$('proefOpnieuw').addEventListener('click', () => bevestigPaneel({ titel: 'Opnieuw beginnen?', ja: 'Opnieuw beginnen', tekst: 'Wat je in de proef deed, vervalt.', opJa: proefOpnieuw }));
+if (PROEF && vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'proefOpnieuw') return;
+  proefLos();
+  setTimeout(proefHerladen, PROEF_LOS_MS);
+});
 /* De modellen van de bron zijn die van de schermen. nu: de tijd van dit moment, zoals een gewoon model hem heeft. */
 function proefModel() {
   const u = proefBron && proefBron.modellen();

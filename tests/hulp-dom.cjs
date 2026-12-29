@@ -242,7 +242,17 @@ function kanaalVoor(idb) {
 }
 
 /* ---------- app starten ---------- */
+/* IN_PROEF=1: elk venster in de proef (?proef). Eerst haalt de gewone app alles op, dan opent de proef op dezelfde opslag. Tests die naar
+   OneDrive, de wachtrij of het oude archief kijken, slagen dan niet; zie doen-ontwerp/stap-d3-1.md voor wat er hoort te slagen. */
 async function start(od, vooraf, gedeeld, adres) {
+  if (adres || !process.env.IN_PROEF) return startEcht(od, vooraf, gedeeld, adres);
+  const idb = gedeeld || new (require('fake-indexeddb').IDBFactory)();
+  if (!(await idb.databases()).some((x) => x.name === 'doen-proef-sync')) {
+    const w = await startEcht(od, vooraf, idb); await rust(3000); await slaap(120); w.close(); vensters.splice(vensters.indexOf(w), 1);
+  }
+  const x = await startEcht(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html?proef'); await slaap(150); return x;
+}
+async function startEcht(od, vooraf, gedeeld, adres) {
   const fakeIdb = require('fake-indexeddb');
   const idb = gedeeld || new fakeIdb.IDBFactory();
   // vooraf: aangemeld en een gekoppelde map; 'geen': de opslag blijft zoals hij is (bv. een tweede keer openen)
