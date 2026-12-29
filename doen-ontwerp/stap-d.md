@@ -65,3 +65,8 @@ Vertalen, achter een verborgen schakelaar die uit staat. Tegen: een deel van het
 3. **D3-1:** de schakelaar in de app, met het echte verkeer, het venster en het tonen van de toestand.
 4. **Archief op één laag** (stap-d3.md), daarna het bewerkscherm (D4) en de andere schermen.
 5. De tweede volledige review, vóór live.
+
+## 6. Na de overstap
+
+- **Tags als eigen veld van een item** (besloten 30 december): een tagvak zoals bij mappen en lijsten, met meer tags; bij twee apparaten wint de laatste. De tags uit de notities gaan dan eenmalig naar dat veld. Het
+  nieuwe bewerkscherm (D4) houdt er plek voor. Nog te kiezen: wat er gebeurt met een tag midden in een zin.
