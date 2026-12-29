@@ -8,7 +8,8 @@ In ontwerp. Nu zijn er twee soorten gedane dingen (net gedaan, en gearchiveerd e
 - Opnieuw vervalt.
 - Gedaan gaat overal Archief heten.
 - Een tik opent altijd eerst het leesvenster, met het potlood om te wijzigen en met Terugzetten. Vegen, het menu en de knoppen bij de muis blijven zoals ze zijn.
+- Het zoekvak in Archief blijft en kan hetzelfde als op Lijsten: ook `@map` en `=lijst`. De indeling (per periode of per lijst) blijft bij het zoeken.
 
 ## Te kiezen
 
-- Zoeken in Archief.
+- Weggegooide items: waar zie je ze terug.
