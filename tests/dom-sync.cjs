@@ -1592,6 +1592,51 @@ module.exports = async () => {
 
   /* 5zGN. Meelopen op twee keer de echte app (stap D2b, na de review): dagen achter elkaar openen, werken en sluiten op een telefoon en een
      laptop, met de echte oude sync. De klok springt tussen de sessies vooruit. ZAAD en DAGEN: andere en meer dagen. */
+  if (deel('5zGQ de proef: de schermen op de nieuwe sync, los van de gewone gegevens')) {
+    const od = onedrive('actie;Los\nactie;Kaars;prio=hoog\n'), idb = new (require('fake-indexeddb').IDBFactory)(), ADRES = 'https://mv-systems-apps.github.io/doen/doen.html?proef';
+    /* Alles wat er in de gewone opslag staat, als tekst. */
+    const gewoon = () => new Promise((ja, nee) => { const q = idb.open('doen'); q.onerror = () => nee(q.error); q.onsuccess = () => { const d = q.result, st = d.transaction('kv').objectStore('kv'), k = st.getAllKeys(), v = st.getAll(); v.onsuccess = () => { d.close(); ja(JSON.stringify(k.result.map((x, i) => [x, v.result[i]]))); }; }; });
+    let w = await start(od, null, idb); await rust(1500); let d = w.document; const huis = await maakMap(w, d, 'Huis'), vandaag = w.__doen.datumTekst(new Date());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'pl001', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'pi001', velden: { naam: 'Gras', lijst: 'pl001', datum: vandaag, herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'pi002', velden: { naam: 'Snoeien', notitie: '[ ] een\n[ ] twee' } }], huis)); await rust(3000);
+    w.__doen.kiesMap(huis); w.eval("platLijst = true; keuzeBewaren('platLijst')"); await rust(1500);
+    /* Eén wijziging die nog niet verstuurd is: die hoort ook in de proef. */
+    od.offline = true; w.eval('planSync = () => {}'); w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pi003', velden: { naam: 'Nog niet verstuurd' } }], huis)); await stil(60); await slaap(200); w.close(); od.offline = false;
+    const voor = await gewoon(), bestanden = JSON.stringify(Object.entries(od.bestanden).map(([n, b]) => [n, b.eTag, b.tekst])), verzoeken = od.verzoeken.length;
+    const proef = async () => { const x = await start(od, 'geen', idb, ADRES); await rust(300); await slaap(250); await stil(60); return x; };
+    w = await proef(); d = w.document; const namen = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).sort().join();
+    controle('de proef toont de gegevens van de gewone app, ook wat nog niet verstuurd was, met de keuzes van dit apparaat', namen() === 'Gras,Nog niet verstuurd,Snoeien' && w.__doen.gekozen === huis && w.__doen.platLijst === true && d.getElementById('kopNaam').textContent === 'Huis', namen() + ' ' + w.__doen.gekozen);
+    controle('in de titelbalk staat Proef', d.getElementById('wolkTekst').textContent === 'Proef' && !d.getElementById('wolk').hidden);
+    const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n), item = (id, b) => w.__doen.modelVan(b === undefined ? huis : b).items.get(id);
+    /* Gewoon gebruik, via het scherm. */
+    const vak = d.getElementById('doenTekst'); vak.focus(); vak.value = 'Uit de proef'; vak.dispatchEvent(new w.Event('input')); await stil(10); d.getElementById('doenInbox').click(); await stil(40); controle('toevoegen', !!rij('Uit de proef'), namen());
+    vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(20);
+    rij('Gras').querySelector('.rondje').click(); await slaap(1700); await stil(30); controle('een herhalende afvinken: hij schuift door en de gedane keer staat in Gedaan', item('pi001').datum === w.eval("verschuif('" + vandaag + "', 7, 'dag')") && [...w.__doen.modelVan(huis).items.values()].some((x) => x.van === 'pi001' && x.klaar), JSON.stringify(item('pi001')));
+    w.__doen.actieOpenen('pi002'); await stil(40); { const v = d.getElementById('actieNotitie'); v.value = '[x] een\n[ ] twee\n[ ] drie'; v.dispatchEvent(new w.Event('input')); d.getElementById('actieOpslaan').click(); await stil(40); } controle('bewerken: de notitie met vakjes', item('pi002').notitie === '[x] een\n[ ] twee\n[ ] drie', item('pi002').notitie);
+    const erbij = await maakMap(w, d, 'Schuur'); await stil(40); controle('een map maken: meteen te kiezen, zonder Laden…', !!erbij && w.__doen.modelVan(erbij) !== null && w.__doen.mapLijst().some((c) => c.naam === 'Schuur'));
+    w.__doen.kiesMap(erbij); await stil(40); controle('de nieuwe map is leeg, niet aan het laden', !/Laden|Niet beschikbaar/.test(d.getElementById('doenLijst').textContent) && w.__doen.gekozen === erbij, d.getElementById('doenLijst').textContent);
+    w.__doen.kiesMap(huis); await stil(40);
+    /* Een map verwijderen: de items staan zonder map, met hun eigen naam; Ongedaan maken zet alles terug. */
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id: 'pi009', velden: { naam: 'Snoeien' } }]); await stil(20);
+    w.__doen.mapVerwijderen(huis); await stil(60); { const kn = [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen'); if (kn) kn.click(); await stil(60); }
+    const melding = d.getElementById('meldingen').textContent; controle('een map verwijderen: de items staan bij Map?, met hun eigen naam', !w.__doen.model.mappen.has(huis) && !!item('pi002', '') && item('pi002', '').naam === 'Snoeien' && /Huis verwijderd; \d items staan nu in Map\?\./.test(melding), melding);
+    [...d.querySelectorAll('#meldingen .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await stil(60); controle('Ongedaan maken: de map met alles erin terug, en weer gekozen', w.__doen.gekozen === huis && !!item('pi002') && item('pi001').lijst === 'pl001' && !w.__doen.model.items.has('pi002'), w.__doen.gekozen);
+    d.getElementById('tab-instellingen').click(); await stil(60);
+    { /* Een blok kan ingeklapt zijn: hier telt of de rij en het blok er zijn. */
+      const erIs = (id) => { const e = d.getElementById(id), blok = e.closest('.blok'), rij = e.closest('.rij'); return !(rij && rij.hidden) && !blok.hidden && w.getComputedStyle(blok).display !== 'none'; };
+      const weg = ['btnSyncNu', 'btnAanmelden', 'btnAfmelden', 'meelopen', 'btnLokaal', 'naarBackups', 'archiefBewaren', 'gedaanBewaren', 'appToken'], er = ['donkerStand', 'openMet', 'naarLogboek', 'logboekRegels'].filter((id) => d.getElementById(id));
+      controle('Instellingen: niets over synchroniseren en backups; de rest wel', !weg.some(erIs) && er.length >= 3 && er.every(erIs), weg.filter(erIs).join() + '/' + er.filter((x) => !erIs(x)).join()); }
+    { let fout = ''; try { await w.eval("metGrens('https://graph.microsoft.com/v1.0/me')"); } catch (e) { fout = e.message; } controle('een verzoek dat toch gedaan wordt, gaat niet weg', fout === 'geen verbinding', fout); }
+    w.eval("donker.stand = 'aan'; keuzeBewaren('donker'); donkerToepassen()"); w.__doen.planSync(0, true); await rust(600); await slaap(300);
+    const log = JSON.stringify(await w.__doen.kvGet('logboek')); controle('niets bleef liggen in de vertaling, en geen onverwachte fout', !/Proef:|Onverwachte fout/.test(log), log);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'weet1', veld: 'prio', oud: '', nieuw: 'hoog' }], huis)); await slaap(100); controle('wat niet over kan komen, staat in het logboek', /Proef: item prio geen-record/.test(JSON.stringify(await w.__doen.kvGet('logboek'))));
+    const stand = () => JSON.stringify([...w.__doen.modelVan(huis).items.values()].map((x) => [x.id, x.naam, x.notitie, x.datum, x.klaar]).sort()), was = stand(); w.close();
+    controle('de gewone opslag is letter voor letter gelijk gebleven', await gewoon() === voor); controle('er ging geen enkel verzoek de deur uit, en OneDrive is hetzelfde', od.verzoeken.length === verzoeken && JSON.stringify(Object.entries(od.bestanden).map(([n, b]) => [n, b.eTag, b.tekst])) === bestanden, od.verzoeken.slice(verzoeken).join());
+    w = await proef(); d = w.document; controle('de proef opnieuw geopend: verder waar je was, niet opnieuw begonnen', stand() === was && w.__doen.model.mappen.has(erbij), stand() + ' / ' + was); w.close();
+    w = await start(od, 'geen', idb); await rust(2500); d = w.document; controle('de gewone app daarna: alles zoals het was, niets uit de proef, en de wachtende wijziging gaat gewoon weg', w.__doen.modelVan(huis).items.get('pi001').datum === vandaag && ![...w.__doen.modelVan(huis).items.values()].some((x) => x.naam === 'Uit de proef') && !w.__doen.wachtrij.length && /Nog niet verstuurd/.test(od.bestanden['doen_' + huis + '.json'].tekst) && d.getElementById('wolkTekst').textContent !== 'Proef');
+    w.close(); vensters.length = 0;
+    /* Zonder gewone gegevens: zeggen, en geen gewone opslag maken. */
+    { const leeg = new (require('fake-indexeddb').IDBFactory)(), x = await start(od, 'geen', leeg, ADRES); await rust(300); await slaap(150); const dbs = (await leeg.databases()).map((q) => q.name); controle('zonder gewone gegevens: een melding, en de gewone opslag wordt niet gemaakt', /nog geen gegevens/.test(x.document.getElementById('meldingen').textContent) && !dbs.includes('doen'), dbs.join() + ' ' + x.document.getElementById('meldingen').textContent); x.close(); vensters.length = 0; }
+  }
   if (deel('5zGN meelopen: twee keer de echte app, dagen achter elkaar')) {
     const ZAAD = +process.env.ZAAD || 20261228, DAGEN = +process.env.DAGEN || 7; let z = ZAAD >>> 0; const r = () => { z = (z + 0x6D2B79F5) >>> 0; let t = z; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, kies = (l) => l[Math.floor(r() * l.length)];
     const od = onedrive(null), { mee, venster, verschil } = metProef(od), map = (id, naam, items, meer) => JSON.stringify(Object.assign({ versie: FORMAAT, map: { id, naam }, items }, meer));

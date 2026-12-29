@@ -669,11 +669,11 @@ controle('modules: elk met een kop (Doet) en een einde, niet in elkaar, in de in
   if (los.length) fout.push('code buiten een module: ' + los.slice(0, 3).join(' / ').slice(0, 160));
   return gelijk(fout.join('; '), '');
 });
-/* De naad tussen de app en de sync (naad.md in het ontwerp): buiten de modules Stand en model en Sync gebruikt de app
+/* De naad tussen de app en de sync (naad.md in het ontwerp): buiten de modules Stand en model, Proef en Sync gebruikt de app
    alleen de afgesproken namen. LEKKEN zijn de plekken die er nu nog langs gaan; die lijst mag alleen korter worden en
    moet leeg zijn bij de overstap naar de nieuwe sync. `mid` staat erbij omdat andere modules die naam lokaal gebruiken. */
 const NAAD = ['gekozen', 'gekoppeld', 'centraalModel', 'modelVan', 'huidigModel', 'acties', 'notities', 'itemVan', 'zoekItem',
-  'handelen', 'metDoel', 'nieuweId', 'kopieVan', 'planSync', 'tekenWolk', 'logboek', 'bewaar'];
+  'handelen', 'metDoel', 'nieuweId', 'kopieVan', 'proefStatus', 'PROEF_OPSLAG', 'planSync', 'tekenWolk', 'logboek', 'bewaar'];
 const LEKKEN = ('NIEUWER_TEKST OPSLAG SYNC_PAUZE SYNC_PAUZES SYNC_PAUZE_MOBIEL TERUG_RUST VERVERS_GEWOON aantalBekend aantalNuTeVersturen afgeleid '
   + 'afgeleidTeller bestandOphalen bewaarKopie botsingenTerug bouwMapModel bouwModel centraalKopie dagNagaan dagbackup eigenTeller gegevensLaden '
   + 'inpakkenTekst itemsVan klokInfo kopieen mapDoelen mapNietWegMelden mappenMet mappenVangnet metKenmerk mid modellen naarOneDrive nieuweKopie '
@@ -681,7 +681,7 @@ const LEKKEN = ('NIEUWER_TEKST OPSLAG SYNC_PAUZE SYNC_PAUZES SYNC_PAUZE_MOBIEL T
   + 'wachtrij wachtrijVerlorenTekst wifiWacht zetKopie').split(' ');
 function naadMeting(js) {
   const mods = [...js.matchAll(/\/\* == module (.+?) ==\n([\s\S]*?)\*\/\n([\s\S]*?)\/\* == einde module \1 == \*\//g)];
-  const SYNC = ['Stand en model', 'Sync'], namen = new Set(), buiten = new Set();
+  const SYNC = ['Stand en model', 'Proef', 'Sync'], namen = new Set(), buiten = new Set();
   const kaal = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'[^'\n]*'/g, "''");
   for (const m of mods) if (SYNC.includes(m[1])) for (const r of kaal(m[3]).split('\n')) {
     const f = /^(?:async )?function (\w+)/.exec(r); if (f) namen.add(f[1]);

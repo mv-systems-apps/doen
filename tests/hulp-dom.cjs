@@ -245,8 +245,8 @@ function kanaalVoor(idb) {
 async function start(od, vooraf, gedeeld, adres) {
   const fakeIdb = require('fake-indexeddb');
   const idb = gedeeld || new fakeIdb.IDBFactory();
-  // vooraf: aangemeld en een gekoppelde map
-  await new Promise((resolve, reject) => {
+  // vooraf: aangemeld en een gekoppelde map; 'geen': de opslag blijft zoals hij is (bv. een tweede keer openen)
+  if (vooraf !== 'geen') await new Promise((resolve, reject) => {
     const req = idb.open('doen', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('kv');
     req.onsuccess = () => {

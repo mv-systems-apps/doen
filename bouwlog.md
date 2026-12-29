@@ -4317,3 +4317,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Stap 1 van D3-1 deel 2 (doen-ontwerp/stap-d3-1.md): de module Bron van de nieuwe sync. Beginnen met een kopie van de gewone gegevens in één schrijfopdracht, de modellen voor de schermen geven, hun handelingen vertalen
   en bewaren. Nog niets gebruikt dit. Tests in bron-tests.cjs, ook op GitHub.
 - Neemt een ander venster over terwijl er nog iets geschreven moest worden, dan doet het eerste venster dat daarna opnieuw; de toestelopslag meldde dat al, maar deed het niet opnieuw.
+
+## 18mw — de proef: de app op de nieuwe opslag (29 dec)
+
+- Stap 2 van D3-1 deel 2: met `?proef` in het adres draaien de schermen op de bron van de nieuwe sync, met een eigen opslag (doen-proef en doen-proef-sync) en een eigen seinkanaal. Er is nog geen knop naartoe.
+- De gewone gegevens worden één keer gelezen om mee te beginnen en nooit geschreven; er gaat geen verzoek naar OneDrive. DOM 5zGQ bewaakt dat letter voor letter.
+- Afmelden ruimt ook de opslag van de proef op.
