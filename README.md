@@ -6,7 +6,7 @@ Vijfde app naast golf-score, trends, events en thuis; gekloond van thuis.
 De gedeelde afspraken voor alle apps staan in de repo
 [apps-basis](https://github.com/mv-systems-apps/apps-basis): lees eerst `conventies.md` en `README.md` daar.
 Het ontwerp van deze app staat in `ontwerp.md` (de huidige stand); het bouwplan en de geschiedenis per versie in
-`bouwlog.md`.
+`bouwlog.md`. Het ontwerp van de nieuwe sync en het bouwplan staan in `doen-ontwerp/`.
 Wie de code gaat aanpassen, begint bij `ARCHITECTUUR.md` (indeling van het script, vaste regels, werkwijze).
 
 Stand (7 december 2026): in gebruik; zie `ontwerp.md`.

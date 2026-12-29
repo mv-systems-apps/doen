@@ -4300,3 +4300,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Gevonden met de klok op 1 januari: de week van nu heette dan 28 dec – 3 jan '26, het oude jaar achter de laatste dag. Het jaartal staat er nu alleen als geen van de dagen in dit jaar valt, en is dan dat van de laatste dag.
 - Test in DOM 5z49 (faalt op de vorige versie), twee mutaties erbij. Nagedraaid met de klok op 1 en 4 januari.
+
+## 18mt — de ontwerpstukken in de repo (29 dec)
+
+- De ontwerpstukken stonden buiten de repo en zijn verloren gegaan. Ze staan nu in doen-ontwerp/: wat terug was in de oude stand, en opnieuw opgeschreven stap-d.md, stap-d2b.md, bouwplan.md en regeltabel-vervolg.md.
+- regels-uit-tests.md: alle regels van de nieuwe sync uit de namen van de tests, gemaakt met maak-regels.py. Verwijzingen in de code naar regelcodes zijn daarin terug te vinden.
