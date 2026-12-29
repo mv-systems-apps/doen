@@ -4294,5 +4294,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De drie van de nieuwe sync: een draaide bij de verkeerde testreeks, een maakte de code onleesbaar in plaats van fout, en voor een is een toets erbij (een nutteloos verzoek bij herstel).
 - Nog te doen: de 46 kleine van de gewone app.
 - De laatste wijzigingen van de hoofdtak (19 en 20 dec, en de proefpagina's) samengevoegd met deze tak; hun stukken hierboven heten (hoofdtak).
-- De toetsen op de datumregel hielden geen rekening met een datum in het volgende jaar (dan hoort het jaartal erbij); hersteld. Nagedraaid met de klok op 30 en 31 dec en 1 jan. Gevonden op 1 jan, nog te herstellen in de
-  app: een week over de jaarwisseling toont het oude jaar achter de laatste dag (28 dec – 3 jan '26).
+- De toetsen op de datumregel hielden geen rekening met een datum in het volgende jaar (dan hoort het jaartal erbij); hersteld. Nagedraaid met de klok op 30 en 31 dec en 1 jan.
+
+## 18ms — een week over de jaarwisseling (29 dec)
+
+- Gevonden met de klok op 1 januari: de week van nu heette dan 28 dec – 3 jan '26, het oude jaar achter de laatste dag. Het jaartal staat er nu alleen als geen van de dagen in dit jaar valt, en is dan dat van de laatste dag.
+- Test in DOM 5z49 (faalt op de vorige versie), twee mutaties erbij. Nagedraaid met de klok op 1 en 4 januari.

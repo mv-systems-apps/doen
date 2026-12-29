@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-kOC1yex4wIAKbPsTrunGAFyvigisNmm2oq1c8Rc9pcI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-CDi+Ffp/2Tc90VWpHhtQvUegFb2zE0ohKWS6r2flAjY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1097,7 +1097,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296D-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296D-002</div>
   </section>
 </main>
 
@@ -11687,8 +11687,10 @@ function afstandHoe(van, naar, metDagen) {
   return metDagen && a < 14 ? s + a + 'd' : s + Math.floor(a / 7) + 'w';
 }
 function weekRegel(d, vandaag) {
-  const n = Math.round((dagVan(periodeGrenzen(d).begin) - dagVan(periodeGrenzen(weekVan(vandaag)).begin)) / (7 * 864e5));
-  const jr = d.slice(0, 4) !== vandaag.slice(0, 4) ? " '" + d.slice(2, 4) : '', hoe = n ? afstandHoe(periodeGrenzen(weekVan(vandaag)).begin, periodeGrenzen(d).begin, false) : '';
+  const g = periodeGrenzen(d), nu = periodeGrenzen(weekVan(vandaag)).begin, jaar = vandaag.slice(0, 4);
+  /* Het jaar hoort bij de laatste dag, en alleen als geen van de dagen in dit jaar valt. */
+  const jr = g.begin.slice(0, 4) !== jaar && g.eind.slice(0, 4) !== jaar ? " '" + g.eind.slice(2, 4) : '';
+  const hoe = g.begin === nu ? '' : afstandHoe(nu, g.begin, false);
   return { lang: (hoe ? hoe + ' · ' : '') + weekBereik(d) + jr, kort: !hoe ? 'deze wk' : /w$/.test(hoe) ? hoe.slice(0, -1) + ' wk' : hoe }; // "+2w · …", ver weg "+3m · …"
 }
 /* Een dag in de regel van een actie (zoals een week): vanaf twee dagen het aantal dagen ervoor
