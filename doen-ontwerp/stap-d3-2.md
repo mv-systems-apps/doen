@@ -15,4 +15,15 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
 1. **Alleen het wolkje, zonder tijd of woord:** een vinkje (alles is bij), een getal (zoveel wijzigingen staan alleen nog hier; pas na een halve minuut, of meteen zonder verbinding), een streep (geen verbinding, met het getal
    erbij). De rode stip alleen als er iets te doen is; een tik gaat naar Instellingen › Synchroniseren, waar ook de tijd van de laatste ronde staat. In de proef staat Proef ernaast.
 2. **Alleen op wifi blijft; Versturen na (wifi en mobiel) vervalt.** Het ritme regelt dat zelf: twee tellen na de laatste wijziging, hooguit eens per 15 tellen.
-3. Het blok Synchroniseren in Instellingen: (open)
+3. **Eén blok met wat er aan de hand is,** hooguit één regel eronder en één knop: bijgewerkt (Nu synchroniseren, blijft altijd staan), geen verbinding (geen knop), opnieuw aanmelden, niet gelijk aan een ander apparaat
+   (Herstellen, en een regel Gegevens kopiëren). Daaronder Alleen op wifi.
+
+## Bouwvoorstel
+
+- 3a. **De bron met OneDrive.** Beginnen of meedoen via OneDrive, versturen, ophalen, het ritme. Zonder scherm, met twee nagebootste apparaten.
+- 3b. **Wat je ziet.** `syncStand()`, het wolkje, het blok in Instellingen, Alleen op wifi, de aanmelding, Ophalen… op een apparaat dat nog niet alles heeft.
+- 3c. **Als het misgaat.** Herstellen, aanmelding verlopen, OneDrive vol of traag, twee vensters met verkeer, Opnieuw beginnen voor alle apparaten (hoe een ander apparaat dat merkt moet nog uitgezocht worden).
+- 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik; daarna de knop Proef openen.
+
+**Eén uitzondering op "de gewone opslag blijft gelijk":** de aanmelding. Die is van beide; wordt het toegangsbewijs in de proef vernieuwd, dan moet het nieuwe ook in de gewone opslag staan. Alleen die ene sleutel (`auth`), en
+een test bewaakt dat de rest letter voor letter gelijk blijft.
