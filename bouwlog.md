@@ -4323,3 +4323,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Stap 2 van D3-1 deel 2: met `?proef` in het adres draaien de schermen op de bron van de nieuwe sync, met een eigen opslag (doen-proef en doen-proef-sync) en een eigen seinkanaal. Er is nog geen knop naartoe.
 - De gewone gegevens worden één keer gelezen om mee te beginnen en nooit geschreven; er gaat geen verzoek naar OneDrive. DOM 5zGQ bewaakt dat letter voor letter.
 - Afmelden ruimt ook de opslag van de proef op.
+
+## 18mx — de proef: de lastige momenten (29 dec)
+
+- Stap 3 van D3-1 deel 2: twee vensters (aanraken neemt over, het andere volgt vanzelf), bewaren dat even mislukt, terug in beeld, een nieuwe dag, een open item dat elders verandert of weg gaat, en een gekozen map
+  die elders verwijderd wordt. DOM 5zGR.
+- Openen twee vensters de proef tegelijk voor het eerst, dan gaat het tweede verder met wat het eerste neerzette.

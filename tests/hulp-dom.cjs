@@ -236,7 +236,7 @@ function kanaalVoor(idb) {
   return class {
     constructor(naam) { this.naam = naam; this.luisteraars = []; this.dicht = false; alle.push(this); }
     addEventListener(soort, f) { if (soort === 'message') this.luisteraars.push(f); }
-    postMessage(data) { for (const k of alle) if (k !== this && k.naam === this.naam && !k.dicht) setTimeout(() => { if (!k.dicht) for (const f of k.luisteraars) f({ data }); }, 0); }
+    postMessage(data) { for (const k of alle) if (k !== this && k.naam === this.naam && !k.dicht) setTimeout(() => { if (k.dicht) return; for (const f of k.luisteraars) f({ data }); if (k.onmessage) k.onmessage({ data }); }, 0); }
     close() { this.dicht = true; }
   };
 }

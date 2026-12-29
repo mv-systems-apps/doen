@@ -41,7 +41,7 @@ function apparaat(gegevens) {
     let n = 0;
     x.bron = K.bronMaak(Object.assign({ schil: K.schilMaak('proef'), profiel: () => 'aaaaaaa' + nr, nu: () => (p.klok += 1000), tijdstip: () => '2026-12-29T11:00', nieuwId: () => 'nw' + nr + '0' + (++n), zichtbaar: () => x.zichtbaar,
       straks: (f, ms) => { x.wekkers.push(Object.assign(f, { ms })); }, vers: async () => { p.vers++; if (p.bijVers) await p.bijVers(); return p.gegevens ? x.oud() : null; }, veranderd: (a) => x.anders.push(Array.from(a).sort().join('+')),
-      meld: (wat, aantal) => x.meld.push(wat + (aantal === undefined ? '' : ':' + aantal)), niet: (rij) => x.niet.push(...rij.map((d) => [d.soort, d.veld, d.reden].join('/'))) }, meer && meer(K)));
+      meld: (wat, aantal) => x.meld.push(wat + (aantal === undefined ? '' : ':' + aantal)), niet: (rij) => x.niet.push(...rij.map((d) => [d.soort, d.veld, d.reden].join('/'))) }, typeof meer === 'function' ? meer(K) : meer));
     x.wek = async () => { await rust(); while (x.wekkers.length) { x.wekkers.shift()(); await rust(); } };
     return x;
   };
@@ -81,10 +81,11 @@ controle('beginnen dat afbreekt: nooit een halve kopie; de volgende keer alles',
   }
   return gelijk(uit.join('\n'), '1: stond er niets of alles, daarna alles\n2: stond er niets of alles, daarna alles\n3: stond er niets of alles, daarna alles');
 });
-controle('beginnen kan niet: zonder gewone gegevens, of als een ander venster ertussen komt; dan staat er niets en lukt het later wel', async () => {
-  const p = apparaat(null), a = p.venster(), uit = [await a.bron.open(), a.bron.staat().klaar, 'vensters open ' + p.kanalen.size]; let fout = ''; try { a.bron.handelen([nieuw('', 'x0001', 'x')]); } catch (e) { fout = e.message; } uit.push(fout); p.gegevens = GEGEVENS(); uit.push(await a.bron.open() || zicht(a) === ALLES); a.bron.sluit();
-  const q = apparaat(GEGEVENS()), b = q.venster(), c = q.venster(); let eerst = true; q.bijVers = async () => { if (!eerst) return; eerst = false; await c.bron.open(); }; uit.push(await b.bron.open(), zicht(c) === ALLES, await b.bron.open() || zicht(b) === ALLES, 'gelezen ' + q.vers);
-  return gelijk(uit.join('\n'), 'begin\nfalse\nvensters open 0\nbron: nog niet open\ntrue\nbegin\ntrue\ntrue\ngelezen 2');
+controle('beginnen kan niet: zonder gewone gegevens staat er niets en lukt het later wel; komt een ander venster ertussen, dan verder met wat dat neerzette; blijft dat gebeuren, dan houdt hij op', async () => {
+  const p = apparaat(null), a = p.venster(), uit = [await a.bron.open(), a.bron.staat().klaar, 'vensters open ' + p.kanalen.size + ' gelezen ' + p.vers]; let fout = ''; try { a.bron.handelen([nieuw('', 'x0001', 'x')]); } catch (e) { fout = e.message; } uit.push(fout); p.gegevens = GEGEVENS(); uit.push(await a.bron.open() || zicht(a) === ALLES); a.bron.sluit();
+  const q = apparaat(GEGEVENS()), b = q.venster(), c = q.venster(); let eerst = true; q.bijVers = async () => { if (!eerst) return; eerst = false; await c.bron.open(); }; uit.push('ertussen: ' + (await b.bron.open() || zicht(b) === ALLES), zicht(c) === ALLES, 'gelezen ' + q.vers);
+  const r = apparaat(GEGEVENS()), e = r.venster(); r.bijVers = async () => { const x = r.venster({}); const v = x.K.schilMaak('proef').schilVenster({ profiel: 'bbbbbbb1' }); await v.naarVoren(); v.sluit(); }; uit.push('telkens: ' + await e.bron.open(), 'gelezen ' + r.vers);
+  return gelijk(uit.join('\n'), 'begin\nfalse\nvensters open 0 gelezen 1\nbron: nog niet open\ntrue\nertussen: true\ntrue\ngelezen 2\ntelkens: ander\ngelezen 4');
 });
 controle('een toestel dat niet te lezen is: niet beginnen en niets overschrijven', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); await a.bron.bewaard(); a.bron.sluit();

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-LLtbM5UIK+KqIQb4Uo3K3lYij7Yi3YD8Lu+jUyhAHzU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-uFR3/5Ka5/5jIzqXOrpVcKxQAs0LTnDpy2orrYfc7Rs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -7697,6 +7697,7 @@ const Syncschil = schilMaak('doen-sync');
 /* omgeving: { schil, profiel, nu, tijdstip, nieuwId, zichtbaar, straks, vers, veranderd, meld, niet }. vers() geeft de gewone gegevens
    { centraal, mappen }, of null als die er niet zijn; veranderd(mappen) zegt dat er van buiten iets anders werd; meld(wat, aantal) is
    die van schilVenster; niet(rij) noemt wat niet of anders overkwam, als { soort, veld, reden }. */
+const BRON_OPNIEUW = 3;
 function bronMaak(omgeving) {
   const o = omgeving, SK = Synckern, ST = Synctoestel;
   /* keer: van het kenmerk dat een scherm aan een gedane keer gaf naar dat van de nieuwe sync (de actie en zijn datum). */
@@ -7717,13 +7718,15 @@ function bronMaak(omgeving) {
     const b = beeld(), s = ST.toestelStaat(q.venster.staat().toestel);
     return !s.wachtend && !s.verzegeld && !Array.from(SK.momentopname(b.stand, b.laag)).length;
   };
-  /* De eerste keer: alles van de gewone gegevens als één handeling. Geeft of het op het toestel staat. */
+  /* De eerste keer: alles van de gewone gegevens als één handeling. Geeft '' als het op het toestel staat, 'begin' als er geen gegevens
+     zijn, en 'ander' als een ander venster ertussen kwam (dat is dan zelf al begonnen). */
   async function begin() {
     const oud = await o.vers();
-    if (!oud || !baas()) return false;
+    if (!oud) return 'begin';
+    if (!baas()) return 'ander';
     const b = beeld(), alles = Meeloop.vergelijk({ oud, stand: b.stand, laag: b.laag, moment: o.tijdstip(), tijd: o.nu(), eerder: () => true });
     zet(b, alles.handelingen);
-    return q.venster.bewaard();
+    return (await q.venster.bewaard()) ? '' : 'ander';
   }
   /* Iets van buiten: opnieuw lezen en zeggen welke mappen anders zijn. Wat op overnemen wachtte, gaat nu. */
   function vanBuiten() {
@@ -7741,12 +7744,13 @@ function bronMaak(omgeving) {
     if (wat === 'geladen' || wat === 'ververst' || wat === 'hersteld') vanBuiten();
     o.meld(wat, aantal);
   }
-  /* Openen. Geeft '' als het gelukt is, anders waarom niet: 'opslag', 'staat' (niet te lezen) of 'begin' (geen gegevens om mee te beginnen,
-     of een ander venster kwam ertussen). Dan nog eens openen. */
-  async function open() {
+  /* Openen. Geeft '' als het gelukt is, anders waarom niet: 'opslag', 'staat' (niet te lezen), 'begin' (geen gegevens om mee te beginnen)
+     of 'ander' (er kwam telkens een ander venster tussen). */
+  async function open(keer = 0) {
     q.venster = o.schil.schilVenster({ profiel: o.profiel(), zichtbaar: o.zichtbaar, vooraan: o.zichtbaar, straks: o.straks, meld });
     if (!await q.venster.naarVoren()) return stop(q.venster.staat().nietTeLezen ? 'staat' : 'opslag');
-    if (leeg() && !await begin()) return stop('begin');
+    const reden = leeg() ? await begin() : '';
+    if (reden) { stop(reden); return reden === 'ander' && keer < BRON_OPNIEUW ? open(keer + 1) : reden; }
     lees();
     q.klaar = true;
     return '';
@@ -7791,7 +7795,7 @@ function bronMaak(omgeving) {
     voerVeilig(hs);
     return lees();
   }
-  return Object.freeze({ open, handelen, modellen: () => q.modellen, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren: () => q.venster.naarVoren(),
+  return Object.freeze({ open: () => open(), handelen, modellen: () => q.modellen, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren: () => q.venster.naarVoren(),
     staat: () => Object.freeze({ klaar: q.klaar, baas: baas(), wacht: q.wacht.length, gestoord: !!q.venster && q.venster.staat().gestoord }) });
 }
 /* == einde module Bron van de nieuwe sync == */
@@ -10433,7 +10437,7 @@ function vervangLokaal(alias) {
    zodat dit venster niet met een oude wachtrij verder schrijft. Normaal is
    dit één kleine leesactie. */
 async function standNagaan() {
-  if (PROEF) return false;
+  if (PROEF) { await proefNaarVoren(); return false; }
   try {
     const s = (await kvLees('stand')) || '';
     if (s === mijnStand || sync.bezig || !centraalModel) return false;
@@ -10500,7 +10504,7 @@ async function gegevensLaden() {
    geen ronde, geen wachtrij, geen verzoek.
    Geeft: proefOpenen, proefModel, proefHandelen, proefKopie, proefStatus.
    Toestand: proefBron.
-   Tests: DOM 5zGQ; bron-tests.cjs voor de bron zelf. */
+   Tests: DOM 5zGQ en 5zGR; bron-tests.cjs voor de bron zelf. */
 const PROEF_OPSLAG = 'doen-proef-sync';
 let proefBron = null;
 /* Alles uit de gewone opslag, in één keer gelezen: sleutel naar waarde, of null als er geen gewone opslag is. Schrijft nooit. */
@@ -10536,23 +10540,39 @@ async function proefBegin() {
   }
   return { centraal, mappen };
 }
-const PROEF_REDEN = { begin: 'Er zijn nog geen gegevens om mee te beginnen.', staat: 'De proefkopie is niet te lezen.', opslag: 'De opslag van de proef ging niet open.' };
+const PROEF_REDEN = { begin: 'Er zijn nog geen gegevens om mee te beginnen.', staat: 'De proefkopie is niet te lezen.', opslag: 'De opslag van de proef ging niet open.',
+  ander: 'De proef is ook in een ander venster aan het openen.' };
 async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'naarBackups', 'appToken']) $(id).closest('.rij').hidden = true;
-  proefBron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: proefBegin,
-    zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms),
-    veranderd: () => { proefModel(); tekenAlles(); }, meld: proefMeld,
+  const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: proefBegin,
+    zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: proefVanBuiten, meld: proefMeld,
     niet: (rij) => { logboek(rij.map((x) => 'Proef: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' '))); } });
-  const reden = await proefBron.open();
-  if (reden) { proefBron = null; melding(M.start, PROEF_REDEN[reden], []); }
+  const reden = await bron.open();
+  proefBron = reden ? null : bron;
+  if (reden) melding(M.start, PROEF_REDEN[reden], reden === 'opslag' || reden === 'ander' ? [{ tekst: 'Opnieuw proberen', actie: () => location.reload() }] : []);
   bouwModel(); tekenLijsten();
+}
+/* Een ander venster wijzigde iets. De gekozen map kan daar verwijderd zijn: dan Zonder map, met dezelfde melding als in de gewone app. */
+function proefVanBuiten() {
+  const was = gekozen && centraalModel.mappen.get(gekozen);
+  proefModel();
+  if (was && !centraalModel.mappen.has(gekozen)) {
+    sluitMelding(mid(M.mapweg, gekozen), [{ vet: was.naam }, ' is in een ander venster verwijderd.']);
+    gekozen = ''; keuzeBewaren('gekozen');
+    mapGewisseld();
+  }
+  tekenAlles();
 }
 /* Niet bewaard: dezelfde melding als in de gewone app; de bron probeert het zelf opnieuw. */
 function proefMeld(wat) {
   if (wat === 'nietBewaard') melding(M.opslag, 'Opslaan niet gelukt', []);
   if (wat === 'bewaard') meldingWeg(M.opslag);
+  if (wat === 'versie') melding(M.opslag, 'Er is een nieuwere versie van de app.', [{ tekst: 'Herladen', actie: () => location.reload() }]);
 }
+/* Dit venster wordt gebruikt: alvast de baas worden en lezen wat een ander venster deed, zodat een wijziging hierna meteen kan. */
+async function proefNaarVoren() { if (proefBron && !document.hidden) await proefBron.naarVoren(); }
+if (PROEF) for (const wat of ['focus', 'pointerdown', 'keydown']) window.addEventListener(wat, () => { if (proefBron && !proefBron.staat().baas) proefNaarVoren(); }, { capture: true, passive: true });
 /* De modellen van de bron zijn die van de schermen. nu: de tijd van dit moment, zoals een gewoon model hem heeft. */
 function proefModel() {
   const u = proefBron && proefBron.modellen();
@@ -10565,6 +10585,7 @@ function proefModel() {
 }
 function proefHandelen(hs) {
   if (!proefBron) return;
+  /* null: een ander venster was de baas; dan komt de wijziging zo, via proefVanBuiten. */
   if (proefBron.handelen(hs)) proefModel();
   tekenAlles();
 }

@@ -33,5 +33,6 @@ In ontwerp. Deel 1 (vertalen) is gebouwd, zie stap-d3-0.md.
   doet het eerste venster dat daarna opnieuw. Met 2000 items in node: beginnen 160 ms, openen 55 ms, een wijziging 2 ms. De kopie wacht nu als onverstuurd werk; in deel 3 wordt dat een echte basis op OneDrive.
 - 2b. **Gebouwd** (module Proef, DOM 5zGQ): het adres `?proef`, eigen opslag en eigen seinkanaal, Proef in de titelbalk, de gewone sync stil. De gewone opslag wordt één keer gelezen en nooit geschreven; elk verzoek
   naar buiten wordt geweigerd. `kopieVan` zegt in de proef van elke map die bestaat dat hij er is. Afmelden ruimt ook de proef op.
-- 2c. Meer vensters, bewaren dat even mislukt, terugkomen in beeld, een nieuwe dag, het bewerkscherm dat meebeweegt.
+- 2c. **Gebouwd** (DOM 5zGR). Een venster dat je aanraakt neemt over; wat het andere doet komt vanzelf binnen, ook in een open bewerkscherm. Een wijziging in een venster dat de baas niet is, komt een tel later. Op de
+  achtergrond gebeurt er niets; terug in beeld wordt er meteen gelezen. Gaat de opslag bij het openen niet, dan een melding met Opnieuw proberen. Wat bij een herstel hoort (rem, hersteld, geweigerd) komt in deel 3.
 - 2d. Alle schermtests in de proef, elke afwijking verklaard; de snelheid gemeten; de knop Opnieuw beginnen. Proef openen blijft verborgen.
