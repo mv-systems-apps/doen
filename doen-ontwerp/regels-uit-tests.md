@@ -519,6 +519,7 @@ Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen.
 ## Meelopen: de aansturing (meeloper-tests.cjs)
 
 - het begin en aansluiten (CC4): het eerste toestel zet de gegevens klaar, het tweede sluit aan en vult aan wat het eerder zelf al had; daarna werken ze samen en is alles gelijk, zonder verschillen
+- na het begin meteen de eerste vergelijking, ook als opslaan even duurt
 - een gemiste wijziging (CC6, CC7): eerst alleen onthouden, een dag later een verschil, en dan is het gelijkgetrokken; ook het andere toestel is dan weer gelijk
 - afgeschermd (CC2): een fout komt nooit bij de app; twee fouten op een dag en hij loopt door en trekt gelijk; bij de derde zet hij zichzelf uit en doet niets meer; de schakelaar zet hem weer aan
 - een start die niet afkwam (CC2): twee keer achter elkaar en hij start niet meer; een gelukte start telt weer vanaf nul; een opslag die niet opent raakt de app niet

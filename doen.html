@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-nk3YgpG3IXeISy07qoUMthtxycazQR1i7ZsR2HtAo9s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-jMzevXHusxx2YKqyLcXlEy48zjBm4yhUxsXbP8mmlYE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1108,7 +1108,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296D-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296D-005</div>
   </section>
 </main>
 
@@ -7208,7 +7208,7 @@ let __db = null;
 function db() {
   if (__db) return __db;
   __db = new Promise((resolve, reject) => {
-    const req = indexedDB.open(PROEF ? 'doen-proef' : 'doen', 1);
+    const req = indexedDB.open(PROEF ? 'doen-proefapp' : 'doen', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('kv');
     /* Een latere versie van de database (andere app-versie in een ander venster): deze verbinding sluiten, zodat die
        niet blijft hangen; bij het volgende gebruik opnieuw openen. */
@@ -10672,7 +10672,9 @@ async function gegevensLaden() {
    Geeft: proefOpenen, proefModel, proefHandelen, proefKopie, proefStatus, proefTekenen, proefVerbinding, proefKnop, proefOphalen, proefWachtMap.
    Toestand: proefBron, proefNet.
    Tests: DOM 5zGQ tot en met 5zGU; bron-tests.cjs voor de bron zelf. */
-const PROEF_OPSLAG = 'doen-proef-sync';
+const PROEF_OPSLAG = 'doen-proefapp-sync';
+/* Opslag van de losse testpagina's van de sync en van de eerste versie van de proef: weg ermee. */
+const PROEF_OUD = ['doen-proef', 'doen-proef2', 'doen-proef2-kopie', 'doen-proef-sync'];
 let proefBron = null;
 /* Alles uit de gewone opslag, in één keer gelezen: sleutel naar waarde, of null als er geen gewone opslag is. Schrijft nooit. */
 function proefGewoneOpslag() {
@@ -10730,6 +10732,7 @@ async function proefOpenen() {
   $('proefOpnieuw').hidden = false; $('proefHerstel').hidden = false;
   proefVoorTekenen();
   $('proefWissel').firstElementChild.textContent = 'Proef sluiten';
+  for (const naam of PROEF_OUD) indexedDB.deleteDatabase(naam);
   await proefVers();
   await proefKeuzes();
   const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: proefBegin,
@@ -20656,6 +20659,7 @@ function meeloperMaak(omgeving) {
     if (!m.log.sinds) m.log.sinds = nu;
     if (!o.rustig() || nu - m.tik < MEELOOP.minuut) return;
     m.bezig = true; teken();
+    let net = false; // net begonnen: dan meteen vergelijken, maar pas als dit helemaal klaar is
     try {
       const begin = m.teller;
       m.log.starts++;
@@ -20664,10 +20668,11 @@ function meeloperMaak(omgeving) {
       /* Werd er intussen gewerkt, dan is er niets mis: weer proberen zodra het rustig is. */
       m.mislukt = gelukt || m.teller !== begin ? 0 : m.mislukt + 1;
       m.straks = m.mislukt ? o.nu() + MEELOOP.opnieuw[Math.min(m.mislukt, MEELOOP.opnieuw.length) - 1] : 0;
-      if (gelukt && !begonnen) o.wekker(() => { kijk(); }, 0);
+      net = gelukt && !begonnen;
       m.log.starts = 0;
       await bewaar();
     } finally { m.bezig = false; teken(); }
+    if (net) o.wekker(() => { kijk(); }, 0);
   }
   const kijk = () => veiligStraks('kijken', kijkNu);
   /* Net geopend of terug: niet meteen rekenen, maar wel al na een kwart minuut. Op de telefoon is de app vaak maar even open. */
@@ -20866,7 +20871,7 @@ function meeZet(aan) {
 function meeWeg() {
   if (meeloper) meeloper.stop();
   meeloper = null; meeAan = false; meeGelezen.clear();
-  for (const naam of [MEE_OPSLAG, 'doen-proef', PROEF_OPSLAG]) try { indexedDB.deleteDatabase(naam); } catch (e) { void e; }
+  for (const naam of [MEE_OPSLAG, 'doen-proefapp', PROEF_OPSLAG, 'doen-proef', 'doen-proef-sync']) try { indexedDB.deleteDatabase(naam); } catch (e) { void e; }
 }
 document.addEventListener('visibilitychange', () => { if (meeloper) { if (document.hidden) meeloper.verborgen(); else meeloper.terug(); } });
 /* De regel onder de schakelaar: de tekst, of '' (niets te melden). */

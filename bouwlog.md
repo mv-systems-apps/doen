@@ -4361,3 +4361,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Stap 3, deel 2 van D3-1 deel 3: Herstellen in het blok bij een verschil en onder Gegevens, met wat er stond te kopiëren; vanzelf herstel van een opslag die niet te lezen is; en een eigen melding als de gegevens op
   OneDrive ontbreken. Het verkeer kent nu herstel op verzoek, ook voor een toestel dat zelf in orde is; zonder basis op OneDrive verandert er dan niets. DOM 5zGU.
+
+## 18ne — de proef ging niet open op een toestel met restjes van de testpagina's (29 dec)
+
+- De losse testpagina van de OneDrive-proef liet een opslag met de naam doen-proef achter, met een andere indeling; de proef opende die. De opslag heet nu doen-proefapp en doen-proefapp-sync; de restjes gaan weg bij het
+  openen en bij afmelden. DOM 5zGU.
+- Meelopen: de eerste vergelijking na het aanzetten begon terwijl de vorige stap nog werd opgeslagen, sloeg dan over en kwam pas een minuut later. Nu meteen erna.
