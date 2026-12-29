@@ -29,7 +29,8 @@ In ontwerp. Deel 1 (vertalen) is gebouwd, zie stap-d3-0.md.
 
 **Stappen:**
 
-- 2a. De brug zonder scherm: beginnen met een kopie, lezen, wijzigen, bewaren, opnieuw openen. Getest met een nagebootste opslag.
+- 2a. **Gebouwd** (module Bron van de nieuwe sync, bron-tests.cjs). Beginnen gaat in één schrijfopdracht, dus nooit een halve kopie. Neemt een ander venster over terwijl er nog iets geschreven moest worden, dan
+  doet het eerste venster dat daarna opnieuw. Met 2000 items in node: beginnen 160 ms, openen 55 ms, een wijziging 2 ms. De kopie wacht nu als onverstuurd werk; in deel 3 wordt dat een echte basis op OneDrive.
 - 2b. De app erop: het adres, de losse opslag, Proef in de titelbalk, de gewone sync stil. Met een test dat de gewone opslag letter voor letter gelijk blijft en er geen verzoek uitgaat.
 - 2c. Meer vensters, bewaren dat even mislukt, terugkomen in beeld, een nieuwe dag, het bewerkscherm dat meebeweegt.
 - 2d. Alle schermtests in de proef, elke afwijking verklaard; de snelheid gemeten; de knop Opnieuw beginnen. Proef openen blijft verborgen.

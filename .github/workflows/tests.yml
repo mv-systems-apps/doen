@@ -61,6 +61,8 @@ jobs:
         run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
       - name: tests van de schil om de toestelopslag (fake-indexeddb, twee vensters, uitval van het schrijven)
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node schil-tests.cjs
+      - name: tests van de bron (waar de schermen straks hun gegevens uit krijgen)
+        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node bron-tests.cjs
       - name: tests van het verkeer met OneDrive (een nagebootste OneDrive, fake-indexeddb)
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node verkeer-tests.cjs
       - name: tests van de meeloper (de nieuwe sync die meeloopt, op de nagebootste OneDrive)

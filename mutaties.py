@@ -3917,6 +3917,30 @@ MUTATIES = [
     ('synckern: verhuis: uitgang: de app geeft voortVerhuis niet', 'herhaalVolgende, wachtrijVorm, wachtrijSamenstel, voortVerhuis\n});', 'herhaalVolgende, wachtrijVorm, wachtrijSamenstel\n});'),
     ('synckern: verhuis: een rij met iets dat geen tekst is wordt toch omgezet', "    if (!Array.isArray(r) || !r.some((x) => om.has(x)) || !r.every((x) => typeof x === 'string')) return r;", '    if (!Array.isArray(r) || !r.some((x) => om.has(x))) return r;'),
     ('synckern: verhuis: een rij zonder omzetting wordt toch geordend', "    if (!Array.isArray(r) || !r.some((x) => om.has(x)) || !r.every((x) => typeof x === 'string')) return r;", "    if (!Array.isArray(r) || !r.every((x) => typeof x === 'string')) return r;"),
+    ('bron: elke keer opnieuw beginnen', "if (leeg() && !await begin()) return stop('begin');", "if (!await begin()) return stop('begin');"),
+    ('bron: nooit beginnen', "if (leeg() && !await begin()) return stop('begin');", "if (false) return stop('begin');"),
+    ('bron: beginnen zonder gewone gegevens lukt', 'if (!oud || !baas()) return false;', 'if (!oud) return true; if (!baas()) return false;'),
+    ('bron: beginnen terwijl een ander venster de baas werd', 'if (!oud || !baas()) return false;', 'if (!oud) return false;'),
+    ('bron: beginnen in losse stukken', "    zet(b, alles.handelingen);\n", "    for (const h of alles.handelingen) zet(beeld(), [h]);\n"),
+    ('bron: na het beginnen niet gelezen', "return stop('begin');\n    lees();\n", "return stop('begin');\n"),
+    ('bron: niet te lezen heet een fout van de opslag', "q.venster.staat().nietTeLezen ? 'staat' : 'opslag'", "'opslag'"),
+    ('bron: het venster blijft open als openen niet lukt', '    if (q.venster) q.venster.sluit();\n    q.venster = null; q.klaar = false;\n', '    q.venster = null; q.klaar = false;\n'),
+    ('bron: van buiten wordt niet gelezen', "if (wat === 'geladen' || wat === 'ververst' || wat === 'hersteld') vanBuiten();", ''),
+    ('bron: alleen geladen telt als van buiten', "if (wat === 'geladen' || wat === 'ververst' || wat === 'hersteld') vanBuiten();", "if (wat === 'geladen') vanBuiten();"),
+    ('bron: de meldingen gaan niet door', "=== 'hersteld') vanBuiten();\n    o.meld(wat, aantal);", "=== 'hersteld') vanBuiten();"),
+    ('bron: wat overgenomen werd is weg', '      q.wacht.unshift(...q.onderweg.slice(-aantal));\n', ''),
+    ('bron: na overnemen gaat alles van daarvoor opnieuw', 'q.onderweg.push(hs0); q.onderweg = q.onderweg.slice(-Math.max(1, q.venster.staat().teSchrijven));', 'q.onderweg = [hs0];'),
+    ('bron: na overnemen neemt dit venster niet terug', '      q.onderweg = [];\n      neemOver();\n', '      q.onderweg = [];\n'),
+    ('bron: het kenmerk van het scherm telt niet', "if (h.actie === 'nieuw' && h.soort === 'item' && h.bij) q.keer.set(", "if (false) q.keer.set("),
+    ('bron: wat niet kan wordt verzwegen', "for (const n of u.niet) mis.push({ soort: n.soort, veld: n.veld, reden: n.reden });", ''),
+    ('bron: een fout houdt de rest tegen', "try { voer(hs); } catch (e) {", "try { voer(hs); } catch (e) { q.klaar = false;"),
+    ('bron: een fout wordt verzwegen', "o.niet([{ soort: '', veld: '', reden: 'fout: '", "void ([{ soort: '', veld: '', reden: 'fout: '"),
+    ('bron: wat wachtte gaat achterstevoren', 'for (const hs of q.wacht.splice(0)) voerVeilig(hs);', 'for (const hs of q.wacht.splice(0).reverse()) voerVeilig(hs);'),
+    ('bron: wat wachtte is niet te zien', "voerVeilig(hs);\n    const anders = lees();\n    if (anders.size) o.veranderd(anders);", "voerVeilig(hs);\n    const anders = new Set();\n    if (anders.size) o.veranderd(anders);"),
+    ('bron: zonder baas te zijn gaat het niet wachten', '    if (!baas()) {\n      q.wacht.push(hs);', '    if (false) {\n      q.wacht.push(hs);'),
+    ('bron: wijzigen voor het open is', "if (!q.klaar) throw new Error('bron: nog niet open');", ''),
+    ('bron: het nagaan wordt overgeslagen', "mis.push({ soort: d.soort, veld: d.veld, reden: 'anders' });", 'void d;'),
+    ('bron: elke keer een nieuwe lezer', '    q.modellen = q.lezer.lees(b.stand, b.laag);\n', '    q.modellen = Terug.terugMaak().lees(b.stand, b.laag);\n'),
     ('frame: ook in een frame van een andere site te zien', "try{if(window.top!==window.self)document.documentElement.hidden=true}", "try{if(false)document.documentElement.hidden=true}"),
     ('frame: geen toegang tot het venster erboven laat de app zien', "catch(e){document.documentElement.hidden=true}\n(()=>{", "catch(e){}\n(()=>{"),
 ]
@@ -3939,7 +3963,7 @@ def proef(m):
     # ("synctoestel:") opslag-tests.cjs, die van de schil ("syncschil:") schil-tests.cjs (die vraagt NODE_PATH met
     # fake-indexeddb, zoals doen-dom.cjs), die van het verkeer met OneDrive ("syncverkeer:") verkeer-tests.cjs
     # (ook met NODE_PATH), die van het overzetten ("overzet:") overzet-tests.cjs, die van het vertalen ("vertaal:") vertaal-tests.cjs, die van het meelopen ("meeloop:") meeloop-tests.cjs, die van de meeloper ("meeloper:", met NODE_PATH) meeloper-tests.cjs; de andere doen-tests.cjs.
-    test = 'sync-tests.cjs' if naam.startswith('synckern:') else 'opslag-tests.cjs' if naam.startswith('synctoestel:') else 'schil-tests.cjs' if naam.startswith('syncschil:') else 'verkeer-tests.cjs' if naam.startswith('syncverkeer:') else 'overzet-tests.cjs' if naam.startswith('overzet:') else 'vertaal-tests.cjs' if naam.startswith('vertaal:') else 'meeloop-tests.cjs' if naam.startswith('meeloop:') else 'meeloper-tests.cjs' if naam.startswith('meeloper:') else 'doen-tests.cjs'
+    test = 'sync-tests.cjs' if naam.startswith('synckern:') else 'opslag-tests.cjs' if naam.startswith('synctoestel:') else 'schil-tests.cjs' if naam.startswith('syncschil:') else 'verkeer-tests.cjs' if naam.startswith('syncverkeer:') else 'overzet-tests.cjs' if naam.startswith('overzet:') else 'vertaal-tests.cjs' if naam.startswith('vertaal:') else 'meeloop-tests.cjs' if naam.startswith('meeloop:') else 'meeloper-tests.cjs' if naam.startswith('meeloper:') else 'bron-tests.cjs' if naam.startswith('bron:') else 'doen-tests.cjs'
     # Een mutatie die de tests laat hangen of heel traag maakt, telt na vijf minuten als gevangen (review 17, K5).
     try:
         r = subprocess.run(['node', os.path.join(hier, test)], env=dict(os.environ, APP=os.path.join(map_, 'doen.html'), MUTATIE='1'), capture_output=True, text=True, timeout=300)

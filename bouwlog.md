@@ -4311,3 +4311,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De proef met de huidige schermen op de nieuwe sync (doen-ontwerp/stap-d3-0.md) gaf twee dingen in het vertalen. Ongedaan maken na Selecteren › Afronden maakte van een herhalende een losse actie; nu draait het elke
   stap om (BZ10). Terugzetten van een item dat verwijderd werd terwijl het open stond, vergat wat er getypt was (BY13). Dat laatste speelde alleen in de nieuwe sync.
 - In de gewone app: Ongedaan maken na Afronden zet nu ook belangrijk, vastgezet en uitgesteld terug.
+
+## 18mv — de bron van de nieuwe sync (29 dec)
+
+- Stap 1 van D3-1 deel 2 (doen-ontwerp/stap-d3-1.md): de module Bron van de nieuwe sync. Beginnen met een kopie van de gewone gegevens in één schrijfopdracht, de modellen voor de schermen geven, hun handelingen vertalen
+  en bewaren. Nog niets gebruikt dit. Tests in bron-tests.cjs, ook op GitHub.
+- Neemt een ander venster over terwijl er nog iets geschreven moest worden, dan doet het eerste venster dat daarna opnieuw; de toestelopslag meldde dat al, maar deed het niet opnieuw.
