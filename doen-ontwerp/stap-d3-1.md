@@ -16,4 +16,20 @@ In ontwerp. Deel 1 (vertalen) is gebouwd, zie stap-d3-0.md.
    titelbalk staat dan steeds "Proef". Niet dubbel bijhouden: een fout zou dan in de echte gegevens komen, en na het verbouwen van Archief past het niet meer.
 2. **Een knop Proef openen** in Instellingen, onder Meelopen; verborgen tot de proef af is. De app opent opnieuw met de proefkopie; na sluiten en openen is het weer de gewone app. De app wisselt dus nooit
    tijdens het gebruik van sync.
-3. Bij opnieuw openen verder met dezelfde proefkopie, of telkens een verse: (open)
+3. **Bij opnieuw openen verder met dezelfde proefkopie.** In Instellingen, alleen in de proef, een knop Opnieuw beginnen: een verse kopie van de gewone gegevens.
+
+## Hoe het gebouwd wordt (voorstel)
+
+- **Eigen opslag, helemaal los.** De proef opent met een eigen adres (`?proef`) en dan een eigen `doen-proef` in plaats van `doen`, plus een eigen toestelopslag. Alles wat de app op het apparaat bewaart, ook de keuzes,
+  gaat daarheen. De gewone gegevens zijn daardoor ook bij een fout niet te raken. Bij het begin worden de keuzes en de gegevens één keer gekopieerd, alleen lezend.
+- **Eén plek die zegt waar de gegevens vandaan komen** (blok Bron): laden, modellen geven, handelen, opnieuw lezen, een nieuwe dag, terugkomen. In de gewone app doet die precies wat er nu gebeurt.
+- **De gewone sync staat stil:** geen ronde, geen verzoek naar OneDrive, wachtrij en kopieën leeg.
+- **Lezen en schrijven** via Teruglezen en Vertalen, met het nagaan (BY11) erbij; wat niet overkomt staat in het logboek.
+- **Doet het in de proef nog niet:** synchroniseren (deel 3), Backups en terugzetten (stap E), bewaartijden van Gedaan. Die knoppen zijn daar niet te zien.
+
+**Stappen:**
+
+- 2a. De brug zonder scherm: beginnen met een kopie, lezen, wijzigen, bewaren, opnieuw openen. Getest met een nagebootste opslag.
+- 2b. De app erop: het adres, de losse opslag, Proef in de titelbalk, de gewone sync stil. Met een test dat de gewone opslag letter voor letter gelijk blijft en er geen verzoek uitgaat.
+- 2c. Meer vensters, bewaren dat even mislukt, terugkomen in beeld, een nieuwe dag, het bewerkscherm dat meebeweegt.
+- 2d. Alle schermtests in de proef, elke afwijking verklaard; de snelheid gemeten; de knop Opnieuw beginnen. Proef openen blijft verborgen.
