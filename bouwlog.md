@@ -4356,3 +4356,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18nc — de knop Proef openen (29 dec)
 
 - Instellingen › Synchroniseren, onder Meelopen: Proef openen; in de proef staat daar Proef sluiten. De app opent opnieuw. Eerder dan bedoeld (vóór Herstellen en de grote controle), om met de echte OneDrive te proberen.
+
+## 18nd — de proef: Herstellen (29 dec)
+
+- Stap 3, deel 2 van D3-1 deel 3: Herstellen in het blok bij een verschil en onder Gegevens, met wat er stond te kopiëren; vanzelf herstel van een opslag die niet te lezen is; en een eigen melding als de gegevens op
+  OneDrive ontbreken. Het verkeer kent nu herstel op verzoek, ook voor een toestel dat zelf in orde is; zonder basis op OneDrive verandert er dan niets. DOM 5zGU.

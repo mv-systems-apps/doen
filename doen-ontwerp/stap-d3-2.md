@@ -31,7 +31,10 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
   1. **Gebouwd** (DOM 5zGT). Opnieuw beginnen voor alle apparaten: elke proef heeft een eigen genummerde map op OneDrive (proefnr1, proefnr2, …) en opnieuw beginnen is het volgende nummer. Een apparaat dat achterloopt
      schrijft dus nooit in de nieuwe. Het kijkt bij openen, terugkomen, Nu synchroniseren en verder hooguit eens per kwartier; ziet het een hoger nummer, dan gooit het zijn proef weg en haalt de nieuwe op (niet terwijl er
      getypte tekst openstaat). Wie de nieuwste heeft ruimt de oudere mappen op. Is de eigen map weg zonder een nieuwere, dan is dat een zaak van Herstellen (2).
-  2. Herstellen (stap-d.md §3): één tik, eerst bewaren wat er stond en wachtte. Als knop in het blok bij een verschil, met de stip en Gegevens kopiëren; en altijd als regel onder Gegevens.
+  2. **Gebouwd** (bronnet-tests.cjs, DOM 5zGU). Herstellen: één tik, vanuit het blok bij een verschil en altijd onder Gegevens. Eerst wordt alles wat er te zien is als tekst bewaard (Van vóór het herstel, met Kopiëren), dan
+     begint het toestel opnieuw vanaf de basis met wat het nog niet verstuurd had; tot alles gelezen is staat er Ophalen…. Staat er op OneDrive niets om mee te herstellen, dan verandert er niets. Een toestel dat niet te
+     lezen is herstelt bij het openen vanzelf; te vaak op een dag, dan wacht het op de gebruiker. Nog niet: een basis die een week niet lukt (stip en Gegevens kopiëren), en Niet gelukt voor wat opzij ging.
+     Wat je toevoegt terwijl een onleesbaar toestel nog hersteld moet worden, staat alleen in het geheugen: sluiten vóór er verbinding is kost die regel. Oplossen vóór de echte overstap.
   3. OneDrive vol (507): eigen woord met de stip, want alleen de gebruiker kan ruimte maken; wat wacht blijft staan. Traag of een storing: geen stip, wel oranje na een dag. Langer dan een dag wachten met internet: stip.
   4. Aanmelden en vensters: aanmelden vanuit de proef komt terug in de proef; afmelden in de gewone app sluit een open proef netjes af; twee vensters met verkeer, van wie er steeds één verstuurt.
 - 3d. **De grote controle.** Twee keer de echte app in de proef, dagen willekeurig gebruik met uitval; snelheid en verbruik.

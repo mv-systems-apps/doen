@@ -579,6 +579,9 @@ Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen.
 - geen gewone gegevens en nog niemand begonnen: niet compleet; begint een ander, dan doet dit apparaat vanzelf mee
 - de aanmelding is verlopen, bij het begin en later: het zegt toegang en blijft niet proberen; na aanmelden gaat alles verder
 - twee vensters op één apparaat: alleen de baas doet het verkeer; wie overneemt gaat verder, en het andere ziet het
+- herstellen op verzoek: een toestel dat stil afwijkt is daarna gelijk aan het andere, met wat het nog niet verstuurd had; tot alles gelezen is heet het niet compleet
+- herstellen terwijl er op OneDrive niets staat: het toestel blijft zoals het is, met de reden erbij
+- een toestel dat niet te lezen is herstelt vanzelf bij het openen; wat er intussen bij kwam wacht en komt erin; te vaak op een dag en het stopt, tot de gebruiker toch wil
 - wegklikken vlak na een wijziging: die gaat meteen weg; niet in beeld komt er verder niets; terug in beeld haalt meteen op
 - willekeurig gebruik, dagen achter elkaar, met uitval, sluiten en opnieuw openen: geen fouten, niets kwijt, en aan het eind zijn beide apparaten gelijk
 
