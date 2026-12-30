@@ -4467,3 +4467,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Een notitie heeft geen volgen, gedaan of uitstellen meer, ook niet bij vegen, in de menu's en in het Archief; hij gaat naar het Archief. Stond een vlag of uitstel er al op, dan kan het eraf.
 - Een hokje aantikken in de leesstand werd pas bij het sluiten bewaard; nu vanzelf.
 - Hokjes van een vinklijstje zijn in de proef ook in het leesvenster van het Archief aan te tikken; het item blijft gedaan.
+
+## 18nz — de grote controle typt nu ook, met twee of drie apparaten (31 dec)
+
+- De grote controle (DOM 5zGW) laat de apparaten ook in hetzelfde item typen, met uitval, sluiten midden in het typen en het kiezen uit andere versies: elk bewaard woord staat daarna nog in de tekst of in een andere versie. Met APPARATEN=3 doen er drie mee. Tegenproef: zonder andere versies is hij meteen rood.
+- De bevindingen van de tweede volledige review staan in doen-ontwerp/review10-proef-20261231.md.
