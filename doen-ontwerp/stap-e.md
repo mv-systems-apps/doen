@@ -17,4 +17,5 @@ De proef wordt al echt gebruikt; daarom komt de backup vóór de rest van het be
      niets, en een half begin telt voor niemand.
    - Elk apparaat bewaart bij het overstappen wat het had, ook wat nog niet verstuurd was (Van vóór het terugzetten). De keuzes van het apparaat blijven.
    - Ontbreken de gegevens op OneDrive, dan wordt met dezelfde weg de stand van dit apparaat de nieuwe.
-3. Elke dag vanzelf, naar OneDrive (besloten 30 december: dan is er geen toestemming voor een map nodig). De lokale backup blijft met de hand. Aantallen (voorgesteld): 14 per dag, 8 per week, 12 per maand; hetzelfde bestand als de lokale, zonder CSV.
+3. **Gebouwd** (DOM 5zH4, doen-tests). Elke dag vanzelf, naar OneDrive (besloten 30 december: dan is er geen toestemming voor een map nodig), in de map backups naast die van de sync. Het eerste apparaat
+   dat die dag open is maakt hem, twintig tellen na het openen of later; lukt het niet, dan een uur later weer, en na een week een melding. In Instellingen, onder Gegevens, staat de lijst; een tik zet terug. De lokale backup blijft met de hand. Aantallen: 14 per dag, 8 per week, 12 per maand; hetzelfde bestand als de lokale, zonder CSV.

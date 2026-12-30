@@ -367,10 +367,20 @@ async function instOpties(w, id) {
 function metProef(od, map = 'proef') {
   od.metSubtle = map !== 'proef';
   const G = 'https://graph.microsoft.com/v1.0', proefnr = map === 'proefnr', neps = new Map(), van = (naam) => { if (!neps.has(naam)) { const n = require('./nep-drive.cjs')(Date.now(), naam); n.teller = neps.size * 1e6; neps.set(naam, n); } return neps.get(naam); }, nep = van(proefnr ? 'proefnr1' : map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
+  /* De map met dagbackups van de proef: naam naar bytes. */
+  const bak = new Map(), bakFetch = (u, i, antw) => {
+    const naam = (/\/v2\/backups\/([^:?]+)/.exec(u) || [])[1], er = naam && bak.get(naam), wat = (i && i.method) || 'GET';
+    if (!naam) return bak.size ? antw(200, { value: [...bak.keys()].map((name) => ({ name })) }) : antw(404, {});
+    if (wat === 'PUT') { if (er) return antw(409, {}); bak.set(naam, stand.half ? i.body.slice(0, 9) : i.body); return antw(201, { size: bak.get(naam).length }); }
+    if (!er) return antw(404, {}); if (wat === 'DELETE') { bak.delete(naam); return antw(204, {}); }
+    return antw(200, { id: naam, size: er.length, '@microsoft.graph.downloadUrl': 'https://download/backups/' + naam });
+  };
   od.fetch = async (u, i) => {
     u = String(u); const vast = stand.vang && stand.vang(u, i); if (vast) return vast;
     const antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
     if (i && i.body && ArrayBuffer.isView(i.body)) i = Object.assign({}, i, { body: Uint8Array.from(i.body) }); // ingepakt in het venster: van een andere wereld
+    if (proefnr && /\/v2\/backups[/:]/.test(u)) { mee.push(((i && i.method) || 'GET') + ' ' + u); return bakFetch(u, i, antw); }
+    if (u.startsWith('https://download/backups/')) { const b = bak.get(u.slice(25)); return { ok: !!b, status: b ? 200 : 404, headers: { get: () => null }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; }
     const wortel = proefnr && /\/v2(:\/children|\/(proefnr\d+)$)/.exec(u);
     const eigen = !!wortel || (proefnr ? /\/v2\/proefnr\d+\// : new RegExp('/v2/' + map + '/')).test(u) || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
     if (!eigen) return echt(u, i);
@@ -387,7 +397,7 @@ function metProef(od, map = 'proef') {
   /* Wat er verschilt tussen de app (wat er op OneDrive staat) en de nieuwe sync: de tekst van elk verschil, bedoelde met hun soort. */
   const verschil = async (w) => { await w.eval(`(async () => { const oud = await meeVers(); if (typeof oud === 'string') { window.__v = oud; return; } const t = Synctoestel.toestelLaad(await schilMaak(MEE_OPSLAG).schilLees(), { profiel: 'aaaaaaaa', lezen: true }).toestel, b = Synctoestel.toestelBeeld(t);
     const u = Meeloop.vergelijk({ oud, stand: b.stand, laag: b.laag, moment: tijdstipTekst(new Date()), tijd: Date.now(), alles: true }); window.__v = u.aantal + ' ' + u.verschil.map((d) => d.soort + '/' + d.id + '/' + d.veld).join() + ' ' + JSON.stringify(u.bedoeld); })()`); return w.eval('window.__v'); };
-  return { nep, neps, mee, stand, venster, verschil };
+  return { nep, neps, mee, stand, bak, venster, verschil };
 }
 /* Eén willekeurige tik, met de functies die de schermen gebruiken. o: { r, kies, tot, nr }: het toeval, wachten tot iets waar is, en een volgnummer voor de
    namen; met proef ook wat alleen daar kan: uit het Archief en uit de prullenbak. Geeft { wat, ok, heeft, n, id, terug }; heeft: er was een open item

@@ -4431,3 +4431,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Uit bestand terugzetten werkt in de proef, voor alle apparaten tegelijk. Eerst staat het nieuwe begin helemaal op OneDrive, dan pas stapt iemand over; wat er stond blijft op elk apparaat bewaard en is terug te zetten (DOM 5zGT).
 - De grote controle zet nu halverwege, met uitval, een backup van de dag ervoor terug en vergelijkt daarna alles met de backup. De nagebootste OneDrive las ingepakte bestanden uit een venster verkeerd; hersteld.
 - Fout uit deel 1: in een eigen map gold de CSV altijd als anders dan geschreven, omdat de browser het onzichtbare teken vooraan weglaat bij het teruglezen. Er kwam dan een tweede exemplaar in Downloads, met een onterechte melding.
+
+## 18nt — de backup in de proef, deel 3: elke dag vanzelf (30 dec)
+
+- Elke dag een backup op OneDrive, in één ingepakt bestand; 14 dagen, daarvoor 8 weken een per week, daarvoor een per maand tot een jaar (DOM 5zH4, doen-tests). Backups in Instellingen toont ze in de proef en zet ze terug.
+- Uit bestand terugzetten leest ook een ingepakte backup, zoals ze op OneDrive staan.
