@@ -585,6 +585,9 @@ Gemaakt met maak-regels.py uit de namen van de tests; niet met de hand wijzigen.
 - een toestel dat niet te lezen is herstelt vanzelf bij het openen; wat er intussen bij kwam wacht en komt erin; te vaak op een dag en het stopt, tot de gebruiker toch wil
 - meedoen terwijl de basis een tijd niet te halen is, en de rest wel: het lukt vanzelf zodra het kan, zonder opnieuw openen
 - een ronde die met een fout van de app zelf eindigt: dat is te zien
+- herstellen voor er begonnen is: dan begint het gewoon, en iets toevoegen gaat mee; een tweede apparaat doet mee
+- twee vensters: valt een overname net in het wegschrijven van een ophaalronde, dan gaat een oude, al bewaarde wijziging niet opnieuw
+- een tweede venster dat de verbinding niet had: na meelezen zegt het hetzelfde als de baas
 - wegklikken vlak na een wijziging: die gaat meteen weg; niet in beeld komt er verder niets; terug in beeld haalt meteen op
 - willekeurig gebruik, dagen achter elkaar, met uitval, sluiten en opnieuw openen: geen fouten, niets kwijt, en aan het eind zijn beide apparaten gelijk
 

@@ -4376,3 +4376,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - D3-1 deel 3, stap 4: twee keer de echte app in de proef, dagen willekeurig gebruik met uitval (DOM 5zGW, apart te draaien of met de hele reeks). Uitkomst, snelheid en verbruik in doen-ontwerp/stap-d3-2.md.
 - Hersteld: een nieuw apparaat dat de basis een tijd niet kon halen gaat nu vanzelf verder; een fout van de app zelf is te zien en staat in het logboek; mist er bij het begin een map, dan heet dat Geen verbinding.
+
+## 18nh — de dertien punten van de kleine review (30 dec)
+
+- Alle punten hersteld; de lijst staat in doen-ontwerp/stap-d3-2.md. In de gewone app verandert alleen het weghalen van een geweigerd toegangsbewijs: een nieuwere aanmelding of afmelding uit een ander venster blijft staan.
+- De testpagina's van de OneDrive-proeven (proef.html, proefb.html tot en met proefe.html, met proef-b.js, proef-e.js en de twee maakscripts) zijn weg; ze staan in de geschiedenis van de repo.

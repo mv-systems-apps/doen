@@ -47,3 +47,20 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
 
 **Eén uitzondering op "de gewone opslag blijft gelijk":** de aanmelding. Die is van beide; wordt het toegangsbewijs in de proef vernieuwd, dan moet het nieuwe ook in de gewone opslag staan. Alleen die ene sleutel (`auth`), en
 een test bewaakt dat de rest letter voor letter gelijk blijft.
+
+## De kleine review (30 december)
+
+Een aparte reviewer las de laag van 29 december en vond dertien punten; alle dertien zijn hersteld, elk met een test (DOM 5zGX, bronnet-tests.cjs).
+
+1. Herstellen voordat er begonnen was sloeg het begin over. Nu begint hij dan gewoon; de knop staat er pas als alles er is. Een onleesbaar toestel zonder begin op OneDrive herstelt eerst en begint dan.
+2. Een achterblijvend apparaat kon de verse map weghalen. Een nieuw nummer ligt nu ook boven het eigen vorige, en een apparaat ruimt alleen de mappen op die er al waren toen zijn nummer begon (`oud`).
+3. Na een overname ging soms een al bewaarde wijziging opnieuw. Het venster van de toestelopslag noemt nu precies welke handelingen niet geschreven zijn.
+4. Een onleesbare kopie van een map werd een lege map. Nu telt het bestand op OneDrive; is dat ook niet te lezen, dan begint hij niet en zegt dat.
+5. Hield een ander venster de opslag vast, dan bleef het scherm leeg. Nu staat er wat je kunt doen.
+6. en 7. Van vóór het herstel bewaart de laatste drie; mislukt het bewaren, dan staat dat er en kan het opnieuw.
+8. Een venster dat het verkeer niet doet, toont geen eigen oude reden meer.
+9. Is de map van de proef weg, dan kijkt een apparaat meteen of er elders opnieuw begonnen is.
+10. Ook tekst in het toevoegvak houdt het meegaan tegen.
+11. Meedoen haalt de oude mappen niet meer op.
+12. Een geweigerd toegangsbewijs wordt onder het slot en vers gelezen weggehaald; een nieuwere aanmelding of afmelding blijft staan. Geldt ook in de gewone app.
+13. Een handeling die stukloopt geeft een melding, met Kopiëren.

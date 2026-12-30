@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-9iD0PIboHq2T/1KMiZz4t5lOwzfref2AtuxOFMi/JTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-V9+KWiyLwuP1t8dHCDTERI/0JchSDZDl8RbKzP2xf68='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1341,6 +1341,7 @@ const M = Object.freeze({
   door: 'm-door',
   fout: 'm-fout',
   klembord: 'm-klembord',
+  nietVerwerkt: 'm-nietverwerkt',
   herladen: 'm-herladen',
   kapot: 'm-kapot',
   klok: 'm-klok',
@@ -7539,19 +7540,21 @@ function schilVenster(keuze) {
   let kanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel(SCHIL_DB) : null;
   const v = { toestel: null, baas: false, kenmerk: '', rij: [], bezig: false, gestoord: false, wekker: false, wachters: [], komt: null, nietTeLezen: false };
   v.sein = 0; v.lezing = 0; v.opnieuw = [];
+  /* Van elke schrijfopdracht de handeling waar hij van komt: wie werk verliest bij een overname, moet weten welk. */
+  const herkomst = new WeakMap();
   /* Loopt er een herstel, dan staat hier wat er intussen gedaan is, als { f, schrijf } (BT); anders null. */
   v.tijdens = null;
   const teSchrijven = () => v.rij.length + (v.tijdens ? v.tijdens.length : 0);
   /* Een melding of een seintje dat gooit, mag het bewaren nooit raken. */
-  const meld = (wat, aantal) => { try { if (k.meld) k.meld(wat, aantal); } catch (e) { /* zie hierboven */ } };
+  const meld = (wat, aantal, welke) => { try { if (k.meld) k.meld(wat, aantal, welke); } catch (e) { /* zie hierboven */ } };
   const sein = () => { try { if (kanaal) kanaal.postMessage(Synctoestel.toestelStaat(v.toestel).beurt); } catch (e) { /* zie hierboven */ } };
   const klaar = () => { if (!teSchrijven() || !v.baas) { const w = v.wachters; v.wachters = []; for (const f of w) f(v.baas); } };
   /* Dit venster is de baas niet meer: wat nog in de rij stond, is niet bewaard en wordt het ook niet meer. */
   const verloren = () => {
     if (!v.baas) return;
-    const aantal = teSchrijven();
+    const aantal = teSchrijven(), welke = v.rij.map((s) => herkomst.get(s)).concat((v.tijdens || []).map((r) => r.f));
     v.baas = false; v.rij = []; v.tijdens = v.tijdens && []; v.gestoord = false;
-    meld('overgenomen', aantal);
+    meld('overgenomen', aantal, welke);
     klaar();
   };
   /* Een fout van de opslag: melden en later opnieuw proberen (keuze 1A). Een nieuwere versie van de app in een
@@ -7655,7 +7658,7 @@ function schilVenster(keuze) {
   }
   function voer(f) {
     const u = f(v.toestel);
-    if (u.schrijf) v.rij.push(u.schrijf);
+    if (u.schrijf) { herkomst.set(u.schrijf, f); v.rij.push(u.schrijf); }
     return u;
   }
   /* Een handeling van de baas: f(toestel) is een functie van Synctoestel en geeft { schrijf, ... }. Loopt er een herstel,
@@ -7665,6 +7668,7 @@ function schilVenster(keuze) {
     if (!v.baas) throw new Error('syncschil: dit venster is de baas niet');
     if (v.tijdens) {
       const u = f(v.toestel);
+      if (u.schrijf) herkomst.set(u.schrijf, f);
       v.tijdens.push({ f, schrijf: u.schrijf });
       return u;
     }
@@ -8565,7 +8569,7 @@ function verkeerMaak(keuze) {
     if (!lijst) return mislukt();
     if (lijst.some((x) => x.naam.endsWith('.json') && idKlopt(x.naam.slice(0, -5)))) return uit('stond');
     const stukken = [];
-    for (const [naam, tekst] of SK.basisBegin(records)) stukken.push({ naam, tekst, hash: await verkeerHash(tekst), grootte: new TextEncoder().encode(tekst).length });
+    for (const [naam, tekst] of SK.basisBegin(typeof records === 'function' ? await records() : records)) stukken.push({ naam, tekst, hash: await verkeerHash(tekst), grootte: new TextEncoder().encode(tekst).length });
     if (!stukken.length) return uit('leeg');
     if (stukken.some((e) => e.grootte > VERKEER_STUK_MAX)) return uit('mislukt', 'groot');
     /* Eén voor één, want de eerste maakt de mappen aan; daarna nakijken of ze er echt staan: naar wat de kop noemt, begint iedereen. */
@@ -8942,7 +8946,7 @@ function bronNet({ o, venster, records, gelezen }) {
   }
   /* Beginnen of meedoen, en dan alles ophalen. Geeft '' als dat gelukt is, anders waarom niet. */
   async function eersteKeer() {
-    const u = await verkeer.beginRonde(await records());
+    const u = await verkeer.beginRonde(records); // de records alleen als er nog niet begonnen is
     if (u.uitkomst !== 'gemaakt' && u.uitkomst !== 'stond') return u.reden || u.uitkomst;
     for (let i = 0; i < BRON_OPHAAL_KEER && !n.dicht; i++) {
       const r = await ophaalRonde();
@@ -8956,6 +8960,8 @@ function bronNet({ o, venster, records, gelezen }) {
     if (n.zegAf) n.zegAf();
     n.zegAf = null;
     if (n.dicht || n.bezig || (!venster.staat().baas && !n.herstel)) return;
+    /* Zonder begin valt er niets te herstellen: dan gewoon beginnen. Alleen een toestel dat niet te lezen is herstelt altijd eerst. */
+    if (toestel() && !begonnen()) n.herstel = '';
     const was = begonnen() || !!n.herstel;
     if (!was && (!net.online() || !o.zichtbaar())) return;
     n.bezig = true; zeg();
@@ -8977,6 +8983,21 @@ function bronNet({ o, venster, records, gelezen }) {
     else if (n.reden !== 'toegang') n.zegAf = net.wekker(start, BRON_NET_OPNIEUW[Math.min(n.keer++, BRON_NET_OPNIEUW.length - 1)]);
     zeg();
   }
+  /* Het toestel is hersteld. Was er op OneDrive nog nooit begonnen, dan nu eerst beginnen: zou dit ritme eerst iets versturen, dan leek het voor
+     iedereen alsof het begin er al staat. */
+  function hersteld() {
+    n.leest = begonnen();
+    if (n.leest || !n.ritme) return;
+    n.ritme.sluit();
+    n.ritme = null;
+    start();
+  }
+  /* Een ander venster doet het verkeer: wat hier nog stond over een eigen poging geldt niet meer. */
+  function meegelezen() {
+    n.reden = '';
+    n.laatst = o.nu();
+    zeg();
+  }
   const metRitme = (f) => { if (n.ritme) f(n.ritme); else start(); };
   /* Herstellen: 'ja' (het toestel is niet te lezen), true (toch, na de rem) of 'alles' (de gebruiker wil het). */
   function herstel(wat) {
@@ -8994,12 +9015,12 @@ function bronNet({ o, venster, records, gelezen }) {
      geslaagde ronde), waarom het niet verder gaat: gestopt, stil of reden, met de woorden van het verkeer, en anders: de gegevens zijn
      niet gelijk aan die van een ander toestel. */
   function staat() {
-    const t = toestel(), r = n.ritme ? n.ritme.staat() : null;
+    const t = toestel(), v = venster.staat(), r = n.ritme && (v.baas || v.nietTeLezen) ? n.ritme.staat() : null;
     return Object.freeze({ compleet: compleet(), bezig: n.bezig || !!(r && r.bezig), wacht: t ? wachtend(t) : 0, sinds: t ? ST.toestelStaat(t).wachtSinds : 0, laatst: n.laatst,
       gestopt: r ? r.gestopt : n.reden === 'toegang' ? 'toegang' : '', stil: r ? r.stil : '', reden: r ? r.reden || (r.uitkomst === 'fout' ? 'fout' : '') : n.reden,
       anders: !!t && ST.toestelBasisFeiten(t).verschil });
   }
-  return Object.freeze({ start, staat, herstel, hersteld: () => { n.leest = true; }, gewijzigd: () => { if (n.ritme) n.ritme.gewijzigd(); }, nietVers: () => { if (verkeer) verkeer.nietVers(); },
+  return Object.freeze({ start, staat, herstel, meegelezen, hersteld, gewijzigd: () => { if (n.ritme) n.ritme.gewijzigd(); }, nietVers: () => { if (verkeer) verkeer.nietVers(); },
     terug: () => metRitme((r) => r.terug()), nu: () => metRitme((r) => { r.verbonden(); r.terug(); }),
     verbonden: () => metRitme((r) => r.verbonden()), aangemeld: () => metRitme((r) => r.aangemeld()),
     verborgen: () => { if (n.ritme) n.ritme.verborgen(); },
@@ -9017,12 +9038,12 @@ function bronMaak(omgeving) {
     return q.modellen.gewijzigd;
   }
   const zet = (b, hs) => {
-    if (!hs.length) return;
+    if (!hs.length) return null;
     const handelingen = SK.wachtrijVorm(b.wachtrij, b.klokstand, hs);
-    const u = q.venster.doe((t) => ST.toestelTik(t, { handelingen, klok: o.nu() }));
-    if (!q.net) return;
-    if (u.correctieOm) q.net.nietVers();
-    q.net.gewijzigd();
+    const f = (t) => ST.toestelTik(t, { handelingen, klok: o.nu() }), u = q.venster.doe(f);
+    if (q.net && u.correctieOm) q.net.nietVers();
+    if (q.net) q.net.gewijzigd();
+    return f;
   };
   const leeg = () => {
     const b = beeld(), s = ST.toestelStaat(q.venster.staat().toestel);
@@ -9047,14 +9068,18 @@ function bronMaak(omgeving) {
   function vanBuiten() {
     if (!q.klaar) return;
     const anders = lees();
+    if (q.net && !baas()) q.net.meegelezen();
     if (anders.size) o.veranderd(anders);
     doeWatWacht();
   }
-  function meld(wat, aantal) {
-    if (wat === 'overgenomen' && aantal) {
-      q.wacht.unshift(...q.onderweg.slice(-aantal));
+  function meld(wat, aantal, welke) {
+    if (wat === 'overgenomen') {
+      /* Alleen wat nog niet geschreven was doet dit venster daarna opnieuw; wat al bewaard is kan intussen door een nieuwere wijziging
+         zijn ingehaald. */
+      const kwijt = q.onderweg.filter((x) => welke.indexOf(x.f) !== -1).map((x) => x.hs);
       q.onderweg = [];
-      neemOver();
+      q.wacht.unshift(...kwijt);
+      if (kwijt.length) neemOver();
     }
     if (wat === 'hersteld') {
       if (q.net) q.net.hersteld();
@@ -9093,15 +9118,15 @@ function bronMaak(omgeving) {
     const hs = hs0.map((h) => (h.actie !== 'nieuw' && q.keer.has(h.id) && levend(b, q.keer.get(h.id)) ? Object.assign({}, h, { id: q.keer.get(h.id) }) : h));
     const u = Vertaal.vertaal({ hs, stand: b.stand, laag: b.laag, moment: o.tijdstip(), oud, nieuwId: o.nieuwId });
     for (const n of u.niet) mis.push({ soort: n.soort, veld: n.veld, reden: n.reden });
-    zet(b, u.handelingen);
-    if (u.handelingen.length) { q.onderweg.push(hs0); q.onderweg = q.onderweg.slice(-Math.max(1, q.venster.staat().teSchrijven)); }
+    const f = zet(b, u.handelingen);
+    if (f) { q.onderweg.push({ hs: hs0, f }); q.onderweg = q.onderweg.slice(-Math.max(1, q.venster.staat().teSchrijven)); }
     const na = beeld();
     for (const d of Vertaal.nagaan({ vertaald: u, stand: na.stand, laag: na.laag, oud })) mis.push({ soort: d.soort, veld: d.veld, reden: 'anders' });
     if (mis.length) o.niet(mis);
   }
   /* Gaat het mis, dan is er niets half gedaan (één opdracht) en hoort het scherm het; het volgende gaat gewoon door. */
   function voerVeilig(hs) {
-    try { voer(hs); } catch (e) { o.niet([bronFout(e)]); }
+    try { voer(hs); } catch (e) { o.niet([bronFout(e)], hs); }
   }
   /* De baas worden; wie de baas is, doet ook het verkeer. */
   async function naarVoren() {
@@ -9116,11 +9141,11 @@ function bronMaak(omgeving) {
     const anders = lees();
     if (anders.size) o.veranderd(anders);
   }
-  /* De gebruiker wil herstellen: opnieuw beginnen vanaf wat er op OneDrive staat, met wat nog niet verstuurd is. */
+  /* Geeft of het begonnen is. De gebruiker wil herstellen: opnieuw beginnen vanaf wat er op OneDrive staat, met wat nog niet verstuurd is. */
   async function herstel() {
-    if (!q.net) return;
-    if (q.klaar && !baas() && !await naarVoren()) return;
+    if (!q.net || (q.klaar && !baas() && !await naarVoren())) return false;
     q.net.herstel(q.klaar ? 'alles' : true);
+    return true;
   }
   /* Geeft de mappen waarvan het model anders werd; null als dit venster eerst moet overnemen (dan komt het via veranderd). */
   function handelen(hs) {
@@ -9737,6 +9762,16 @@ function tokenVernieuwen() {
   };
   return navigator.locks && navigator.locks.request ? navigator.locks.request('doen-token', ronde) : ronde();
 }
+/* Microsoft weigerde dit bewijs: weg ermee, zodat er een nieuw komt. Vers gelezen en onder hetzelfde slot als het vernieuwen: is er intussen
+   opnieuw aangemeld, vernieuwd of afgemeld (ook in een ander venster), dan blijft dat zoals het is. */
+async function bewijsGeweigerd(bewijs) {
+  const doe = async () => {
+    kvVergeet('auth');
+    const a = await kvGet('auth');
+    if (a && a.access === bewijs) await kvSet('auth', Object.assign({}, a, { access: '', accessTot: 0 }));
+  };
+  await (navigator.locks && navigator.locks.request ? navigator.locks.request('doen-token', doe) : doe());
+}
 async function toegang() {
   const auth = await kvGet('auth');
   if (!auth || !auth.refresh) throw new Error('niet aangemeld');
@@ -9761,13 +9796,14 @@ const FOUTCODE = { 401: 'Geen toegang', 403: 'Geen toegang', 423: 'Het bestand i
 function codeTekst(code) { return Object.prototype.hasOwnProperty.call(FOUTCODE, code) ? FOUTCODE[code] + ' (' + code + ')' : 'code ' + code; }
 async function graph(pad, init, tweede) {
   const opt = Object.assign({}, init || {});
-  opt.headers = Object.assign({ Authorization: 'Bearer ' + await toegang() }, opt.headers || {});
+  const bewijs = await toegang();
+  opt.headers = Object.assign({ Authorization: 'Bearer ' + bewijs }, opt.headers || {});
   const res = await metGrens(pad.startsWith('http') ? pad : GRAPH + pad, opt);
   /* 401: het toegangstoken geldt niet meer (ingetrokken, of de klok van de telefoon liep anders). Eén keer een nieuw
      halen en opnieuw proberen, in plaats van uren "code 401" tot het volgens de klok verloopt. */
   if (res.status === 401 && !tweede) {
-    const auth = await kvGet('auth');
-    if (auth && auth.access) { await kvSet('auth', Object.assign({}, auth, { access: '', accessTot: 0 })); return graph(pad, init, true); }
+    await bewijsGeweigerd(bewijs);
+    if (await kvGet('auth')) return graph(pad, init, true);
   }
   /* 429/503: Microsoft is even te druk. Met een opgegeven wachttijd (Retry-After) wacht elke volgende ronde minstens zo lang. */
   if (res.status === 429 || res.status === 503) { const ms = wachtVanServer(res); if (ms) sync.drukTot = Math.max(sync.drukTot, Date.now() + ms); }
@@ -10683,7 +10719,7 @@ async function gegevensLaden() {
    Geeft: proefOpenen, proefModel, proefHandelen, proefKopie, proefStatus, proefTekenen, proefVerbinding, proefKnop, proefOphalen, proefWachtMap,
      proefNaar.
    Toestand: proefBron, proefNet.
-   Tests: DOM 5zGQ tot en met 5zGV; bron-tests.cjs voor de bron zelf. */
+   Tests: DOM 5zGQ tot en met 5zGX; bron-tests.cjs voor de bron zelf. */
 const PROEF_OPSLAG = 'doen-proefapp-sync';
 /* Opslag van de losse testpagina's van de sync en van de eerste versie van de proef: weg ermee. */
 const PROEF_OUD = ['doen-proef', 'doen-proef2', 'doen-proef2-kopie', 'doen-proef-sync'];
@@ -10714,15 +10750,15 @@ async function proefKeuzes() {
 /* De gewone gegevens zoals de app ze toont: de kopieën met de wachtende wijzigingen erin. Een map die nooit op dit apparaat kwam, wordt
    nu gehaald; lukt dat niet, dan een fout: het begin wacht dan en probeert het later nog eens. */
 async function proefBegin() {
-  const alle = await proefGewoneOpslag(), kopie = alle && alle.get('kopie'), hoofd = kopie && leesBestand(kopie.tekst);
-  if (!hoofd || !hoofd.ok) return null;
+  const alle = await proefGewoneOpslag(), kopie = alle && alle.get('kopie');
+  if (!kopie) return null;
   let rij = metKenmerk(alle.get('wachtrij') || []), lijst = null;
   const doe = (model, b) => {
     const { alias } = pasAllesToe(model, rij.filter((h) => doelVan(h) === b));
     if (alias.size) rij = rij.map((h) => vervangIds(h, alias));
     return model;
   };
-  const centraal = doe(hoofd.model, ''), mappen = new Map(), haal = async (b) => {
+  const haal = async (b) => {
     const nietTeHalen = (reden) => Object.assign(new Error('een map komt niet'), { reden }), weg = (e) => { throw e && e.meeNet ? nietTeHalen('netwerk') : e; };
     lijst = lijst || await meeLijst().catch(weg);
     if (!lijst) throw nietTeHalen('storing');
@@ -10731,18 +10767,35 @@ async function proefBegin() {
     if (tekst === null) throw nietTeHalen('storing');
     return tekst;
   };
-  for (const [b, c] of centraal.mappen) {
-    const k = alle.get('kopie_' + b), g = leesBestand(k ? k.tekst : await haal(b));
-    mappen.set(b, doe(g.ok && g.model.map ? g.model : Object.assign(leegModel(), { map: { id: b, naam: c.naam } }), b));
-  }
+  /* De kopie van dit apparaat; is die er niet of niet te lezen, dan het bestand van OneDrive. Alleen een map zonder bestand is leeg (null). Is
+     ook het bestand niet te lezen, dan niet beginnen: anders was die map straks op elk apparaat leeg. */
+  const lees = async (b, k) => {
+    const goed = (g) => (g.ok && (!b || g.model.map) ? g.model : null), hier = k && goed(leesBestand(k.tekst));
+    if (hier) return hier;
+    const tekst = await haal(b), daar = tekst && goed(leesBestand(tekst));
+    if (tekst && !daar) throw Object.assign(new Error('een bestand is niet te lezen'), { reden: 'onleesbaar' });
+    return daar || null;
+  };
+  const hoofd = await lees('', kopie), mappen = new Map();
+  if (!hoofd) return null;
+  const centraal = doe(hoofd, '');
+  for (const [b, c] of centraal.mappen) mappen.set(b, doe(await lees(b, alle.get('kopie_' + b)) || Object.assign(leegModel(), { map: { id: b, naam: c.naam } }), b));
   return { centraal, mappen };
 }
 const PROEF_REDEN = { staat: 'De proefkopie is niet te lezen.', opslag: 'De opslag van de proef ging niet open.' };
+/* Wat niet of anders overkwam staat in het logboek. Ging een hele handeling verloren (hs), dan ook een melding, met wat er getypt was. */
+function proefNiet(rij, hs) {
+  logboek(rij.map((x) => 'Proef: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
+  if (!hs) return;
+  const tekst = hs.flatMap((h) => (h && h.velden ? [h.velden.naam, h.velden.notitie] : [h && h.nieuw])).filter(Boolean).join('\n');
+  melding(M.nietVerwerkt, 'Een wijziging is niet verwerkt.', (tekst ? [{ tekst: 'Kopiëren', actie: () => naarKlembord(tekst, 'Tekst') }] : [])
+    .concat([{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(M.nietVerwerkt) }]), 'fout');
+}
 async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'naarBackups', 'appToken']) $(id).closest('.rij').hidden = true;
   $('meelopen').closest('.rij').hidden = true; $('btnAfmelden').parentNode.hidden = true;
-  $('proefOpnieuw').hidden = false; $('proefHerstel').hidden = false;
+  $('proefOpnieuw').hidden = false;
   proefVoorTekenen();
   $('proefWissel').firstElementChild.textContent = 'Proef sluiten';
   for (const naam of PROEF_OUD) indexedDB.deleteDatabase(naam);
@@ -10750,7 +10803,7 @@ async function proefOpenen() {
   await proefKeuzes();
   const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: proefBegin,
     zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: proefVanBuiten, meld: proefMeld,
-    niet: (rij) => { logboek(rij.map((x) => 'Proef: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' '))); },
+    niet: proefNiet,
     net: { haal: proefHaal, download: (adres, grootte) => metGrens(adres, { cache: 'no-store', mee: true }, grootte),
       loop: () => performance.now(), map: proefMap,
       wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); }, online: proefOnline,
@@ -10807,14 +10860,19 @@ async function proefLeeg(wat) {
     await new Promise((ja, nee) => { tx.oncomplete = ja; tx.onerror = tx.onabort = () => nee(tx.error); });
   } finally { proefHerladen(); }
 }
-const proefOpnieuw = () => proefLeeg({ vers: true });
+/* Het nummer van nu gaat mee: staat er niets meer op OneDrive, dan begint een nieuwe proef toch boven alles wat er ooit was. */
+const proefOpnieuw = async () => proefLeeg({ vers: true, na: ((await kvLees('proefMap')) || {}).nr || 0 });
 /* Bij het openen: moest de proef leeg, dan nu. Eén venster tegelijk, anders haalt het ene weg wat het andere net begon. */
 async function proefVers() {
   const doe = async () => {
     const p = await kvLees('proefMap');
     if (!p || !p.leeg) return;
-    await new Promise((klaar) => { const req = indexedDB.deleteDatabase(PROEF_OPSLAG); req.onsuccess = req.onerror = klaar; });
-    await kvSet('proefMap', p.nr ? { nr: p.nr } : { vers: true });
+    await new Promise((klaar) => { 
+      const req = indexedDB.deleteDatabase(PROEF_OPSLAG);
+      req.onblocked = () => sluitMelding(M.db, 'Sluit de app in andere vensters of tabbladen; daarna gaat het verder.');
+      req.onsuccess = req.onerror = () => { meldingWeg(M.db); klaar(); };
+    });
+    await kvSet('proefMap', p.nr ? { nr: p.nr, oud: p.oud || [] } : { vers: true, na: p.na || 0 });
   };
   await (navigator.locks && navigator.locks.request ? navigator.locks.request('doen-proef-leeg', doe) : doe());
 }
@@ -10852,8 +10910,9 @@ function proefHandelen(hs) {
 const PROEF_KOPIE = Object.freeze({ tekst: '', eTag: '', fileId: '', tijd: Infinity });
 function proefKopie(b) { return proefBron && (b ? modellen.has(b) : proefBron.sync().compleet) ? PROEF_KOPIE : null; }
 /* -- het net -- */
-const PROEF_NAAM = 'proefnr', PROEF_WORTEL = '/me/drive/special/approot:/v2', PROEF_NAGAAN_MS = 900000, PROEF_TERUG_MS = 60000;
+const PROEF_NAAM = 'proefnr', PROEF_WORTEL = '/me/drive/special/approot:/v2', PROEF_NAGAAN_MS = 900000, PROEF_TERUG_MS = 60000, PROEF_WEG_MS = 5000;
 const PROEF_GETAL_MS = 30000, PROEF_LANG_MS = 86400000, PROEF_NU_MS = 60000, PROEF_VEEL = 2000;
+const PROEF_FOUT = { fout: 'Synchroniseren lukt niet', onleesbaar: 'Een bestand op OneDrive is niet te lezen' };
 const PROEF_LUKT = ['', 'wacht', 'klaar', 'verder', 'afgebroken', 'baas']; // geen fout: het gaat vanzelf verder
 /* aan: er is een aanmelding (op: van wanneer); nuTot: tot dan mag het ook op mobiel (Nu synchroniseren); compleet: zoals getekend; map: de
    gekozen map die pas komt als alles er is; klok: wanneer het getal verschijnt; nagegaan: wanneer naar de nummers gekeken is;
@@ -10864,12 +10923,14 @@ const proefOnline = () => navigator.onLine && proefNet.aan && (!wifiWacht() || D
    dan het antwoord dat het verkeer als "toegang" kent. */
 const PROEF_GEEN_TOEGANG = Object.freeze({ ok: false, status: 401, headers: { get: () => null } });
 async function proefHaal(pad, init, tweede) {
-  let res;
-  try { res = await meeHaal(pad, init); } catch (e) { if (e && (e.opnieuwAanmelden || !proefNet.aan)) return PROEF_GEEN_TOEGANG; throw e; }
+  let res, bewijs;
+  try { bewijs = await toegang(); res = await meeHaal(pad, init); } catch (e) { if (e && (e.opnieuwAanmelden || !proefNet.aan)) return PROEF_GEEN_TOEGANG; throw e; }
   /* Vol: schrijven gaat niet, lezen nog wel. Voorbij zodra er weer iets geschreven is. */
   if (init && init.method === 'PUT' && (res.ok || res.status === 507)) proefNet.vol = !res.ok;
+  /* De map van deze proef is weg: waarschijnlijk is er elders opnieuw begonnen, dus nu kijken in plaats van over een kwartier. */
+  if (res.status === 404 && pad.indexOf('/wijzer:/children') !== -1) proefNagaan(PROEF_WEG_MS);
   if (res.status !== 401 || tweede === true) return res;
-  await kvSet('auth', Object.assign({}, await kvGet('auth'), { access: '', accessTot: 0 }));
+  await bewijsGeweigerd(bewijs);
   return proefHaal(pad, init, true);
 }
 /* De nummers van de proeven die op OneDrive staan, of waarom dat niet te zeggen is ('toegang', 'storing' of 'netwerk'). */
@@ -10890,11 +10951,14 @@ async function proefMap() {
   if (p.nr) return { map: PROEF_NAAM + p.nr };
   const nrs = await proefNummers();
   if (typeof nrs === 'string') return { reden: nrs };
-  const nr = Math.max(0, ...nrs) + (p.vers || !nrs.length ? 1 : 0);
-  await kvSet('proefMap', { nr });
+  const nr = Math.max(p.na || 0, ...nrs) + (p.vers || !nrs.length ? 1 : 0);
+  await kvSet('proefMap', { nr, oud: p.vers ? nrs : [] });
   return { map: PROEF_NAAM + nr };
 }
-/* Is er op een ander apparaat opnieuw begonnen, dan daarin mee; is dit de nieuwste, dan de oudere mappen weg. Eén klein verzoek, hooguit
+/* Staat er getypte tekst open: in het bewerkscherm, in het vak om toe te voegen of waar de cursor staat. */
+const proefTypt = () => !!((bewerkStand.id && bewerkGewijzigd()) || $('doenTekst').value.trim() || (tekstFocus() && document.activeElement.value));
+/* Is er op een ander apparaat opnieuw begonnen, dan daarin mee; is dit de nieuwste, dan de mappen weg die er al waren toen dit nummer
+   begon (oud): nooit een andere, want na een leeggehaalde OneDrive kan een lager nummer juist de verse zijn. Eén klein verzoek, hooguit
    eens per `na`. Niet terwijl er getypte tekst openstaat: dan de volgende keer. */
 async function proefNagaan(na) {
   if (!proefBron || !proefBron.staat().baas || !proefNet.compleet || !proefOnline() || Date.now() - proefNet.nagegaan < na) return;
@@ -10903,11 +10967,11 @@ async function proefNagaan(na) {
   if (typeof nrs === 'string' || !p || !p.nr || !proefBron) return;
   const nieuwste = Math.max(0, ...nrs);
   if (nieuwste > p.nr) {
-    if (bewerkStand.id && bewerkGewijzigd()) proefNet.nagegaan = 0;
-    else await proefLeeg({ nr: nieuwste });
+    if (proefTypt()) proefNet.nagegaan = 0;
+    else await proefLeeg({ nr: nieuwste, oud: [p.nr] });
     return;
   }
-  for (const nr of nrs) if (nr < p.nr) await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr, { method: 'DELETE' }).catch(() => null);
+  if (nieuwste === p.nr) for (const nr of nrs) if ((p.oud || []).indexOf(nr) !== -1) await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr, { method: 'DELETE' }).catch(() => null);
 }
 /* Wat het wolkje en Instellingen tonen: teken ('vink', 'streep' of ''), getal (0: niet te zien), oranje, stip, woord, sub en knop ('nu',
    'aanmelden', 'herstel', 'opnieuw' of ''). Een getal pas na een halve minuut, of meteen als het nu niet weg kan. */
@@ -10932,7 +10996,7 @@ function proefStand() {
   const lukt = s.bezig || PROEF_LUKT.indexOf(s.reden) !== -1, stip = uit.oranje || s.wacht >= PROEF_VEEL;
   if (s.reden === 'netwerk' && !s.bezig) return vast('Geen verbinding', 'nu', { stip });
   if (!s.compleet && s.reden === 'leeg') return Object.assign(uit, { woord: 'Nog geen gegevens', knop: 'nu' });
-  if (!lukt) return Object.assign(uit, { woord: s.reden === 'fout' ? 'Synchroniseren lukt niet' : 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
+  if (!lukt) return Object.assign(uit, { woord: PROEF_FOUT[s.reden] || 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
   if (!s.compleet) return Object.assign(uit, { woord: 'Ophalen…' });
   const lang = s.wacht > 0 && nu - s.sinds >= PROEF_GETAL_MS;
   return Object.assign(uit, { teken: lang ? '' : 'vink', getal: lang ? s.wacht : 0,
@@ -10956,6 +11020,7 @@ function proefTekenen() {
   $('btnSyncNu').hidden = !t.knop;
   $('btnSyncNu').textContent = PROEF_KNOP[t.knop] || 'Nu synchroniseren';
   $('proefGegevens').hidden = !(s && s.anders);
+  $('proefHerstel').hidden = !(s && s.compleet);
   for (const e of document.querySelectorAll('.proefophalen')) e.textContent = t.woord;
   /* Het getal verschijnt vanzelf, ook als er verder niets gebeurt. */
   clearTimeout(proefNet.klok);
@@ -11012,18 +11077,25 @@ const proefTekst = () => [centraalModel].concat(Array.from(modellen.values())).m
 async function proefHerstellen() {
   if (!proefBron || proefNet.herstelt) return;
   proefNet.herstelt = true;
-  if (proefNet.compleet) await kvSet('proefVoor', { t: Date.now(), tekst: proefTekst() });
-  proefVoorTekenen();
-  await proefBron.herstel();
+  try {
+    /* De laatste drie, nieuwste eerst: wie nog eens herstelt raakt de goede kopie niet kwijt. */
+    if (proefNet.compleet) await kvSet('proefVoor', [{ t: Date.now(), tekst: proefTekst() }].concat((await kvLees('proefVoor')) || []).slice(0, 3));
+    proefVoorTekenen();
+    if (!await proefBron.herstel()) throw new Error('niet overgenomen');
+  } catch (e) {
+    proefNet.herstelt = false;
+    sluitMelding(M.opslag, 'Herstellen lukte niet.');
+  }
   proefTekenen();
 }
+const proefMoment = (t) => new Date(t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 async function proefVoorTekenen() {
-  const v = await kvLees('proefVoor');
-  $('proefVoorRij').hidden = !v;
-  if (v) $('proefVoorTijd').textContent = new Date(v.t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const rij = (await kvLees('proefVoor')) || [];
+  $('proefVoorRij').hidden = !rij.length;
+  $('proefVoorTijd').textContent = rij.map((v) => proefMoment(v.t)).join(' · ');
 }
 $('proefHerstel').addEventListener('click', proefHerstellen);
-$('proefVoor').addEventListener('click', async () => { const v = await kvLees('proefVoor'); if (v) naarKlembord(v.tekst, 'Gegevens'); });
+$('proefVoor').addEventListener('click', async () => { const rij = await kvLees('proefVoor'); if (rij) naarKlembord(rij.map((v) => proefMoment(v.t) + '\n' + v.tekst).join('\n\n'), 'Gegevens'); });
 $('proefGegevens').addEventListener('click', () => naarKlembord(JSON.stringify(proefBron.sync()) + '\n' + proefTekst(), 'Gegevens'));
 function proefKnop(e) {
   const knop = proefStand().knop;
