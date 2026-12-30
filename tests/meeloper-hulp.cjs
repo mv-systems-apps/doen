@@ -13,7 +13,7 @@ const zlib = require('zlib'), stroom = (pak) => class extends TransformStream { 
 /* nepFout.inpak: het inpakken gooit, zoals in een omgeving die het niet kan. */
 const nepFout = { inpak: false };
 const inpak = stroom((b) => { if (nepFout.inpak) throw new Error('inpakken kan niet'); return zlib.gzipSync(b); }), uitpak = stroom((b) => zlib.gunzipSync(b));
-const laadMet = new Function('CompressionStream', 'DecompressionStream', 'indexedDB', 'BroadcastChannel', 'crypto', 'setTimeout', "'use strict';" + CODE + '; return { Synckern, Synctoestel, schilMaak, bronMaak, meeloperMaak, Terug, Overzet, leesBestand, schrijfBestand, FORMAAT, pasAllesToe, SCHEMA, bouwAfvinken, bouwTerugGedaan, actieVan, recordNaarJson, opruimen, archiefId, archiefVelden };');
+const laadMet = new Function('CompressionStream', 'DecompressionStream', 'indexedDB', 'BroadcastChannel', 'crypto', 'setTimeout', "'use strict';" + CODE + '; return { Synckern, Synctoestel, schilMaak, bronMaak, bronBackup, bronBackupLees, meeloperMaak, Terug, Overzet, leesBestand, schrijfBestand, FORMAAT, pasAllesToe, SCHEMA, bouwAfvinken, bouwTerugGedaan, actieVan, recordNaarJson, opruimen, archiefId, archiefVelden };');
 const laad = (...a) => laadMet(inpak, uitpak, ...a);
 const drive = () => require('./nep-drive.cjs')(Date.UTC(2026, 11, 28, 9, 0), 'proef');
 const controles = [];

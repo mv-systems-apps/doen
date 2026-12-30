@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-D4Ac6SBVNw34YctQJR/rI+zCXRLg6pS8cs8DZN+a1rQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-XJa6gx3l0V5hRjY7SXY5Tqu8/BuGeNdoW4pLr+zPOpI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -922,7 +922,7 @@
   input:focus,input:focus-visible{outline:none}
   .stilfocus:focus-visible{outline:none !important;box-shadow:none !important}
   /* De proef: wat daar niet werkt is er niet te zien, en Proef blijft altijd staan. */
-  .proef [data-klap="lokaal"],.proef #syncPauzeVeld,.proef #syncPauzeMobielVeld,.proef #rijAppMap{display:none !important}
+  .proef #syncPauzeVeld,.proef #syncPauzeMobielVeld,.proef #rijAppMap{display:none !important}
   .proef #wolk{flex-shrink:0}
   #wolk.oranje svg{color:var(--geel)}
   #wolkStip{position:absolute;left:21px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--rood);border:1.5px solid var(--wit)}
@@ -1100,7 +1100,6 @@
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
         <button class="rij knoprij" id="proefHerstel" type="button" hidden><span class="label">Herstellen</span></button>
         <div class="rij" id="proefVoorRij" hidden><span class="label">Van vóór het herstel<span class="rijstatus" id="proefVoorTijd"></span></span><button class="knop tweede" id="proefVoor" type="button">Kopiëren</button></div>
-        <button class="rij knoprij" id="proefOpnieuw" type="button" hidden><span class="label">Opnieuw beginnen</span></button>
         <button class="rij knoprij" id="naarLogboek" type="button"><span class="label">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><span class="waarde" id="logboekAantal"></span>
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
@@ -1114,7 +1113,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296E-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296E-003</div>
   </section>
 </main>
 
@@ -3161,8 +3160,11 @@ function backupCsvDeel(regels, mapNaam, model) {
 }
 /* Bestandsnaam met datum en tijd: doen_lokaal_JJJJMMDD_HHMM (.json en.csv horen bij elkaar; een andere naam dan de
    dagbackups op OneDrive, doen_backup_JJJJMMDD.json, zodat die nooit door elkaar lopen). */
-function lokaalStam(d) { return 'doen_lokaal_' + datumTekst(d).replace(/-/g, '') + '_' + tweeCijfers(d.getHours()) + tweeCijfers(d.getMinutes()); }
-const LOKAAL_NAAM = /^doen_lokaal_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})\.(json|csv)$/;
+/* soort 'alles': de backup van de nieuwe sync; die telt bij het opruimen niet mee met die van de gewone app. */
+function lokaalStam(d, soort = 'lokaal') {
+  return 'doen_' + soort + '_' + datumTekst(d).replace(/-/g, '') + '_' + tweeCijfers(d.getHours()) + tweeCijfers(d.getMinutes());
+}
+const LOKAAL_NAAM = /^doen_(?:lokaal|alles)_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})\.(json|csv)$/;
 /* Welke backups weg mogen (alleen namen in precies deze vorm; andere bestanden nooit). Ouder dan "maanden" weg;
    in de huidige maand per periode (week, 2 weken, maand) de nieuwste twee; daarvoor per maand de nieuwste twee.
    De.json en.csv van één backup gaan samen. */
@@ -8924,7 +8926,7 @@ function verkeerRitme(keuze) {
   const sluit = () => { r.dicht = true; zet(); };
   return Object.freeze({ gewijzigd, terug, verborgen, verbonden, aangemeld, herstel, sluit, staat });
 }
-return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, BEGINNER: VERKEER_BEGINNER });
+return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, verkeerHash, BEGINNER: VERKEER_BEGINNER });
 })();
 /* == einde module OneDrive van de nieuwe sync == */
 
@@ -8939,7 +8941,7 @@ return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, B
      toch al, dan verandert het niets.
    - Met net (bronNet) staat het begin op OneDrive: het eerste apparaat zet zijn gegevens neer, een volgend doet mee en krijgt die. Dat loopt
      op de achtergrond; tot het klaar is, is de bron niet compleet. Toevoegen kan dan al, en gaat daarna gewoon mee.
-   Geeft: bronMaak.
+   Geeft: bronMaak, bronBackup, bronBackupLees.
    Toestand: per bron het venster, de lezer, de modellen, wat nog geschreven moet worden en wat op overnemen wacht.
    Tests: bron-tests.cjs (met fake-indexeddb: opnieuw openen, uitval van het schrijven, twee vensters) en bronnet-tests.cjs (twee
    apparaten op de nagebootste OneDrive). */
@@ -9206,12 +9208,33 @@ function bronMaak(omgeving) {
     voerVeilig(hs);
     return lees();
   }
-  return Object.freeze({ open: () => open(), handelen, rustig, herstel, modellen: () => q.modellen,
+  /* Alles wat er is, ook wat nog niet verstuurd is en wat in de prullenbak ligt. */
+  const records = () => { const b = beeld(); return Array.from(SK.momentopname(b.stand, b.laag).values()); };
+  return Object.freeze({ open: () => open(), handelen, rustig, herstel, records, modellen: () => q.modellen,
     weggegooid: () => q.lezer.weggegooid(), weggegooidItem: (id) => { const b = beeld(); return q.lezer.weggegooidItem(id, b.stand, b.laag); }, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
     sync: () => (q.net ? q.net.staat() : null), verborgen: () => { if (q.net) q.net.verborgen(); },
     verbonden: () => { if (q.net) q.net.verbonden(); }, nu: () => { if (q.net) q.net.nu(); },
     aangemeld: () => { if (q.net) q.net.aangemeld(); },
     staat: () => Object.freeze({ klaar: q.klaar, baas: baas(), wacht: q.wacht.length, gestoord: !!q.venster && q.venster.staat().gestoord }) });
+}
+/* -- de backup: één leesbaar bestand met alle records, ingedeeld als een eerste basis op OneDrive, en een controlegetal -- */
+const BRON_BACKUP = 'doen-alles', BRON_BACKUP_VERSIE = 1;
+async function bronBackup(records, gemaakt) {
+  const stukken = Synckern.basisBegin(records).map(([naam, tekst]) => [naam, JSON.parse(tekst)]);
+  const hash = await Syncverkeer.verkeerHash(JSON.stringify(stukken));
+  return JSON.stringify({ soort: BRON_BACKUP, versie: BRON_BACKUP_VERSIE, gemaakt, aantal: records.length, hash, stukken });
+}
+/* Geeft { records, gemaakt, reden }; reden is '' of waarom het bestand niet te gebruiken is: 'vorm', 'nieuwer' (van een nieuwere versie
+   van de app) of 'beschadigd'. Dan zijn er geen records: een halve backup bestaat niet. */
+async function bronBackupLees(tekst) {
+  const uit = (reden, records = [], gemaakt = '') => ({ records, gemaakt, reden });
+  let j = null;
+  try { j = JSON.parse(tekst); } catch (e) { return uit('vorm'); }
+  if (!j || j.soort !== BRON_BACKUP || !Array.isArray(j.stukken)) return uit('vorm');
+  if (j.versie !== BRON_BACKUP_VERSIE) return uit('nieuwer');
+  if (await Syncverkeer.verkeerHash(JSON.stringify(j.stukken)) !== j.hash) return uit('beschadigd');
+  const delen = j.stukken.map((s) => Synckern.stukLees(JSON.stringify(s[1]))), records = delen.flatMap((d) => d.records);
+  return delen.some((d) => d.reden || d.kapotAantal) || records.length !== j.aantal ? uit('beschadigd') : uit('', records, j.gemaakt);
 }
 /* == einde module Bron van de nieuwe sync == */
 
@@ -10846,7 +10869,7 @@ async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'naarBackups', 'appToken']) $(id).closest('.rij').hidden = true;
   $('meelopen').closest('.rij').hidden = true; $('btnAfmelden').parentNode.hidden = true;
-  $('proefOpnieuw').hidden = false; $('naarPrullenbak').hidden = false; $('actieOpslaan').hidden = true; $('actieTerug').hidden = false;
+  $('btnLokaalTerug').hidden = true; $('naarPrullenbak').hidden = false; $('actieOpslaan').hidden = true; $('actieTerug').hidden = false;
   /* Gedaan heet hier Archief; de vaste teksten van de pagina. */
   for (const e of document.querySelectorAll('[data-archief]')) {
     if (e.hasAttribute('aria-label')) e.setAttribute('aria-label', e.getAttribute('aria-label').replace('Gedaan', GEDAAN.titel));
@@ -10916,7 +10939,8 @@ async function proefLeeg(wat) {
     await new Promise((ja, nee) => { tx.oncomplete = ja; tx.onerror = tx.onabort = () => nee(tx.error); });
   } finally { proefHerladen(); }
 }
-/* Het nummer van nu gaat mee: staat er niets meer op OneDrive, dan begint een nieuwe proef toch boven alles wat er ooit was. */
+/* Geen knop: het gooit op alle apparaten weg wat er in de proef gedaan is. Terugzetten van een backup (stap E) gaat hierlangs.
+   Het nummer van nu gaat mee: staat er niets meer op OneDrive, dan begint een nieuwe proef toch boven alles wat er ooit was. */
 const proefOpnieuw = async () => proefLeeg({ vers: true, na: ((await kvLees('proefMap')) || {}).nr || 0 });
 /* Bij het openen: moest de proef leeg, dan nu. Eén venster tegelijk, anders haalt het ene weg wat het andere net begon. */
 async function proefVers() {
@@ -10932,7 +10956,6 @@ async function proefVers() {
   };
   await (navigator.locks && navigator.locks.request ? navigator.locks.request('doen-proef-leeg', doe) : doe());
 }
-$('proefOpnieuw').addEventListener('click', () => bevestigPaneel({ titel: 'Opnieuw beginnen?', ja: 'Opnieuw beginnen', tekst: 'Wat je in de proef deed, vervalt op al je apparaten.', opJa: proefOpnieuw }));
 if (PROEF && vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
   if (!e.data || e.data.type !== 'proefOpnieuw') return;
   proefLos();
@@ -11043,7 +11066,7 @@ function proefStand() {
   if (!proefNet.aan) return vast('Niet aangemeld', 'aanmelden', { stip: true });
   if (s.gestopt === 'toegang') return vast('Opnieuw aanmelden', 'aanmelden', { stip: true });
   if (s.stil === 'rem') return vast('Herstellen lukte niet', 'herstel', { stip: true });
-  if (s.stil === 'leeg' || s.stil === 'wijzer') return vast('Gegevens op OneDrive ontbreken', 'opnieuw', { stip: true });
+  if (s.stil === 'leeg' || s.stil === 'wijzer') return vast('Gegevens op OneDrive ontbreken', 'backup', { stip: true });
   if (s.anders && s.compleet) return vast('Niet gelijk aan ander apparaat', 'herstel', { stip: true });
   if (!navigator.onLine) return vast('Geen verbinding', '');
   if (!proefOnline()) return vast('Wacht op wifi', 'nu');
@@ -11058,7 +11081,7 @@ function proefStand() {
   return Object.assign(uit, { teken: lang ? '' : 'vink', getal: lang ? s.wacht : 0,
     woord: s.laatst && !s.bezig ? 'Bijgewerkt ' + uur(s.laatst) : 'Bezig…', knop: 'nu' });
 }
-const PROEF_KNOP = { aanmelden: 'Aanmelden', herstel: 'Herstellen', opnieuw: 'Opnieuw beginnen' };
+const PROEF_KNOP = { aanmelden: 'Aanmelden', herstel: 'Herstellen', backup: 'Backup downloaden' };
 function proefTekenen() {
   const t = proefStand(), s = proefBron && proefBron.sync(), vorm = t.teken === 'streep' ? WOLK_STREEP : t.teken === 'vink' ? WOLK_VINK : '';
   $('wolkTeken').setAttribute('d', vorm);
@@ -11157,7 +11180,7 @@ function proefKnop(e) {
   const knop = proefStand().knop;
   if (knop === 'aanmelden') { aanmelden(e); return; }
   if (knop === 'herstel') { proefHerstellen(); return; }
-  if (knop === 'opnieuw') { $('proefOpnieuw').click(); return; }
+  if (knop === 'backup') { lokaalMaken(); return; }
   proefNet.nuTot = Date.now() + PROEF_NU_MS;
   if (proefBron) proefBron.nu();
   proefNagaan(0);
@@ -20213,6 +20236,7 @@ async function lokaalSchrijf(backupMap, naam, tekst) {
   const f = await backupMap.getFileHandle(naam, { create: true });
   const w = await f.createWritable(); // de browser schrijft eerst volledig weg en vervangt dan pas
   await w.write(tekst); await w.close();
+  if (await (await f.getFile()).text() !== tekst) throw new Error('teruggelezen is het anders');
 }
 /* In de tik op de knop (Instellingen of de melding): toestemming vragen mag alleen dan. */
 /* Alle bestanden voor een lokale backup: online eerst een ronde die elke map controleert (eTag) en
@@ -20260,6 +20284,26 @@ function lokaalLezen(tekst) {
   }
   return { bestanden: { [bestandsnaam('')]: String(tekst) }, ontbreken: [] };
 }
+const LOKAAL_LEEG = 'Er staat nog niets in: geen backup gemaakt.';
+/* De backup in de proef: het bestand met alles, en een CSV met alleen wat nog speelt: open en gevolgde acties, en wat
+   vastgezet is. Een gewone notitie niet, anders wordt de CSV te vol. Het bestand wordt eerst teruggelezen, zoals terugzetten dat zou doen: klopt het niet, dan een fout. */
+async function lokaalVanBron(nu) {
+  if (!proefBron || !proefBron.sync().compleet) return { niet: 'Nog niet alles is opgehaald: geen backup gemaakt.' };
+  const records = proefBron.records(), telt = (r) => r.vast === '1' || (r.soort !== 'notitie' && (!isGedaan(r) || r.volg === '1'));
+  if (!records.length) return { niet: LOKAAL_LEEG };
+  const json = await bronBackup(records, nu.toISOString()), terug = await bronBackupLees(json);
+  if (terug.reden || terug.records.length !== records.length) throw new Error('de backup is niet terug te lezen: ' + (terug.reden || 'aantal'));
+  const deel = (naam, m) => ({ naam, model: Object.assign({}, m, { items: new Map([...m.items].filter(([, r]) => telt(r))) }) });
+  return { soort: 'alles', json, csv: backupCsv([deel('Map?', centraalModel)].concat(mapLijst().map((c) => deel(c.naam, modelVan(c.id))))), ontbreken: [] };
+}
+/* Wat er in de backup komt: { soort, json, csv, ontbreken }, of { niet } met waarom er geen komt. */
+async function lokaalInhoud(nu) {
+  if (PROEF) return lokaalVanBron(nu);
+  const v = await lokaalVerzamelen();
+  /* Niets (bv. een onleesbare kopie): geen lege backup, die zou in een eigen map goede backups wegduwen. */
+  if (!v.delen.some((d) => d.model.items.size || d.model.map)) return { niet: LOKAAL_LEEG };
+  return { soort: 'lokaal', json: lokaalJson(v, nu), csv: backupCsv(v.delen), ontbreken: v.ontbreken };
+}
 async function lokaalMaken() {
   meldingWeg(M.lokaal);
   /* Eerst de toestemming voor de eigen map: de browser staat die vraag alleen toe vlak na de tik; het ophalen van
@@ -20273,12 +20317,15 @@ async function lokaalMaken() {
       if (mag !== 'granted') waarom = 'geen toestemming (' + mag + ')';
     } catch (e) { mag = ''; waarom = 'toestemming vragen: ' + (e && (e.name + ': ' + e.message)); }
   }
-  const v = await lokaalVerzamelen();
-  /* Niets (bv. een onleesbare kopie): geen lege backup, die zou in een eigen map goede backups wegduwen. */
-  const n = v.delen.reduce((t, d) => t + d.model.items.size, 0);
-  if (!n && !v.delen.some((d) => d.model.map)) { sluitMelding(M.lokaalKlaar, 'Er staat nog niets in: geen backup gemaakt.'); return; }
-  const nu = new Date(), stam = lokaalStam(nu);
-  const bestanden = [[stam + '.json', lokaalJson(v, nu), 'application/json'], [stam + '.csv', backupCsv(v.delen), 'text/csv']];
+  const nu = new Date();
+  let v = null;
+  try { v = await lokaalInhoud(nu); } catch (e) {
+    logboek(['Lokale backup mislukt: ' + (e && e.message)]);
+    sluitMelding(M.lokaalKlaar, 'De backup is niet gelukt.', 'fout');
+    return;
+  }
+  if (v.niet) { sluitMelding(M.lokaalKlaar, v.niet); return; }
+  const stam = lokaalStam(nu, v.soort), bestanden = [[stam + '.json', v.json, 'application/json'], [stam + '.csv', v.csv, 'text/csv']];
   /* Per bestand bijhouden of het in de map staat: wat daar niet lukt, gaat naar Downloads, en de melding zegt wat er
      werkelijk gebeurd is. */
   const inMap = new Set();
@@ -20287,10 +20334,10 @@ async function lokaalMaken() {
       try { await lokaalSchrijf(backupMap, naam, tekst); inMap.add(naam); }
       catch (e) { waarom = waarom || 'schrijven van ' + naam + ': ' + (e && (e.name + ': ' + e.message)); }
     }
-    /* Opruimen (alleen doen_lokaal_…); lukt dat niet, dan is de backup er toch. */
+    /* Opruimen (alleen deze soort backups); lukt dat niet, dan is de backup er toch. */
     if (inMap.size === bestanden.length) try {
       const namen = [];
-      for await (const [x, h] of backupMap.entries()) if (h.kind === 'file') namen.push(x);
+      for await (const [x, h] of backupMap.entries()) if (h.kind === 'file' && x.startsWith('doen_' + v.soort + '_')) namen.push(x);
       for (const x of lokaalOpruimen(namen, nu, lokaal.herinner === 'nooit' ? 'w' : lokaal.herinner, lokaal.bewaar)) await backupMap.removeEntry(x).catch(() => {});
     } catch (e) { /* niet erg */ }
   }
@@ -21447,8 +21494,8 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     await aanmeldingOpTijd();
     await toonStatus();
     planSync(0);
-    if (PROEF) return;
     lokaalHerinneren();
+    if (PROEF) return;
     meeStart();
   } catch (e) {
     melding(M.start, 'De app kon zijn gegevens in de browser niet openen (' + (e.message || e) + ').', []);

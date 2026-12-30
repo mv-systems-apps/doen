@@ -14,7 +14,7 @@ Eerst alleen in de proef. Het scherm bewaart vanzelf op het apparaat (stap-d.md 
 - **Een gedaan item:** op de plek van de datum wanneer het gedaan is, met de tijd; een tik past dat aan. Eronder klein en grijs wanneer het gepland was. Plannen, herhalen,
   uitstellen, inbox, pin en prioriteit zijn er dan niet. Naam, notitie, link, lijst en map zijn gewoon te wijzigen. Het gevulde rondje onderin zet het weer open: het scherm blijft
   staan met alle velden; ongedaan maken zet het terug op gedaan.
-- **Een notitie:** geen afvinken en geen volgen; alleen een actie heeft die; ook geen uitstellen. Bij deel 2 ook weg bij vegen en in het menu van de lijst; nog te kiezen wat er met al afgevinkte notities gebeurt.
+- **Een notitie:** is wel te archiveren en weg te gooien, maar heeft geen afvinken en geen volgen; alleen een actie heeft die; ook geen uitstellen. Bij deel 2 ook weg bij vegen en in het menu van de lijst; nog te kiezen wat er met al afgevinkte notities gebeurt.
 - **De datum op één regel:** links het kalendertje met een menu (dag, week, maand, kwartaal, jaar), dan de datum (links uitgelijnd), de pijlen en rechts herhalen. Voorgelegd, nog niet akkoord.
 - **Open keuze:** met onderbalk (volgen en gedaan naast elkaar rechts, even groot, zonder tekst; ongedaan maken bovenin) of zonder (alles bovenin; alleen terug en weggooien verlaten het scherm).
 - Eén scherm voor open en gedaan (stap-d3.md); plek voor het tagveld (stap-d.md).

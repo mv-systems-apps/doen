@@ -4419,3 +4419,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De bron kent `rustig`: tijdens het bewerken geen eigen verstuurronde per pauze in het typen (bronnet-tests). Bewaren kost 1 tot 1,5 ms, ook na 600 keer in een notitie van 10 kB.
 - Opgeruimd: wat er anders is in het bewerkscherm rekent nu één functie uit (bewerkZets), voor de gewone app en de proef. In de gewone app verandert niets.
 - Een fout in een ronde van de sync staat nu in het logboek, dezelfde één keer; eerder was hij nergens te zien (bronnet-tests). Gevonden doordat de testomgeving van de schermtests grote bestanden niet kon inpakken; dat kan hij nu ook.
+
+## 18nr — de backup in de proef, deel 1: maken (30 dec)
+
+- De proef wordt echt gebruikt en had geen backup. Lokale backup staat nu ook in de proef: één bestand met alles (ook het archief, de prullenbak en wat nog niet verstuurd is) en een CSV met alleen open en gevolgde acties en wat vastgezet is (bronnet-tests, DOM 5zH3).
+- Het bestand wordt teruggelezen voor het opgeslagen wordt. In een eigen map wordt ook gekeken of het er goed op de schijf staat; dat laatste ook in de gewone app.
+- Opnieuw beginnen is weg: het gooide op alle apparaten weg wat er in de proef gedaan was. Ontbreken de gegevens op OneDrive, dan biedt de app nu een backup aan.

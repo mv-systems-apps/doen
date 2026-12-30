@@ -42,6 +42,16 @@ controle('een wijziging komt op het andere apparaat, heen en terug; wat op beide
   t.online = l.online = true; t.bron.verbonden(); l.bron.verbonden(); await vooruit(W, 8 * MIN); uit.push(zicht(t) === zicht(l), zicht(t).split(' | ')[1]);
   return gelijk(uit.join('\n'), 'compleet wacht 1\ncompleet wacht 0\ntrue\nanders true\ntrue\nzonder net: compleet wacht 2 / compleet wacht 1\ntrue\nmap01: itm01=karnemelk([x] een/[x] twee)!hoog, wek01=vuilnis 2026-12-28');
 });
+controle('de backup: alles erin, ook de prullenbak en wat nog niet verstuurd is, en precies zo weer te lezen; wat niet klopt geeft niets', async () => {
+  const W = wereld(), [t] = await twee(W), K = t.x.K, uit = []; t.bron.handelen([{ actie: 'weg', soort: 'item', b: 'map02', id: 'itm02' }]); await vooruit(W, MIN);
+  t.online = false; t.bron.handelen([zet('map01', 'itm01', 'naam', 'melk', 'nog niet weg'), nieuwH('', 'nwe01', { naam: 'brood "1;2" ü', notitie: 'een\ntwee' })]); await t.bron.bewaard();
+  const schrijf = (rs) => rs.map((r) => JSON.stringify(K.Synckern.recordSchrijf(r))).sort().join('\n'), rs = t.bron.records(), tekst = await K.bronBackup(rs, '2026-12-30T12:00:00.000Z'), lees = async (x) => { const u = await K.bronBackupLees(x); return (u.reden || 'goed') + ' ' + u.records.length; };
+  const u = await K.bronBackupLees(tekst); uit.push(staat(t), u.reden + '|' + u.gemaakt, schrijf(u.records) === schrijf(rs), rs.length > 6, /nog niet weg/.test(tekst) && /"itm02"/.test(tekst) && rs.some((r) => r.id === 'itm02' && !K.Synckern.isLevend(r)));
+  const j = JSON.parse(tekst), met = (f) => { const k = JSON.parse(tekst); f(k); return JSON.stringify(k); }; j.aantal++;
+  for (const x of [tekst.replace('nog niet weg', 'nog niet wég'), tekst.slice(0, -20), met((k) => { k.versie = 2; }), met((k) => { k.soort = 'doen-lokaal'; }), JSON.stringify(j), 'null', '']) uit.push(await lees(x));
+  const kapot = met((k) => { k.stukken[0][1][0].id = '!'; }), k2 = JSON.parse(kapot); k2.hash = require('crypto').createHash('sha256').update(JSON.stringify(k2.stukken)).digest('hex'); uit.push(await lees(JSON.stringify(k2)));
+  return gelijk(uit.join('\n'), 'compleet wacht 2\n|2026-12-30T12:00:00.000Z\ntrue\ntrue\ntrue\nbeschadigd 0\nvorm 0\nnieuwer 0\nvorm 0\nbeschadigd 0\nvorm 0\nvorm 0\nbeschadigd 0');
+});
 controle('een ronde die een fout gooit staat in het logboek, dezelfde één keer, en het wachtende gaat alsnog weg zodra het weer kan', async () => {
   const W = wereld(), [t, l] = await twee(W), uit = [], lang = Array.from({ length: 900 }, (x, i) => 'w' + (i * 7919 % 9973)).join(' ');
   nepFout.inpak = true;
