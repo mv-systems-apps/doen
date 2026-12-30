@@ -946,7 +946,7 @@ M = [
     ('archief: een spatie vooraan telt niet bij @', "  if (!PROEF || tk.letterlijk || !(at || IS_TEKEN.test(ruw))) return null;", "  if (!PROEF || !(at || IS_TEKEN.test(ruw))) return null;", '5zGZ'),
     ('archief: @map let niet op de lijst', "    inLijst: (x) => ids.has(x.lijst && m.lijsten.has(x.lijst) ? x.lijst : '') };", "    inLijst: () => true };", '5zGZ'),
     ('archief: @map zonder de map bij de regel', "rs.map((x) => Object.assign({}, x, { b: plek.b }));", "rs;", '5zGZ'),
-    ('archief: @map met de lijsten van de gekozen map', "zoekend = PROEF && !!zicht.z, waar = plek ? plek.m : m;", "zoekend = PROEF && !!zicht.z, waar = m;", '5zGZ'),
+    ('archief: @map met de lijsten van de gekozen map', "{ b: plek ? plek.b : gekozen } : null;", "{ b: gekozen } : null;", '5zGZ'),
     ('archief: een regel weet zijn map niet', " if (x.b !== undefined) rij.dataset.b = x.b;", "", '5zGZ'),
     ('archief: nog geen map geeft al een melding', "if (!plek || plek.heel) leegRegel(lijstEl,", "leegRegel(lijstEl,", '5zGZ'),
     ('archief: een andere map tekent niet opnieuw', "(plek ? plek.sleutel : '') + ", "'' + ", '5zGZ'),
@@ -981,6 +981,18 @@ M = [
     ('opzij: mislukt zonder melding', "o.opzij.erbij({ id, hs }).catch((e) => { o.niet([bronFout(e)], hs); })", "o.opzij.erbij({ id, hs }).catch(() => {})", '5zH5'),
     ('opzij: het andere venster blijft leeg', "(q.stuk && (wat === 'geladen' || wat === 'ververst'))", "false", '5zH5'),
     ('opzij: toch Geen acties of notities', "if (!blokken.length && !inGedaan && !(leest && !z)) {", "if (!blokken.length && !inGedaan) {", '5zH5'),
+    ('andere versie: niet in het teruggelezen item', "  if (versies.length) o.versies = versies;\n", "", '5zH6'),
+    ('andere versie: geen teken in de lijst', "  if (a.rec && a.rec.versies) naamMetTeken(rij, versieTeken());\n", "", '5zH6'),
+    ('andere versie: het teken komt pas na een andere wijziging', "+ (a.rec.versies ? '\\u0002' : ''), groep", ", groep", '5zH6'),
+    ('andere versie: geen balk bij openen', "  versiesTekenen();\n  const hoogte", "  const hoogte", '5zH6'),
+    ('andere versie: binnengekomen, geen balk', "tekenSoort();\n    versiesTekenen();", "tekenSoort();", '5zH6'),
+    ('andere versie: ongedaan maken geeft hem niet terug', "st.versieWas = st.versieWeg; st.versieWeg = new Map(); } else", "st.versieWas = new Map(); } else", '5zH6'),
+    ('andere versie: na kiezen is hij meteen echt weg', ".filter((x) => !houd || houd.indexOf(x) === -1)", "", '5zH6'),
+    ('andere versie: niet opgeruimd bij het sluiten', "bewaarNu(); versiesOpruimen(); clearTimeout", "bewaarNu(); clearTimeout", '5zH6'),
+    ('andere versie: weggooien zet hem in de tekst', "knop('Weggooien', ' tweede rood', () => null);", "knop('Weggooien', ' tweede rood', () => v.tekst);", '5zH6'),
+    ('andere versie: onder elkaar vervangt', "() => st.notitie + '\\n\\n' + v.tekst);", "() => v.tekst);", '5zH6'),
+    ('andere versie: geel is alles na het eerste verschil', "if (p.length * q.length > VERSIE_MAX)", "if (p.length)", '5zH6'),
+    ('andere versie: heel lang hangt', "if (p.length * q.length > VERSIE_MAX)", "if (false)", '5zH6'),
     ('dagbackup: meteen bij het openen', "  if (performance.now() < PROEF_BAK_WACHT_MS || ", "  if (", '5zH4'),
     ('dagbackup: elke keer kijken', "  if (performance.now() < PROEF_BAK_WACHT_MS || b.dag === dag || ", "  if (performance.now() < PROEF_BAK_WACHT_MS || ", '5zH4'),
     ('dagbackup: niet onthouden na opnieuw openen', "        await kvSet('proefBak', { dag, t: Date.now() });\n", "", '5zH4'),
@@ -1492,7 +1504,7 @@ M = [
     ('tijdlijn: vandaag niet vanzelf open', "(g.soort === 'dag' && (g.sleutel === vandaag || g.sleutel === gisteren));", "(g.soort === 'dag' && (g.sleutel === gisteren));"),
     ('tijdlijn: herhaal opent niet alles', 'allesOpen: !!z || herhaal || volg || tk.vakjes };', 'allesOpen: !!z || volg || tk.vakjes };'),
     ('tijdlijn: dichte kop tekent toch regels', "    else if (o) gedaanRegelsTekenen(g, sec, vandaag, kies);", "    else if (!g.kinderen) gedaanRegelsTekenen(g, sec, vandaag, kies);"),
-    ('tijdlijn: datum ook in een dag', "gedaanRegelKnop(x, vandaag, kies, g.soort !== 'dag')", "gedaanRegelKnop(x, vandaag, kies, true)"),
+    ('tijdlijn: datum ook in een dag', "gedaanRegelKnop(x, vandaag, kies, g.soort !== 'dag',", "gedaanRegelKnop(x, vandaag, kies, true,"),
     ('tijdlijn: datum met vandaag of gisteren', "w.textContent = WEEKDAGEN[x0.getDay()] + ' ' + x0.getDate() + ' ' + MAANDEN[x0.getMonth()];", "w.textContent = dagTekst(x.tijd.slice(0, 10), '').lang || WEEKDAGEN[x0.getDay()] + ' ' + x0.getDate() + ' ' + MAANDEN[x0.getMonth()];"),
     ('tijdlijn: datum niet naast de naam', "const nm = r.querySelector('.nm'); nm.replaceWith(rij); rij.append(nm, w);", "rij.append(w); r.appendChild(rij);"),
     ('oude instelling blijft in de opslag', "const OUDE_KEUZES = ['gedaanStandaard'];", "const OUDE_KEUZES = [];"),
@@ -1517,7 +1529,7 @@ M = [
     ('gedaan meer: volgen doet altijd aan', "() => gedaanKiesVolg(!alleVolg), 'volg']", "() => gedaanKiesVolg(true), 'volg']"),
     ('opnieuw stil: toch een melding', "  const terug = metDoel([{ actie: 'weg', soort: 'item', id: nid }], bb);\n  if (stil) return terug;\n", "  const terug = metDoel([{ actie: 'weg', soort: 'item', id: nid }], bb);\n"),
     ('gedaan filters: het hokje vooraan', "sp.className = 'gedaanruimte';\n      rg.append(sp, k);", "sp.className = 'gedaanruimte';\n      rg.prepend(k); rg.append(sp);"),
-    ('gedaan: per lijst negeert de wisselknop', "gedaanPerLijst || zoekend ? gedaanPerLijstIndeling(alle", "zoekend ? gedaanPerLijstIndeling(alle"),
+    ('gedaan: per lijst negeert de wisselknop', "gedaanPerLijst ? gedaanPerLijstIndeling(alle, waar) : gedaanIndeling(", "gedaanIndeling("),
     ('gedaan: per lijst zonder lijst bovenaan', "sort((a, b) => (!a) - (!b) || normNaam", "sort((a, b) => (!b) - (!a) || normNaam"),
     ('gedaan: wisselknop niet onthouden', "gedaanPerLijst = !gedaanPerLijst; keuzeBewaren('gedaanLijst');", "gedaanPerLijst = !gedaanPerLijst;"),
     ('tekst: verboden tekens blijven', ".replace(/[\\\\/:*?\"<>|\\u0000-\\u001f]/g, ' ')", ".replace(/[\\u0000-\\u001f]/g, ' ')"),
@@ -1577,7 +1589,7 @@ M = [
     ('lijstjes: inspringen tot voorbij niveau 3', "const nieuw = Math.max(1, Math.min(LIJST_NIVEAUS, n + richting));", "const nieuw = Math.max(1, n + richting);"),
     ('lijstjes: leesstand zonder niveau', "const k = document.createElement('span'), nv = lijstNiveau(r); if (nv > 1) k.dataset.niveau = String(nv);", "const k = document.createElement('span'), nv = lijstNiveau(r);"),
     ('markeren: niets gemarkeerd', "  const z = q && q[0] !== '#' ? zoekVorm(q) : '';\n  if (!z || !rij.querySelectorAll) return rij;", "  const z = '';\n  if (!z || !rij.querySelectorAll) return rij;"),
-    ('markeren: niet in Gedaan', "const rij = markeerIn(gedaanRegelKnop(x, vandaag, kies, g.soort !== 'dag'), gedaanStand.zoekQ);", "const rij = gedaanRegelKnop(x, vandaag, kies, g.soort !== 'dag');"),
+    ('markeren: niet in Gedaan', "const rij = markeerIn(gedaanRegelKnop(x, vandaag, kies, g.soort !== 'dag', gedaanStand.metLijst), gedaanStand.zoekQ);", "const rij = gedaanRegelKnop(x, vandaag, kies, g.soort !== 'dag', gedaanStand.metLijst);"),
     ('markeren: blijft staan na leegmaken (niet in de sleutel)', "lijstNaamVan(a) : '', inVast ? 'iv' : '', st, q, vk ? 'vk' : ''].join", "lijstNaamVan(a) : '', inVast ? 'iv' : '', st, vk ? 'vk' : ''].join"),
     ('tweede: Later wisselt niet', "const TWEEDE_TIK = { nu: true, later: 'morgen', ooit: 'notities' };", "const TWEEDE_TIK = { nu: true, ooit: 'notities' };"),
     ('tweede: Ooit wisselt niet', "const TWEEDE_TIK = { nu: true, later: 'morgen', ooit: 'notities' };", "const TWEEDE_TIK = { nu: true, later: 'morgen' };"),
@@ -1690,8 +1702,11 @@ M = [
     ('=lijst: zonder zoekterm meteen open', "gedaanZoekBlok(doel, arch, d.zoek, b, !past);", "gedaanZoekBlok(doel, arch, d.zoek, b);"),
     ('=lijst: niet geel in de regels', "zoekRij(r, m, b, d.zoek, { spring: true })", "zoekRij(r, m, b, '', { spring: true })"),
     ('=lijst: ook de lijstnaam geel', "lijstenStand.zoekQ = d.zoek || '';", ""),
-    ('archief: zoeken per periode', "const zoekend = PROEF && !!zicht.z, waar", "const zoekend = false, waar", '5zGZ'),
-    ('archief: zoeken in alle mappen alleen per map', "for (const g of PROEF && b ? gedaanPerLijstIndeling(rs, modelVan(b), mapNaamVan(b)) : [{ regels: rs }]) {", "for (const g of [{ regels: rs }]) {", '5zGZ'),
+    ('archief: zoeken zonder lijst in de regel', "PROEF && zicht.z && !gedaanPerLijst ?", "false ?", '5zGZ'),
+    ('archief: zonder zoeken ook de lijst in de regel', "PROEF && zicht.z && !gedaanPerLijst ?", "PROEF && !gedaanPerLijst ?", '5zGZ'),
+    ('archief: de lijst onder de notitie', "knop.querySelector(':scope > .notitie') || knop.querySelector('.vh')", "knop.querySelector('.vh')", '5zGZ'),
+    ('zoeken op Lijsten: het Archief zonder lijst', "PROEF ? { b: b === undefined ? gekozen : b } : null", "null", '5zGZ'),
+    ('archief: zoeken in alle mappen zonder lijst', "PROEF ? { b: b || '' } : null", "null", '5zGZ'),
     ('gedaan: Alt+V op de gekozen vlag wisselt de indeling', "  if (!lijsten && o.schakel !== undefined && k.getAttribute('aria-checked') === 'true') k = document.querySelector('.gedaanalles');\n", ''),
     ('titelklap: weg als er niets in te klappen valt', "  k.hidden = !titelKlap; k.disabled = !bron;", "  k.hidden = !bron; k.disabled = !bron;"),
     ('titelklap: niet grijs zonder bron', "  k.hidden = !titelKlap; k.disabled = !bron;", "  k.hidden = !titelKlap;"),
@@ -1823,7 +1838,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4', '5zEP', '5zEQ', '5zER', '5zGN', '5zGW']  # wachten echt (een minuut; twee vensters; 3000 regels; een trage download; twee keer twee echte apps, dagenlang): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGM,5zGO,5zGP,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
+DELEN = '5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGM,5zGO,5zGP,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)

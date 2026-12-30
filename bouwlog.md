@@ -4449,3 +4449,13 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Zonder verbinding ging dat verloren als je de app sloot, en het invoervak werd leeg alsof het gelukt was. Het staat nu op een tweede plek tot het in de gegevens zit, en je ziet hoeveel er wacht (DOM 5zH5). Lukt ook dat niet, dan een melding met Kopiëren.
 - Zolang niet alles er is staat er niet meer dat er geen acties of notities zijn.
 - Fout gevonden: herstelde het ene venster de opslag, dan bleef een tweede venster leeg tot herladen.
+
+## 18nw — andere versie van een tekst (30 dec)
+
+- Typten twee apparaten in dezelfde naam, notitie of link zonder van elkaar te weten, dan gold de laatste en was de andere nergens te zien (hij bestond nog wel). Nu een oranje teken in de lijst en een balk onder het veld; een tik toont de andere tekst met geel wat er anders is, en de keuzes Onder mijn tekst zetten (alleen notitie), Deze gebruiken en Weggooien (DOM 5zH6).
+- Kiezen kan met Ongedaan maken terug: de andere versie is pas echt weg als het item dichtgaat. Daarvoor houdt een tekstwijziging hem vast (houd in de vertaler).
+- Nog niet bij mappen, lijsten en gedane items.
+
+## 18nx — zoeken in het Archief: de lijst in de regel (30 dec)
+
+- In de proef staat bij zoeken de lijst achter de datumregel, zoals op Lijsten, in plaats van een kop per map en lijst (18nu); ook in het blok Archief op Lijsten. De koppen zijn weer de periodes, en in alle mappen de map (DOM 5zGZ).

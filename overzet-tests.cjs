@@ -201,6 +201,13 @@ controle('willekeurige wijzigingen: een lezer die meeloopt geeft na elke stap he
       for (const k of new Set([...a.keys(), ...b.keys(), ...c.keys()])) { if (een(b.get(k)) !== een(c.get(k))) mis.push('zaad ' + z + ' stap ' + i + ' ' + k + ' ' + JSON.stringify(ruw)); const anders = een(a.get(k)) !== een(b.get(k)); if (anders !== u.gewijzigd.has(k) || (!anders && a.get(k) !== b.get(k))) mis.push('zaad ' + z + ' stap ' + i + ' gewijzigd ' + k + ' ' + JSON.stringify(ruw)); if (!anders) samen++; } } }
   return gelijk(mis.slice(0, 3).join('; ') + [stappen > 700, samen > 2000].join(), 'true,true');
 });
+controle('andere versies: nieuwste eerst, met sleutel; het item is alleen nieuw als er een versie bij komt, weggaat of anders is', () => {
+  const s = bouw([['itm01', 'item', { naam: 'a' }]]), T = K.Terug.terugMaak(), uit = []; let h = 9000, r = T.lees(s, null).centraal.items.get('itm01');
+  const stap = (ruw, p) => { SK.standBijwerken(s, SK.rondeVan(s, SK.handelingenLees([Object.assign({ id: 'itm01', h: ++h }, ruw)], p).hs)); const n = T.lees(s, null).centraal.items.get('itm01'); uit.push((n === r ? 'zelfde ' : 'nieuw ') + (n.versies || []).map((v) => v.veld + ':' + v.tekst + ':' + (v.sleutel === v.t + '.' + v.sleutel.split('.')[1])).join('+')); r = n; };
+  stap({ a: 'zet', v: 'notitie', w: 'een' }, 'aaaaaaa1'); stap({ a: 'zet', v: 'notitie', w: 'twee' }, 'aaaaaaa2'); stap({ a: 'zet', v: 'prio', w: '' }, 'aaaaaaa2'); stap({ a: 'zet', v: 'notitie', w: 'drie' }, 'aaaaaaa3');
+  const oudste = r.versies[1].sleutel; stap({ a: 'zet', v: 'notitie', w: 'drie', vt: [oudste, h + '.aaaaaaa3'] }, 'aaaaaaa1'); stap({ a: 'zet', v: 'notitie', w: 'twee' }, 'aaaaaaa1'); stap({ a: 'zet', v: 'notitie', w: 'drie', vt: [h + '.aaaaaaa1'] }, 'aaaaaaa1');
+  return gelijk(uit.join(' | '), 'nieuw  | nieuw notitie:een:true | zelfde notitie:een:true | nieuw notitie:twee:true+notitie:een:true | nieuw notitie:twee:true | nieuw notitie:drie:true | nieuw notitie:twee:true');
+});
 controle('de tijdzone van het toestel telt niet mee', () => {
   const b = maakWereld(ZAAD, 40), oud = process.env.TZ, uit = []; for (const tz of ['Europe/Amsterdam', 'America/Los_Angeles', 'Pacific/Auckland']) { process.env.TZ = tz; new Date().getTimezoneOffset(); uit.push(JSON.stringify(zet(b).records.map(SK.recordSchrijf))); } if (oud === undefined) delete process.env.TZ; else process.env.TZ = oud;
   return gelijk([uit[0] === uit[1], uit[1] === uit[2]].join(), 'true,true');
