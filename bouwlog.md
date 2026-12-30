@@ -4388,3 +4388,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
   bewerkscherm (het deed niets). DOM 5zGY.
 - Snelheidsnorm van 500 losse rondes van 50 naar 75 ms: de meting lag op 50 tot 57 ms, ook bij de versie die al live stond, en was daardoor wisselend rood. De app is niet trager geworden.
 - Een wisselvallige DOM-test (oude bewaarde standen, 5zEI) wacht nu tot de notitie op OneDrive staat voordat het tweede venster opent.
+
+## 18nj — het Archief in de proef, deel 2: zoeken op map en lijst (30 dec)
+
+- In het Archief zoeken `@map` en `=lijst` zoals op Lijsten, met de keuzes boven de balk (DOM 5zGZ). Lijsten en Archief gebruiken dezelfde code voor de keuzes, Tab en spatie. In de gewone app verandert niets.
