@@ -4442,3 +4442,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Het gevonden woord is nu ook geel na `@map` en `=lijst`, en in wat je opent na `@`, `=` en `/` (DOM 5zGJ).
 - `=lijst` of `@map` zonder zoekwoord toont ook het blok Archief (in de gewone app Gedaan / Archief), ingeklapt. Een lijst met alleen iets in het Archief gaf eerst Niets gevonden.
 - Zoeken in het Archief: map en lijst in de kop, zoals op Lijsten, in plaats van de periode (DOM 5zGZ).
+- De knop Herstellen heet nu Herstel dit toestel: hij raakt alleen dit apparaat, anders dan een backup terugzetten.
