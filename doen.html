@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-N62AuKoHVHG88WumerlRKS01Dtav/RjAOx7SEbHc1OY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-W9+xhmzbOZWH1ViN7DOo1Q7211vWI5KCDC/J/f40Uy0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -348,6 +348,7 @@
   .logregel{padding:10px 14px;font-size:17px;line-height:1.35;white-space:pre-line}
   .logregel .tijd{display:block;color:var(--grijs)}
   .backuprij .nm{flex:1;line-height:1.3}
+  .prulrij .prulnaam{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .backuprij .sub{display:block;font-size:17px;color:var(--grijs)}
   /* Backups per bestand: icoon, naam, aantal rechts. */
   .backupbestand{gap:12px}
@@ -1092,6 +1093,8 @@
       <div class="kaart">
         <button class="rij knoprij" id="naarBackups" type="button"><span class="label">Backups</span><span class="waarde" id="backupAantal"></span>
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        <button class="rij knoprij" id="naarPrullenbak" type="button" hidden><span class="label">Prullenbak</span><span class="waarde" id="prulAantal"></span>
+          <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
         <button class="rij knoprij" id="proefHerstel" type="button" hidden><span class="label">Herstellen</span></button>
         <div class="rij" id="proefVoorRij" hidden><span class="label">Van vóór het herstel<span class="rijstatus" id="proefVoorTijd"></span></span><button class="knop tweede" id="proefVoor" type="button">Kopiëren</button></div>
         <button class="rij knoprij" id="proefOpnieuw" type="button" hidden><span class="label">Opnieuw beginnen</span></button>
@@ -1222,6 +1225,7 @@ document.documentElement.classList.add('klaar');
    - Vertalen: de handelingen van de schermen in de vorm van de nieuwe sync (in de kern; de app gebruikt het nog niet).
    - Meelopen, het rekenwerk: vergelijken en gelijktrekken (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
+   - Prullenbak: wat weggegooid is lezen en terugzetten (in de module Lokale backup en terugzetten).
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
    geen regels langer dan 160 tekens). Zie ook ARCHITECTUUR.md. */
 /* Kleuren in het script: een spiegel van het palet in :root (zelfde namen, zonder streepjes; een kerntest vergelijkt de waarden).
@@ -6527,7 +6531,7 @@ return Object.freeze({ overzet, vergelijk, recordVelden, herhaalt: overHerhaalt 
    mappen het model anders is. Hij vergelijkt daarvoor elk record met de vorige keer; niemand hoeft te zeggen wat er wijzigde.
    Zijn er alleen items anders, dan werkt hij alleen de modellen daarvan bij; anders deelt hij alles opnieuw in. Zuiver
    rekenwerk: geen netwerk, opslag, klok of DOM. Alleen het meelopen gebruikt dit.
-   Geeft: Terug.terugMaak, Terug.linkVeld.
+   Geeft: Terug.terugMaak (lees, en voor de prullenbak weggegooid en weggegooidItem), Terug.linkVeld.
    Toestand: per lezer de vorige uitkomst.
    Tests: overzet-tests.cjs (heen en terug, willekeurige wijzigingen tegen een verse lezer, snelheid). */
 const Terug = (() => {
@@ -6557,7 +6561,7 @@ function linkVeld(r) {
 /* Een lezer (BX1). vorig: id naar { record, soort, b, plek, oud } van de vorige keer (b null: niet in beeld); modellen: bestand naar
    model. */
 function terugMaak() {
-  let vorig = new Map(), modellen = new Map();
+  let vorig = new Map(), modellen = new Map(), plek = null;
   /* Dezelfde inhoud blijft hetzelfde object: een wijziging die vastgelegd is, komt als een nieuw record met dezelfde velden terug. */
   const hergebruik = (e, o) => {
     if (!e || !e.oud || Object.keys(e.oud).length !== Object.keys(o).length) return o;
@@ -6654,10 +6658,39 @@ function terugMaak() {
   function lees(stand, laag) {
     const nu = TERUG_SK.momentopname(stand, laag), boom = TERUG_SK.boomVan(stand), zicht = (id) => TERUG_SK.boomPlaats(boom, id, laag);
     const ids = watAnders(nu), gewijzigd = ids ? bijwerken(nu, ids, zicht) : indelen(nu, zicht), mappen = new Map(modellen);
+    plek = zicht;
     mappen.delete('');
     return { centraal: modellen.get(''), mappen, gewijzigd };
   }
-  return Object.freeze({ lees });
+  /* De prullenbak, uit de laatste lezing: [{ id, weg }] van elk weggegooid item, het laatst weggegooide vooraan; alleen de kenmerken,
+     zodat het ook met duizenden vlot is. Een gedane keer die weer open ging (herhaalTerug) is niet weggegooid: de losse actie kwam er in
+     dezelfde ronde vlak voor in de plaats. Net zo andersom, als dat ongedaan gemaakt is. Alleen bij precies dat patroon staat hij er
+     niet; bij twijfel wel. */
+  const isWeg = (r) => TERUG_SK.isVolledig(r) && TERUG_SK.veldWaarde(r, 'weg') !== '';
+  const rondePlek = (x, terug) => x[0] - terug + ' ' + x[1];
+  function weggegooid() {
+    const uit = [], gemaakt = new Map(), hersteld = new Map(), w = TERUG_SK.veldWaarde;
+    for (const [id, { soort, record: r }] of vorig) {
+      if (soort !== 'item') continue;
+      gemaakt.set(rondePlek(TERUG_SK.veldSleutel(r, 'soort'), 0), r);
+      const k = TERUG_SK.veldSleutel(r, 'weg');
+      if (isWeg(r)) uit.push({ id, r, k, weg: w(r, 'weg') }); else if (k && w(r, 'van')) hersteld.set(rondePlek(k, 0), r);
+    }
+    const vervangen = ({ r, k }) => {
+      const x = (w(r, 'van') && gemaakt.get(rondePlek(k, 1))) || hersteld.get(rondePlek(k, 1));
+      return !!x && w(x, 'gemaakt') === w(r, 'gemaakt');
+    };
+    return uit.filter((x) => !vervangen(x)).sort((a, b) => b.k[0] - a.k[0] || (a.id < b.id ? -1 : 1)).map(({ id, weg }) => ({ id, weg }));
+  }
+  /* Eén daarvan in de vorm van de schermen: { b, weg, item }. b en de lijst zijn waar het terugkomt: zijn oude plek, of zonder map of lijst
+     als die er niet meer is. Null als het niet (meer) weg is. */
+  function weggegooidItem(id) {
+    const e = vorig.get(id);
+    if (!e || e.soort !== 'item' || !isWeg(e.record)) return null;
+    const p = plaats('item', id, plek);
+    return { b: p.b, weg: TERUG_SK.veldWaarde(e.record, 'weg'), item: terugRecord('item', e.record, p.plek) };
+  }
+  return Object.freeze({ lees, weggegooid, weggegooidItem });
 }
 /* Staat er in twee modellen precies hetzelfde? Een record dat niet veranderde is hetzelfde object. */
 function terugGelijk(a, b) {
@@ -9158,7 +9191,8 @@ function bronMaak(omgeving) {
     voerVeilig(hs);
     return lees();
   }
-  return Object.freeze({ open: () => open(), handelen, herstel, modellen: () => q.modellen, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
+  return Object.freeze({ open: () => open(), handelen, herstel, modellen: () => q.modellen,
+    weggegooid: () => q.lezer.weggegooid(), weggegooidItem: (id) => q.lezer.weggegooidItem(id), sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
     sync: () => (q.net ? q.net.staat() : null), verborgen: () => { if (q.net) q.net.verborgen(); },
     verbonden: () => { if (q.net) q.net.verbonden(); }, nu: () => { if (q.net) q.net.nu(); },
     aangemeld: () => { if (q.net) q.net.aangemeld(); },
@@ -9582,6 +9616,7 @@ function tekenAlles() {
   if (bewerkStand.id) actieBijwerken();
   if (gedaanStand.open) tekenLog();
   if (mapSchermStand.id && !$('keuze') && !mapStand.sleept) tekenMapScherm();
+  if (prulStand.open) prulTekenen();
   if (!deel.el) tekenTab();
 }
 function tekenTab() {
@@ -10795,7 +10830,7 @@ async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'naarBackups', 'appToken']) $(id).closest('.rij').hidden = true;
   $('meelopen').closest('.rij').hidden = true; $('btnAfmelden').parentNode.hidden = true;
-  $('proefOpnieuw').hidden = false;
+  $('proefOpnieuw').hidden = false; $('naarPrullenbak').hidden = false;
   /* Gedaan heet hier Archief; de vaste teksten van de pagina. */
   for (const e of document.querySelectorAll('[data-archief]')) {
     if (e.hasAttribute('aria-label')) e.setAttribute('aria-label', e.getAttribute('aria-label').replace('Gedaan', GEDAAN.titel));
@@ -19713,7 +19748,7 @@ function tekenInstellingen() {
   $('syncPauzeMobielVeld').hidden = !verbindingSoort(); // idem: zonder melding geldt altijd wifi
   syncAdvies();
   meeTeken();
-  archiefOpruimTal();
+  archiefOpruimTal(); prulTellen();
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
   $('openMet').querySelector('span').textContent = openMetTekst();
@@ -20288,7 +20323,7 @@ function tekenBackupDatums() {
 }
 let backupLaag = null;
 function backupSluiten() {
-  laagDicht(backupLaag); backupLaag = null;
+  laagDicht(backupLaag); backupLaag = null; prulStand.open = false;
   if (deel.el === $('backupScherm')) deelDicht();
 }
 $('naarBackups').addEventListener('click', backupsOpenen);
@@ -20327,6 +20362,96 @@ function logTijd(t) {
   return dag.getDate() + ' ' + MAANDEN[dag.getMonth()] + jaarErbij(dag.getFullYear()) + ' ' + m[2];
 }
 $('naarLogboek').addEventListener('click', logboekOpenen);
+/* == blok Prullenbak ==
+   Doet: wat weggegooid is, uit alle mappen, het laatste bovenaan (Instellingen › Gegevens; alleen in de proef). De laatste 90 dagen, en
+   met Ouder tonen de rest. Een tik laat het item lezen, met Terugzetten: terug op zijn oude plek, met Ongedaan maken.
+   Alles staat al op het apparaat; de lijst komt pas bij het openen en alleen wat in beeld is wordt een regel.
+   Geeft: prulTellen, prulTekenen, prullenbakOpenen.
+   Toestand: prulStand (open; ouder: ook ouder dan 90 dagen; max: per deel hoeveel regels; bij en sleutel: waaruit
+   en hoe het laatst getekend is).
+   Tests: DOM 5zH1 (sync); overzet-tests.cjs (wat erin hoort, en waar het terugkomt). */
+const PRUL_DAGEN = 90, prulStand = { open: false, ouder: false, max: [perKeer, perKeer], bij: null, sleutel: '' };
+/* [de laatste 90 dagen, ouder], elk als { id, weg }. */
+function prulDelen() {
+  const rij = proefBron ? proefBron.weggegooid() : [], grens = verschuif(datumTekst(new Date()), -PRUL_DAGEN, 'dag');
+  return [rij.filter((x) => x.weg.slice(0, 10) >= grens), rij.filter((x) => x.weg.slice(0, 10) < grens)];
+}
+function prulTellen() { if (PROEF) $('prulAantal').textContent = String(prulDelen()[0].length || ''); }
+function prullenbakOpenen() {
+  Object.assign(prulStand, { open: true, ouder: false, max: [perKeer, perKeer], bij: null, sleutel: '' });
+  deelOpen($('backupScherm'), '');
+  backupLaag = laagOpen(() => { backupLaag = null; sluitKeuze(); backupSluiten(); return true; });
+  prulTekenen();
+}
+function prulTekenen() {
+  const bij = proefBron && proefBron.modellen(), sleutel = JSON.stringify([datumTekst(new Date()), prulStand.ouder, prulStand.max]);
+  if (bij === prulStand.bij && sleutel === prulStand.sleutel) return; // er is niets veranderd sinds de vorige keer
+  Object.assign(prulStand, { bij, sleutel });
+  const delen = prulDelen(), doel = $('backupScherm');
+  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar Instellingen">' + PIJL_TERUG +
+    '</button><h2>Prullenbak</h2></div>';
+  doel.querySelector('.terug').addEventListener('click', () => backupSluiten());
+  if (!delen[0].length) leegRegel(doel, 'Niets weggegooid');
+  else prulDeel(doel, 'Laatste ' + PRUL_DAGEN + ' dagen', delen[0], 0);
+  if (!delen[1].length) return;
+  if (prulStand.ouder) { prulDeel(doel, 'Ouder', delen[1], 1); return; }
+  const k = document.createElement('button');
+  k.type = 'button'; k.className = 'meerb'; k.id = 'prulOuder'; k.textContent = 'Ouder tonen (' + delen[1].length + ')';
+  k.addEventListener('click', () => { prulStand.ouder = true; prulTekenen(); });
+  doel.appendChild(k);
+}
+function prulDeel(doel, titel, rij, nr) {
+  const g = document.createElement('section'), kaart = document.createElement('div'), max = prulStand.max[nr];
+  g.className = 'backupgroep'; kaart.className = 'wkaart';
+  g.append(vasteKop({ titel, naamKlasse: '', tal: rij.length }), kaart);
+  for (const { id } of rij.slice(0, max)) {
+    const x = proefBron.weggegooidItem(id), c = x.b ? centraalModel.mappen.get(x.b) : null, r = document.createElement('button');
+    r.type = 'button'; r.className = 'keuzerij backupbestand prulrij'; r.dataset.id = id;
+    r.innerHTML = '<span class="bic" aria-hidden="true">' + (c ? MAP_IC(kleurVan(c)) : MAP_GEEN()) + '</span>' +
+      '<span class="nm"><span class="prulnaam"></span><span class="sub"></span></span>';
+    r.querySelector('.prulnaam').textContent = x.item.naam;
+    r.querySelector('.sub').textContent = (c ? c.naam : 'Map?') + ' · ' + logTijd(x.weg.replace('T', ' '));
+    r.addEventListener('click', () => prulLezen(id));
+    kaart.appendChild(r);
+  }
+  if (rij.length > max) kaart.appendChild(toonMeerKnop(rij.length - max, 'prul' + nr, () => { prulStand.max[nr] += perKeer; prulTekenen(); }));
+  doel.appendChild(g);
+}
+/* Het leesvenster: de naam voluit, de notitie en de link, waar het terugkomt, de datum van toen en wanneer het wegging. */
+function prulLezen(id) {
+  const y = proefBron.weggegooidItem(id);
+  if (!y) return;
+  const x = y.item, link = veiligeLink(x.link) || '', k = document.createElement('div'), vol = document.createElement('div');
+  sluitKeuze();
+  k.id = 'keuze'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-modal', 'true'); k.setAttribute('aria-label', 'Prullenbak: ' + x.naam);
+  k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek">' + icoon('PRULLENBAK', { kleur: KLEUR.grijs }) + '</span>' +
+    '<button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
+  k.querySelector('.leesnaam').textContent = x.naam;
+  tekstKnopBij(k, x.naam, x.notitie, (x.op || y.weg).slice(0, 10));
+  vol.className = 'notitievol';
+  if (x.notitie || link) nregelNotitie(vol, { notitie: x.notitie, link });
+  const m = y.b ? modelVan(y.b) : null, l = x.lijst && m ? m.lijsten.get(x.lijst) : null, c = y.b ? centraalModel.mappen.get(y.b) : null;
+  if (c) plekRegel(vol, c, l ? l.naam : ''); else nregel(vol, MAP_GEEN(17), 'Map?', 'grijs');
+  if (x.datum) nregel(vol, KALENDER, periodeTekst(x.datum, datumTekst(new Date()), true), 'grijs');
+  const keer = x.herhaal || x.herhaalde;
+  if (keer) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(x.datum, keer, 0), 'grijs');
+  if (isGedaan(x)) nregel(vol, GEDAAN_VOL, 'gedaan ' + logTijd(x.klaar.replace('T', ' ')), 'grijs');
+  nregel(vol, icoon('PRULLENBAK', { kleur: KLEUR.grijs, maat: 17 }), 'weggegooid ' + logTijd(y.weg.replace('T', ' ')), 'grijs');
+  const onder = document.createElement('div'); onder.className = 'bewerkknoppen prulonder';
+  onder.innerHTML = '<button class="knop" id="prulTerug" type="button">Terugzetten</button>';
+  onder.firstChild.addEventListener('click', () => { sluitKeuze(); prulTerugzetten(id); });
+  k.querySelector('.paneel').append(vol, onder);
+  leesPaneelAf(k);
+}
+/* Terug zoals het was. Kwam het intussen al terug (een ander apparaat), dan is er niets te doen. */
+function prulTerugzetten(id) {
+  const y = proefBron.weggegooidItem(id);
+  if (!y) { prulTekenen(); return; }
+  handelen(metDoel([{ actie: 'terug', soort: 'item', id, record: recordNaarJson('item', y.item) }], y.b));
+  ongedaanMelding([{ vet: y.item.naam }, ' teruggezet.'], metDoel([{ actie: 'weg', soort: 'item', id }], y.b));
+}
+$('naarPrullenbak').addEventListener('click', prullenbakOpenen);
+/* == einde Prullenbak == */
 
 function bestandInhoud(appMap, itemId) { return OPSLAG.inhoud(appMap, itemId); }
 

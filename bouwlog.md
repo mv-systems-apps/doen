@@ -4392,3 +4392,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18nj — het Archief in de proef, deel 2: zoeken op map en lijst (30 dec)
 
 - In het Archief zoeken `@map` en `=lijst` zoals op Lijsten, met de keuzes boven de balk (DOM 5zGZ). Lijsten en Archief gebruiken dezelfde code voor de keuzes, Tab en spatie. In de gewone app verandert niets.
+
+## 18nk — de prullenbak in de proef (30 dec)
+
+- Instellingen › Gegevens › Prullenbak: wat weggegooid is uit alle mappen, de laatste 90 dagen en met Ouder tonen de rest; een tik leest, Terugzetten zet het op zijn oude plek, met Ongedaan maken (DOM 5zH1, overzet-tests).
+- De lijst komt uit de gegevens op het apparaat, pas bij het openen: 5 tot 15 ms bij 5000 items waarvan 2500 weg. In de gewone app verandert niets.
