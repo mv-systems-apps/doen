@@ -388,10 +388,11 @@ function metProef(od, map = 'proef') {
   return { nep, neps, mee, stand, venster, verschil };
 }
 /* Eén willekeurige tik, met de functies die de schermen gebruiken. o: { r, kies, tot, nr }: het toeval, wachten tot iets waar is, en een volgnummer voor de
-   namen. Geeft { wat, ok, heeft, n }; heeft: er was een open item (window.__q). */
+   namen; met proef ook wat alleen daar kan: uit het Archief en uit de prullenbak. Geeft { wat, ok, heeft, n, id, terug }; heeft: er was een open item
+   (window.__q); id: het item uit Archief of prullenbak; terug: het is teruggezet en dat is niet ongedaan gemaakt. */
 async function willekeurigeTik(w, d, o) {
   const { r, kies, tot } = o;
-  const e = (c) => w.eval(c), n = o.nr(), wat = kies(['nieuw', 'nieuw', 'af', 'af', 'af', 'open', 'naam', 'vink', 'prio', 'weg', 'wegterug', 'mee', 'map', 'mapwegterug', 'kies', 'lijst']); let ok = true;
+  const e = (c) => w.eval(c), n = o.nr(), wat = kies(['nieuw', 'nieuw', 'af', 'af', 'af', 'open', 'naam', 'vink', 'prio', 'weg', 'wegterug', 'mee', 'map', 'mapwegterug', 'kies', 'lijst'].concat(o.proef ? ['archief', 'archief', 'archiefweg', 'prul', 'prul', 'prul'] : [])); let ok = true, id = '', terug = false;
   e(`window.__r = [${Array.from({ length: 4 }, r).join()}]; window.__kies = (l, i) => l[Math.floor(__r[i || 0] * l.length)]; window.__alle = () => { const u = []; for (const b of ['', gekozen]) { const m = modelVan(b); if (m) for (const x of m.items.values()) u.push({ b, x }); } return u; }; window.__open = __alle().filter((q) => !isGedaan(q.x)); window.__q = __kies(__open, 1);`);
   const zet = (veld, nieuw) => e(`handelen([{ actie: 'zet', soort: 'item', b: __q.b, id: __q.x.id, veld: '${veld}', oud: __q.x.${veld} || '', nieuw: ${nieuw} }])`), heeft = e('!!__q');
   if (wat === 'nieuw') e(`handelen([{ actie: 'nieuw', soort: 'item', b: __kies(['', gekozen], 0), id: nieuweId(), velden: { naam: 'item ${n}'${r() < 0.4 ? ", datum: datumTekst(new Date()), herhaal: 'week'" : ''} } }])`);
@@ -399,13 +400,23 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'kies') e(`kiesMap(__kies(['', ...centraalModel.mappen.keys()], 0))`);
   else if (wat === 'map') e(`centraalModel.mappen.size < 4 && handelen([{ actie: 'nieuw', soort: 'map', b: '', id: nieuweId(), velden: { naam: 'map ${n}' } }])`);
   else if (wat === 'open') ok = e(`(() => { const q = __kies(__alle().filter((y) => isGedaan(y.x)), 2); if (!q) return false; actieHeropenen(Object.assign({}, q.x, { b: q.b }), true); return true; })()`);
+  else if (wat === 'archief' || wat === 'archiefweg') {
+    /* Een gedaan item: in het leesvenster Terugzetten (soms nog eens: toch niet), of weggooien. */
+    id = e(`(() => { window.__g = __kies(__alle().filter((y) => isGedaan(y.x)), 2); return __g ? __g.x.id : ''; })()`); if (!id) return { wat, ok: false, heeft, n };
+    if (wat === 'archiefweg') e(`gedaanWeg(__g.x.id, 'item', __g.b)`);
+    else { e(`gedaanLezen(__g.x.id, 'item', __g.b)`); const knop = d.querySelector('#keuze .lsterug'); knop.click(); terug = true; if (r() < 0.3) { if (r() < 0.5) await rust(800); knop.click(); terug = false; } e('sluitKeuze()'); }
+  } else if (wat === 'prul') {
+    /* Een regel uit de prullenbak: lezen, Terugzetten, en soms Ongedaan maken. */
+    e(`toonScherm('instellingen'); prullenbakOpenen()`); await stil(20); const rij = kies([...d.querySelectorAll('#backupScherm .prulrij')]); if (rij) { id = rij.dataset.id; rij.click(); await stil(20); const knop = d.getElementById('prulTerug'); if (knop) { knop.click(); terug = true; await stil(20); if (r() < 0.25) { const m = [...d.querySelectorAll('#meldingen > *')].reverse().find((q) => / teruggezet/.test(q.textContent)), b = m && [...m.querySelectorAll('button')].find((q) => /Ongedaan/.test(q.textContent)); if (b) { b.click(); terug = false; } } } }
+    e(`backupSluiten(); toonScherm('doen')`); ok = !!id;
+  }
   else if (!heeft) ok = false;
   else if (wat === 'af') { e(`actieAfvinken(Object.assign({}, __q.x, { b: __q.b }), false); for (const v of Array.from(lijstenStand.vertrekt.values())) v.verstuur();`); }
   else if (wat === 'naam') zet('naam', `'naam ${n}'`); else if (wat === 'prio') zet('prio', `__q.x.prio ? '' : 'hoog'`); else if (wat === 'vink') zet('notitie', `(__q.x.notitie || '[ ] een').replace(/^\\[( |x)\\]/, (_, c) => (c === 'x' ? '[ ]' : '[x]'))`);
   else if (wat === 'weg' || wat === 'wegterug') { e(`window.__rec = recordNaarJson('item', __q.x); handelen([{ actie: 'weg', soort: 'item', b: __q.b, id: __q.x.id }])`); if (wat === 'wegterug') { if (r() < 0.5) { await rust(1500); } e(`handelen([{ actie: 'terug', soort: 'item', b: __q.b, id: __q.x.id, record: __rec }])`); } }
   else if (wat === 'mee') ok = e(`(() => { const doel = __kies(['', ...centraalModel.mappen.keys()].filter((b) => b !== __q.b && modelVan(b)), 3); if (doel === undefined) return false; const rec = recordNaarJson('item', __q.x), paar = willekeurig(8); delete rec.lijst; delete rec.ontv; handelen([{ actie: 'ontvang', soort: 'item', b: doel, id: __q.x.id, record: rec, paar }, { actie: 'vertrek', soort: 'item', b: __q.b, id: __q.x.id, paar }]); return true; })()`);
   else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return { wat, ok: false, heeft, n }; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
-  return { wat, ok, heeft, n };
+  return { wat, ok, heeft, n, id, terug };
 }
 module.exports = { willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

@@ -4408,3 +4408,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gevraagd voor het Archief en Lijsten: staat er iets open, dan klapt de knop alles in; pas als alles dicht is klapt hij uit. Het is één gedeelde knop, dus ook in Mappen, Instellingen en Welke lijst?
 - Hersteld in Gedaan en Archief: met de vlag, herhaal of een zoekterm deden de koppen niets en was er geen knop. Ze klappen nu gewoon; iets anders zoeken begint weer met alles open, en na het zoeken staan de koppen zoals ze
   stonden. De knop in de titelbalk staat uit als er niets te klappen is.
+
+## 18nn — het Archief in de proef, deel 4: de grote controle (30 dec)
+
+- De grote controle (DOM 5zGW) gebruikt nu ook het Archief en de prullenbak. Hersteld wat hij vond: de prullenbak rekende met de stand van de laatste lezing, dus openen ging mis als de sync er net iets in gezet had (overzet-tests).

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Xpm9ZHJScOv+HGrrSb9txvHWcAqK4EqQ3/9XmqFWeNk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MogQEp7WD1GuKm4LaqvdDeWzs/xQt3hBk4J9JHZjqMo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -6561,7 +6561,7 @@ function linkVeld(r) {
 /* Een lezer (BX1). vorig: id naar { record, soort, b, plek, oud } van de vorige keer (b null: niet in beeld); modellen: bestand naar
    model. */
 function terugMaak() {
-  let vorig = new Map(), modellen = new Map(), plek = null;
+  let vorig = new Map(), modellen = new Map();
   /* Dezelfde inhoud blijft hetzelfde object: een wijziging die vastgelegd is, komt als een nieuw record met dezelfde velden terug. */
   const hergebruik = (e, o) => {
     if (!e || !e.oud || Object.keys(e.oud).length !== Object.keys(o).length) return o;
@@ -6658,7 +6658,6 @@ function terugMaak() {
   function lees(stand, laag) {
     const nu = TERUG_SK.momentopname(stand, laag), boom = TERUG_SK.boomVan(stand), zicht = (id) => TERUG_SK.boomPlaats(boom, id, laag);
     const ids = watAnders(nu), gewijzigd = ids ? bijwerken(nu, ids, zicht) : indelen(nu, zicht), mappen = new Map(modellen);
-    plek = zicht;
     mappen.delete('');
     return { centraal: modellen.get(''), mappen, gewijzigd };
   }
@@ -6683,11 +6682,12 @@ function terugMaak() {
     return uit.filter((x) => !vervangen(x)).sort((a, b) => b.k[0] - a.k[0] || (a.id < b.id ? -1 : 1)).map(({ id, weg }) => ({ id, weg }));
   }
   /* Eén daarvan in de vorm van de schermen: { b, weg, item }. b en de lijst zijn waar het terugkomt: zijn oude plek, of zonder map of lijst
-     als die er niet meer is. Null als het niet (meer) weg is. */
-  function weggegooidItem(id) {
+     als die er niet meer is. stand en laag zoals ze nu zijn: het verkeer kan er sinds de laatste lezing iets in gezet hebben. Null als het
+     niet (meer) weg is. */
+  function weggegooidItem(id, stand, laag) {
     const e = vorig.get(id);
     if (!e || e.soort !== 'item' || !isWeg(e.record)) return null;
-    const p = plaats('item', id, plek);
+    const boom = TERUG_SK.boomVan(stand), p = plaats('item', id, (x) => TERUG_SK.boomPlaats(boom, x, laag));
     return { b: p.b, weg: TERUG_SK.veldWaarde(e.record, 'weg'), item: terugRecord('item', e.record, p.plek) };
   }
   return Object.freeze({ lees, weggegooid, weggegooidItem });
@@ -9192,7 +9192,7 @@ function bronMaak(omgeving) {
     return lees();
   }
   return Object.freeze({ open: () => open(), handelen, herstel, modellen: () => q.modellen,
-    weggegooid: () => q.lezer.weggegooid(), weggegooidItem: (id) => q.lezer.weggegooidItem(id), sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
+    weggegooid: () => q.lezer.weggegooid(), weggegooidItem: (id) => { const b = beeld(); return q.lezer.weggegooidItem(id, b.stand, b.laag); }, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
     sync: () => (q.net ? q.net.staat() : null), verborgen: () => { if (q.net) q.net.verborgen(); },
     verbonden: () => { if (q.net) q.net.verbonden(); }, nu: () => { if (q.net) q.net.nu(); },
     aangemeld: () => { if (q.net) q.net.aangemeld(); },
