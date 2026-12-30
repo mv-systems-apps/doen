@@ -4402,3 +4402,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Gemeld: met Nu gekozen en `:` in het zoekvak bleef Nu meetellen; op zondag gaf dat niets. Nu bepaalt het teken de dag, zonder gekozen filter; de knop die oplicht telt wat je ziet, en de knoppen doen niets tot het vak
   leeg is. Dan staat het filter er weer. Ook in de gewone app (DOM 5zG6).
+
+## 18nm — de knop voor alles in- of uitklappen (30 dec)
+
+- Gevraagd voor het Archief en Lijsten: staat er iets open, dan klapt de knop alles in; pas als alles dicht is klapt hij uit. Het is één gedeelde knop, dus ook in Mappen, Instellingen en Welke lijst?
+- Hersteld in Gedaan en Archief: met de vlag, herhaal of een zoekterm deden de koppen niets en was er geen knop. Ze klappen nu gewoon; iets anders zoeken begint weer met alles open, en na het zoeken staan de koppen zoals ze
+  stonden. De knop in de titelbalk staat uit als er niets te klappen is.

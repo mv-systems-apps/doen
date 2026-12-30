@@ -62,6 +62,7 @@ GROOT = """async () => {
   uit['regels'] = window.__doen.model.archief.size;
   m('groot archief: Gedaan openen', () => { gedaanOpenen('archief'); lay(); }, () => { gedaanSluiten(); lay(); });
   m('groot archief: tekenen zonder verandering', () => { tekenLog(); tekenLog(); tekenLog(); tekenLog(); tekenLog(); }); // vijf keer: elke toets en elke sync roept het aan
+  document.querySelector('#scherm-gedaan .alleskl').click(); lay(); // eerst alles dicht: de knop klapt pas open als er niets open staat
   m('groot archief: alles openklappen', () => { document.querySelector('#scherm-gedaan .alleskl').click(); lay(); }, () => { document.querySelector('#scherm-gedaan .alleskl').click(); lay(); });
   uit['maandkoppen'] = document.querySelectorAll('#scherm-gedaan .maandkop').length;
   const z = document.getElementById('gedaanZoek'), typ = (t) => { z.value = t; z.dispatchEvent(new Event('input')); lay(); };

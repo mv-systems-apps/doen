@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-krxwPHnEXb/TUgac+OZbP9/u/iXYFynQaF4acuV5NUk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Xpm9ZHJScOv+HGrrSb9txvHWcAqK4EqQ3/9XmqFWeNk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -12735,7 +12735,7 @@ function keuzeLijst(opt) {
     const b = [...opties.querySelectorAll('.optie')].find((x) => x.dataset.id === id); if (b) b.focus({ preventScroll: true });
   };
   const klapbaar = opt.secties.map((s, i) => (s.titel && s.opties.length && !s.vast ? i : -1)).filter((i) => i >= 0), boven = klapbaar[0];
-  const allesKnop = () => allesKlapKnopMaken(() => klapbaar.every((i) => open[i]), (o) => { for (const i of klapbaar) open[i] = o; teken(); });
+  const allesKnop = () => allesKlapKnopMaken(() => klapbaar.some((i) => open[i]), (o) => { for (const i of klapbaar) open[i] = o; teken(); });
   const teken = () => {
     opties.innerHTML = '';
     opt.secties.forEach((s, i) => {
@@ -12909,28 +12909,28 @@ function ongedaanMelding(tekst, terug, voorvoegsel, blijf) {
 function kopKnoppen(sleutels) { const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(allesKlapKnop(sleutels)); return w; }
 /* Alles klappen: alles open, ook de lijsten in Overig (die blijven onderaan), of alles dicht. */
 function allesKlapKnop(sleutels) {
-  return allesKlapKnopMaken(() => sleutels.every((x) => !blokDicht(x)),
+  return allesKlapKnopMaken(() => sleutels.some((x) => !blokDicht(x)),
     (open) => { for (const x of sleutels) blokZet(x, !open); keuzeBewaren('doenDicht'); tekenLijsten(); }, 'allesKlappen');
 }
-/* De knop "alles in- of uitklappen", op één plek (Lijsten, Instellingen, keuzelijsten): allesOpen() zegt of alles open
-   staat, zet(open) klapt alles open of dicht. Staat alles open, dan dicht; anders open. bijwerken(): icoon en label
+/* De knop "alles in- of uitklappen", op één plek (Lijsten, Mappen, Archief, Instellingen, keuzelijsten): ietsOpen() zegt
+   of er iets open staat, zet(open) klapt alles open of dicht. Staat er iets open, dan dicht; anders open. bijwerken(): icoon en label
    opnieuw (als de knop blijft staan, zoals in Instellingen). */
 /* Alles in- of uitklappen op de bovenste inklapkop van Mappen en het mapscherm, zoals op Lijsten. Elk
    inklapbaar blok meldt zich met neem(sleutel); het eerste krijgt de knop. Na het tekenen klaar(): met minder dan twee
    blokken is er geen knop (het pijltje doet dan hetzelfde). */
 function allesKlapStand(isOpen, zetOpen, teken) {
   const st = { sl: [], vrij: true };
-  st.knop = allesKlapKnopMaken(() => st.sl.every(isOpen), (o) => { for (const k of st.sl) zetOpen(k, o); teken(); });
+  st.knop = allesKlapKnopMaken(() => st.sl.some(isOpen), (o) => { for (const k of st.sl) zetOpen(k, o); teken(); });
   st.neem = (k) => { st.sl.push(k); if (!st.vrij) return null; st.vrij = false; return st.knop; };
   st.klaar = () => { if (st.sl.length < 2) st.knop.remove(); else st.knop.bijwerken(); };
   return st;
 }
 /* Twee knoppen in één kop (volgorde en alles klappen): samen in een rijtje, alles klappen direct links van het pijltje. */
 function kopKnopSamen(a, b) { if (!a || !b) return a || b || null; const w = document.createElement('span'); w.className = 'kopknoppen'; w.append(a, b); return w; }
-function allesKlapKnopMaken(allesOpen, zet, id) {
+function allesKlapKnopMaken(ietsOpen, zet, id) {
   const k = document.createElement('button'); k.type = 'button'; k.className = 'icoonknop klein alleskl'; if (id) k.id = id;
-  k.bijwerken = () => { const a = allesOpen(); k.setAttribute('aria-label', a ? 'Alles dichtklappen' : 'Alles openklappen'); k.innerHTML = a ? KLAP_IN : KLAP_UIT; kopKlapLater(); }; // ook de knop in de titelbalk
-  k.addEventListener('click', () => zet(!allesOpen()));
+  k.bijwerken = () => { const a = ietsOpen(); k.setAttribute('aria-label', a ? 'Alles dichtklappen' : 'Alles openklappen'); k.innerHTML = a ? KLAP_IN : KLAP_UIT; kopKlapLater(); }; // ook de knop in de titelbalk
+  k.addEventListener('click', () => zet(!ietsOpen()));
   k.bijwerken();
   return k;
 }
@@ -13575,9 +13575,10 @@ function gedaanRegel(id, bron, b) {
   }
   const v = verzameling(m, 'archief'); return (v && v.get(id)) || null;
 }
-/* filter: alles, volg of herhaal; anders: de koppen die je zelf open- of dichtklapte; meer: per kop hoeveel regels;
+/* filter: alles, volg of herhaal; anders: de koppen die je zelf open- of dichtklapte; dicht: hetzelfde zolang
+   alles vanzelf open staat (zoeken, de vlag, herhaal), voor wat er dan gezocht wordt (dichtBij); meer: per kop hoeveel regels;
    tal: de aantallen bij de filters; sleutel: waarmee het laatst getekend is. */
-const gedaanStand = { open: false, z: '', zoekQ: '', vakjes: false, licht: '', filter: 'alles', alles: false, filters: null, anders: new Set(), kies: null, kiesB: '', kiesLaatst: '', zicht: [], meer: new Map(), groepen: new Map(), tal: null, sleutel: '' };
+const gedaanStand = { open: false, z: '', zoekQ: '', vakjes: false, licht: '', filter: 'alles', alles: false, filters: null, anders: new Set(), dicht: new Set(), dichtBij: '', kies: null, kiesB: '', kiesLaatst: '', zicht: [], meer: new Map(), groepen: new Map(), tal: null, sleutel: '' };
 /* De filters van Gedaan, zoals op Lijsten: alles (het doosje), alleen gevolgd (de vlag) of alleen herhalend, elk met
    het aantal; één tegelijk. De tijd zit in de koppen (gedaanIndeling), niet in een filter. */
 const GEDAAN_FILTERS = [
@@ -13689,9 +13690,11 @@ function tekenLog(regels) {
   if (!lijstEl) return;
   const zicht = gedaanZoekStand();
   const m = huidigModel(), st = gedaanStand, gegevens = [gekozen, afgeleidTeller, acties.length + notities.length, m && m.archief ? m.archief.size : 0, lijstenStand.vertrekt.size];
-  const sleutel = [st.kies ? 'kies' : '', gedaanStand.z, zicht.teken, datumTekst(new Date()), st.filter, gedaanPerLijst ? 'lijst' : '', [...st.anders].join(), [...st.meer].join(), zicht.alle ? 'alle:' + alleZoek.max + ':' + [...centraalModel.mappen.keys()].filter((b) => !!modelVan(b)).length : ''].concat(gegevens).join('\u0001');
+  /* Zoek je iets anders, dan staat alles eerst weer open. */
+  { const bij = [st.z, zicht.teken, st.filter].join('\u0001'); if (bij !== st.dichtBij) { st.dichtBij = bij; st.dicht = new Set(); } }
+  const sleutel = [st.kies ? 'kies' : '', gedaanStand.z, zicht.teken, datumTekst(new Date()), st.filter, gedaanPerLijst ? 'lijst' : '', [...st.anders].join(), [...st.dicht].join(), [...st.meer].join(), zicht.alle ? 'alle:' + alleZoek.max + ':' + [...centraalModel.mappen.keys()].filter((b) => !!modelVan(b)).length : ''].concat(gegevens).join('\u0001');
   if (sleutel === gedaanStand.sleutel && !regels) return;
-  gedaanStand.sleutel = sleutel;
+  gedaanStand.sleutel = sleutel; kopKlapLater(); // ook zonder alles-klapknop: dan staat die in de titelbalk uit
   if (zicht.alle) { tekenGedaanAlle(lijstEl, zicht); return; }
   const plek = zicht.plek, rs = plek ? archiefPlekRegels(plek) : regels || gedaanRegels();
   gedaanFiltersBij(rs, zicht);
@@ -13729,15 +13732,15 @@ function gedaanPerLijstIndeling(alle, m) {
   return [...per.keys()].sort((a, b) => (!a) - (!b) || normNaam(naam(a)).localeCompare(normNaam(naam(b)), 'nl'))
     .map((l) => ({ soort: 'lijst', sleutel: 'lijst:' + (l || '-'), titel: naam(l), regels: per.get(l) }));
 }
-/* De koppen en regels. Vanzelf open: vandaag en gisteren (en Per lijst alle lijsten); de rest dicht. Zelf klappen onthoudt gedaanStand.anders. Per open kop hooguit "per keer" regels. */
+/* De koppen en regels. Vanzelf open: vandaag en gisteren (en Per lijst alle lijsten); de rest dicht; met een zoekterm of filter alles. Zelf klappen onthoudt gedaanStand.anders (of dicht). Per open kop hooguit "per keer" regels. */
 function gedaanGroepenTekenen(groepen, allesOpen) {
-  const vandaag = datumTekst(new Date()), gisteren = verschuif(vandaag, -1, 'dag'), an = gedaanStand.anders, kies = !!gedaanStand.kies;
+  const vandaag = datumTekst(new Date()), gisteren = verschuif(vandaag, -1, 'dag'), an = allesOpen ? gedaanStand.dicht : gedaanStand.anders, kies = !!gedaanStand.kies;
   const vanzelf = (g) => allesOpen || g.soort === 'lijst' || (g.soort === 'dag' && (g.sleutel === vandaag || g.sleutel === gisteren));
-  const open = (g) => allesOpen || vanzelf(g) !== an.has(g.sleutel);
+  const open = (g) => vanzelf(g) !== an.has(g.sleutel);
   const klap = (g) => { if (an.has(g.sleutel)) an.delete(g.sleutel); else an.add(g.sleutel); tekenLog(); };
   const alleGroepen = groepen.flatMap((g) => [g, ...(g.kinderen || [])]);
   const zetAlles = (o) => { for (const g of alleGroepen) { if (vanzelf(g) !== o) an.add(g.sleutel); else an.delete(g.sleutel); } tekenLog(); };
-  const allesKnop = !allesOpen && alleGroepen.length > 1 ? allesKlapKnopMaken(() => alleGroepen.every(open), zetAlles) : null;
+  const allesKnop = alleGroepen.length > 1 ? allesKlapKnopMaken(() => groepen.some(open), zetAlles) : null; // een open maand in een dicht jaar zie je niet
   const frag = document.createDocumentFragment();
   const teken = (g, plek, eerste) => {
     gedaanStand.groepen.set(g.sleutel, g.regels);
@@ -19632,7 +19635,7 @@ function instKlapKlaarzetten() {
     kop.classList.add('klapbaar'); kop.appendChild(klapPijl('klappijl', b.querySelector('h2').textContent, false));
     kop.addEventListener('click', (e) => { if (e.target.closest('#instAllesKlappen')) return; const k = b.dataset.klap; if (instOpen.has(k)) instOpen.delete(k); else instOpen.add(k); keuzeBewaren('instOpen'); instKlappen(); });
   }
-  const ak = allesKlapKnopMaken(() => instBlokken().every((b) => instOpen.has(b.dataset.klap)),
+  const ak = allesKlapKnopMaken(() => instBlokken().some((b) => instOpen.has(b.dataset.klap)),
     (open) => { instOpen = new Set(open ? instBlokken().map((b) => b.dataset.klap) : []); keuzeBewaren('instOpen'); instKlappen(); }, 'instAllesKlappen');
   document.querySelector('#scherm-instellingen .blok[data-klap="sync"] > .kopbalk > h2').after(ak);
 }

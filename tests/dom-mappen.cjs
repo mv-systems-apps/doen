@@ -1133,8 +1133,8 @@ module.exports = async () => {
     const sm = d.getElementById('scherm-mappen'), ak = (el) => [...el.querySelectorAll('.alleskl')];
     const koppen = (el) => [...el.querySelectorAll('.kopbalk')].filter((k) => k.querySelector('[aria-expanded]') || k.hasAttribute('aria-expanded'));
     const open = (el) => koppen(el).map((k) => ((k.querySelector('[aria-expanded]') || k).getAttribute('aria-expanded') === 'true' ? '1' : '0')).join('');
-    controle('Mappen: één knop alles klappen, op de bovenste inklapkop, direct vóór het pijltje (na de volgordeknop); Overig is dicht, dus "Alles openklappen"', ak(sm).length === 1 && koppen(sm)[0].contains(ak(sm)[0]) && koppen(sm).length >= 2 && open(sm).slice(-1) === '0' && ak(sm)[0].getAttribute('aria-label') === 'Alles openklappen' && (!koppen(sm)[0].querySelector('.volgorde') || koppen(sm)[0].querySelector('.volgorde').nextElementSibling === ak(sm)[0]), ak(sm).length + ' ' + open(sm));
-    ak(sm)[0].click(); await stil(80);
+    controle('Mappen: één knop alles klappen, op de bovenste inklapkop, direct vóór het pijltje (na de volgordeknop); er staat iets open, dus "Alles dichtklappen"', ak(sm).length === 1 && koppen(sm)[0].contains(ak(sm)[0]) && koppen(sm).length >= 2 && open(sm).slice(-1) === '0' && ak(sm)[0].getAttribute('aria-label') === 'Alles dichtklappen' && (!koppen(sm)[0].querySelector('.volgorde') || koppen(sm)[0].querySelector('.volgorde').nextElementSibling === ak(sm)[0]), ak(sm).length + ' ' + open(sm));
+    ak(sm)[0].click(); await stil(80); controle('één tik: alles dicht', open(sm).indexOf('1') === -1, open(sm)); ak(sm)[0].click(); await stil(80);
     controle('een tik: alle blokken open, de knop wordt "Alles dichtklappen"', open(sm).indexOf('0') === -1 && ak(sm)[0].getAttribute('aria-label') === 'Alles dichtklappen', open(sm));
     ak(sm)[0].click(); await stil(80);
     controle('nog een tik: alle blokken dicht', open(sm).indexOf('1') === -1 && ak(sm).length === 1, open(sm));
@@ -1149,8 +1149,8 @@ module.exports = async () => {
     w.eval("opzijWisselen('lijst', '" + nu + "', 'lk002')"); await stil(60);
     w.eval("mapOpenen('" + nu + "')"); await stil(120);
     const ms = d.getElementById('mapScherm'), los = () => d.getElementById('mapLos');
-    controle('mapscherm: de knop op de bovenste kop (Zonder lijst), één keer; Zonder lijst en Overig dicht', ak(ms).length === 1 && !!los() && los().contains(ak(ms)[0]) && !los().querySelector('.actierij, .maprij') && ak(ms)[0].getAttribute('aria-label') === 'Alles openklappen' && los().querySelector('.tal').textContent === '1', ak(ms).length + ' ' + open(ms));
-    ak(ms)[0].click(); await stil(100);
+    controle('mapscherm: de knop op de bovenste kop (Zonder lijst), één keer; Zonder lijst en Overig dicht', ak(ms).length === 1 && !!los() && los().contains(ak(ms)[0]) && !los().querySelector('.actierij, .maprij') && ak(ms)[0].getAttribute('aria-label') === 'Alles dichtklappen' && los().querySelector('.tal').textContent === '1', ak(ms).length + ' ' + open(ms));
+    ak(ms)[0].click(); await stil(100); ak(ms)[0].click(); await stil(100);
     controle('een tik: alles open, ook Zonder lijst (het losse item staat er) en Overig', w.eval('mapSchermStand.losOpen') === true && /Los ding/.test(los().textContent) && open(ms).indexOf('0') === -1 && /Zolder/.test(ms.textContent), open(ms));
     ak(ms)[0].click(); await stil(100);
     controle('nog een tik: alles dicht', w.eval('mapSchermStand.losOpen') === false && open(ms).indexOf('1') === -1 && !/Los ding/.test(los().textContent), open(ms));

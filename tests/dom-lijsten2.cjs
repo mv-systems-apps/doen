@@ -357,8 +357,8 @@ module.exports = async () => {
     const koppen = () => [...d.querySelectorAll('#keuze .uitklapper')].map((k) => k.querySelector('span').textContent + ':' + ((k.querySelector('[aria-expanded]') || k).getAttribute('aria-expanded'))).join();
     const fav = [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.includes('Tuin'));
     const ak = () => d.querySelector('#keuze .uitklapper .alleskl');
-    controle('Favorieten: Tuin zonder ster; alles klappen in de bovenste kop (Favorieten)', !!fav && !fav.querySelector('.blokmerk') && !!ak() && ak().closest('.uitklapper').querySelector('span').textContent === 'Favorieten' && ak().getAttribute('aria-label') === 'Alles openklappen', koppen());
-    ak().click(); await stil(30);
+    controle('Favorieten: Tuin zonder ster; alles klappen in de bovenste kop (Favorieten)', !!fav && !fav.querySelector('.blokmerk') && !!ak() && ak().closest('.uitklapper').querySelector('span').textContent === 'Favorieten' && ak().getAttribute('aria-label') === 'Alles dichtklappen', koppen());
+    ak().click(); await stil(30); controle('Welke lijst?: één tik klapt alles dicht', koppen() === 'Favorieten:false,Lijsten:false,Overig:false', koppen()); ak().click(); await stil(30);
     const k1 = koppen(), l1 = ak().getAttribute('aria-label');
     ak().click(); await stil(30);
     const k2 = koppen();

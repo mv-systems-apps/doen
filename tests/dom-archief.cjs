@@ -687,7 +687,9 @@ module.exports = async () => {
     controle('vooraf: Alles, alleen vandaag open (vandaag, vorige week, november, oktober)', filter() === 'alles' && open() === '1000', filter() + ' ' + open());
     vb().click(); await stil(100);
     controle('vlag: alleen wat je volgt, alles open, de vlag gevuld (een filter zoals op Lijsten) met het aantal', filter() === 'volg' && vb().classList.contains('aan') && !!vb().style.background && vb().querySelector('.n').textContent === '3' && open() === '111' && namen() === 'Vandaag af,Lang geleden af,Nog langer geleden af', filter() + ' ' + open() + ' ' + namen());
-    controle('met de vlag geen knop alles klappen (alles staat open)', !d.querySelector('#scherm-gedaan .alleskl'));
+    { const knop = () => d.querySelector('#scherm-gedaan .alleskl'), kop = (i) => d.querySelectorAll('#scherm-gedaan .gedaanlijst section')[i].querySelector('.kopbalk');
+      controle('ook met de vlag een knop alles klappen', !!knop() && knop().getAttribute('aria-label') === 'Alles dichtklappen'); kop(1).click(); await stil(60); controle('een tik op een kop klapt alleen die dicht', open() === '101', open()); kop(1).click(); await stil(60);
+      knop().click(); await stil(60); controle('alles dicht met de vlag', open() === '000', open()); vb().click(); await stil(60); vb().click(); await stil(60); knop().click(); await stil(60); controle('en weer open', open() === '111', open()); }
     vb().click(); await stil(100);
     controle('nog een tik op de vlag: het filter blijft, de indeling wisselt naar per lijst (19 dec)', filter() === 'volg' && !!d.querySelector('#scherm-gedaan .gedaanlijstkop'), filter());
     vb().click(); await stil(100);
@@ -784,15 +786,21 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'ie003', velden: { naam: 'Eerder af', klaar: dagTerug(3), volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'ie004', velden: { naam: 'Vorig jaar af', klaar: dagTerug(400) } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(120);
     const groepen = () => [...d.querySelectorAll('#scherm-gedaan .gedaanlijst section')], open = () => groepen().map((g) => (g.querySelector(':scope > .lijst, :scope > .jaarinhoud') ? '1' : '0')).join(''), ak = () => d.querySelectorAll('#scherm-gedaan .alleskl');
-    controle('vandaag, gisteren, vorige week en een jaar; vandaag en gisteren open; één knop alles klappen, op de bovenste kop: Alles openklappen', open() === '1100' && ak().length === 1 && groepen()[0].contains(ak()[0]) && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open() + ' ' + ak().length);
+    controle('vandaag, gisteren, vorige week en een jaar; vandaag en gisteren open; één knop alles klappen, op de bovenste kop: er staat iets open, dus Alles dichtklappen', open() === '1100' && ak().length === 1 && groepen()[0].contains(ak()[0]) && ak()[0].getAttribute('aria-label') === 'Alles dichtklappen', open() + ' ' + ak().length);
     ak()[0].click(); await stil(80);
-    controle('een tik: alle koppen open, ook de maanden in het jaar; de knop zegt nu Alles dichtklappen', open() === '11111' && ak()[0].getAttribute('aria-label') === 'Alles dichtklappen', open());
+    controle('één tik: alles dicht', open() === '0000' && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open()); ak()[0].click(); await stil(80);
+    controle('nog een tik: alle koppen open, ook de maanden in het jaar; de knop zegt weer Alles dichtklappen', open() === '11111' && ak()[0].getAttribute('aria-label') === 'Alles dichtklappen', open());
+    for (const i of [0, 1, 2, 3]) { groepen()[i].querySelector('.kopbalk').click(); await stil(40); } controle('zelf alles dicht, met een open maand in het dichte jaar: de knop klapt open', open() === '0000' && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open()); ak()[0].click(); await stil(40);
     ak()[0].click(); await stil(80);
-    controle('nog een tik: alles dicht (ook vandaag); de dichte bovenste kop heeft zijn lijn', open() === '0000' && ak()[0].getAttribute('aria-label') === 'Alles openklappen' && /solid/.test(groepen()[0].querySelector('.kopbalk').style.borderBottom), open());
+    controle('en weer: alles dicht (ook vandaag); de dichte bovenste kop heeft zijn lijn', open() === '0000' && ak()[0].getAttribute('aria-label') === 'Alles openklappen' && /solid/.test(groepen()[0].querySelector('.kopbalk').style.borderBottom), open());
     groepen()[1].querySelector('.kopbalk').click(); await stil(80);
-    controle('één kop los open: de knop blijft Alles openklappen', open() === '0100' && ak()[0].getAttribute('aria-label') === 'Alles openklappen', open());
+    controle('één kop los open: de knop wordt Alles dichtklappen', open() === '0100' && ak()[0].getAttribute('aria-label') === 'Alles dichtklappen', open());
     const zoek = d.getElementById('gedaanZoek'); zoek.value = 'af'; zoek.dispatchEvent(new w.Event('input')); await stil(120);
-    controle('tijdens zoeken: alles open en geen knop', !open().includes('0') && ak().length === 0, open() + ' ' + ak().length);
+    controle('tijdens zoeken: alles open, met de knop', !open().includes('0') && ak().length === 1 && ak()[0].getAttribute('aria-label') === 'Alles dichtklappen', open() + ' ' + ak().length);
+    ak()[0].click(); await stil(60); controle('alles dicht tijdens zoeken', !open().includes('1'), open()); groepen()[0].querySelector('.kopbalk').click(); await stil(60); controle('en één kop open', open() === '1000', open());
+    zoek.value = 'a'; zoek.dispatchEvent(new w.Event('input')); await stil(80); controle('iets anders zoeken: alles weer open', !open().includes('0'), open()); zoek.value = ''; zoek.dispatchEvent(new w.Event('input')); await stil(80); controle('klaar met zoeken: de koppen zoals je ze had', open() === '0100', open());
+    /* De knop in de titelbalk volgt: zonder koppen om te klappen staat hij uit. */
+    w.eval("titelKlap = true; titelKnoppen()"); await stil(30); const kk = d.getElementById('kopKlap'); controle('de knop in de titelbalk werkt hier', !kk.disabled && kk.getAttribute('aria-label') === 'Alles dichtklappen'); zoek.value = 'vandaag af'; zoek.dispatchEvent(new w.Event('input')); await stil(80); controle('met maar één kop staat hij uit', kk.disabled && ak().length === 0, kk.disabled + ' ' + ak().length);
     w.close();
   }
 

@@ -1119,8 +1119,8 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(30); (w.__doen.lijstenStand.filter = 'alles', w.__doen.tekenLijsten()); await stil(20);
     const blokken = () => [...d.querySelectorAll('#doenLijst [data-blok^="lijst:"]')].map((b) => b.dataset.blok + (b.querySelector('.actierij') ? '' : '-')).join();
     const k = () => d.getElementById('allesKlappen');
-    controle('beginstand: Overig dicht en onderaan; de knop klapt alles open', blokken() === 'lijst:l1111,lijst:l2222-' && k().getAttribute('aria-label') === 'Alles openklappen', blokken());
-    k().click(); await stil(30);
+    controle('beginstand: Overig dicht en onderaan; er staat iets open, dus de knop klapt alles dicht', blokken() === 'lijst:l1111,lijst:l2222-' && k().getAttribute('aria-label') === 'Alles dichtklappen', blokken());
+    k().click(); await stil(30); controle('één tik: alles dicht', blokken() === 'lijst:l1111-,lijst:l2222-' && k().getAttribute('aria-label') === 'Alles openklappen', blokken()); k().click(); await stil(30);
     controle('alles open: ook de lijst in Overig, nog steeds onderaan', blokken() === 'lijst:l1111,lijst:l2222' && k().getAttribute('aria-label') === 'Alles dichtklappen', blokken());
     k().click(); await stil(30);
     controle('alles dicht: ook Overig', blokken() === 'lijst:l1111-,lijst:l2222-', blokken());
