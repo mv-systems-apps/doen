@@ -992,6 +992,9 @@ module.exports = async () => {
     /* Instellingen › Notities: alleen Taglijstje; eerst lezen, lijstjes en vet altijd. */
     d.getElementById('tab-instellingen').click(); await stil(80);
     controle('Instellingen › Notities: alleen Taglijstje (Notitie in bewerkscherm, Lijstjes en Vet zijn weg)', [...d.querySelectorAll('[data-klap="notities"] .label, [data-klap="notities"] .label2')].map((x) => x.textContent).join() === 'Taglijstje' && !('vet' in w.eval('KEUZES')) && !('notitieLezen' in w.eval('KEUZES')));
+    /* Het tweede venster leest van OneDrive: eerst moet de notitie daar staan (op een snelle machine was dit venster al dicht vóór het versturen). */
+    for (let i = 0; i < 200 && !Object.values(od.bestanden).some((b) => String(b.tekst || '').includes(JSON.stringify(NOOT).slice(1, -1))); i++) await slaap(30);
+    controle('de notitie staat op OneDrive', Object.values(od.bestanden).some((b) => String(b.tekst || '').includes(JSON.stringify(NOOT).slice(1, -1))));
     w.close();
     { const w2 = await start(od, { vet: '0', notitieLezen: '0' }); await rust(800); const d2 = w2.document; w2.__doen.tekenLijsten(); await stil(60);
       const r2 = d2.querySelector('#scherm-doen .actierij[data-id="' + w2.__doen.acties.find((x) => x.naam === 'Schilder').id + '"] .ntekst');

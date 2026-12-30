@@ -4381,3 +4381,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Alle punten hersteld; de lijst staat in doen-ontwerp/stap-d3-2.md. In de gewone app verandert alleen het weghalen van een geweigerd toegangsbewijs: een nieuwere aanmelding of afmelding uit een ander venster blijft staan.
 - De testpagina's van de OneDrive-proeven (proef.html, proefb.html tot en met proefe.html, met proef-b.js, proef-e.js en de twee maakscripts) zijn weg; ze staan in de geschiedenis van de repo.
+
+## 18ni — het Archief in de proef, deel 1 (30 dec)
+
+- In de proef heet Gedaan Archief, opent een tik altijd het leesvenster en is er alleen nog Terugzetten. In de gewone app verandert één ding: zet je iets terug in het leesvenster, dan opent het potlood daarna het
+  bewerkscherm (het deed niets). DOM 5zGY.

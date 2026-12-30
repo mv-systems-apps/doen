@@ -10,3 +10,13 @@ In ontwerp. Nu zijn er twee soorten gedane dingen (net gedaan, en gearchiveerd e
 - Een tik opent altijd eerst het leesvenster, met het potlood om te wijzigen en met Terugzetten. Vegen, het menu en de knoppen bij de muis blijven zoals ze zijn.
 - Het zoekvak in Archief blijft en kan hetzelfde als op Lijsten: ook `@map` en `=lijst`. De indeling (per periode of per lijst) blijft bij het zoeken.
 - De prullenbak komt in Instellingen, bij Gegevens: alle mappen bij elkaar, het laatst weggegooide bovenaan, 90 dagen, met Ouder tonen onderaan. Een tik laat het item lezen; Terugzetten zet het op zijn oude plek.
+- Het nieuwe Archief komt eerst alleen in de proef; de gewone app houdt Gedaan tot de overstap (30 december).
+- Eén bewerkscherm voor open en gedaan, met bij een gedaan item een regel wanneer het gedaan is, aan te passen. Dat komt samen met D4; tot dan opent het potlood in de proef het huidige venster (30 december).
+
+## Bouwvoorstel (akkoord 30 december)
+
+1. **Gebouwd** (DOM 5zGY). Eén soort gedaan: in de proef is elk gedaan item compleet, dus Opnieuw komt er niet meer voor en de twee instellingen zijn weg. Een tik opent altijd eerst het leesvenster; het heet overal Archief.
+   Net teruggezet in het leesvenster: het potlood opent dan het gewone bewerkscherm (ook in de gewone app; het deed daar niets).
+2. Zoeken met `@map` en `=lijst`.
+3. De prullenbak in Instellingen, onder Gegevens. Nog te kiezen: definitief verwijderen.
+4. Controleren: terugzetten uit Archief en prullenbak in de grote controle, en de snelheid met 5000 gedane items.
