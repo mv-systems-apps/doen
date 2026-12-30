@@ -4459,3 +4459,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18nx — zoeken in het Archief: de lijst in de regel (30 dec)
 
 - In de proef staat bij zoeken de lijst achter de datumregel, zoals op Lijsten, in plaats van een kop per map en lijst (18nu); ook in het blok Archief op Lijsten. De koppen zijn weer de periodes, en in alle mappen de map (DOM 5zGZ).
+
+## 18ny — de kop en de datumregel van het bewerkscherm (30 dec)
+
+- In de proef: geen onderbalk meer. Bovenin terug, ongedaan maken, pin, volgen, gedaan en een menu met Belangrijk, Onbelangrijk, inbox, omzetten en Weggooien, elk met icoon. Ongedaan maken neemt nu ook de pin en de prioriteit mee (DOM 5zH7).
+- De datum op één regel: links de soort met een menu (dezelfde soort nog eens is terug naar nu), rechts herhalen. Zonder datum blijft de regel staan. Te smal: eerst valt de weekdag weg, niet meteen de hele datum.
+- Een notitie heeft geen volgen, gedaan of uitstellen meer, ook niet bij vegen, in de menu's en in het Archief; hij gaat naar het Archief. Stond een vlag of uitstel er al op, dan kan het eraf.
+- Een hokje aantikken in de leesstand werd pas bij het sluiten bewaard; nu vanzelf.
+- Hokjes van een vinklijstje zijn in de proef ook in het leesvenster van het Archief aan te tikken; het item blijft gedaan.

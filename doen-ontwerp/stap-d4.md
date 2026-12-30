@@ -14,8 +14,8 @@ Eerst alleen in de proef. Het scherm bewaart vanzelf op het apparaat (stap-d.md 
 - **Een gedaan item:** op de plek van de datum wanneer het gedaan is, met de tijd; een tik past dat aan. Eronder klein en grijs wanneer het gepland was. Plannen, herhalen,
   uitstellen, inbox, pin en prioriteit zijn er dan niet. Naam, notitie, link, lijst en map zijn gewoon te wijzigen. Het gevulde rondje onderin zet het weer open: het scherm blijft
   staan met alle velden; ongedaan maken zet het terug op gedaan.
-- **Een notitie:** is wel te archiveren en weg te gooien, maar heeft geen afvinken en geen volgen; alleen een actie heeft die; ook geen uitstellen. Bij deel 2 ook weg bij vegen en in het menu van de lijst; nog te kiezen wat er met al afgevinkte notities gebeurt.
-- **De datum op één regel:** links het kalendertje met een menu (dag, week, maand, kwartaal, jaar), dan de datum (links uitgelijnd), de pijlen en rechts herhalen. Voorgelegd, nog niet akkoord.
+- **Een notitie:** is wel te archiveren en weg te gooien, maar heeft geen afvinken en geen volgen; alleen een actie heeft die; ook geen uitstellen. Bij deel 2 ook weg bij vegen en in het menu van de lijst; al afgevinkte notities staan al in het Archief en blijven daar.
+- **De datum op één regel:** links het kalendertje met een menu (dag, week, maand, kwartaal, jaar), dan de datum (links uitgelijnd), de pijlen en rechts herhalen.
 - **Zonder onderbalk** (gekozen 30 december; gaat voor op wat hierboven over onderin staat): bovenin terug, ongedaan maken, pin, volgen, gedaan en het menu met drie puntjes (Belangrijk, Onbelangrijk, Naar inbox, omzetten, Weggooien).
 - **In de menu's** staat bij elke keuze ook het icoon.
 - Eén scherm voor open en gedaan (stap-d3.md); plek voor het tagveld (stap-d.md).
@@ -26,8 +26,7 @@ Eerst alleen in de proef. Het scherm bewaart vanzelf op het apparaat (stap-d.md 
 ## Bouwvoorstel (akkoord 30 december)
 
 1. **Gebouwd** (DOM 5zH2, het blok Vanzelf bewaren). Vanzelf bewaren en ongedaan maken, ook als de app midden in een zin wordt afgesloten. Typt een ander apparaat tegelijk in dezelfde
-   tekst, dan staat die van dit apparaat er en blijft de andere als andere versie bestaan. Een lijst die je in het scherm maakt, blijft na ongedaan maken bestaan. De pin en de prioriteit
-   doen nog niet mee met ongedaan maken; dat komt bij deel 2.
-2. De nieuwe indeling boven en onder, met het menu van de prioriteit en de plek voor het tagveld.
+   tekst, dan staat die van dit apparaat er en blijft de andere als andere versie bestaan. Een lijst die je in het scherm maakt, blijft na ongedaan maken bestaan. 
+2. **Gebouwd** (DOM 5zH7, het blok Bewerkkop). De nieuwe kop zonder onderbalk, de datum op één regel en de regels voor een notitie. Het tagveld komt tussen link en lijst, na de overstap.
 3. Gedane items in hetzelfde scherm; het aparte venster vervalt.
 4. De grote controle: twee apparaten die tegelijk in hetzelfde item typen, met uitval.
