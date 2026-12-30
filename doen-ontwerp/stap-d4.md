@@ -9,4 +9,7 @@ Eerst alleen in de proef. Het scherm bewaart vanzelf op het apparaat (stap-d.md 
 - **Onderin:** weggooien, inbox, afvinken, volgen; helemaal rechts ongedaan maken.
 - **Ongedaan maken:** zet het hele item terug zoals het was bij het openen; daarna haalt dezelfde knop de wijziging weer terug. Grijs als er niets te herstellen is. Weg bij het sluiten.
 - **Typen in de notitie:** bovenin de opmaakknoppen in plaats van de pin en het menu; de onderbalk blijft boven het toetsenbord.
+- **Een gedaan item:** op de plek van de datum wanneer het gedaan is, met de tijd; een tik past dat aan. Eronder klein en grijs wanneer het gepland was. Plannen, herhalen,
+  uitstellen, inbox, pin en prioriteit zijn er dan niet. Naam, notitie, link, lijst en map zijn gewoon te wijzigen. Het gevulde rondje onderin zet het weer open: het scherm blijft
+  staan met alle velden; ongedaan maken zet het terug op gedaan.
 - Eén scherm voor open en gedaan (stap-d3.md); plek voor het tagveld (stap-d.md).
