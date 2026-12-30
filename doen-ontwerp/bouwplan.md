@@ -49,5 +49,4 @@ Afspraak tot dan: een wens tussendoor wordt genoteerd en niet gebouwd; alleen ee
 - Tags in een eigen veld in plaats van in de notitie: nog geen besluit.
 - Lijst van toestellen in Instellingen (stap-d.md).
 - Welke Alt-sneltoetsen naar Ctrl kunnen.
-- Fout, ook in de gewone app: met `.` of `:` in het zoekvak blijft het gekozen filter meetellen (op zondag geeft `:` met Nu gekozen niets). Voorstel ligt bij de gebruiker.
 - Instellingen opruimen die niet gebruikt worden.

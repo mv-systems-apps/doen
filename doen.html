@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-W9+xhmzbOZWH1ViN7DOo1Q7211vWI5KCDC/J/f40Uy0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-krxwPHnEXb/TUgac+OZbP9/u/iXYFynQaF4acuV5NUk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -18102,13 +18102,15 @@ function tekenLijstenKern() {
   if (!z) lijstenStand.zoekIn = '';
   lijstenStand.zoekQ = z ? tk.rest.trim() : ''; lijstenStand.vakjes = !!tk.vakjes && !tk.letterlijk; // [ : het aantal open vinkvakjes in de regel
   const past = zoeker(tk.rest);
+  /* . of : in het vak: het zoekvak bepaalt de dag, dus het gekozen filter telt niet mee; leeg is het er weer. */
+  const dag = tk.vandaag || tk.morgen, actief = dag ? '' : z ? lijstenStand.zoekIn : lijstenStand.filter;
   /* Alleen belangrijk of onbelangrijk (het zoekmenu): ook de tellers van de filters volgen. */
   /* Acties / Notities tonen (sorteermenu). */
   /* Wat in welk blok staat: lijstenBlokken (puur, in de kerntests getest); hier alleen tekenen. */
   const { open, zichtN, blokken } = lijstenBlokken({ acties, notities, toonActies, toonNotities, z, past, prioPast: (x) => filterPast(tk, x), filterAan: filterAan(tk),
-    actief: z ? lijstenStand.zoekIn : lijstenStand.filter, herhaal: lijstenStand.herhaal, tweede: !z && lijstenStand.tweede, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag,
+    actief, herhaal: lijstenStand.herhaal, tweede: !z && lijstenStand.tweede, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag,
     lijsten: gekozen ? lijstVolgorde(huidigModel()) : [], volgVan: nieuwVolgorde });
-  tekenLijstenFilters(open, vandaag, !!z, z ? lijstenStand.zoekIn : lijstenStand.filter, zichtN.length);
+  tekenLijstenFilters(open, vandaag, !!z, actief, zichtN.length);
   /* Universal pin: staat er in andere mappen iets vast, dan krijgt de kop Vastgezet het signaal; heeft de eigen map
      niets vastgezet, dan komt die kop er alleen voor het signaal (bovenaan, zonder regels). Niet tijdens zoeken. */
   const elders = z ? 0 : pinElders();
@@ -18153,26 +18155,27 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
   f.innerHTML = '';
   /* Oplichten: Herhaal en Nu (vandaag) tonen ook aan zolang hun teken (& of .) in het vak staat. De
      knoppen houden hun eigen stand: vak leeg is weer wat de knoppen aangeven. Met / of * ervoor is er geen filterbalk. */
-  const licht = zoekTekens($('doenTekst').value);
+  const licht = zoekTekens($('doenTekst').value), opDag = licht.vandaag || licht.morgen;
   for (const k of FILTER_SOORTEN) {
     /* Notities tellen mee bij Alles en Ooit. */
     const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
     const aan = actief === k;
     /* . en : in het vak: Nu (vandaag) en Later (morgen) lichten op met hun eigen icoon, altijd met een kader (nooit een
-       vlak, ook niet als de knop gekozen is), en de knop doet niets zolang het teken er staat: het zoekvak bepaalt het. */
+       vlak) en het aantal dat je ziet; geen van de knoppen doet iets zolang het teken er staat: het zoekvak bepaalt het. */
     const lichtDag = k === 'nu' && licht.vandaag, lichtMorgen = k === 'later' && licht.morgen, lt = lichtDag || lichtMorgen;
     /* De tweede tik (TWEEDE_TIK): een eigen icoon in de kleur van de knop (Vandaag groen), het getal telt wat je ziet. */
     const tw = aan && !zoekend && !lt ? tweedeVan(k) : '';
-    const tal = tw === 'morgen' ? open.filter((a) => opMorgen(a.datum, vandaag)).length : tw === 'vandaag' ? open.filter((a) => totVandaag(a.datum, vandaag)).length : tw === 'notities' ? notTal || 0 : n;
+    const tal = tw === 'morgen' ? open.filter((a) => opMorgen(a.datum, vandaag)).length : tw === 'vandaag' ? open.filter((a) => totVandaag(a.datum, vandaag)).length : tw === 'notities' ? notTal || 0 : lt ? open.length : n;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = FILTER_UITLEG[tw || k];
     b.dataset.filter = k; if (tw) b.dataset.tweede = tw; if (k === 'nu' && tw) b.dataset.dag = tw === 'morgen' ? 'morgen' : '1';
     b.setAttribute('aria-pressed', String(aan));
     b.setAttribute('aria-label', (tw ? TWEEDE_NAAM[tw] : FILTER_LANG[k]) + ', ' + tal);
     const kl = lichtMorgen ? FILTER_KLEUR.later : tw === 'vandaag' || lichtDag ? KLEUR.vandaag : FILTER_KLEUR[k];
-    const ic = filterKleuren(b, aan && !lt, kl, lichtMorgen ? FILTER_PAD.morgen : FILTER_PAD[tw] || (lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k]), 20);
+    const ic = filterKleuren(b, aan, kl, lichtMorgen ? FILTER_PAD.morgen : FILTER_PAD[tw] || (lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k]), 20);
     b.innerHTML = (tw === 'notities' ? icoon('NOTITIE_ICOON', { kleur: KLEUR.wit, maat: 20 }) : ic) + '<span class="n">' + tal + '</span>'; // Alleen notities: altijd gekozen, dus wit
-    if (lt) { b.classList.add('licht'); b.style.setProperty('--licht', kleurVar(kl)); b.setAttribute('aria-disabled', 'true'); }
+    if (lt) { b.classList.add('licht'); b.style.setProperty('--licht', kleurVar(kl)); }
+    if (opDag) b.setAttribute('aria-disabled', 'true');
     b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
     b.addEventListener('click', () => {

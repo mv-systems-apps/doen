@@ -4397,3 +4397,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Instellingen › Gegevens › Prullenbak: wat weggegooid is uit alle mappen, de laatste 90 dagen en met Ouder tonen de rest; een tik leest, Terugzetten zet het op zijn oude plek, met Ongedaan maken (DOM 5zH1, overzet-tests).
 - De lijst komt uit de gegevens op het apparaat, pas bij het openen: 5 tot 15 ms bij 5000 items waarvan 2500 weg. In de gewone app verandert niets.
+
+## 18nl — . en : in het zoekvak: het gekozen filter telt niet mee (30 dec)
+
+- Gemeld: met Nu gekozen en `:` in het zoekvak bleef Nu meetellen; op zondag gaf dat niets. Nu bepaalt het teken de dag, zonder gekozen filter; de knop die oplicht telt wat je ziet, en de knoppen doen niets tot het vak
+  leeg is. Dan staat het filter er weer. Ook in de gewone app (DOM 5zG6).

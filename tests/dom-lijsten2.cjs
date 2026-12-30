@@ -694,6 +694,12 @@ module.exports = async () => {
     controle('… een tik op Later doet dan niets', w.eval('lijstenStand.filter') === 'alles' && vak.value === ':');
     await typ(''); knop('nu').click(); await stil(40); await typ('.');
     controle('. met Nu gekozen: een kader (geen vlak), de knop doet niets', knop('nu').classList.contains('licht') && !knop('nu').style.background && knop('nu').getAttribute('aria-disabled') === 'true' && namen() === 'Vandaagje', [knop('nu').style.background, namen()].join(' '));
+    /* Het gekozen filter telt niet mee zolang . of : er staat (op zondag gaf : met Nu gekozen niets), en is er daarna weer. */
+    const getal = (k) => knop(k).querySelector('.n').textContent, vlak = () => [...d.querySelectorAll('#doenFilters .filter[data-filter]')].filter((b) => b.style.background || b.getAttribute('aria-pressed') === 'true').length;
+    for (const [gekozen, teken, wie, waar] of [['ooit', ':', 'Morgentje', 'later'], ['ooit', '.', 'Vandaagje', 'nu'], ['later', '.', 'Vandaagje', 'nu'], ['nu', ':', 'Morgentje', 'later'], ['ooit', ': morg', 'Morgentje', 'later']]) {
+      await typ(''); knop(gekozen).click(); await stil(40); await typ(teken); controle(teken + ' met ' + gekozen + ' gekozen: toch alles van die dag, geen gekozen knop, en de knop die oplicht telt wat je ziet', namen() === wie && !vlak() && getal(waar) === '1' && knop(waar).classList.contains('licht'), [namen(), vlak(), getal(waar)].join(' '));
+      knop('alles').click(); await stil(30); await typ(''); controle('… een tik op een andere knop doet dan niets, en leeg staat ' + gekozen + ' er weer', w.eval('lijstenStand.filter') === gekozen && knop(gekozen).getAttribute('aria-pressed') === 'true' && !d.querySelector('#doenFilters .licht, #doenFilters [aria-disabled]'), w.eval('lijstenStand.filter'));
+    }
     await typ(''); knop('alles').click(); await stil(40); await typ('[');
     const tal = (id) => { const r = d.querySelector('#doenLijst [data-id="' + id + '"] .vaktal'); return r ? r.textContent.replace(/\D/g, '') : '-'; };
     const gblok = d.querySelector('#doenLijst [data-blok="zoekgedaan"]');
