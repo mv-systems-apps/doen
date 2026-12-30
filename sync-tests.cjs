@@ -1378,7 +1378,7 @@ controle('prestatienorm 1: 50.000 handelingen toepassen op een lege stand binnen
   if (process.env.METING) console.log('      meting 1: lezen ' + tLees.toFixed(1) + ' ms, toepassen ' + tPas.toFixed(1) + ' ms voor ' + hs.length + ' handelingen');
   return (hs.length === 50000 && (!NORM || (tPas <= 250 && tLees <= 250))) || 'toepassen ' + tPas.toFixed(1) + ' ms, lezen ' + tLees.toFixed(1) + ' ms, ' + hs.length + ' handelingen';
 });
-controle('prestatienorm 2: 50.000 handelingen op 300 records met elk 500 velden: in één ronde binnen 250 ms, in 100 rondes die elk bij de wachtlaag komen binnen 2,5 s, 500 losse rondes binnen 50 ms', () => {
+controle('prestatienorm 2: 50.000 handelingen op 300 records met elk 500 velden: in één ronde binnen 250 ms, in 100 rondes die elk bij de wachtlaag komen binnen 2,5 s, 500 losse rondes binnen 75 ms', () => {
   const { handelingLees, handelingenLees, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, veldNamen, veldWaarde, genoemdeSleutels, andereVersies, gelezen, afspelen, pas, standVan, veld, tekst } = LK; // de kern zoals de app hem laadt
   const r = toeval(ZAAD + 9100), ids = Array.from({ length: 300 }, (_, i) => 'rec' + (i + 100)), vn = Array.from({ length: 500 }, (_, i) => 'veld' + i), ruw = [];
   for (const id of ids) { const v = {}; for (const n of vn) v[n] = 'a'; ruw.push(nieuw(id, 'item', v, 1000 + ruw.length)); }
@@ -1389,7 +1389,7 @@ controle('prestatienorm 2: 50.000 handelingen op 300 records met elk 500 velden:
   const rondes = beste(3, () => { let laag = wachtlaagVan(stL, []); for (let k = 0; k < 100; k++) laag = wachtlaagErbij(stL, laag, hs.slice(k * 500, k * 500 + 500)); laagste = R(laag).size; });
   const klein = beste(5, () => { for (let k = 0; k < 500; k++) afspelen(basis, hs.slice(k, k + 1)); });
   if (process.env.METING) console.log('      meting 2: één ronde ' + een.toFixed(1) + ' ms, 100 rondes bij de wachtlaag ' + rondes.toFixed(1) + ' ms, 500 losse rondes van één handeling ' + klein.toFixed(1) + ' ms');
-  return (veldNamen(basis.get('rec100')).length === 501 && laagste === 300 && (!NORM || (een <= 250 && rondes <= GRENS_LAAG && klein <= 50))) || 'één ronde ' + een.toFixed(1) + ' ms, 100 rondes ' + rondes.toFixed(1) + ' ms, 500 losse rondes ' + klein.toFixed(1) + ' ms';
+  return (veldNamen(basis.get('rec100')).length === 501 && laagste === 300 && (!NORM || (een <= 250 && rondes <= GRENS_LAAG && klein <= 75))) || 'één ronde ' + een.toFixed(1) + ' ms, 100 rondes ' + rondes.toFixed(1) + ' ms, 500 losse rondes ' + klein.toFixed(1) + ' ms';
 });
 controle('prestatienorm 4, tekst: 5.000 opeenvolgende wijzigingen van één notitie van 2.000 tekens, elk in een eigen ronde, binnen 600 ms (gemeten 60 tot 90 ms, met uitschieters tot 250 ms doordat de motor soms een tragere vertaling kiest); in één ronde binnen 250 ms; en 50.000 in één ronde binnen 1 s', () => {
   const { handelingLees, handelingenLees, standNieuw, rondeVan, standBijwerken, wachtlaagVan, wachtlaagErbij, recordVan, veldNamen, veldWaarde, genoemdeSleutels, andereVersies, gelezen, afspelen, pas, standVan, veld, tekst } = LK; // de kern zoals de app hem laadt

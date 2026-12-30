@@ -4386,3 +4386,5 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - In de proef heet Gedaan Archief, opent een tik altijd het leesvenster en is er alleen nog Terugzetten. In de gewone app verandert één ding: zet je iets terug in het leesvenster, dan opent het potlood daarna het
   bewerkscherm (het deed niets). DOM 5zGY.
+- Snelheidsnorm van 500 losse rondes van 50 naar 75 ms: de meting lag op 50 tot 57 ms, ook bij de versie die al live stond, en was daardoor wisselend rood. De app is niet trager geworden.
+- Een wisselvallige DOM-test (oude bewaarde standen, 5zEI) wacht nu tot de notitie op OneDrive staat voordat het tweede venster opent.
