@@ -4,7 +4,7 @@
    Twee apparaten (telefoon t en laptop l) met de echte kern, toestelopslag en het echte verkeer op de nagebootste OneDrive, met een klok
    die de test vooruit zet (tests/meeloper-hulp.cjs). */
 'use strict';
-const { controle, gelijk, klaar, wereld, toestel, vooruit, rust, zet, nieuwH, wereldVan, MIN, UUR, DAG, ZAAD, K0 } = require('./tests/meeloper-hulp.cjs');
+const { nepFout, controle, gelijk, klaar, wereld, toestel, vooruit, rust, zet, nieuwH, wereldVan, MIN, UUR, DAG, ZAAD, K0 } = require('./tests/meeloper-hulp.cjs');
 const REEKSEN = +process.env.REEKSEN || 6;
 /* Een venster van een apparaat met een bron. eigen: de gewone gegevens van dit apparaat (null: geen). */
 function venster(W, x, meer) {
@@ -41,6 +41,20 @@ controle('een wijziging komt op het andere apparaat, heen en terug; wat op beide
   t.online = l.online = false; t.bron.handelen([zet('map01', 'itm01', 'prio', '', 'hoog')]); l.bron.handelen([zet('map01', 'itm01', 'notitie', '[ ] een\n[x] twee', '[x] een\n[x] twee')]); t.bron.handelen([zet('map02', 'itm02', 'naam', 'i2', 'twee')]); await vooruit(W, 10 * MIN); uit.push('zonder net: ' + staat(t) + ' / ' + staat(l));
   t.online = l.online = true; t.bron.verbonden(); l.bron.verbonden(); await vooruit(W, 8 * MIN); uit.push(zicht(t) === zicht(l), zicht(t).split(' | ')[1]);
   return gelijk(uit.join('\n'), 'compleet wacht 1\ncompleet wacht 0\ntrue\nanders true\ntrue\nzonder net: compleet wacht 2 / compleet wacht 1\ntrue\nmap01: itm01=karnemelk([x] een/[x] twee)!hoog, wek01=vuilnis 2026-12-28');
+});
+controle('een ronde die een fout gooit staat in het logboek, dezelfde één keer, en het wachtende gaat alsnog weg zodra het weer kan', async () => {
+  const W = wereld(), [t, l] = await twee(W), uit = [], lang = Array.from({ length: 900 }, (x, i) => 'w' + (i * 7919 % 9973)).join(' ');
+  nepFout.inpak = true;
+  try { t.bron.handelen([zet('', 'los01', 'notitie', '', lang)]); await vooruit(W, 10 * MIN); uit.push(staat(t), t.niet.join()); } finally { nepFout.inpak = false; }
+  await vooruit(W, 10 * MIN); uit.push(staat(t), t.niet.length, zicht(l) === zicht(t), zicht(l).includes(lang));
+  return gelijk(uit.join('\n'), 'compleet wacht 1\n//fout: inpakken kan niet\ncompleet wacht 0\n1\ntrue\ntrue');
+});
+controle('tijdens het bewerken (rustig) wacht het versturen, wel bewaard; daarna gaat het in één keer weg, en anders mee met de ophaalronde', async () => {
+  const W = wereld(), [t] = await twee(W), uit = []; await vooruit(W, MIN); puts(W); t.bron.rustig(true); let was = 'melk';
+  for (let i = 0; i < 5; i++) { t.bron.handelen([zet('map01', 'itm01', 'naam', was, 'melk ' + i)]); was = 'melk ' + i; await vooruit(W, 10000); } uit.push('puts ' + puts(W), staat(t)); t.bron.rustig(false); await vooruit(W, MIN); uit.push('puts ' + (puts(W) > 0), staat(t));
+  puts(W); t.bron.rustig(true); t.bron.rustig(false); await vooruit(W, MIN); uit.push('niets ' + puts(W));
+  t.bron.rustig(true); t.bron.handelen([zet('map01', 'itm01', 'naam', was, 'lang')]); await vooruit(W, 6 * MIN); uit.push('mee met ophalen ' + (puts(W) > 0), staat(t));
+  return gelijk(uit.join('\n'), 'puts 0\ncompleet wacht 1\nputs true\ncompleet wacht 0\nniets 0\nmee met ophalen true\ncompleet wacht 0');
 });
 controle('openen zonder verbinding: niet compleet, toevoegen kan al; met verbinding komt alles, en wat er toegevoegd was gaat mee naar het andere apparaat', async () => {
   const W = wereld(), t = venster(W, toestel(W, 't')); await t.bron.open(); await vooruit(W, 5000); const l = venster(W, toestel(W, 'l')); l.online = false; const uit = [await l.bron.open()]; await vooruit(W, MIN); uit.push(staat(l), zicht(l) + '.');

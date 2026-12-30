@@ -337,7 +337,7 @@ module.exports = async () => {
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     const om = d.getElementById('actieOmzetten');
     controle('wisselknop bij een actie: gevuld rondje met vinkje (wat het is; 4 dec), Omzetten naar notitie; onderin geen omzetknop meer', om.getAttribute('aria-label') === 'Omzetten naar notitie' && !!om.querySelector('circle[fill="#334E68"]') && !!om.querySelector('path[d="M7.6 12.4l3.2 3.2 5.6-6.4"][stroke="#FFFFFF"]') && !om.querySelector('path[d="M4 2h11l5 5v15H4z"]')
-      && !d.querySelector('#balk-actie #actieOmzetten') && [...d.querySelectorAll('#balk-actie .bewerkknoppen > *')].map((b) => b.id).join() === 'actieWeg,actieNieuw,actieOpslaan');
+      && !d.querySelector('#balk-actie #actieOmzetten') && [...d.querySelectorAll('#balk-actie .bewerkknoppen > :not([hidden])')].map((b) => b.id).join() === 'actieWeg,actieNieuw,actieOpslaan' && d.getElementById('actieTerug').hidden);
     [...d.querySelectorAll('#wanneerSoort button')][0].click(); await stil(20);
     const bl = d.getElementById('wanneerBlader');
     controle('datumveld (1 dec): direct onder de notitie; kalendericoon (knop Vandaag), de datum, de pijlen; de herhaalknop is de laatste knop van de wanneer-rij (Herh., 1 dec avond)', bl.parentNode.id === 'datumVeld' && bl.parentNode.previousElementSibling.id === 'notitieVeld' && bl.firstElementChild.id === 'wanneerNu' && !!bl.firstElementChild.querySelector('svg')

@@ -298,6 +298,7 @@ async function startEcht(od, vooraf, gedeeld, adres) {
       w.fetch = (...a) => od.fetch(...a);
       w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder;
       w.ReadableStream = ReadableStream; w.CompressionStream = CompressionStream; w.DecompressionStream = DecompressionStream; // inpakken (gzip) zoals in de browser
+      w.Response = Response; w.Blob.prototype.stream = function () { const b = this; return new ReadableStream({ async start(c) { c.enqueue(new Uint8Array(await b.arrayBuffer())); c.close(); } }); };
       w.matchMedia = (q) => ({ matches: !/display-mode|hover: hover/.test(q || ''), addEventListener() {} }); // niet als geïnstalleerde app (smal venster, 8 dec)
       w.scrollTo = () => {};
       w.console.error = () => {};

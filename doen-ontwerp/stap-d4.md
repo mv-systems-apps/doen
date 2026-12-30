@@ -14,4 +14,19 @@ Eerst alleen in de proef. Het scherm bewaart vanzelf op het apparaat (stap-d.md 
 - **Een gedaan item:** op de plek van de datum wanneer het gedaan is, met de tijd; een tik past dat aan. Eronder klein en grijs wanneer het gepland was. Plannen, herhalen,
   uitstellen, inbox, pin en prioriteit zijn er dan niet. Naam, notitie, link, lijst en map zijn gewoon te wijzigen. Het gevulde rondje onderin zet het weer open: het scherm blijft
   staan met alle velden; ongedaan maken zet het terug op gedaan.
+- **Een notitie:** geen afvinken en geen volgen; alleen een actie heeft die; ook geen uitstellen. Bij deel 2 ook weg bij vegen en in het menu van de lijst; nog te kiezen wat er met al afgevinkte notities gebeurt.
+- **De datum op één regel:** links het kalendertje met een menu (dag, week, maand, kwartaal, jaar), dan de datum (links uitgelijnd), de pijlen en rechts herhalen. Voorgelegd, nog niet akkoord.
+- **Open keuze:** met onderbalk (volgen en gedaan naast elkaar rechts, even groot, zonder tekst; ongedaan maken bovenin) of zonder (alles bovenin; alleen terug en weggooien verlaten het scherm).
 - Eén scherm voor open en gedaan (stap-d3.md); plek voor het tagveld (stap-d.md).
+- **Naam leeg gelaten:** de oude naam blijft. **Een link die niet kan:** de melding meteen onder het veld, de oude link blijft.
+- **Bewaren:** zodra je even stopt met typen, en altijd bij teruggaan of als de app naar de achtergrond gaat. Versturen bij het verlaten van het scherm,
+  of eerder met de gewone ophaalronde (elke drie minuten, op mobiel vijf).
+
+## Bouwvoorstel (akkoord 30 december)
+
+1. **Gebouwd** (DOM 5zH2, het blok Vanzelf bewaren). Vanzelf bewaren en ongedaan maken, ook als de app midden in een zin wordt afgesloten. Typt een ander apparaat tegelijk in dezelfde
+   tekst, dan staat die van dit apparaat er en blijft de andere als andere versie bestaan. Een lijst die je in het scherm maakt, blijft na ongedaan maken bestaan. De pin en de prioriteit
+   doen nog niet mee met ongedaan maken; dat komt bij deel 2.
+2. De nieuwe indeling boven en onder, met het menu van de prioriteit en de plek voor het tagveld.
+3. Gedane items in hetzelfde scherm; het aparte venster vervalt.
+4. De grote controle: twee apparaten die tegelijk in hetzelfde item typen, met uitval.

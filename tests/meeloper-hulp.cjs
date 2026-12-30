@@ -10,7 +10,9 @@ const CODE = stuk('/* == kern == */', '/* == einde kern == */') + stuk('/* == mo
   stuk('/* == module OneDrive van de nieuwe sync ==', '/* == einde module OneDrive van de nieuwe sync == */', true) + stuk('/* == module Bron van de nieuwe sync ==', '/* == einde module Bron van de nieuwe sync == */', true) + stuk('/* == module Meelopen ==', '/* -- de aansluiting op de app -- */');
 /* Inpakken in de beurt zelf (de echte rekent ernaast, op een moment dat elke keer anders is). */
 const zlib = require('zlib'), stroom = (pak) => class extends TransformStream { constructor() { const stukken = []; super({ transform(s) { stukken.push(Buffer.from(s)); }, flush(uit) { uit.enqueue(new Uint8Array(pak(Buffer.concat(stukken)))); } }); } };
-const inpak = stroom((b) => zlib.gzipSync(b)), uitpak = stroom((b) => zlib.gunzipSync(b));
+/* nepFout.inpak: het inpakken gooit, zoals in een omgeving die het niet kan. */
+const nepFout = { inpak: false };
+const inpak = stroom((b) => { if (nepFout.inpak) throw new Error('inpakken kan niet'); return zlib.gzipSync(b); }), uitpak = stroom((b) => zlib.gunzipSync(b));
 const laadMet = new Function('CompressionStream', 'DecompressionStream', 'indexedDB', 'BroadcastChannel', 'crypto', 'setTimeout', "'use strict';" + CODE + '; return { Synckern, Synctoestel, schilMaak, bronMaak, meeloperMaak, Terug, Overzet, leesBestand, schrijfBestand, FORMAAT, pasAllesToe, SCHEMA, bouwAfvinken, bouwTerugGedaan, actieVan, recordNaarJson, opruimen, archiefId, archiefVelden };');
 const laad = (...a) => laadMet(inpak, uitpak, ...a);
 const drive = () => require('./nep-drive.cjs')(Date.UTC(2026, 11, 28, 9, 0), 'proef');
@@ -91,4 +93,4 @@ const klaar = async (wat) => {
   console.log((fout ? 'FOUT: ' : 'OK: ') + goed + ' goed, ' + fout + ' fout  (' + wat + ', ' + path.relative(path.join(__dirname, '..', '..'), APP) + ', ZAAD=' + ZAAD + ')');
   process.exit(fout ? 1 : 0);
 };
-module.exports = { controle, gelijk, klaar, wereld, toestel, vooruit, rust, even, zet, nieuwH, doeOud, wereldVan, tekstVan, zeg, K0, MIN, UUR, DAG, ZAAD };
+module.exports = { nepFout, controle, gelijk, klaar, wereld, toestel, vooruit, rust, even, zet, nieuwH, doeOud, wereldVan, tekstVan, zeg, K0, MIN, UUR, DAG, ZAAD };

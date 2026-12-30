@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MogQEp7WD1GuKm4LaqvdDeWzs/xQt3hBk4J9JHZjqMo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-D4Ac6SBVNw34YctQJR/rI+zCXRLg6pS8cs8DZN+a1rQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -173,6 +173,9 @@
   .gedaangroep,.gedaanweek,.gedaanmaand,.gedaanjaar,.gedaanlijstkop{margin-bottom:12px} /* ook Per lijst: ruimte tussen de kaarten */
   .maandkop .kopnaam{color:var(--accent);font-weight:700} /* een maand: de naam vet in de accentkleur */
   #balk-actie .bewerkknoppen{max-width:var(--inhoud);margin:0 auto;display:flex;gap:10px}
+  #actieTerug{margin-left:auto}
+  #actieTerug:disabled{opacity:.35}
+  .veldfout{margin:6px 2px 0;font-size:17px;line-height:1.3;color:var(--laat-tekst)}
   /* Prullenbak: de gewone achtergrond van de knoppen, alleen het icoon rood. */
   .bewerkknoppen .prul{width:48px;height:48px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tint)}
   /* Omzetten: even groot als de prullenbak, maar neutraal (niets gaat verloren). */
@@ -1149,6 +1152,7 @@
     <button class="prul" id="actieWeg" type="button" aria-label="Actie verwijderen"></button>
     <button class="prul opnknop" id="actieNieuw" type="button" aria-label="Nieuw" hidden></button>
     <button class="knop" id="actieOpslaan" type="button">Opslaan</button>
+    <button class="prul opnknop" id="actieTerug" type="button" aria-label="Ongedaan maken" hidden></button>
   </div>
 </div>
 
@@ -1225,6 +1229,7 @@ document.documentElement.classList.add('klaar');
    - Vertalen: de handelingen van de schermen in de vorm van de nieuwe sync (in de kern; de app gebruikt het nog niet).
    - Meelopen, het rekenwerk: vergelijken en gelijktrekken (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
+   - Vanzelf bewaren: het bewerkscherm in de proef bewaart zelf, met Ongedaan maken (in de module Bewerkscherm).
    - Prullenbak: wat weggegooid is lezen en terugzetten (in de module Lokale backup en terugzetten).
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
    geen regels langer dan 160 tekens). Zie ook ARCHITECTUUR.md. */
@@ -1273,6 +1278,9 @@ const ICOON = {
   KRUIS: { m: 24, w: '2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>' },
   PIJL_RECHTS: { m: 20, k: KLEUR.grijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>' },
   PIJL_IN: { m: 20, k: KLEUR.blauwgrijs, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>' },
+  /* Ongedaan maken in het bewerkscherm; gespiegeld is het Opnieuw. */
+  UNDO: { m: 26, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>' },
+  REDO: { m: 26, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg>' },
   PIJL_TERUG: { m: 24, w: '2.2', s: '<svg width="§" height="§" viewBox="0 0 24 24" fill="none" stroke="¤" stroke-width="‡" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>' },
   /* Nieuw (de kop): een gevuld bakje met een witte lijn, zoals de gevulde punaise bij Vastgezet. */
   INBOX_VOL: { m: 24, s: '<svg width="§" height="§" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.2L5.6 4.5h12.8l3.1 8.7v6.3a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5z" fill="¤"></path><path d="M3.5 13h4.8l1.5 2.6h4.4l1.5-2.6h4.8" fill="none" stroke="{wit}" stroke-width="1.9" stroke-linejoin="round"></path></svg>' },
@@ -8721,7 +8729,8 @@ function verkeerMaak(keuze) {
 /* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
    verborgen, verbonden, aangemeld); het ritme beslist. keuze: { verkeer, nu, wekker, zichtbaar, online, mobiel,
    meld }. verkeer is wat verkeerMaak gaf; zichtbaar() en online() zeggen of de app te zien is en of er verbinding
-   is; mobiel() of het een telefoon is (langere tussenpozen); meld(staat) vertelt de schermen wat er gebeurde.
+   is; mobiel() of het een telefoon is (langere tussenpozen); meld(staat) vertelt de schermen wat er gebeurde;
+   fout(e) krijgt wat een ronde gooide.
    Er staat nooit meer dan één wekker en er loopt nooit meer dan één ronde. */
 function verkeerRitme(keuze) {
   const k = keuze || {}, v = k.verkeer || {}, nu = k.nu || (() => Date.now()), functie = (x) => typeof x === 'function';
@@ -8808,7 +8817,7 @@ function verkeerRitme(keuze) {
     if (op.uitkomst === 'baas') r.gestopt = 'baas';
     else if (op.uitkomst === 'mislukt' && op.reden === 'toegang') r.gestopt = 'toegang';
   }
-  const mislukt = () => ({ uitkomst: 'fout', reden: '', wachtTot: 0 });
+  const mislukt = (e) => { try { if (e && k.fout) k.fout(e); } catch (x) { void x; } return { uitkomst: 'fout', reden: '', wachtTot: 0 }; };
   /* Na een mislukte ronde: de volgende wachttijd uit de rij, en één verder. */
   const wachtLanger = (f) => { f.tot = nu() + VERKEER_OPNIEUW_MS[Math.min(f.keer, VERKEER_OPNIEUW_MS.length - 1)]; f.keer++; };
   /* Een ronde vragen. Wat er ook misgaat (hij gooit, de belofte wordt afgewezen, de uitkomst is geen uitkomst): het
@@ -8945,7 +8954,7 @@ const bronFout = (e) => ({ soort: '', veld: '', reden: 'fout: ' + String((e && e
 /* Het net onder een bron. venster is het schilVenster, records() geeft de eerste gegevens (leeg als er hier geen zijn), gelezen() zegt
    dat er opgehaald is: dan leest de bron opnieuw, één keer per ronde. */
 function bronNet({ o, venster, records, gelezen }) {
-  const ST = Synctoestel, net = o.net, n = { ritme: null, bezig: false, dicht: false, keer: 0, zegAf: null, laatst: 0, reden: '', herstel: '', leest: false };
+  const ST = Synctoestel, net = o.net, n = { ritme: null, bezig: false, dicht: false, keer: 0, zegAf: null, laatst: 0, reden: '', herstel: '', leest: false, fout: '' };
   let verkeer = null;
   /* Het verkeer, zodra bekend is in welke map op OneDrive. Geeft '' of waarom dat nog niet kan. */
   async function verkeerKlaar() {
@@ -8961,6 +8970,8 @@ function bronNet({ o, venster, records, gelezen }) {
   /* Na een herstel (leest) pas weer als alles opnieuw gelezen is. */
   const compleet = () => begonnen() && !n.leest;
   const zeg = () => { try { net.sync(); } catch (e) { void e; } };
+  /* Wat een ronde gooit is een fout van de app en hoort in het logboek; dezelfde één keer, want de ronde komt steeds terug. */
+  const rondeFout = (e) => { const f = bronFout(e); if (f.reden !== n.fout) { n.fout = f.reden; o.niet([f]); } };
   async function ophaalRonde() {
     const u = await verkeer.ophaalRonde();
     if (u.uitkomst === 'klaar') n.leest = false;
@@ -8972,7 +8983,7 @@ function bronNet({ o, venster, records, gelezen }) {
       meld: (r) => {
         if (!r.bezig) { if (r.uitkomst === 'klaar' || r.uitkomst === 'verder') n.laatst = o.nu(); gelezen(); }
         zeg();
-      } });
+      }, fout: rondeFout });
     n.ritme.terug();
     if (n.herstel) n.ritme.herstel(n.herstel === 'ja' ? undefined : n.herstel);
     n.herstel = '';
@@ -9062,7 +9073,7 @@ function bronNet({ o, venster, records, gelezen }) {
 function bronMaak(omgeving) {
   const o = omgeving, SK = Synckern, ST = Synctoestel;
   /* keer: van het kenmerk dat een scherm aan een gedane keer gaf naar dat van de nieuwe sync (de actie en zijn datum). */
-  const q = { venster: null, lezer: Terug.terugMaak(), modellen: null, klaar: false, wacht: [], onderweg: [], keer: new Map(), net: null };
+  const q = { venster: null, lezer: Terug.terugMaak(), modellen: null, klaar: false, wacht: [], onderweg: [], keer: new Map(), net: null, rustig: false, stil: false };
   const beeld = () => ST.toestelBeeld(q.venster.staat().toestel), baas = () => !!q.venster && q.venster.staat().baas;
   const levend = (b, id) => SK.isLevend(SK.recordVan(b.stand, b.laag, id));
   function lees() {
@@ -9075,9 +9086,13 @@ function bronMaak(omgeving) {
     const handelingen = SK.wachtrijVorm(b.wachtrij, b.klokstand, hs);
     const f = (t) => ST.toestelTik(t, { handelingen, klok: o.nu() }), u = q.venster.doe(f);
     if (q.net && u.correctieOm) q.net.nietVers();
-    if (q.net) q.net.gewijzigd();
+    /* Tijdens het bewerken (rustig) geen eigen ronde voor elke pauze in het typen: bewaard is het al, en het gaat mee met de
+       eerstvolgende ophaalronde of als het scherm dicht is. */
+    if (q.rustig) q.stil = true; else sein();
     return f;
   };
+  function sein() { q.stil = false; if (q.net) q.net.gewijzigd(); }
+  function rustig(aan) { q.rustig = aan; if (!aan && q.stil) sein(); }
   const leeg = () => {
     const b = beeld(), s = ST.toestelStaat(q.venster.staat().toestel);
     return !s.wachtend && !s.verzegeld && !Array.from(SK.momentopname(b.stand, b.laag)).length;
@@ -9191,7 +9206,7 @@ function bronMaak(omgeving) {
     voerVeilig(hs);
     return lees();
   }
-  return Object.freeze({ open: () => open(), handelen, herstel, modellen: () => q.modellen,
+  return Object.freeze({ open: () => open(), handelen, rustig, herstel, modellen: () => q.modellen,
     weggegooid: () => q.lezer.weggegooid(), weggegooidItem: (id) => { const b = beeld(); return q.lezer.weggegooidItem(id, b.stand, b.laag); }, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
     sync: () => (q.net ? q.net.staat() : null), verborgen: () => { if (q.net) q.net.verborgen(); },
     verbonden: () => { if (q.net) q.net.verbonden(); }, nu: () => { if (q.net) q.net.nu(); },
@@ -9447,7 +9462,7 @@ window.addEventListener('popstate', (e) => {
 let tabLaag = null;
 function toonScherm(naam) {
   const vorig = TABS.find((n) => !$('scherm-' + n).hidden);
-  if (bewerkStand.id && bewerkGewijzigd()) { actieVraag(() => toonScherm(naam)); return; }
+  if (bewerkVraagt()) { actieVraag(() => toonScherm(naam)); return; }
   if (vorig !== naam) lijstenStand.uitgesteldOpen = ''; // een ander tabblad: Uitgesteld is daarna weer dicht
   deel.wissel = true;
   try { tabWisselen(vorig, naam); } finally { deel.wissel = false; }
@@ -10270,7 +10285,7 @@ async function herlaadMetWachtendeWorker() {
 async function herlaadVoorUpdate(e) {
   const ander = !!(e && e.anderVenster);
   /* Een open bewerkscherm met wijzigingen: niet stil weggooien. */
-  if (bewerkStand.id && bewerkGewijzigd()) {
+  if (bewerkVraagt()) {
     if (ander) melding(M.herladen, 'Nieuwe versie geladen in een ander venster. Sla je wijziging op (of gooi hem weg); daarna herladen.', [{ tekst: 'Herladen', klasse: 'warn', actie: herlaadVoorUpdate }]);
     else sluitMelding(M.herladen, 'Sla eerst je wijziging op (of gooi hem weg); daarna herladen.');
     return;
@@ -10285,7 +10300,8 @@ async function herlaadVoorUpdate(e) {
   while (sync.bezig && Date.now() < tot) await new Promise((r) => setTimeout(r, 200));
   /* Samengevoegd opslaan: met kvSet overschreef dit venster wat een ander venster intussen in de wachtrij
      zette; herlaadt dat venster ook (het krijgt hetzelfde bericht), dan was dat weg. */
-  await bewaar('wachtrij', wachtrij);
+  if (PROEF) { bewaarNu(); await Promise.race([proefBron ? proefBron.bewaard() : null, new Promise((klaar) => setTimeout(klaar, 5000))]); }
+  else await bewaar('wachtrij', wachtrij);
   herlaadMetWachtendeWorker();
 }
 
@@ -10830,7 +10846,7 @@ async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'naarBackups', 'appToken']) $(id).closest('.rij').hidden = true;
   $('meelopen').closest('.rij').hidden = true; $('btnAfmelden').parentNode.hidden = true;
-  $('proefOpnieuw').hidden = false; $('naarPrullenbak').hidden = false;
+  $('proefOpnieuw').hidden = false; $('naarPrullenbak').hidden = false; $('actieOpslaan').hidden = true; $('actieTerug').hidden = false;
   /* Gedaan heet hier Archief; de vaste teksten van de pagina. */
   for (const e of document.querySelectorAll('[data-archief]')) {
     if (e.hasAttribute('aria-label')) e.setAttribute('aria-label', e.getAttribute('aria-label').replace('Gedaan', GEDAAN.titel));
@@ -11038,7 +11054,7 @@ function proefStand() {
   if (!s.compleet && s.reden === 'leeg') return Object.assign(uit, { woord: 'Nog geen gegevens', knop: 'nu' });
   if (!lukt) return Object.assign(uit, { woord: PROEF_FOUT[s.reden] || 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
   if (!s.compleet) return Object.assign(uit, { woord: 'Ophalen…' });
-  const lang = s.wacht > 0 && nu - s.sinds >= PROEF_GETAL_MS;
+  const lang = s.wacht > 0 && nu - s.sinds >= PROEF_GETAL_MS && !bewerkStand.id; // tijdens het bewerken wacht het met opzet
   return Object.assign(uit, { teken: lang ? '' : 'vink', getal: lang ? s.wacht : 0,
     woord: s.laatst && !s.bezig ? 'Bijgewerkt ' + uur(s.laatst) : 'Bezig…', knop: 'nu' });
 }
@@ -16417,8 +16433,8 @@ function bewerkKopKnoppen(id) {
     vk.setAttribute('aria-pressed', String(bewerkStand.volg)); vk.innerHTML = VLAG_KNOP(bewerkStand.volg);
   };
   zet();
-  k.addEventListener('click', () => { bewerkStand.afronden = !bewerkStand.afronden; if (!bewerkStand.afronden) bewerkStand.volg = false; zet(); });
-  vk.addEventListener('click', () => { bewerkStand.volg = !bewerkStand.volg; if (bewerkStand.volg) bewerkStand.afronden = true; zet(); });
+  k.addEventListener('click', () => { if (PROEF) { bewerkAf(false); return; } bewerkStand.afronden = !bewerkStand.afronden; if (!bewerkStand.afronden) bewerkStand.volg = false; zet(); });
+  vk.addEventListener('click', () => { if (PROEF) { bewerkAf(true); return; } bewerkStand.volg = !bewerkStand.volg; if (bewerkStand.volg) bewerkStand.afronden = true; zet(); });
   kop.insertBefore(k, kop.querySelector('.kruis, #actieDicht'));
   kop.insertBefore(vk, kop.querySelector('.kruis, #actieDicht'));
   actieMerkKnoppen(kop, id, 'icoonknop', bewerkStand.b); // de punaise: een eigen knop, één tik
@@ -18846,9 +18862,13 @@ function bewerkFocus(doel, naamId) {
    bestaande (op twee apparaten dezelfde naam toegevoegd): verder op het bestaande. Wat je niet
    veranderde, neemt de waarde van het bestaande over; wat je wel veranderde,
    blijft staan. */
-/* vorm (optioneel): hoe het veld in de klad staat (de link als tekst in het bewerkveld). */
+/* vorm (optioneel): hoe het veld in de klad staat (de link als tekst in het bewerkveld). schoon (optioneel): hoe wat er getypt is
+   bewaard wordt; is dat hetzelfde als wat er stond (alleen een spatie erachter), dan is het niet zelf veranderd. */
 function herbasis(klad, oud, nieuw, velden) {
-  for (const [k, o, vorm = (x) => x] of velden) if (klad[k] === vorm(oud[o])) klad[k] = vorm(nieuw[o]);
+  for (const [k, o, vorm = (x) => x, schoon] of velden) {
+    if (schoon && schoon(klad[k]) === nieuw[o]) continue;
+    if (klad[k] === vorm(oud[o]) || (schoon && schoon(klad[k]) === oud[o])) klad[k] = vorm(nieuw[o]);
+  }
   klad.oud = nieuw;
 }
 /* Een fout in een editor: altijd als melding bovenaan (in een paneel: bovenin het paneel). */
@@ -18887,8 +18907,11 @@ function wijzigingenVraag(dicht, opslaan, nogOpen, daarna) {
 }
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
-  laden: false, laag: null, lijstGekozen: false, afronden: false, volg: false, inboxWil: null, uitgesteld: '', herhaalNa: false }; // laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
+  laden: false, laag: null, lijstGekozen: false, afronden: false, volg: false, inboxWil: null, uitgesteld: '', herhaalNa: false,
+  basis: {}, eigen: new Map(), gedraaid: null, straks: null, sinds: 0, bezig: false }; // de laatste regel: het blok Vanzelf bewaren. laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
+/* Moet er bij het sluiten gevraagd worden of de wijzigingen bewaard moeten? In de proef nooit: daar is alles al bewaard. */
+const bewerkVraagt = () => !PROEF && !!bewerkStand.id && bewerkGewijzigd();
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
   return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.inbox) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') || (!!o.open && bewerkStand.uitgesteld !== (o.uitgesteld || '')) ||
@@ -19012,6 +19035,7 @@ async function mapVeldZetten(id) {
     if (bewerkStand.id !== open) return; // intussen gesloten
     if (!ok) { tekenPlekVelden(); sluitMelding(M.map, [{ vet: c.naam }, ' is nu niet beschikbaar.']); return; }
   }
+  bewaarStraks(0);
   bewerkStand.map = id; bewerkStand.lijst = ''; bewerkStand.nieuweLijst = null;
   /* Terug naar het eigen bestand: de eigen lijst weer. */
   if (id === (bewerkStand.oud.b || '')) bewerkStand.lijst = bewerkStand.oud.lijst || '';
@@ -19039,7 +19063,7 @@ async function kopieHalen(b) {
 function lijstKiezen() {
   const m = modelVan(bewerkStand.map);
   if (!m) return;
-  const kies = (id) => { bewerkStand.lijst = id; bewerkStand.lijstGekozen = true; if ($('actieLijst')) tekenLijstVeld(); }; // gekozen, ook dezelfde of Zonder lijst: bij Opslaan uit Nieuw
+  const kies = (id) => { bewerkStand.lijst = id; bewerkStand.lijstGekozen = true; bewaarStraks(0); if ($('actieLijst')) tekenLijstVeld(); }; // gekozen, ook dezelfde of Zonder lijst: bij Opslaan uit Nieuw
   /* Toevoegen: bestaat de naam al (ook de nog niet opgeslagen nieuwe), dan die kiezen; anders een nieuwe, die pas
      met Opslaan echt wordt gemaakt. */
   lijstPaneel(m, kleurVan(centraalModel.mappen.get(bewerkStand.map)), bewerkStand.lijst, kies, (naam) => { bewerkStand.nieuweLijst = { id: nieuweId(), naam }; kies(bewerkStand.nieuweLijst.id); },
@@ -19137,9 +19161,10 @@ function actieOpenen(id, b) {
      meteen kop en velden; Opslaan legt het vast. */
   bewerkStand.herhaalNa = (itemVan(a) || {}).herhaalNa === '1';
   Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '', lijstGekozen: false, uitgesteld: a.open ? a.uitgesteld || '' : '' });
+  bewaarBegin();
   bewerkStand.laag = laagOpen(() => {
     if (!bewerkStand.id) return true;
-    if (bewerkGewijzigd()) return () => { if (!$('keuze')) actieVraag(); };
+    if (bewerkVraagt()) return () => { if (!$('keuze')) actieVraag(); };
     bewerkStand.laag = null; actieDicht(); return true;
   });
   const doel = $('actieScherm');
@@ -19168,7 +19193,7 @@ function actieOpenen(id, b) {
   notitieKnoppen($('actieNotitie'), $('actieOmzetten'));
   $('actieOmzetten').addEventListener('click', actieOmzetten);
   const hoogte = bewerkVeldenBij();
-  $('actieDicht').addEventListener('click', () => { if (bewerkGewijzigd()) actieVraag(); else actieDicht(); });
+  $('actieDicht').addEventListener('click', () => { if (bewerkVraagt()) actieVraag(); else actieDicht(); });
   /* Punaise, belangrijk en onbelangrijk in de kop, op de plek van de notitieknoppen (die alleen in het notitieveld).
      Bij een open actie of notitie (een herhalende die al eens gedaan is, is open). Het oog (leesvenster) is hier weg. */
   bewerkStand.afronden = false; bewerkStand.volg = false;
@@ -19382,12 +19407,13 @@ function actieBijwerken() {
      Wat je zelf niet aanraakte volgt de nieuwe stand; wat je wel veranderde blijft staan (de vergelijking
      stond op de id en liep dus nooit). */
   if (nu && bewerkStand.oud && bewerkStand.oud !== nu) {
-    herbasis(bewerkStand, bewerkStand.oud, nu, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['datum', 'datum'], ['herhaal', 'herhaal'], ['uitgesteld', 'uitgesteld'],
-      ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]].concat(bewerkStand.map === (nu.b || '') ? [['lijst', 'lijst', (x) => x || '']] : []));
+    herbasis(bewerkStand, bewerkStand.oud, nu, BEWERK_TEKST.map(([veld, vorm, schoon]) => [veld, veld, vorm, PROEF ? schoon : undefined]).concat([ ['datum', 'datum'], ['herhaal', 'herhaal'], ['uitgesteld', 'uitgesteld'],
+      ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]]).concat(bewerkStand.map === (nu.b || '') ? [['lijst', 'lijst', (x) => x || '']] : []));
     for (const [id, veld] of [['actieNaam', 'naam'], ['actieNotitie', 'notitie'], ['actieLink', 'link']]) {
       const el = $(id);
-      if (el && el.value !== bewerkStand[veld]) { el.value = bewerkStand[veld]; if (el.tagName === 'TEXTAREA') vakGroei(el); }
+      if (el && el.value !== bewerkStand[veld]) { el.value = bewerkStand[veld]; if (el.tagName === 'TEXTAREA') vakGroei(el); if (PROEF && el.leesBij) el.leesBij(); }
     }
+    bewerkBasis();
     if ($('actieLijst') && bewerkStand.map) tekenLijstVeld();
     if ($('actieKop')) tekenSoort();
   }
@@ -19422,25 +19448,10 @@ function weerTerugMelding(id, record, b, zelf) {
     { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen([{ actie: 'terug', soort: 'item', b: b || '', id, record, zelf }]); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid) }]);
 }
-function actieOpslaan() {
-  const o = bewerkStand.oud;
-  const naam = schoonTekst(bewerkStand.naam);
-  if (!naam) { foutMelding('Geef een naam.'); $('actieNaam').focus(); return; }
-  const nn = normNaam(naam); // één keer, niet per element
-  const wat = bewerkStand.soort === 'notitie' ? 'een notitie' : 'een actie';
-  /* Blijft gedaan: een gedane actie of een gedane notitie die je bewerkt zonder om te zetten. */
-  const blijftAf = !!(o.klaar && !o.herhaal && bewerkStand.soort === soortVan(o));
-  /* Verplaatsen: de naam moet vrij zijn in de nieuwe map. */
-  const doel = bewerkStand.map || '', verhuist = doel !== (o.b || '');
-  const doelM = modelVan(doel);
-  if (verhuist && !doelM) { foutMelding('Deze map is nu niet beschikbaar.'); return; }
-  /* Naam bezet in de nieuwe map: de herkomst erbij, "Bellen [Huis]". */
-  const doelNaam = verhuist && !blijftAf ? vrijeNaam(naam, doelM.items, o.id, herkomstVan(o.b || '')) : naam;
-  const nf = naamFout(naam, o.naam, !verhuist && !blijftAf && itemsVan(o.b || '').some((x) => x.id !== o.id && x.open && normNaam(x.naam) === nn), wat);
-  if (nf) { foutMelding(nf); return; }
-  const link = linkVanInvoer(bewerkStand.link);
-  if (link === null) { foutMelding(linkFout(bewerkStand.link)); return; }
-  foutWeg();
+/* Wat er in het bewerkscherm anders is dan het item o, als handelingen: { h, voor (een nieuwe lijst), lijst, notitie, omgezet, huidig,
+   wasAf }. naam en link zijn al nagekeken; doel is de map waar het heen gaat; inboxWil: true of false als de inbox-knop het zegt. */
+function bewerkZets(o, naam, link, doel, inboxWil) {
+  const verhuist = doel !== (o.b || '');
   /* Vergelijken met de stand bij het openen (o), niet met nu: wat de ander intussen
      veranderde en jij niet aanraakte, blijft staan; raakten jullie hetzelfde veld,
      dan een botsingsmelding. */
@@ -19468,16 +19479,39 @@ function actieOpslaan() {
   if (omgezet) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'soort', oud: huidig && huidig.soort || '', nieuw: notitie ? 'notitie' : '' });
   /* Uit de inbox bij Opslaan alleen als je hem verwerkt hebt: een andere lijst (ook gekozen in Welke lijst?),
      datum of map. Naam, notitie of link wijzigen laat hem erin. De inbox-knop (inboxWil) beslist zelf. */
-  const inboxWil = bewerkStand.inboxWil; bewerkStand.inboxWil = null;
   const verwerkt = verhuist || bewerkStand.lijstGekozen || velden.lijst !== (v.lijst || '') || velden.datum !== (v.datum || '');
   const nieuwWil = inboxWil !== null ? (inboxWil ? '1' : '') : huidig && huidig.inbox && !verwerkt ? huidig.inbox : '';
-  const spring = (b) => { if (inboxWil !== null) naarNieuw(b || '', o.id); };
   if (huidig && (huidig.inbox || '') !== nieuwWil) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'inbox', oud: huidig.inbox || '', nieuw: nieuwWil });
   if (omgezet && notitie && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
   if (notitie && huidig && huidig.van) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'van', oud: huidig.van, nieuw: '' });
   /* Herhalen uitgezet bij een actie die al eens is gedaan: weer gewoon open, anders
      staat hij meteen bij Gedaan (de vorige keer staat in Archief). */
   if (!notitie && o.herhaal && !velden.herhaal && huidig && huidig.klaar) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'klaar', oud: huidig.klaar, nieuw: '' });
+  return { h, voor, lijst, notitie, omgezet, huidig, wasAf };
+}
+function actieOpslaan() {
+  if (PROEF) { actieDicht(); return; } // Ctrl+Enter: alles is al bewaard
+  const o = bewerkStand.oud;
+  const naam = schoonTekst(bewerkStand.naam);
+  if (!naam) { foutMelding('Geef een naam.'); $('actieNaam').focus(); return; }
+  const nn = normNaam(naam); // één keer, niet per element
+  const wat = bewerkStand.soort === 'notitie' ? 'een notitie' : 'een actie';
+  /* Blijft gedaan: een gedane actie of een gedane notitie die je bewerkt zonder om te zetten. */
+  const blijftAf = !!(o.klaar && !o.herhaal && bewerkStand.soort === soortVan(o));
+  /* Verplaatsen: de naam moet vrij zijn in de nieuwe map. */
+  const doel = bewerkStand.map || '', verhuist = doel !== (o.b || '');
+  const doelM = modelVan(doel);
+  if (verhuist && !doelM) { foutMelding('Deze map is nu niet beschikbaar.'); return; }
+  /* Naam bezet in de nieuwe map: de herkomst erbij, "Bellen [Huis]". */
+  const doelNaam = verhuist && !blijftAf ? vrijeNaam(naam, doelM.items, o.id, herkomstVan(o.b || '')) : naam;
+  const nf = naamFout(naam, o.naam, !verhuist && !blijftAf && itemsVan(o.b || '').some((x) => x.id !== o.id && x.open && normNaam(x.naam) === nn), wat);
+  if (nf) { foutMelding(nf); return; }
+  const link = linkVanInvoer(bewerkStand.link);
+  if (link === null) { foutMelding(linkFout(bewerkStand.link)); return; }
+  foutWeg();
+  const inboxWil = bewerkStand.inboxWil; bewerkStand.inboxWil = null;
+  const { h, voor, notitie, omgezet, huidig, wasAf } = bewerkZets(o, naam, link, doel, inboxWil);
+  const spring = (b) => { if (inboxWil !== null) naarNieuw(b || '', o.id); };
   /* Het rondje stond aan: na het opslaan afronden, precies zoals een tik op het rondje in de lijst (de regel staat
      nog 1,5 s aangevinkt en is dan terug te tikken; daarna staat hij in Gedaan). */
   const wilAf = bewerkStand.afronden && !blijftAf, wilVolg = bewerkStand.volg;
@@ -19536,6 +19570,8 @@ function verplaatsPaar(id, record, van, naar, basis) {
   return [{ actie: 'ontvang', soort: 'item', b: naar, id, record, paar }, Object.assign({ actie: 'vertrek', soort: 'item', b: van, id, paar, wat: record.naam }, basis ? { basis, naar } : {})];
 }
 function actieVerwijderen() {
+  /* Wat er in de prullenbak komt, en de naam in de melding, is wat je het laatst zag. */
+  bewaarNu();
   const o = bewerkStand.oud;
   if (!itemVan(o)) { actieDicht(); return; }
   actieDicht();
@@ -19544,6 +19580,7 @@ function actieVerwijderen() {
 function actieVraag(daarna) { wijzigingenVraag(() => actieDicht(), actieOpslaan, () => !!bewerkStand.id, daarna); }
 function actieDicht() {
   if (!bewerkStand.id) return;
+  bewaarEinde();
   sluitKeuze();
   /* Een fout van deze editor gaat mee weg. */
   foutWeg();
@@ -19553,6 +19590,145 @@ function actieDicht() {
   const onder = bewerkStand.onder; bewerkStand.onder = null;
   if (onder && mapSchermStand.id) deelTerug(onder, tekenMapScherm); else deelDicht();
 }
+/* == blok Vanzelf bewaren ==
+   Doet: in de proef bewaart het bewerkscherm zelf: na even niet typen (uiterlijk na BEWAAR_UITERLIJK_MS), meteen na een tik, en bij het
+   sluiten of als de app naar de achtergrond gaat. Ongedaan maken zet terug wat je sinds het openen veranderde; nog eens is Opnieuw.
+   Een tekst wordt bewaard als vervolg op wat er in beeld stond (basis): typt een ander apparaat tegelijk, dan blijft diens tekst als
+   andere versie bestaan. Een naam of link die niet kan, blijft in het veld staan met de fout eronder; bewaard blijft de vorige.
+   Geeft: bewaarBegin, bewaarStraks, bewaarNu, bewaarEinde, bewaarRust, bewerkBasis, bewerkAf, bewerkInbox, bewerkTerug.
+   Toestand: in bewerkStand: basis (per tekst wat er in beeld stond), eigen (per veld wat er stond voor je het veranderde; map: de map),
+   gedraaid (na Ongedaan maken: wat het was), straks (de wekker), sinds (de eerste toets die nog niet bewaard is), bezig.
+   Tests: DOM 5zH2 (sync). */
+const BEWAAR_NA_MS = 800, BEWAAR_UITERLIJK_MS = 3000;
+/* De tekstvelden: de naam, hoe hij in het veld staat, en hoe wat er getypt is bewaard wordt (null: kan niet). */
+const BEWERK_TEKST = [['naam', (x) => x, (x) => { const n = schoonTekst(x); return n && n[0] !== '#' ? n : null; }],
+  ['notitie', (x) => x, (x) => schoonNotitie(x)], ['link', linkTekst, linkVanInvoer]];
+function bewaarBegin() {
+  const o = bewerkStand.oud;
+  Object.assign(bewerkStand, { basis: { naam: o.naam, notitie: o.notitie, link: o.link }, eigen: new Map(), gedraaid: null, straks: null, sinds: 0 });
+  bewaarRust(true); terugTekenen();
+}
+function bewaarRust(aan) { if (PROEF && proefBron) proefBron.rustig(aan); }
+/* Na een nieuwe stand: wat er nu staat is de nieuwe basis, behalve van een tekst waar je zelf nog aan bezig bent. */
+function bewerkBasis() {
+  for (const [veld, , schoon] of BEWERK_TEKST) if (schoon(bewerkStand[veld]) === bewerkStand.oud[veld]) bewerkStand.basis[veld] = bewerkStand.oud[veld];
+}
+function bewaarStraks(ms) {
+  if (!PROEF || !bewerkStand.id) return;
+  const nu = Date.now();
+  if (ms && !bewerkStand.sinds) bewerkStand.sinds = nu;
+  clearTimeout(bewerkStand.straks);
+  bewerkStand.straks = setTimeout(bewaarNu, ms ? Math.max(0, Math.min(ms, bewerkStand.sinds + BEWAAR_UITERLIJK_MS - nu)) : 0);
+}
+/* De fout onder een veld; zonder tekst weg. */
+function veldFout(id, tekst) {
+  const veld = $(id) && $(id).closest('.veld');
+  if (!veld) return;
+  let el = veld.querySelector('.veldfout');
+  if (!tekst) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'veldfout'; el.setAttribute('role', 'alert'); veld.appendChild(el); }
+  const t = (Array.isArray(tekst) ? tekst : [tekst]).map((x) => (x.vet ? x.vet : x)).join('');
+  if (el.textContent !== t) el.textContent = t;
+}
+/* Bewaren wat er anders is; zonder verschil gebeurt er niets. */
+function bewaarNu() {
+  clearTimeout(bewerkStand.straks); bewerkStand.sinds = 0;
+  const st = bewerkStand, o = st.oud;
+  if (!PROEF || !st.id || st.bezig || !o || !itemVan(o)) return;
+  const kan = {}, kapot = {};
+  for (const [veld, , schoon] of BEWERK_TEKST) { const w = schoon(st[veld]); kapot[veld] = w === null; kan[veld] = w === null ? o[veld] : w; }
+  veldFout('actieNaam', kapot.naam && schoonTekst(st.naam) ? naamFout(schoonTekst(st.naam), '', false, '') : '');
+  veldFout('actieLink', kapot.link ? linkFout(st.link) : '');
+  const doel = modelVan(st.map || '') ? st.map || '' : o.b || '', verhuist = doel !== (o.b || '');
+  const { h, voor, lijst } = bewerkZets(o, kan.naam, kan.link, doel, null);
+  st.lijstGekozen = false;
+  if (h.length || verhuist) {
+    for (const z of h) if (z.veld in st.basis) z.oud = st.basis[z.veld];
+    onthouden(h, doel); st.gedraaid = null;
+    if (voor.length) st.nieuweLijst = null;
+    uitvoeren(h, voor, doel, lijst);
+  }
+  terugTekenen();
+}
+/* Wat er stond voor de eerste eigen wijziging; staat het er weer zo, dan valt er niets terug te draaien. */
+function onthouden(h, doel) {
+  const r = itemVan(bewerkStand.oud), eigen = bewerkStand.eigen, van = bewerkStand.oud.b || '', verhuist = doel !== van;
+  for (const z of h) {
+    if (!eigen.has(z.veld)) eigen.set(z.veld, r[z.veld] || '');
+    if (!eigen.has('map') && !verhuist && eigen.get(z.veld) === z.nieuw) eigen.delete(z.veld);
+  }
+  if (!verhuist) return;
+  if (!eigen.has('map')) eigen.set('map', van); else if (eigen.get('map') === doel) eigen.delete('map');
+  if (!eigen.has('lijst')) eigen.set('lijst', r.lijst || '');
+}
+/* De handelingen uitvoeren; een andere map apart, na de rest, met zijn lijst. */
+function uitvoeren(h, voor, doel, lijst) {
+  const st = bewerkStand, van = st.oud.b || '', verhuist = doel !== van;
+  st.bezig = true;
+  try {
+    const zets = verhuist ? h.filter((z) => z.veld !== 'lijst') : voor.concat(h);
+    if (zets.length) handelen(metDoel(zets, van));
+    const huidig = verhuist && st.oud && itemVan(st.oud);
+    if (huidig) { const v = verplaatsBouw(st.oud, huidig, [{ veld: 'lijst', nieuw: lijst }], doel, huidig.naam, voor); st.b = doel; handelen(v.heen); }
+  } finally { st.bezig = false; }
+}
+/* Ongedaan maken, en daarna Opnieuw: elk veld terug naar de waarde die onthouden is. */
+function bewerkTerug() {
+  bewaarNu();
+  const st = bewerkStand, o = st.oud, r = o && itemVan(o), naar = st.eigen.size ? st.eigen : st.gedraaid;
+  if (!st.id || !r || !naar) return;
+  const nu = new Map(), h = [], terug = naar === st.eigen;
+  for (const [veld, waarde] of naar) {
+    nu.set(veld, veld === 'map' ? o.b || '' : r[veld] || '');
+    if (veld !== 'map' && nu.get(veld) !== waarde) h.push({ actie: 'zet', soort: 'item', id: o.id, veld, oud: nu.get(veld), nieuw: waarde });
+  }
+  st.eigen = terug ? new Map() : nu; st.gedraaid = terug ? nu : null;
+  /* Het scherm volgt het item weer, ook waar nog iets stond dat niet bewaard kon worden. */
+  for (const [veld, vorm] of BEWERK_TEKST) st[veld] = vorm(o[veld]);
+  Object.assign(st, { datum: o.datum, herhaal: o.herhaal, soort: soortVan(o), lijst: o.lijst || '',
+    uitgesteld: o.open ? o.uitgesteld || '' : '', nieuweLijst: null });
+  veldFout('actieNaam', ''); veldFout('actieLink', '');
+  const doel = naar.has('map') && modelVan(naar.get('map')) ? naar.get('map') : o.b || '';
+  if (doel !== (o.b || '')) { st.map = doel; st.lijst = naar.get('lijst') || ''; }
+  uitvoeren(h, [], doel, naar.get('lijst') || '');
+  st.herhaalNa = (itemVan(st.oud) || {}).herhaalNa === '1';
+  for (const [id, veld] of [['actieNaam', 'naam'], ['actieNotitie', 'notitie'], ['actieLink', 'link']]) {
+    const el = $(id);
+    if (el.value !== st[veld]) { el.value = st[veld]; vakGroei(el); }
+    if (el.leesBij) el.leesBij();
+  }
+  tekenPlekVelden(); tekenSoort(); terugTekenen();
+}
+function terugTekenen() {
+  const k = $('actieTerug'), opnieuw = !bewerkStand.eigen.size && !!bewerkStand.gedraaid;
+  if (!PROEF || !k) return;
+  k.disabled = !bewerkStand.eigen.size && !opnieuw;
+  if (k.dataset.stand === String(opnieuw)) return;
+  k.dataset.stand = String(opnieuw);
+  k.innerHTML = icoon(opnieuw ? 'REDO' : 'UNDO', { kleur: ACCENT }); k.setAttribute('aria-label', opnieuw ? 'Opnieuw' : 'Ongedaan maken');
+}
+function bewaarEinde() { bewaarNu(); clearTimeout(bewerkStand.straks); bewaarRust(false); }
+/* De knoppen die het scherm sluiten: afvinken (volg: en volgen) zoals het rondje in de lijst, en de inbox. */
+function bewerkAf(volg) {
+  bewaarNu();
+  const o = bewerkStand.oud;
+  actieDicht();
+  const a = acties.find((x) => x.id === o.id) || notities.find((x) => x.id === o.id) || vreemdItem(o.b || '', o.id);
+  if (a && a.open) actieAfvinken(a, volg);
+}
+function bewerkInbox(wil) {
+  bewaarNu();
+  const o = bewerkStand.oud, r = itemVan(o);
+  actieDicht();
+  if (r && !!r.inbox !== wil) actieMerk(o.id, 'inbox', '1', o.b);
+  naarNieuw(o.b || '', o.id);
+}
+if (PROEF) {
+  $('actieScherm').addEventListener('input', () => { $('actieTerug').disabled = false; bewaarStraks(BEWAAR_NA_MS); });
+  for (const wat of ['click', 'change']) $('actieScherm').addEventListener(wat, () => bewaarStraks(0));
+  $('actieTerug').addEventListener('click', bewerkTerug);
+}
+/* == einde Vanzelf bewaren == */
 /* Klad: Android sluit een app op de achtergrond zonder beforeunload. Wat je in het bewerkscherm
    veranderde gaat bij naar-de-achtergrond naar de opslag; bij de volgende start gaat het bewerkscherm er weer mee open,
    als nog niet opgeslagen. Alleen de velden die je veranderde, over de stand van dat moment (zoals actieBijwerken). */
@@ -19560,6 +19736,7 @@ const KLAD_VELDEN = ['naam', 'notitie', 'link', 'datum', 'herhaal', 'soort', 'li
 const kladBasis = (o) => ({ naam: o.naam, notitie: o.notitie, link: linkTekst(o.link), datum: o.datum, herhaal: o.herhaal, soort: soortVan(o), lijst: o.lijst || '', map: o.b || '', nieuweLijst: null });
 let kladStaat = false;
 function kladBewaren() {
+  if (PROEF) { bewaarNu(); if (proefBron) proefBron.rustig(false); return Promise.resolve(); }
   if (bewerkStand.id && bewerkStand.oud && bewerkGewijzigd()) {
     const velden = {};
     for (const k of KLAD_VELDEN) velden[k] = bewerkStand[k];
@@ -19595,7 +19772,7 @@ async function kladTerug() {
   tekenPlekVelden();
   tekenSoort();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) kladBewaren(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) kladBewaren(); else if (bewerkStand.id) bewaarRust(true); });
 window.addEventListener('pagehide', () => { kladBewaren(); });
 $('actieOpslaan').addEventListener('click', actieOpslaan);
 $('actieWeg').addEventListener('click', actieVerwijderen);
@@ -19608,6 +19785,7 @@ $('actieNieuw').addEventListener('click', () => {
   const wil = !r0.inbox;
   /* Een fout in het scherm (naam, link): niets gedaan, het scherm blijft open en de wens vervalt. */
   const opslaan = () => { bewerkStand.inboxWil = wil; actieOpslaan(); bewerkStand.inboxWil = null; };
+  if (PROEF) { bewerkInbox(wil); return; }
   if (!bewerkGewijzigd()) { opslaan(); return; }
   /* Weggooien: alleen de inbox omzetten. Na Opslaan staat hij al goed (ook na verplaatsen): dan doet dit niets meer. */
   const zonder = () => { const r = itemVan(o); if (!r || r.klaar || !!r.inbox === wil) return; actieMerk(o.id, 'inbox', '1', o.b); naarNieuw(o.b || '', o.id); };
@@ -21205,7 +21383,7 @@ document.addEventListener('visibilitychange', () => {
 });
 /* Een tabblad of venster sluiten met een niet-opgeslagen wijziging in het bewerkscherm: de vraag van de browser
    (de tekst kiest de browser). Zonder wijziging sluit het gewoon. */
-window.addEventListener('beforeunload', (e) => { if (bewerkStand.id && bewerkGewijzigd()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (bewerkVraagt()) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('online', () => { if (PROEF) proefVerbinding(); else if (!netGesynct()) planSync(300, true); }); // weer verbinding: meteen, niet de wachttijd na een mislukte ronde
 window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
 

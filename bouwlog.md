@@ -4412,3 +4412,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18nn — het Archief in de proef, deel 4: de grote controle (30 dec)
 
 - De grote controle (DOM 5zGW) gebruikt nu ook het Archief en de prullenbak. Hersteld wat hij vond: de prullenbak rekende met de stand van de laatste lezing, dus openen ging mis als de sync er net iets in gezet had (overzet-tests).
+
+## 18nq — het bewerkscherm in de proef, deel 1: vanzelf bewaren (30 dec)
+
+- In de proef bewaart het bewerkscherm zelf (na 0,8 s niet typen, uiterlijk na 3 s, na elke tik, bij sluiten en bij wegklikken); Opslaan en de vraag zijn weg, met onderin Ongedaan maken en daarna Opnieuw (DOM 5zH2).
+- De bron kent `rustig`: tijdens het bewerken geen eigen verstuurronde per pauze in het typen (bronnet-tests). Bewaren kost 1 tot 1,5 ms, ook na 600 keer in een notitie van 10 kB.
+- Opgeruimd: wat er anders is in het bewerkscherm rekent nu één functie uit (bewerkZets), voor de gewone app en de proef. In de gewone app verandert niets.
+- Een fout in een ronde van de sync staat nu in het logboek, dezelfde één keer; eerder was hij nergens te zien (bronnet-tests). Gevonden doordat de testomgeving van de schermtests grote bestanden niet kon inpakken; dat kan hij nu ook.
