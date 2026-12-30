@@ -19,5 +19,5 @@ In ontwerp. Nu zijn er twee soorten gedane dingen (net gedaan, en gearchiveerd e
    Net teruggezet in het leesvenster: het potlood opent dan het gewone bewerkscherm (ook in de gewone app; het deed daar niets).
 2. **Gebouwd** (DOM 5zGZ). Zoeken met `@map` en `=lijst`, ook `@map =lijst`, `/=lijst` en met een zoekterm of tag erachter; de keuzes boven de balk zoals op Lijsten.
    Zonder zoekterm staat er alles wat daar gedaan is. De indeling, de filters en selecteren gelden dan voor die map of lijst; je blijft in de gekozen map.
-3. De prullenbak in Instellingen, onder Gegevens. Nog te kiezen: definitief verwijderen.
+3. De prullenbak in Instellingen, onder Gegevens: alleen lezen en terugzetten. Definitief verwijderen is een eigen stap na de overstap, als de sync zich bewezen heeft (30 december).
 4. Controleren: terugzetten uit Archief en prullenbak in de grote controle, en de snelheid met 5000 gedane items.
