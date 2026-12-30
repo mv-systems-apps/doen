@@ -384,7 +384,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'v7775', velden: { naam: 'Hek bestellen' } }, { actie: 'nieuw', soort: 'item', id: 'v7776', velden: { naam: 'Fiets plakken' } }, { actie: 'nieuw', soort: 'item', id: 'v7777', velden: { naam: 'Tuin sproeien' } }], huis)); await rust(2500);
     d.getElementById('tab-doen').click(); await stil(30);
     const vak = d.getElementById('doenTekst');
-    const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => x.firstChild.textContent).join('+')).join(' | ');
+    const blokken = () => [...d.querySelectorAll('#doenLijst .blok')].map((b) => b.querySelector('.kopnaam').textContent + ':' + [...b.querySelectorAll('.zoekrij .nm')].map((x) => [...x.childNodes].filter((n) => n.nodeType === 3 || n.nodeName === 'MARK').map((n) => n.textContent).join('')).join('+')).join(' | ');
     const typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(30); vak.blur(); await stil(20); };
     await typ('@Huis =Tuin hek');
     controle('"@Huis =Tuin hek": alleen in Tuin, alleen wat hek bevat', blokken() === 'Huis · Tuin:Hek verven', blokken());
@@ -1138,11 +1138,12 @@ module.exports = async () => {
     const blok = () => d.querySelector('#doenLijst .zoekgedaan'), ids = () => [...d.querySelectorAll('#doenLijst .zoekgedaan .gedaanrij')].map((r) => r.dataset.id).join();
     const tal = () => (blok() ? blok().querySelector('.kopbalk').textContent.replace(/\D+/g, '') : '-');
     await typ('=Tuin ');
-    controle('=Tuin zonder zoekterm: het open item van Tuin, nog geen blok Gedaan / Archief (je geeft alleen aan waar je zoekt)', !!d.querySelector('#doenLijst .actierij[data-id="it001"]') && !blok());
+    controle('=Tuin zonder zoekterm: het open item van Tuin, en het blok Gedaan / Archief ingeklapt met wat er van Tuin in zit (30 dec)', !!d.querySelector('#doenLijst .actierij[data-id="it001"]') && tal() === '3' && ids() === '', tal() + ids());
+    blok().querySelector('.kopbalk').click(); await stil(40); controle('een tik klapt het open', ids() === 'ig002,ig001,ar001', ids()); blok().querySelector('.kopbalk').click(); await stil(40);
     await typ('@Huis =Klussen ');
-    controle('@Huis =Klussen zonder zoekterm: ook geen blok', !blok());
+    controle('een lijst met alleen iets in het archief: het blok, niet Niets gevonden', tal() === '2' && ids() === '' && !d.querySelector('#doenLijst .leegregel'), tal());
     await typ('@Huis ');
-    controle('@Huis zonder zoekterm: ook geen blok', !blok());
+    controle('@Huis zonder zoekterm: ook het blok, van de hele map', tal() === '6' && ids() === '', tal());
     await typ('=Tuin gras');
     controle('=Tuin gras: het blok, open, met alleen Gras gemaaid uit Tuin (niet Los gras)', ids() === 'ig001' && tal() === '1' && !d.querySelector('#doenLijst .leegregel'), ids());
     await typ('=Tuin e');
@@ -1153,6 +1154,11 @@ module.exports = async () => {
     controle('@Huis =? gras: uit Lijst? alleen Los gras', ids() === 'ig004', ids());
     await typ('@Huis gras');
     controle('@Huis gras: uit de hele map, Los gras en Gras gemaaid', ids().split(',').sort().join() === 'ig001,ig004', ids());
+    /* Het zoekwoord is geel, na @ en = en /, en ook in wat je dan opent (30 dec). */
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ge001', velden: { naam: 'Bank verven', lijst: 'lt001', notitie: 'eerst\nde bank schuren' } }], huis)); await stil(30);
+    const geel = (q) => [...d.querySelectorAll(q + ' mark')].map((m) => m.textContent).join();
+    for (const t of ['=Tuin bank', '@Huis =Tuin bank', '@Huis bank', '/bank']) { await typ(t); const rij = geel('#doenLijst .zoekrij'); w.eval("actieLezen(itemIn('" + huis + "', 'ge001'))"); await stil(40); const lees = geel('#keuze'); w.eval('sluitKeuze()'); await stil(30); controle(t + ': geel in de regel en in het leesvenster', rij === 'Bank,bank' && lees === 'Bank,bank', rij + '|' + lees); }
+    await typ('=Tuin '); w.eval("actieLezen(itemIn('" + huis + "', 'ge001'))"); await stil(40); controle('alleen een plek: niets geel', !geel('#keuze') && !geel('#doenLijst')); w.eval('sluitKeuze()'); await stil(30);
     await typ('=Tuin zzz');
     controle('niets open en niets gedaan: Niets gevonden', !blok() && /Niets gevonden/.test(d.getElementById('doenLijst').textContent));
     w.close();

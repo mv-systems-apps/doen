@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-NZCBoG4qwdg01Nloref79kUbDLrzPux7oyHfz6leKkU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-NNnkcWnc7eOl7z+KVRzBRjR1G9bzWpBYdH0mt3nGJjc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -13906,7 +13906,9 @@ function tekenLog(regels) {
   lijstEl.innerHTML = '';
   gedaanStand.groepen = new Map();
   if (!alle.length) { gedaanKiesBij(); if (!plek || plek.heel) leegRegel(lijstEl, plek || zicht.z || filterAan(zicht.tk) ? 'Niets gevonden' : GEDAAN.leeg); return; } // nog geen map of lijst: de keuze boven de balk
-  lijstEl.appendChild(gedaanGroepenTekenen(gedaanPerLijst ? gedaanPerLijstIndeling(alle, plek ? plek.m : m) : gedaanIndeling(alle, datumTekst(new Date())), zicht.allesOpen));
+  const zoekend = PROEF && !!zicht.z, waar = plek ? plek.m : m;
+  lijstEl.appendChild(gedaanGroepenTekenen(gedaanPerLijst || zoekend ? gedaanPerLijstIndeling(alle, waar, zoekend ? mapNaamVan(plek ? plek.b : gekozen) : '')
+    : gedaanIndeling(alle, datumTekst(new Date())), zicht.allesOpen));
   gedaanKiesBij();
 }
 /* De filterbalk bijwerken als de aantallen of het oplichten (teken in het zoekvak) anders zijn. */
@@ -13925,14 +13927,15 @@ function gedaanKeuzeBij(alle) {
   const in1 = new Set(alle.filter((x) => !x.volg).map(gedaanSleutel));
   for (const k of [...kies]) if (!in1.has(k)) kies.delete(k);
 }
-/* Per lijst: een kop per lijst van de map (op naam), Zonder lijst onderaan; gearchiveerde regels onder hun lijst; in elke
+/* mapNaam: bij zoeken in het Archief staat de map erbij ("Huis · Tuin"), zoals op Lijsten.
+   Per lijst: een kop per lijst van de map (op naam), Zonder lijst onderaan; gearchiveerde regels onder hun lijst; in elke
    kop de nieuwste eerst. Een lijst die er niet meer is, telt als Zonder lijst. */
-function gedaanPerLijstIndeling(alle, m) {
+function gedaanPerLijstIndeling(alle, m, mapNaam) {
   const per = new Map();
   for (const x of alle) { const l = x.lijst && m && m.lijsten.has(x.lijst) ? x.lijst : ''; if (!per.has(l)) per.set(l, []); per.get(l).push(x); }
-  const naam = (l) => (l ? m.lijsten.get(l).naam : 'Zonder lijst');
+  const naam = (l) => (l ? m.lijsten.get(l).naam : mapNaam ? 'Lijst?' : 'Zonder lijst'), titel = (l) => (mapNaam === 'Map?' ? mapNaam : (mapNaam ? mapNaam + ' · ' : '') + naam(l));
   return [...per.keys()].sort((a, b) => (!a) - (!b) || normNaam(naam(a)).localeCompare(normNaam(naam(b)), 'nl'))
-    .map((l) => ({ soort: 'lijst', sleutel: 'lijst:' + (l || '-'), titel: naam(l), regels: per.get(l) }));
+    .map((l) => ({ soort: 'lijst', sleutel: 'lijst:' + (l || '-'), lijst: l, titel: titel(l), regels: per.get(l) }));
 }
 /* De koppen en regels. Vanzelf open: vandaag en gisteren (en Per lijst alle lijsten); de rest dicht; met een zoekterm of filter alles. Zelf klappen onthoudt gedaanStand.anders (of dicht). Per open kop hooguit "per keer" regels. */
 function gedaanGroepenTekenen(groepen, allesOpen) {
@@ -17423,6 +17426,7 @@ function atLijsten(d, m) {
 const atHalen = new Set(); // mapbestanden die voor @ worden opgehaald (één keer tegelijk)
 function tekenAtZoeken(doel, d) {
   if (!d.heel) return; // nog geen map: de keuze boven de balk
+  lijstenStand.zoekQ = d.zoek || ''; // ook geel in wat je opent
   const b = d.b, m = b ? modelVan(b) : centraalModel;
   if (b && !m) {
     /* Nog niet op dit apparaat: ophalen, dan opnieuw tekenen (zoals het mapscherm). */
@@ -17452,17 +17456,17 @@ function tekenAtZoeken(doel, d) {
     sec.appendChild(vasteKop({ titel: b ? d.mapNaam + ' · ' + naam : 'Map?', klasse: 'lijstkop' + (id ? '' : ' zonderlijst'),
       icoon: lijstIcoon(kleur, !id), tal: rijen.length }));
     const l = document.createElement('div'); l.className = 'lijst';
-    for (const r of rijen) { if (getoond >= alleZoek.max) break; l.appendChild(zoekRij(r, m, b, '', { spring: true })); getoond++; }
+    for (const r of rijen) { if (getoond >= alleZoek.max) break; l.appendChild(zoekRij(r, m, b, d.zoek, { spring: true })); getoond++; }
     sec.appendChild(l); doel.appendChild(sec);
   }
   if (totaal > getoond) doel.appendChild(toonMeerKnop(totaal - getoond, 'allezoek', () => { alleZoek.max += perKeer; tekenLijsten(); }));
   /* Ook uit Gedaan en het archief alleen wat bij de gekozen lijst(en) hoort, eerst wat je volgt (gedaanZoekBlok); zo
-     geeft zoeken op Lijsten met @ en = hetzelfde beeld voor open en gedaan. Alleen met een zoekterm: zolang je alleen
-     aangeeft waar je zoekt (@map, @map lijst, =lijst), komt er geen blok, net als bij gewoon zoeken zonder zoekterm. */
+     geeft zoeken op Lijsten met @ en = hetzelfde beeld voor open en gedaan. Zolang je alleen aangeeft waar je zoekt
+     (@map, @map lijst, =lijst), is het blok ingeklapt. */
   const inLijst = (x) => per.has(x.lijst && m.lijsten.has(x.lijst) ? x.lijst : '');
-  const arch = past ? gedaanRegelsVan(b, (r) => past(r.naam, r.notitie || '')).filter(inLijst) : [];
+  const arch = gedaanRegelsVan(b, (r) => inLijst(r) && (!past || past(r.naam, r.notitie || '')));
   if (!totaal && !arch.length) leegRegel(doel, 'Niets gevonden');
-  if (arch.length) gedaanZoekBlok(doel, arch, d.zoek, b);
+  if (arch.length) gedaanZoekBlok(doel, arch, d.zoek, b, !past);
 }
 /* Bij @ boven de balk: ook namen waar de tekst ergens in staat; eerst wat ermee begint, dan een woord dat ermee
    begint, dan de rest (binnen elke groep de gewone volgorde). Het zoeken zelf blijft op het begin van de naam. */
@@ -17587,12 +17591,13 @@ function tekenAlleZoeken(doel, tk) {
   nietDoorzocht(doel, niet);
 }
 /* Bij zoeken in alle mappen (Lijsten en Gedaan): een blok per map met een vaste kop (mapicoon in de mapkleur en de
-   naam; Zonder map alleen het mapje met stippellijn) en het aantal. */
-function zoekMapSectie(b, sleutel, tal) {
+   naam; Zonder map alleen het mapje met stippellijn) en het aantal. lijst: { lijst, titel } voor een kop per map en lijst. */
+function zoekMapSectie(b, sleutel, tal, lijst) {
   const c = b ? centraalModel.mappen.get(b) : null;
   const sec = document.createElement('section'); sec.className = 'blok'; sec.dataset.blok = sleutel;
-  const kop = vasteKop({ titel: c ? c.naam : 'Zonder map', klasse: 'grijs', naamKlasse: 'kopnaam' + (c ? '' : ' grijs'),
-    icoon: c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20), tal });
+  const perLijst = lijst && lijst.titel;
+  const kop = vasteKop({ titel: perLijst || (c ? c.naam : 'Zonder map'), klasse: 'grijs', naamKlasse: 'kopnaam' + (c ? '' : ' grijs'),
+    icoon: perLijst ? lijstIcoon(kleurVan(c), !lijst.lijst) : c ? MAP_IC(kleurVan(c), false, 20) : MAP_GEEN(20), tal });
   if (!c) alleenIcoon(kop.querySelector('.kopnaam'), '', 'Zonder map');
   sec.appendChild(kop);
   return sec;
@@ -17775,8 +17780,10 @@ function gedaanZoekOpen(rij) {
   if (PROEF || rij.dataset.bron !== 'item') gedaanLezen(rij.dataset.id, rij.dataset.bron, b);
   else gedaanBewerken(rij.dataset.id, rij.dataset.bron, null, b);
 }
+/* De naam van een map in een kop; zonder map "Map?". */
+const mapNaamVan = (b) => (b && centraalModel.mappen.has(b) ? centraalModel.mappen.get(b).naam : 'Map?');
 /* Zoeken in Gedaan van alle mappen (/ of * vooraan): per map een kop met de gevonden regels, zoals zoeken in alle mappen
-   op Lijsten; een tik op een regel van een andere map kiest eerst die map. Zonder zoektekst en zonder filter: niets. */
+   op Lijsten; in het Archief per map en lijst; een tik op een regel van een andere map kiest eerst die map. Zonder zoektekst en zonder filter: niets. */
 function tekenGedaanAlle(lijstEl, zicht) {
   alleZoekStart();
   lijstEl.innerHTML = ''; gedaanStand.groepen = new Map(); gedaanKeuzeBij([]);
@@ -17795,16 +17802,19 @@ function tekenGedaanAlle(lijstEl, zicht) {
     if (!rs.length) continue;
     iets = true; totaal += rs.length;
     if (getoond >= max) continue;
-    const sec = zoekMapSectie(b, 'gzoek:' + b, rs.length);
-    const l = document.createElement('div'); l.className = 'lijst';
-    for (const x of rs) {
+    for (const g of PROEF && b ? gedaanPerLijstIndeling(rs, modelVan(b), mapNaamVan(b)) : [{ regels: rs }]) {
       if (getoond >= max) break;
-      const rij = markeerIn(gedaanRegelKnop(x, vandaag, false, true), gedaanStand.zoekQ);
-      if (zicht.tk.vakjes) vakjesIn(rij, x.notitie);
-      rij.dataset.b = b || ''; l.appendChild(rij); getoond++;
-      kies.push(Object.assign({}, x, { b: b || '' }));
+      const sec = zoekMapSectie(b, 'gzoek:' + b + (g.sleutel ? ':' + g.sleutel : ''), g.regels.length, g);
+      const l = document.createElement('div'); l.className = 'lijst';
+      for (const x of g.regels) {
+        if (getoond >= max) break;
+        const rij = markeerIn(gedaanRegelKnop(x, vandaag, false, true), gedaanStand.zoekQ);
+        if (zicht.tk.vakjes) vakjesIn(rij, x.notitie);
+        rij.dataset.b = b || ''; l.appendChild(rij); getoond++;
+        kies.push(Object.assign({}, x, { b: b || '' }));
+      }
+      sec.appendChild(l); lijstEl.appendChild(sec);
     }
-    sec.appendChild(l); lijstEl.appendChild(sec);
   }
   gedaanFiltersBij(treffers, zicht); gedaanKeuzeBij(kies);
   if (totaal > getoond) lijstEl.appendChild(toonMeerKnop(totaal - getoond, 'gedaanalle', () => { alleZoek.max += perKeer; tekenLog(); }));
@@ -18281,6 +18291,7 @@ function tekenLijstenKern() {
   if (PROEF) proefOphalen(doel);
   /* Tekens vooraan (zoekTekens): / alle mappen of * de favoriete; ^ ! - filteren. */
   const ruw = $('doenTekst').value.replace(/^\s+/, ''), tk = zoekTekens($('doenTekst').value);
+  lijstenStand.zoekQ = tk.rest.trim(); // na @ en = alleen wat achter de map of lijst staat (tekenAtZoeken)
   /* /= : lijsten in alle mappen; de ontbrekende mappen ophalen zoals bij / (alleZoek). */
   if (!tk.letterlijk && IS_ALLE.test(ruw)) { $('doenFilters').hidden = true; alleZoekStart(); tekenAtZoeken(doel, isDelen(ruw)); return; }
   if (tk.alle || tk.fav) { $('doenFilters').hidden = true; tekenAlleZoeken(doel, tk); return; }
@@ -18305,7 +18316,7 @@ function tekenLijstenKern() {
   const vandaag = datumTekst(new Date());
   const z = zoekVorm(tk.rest);
   if (!z) lijstenStand.zoekIn = '';
-  lijstenStand.zoekQ = z ? tk.rest.trim() : ''; lijstenStand.vakjes = !!tk.vakjes && !tk.letterlijk; // [ : het aantal open vinkvakjes in de regel
+  lijstenStand.vakjes = !!tk.vakjes && !tk.letterlijk; // [ : het aantal open vinkvakjes in de regel
   const past = zoeker(tk.rest);
   /* . of : in het vak: het zoekvak bepaalt de dag, dus het gekozen filter telt niet mee; leeg is het er weer. */
   const dag = tk.vandaag || tk.morgen, actief = dag ? '' : z ? lijstenStand.zoekIn : lijstenStand.filter;

@@ -4436,3 +4436,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - Elke dag een backup op OneDrive, in één ingepakt bestand; 14 dagen, daarvoor 8 weken een per week, daarvoor een per maand tot een jaar (DOM 5zH4, doen-tests). Backups in Instellingen toont ze in de proef en zet ze terug.
 - Uit bestand terugzetten leest ook een ingepakte backup, zoals ze op OneDrive staan.
+
+## 18nu — zoeken met een plek, en zoeken in het Archief (30 dec)
+
+- Het gevonden woord is nu ook geel na `@map` en `=lijst`, en in wat je opent na `@`, `=` en `/` (DOM 5zGJ).
+- `=lijst` of `@map` zonder zoekwoord toont ook het blok Archief (in de gewone app Gedaan / Archief), ingeklapt. Een lijst met alleen iets in het Archief gaf eerst Niets gevonden.
+- Zoeken in het Archief: map en lijst in de kop, zoals op Lijsten, in plaats van de periode (DOM 5zGZ).
