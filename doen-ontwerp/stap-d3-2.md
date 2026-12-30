@@ -34,7 +34,8 @@ In ontwerp (29 december). De proef draait op de nieuwe opslag (stap-d3-1.md); hi
   2. **Gebouwd** (bronnet-tests.cjs, DOM 5zGU). Herstellen: één tik, vanuit het blok bij een verschil en altijd onder Gegevens. Eerst wordt alles wat er te zien is als tekst bewaard (Van vóór het herstel, met Kopiëren), dan
      begint het toestel opnieuw vanaf de basis met wat het nog niet verstuurd had; tot alles gelezen is staat er Ophalen…. Staat er op OneDrive niets om mee te herstellen, dan verandert er niets. Een toestel dat niet te
      lezen is herstelt bij het openen vanzelf; te vaak op een dag, dan wacht het op de gebruiker. Nog niet: een basis die een week niet lukt (stip en Gegevens kopiëren), en Niet gelukt voor wat opzij ging.
-     Wat je toevoegt terwijl een onleesbaar toestel nog hersteld moet worden, staat alleen in het geheugen: sluiten vóór er verbinding is kost die regel. Oplossen vóór de echte overstap.
+     Wat je toevoegt terwijl een onleesbaar toestel nog hersteld moet worden, staat ook op een tweede plek (de opslag van de keuzes) en komt er na het
+     herstel in, ook als de app intussen dicht was (DOM 5zH5). Boven de lijst staat hoeveel er wacht.
   3. **Gebouwd** (DOM 5zGV). OneDrive vol (507 bij het schrijven): eigen woord met de stip tot er weer iets geschreven is. Een storing of traag: geen stip; wel na een dag, of bij 2.000 wijzigingen die wachten. Een storing bij
      de eerste keer staat er als storing en niet als Ophalen…. Een account dat OneDrive om de ruimte blokkeert geeft misschien 403; dat heet nu Opnieuw aanmelden (niet geprobeerd).
   4. **Gebouwd** (DOM 5zGV). Aanmelden vanuit de proef komt terug in de proef; mislukt het, dan staat de melding in de gewone app. Afmelden in de gewone app sluit een open proef, ook als die het seintje miste. Twee vensters: om

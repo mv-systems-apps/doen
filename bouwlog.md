@@ -4443,3 +4443,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - `=lijst` of `@map` zonder zoekwoord toont ook het blok Archief (in de gewone app Gedaan / Archief), ingeklapt. Een lijst met alleen iets in het Archief gaf eerst Niets gevonden.
 - Zoeken in het Archief: map en lijst in de kop, zoals op Lijsten, in plaats van de periode (DOM 5zGZ).
 - De knop Herstellen heet nu Herstel dit apparaat: hij raakt alleen dit apparaat, anders dan een backup terugzetten.
+
+## 18nv — toevoegen terwijl de opslag niet te lezen is (30 dec)
+
+- Zonder verbinding ging dat verloren als je de app sloot, en het invoervak werd leeg alsof het gelukt was. Het staat nu op een tweede plek tot het in de gegevens zit, en je ziet hoeveel er wacht (DOM 5zH5). Lukt ook dat niet, dan een melding met Kopiëren.
+- Zolang niet alles er is staat er niet meer dat er geen acties of notities zijn.
+- Fout gevonden: herstelde het ene venster de opslag, dan bleef een tweede venster leeg tot herladen.
