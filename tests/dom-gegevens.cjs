@@ -96,7 +96,7 @@ module.exports = async () => {
     /* Een nagebootste map (File System Access). */
     const nep = (naam, toestemming) => { const f = new Map(); return { name: naam, kind: 'directory', f, toestemming,
       queryPermission: async () => toestemming.nu, requestPermission: async () => { toestemming.gevraagd = (toestemming.gevraagd || 0) + 1; return toestemming.nu = toestemming.geef; },
-      getFileHandle: async (n) => ({ getFile: async () => ({ text: async () => f.get(n) }), createWritable: async () => { let buf = ''; return { write: async (t) => { buf += t; }, close: async () => { f.set(n, buf); } }; } }),
+      getFileHandle: async (n) => ({ getFile: async () => ({ text: async () => f.get(n).replace(/^\uFEFF/, '') }), createWritable: async () => { let buf = ''; return { write: async (t) => { buf += t; }, close: async () => { f.set(n, buf); } }; } }),
       entries: async function* () { for (const n of [...f.keys()]) yield [n, { kind: 'file' }]; }, removeEntry: async (n) => { f.delete(n); } }; };
     const toest = { nu: 'granted', geef: 'granted' };
     const map = nep('Backups', toest);

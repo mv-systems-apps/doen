@@ -17,6 +17,7 @@ Eerst alleen in de proef. Het scherm bewaart vanzelf op het apparaat (stap-d.md 
 - **Een notitie:** is wel te archiveren en weg te gooien, maar heeft geen afvinken en geen volgen; alleen een actie heeft die; ook geen uitstellen. Bij deel 2 ook weg bij vegen en in het menu van de lijst; nog te kiezen wat er met al afgevinkte notities gebeurt.
 - **De datum op één regel:** links het kalendertje met een menu (dag, week, maand, kwartaal, jaar), dan de datum (links uitgelijnd), de pijlen en rechts herhalen. Voorgelegd, nog niet akkoord.
 - **Open keuze:** met onderbalk (volgen en gedaan naast elkaar rechts, even groot, zonder tekst; ongedaan maken bovenin) of zonder (alles bovenin; alleen terug en weggooien verlaten het scherm).
+- **In de menu's** staat bij elke keuze ook het icoon.
 - Eén scherm voor open en gedaan (stap-d3.md); plek voor het tagveld (stap-d.md).
 - **Naam leeg gelaten:** de oude naam blijft. **Een link die niet kan:** de melding meteen onder het veld, de oude link blijft.
 - **Bewaren:** zodra je even stopt met typen, en altijd bij teruggaan of als de app naar de achtergrond gaat. Versturen bij het verlaten van het scherm,

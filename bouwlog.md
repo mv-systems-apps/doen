@@ -4425,3 +4425,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De proef wordt echt gebruikt en had geen backup. Lokale backup staat nu ook in de proef: één bestand met alles (ook het archief, de prullenbak en wat nog niet verstuurd is) en een CSV met alleen open en gevolgde acties en wat vastgezet is (bronnet-tests, DOM 5zH3).
 - Het bestand wordt teruggelezen voor het opgeslagen wordt. In een eigen map wordt ook gekeken of het er goed op de schijf staat; dat laatste ook in de gewone app.
 - Opnieuw beginnen is weg: het gooide op alle apparaten weg wat er in de proef gedaan was. Ontbreken de gegevens op OneDrive, dan biedt de app nu een backup aan.
+
+## 18ns — de backup in de proef, deel 2: terugzetten (30 dec)
+
+- Uit bestand terugzetten werkt in de proef, voor alle apparaten tegelijk. Eerst staat het nieuwe begin helemaal op OneDrive, dan pas stapt iemand over; wat er stond blijft op elk apparaat bewaard en is terug te zetten (DOM 5zGT).
+- De grote controle zet nu halverwege, met uitval, een backup van de dag ervoor terug en vergelijkt daarna alles met de backup. De nagebootste OneDrive las ingepakte bestanden uit een venster verkeerd; hersteld.
+- Fout uit deel 1: in een eigen map gold de CSV altijd als anders dan geschreven, omdat de browser het onzichtbare teken vooraan weglaat bij het teruglezen. Er kwam dan een tweede exemplaar in Downloads, met een onterechte melding.

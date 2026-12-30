@@ -370,6 +370,7 @@ function metProef(od, map = 'proef') {
   od.fetch = async (u, i) => {
     u = String(u); const vast = stand.vang && stand.vang(u, i); if (vast) return vast;
     const antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
+    if (i && i.body && ArrayBuffer.isView(i.body)) i = Object.assign({}, i, { body: Uint8Array.from(i.body) }); // ingepakt in het venster: van een andere wereld
     const wortel = proefnr && /\/v2(:\/children|\/(proefnr\d+)$)/.exec(u);
     const eigen = !!wortel || (proefnr ? /\/v2\/proefnr\d+\// : new RegExp('/v2/' + map + '/')).test(u) || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
     if (!eigen) return echt(u, i);

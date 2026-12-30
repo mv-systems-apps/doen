@@ -12,6 +12,9 @@ De proef wordt al echt gebruikt; daarom komt de backup vóór de rest van het be
 ## Delen
 
 1. **Gebouwd** (bronnet-tests, DOM 5zH3). De backup maken.
-2. Terugzetten: een bestand kiezen, zien van wanneer het is en hoeveel erin zit, bevestigen. Daarna hebben alle apparaten precies die stand. Eerst bewaart de app zelf de stand van dat moment.
-   Ook voor als de gegevens op OneDrive ontbreken.
-3. Elke dag vanzelf, naar OneDrive (besloten 30 december: dan is er geen toestemming voor een map nodig). De lokale backup blijft met de hand.
+2. **Gebouwd** (DOM 5zGT, 5zGX en de grote controle 5zGW). Terugzetten: een bestand kiezen, zien van wanneer het is en hoeveel erin zit, bevestigen. Daarna hebben alle apparaten precies die stand.
+   - Terugzetten is een nieuwe genummerde map op OneDrive met de records uit de backup als begin. Pas als die er helemaal staat, stapt dit apparaat over; de andere volgen. Lukt het niet, dan verandert er
+     niets, en een half begin telt voor niemand.
+   - Elk apparaat bewaart bij het overstappen wat het had, ook wat nog niet verstuurd was (Van vóór het terugzetten). De keuzes van het apparaat blijven.
+   - Ontbreken de gegevens op OneDrive, dan wordt met dezelfde weg de stand van dit apparaat de nieuwe.
+3. Elke dag vanzelf, naar OneDrive (besloten 30 december: dan is er geen toestemming voor een map nodig). De lokale backup blijft met de hand. Aantallen (voorgesteld): 14 per dag, 8 per week, 12 per maand; hetzelfde bestand als de lokale, zonder CSV.
