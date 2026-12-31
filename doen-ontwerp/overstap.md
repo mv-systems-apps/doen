@@ -1,0 +1,19 @@
+# De overstap naar de nieuwe sync
+
+## Vooraf
+
+1. De app opent met de nieuwe sync, zonder `?proef`. Dezelfde opslag en dezelfde map op OneDrive.
+2. Beginnen met de gewone gegevens eruit: na de overstap zijn die verouderd.
+3. Afmelden terug, met alles wat daarbij van het apparaat weg moet.
+4. Klopt elk commentaar nog met wat de code doet?
+5. Een grondige review van alles sinds review10: de reparaties (bouwlog 18oa) en de overstap zelf.
+6. Een zip van de versie van vlak ervoor.
+7. Zelf een backup wegzetten, en daarna elk apparaat en elk profiel één keer openen.
+
+## Daarna, na een paar dagen goed gebruik
+
+8. De oude sync, Meelopen en Proef openen eruit.
+9. **OneDrive opruimen** (akkoord), onder Instellingen, pas na 8: eerder zijn de oude bestanden de weg terug, en zet een apparaat met de oude app ze weer neer.
+   - Eerst alleen kijken: per soort (oude app, oude backups, eerdere proeven) het aantal en de grootte. Dan Weggooien, met bevestigen.
+   - Een vaste lijst van wat blijft: de map in gebruik en `v2/backups`. Al het andere in de app-map mag weg; nooit iets daarbuiten.
+   - Alleen met verbinding en als het apparaat helemaal bij is. Alles gaat naar de prullenbak van OneDrive; OneDrive kan erover mailen.
