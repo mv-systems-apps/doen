@@ -4508,3 +4508,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - De testrun op GitHub was na de overstap rood: de tests van de opmaak, de prestaties en de toegankelijkheid openden de app zonder `?oud` en zetten daar gegevens van de oude app in. Zij openen nu de oude app. Een test van de opmaak verwachtte nog de derde herhaalrij (18oc). Aan de app zelf lag het niet.
 - Instellingen › Synchroniseren noemt weer de map op OneDrive (DOM 5zH9). De naam wordt per apparaat één keer gevraagd.
+
+## 18of — Afronden en volgen laat het bewerkscherm open (31 dec)
+
+- De vlag rondt meteen af en zet volgen aan, en het scherm blijft staan: dan kun je opschrijven waar je op wacht. Vlag en rondje zijn dan gevuld; een tik op de vlag zet volgen uit, een tik op het rondje zet het item weer open. Ongedaan maken neemt het mee (DOM 5zH2).
+- Een herhalende gaat wel terug naar de lijst: het scherm zou dan de volgende keer tonen.

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MsRGN80VpwNuulSOOG1MNsPZWLjr8/Zxgz1+IVVV6ms='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-BW7RkwQdOGmIBS/Q5Y7O3srf888kcmmZCQQ7mpu9sk0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1121,7 +1121,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296F-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296F-005</div>
   </section>
 </main>
 
@@ -19261,7 +19261,7 @@ function tekenUitgesteld() {
   t.classList.toggle('grijs', !w);
   /* De pijlen (zoals bij de datum): alleen als uitstellen aan staat. Eerder dan morgen is onbepaalde tijd,
      later dan onbepaalde tijd is morgen. */
-  if (PROEF) $('uitgesteldVeld').hidden = bewerkStand.soort === 'notitie' && !w; // staat een notitie nog op uitgesteld, dan kan het eraf
+  if (PROEF) $('uitgesteldVeld').hidden = isGedaan(itemVan(bewerkStand.oud)) || (bewerkStand.soort === 'notitie' && !w); // staat een notitie nog op uitgesteld, dan kan het eraf
   const pl = $('uitstelPijlen'); pl.hidden = !w; $('uitgesteldVeld').classList.toggle('metpijlen', !!w);
   pl.querySelector('[data-stap="-1"]').disabled = w === '1';
   wd.min = verschuif(vandaag, 1, 'dag'); wd.value = w && w !== '1' ? w : '';
@@ -20078,6 +20078,29 @@ function bewerkAf(volg) {
   const a = acties.find((x) => x.id === o.id) || notities.find((x) => x.id === o.id) || vreemdItem(o.b || '', o.id);
   if (a && a.open) actieAfvinken(a, volg);
 }
+/* Een handeling op het open item zelf: het scherm blijft staan, en Ongedaan maken neemt hem mee. */
+function bewerkDoe(hs) {
+  const b = bewerkStand.oud.b || '';
+  onthouden(hs, b); bewerkStand.gedraaid = null;
+  handelen(metDoel(hs, b));
+  tekenSoort(); terugTekenen();
+}
+/* Afronden en volgen: het scherm blijft open, om op te schrijven waar je op wacht. Is het al gedaan, dan volgen aan of uit. Een
+   herhalende gaat wel terug naar de lijst: wat hier staat is dan de volgende keer. */
+function bewerkVolg() {
+  bewaarNu();
+  const o = bewerkStand.oud, r = itemVan(o);
+  if (!r) return;
+  if (r.herhaal) { bewerkAf(true); return; }
+  if (isGedaan(r)) { bewerkDoe([{ actie: 'zet', soort: 'item', id: o.id, veld: 'volg', oud: r.volg || '', nieuw: r.volg ? '' : '1' }]); return; }
+  bewerkDoe(bouwAfvinken(o, r, tijdstipTekst(new Date()), datumTekst(new Date()), '', '', true));
+}
+/* Het rondje: afronden en terug naar de lijst; is het al gedaan, dan weer open en blijven. */
+function bewerkRondje() {
+  bewaarNu();
+  const o = bewerkStand.oud, r = itemVan(o);
+  if (r && isGedaan(r)) bewerkDoe(bouwTerugGedaan(o, r, null, null)); else bewerkAf(false);
+}
 function bewerkInbox(wil) {
   bewaarNu();
   const o = bewerkStand.oud, r = itemVan(o);
@@ -20101,8 +20124,8 @@ function bewerkMerk(veld, waarde) {
 /* == einde Vanzelf bewaren == */
 /* == blok Bewerkkop ==
    Doet: in de nieuwe app de kop van het bewerkscherm (terug, ongedaan maken, pin, volgen, gedaan en het menu; bij een notitie naar het Archief in
-   plaats van volgen en gedaan). Volgen, gedaan, inbox en weggooien gaan terug naar de lijst, de rest laat het
-   scherm staan.
+   plaats van volgen en gedaan). Gedaan, inbox en weggooien gaan terug naar de lijst, de rest laat het scherm staan. Bij een gedaan
+   item zijn vlag en rondje gevuld; een tik zet ze uit.
    Geeft: bewerkKop, bewerkKopBij, bewerkKopTekenen.
    Tests: DOM 5zH7 (sync). */
 function bewerkKop() {
@@ -20114,22 +20137,25 @@ function bewerkKop() {
 function bewerkKopBij() {
   $('actieTerug').addEventListener('click', bewerkTerug);
   $('actiePin').addEventListener('click', () => bewerkMerk('vast', '1'));
-  $('actieVolg').addEventListener('click', () => bewerkAf(true));
-  $('actieAfronden').addEventListener('click', () => bewerkAf(false));
+  $('actieVolg').addEventListener('click', bewerkVolg);
+  $('actieAfronden').addEventListener('click', bewerkRondje);
   const meer = $('actieMeer');
   meer.setAttribute('aria-haspopup', 'menu');
   meer.addEventListener('click', () => { const p = meer.getBoundingClientRect(); rijMenuOpen(meer, p.right, p.bottom + 2, null, bewerkMenu()); });
   terugTekenen();
 }
 function bewerkKopTekenen() {
-  const r = itemVan(bewerkStand.oud), notitie = bewerkStand.soort === 'notitie', open = !!r && !isGedaan(r), af = $('actieAfronden');
+  const r = itemVan(bewerkStand.oud), notitie = bewerkStand.soort === 'notitie', af = $('actieAfronden');
+  const klaar = !!r && isGedaan(r), open = !!r && !klaar, volgt = klaar && r.volg === '1';
   /* Wat er niet hoort is geen wijkende knop meer: anders haalt kopIndelen hem weer tevoorschijn. */
-  for (const [id, zien] of [['actiePin', open], ['actieVolg', open && !notitie], ['actieAfronden', open]]) {
+  for (const [id, zien] of [['actiePin', open], ['actieVolg', !!r && !notitie], ['actieAfronden', !!r]]) {
     $(id).classList.toggle('merkknop', zien); $(id).hidden = !zien;
   }
   const vast = !!r && r.vast === '1';
   $('actiePin').setAttribute('aria-pressed', String(vast)); $('actiePin').innerHTML = PIN(vast);
-  af.setAttribute('aria-label', notitie ? 'Naar Archief' : 'Afronden'); af.innerHTML = icoon(notitie ? 'ARCHIEFDOOS' : 'GEDAANRONDJE', { kleur: ACCENT });
+  $('actieVolg').innerHTML = VLAG_KNOP(volgt); $('actieVolg').setAttribute('aria-label', klaar ? 'Volgen' : 'Afronden en volgen');
+  af.setAttribute('aria-label', klaar ? 'Terugzetten' : notitie ? 'Naar Archief' : 'Afronden');
+  af.innerHTML = klaar ? RONDJE.vol : icoon(notitie ? 'ARCHIEFDOOS' : 'GEDAANRONDJE', { kleur: ACCENT });
   kopsIndelen();
 }
 function bewerkMenu() {
