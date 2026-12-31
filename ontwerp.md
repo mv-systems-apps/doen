@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (31-12-2026): in gebruik, versie 135296F-008, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (31-12-2026): in gebruik, versie 135296F-009, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -257,7 +257,7 @@ het doosje van Gedaan.
   op een filter: instelbaar (Instellingen › Vegen › Filterknoppen; standaard allebei Niets).
 - Blokken (`lijstenBlokken`), elk inklapbaar met aantal: **Vastgezet**, **Nieuw** (alleen bij Alles, nieuwste eerst),
   **Lijst?**, de lijsten (favorieten, dan op naam, Overig laatst en dicht). Geen blok Gedaan meer: wat gedaan
-  is staat in het tabblad Gedaan; tijdens zoeken (of met `>`) onderaan het inklapbare blok **Gedaan / Archief** met de gevonden gedane regels (eerst wat je volgt), geel gemarkeerd; een tik opent het venster zoals in Gedaan (geen sprong naar het tabblad). **Eén zoekfunctie** (`gedaanPast`, `zoeker`): Lijsten, zoeken in alle mappen en Gedaan zoeken hetzelfde (naam en notitie, `#` op tags); `>` alleen wat je volgt, `&` alleen herhalend; `^ ! - .` laten op Lijsten geen gedane regels over en tellen in Gedaan niet. In Gedaan zoekt `/` (of `*`) in Gedaan van alle (favoriete) mappen, per map een kop; een tik op een regel van een andere map kiest eerst die map. In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
+  is staat in het tabblad Gedaan; tijdens zoeken (of met `>`) staat het onder wat open is, zie **Zoekresultaat**; een tik opent het venster zoals in Gedaan (geen sprong naar het tabblad). **Eén zoekfunctie** (`gedaanPast`, `zoeker`): Lijsten, zoeken in alle mappen en Gedaan zoeken hetzelfde (naam en notitie, `#` op tags); `>` alleen wat je volgt, `&` alleen herhalend; `^ ! - .` laten op Lijsten geen gedane regels over en tellen in Gedaan niet. In Gedaan zoekt `/` (of `*`) in Gedaan van alle (favoriete) mappen. In een filter verdwijnen lege lijsten; bij Alles blijven ze. Belangrijk
   bovenaan, onbelangrijk onderaan in een blok. Te laat: rode datum. Notities alleen bij Alles en Ooit.
   Altijd: in de kop van een lijstblok een ster
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
@@ -378,9 +378,12 @@ het doosje van Gedaan.
   Nieuw, is niet meer uitgesteld, de onthouden dag van de maand vervalt en de herhaling past zich aan de periode aan.
 - **Gedane regels van een andere map** (zoeken in alle mappen, op Lijsten en in Gedaan): vegen, het menu, de knoppen
   bij de muis en selecteren werken op de map van de regel zelf, met Ongedaan maken; een tik opent het venster
-  zonder van map te wisselen (je blijft waar je zocht; de map staat in het venster). Het maximum per keer geldt alleen
-  voor de open treffers: de blokken Gedaan / Archief van latere mappen komen ingeklapt onder de kop van hun map; een map
-  met alleen gedane treffers krijgt een kop zonder aantal. In Gedaan van alle mappen tellen de filterknoppen alle mappen.
+  zonder van map te wisselen (je blijft waar je zocht; de map staat in het venster). In Gedaan van alle mappen tellen de filterknoppen alle mappen.
+- **Zoekresultaat** (blok Zoekresultaat): op Lijsten en in het Archief dezelfde koppen, elk met icoon en aantal, en alles klappen op de
+  bovenste. Lijsten: wat open is (per lijst of map; zonder teken onder Open), **Volgen**, **Overig**, **Prullenbak**. Archief: Volgen,
+  Overig, Prullenbak, **Open**. Alleen koppen met treffers; is er niets gevolgds, dan heet Overig gewoon Archief. Alles begint open,
+  behalve Prullenbak en (in het Archief) Open; iets anders zoeken begint weer zo. Zoek je in één lijst, dan staat de lijst niet in de
+  regel; in alle mappen staat de map erbij ("Huis · Tuin"). Bij selecteren in het Archief geen Prullenbak en Open.
 - Bij @ boven de balk: Map? bovenaan, dan de mappen; na een map Lijst? bovenaan, dan de lijsten. Na het kiezen van een
   lijst een spatie erachter en het toetsenbord blijft open (door met de zoekterm).
   Ook namen waar de getypte tekst ergens in staat: eerst wat ermee begint, dan een woord dat ermee begint, dan de rest
@@ -389,7 +392,7 @@ het doosje van Gedaan.
 - Invoer "Actie of notitie": typen zoekt in de map. Rechts twee knoppen: 📥 maakt een actie (in Nieuw, of op de dag
   bij `.` of `:`), + maakt hem en opent meteen het bewerkscherm (een bestaande naam: die openen); leeg vak: allebei
   gewoon aan, een tik zet alleen de cursor in het vak; grijs alleen bij een zoekteken. Enter opent het bovenste resultaat, of voegt toe zoals 📥 als er niets is; Ctrl+Enter doet de +. In het
-  map- en lijstscherm één +, die direct toevoegt; Ctrl+Enter voegt toe en bewerkt. Zoekmenu: `/` (alle mappen, open items, per map het blok Gedaan / Archief), Belangrijk, Onbelangrijk,
+  map- en lijstscherm één +, die direct toevoegt; Ctrl+Enter voegt toe en bewerkt. Zoekmenu: `/` (alle mappen), Belangrijk, Onbelangrijk,
   `@` (map en lijst; één regel, overal: `=` is altijd een lijst, een los woord altijd een zoekterm: `@Huis heg` zoekt
   heg in de hele map, `@Huis =Tuin` is de lijst Tuin, `@Huis =Tuin heg` heg in die lijst, `@Huis =tu` de lijsten die
   zo beginnen, `=?` Lijst?; naam en notitie), `#` (tag). Enter opent het bovenste resultaat; is er geen resultaat, dan voegt Enter toe zoals +.

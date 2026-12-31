@@ -4543,3 +4543,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Donker: de vastgezette punaise en de puntjes van het menu in het bewerkscherm hebben de lichte accentkleur (test-opmaak).
 - Smal scherm (320 px): tijdens het typen in de notitie viel het menu buiten beeld; nu maakt ongedaan maken plaats (test-opmaak).
 - De grote controle (DOM 5zGW) maakt elke dag zeker één nieuw item: door toeval waren het er op GitHub te weinig en was de testrun rood.
+
+## 18ol — zoeken geeft overal hetzelfde resultaat (31 dec, versie 135296F-009)
+
+- Lijsten en het Archief hadden elk hun eigen resultaat bij zoeken. Nu dezelfde koppen (Open, Volgen, Overig, Prullenbak), die allemaal klappen, met alles klappen op de bovenste. Zoeken op Lijsten vindt nu ook wat in de prullenbak zit, zoeken in het Archief ook wat nog open staat.
+- In alle mappen zoeken: Volgen en Overig van alle mappen samen, met de map in de regel; eerst stond er per map een eigen blok.
+- Tijdens zoeken in het Archief geen kopjes per periode of per lijst meer.
+- De prullenbak wordt pas bij zoeken gelezen, en opnieuw als er iets verandert. DOM 5zHA.
