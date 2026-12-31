@@ -527,7 +527,7 @@ module.exports = async () => {
     d.querySelector('#mapLos .zoekrij[data-id="' + zid + '"] .tekstknop').click(); await stil(40);
     controle('tik in Lijst? (Huis is niet de gekozen map): het bewerkscherm met Afvoer, map Huis; de gekozen map blijft (1 dec)', kozen !== huis && !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Afvoer'
       && w.__doen.bewerkStand.map === huis && w.__doen.gekozen === kozen && d.getElementById('scherm-doen').hidden, kozen + ' ' + w.__doen.bewerkStand.map);
-    controle('bewerkscherm van een andere map: rondje, vlag en punaise in de kop', d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 3);
+    controle('bewerkscherm van een andere map: rondje en vlag in de kop', d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 2);
     await bewerkKies(w, 'Belangrijk');
     controle('belangrijk in een andere map (kop van het bewerkscherm, via het prioriteitsmenu; 11 dec): meteen in het bestand van Huis', w.__doen.modelVan(huis).items.get(zid).prio === 'hoog');
     d.getElementById('actieDicht').click(); await stil(30);

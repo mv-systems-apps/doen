@@ -4557,6 +4557,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 ## 18on — zoeken zonder filterknoppen, en de prioriteit in het naamveld (31 dec, versie 135296F-009)
 
-- Tijdens zoeken is de filterbalk weg, op Lijsten en in het Archief, en telt het gekozen filter niet mee. Eerst verborg een filter dat nog aanstond treffers, en de vlag stond dubbel naast de kop Volgen. Het oplichten van een knop bij een teken in het zoekvak is daarmee vervallen. DOM 5zG6, 5zEK, 5zAM, 5zEA, 5zGZ.
-- In het Archief staat het hokje om te selecteren bij zoeken in de bovenste kop (DOM 5zHA).
+- Op Lijsten is de filterbalk tijdens zoeken weg en telt het gekozen filter niet mee: een filter dat nog aanstond verborg treffers. Het oplichten van een knop bij een teken in het zoekvak is daar vervallen. In het Archief blijft de balk staan, met het hokje. DOM 5zG6, 5zEK, 5zHA.
 - Bewerkscherm: Belangrijk of Onbelangrijk uit het menu was nergens te zien. Het teken staat nu rechts in het naamveld (DOM 5zH7).
+
+## 18oo — gelijke namen, vastzetten in het menu, en een ander icoon voor na afronden (31 dec, versie 135296F-009)
+
+- Open items mogen dezelfde naam hebben (elke week hetzelfde overleg). Inbox en + openden eerst het bestaande item; nu maken ze een nieuw. Enter met de hele naam maakt er ook een, met Ongedaan maken; een deel van de naam opent nog steeds het bovenste resultaat. Bij gelijke namen staat de dag van aanmaken in de regel. DOM 5zHC.
+- Bewerkscherm: de punaise is uit de kop; Vastzetten staat in het menu en de punaise is te zien in het naamveld, naast de prioriteit (DOM 5zH7).
+- Herhalen na afronden: de stip in het icoon is vervangen door een gestippelde halve cirkel.

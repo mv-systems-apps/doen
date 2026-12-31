@@ -116,8 +116,8 @@ module.exports = async () => {
     controle('terugzetten met mijn wijzigingen: actie terug, met de nieuwe notitie', (wK.__doen.acties.find((a) => a.naam === 'Kaars kopen') || {}).notitie === 'wit');
     dK.getElementById('doenTekst').value = 'kaars KOPEN'; dK.getElementById('doenTekst').dispatchEvent(new wK.Event('input'));
     dK.defaultView.__doen.actieToevoegen(); await stil(30);
-    const rij = dK.querySelector('#doenLijst .actierij[data-id="' + kid + '"]');
-    controle('toevoegen van iets dat er al staat: de regel licht op (K15)', !!rij && rij.classList.contains('oplicht'));
+    const twee = wK.__doen.acties.filter((a) => a.open && /^kaars kopen$/i.test(a.naam));
+    controle('toevoegen van iets dat er al staat: nog een met die naam, en die licht op', twee.length === 2 && twee.some((a) => a.id === kid) && !!dK.querySelector('#doenLijst .actierij.oplicht') && dK.querySelector('#doenLijst .actierij.oplicht').dataset.id !== kid, twee.length);
     /* K5 */
     dK.getElementById('tab-doen').click(); await stil(30);
     wK.eval("actieAfvinken(actieLijst(centraalModel).find((a) => a.naam === 'Huur'))"); await stil(30);
@@ -312,7 +312,7 @@ module.exports = async () => {
       d.getElementById('actieLijst').querySelector('.lijstplek svg') ? d.getElementById('actieLijst').querySelector('.lijstplek svg').getAttribute('stroke') : 'geen'].join();
     controle('iconen in de velden: notitie (placeholder Notitie) en link met icoon, lijst met icoon (grijs bij Lijst?)', iconen() === 'true,Notitie,true,#5A6472', iconen());
     const kop = d.querySelector('#actieScherm .wdkop'), knoppen = () => [...kop.querySelectorAll('button')].map((b) => b.id || b.getAttribute('aria-label')).join();
-    controle('kop: terug, de notitieknoppen, ongedaan maken, pin, vlag, rondje, menu; de soort alleen voor de schermlezer', knoppen() === 'actieDicht,Datum bovenaan,Tag,Vet,Lijstje,actieTerug,actiePin,actieVolg,actieAfronden,actieMeer'
+    controle('kop: terug, de notitieknoppen, ongedaan maken, vlag, rondje, menu; de soort alleen voor de schermlezer', knoppen() === 'actieDicht,Datum bovenaan,Tag,Vet,Lijstje,actieTerug,actieVolg,actieAfronden,actieMeer'
       && d.getElementById('actieKop').classList.contains('vh') && d.getElementById('actieKop').textContent === 'Actie' && [...kop.querySelectorAll('.notknop')].every((b) => b.classList.contains('icoonknop')), knoppen());
     [...d.querySelectorAll('#wanneerSoort button')][0].click(); await stil(20);
     const bl = d.getElementById('wanneerBlader');
@@ -390,7 +390,7 @@ module.exports = async () => {
     const od = onedrive('actie;Filter vervangen;datum=2027-03-05\nactie;Week;datum=2027-W10\n');
     const w = await start(od); await rust(1500); const d = w.document;
     const a = (n) => w.__doen.acties.find((x) => x.naam === n), rec = (n) => w.eval('itemVan')(a(n));
-    const na = () => d.getElementById('herhaalNaAan'), aan = () => na().getAttribute('aria-checked') === 'true', regel = (naam) => { const e = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.textContent.includes(naam)).querySelector('.herhaalt'); return e.textContent + (e.innerHTML.includes('M12 12h.01') ? ' stip' : ''); };
+    const na = () => d.getElementById('herhaalNaAan'), aan = () => na().getAttribute('aria-checked') === 'true', regel = (naam) => { const e = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.textContent.includes(naam)).querySelector('.herhaalt'); return e.textContent + (e.innerHTML.includes('stroke-dasharray') ? ' stip' : ''); };
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
     d.getElementById('herhaalAan').click(); await stil(20);
     [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === 'Kw.').click(); await stil(20);
@@ -398,7 +398,7 @@ module.exports = async () => {
     na().click(); await stil(20);
     controle('Na afronden gekozen: de toelichting zegt het', aan() && /^Elk kwartaal na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
     d.getElementById(opslaanId()).click(); await stil(60);
-    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal'); controle('in de lijst het herhaalicoon met een stip', / stip$/.test(regel('Filter vervangen')), regel('Filter vervangen'));
+    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal'); controle('in de lijst het herhaalicoon met de halve cirkel gestippeld', / stip$/.test(regel('Filter vervangen')), regel('Filter vervangen'));
     w.__doen.actieLezen(a('Filter vervangen')); await stil(40); controle('ook in het leesvenster staat het erbij', /Elk kwartaal na afronden/.test(d.getElementById('keuze').textContent), d.getElementById('keuze').textContent); w.eval('sluitKeuze()'); await stil(30);
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
     controle('weer openen: Na afronden staat gekozen; niets gewijzigd', aan() && !w.eval('bewerkGewijzigd()'));

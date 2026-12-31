@@ -425,10 +425,10 @@ module.exports = async () => {
     const id = (n) => w.eval('[...centraalModel.items.values()].find((r) => r.naam === ' + JSON.stringify(n) + ').id');
     w.__doen.actieOpenen(id('Afas bijwerken')); await stil(40);
     const n1 = d.querySelectorAll('#actieScherm .wdkop .merkknop').length;
-    controle('herhalend en al eens afgevinkt: het rondje, de vlag en de punaise in het bewerkscherm', n1 === 3 && !d.getElementById('actiePin').hidden, n1);
+    d.getElementById('actieMeer').click(); await stil(40); controle('herhalend en al eens afgevinkt: het rondje en de vlag in het bewerkscherm, Vastzetten in het menu', n1 === 2 && /Vastzetten/.test(d.querySelector('.rijmenu').textContent), n1); d.getElementById('actieMeer').click(); await stil(40);
     d.getElementById('actieDicht').click(); await stil(30);
     w.__doen.actieOpenen(id('Brood')); await stil(40);
-    controle('gedaan (niet herhalend): geen punaise', d.getElementById('actiePin').hidden);
+    d.getElementById('actieMeer').click(); await stil(40); controle('gedaan (niet herhalend): geen Vastzetten', !!d.querySelector('.rijmenu') && !/Vastzetten/.test(d.querySelector('.rijmenu').textContent));
     w.close();
   }
   /* 5zCY. Lijsten (6 dec): ster of ↓ achter de lijstnaam in de blokkop (Instellingen › Lijsten, standaard aan, per apparaat);

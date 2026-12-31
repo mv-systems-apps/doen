@@ -391,7 +391,7 @@ module.exports = async () => {
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 1024 });
     wP.__doen.actieOpenen(id('APK')); await stil(30);
     const prio = () => wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
-    controle('bewerkscherm: rondje, vlag en punaise in de kop; geen Nieuw', dP.querySelectorAll('#actieScherm .wdkop .merkknop').length === 3 && !dP.querySelector('#actieScherm .merk-nieuw'));
+    controle('bewerkscherm: rondje en vlag in de kop; geen Nieuw', dP.querySelectorAll('#actieScherm .wdkop .merkknop').length === 2 && !dP.querySelector('#actieScherm .merk-nieuw'));
     await bewerkKies(wP, 'Belangrijk');
     controle('belangrijk via het menu van het bewerkscherm: meteen', prio() === 'hoog');
     wP.__doen.actieDicht(); await stil(30);

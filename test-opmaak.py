@@ -1487,7 +1487,7 @@ async def main():
         # houdt zijn vlak; in Instellingen het standaardfilter als de filters.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), T = 'rgba(0, 0, 0, 0)', bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen';
           const u = [];
-          const n = window.__d.acties.find((a) => !a.klaar && a.soort !== 'notitie'); window.__d.actieOpenen(n.id); await w(); const m = document.getElementById('actiePin'); // 4 dec: in de kop van het bewerkscherm
+          const n = window.__d.acties.find((a) => !a.klaar && a.soort !== 'notitie'); window.__d.actieOpenen(n.id); await w(); const m = document.getElementById('actieVolg'); // in de kop van het bewerkscherm
           m.setAttribute('aria-pressed', 'true'); u.push(bg(m) === T); window.__d.actieDicht(); await w();
           const v = document.createElement('button'); v.className = 'icoonknop volgorde'; v.setAttribute('aria-pressed', 'true'); const kb = document.querySelector('.kopbalk'); kb.appendChild(v); u.push(bg(v) !== T); v.remove();
           window.__d.toonScherm('instellingen'); await w(); const dk = [...document.querySelectorAll('.doenkeuze')]; u.push(dk.filter((x) => x.getAttribute('aria-checked') === 'false').every((x) => bg(x) === T) && dk.some((x) => x.getAttribute('aria-checked') === 'true' && bg(x) !== T));
@@ -1757,15 +1757,15 @@ async def main():
           handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'mk901', velden: { naam: 'Merk' } }], gekozen)); afgeleid();
           for (const dk of [false, true]) {
             donkerZetten({ stand: dk ? 'aan' : 'uit' }); await w(); window.__d.actieOpenen('mk901'); await w();
-            const q = () => document.querySelector('#actiePin svg'), cs = (el) => getComputedStyle(el);
-            uit.push(cs(q()).stroke === v('--merk-uit'));
-            document.getElementById('actiePin').click(); await w();
-            uit.push(cs(q()).stroke !== v('--merk-uit') && (!dk || cs(q()).fill === v('--accent')) && (!dk || cs(document.querySelector('#actieMeer svg')).fill === v('--accent')));
-            document.getElementById('actiePin').click(); await w(); window.__d.actieDicht(); await w();
+            const q = () => document.querySelector('#actieScherm .naamprio svg'), cs = (el) => getComputedStyle(el), nm = document.getElementById('actieNaam');
+            uit.push(!q());
+            bewerkMerk('vast', '1'); await w(); const r = q().getBoundingClientRect(), n = nm.getBoundingClientRect();
+            uit.push(cs(q()).fill === v('--accent') && r.right <= n.right - 8 && r.top >= n.top && parseFloat(cs(nm).paddingRight) >= n.right - r.left && (!dk || cs(document.querySelector('#actieMeer svg')).fill === v('--accent')));
+            bewerkMerk('vast', '1'); await w(); window.__d.actieDicht(); await w();
           }
           handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'mk901' }], gekozen)); afgeleid();
           donkerZetten({ stand: 'uit' }); await w(); return uit; }""")
-        check('punaise: uit grijs, aan in de accentkleur, licht en donker; de puntjes van het menu in donker ook in de accentkleur', mk == [True, True, True, True], mk)
+        check('vastgezet: de punaise in het naamveld, in de accentkleur (licht en donker), binnen het veld en naast de tekst; de puntjes van het menu in donker ook in de accentkleur', mk == [True, True, True, True], mk)
         await opmaak_voorbeeld(b, pagefout)
         # Lijsten en Archief (6 dec): de filterbalk en het eerste blok op dezelfde hoogte, dan springt het scherm niet bij wisselen.
         sctx = await b.new_context(viewport={'width': 360, 'height': 760}); sp = await sctx.new_page()

@@ -258,7 +258,7 @@ module.exports = async () => {
     controle('Ctrl+Enter: toevoegen en bewerken zoals +', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Hek schuren');
     d.getElementById('actieDicht').click(); await stil(30);
     await typ('Dakgoot'); toets({ ctrlKey: true }); await stil(80);
-    controle('Ctrl+Enter op een naam die al bestaat: die actie openen, geen tweede', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Dakgoot' && w.__doen.acties.filter((a) => a.naam === 'Dakgoot').length === 1);
+    controle('Ctrl+Enter op een naam die al bestaat: nog een met die naam, in het bewerkscherm', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === 'Dakgoot' && w.__doen.acties.filter((a) => a.naam === 'Dakgoot').length === 2);
     d.getElementById('actieDicht').click(); await stil(30);
     d.getElementById('kopMap').click(); await stil(30); const mv = d.getElementById('mapTekst'); mv.value = 'Huis'; mv.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500);
     const huis = w.__doen.mapLijst().find((c) => c.naam === 'Huis').id;
