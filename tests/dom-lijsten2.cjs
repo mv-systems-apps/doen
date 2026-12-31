@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab, tweede helft (review 15 dec: in twee stukken, zodat de reeks in meer banen tegelijk kan): toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
+const { opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -31,11 +31,11 @@ module.exports = async () => {
     const id = JSON.parse(rec('Fietsband')).id;
     w.__doen.actieMerk(id, 'vast', '1'); w.__doen.actieMerk(id, 'prio', 'hoog'); await stil(40);
     controle('vastzetten of belangrijk maken: blijft in Nieuw', /Fietsband/.test(blok('nieuw')) && !/Fietsband/.test(blok('vast')), blok('nieuw') + ' | ' + blok('vast'));
-    w.__doen.actieOpenen(id); await stil(40); d.getElementById('actieOpslaan').click(); await stil(60);
+    w.__doen.actieOpenen(id); await stil(40); d.getElementById(opslaanId()).click(); await stil(60);
     controle('Opslaan zonder wijziging: blijft in Nieuw (3 dec)', /Fietsband/.test(blok('nieuw')) && JSON.parse(rec('Fietsband')).inbox === '1', rec('Fietsband'));
-    w.__doen.actieOpenen(id); await stil(40); { const n = d.getElementById('actieNotitie'); n.value = 'Ventiel'; n.dispatchEvent(new w.Event('input')); } d.getElementById('actieOpslaan').click(); await stil(60);
+    w.__doen.actieOpenen(id); await stil(40); { const n = d.getElementById('actieNotitie'); n.value = 'Ventiel'; n.dispatchEvent(new w.Event('input')); } d.getElementById(opslaanId()).click(); await stil(60);
     controle('opgeslagen met alleen een andere notitie: blijft in Nieuw (11 dec: eruit alleen bij een andere lijst, datum of map)', /Fietsband/.test(blok('nieuw')) && JSON.parse(rec('Fietsband')).inbox === '1' && JSON.parse(rec('Fietsband')).notitie === 'Ventiel', rec('Fietsband'));
-    w.__doen.actieOpenen(id); await stil(40); w.eval("bewerkStand.datum = datumTekst(new Date())"); d.getElementById('actieOpslaan').click(); await stil(60);
+    w.__doen.actieOpenen(id); await stil(40); w.eval("bewerkStand.datum = datumTekst(new Date())"); d.getElementById(opslaanId()).click(); await stil(60);
     controle('opgeslagen met een andere datum: uit Nieuw, het veld weg', !/Fietsband/.test(blok('nieuw')) && !JSON.parse(rec('Fietsband')).inbox, rec('Fietsband'));
     const id2 = JSON.parse(rec('Dakgoot')).id;
     w.__doen.actieAfvinken(w.__doen.zoekItem(id2)); await slaap(1700);
@@ -1345,7 +1345,7 @@ module.exports = async () => {
     const aan = kn().getAttribute('aria-pressed') === 'true' && w.__doen.bewerkGewijzigd() && !rec('iw002').uitgesteld;
     kn().click(); await stil(20);
     controle('de zandloper zet het aan (een wijziging, nog niets bewaard) en weer uit', aan && kn().getAttribute('aria-pressed') === 'false' && !w.__doen.bewerkGewijzigd());
-    kn().click(); d.getElementById('actieOpslaan').click(); await stil(120);
+    kn().click(); d.getElementById(opslaanId()).click(); await stil(120);
     controle('aan zonder dag en Opslaan: wacht = 1; niet meer in zijn lijst', rec('iw002').uitgesteld === '1' && !rij('iw002'), JSON.stringify(rec('iw002')));
     w.eval("blokZet('uitgesteld', false); tekenLijsten()"); await stil(30);
     { const u = rij('iw002') && rij('iw002').querySelector('.uitgesteldtot');
@@ -1374,12 +1374,12 @@ module.exports = async () => {
       kn().click(); await stil(10); const weg = pl().hidden; kn().click(); await stil(10);
       controle('uitstellen uit: geen pijlen en grijs "Uitstellen"; weer aan: onbepaalde tijd met pijlen', weg && ut().textContent === 'onbepaalde tijd' && !pl().hidden, String(weg));
       wd().value = over(5); wd().dispatchEvent(new w.Event('change')); await stil(20); }
-    d.getElementById('actieOpslaan').click(); await stil(120);
+    d.getElementById(opslaanId()).click(); await stil(120);
     controle('Opslaan: de dag bewaard; een vastgezet item staat in Wacht en niet meer in Vastgezet', rec('iw001').uitgesteld === over(5) && blokVan('iw001') === 'uitgesteld' && d.querySelectorAll('#doenLijst .actierij[data-id="iw001"]').length === 1, blokVan('iw001'));
     w.__doen.actieOpenen('iw001'); await stil(60);
     wd().value = ''; wd().dispatchEvent(new w.Event('change')); await stil(20);
     const zonderDag = kn().getAttribute('aria-pressed') === 'true' && w.eval('bewerkStand.uitgesteld') === '1';
-    kn().click(); d.getElementById('actieOpslaan').click(); await stil(120);
+    kn().click(); d.getElementById(opslaanId()).click(); await stil(120);
     controle('de dag wissen laat Wacht aan (zonder dag); de zandloper uit en Opslaan: terug in Vastgezet', zonderDag && !rec('iw001').uitgesteld && blokVan('iw001') === 'vast', blokVan('iw001'));
     await filter('nu');
     controle('filter Nu: geen blok Uitgesteld; wat uitgesteld is staat er niet en telt niet mee, ook niet met een eigen datum van vandaag of te laat', !wachtBlok() && !rij('iw002') && !rij('iw004') && !rij('iw009') && /, 0$/.test(d.querySelector('#doenFilters button[aria-pressed="true"]').getAttribute('aria-label')), d.querySelector('#doenFilters button[aria-pressed="true"]').getAttribute('aria-label'));

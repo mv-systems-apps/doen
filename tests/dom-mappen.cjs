@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Mappen, het map- en lijstscherm, verplaatsen en verwijderen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
+const { opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -146,7 +146,7 @@ module.exports = async () => {
     controle('terug naar de eigen map: de eigen lijst weer (Tuin), geen wijziging', d.querySelector('#actieLijst .nm').textContent === 'Tuin' && !w.__doen.bewerkGewijzigd());
     await w.__doen.mapVeldZetten(werk); await stil(20);
     controle('andere map: Lijst wordt Geen', d.querySelector('#actieMap .nm').textContent === 'Werk' && d.querySelector('#actieLijst .nm').textContent === '?Zonder lijst' && w.__doen.bewerkGewijzigd());
-    d.getElementById('actieOpslaan').click(); await stil(30);
+    d.getElementById(opslaanId()).click(); await stil(30);
     controle('Opslaan: weg uit Huis, in Werk (zonder lijst, met notitie en ontv); melding met Ongedaan maken', !w.__doen.modelVan(huis).items.has('i1111') && w.__doen.modelVan(werk).items.get('i1111').notitie === 'kort'
       && !w.__doen.modelVan(werk).items.get('i1111').lijst && !!w.__doen.modelVan(werk).items.get('i1111').ontv && /Gras maaien staat nu in Werk/.test(d.getElementById('meldingen').textContent) && !d.querySelector('#doenLijst .actierij[data-id="i1111"]'));
     [...d.querySelectorAll('#meldingen .melding .knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await stil(30);
@@ -156,7 +156,7 @@ module.exports = async () => {
     /* Dubbele naam in het doel: de herkomst erbij, "Bellen [Huis]" (besloten 29 nov). */
     w.__doen.actieOpenen('i3333'); await stil(30);
     await w.__doen.mapVeldZetten(werk); await stil(20);
-    d.getElementById('actieOpslaan').click(); await stil(30);
+    d.getElementById(opslaanId()).click(); await stil(30);
     controle('dubbele naam in de andere map: verplaatst als "Bellen [Huis]", melding noemt het', d.getElementById('actieScherm').hidden && w.__doen.modelVan(werk).items.get('i3333').naam === 'Bellen [Huis]'
       && /Bellen staat nu in Werk als Bellen \[Huis\]/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
     [...d.querySelectorAll('#meldingen .melding .knop')].filter((b) => b.textContent === 'Ongedaan maken').pop().click(); await stil(30);
@@ -167,13 +167,13 @@ module.exports = async () => {
     w.__doen.actieOpenen('i2222'); await stil(30);
     await w.__doen.mapVeldZetten(''); await stil(20);
     controle('Geen: Lijst-veld weg; in het Map-veld een ? (8 dec, zoals bij Lijst)', d.getElementById('lijstVeld').hidden && d.querySelector('#actieMap .nm').textContent === '?Zonder map' && !d.querySelector('#actieMap .nm').classList.contains('vh') && d.querySelector('#actieMap .nm .vh').textContent === 'Zonder map' && !!d.querySelector('#actieMap .mapplek svg[stroke-dasharray]'));
-    d.getElementById('actieOpslaan').click(); await rust(2500);
+    d.getElementById(opslaanId()).click(); await rust(2500);
     controle('gedane actie naar Zonder map: in doen.json, nog gedaan (A); weg uit Huis', inBestand('', 'i2222') && JSON.parse(od.bestanden['doen.json'].tekst).items.i2222.klaar === '2026-11-28T10:00' && !inBestand(huis, 'i2222'));
     /* Vertrek wacht op ontvang: Huis staat eerder in de wachtrij, het schrijven naar Werk mislukt. */
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'i3333', veld: 'notitie', oud: '', nieuw: 'eerst' }], huis));
     od.weigerPut = (n) => n === 'doen_' + werk + '.json';
     w.__doen.actieOpenen('i1111'); await stil(30);
-    await w.__doen.mapVeldZetten(werk); d.getElementById('actieOpslaan').click(); await rust(2500);
+    await w.__doen.mapVeldZetten(werk); d.getElementById(opslaanId()).click(); await rust(2500);
     controle('schrijven naar Werk mislukt: Huis is wel geschreven maar zonder vertrek; het item staat nog in Huis', inBestand(huis, 'i1111') && JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst).items.i3333.notitie === 'eerst' && !inBestand(werk, 'i1111')
       && w.__doen.wachtrij.map((h) => h.actie).join() === 'ontvang,vertrek', w.__doen.wachtrij.map((h) => h.actie).join());
     od.weigerPut = null;
@@ -185,7 +185,7 @@ module.exports = async () => {
     od.botsBijVolgendePut = null;
     const hz = JSON.parse(od.bestanden['doen_' + huis + '.json'].tekst); hz.items.h9999 = { naam: 'Kopiëren' }; od.zet('doen_' + huis + '.json', JSON.stringify(hz));
     w.__doen.actieOpenen('w2222'); await stil(30);
-    await w.__doen.mapVeldZetten(huis); d.getElementById('actieOpslaan').click(); await rust(3500);
+    await w.__doen.mapVeldZetten(huis); d.getElementById(opslaanId()).click(); await rust(3500);
     controle('ontvang vervalt (naam intussen bezet in Huis): vertrek vervalt ook, het item blijft in Werk', inBestand(werk, 'w2222') && !inBestand(huis, 'w2222') && w.__doen.wachtrij.length === 0 && w.__doen.modelVan(werk).items.has('w2222'),
       w.__doen.wachtrij.map((h) => h.actie).join());
     /* Geen kopie van het doel hier: offline niet; online eerst ophalen. */
@@ -393,7 +393,7 @@ module.exports = async () => {
       w.__doen.kiesMap(werk); await rust(2000); w.__doen.kiesMap(huis); await rust(2000);
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'x1111', velden: { naam: 'Paspoort verlengen', notitie: 'voor 1 maart' } }], huis)); await rust(2500);
       offline = true;
-      w.__doen.actieOpenen('x1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('x1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById(opslaanId()).click(); await slaap(200);
       const c = JSON.parse(od.bestanden['doen.json'].tekst); delete c.mappen[werk]; od.zet('doen.json', JSON.stringify(c)); delete od.bestanden['doen_' + werk + '.json'];
       offline = false; w.__doen.planSync(0, true); await rust(4000);
       const knop = [...d.querySelectorAll('#meldingen .knop')].find((b) => b.textContent === 'Weggooien');
@@ -606,10 +606,10 @@ module.exports = async () => {
     d.getElementById('actieDicht').click(); await stil(30);
     d.querySelector('#mapLos .zoekrij[data-id="' + zid + '"] .tekstknop').click(); await stil(40);
     const an = d.getElementById('actieNaam'); an.value = 'Lamp vervangen'; an.dispatchEvent(new w.Event('input'));
-    d.getElementById('actieOpslaan').click(); await stil(40);
+    d.getElementById(opslaanId()).click(); await stil(40);
     controle('opslaan met een naam die in Huis al bestaat: geweigerd', !d.getElementById('actieScherm').hidden && w.__doen.modelVan(huis).items.get(zid).naam === 'Afvoer');
     an.value = 'Afvoer ontstoppen'; an.dispatchEvent(new w.Event('input'));
-    d.getElementById('actieOpslaan').click(); await stil(60);
+    d.getElementById(opslaanId()).click(); await stil(60);
     controle('opslaan: in Huis gewijzigd, terug in het mapscherm met Lijst? open en de nieuwe naam; gekozen map ongewijzigd', d.getElementById('actieScherm').hidden && w.__doen.modelVan(huis).items.get(zid).naam === 'Afvoer ontstoppen'
       && !d.getElementById('mapScherm').hidden && /Afvoer ontstoppen/.test(los()) && w.__doen.gekozen === kozen, los());
     const rlos = (id) => d.querySelector('#mapLos .zoekrij[data-id="' + id + '"]');

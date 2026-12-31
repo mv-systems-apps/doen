@@ -64,11 +64,15 @@ for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e)
    draait als zijn nummer precies klopt (5z1 niet 5z10) of als een woord in zijn titel staat
    (hoofdletters maken niet uit). Zonder DEEL: alles. Het begin (1–5e) hoort bij "basis". */
 const DELEN = (process.env.DEEL || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+/* Welke app een deel gebruikt: de nieuwe, behalve de delen in oude-delen.cjs (die gaan over de oude sync, of zijn nog niet omgezet).
+   APPMODUS=nieuw of oud dwingt één van beide af. */
+const OUDE_DELEN = new Set(require('./oude-delen.cjs'));
+let nieuweApp = false;
 function deel(naam) {
   /* Een nummer (5z1) telt alleen als het precies klopt; een woord zoekt in de titel. */
   const nummer = naam.split(' ')[0].toLowerCase(), titel = naam.toLowerCase();
   const ja = !DELEN.length || DELEN.some((x) => (/^\d[0-9a-z]*$/.test(x) ? x === nummer : titel.includes(x)));
-  if (ja) vensters.length = 0;
+  if (ja) { vensters.length = 0; nieuweApp = process.env.APPMODUS ? process.env.APPMODUS === 'nieuw' : !OUDE_DELEN.has(nummer); }
   if (ja && process.env.VOLG) console.log('DEEL ' + naam); // VOLG=1: laat zien welk deel draait (bij vastlopen)
   return ja;
 }
@@ -242,17 +246,40 @@ function kanaalVoor(idb) {
 }
 
 /* ---------- app starten ---------- */
-/* IN_PROEF=1: elk venster in de proef (?proef). Eerst haalt de gewone app alles op, dan opent de proef op dezelfde opslag. Tests die naar
-   OneDrive, de wachtrij of het oude archief kijken, slagen dan niet; zie doen-ontwerp/stap-d3-1.md voor wat er hoort te slagen. */
+/* Een deel dat de nieuwe app gebruikt: eerst haalt de oude app het begin op (zo staan de gegevens van de test op OneDrive), dan opent de
+   nieuwe op dezelfde opslag. Een deel dat zelf een adres geeft regelt dat zelf. */
 async function start(od, vooraf, gedeeld, adres) {
-  if (adres || !process.env.IN_PROEF) return startEcht(od, vooraf, gedeeld, adres);
-  if (!od.metNieuw) { od.metNieuw = true; metProef(od, 'proefnr'); }
+  if (adres || !nieuweApp) return startEcht(od, vooraf, gedeeld, adres);
+  if (!od.metNieuw) { od.metNieuw = metProef(od, 'proefnr'); }
   const idb = gedeeld || new (require('fake-indexeddb').IDBFactory)();
   if (!(await idb.databases()).some((x) => x.name === 'doen-proefapp-sync')) {
     const w = await startEcht(od, vooraf, idb); await rust(3000); await slaap(120); w.close(); vensters.splice(vensters.indexOf(w), 1);
   }
-  const x = await startEcht(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html'); for (let i = 0; i < 100 && !x.eval('proefNet.compleet'); i++) await slaap(30); await slaap(150); return x;
+  const x = await startEcht(od, 'geen', idb, ADRES_NIEUW); for (let i = 0; i < 100 && !x.eval('proefNet.compleet'); i++) await slaap(30);
+  await slaap(150);
+  if (x.eval("centraalModel.items.has('zaad0')")) { x.eval("handelen([{ actie: 'weg', soort: 'item', b: '', id: 'zaad0' }])"); await stil(40); }
+  alsBestanden(od, x); return x;
 }
+const ADRES_NIEUW = 'https://mv-systems-apps.github.io/doen/doen.html';
+/* In de nieuwe app staan de gegevens niet meer als doen.json en doen_<map>.json op OneDrive. Tests die daarin kijken, krijgen onder die
+   naam wat de app nu heeft, in dezelfde vorm. */
+function alsBestanden(od, w) {
+  if (od.venster) { od.venster = w; return; }
+  od.venster = w;
+  const echt = od.bestanden || {}, naamB = (n) => (n === 'doen.json' ? '' : (/^doen_([a-z0-9]{5})\.json$/.exec(n) || [])[1]);
+  od.bestanden = new Proxy(echt, { get: (o, n) => {
+    const b = typeof n === 'string' ? naamB(n) : undefined; if (b === undefined) return o[n];
+    const tekst = od.venster.eval('(' + String((x) => {
+      const m = modelVan(x); if (!m || (x && !centraalModel.mappen.has(x))) return '';
+      const vol = Object.assign({}, m, { kapot: [], instellingen: m.instellingen || {} });
+      if (x) vol.map = { id: x, naam: centraalModel.mappen.get(x).naam };
+      return schrijfBestand(vol);
+    }) + ')(' + JSON.stringify(b) + ')');
+    return tekst ? { tekst } : undefined;
+  } });
+}
+/* De knop die het bewerkscherm bewaart en sluit: in de nieuwe app bewaart het vanzelf en is er alleen Terug. */
+const opslaanId = () => (nieuweApp ? 'actieDicht' : 'actieOpslaan');
 /* De app begint nooit met de gegevens van de oude app. Voor de tests is dat wel de weg om een begin op OneDrive te zetten: hier komt die
    functie erbij (oud-begin.js). od.puur: de app zoals hij is. */
 const htmlBegin = html.replace('nieuwId: nieuweId, vers: async () => null,', 'nieuwId: nieuweId, vers: proefBegin,').replace('let proefBron = null;\n', () => 'let proefBron = null;\n' + fs.readFileSync(path.join(__dirname, 'oud-begin.js'), 'utf8'));
@@ -434,5 +461,5 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return { wat, ok: false, heeft, n }; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
   return { wat, ok, heeft, n, id, terug };
 }
-module.exports = { willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { opslaanId, isNieuw: () => nieuweApp, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

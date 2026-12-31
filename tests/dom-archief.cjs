@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Gedaan en Archief. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
+const { opslaanId, maakMap, html, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
 
 /* De tijdlijn: alleen deze week staat per dag; oudere koppen (week, maand, jaar) staan dicht. De proeven over de regels
    en de filters zetten na elke keer tekenen alle dichte koppen open (startOud); de koppen zelf: delen 5zAJ en 5zFH. */
@@ -371,15 +371,15 @@ module.exports = async () => {
     const id = (n, af) => w.eval("[...centraalModel.items.values()].find((r) => r.naam === '" + n + "' && !!r.klaar === " + af + ").id");
     w.__doen.actieOpenen(id('Recept', true)); await stil(40);
     const nt = d.getElementById('actieNotitie'); nt.value = 'pasta met saus'; nt.dispatchEvent(new w.Event('input')); await stil(20);
-    d.getElementById('actieOpslaan').click(); await stil(60);
+    d.getElementById(opslaanId()).click(); await stil(60);
     controle('gedane notitie bewerkt en opgeslagen: blijft gedaan, de wijziging staat erin', rec('Recept') === '[["notitie","af","pasta met saus"]]', rec('Recept'));
     w.__doen.actieOpenen(id('Recept', true)); await stil(40);
     const nm2 = d.getElementById('actieNaam'); nm2.value = 'Lijstje'; nm2.dispatchEvent(new w.Event('input')); await stil(20);
-    d.getElementById('actieOpslaan').click(); await stil(60);
+    d.getElementById(opslaanId()).click(); await stil(60);
     controle('gedane notitie hernoemd naar de naam van een open notitie: mag, zoals bij een gedane actie (geen "naam bezet")', d.getElementById('actieScherm').hidden && (rec('Lijstje').match(/"af"/g) || []).length === 2, rec('Lijstje'));
     w.__doen.actieOpenen(id('Oud af', true)); await stil(40);
     d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie') && d.querySelector('#actieSoort [data-soort="notitie"], #soortNotitie').click(); await stil(20);
-    w.__doen.bewerkStand.soort = 'notitie'; d.getElementById('actieOpslaan').click(); await stil(60);
+    w.__doen.bewerkStand.soort = 'notitie'; d.getElementById(opslaanId()).click(); await stil(60);
     controle('een gedane actie omgezet naar notitie: wel weer open', rec('Oud af') === '[["notitie","open",""]]', rec('Oud af'));
     w.close();
   }

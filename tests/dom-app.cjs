@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
+const { opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   /* 5zG7. Vaste klok in de tests (18 dec, review punt 23): het venster en de tests zien dezelfde dag, om 12:00
@@ -174,7 +174,7 @@ module.exports = async () => {
     await rust(2500);
     /* Punt 13: verplaatst, maar in Werk bestond die naam intussen al: eigen melding, blijft in Huis. */
     uit = true; onLine(false);
-    w.__doen.actieOpenen('k1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById('actieOpslaan').click(); await slaap(200);
+    w.__doen.actieOpenen('k1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById(opslaanId()).click(); await slaap(200);
     zetServer(werk, (j) => { j.items.z9999 = { naam: 'Kraan' }; });
     uit = false; onLine(true); w.__doen.planSync(0, true); await rust(4000); await rust(3000);
     controle('punt 13: "Kraan niet verplaatst: in Werk bestond die naam al. Hij staat nog in Huis."', /Kraan niet verplaatst: in Werk bestond die naam al\. Hij staat nog in Huis\./.test(d.getElementById('meldingen').textContent) && !!bestand(huis).items.k1111 && !/Niet doorgevoerd/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);

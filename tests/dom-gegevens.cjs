@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: bestanden, formaten, backups en terugzetten. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
+const { opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kiesMapNaam, J, R, FORMAAT } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -312,7 +312,7 @@ module.exports = async () => {
       w.__doen.kiesMap(werk); await rust(2000); w.__doen.kiesMap(huis); await rust(2000);
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'f1111', velden: { naam: 'Offerte', notitie: 'versie 1' } }], huis)); await rust(2500);
       net.uit = true; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => false });
-      w.__doen.actieOpenen('f1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById('actieOpslaan').click(); await slaap(200);
+      w.__doen.actieOpenen('f1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById(opslaanId()).click(); await slaap(200);
       zetServer(od, huis, (j) => { j.items.f1111.notitie = 'versie 1, aangevuld op de laptop'; });
       net.uit = false; Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => true });
       w.__doen.planSync(0, true); await rust(4000); await rust(4000);
@@ -381,7 +381,7 @@ module.exports = async () => {
     const T = await start(odP, null, new (require('fake-indexeddb').IDBFactory)()); await rust(2000);
     T.__doen.kiesMap(werk); await rust(2000); T.__doen.kiesMap(huis); await rust(2000);
     P.uit = true; Object.defineProperty(T.navigator, 'onLine', { configurable: true, get: () => false });
-    T.__doen.actieOpenen('x1111'); await stil(50); T.__doen.bewerkStand.map = werk; T.document.getElementById('actieOpslaan').click(); await slaap(300);
+    T.__doen.actieOpenen('x1111'); await stil(50); T.__doen.bewerkStand.map = werk; T.document.getElementById(opslaanId()).click(); await slaap(300);
     await slaap(61000); /* een andere minuut */
     L.__doen.mapVerwijderen(huis); await rust(3000); await slaap(200);
     [...L.document.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await slaap(7600); await rust(4000); await rust(4000);

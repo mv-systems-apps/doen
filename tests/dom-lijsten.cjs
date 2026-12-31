@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab: toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
+const { opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -28,7 +28,7 @@ module.exports = async () => {
     dC.getElementById('herhaalAan').click(); await stil(10);
     controle('Herhalen aan: meteen elke week; de knoppen Wk, Mnd, Kw., ½ jr, Jr (geen Nee), alle vijf te kiezen bij een dag', !dC.getElementById('herhaalVeld').hidden && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'true' && wC.__doen.bewerkStand.herhaal === 'week'
       && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd,Kw.,½ jr,Jr,Na afr.', [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join());
-    dC.getElementById('actieOpslaan').click(); await stil(50);
+    dC.getElementById(opslaanId()).click(); await stil(50);
     const gisteren = wC.__doen.verschuif(wC.__doen.datumTekst(new Date()), -1, 'dag');
     controle('doen: gisteren is te laat (rood; A–Z gewoon op naam, 2 dec), met herhaalteken', laat('Vuilnis buiten zetten') && /wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
     const w0 = wC.__doen.wachtrij.length, h0 = wC.__doen.model.archief.size;
@@ -49,7 +49,7 @@ module.exports = async () => {
     controle('doen: terugzetten zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('gedaan') && wC.eval('gedaanRegels().length') === 1, groepen());
     rijC('Lamp vervangen').querySelector('.tekst').click(); await stil(20);
     dC.getElementById('actieLink').value = 'http://ah.nl'; dC.getElementById('actieLink').dispatchEvent(new wC.Event('input'));
-    dC.getElementById('actieOpslaan').click(); await stil(20);
+    dC.getElementById(opslaanId()).click(); await stil(20);
     controle('doen: onveilige link geweigerd', !dC.getElementById('actieScherm').hidden && !!dC.getElementById('m-fout'));
     dC.getElementById('actieDicht').click(); await stil(20);
     [...dC.getElementById('keuze').querySelectorAll('.knop')][0].click(); await stil(20);
@@ -208,7 +208,7 @@ module.exports = async () => {
     wH5.document.getElementById('tab-doen').click(); await stil(30);
     wH5.__doen.actieOpenen(aid);
     wH5.document.getElementById('herhaalAan').click(); // Herhalen uit (1 dec: de schakelaar, geen knop Nee meer)
-    wH5.document.getElementById('actieOpslaan').click(); await stil(100);
+    wH5.document.getElementById(opslaanId()).click(); await stil(100);
     controle('herhalen uit bij een eerder gedane actie: blijft open (M5 ronde 4)', wH5.__doen.acties[0].open === true && !wH5.__doen.acties[0].herhaal);
     wH5.close();
   }
@@ -334,7 +334,7 @@ module.exports = async () => {
     controle('kalender: een dag kiezen zet de week van die dag', wW.__doen.bewerkStand.datum === wW.__doen.weekVan(verder) && /^\+3w · \d.* · wk\d+$/.test(label()), wW.__doen.bewerkStand.datum + ' ' + label());
     dW.getElementById('wanneerNu').click(); await stil(10);
     controle('tik op het kalendericoon: terug naar deze week', wW.__doen.bewerkStand.datum === nu);
-    dW.getElementById('actieOpslaan') ? dW.getElementById('actieOpslaan').click() : dW.querySelector('#actieScherm .opslaan').click(); await stil(40);
+    dW.getElementById('actieOpslaan') ? dW.getElementById(opslaanId()).click() : dW.querySelector('#actieScherm .opslaan').click(); await stil(40);
     controle('opgeslagen als ISO-week', wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').datum === nu, wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').datum);
     const wanneer = () => { const r = [...dW.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === 'Ramen lappen'); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
     controle('in de lijst: deze week alleen de dagen ("30 nov – 6 dec"; 10 dec: geen "nu", geen weeknummer) met het icoon van Week', /^\d+(–| [a-z]{3} – )\d+ [a-z]{3}$/.test(wanneer()) && !/[()]|nu|wk/.test(wanneer()) && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
