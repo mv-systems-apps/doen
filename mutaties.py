@@ -212,7 +212,7 @@ MUTATIES = [
   ('lijstenBlokken: lege lijst ook in een filter', "if (erin.length || (!z && !filterAan && !herhaal && (!actief || actief === 'alles')))", "if (true)"),
   ('lijstenBlokken: Later met de tweede tik toont niet alleen morgen', "(actief === 'later' || (actief === 'nu' && tweede === 'morgen'))", "((actief === 'nu' && tweede === 'morgen'))"),
   ('lijstenBlokken: Uitgesteld ook bij Morgen', "(actief === 'later' && !morgen)", "actief === 'later'"),
-  ('lijstenBlokken: Alleen notities houdt vastgezette acties', '((z && actief) || alleenNot ? openF : open)', '(z && actief ? openF : open)'),
+  ('lijstenBlokken: Alleen notities houdt vastgezette acties', 'const vast = (alleenNot ? openF : open)', 'const vast = open'),
   ('lijstenBlokken: Alleen morgen blijft binnen de week', "(morgen ? opMorgen(a.datum, vandaag) :", "(morgen ? opMorgen(a.datum, vandaag) && inFilter(a.datum, actief, vandaag) :"),
   ('opMorgen: ook vandaag', "periodeGrenzen(d).eind === verschuif(vandaag, 1, 'dag'); }", "periodeGrenzen(d).eind <= verschuif(vandaag, 1, 'dag'); }"),
   ('onbekende prioriteit komt op het scherm', "const prioVan = (r) => (r.prio === 'hoog' || r.prio === 'laag' ? r.prio : '');", "const prioVan = (r) => r.prio || '';"),

@@ -4554,3 +4554,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18om — de gekozen map bleef weg na opnieuw ophalen (31 dec, versie 135296F-009)
 
 - Haalde een apparaat alles opnieuw op, dan stond het daarna op Map? in plaats van op de gekozen map. De bron zei dat alles er was voordat de gegevens gelezen waren; het scherm vond de map dan nog niet. Nu eerst lezen, dan zeggen. DOM 5zHB.
+
+## 18on — zoeken zonder filterknoppen, en de prioriteit in het naamveld (31 dec, versie 135296F-009)
+
+- Tijdens zoeken is de filterbalk weg, op Lijsten en in het Archief, en telt het gekozen filter niet mee. Eerst verborg een filter dat nog aanstond treffers, en de vlag stond dubbel naast de kop Volgen. Het oplichten van een knop bij een teken in het zoekvak is daarmee vervallen. DOM 5zG6, 5zEK, 5zAM, 5zEA, 5zGZ.
+- In het Archief staat het hokje om te selecteren bij zoeken in de bovenste kop (DOM 5zHA).
+- Bewerkscherm: Belangrijk of Onbelangrijk uit het menu was nergens te zien. Het teken staat nu rechts in het naamveld (DOM 5zH7).

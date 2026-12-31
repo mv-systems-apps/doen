@@ -402,12 +402,10 @@ module.exports = async () => {
     controle('Later: belangrijk bovenaan', namen().split(',').slice(1).join() === 'APK', namen());
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await stil(20);
     controle('Alles: vastgezet, dan belangrijk, dan de rest op alfabet (ook te laat, 2 dec); ! rechts', namen() === 'Kerstkaarten,APK,Belasting,Zomaar' && !!dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk svg'), namen());
-    const zoek = (t, f) => { dP.getElementById('doenTekst').value = t; wP.eval("lijstenStand.zoekIn = " + JSON.stringify(f) + "; tekenLijsten()"); };
-    zoek('kaart', 'nu'); await stil(20);
-    controle('zoeken binnen Nu: vastgezet Kerstkaarten (Later) niet erbij (29 nov)', !/Vastgezet/.test(koppen()) && !/Kerstkaarten/.test(namen()), koppen() + ' ' + namen());
-    zoek('kaart', 'later'); await stil(20);
-    controle('zoeken binnen Later: wel erbij, bovenaan (1 dec, avond: zonder blok Vastgezet, met de punaise in de regel)', !/Vastgezet/.test(koppen()) && namen().split(',')[0] === 'Kerstkaarten' && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg'), koppen() + ' ' + namen());
-    zoek('', ''); await stil(20);
+    const zoek = (t) => { dP.getElementById('doenTekst').value = t; wP.eval('tekenLijsten()'); };
+    zoek('kaart'); await stil(20);
+    controle('zoeken: vastgezet bovenaan (1 dec, avond: zonder blok Vastgezet, met de punaise in de regel)', !/Vastgezet/.test(koppen()) && namen().split(',')[0] === 'Kerstkaarten' && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg'), koppen() + ' ' + namen());
+    zoek(''); await stil(20);
     wP.eval("actieMerk(" + JSON.stringify(id('Kerstkaarten')) + ", 'vast')"); await stil(30);
     controle('punaise uit: blok weg, weer in de gewone volgorde', !/Vastgezet/.test(koppen()) && namen() === 'APK,Belasting,Kerstkaarten,Zomaar', koppen() + ' ' + namen());
     await rust(2500);
@@ -676,7 +674,7 @@ module.exports = async () => {
     const zr = () => [...d.querySelectorAll('#doenLijst [data-blok="zoek"] .actierij')].map((r) => r.querySelector('.nm').textContent + ':' + ((r.querySelector('.lijstlabel') || {}).textContent || '')).join('|');
     controle('zoeken: één blok zonder kop, geen lijstkoppen en geen blok Vastgezet', !!d.querySelector('#doenLijst [data-blok="zoek"]') && !d.querySelector('#doenLijst [data-blok="zoek"] .kopbalk') && !d.querySelector('#doenLijst .lijstkop') && !d.querySelector('[data-blok="vast"]'), [...d.querySelectorAll('#doenLijst [data-blok]')].map((x) => x.dataset.blok).join());
     controle('zoeken: vastgezet eerst, daarna op naam; in elke regel de lijst', /^(Begroting|Offerte|Los vast|Maten):/.test(zr()) && zr().indexOf('Ooievaar:Nu meteen') > zr().indexOf('Offerte:') && zr().indexOf('Offerte nakijken:Ooit') !== -1, zr());
-    controle('zoeken: dezelfde filterknoppen (2 dec: één versie), met aantallen', !d.getElementById('doenFilters').classList.contains('mini') && [...d.querySelectorAll('#doenFilters .filter .n')].length === 5);
+    controle('zoeken: geen filterbalk', d.getElementById('doenFilters').hidden);
     zv.value = ''; zv.dispatchEvent(new w.Event('input')); await stil(40);
     controle('niet zoeken: weer lijstkoppen, geen lijst in een gewone regel', !!d.querySelector('#doenLijst .lijstkop') && !d.querySelector('#doenLijst [data-blok="lijst:l1111"] .actierij[data-id="z1111"] .lijstlabel'));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'v1111', veld: 'vast', oud: '1', nieuw: '' }], b)); await stil(30);

@@ -78,8 +78,7 @@ module.exports = async () => {
     controle('het kruisje: vak weer leeg, het vergrootglas', vak.value === '' && knop.getAttribute('aria-label') === 'Zoeken');
     knop.click(); await stil(20);
     tl.querySelector('[data-menu="!"]').click(); await stil(30);
-    const tal = () => [...d.querySelectorAll('#doenFilters button')][0].textContent.replace(/\D/g, '');
-    controle('! (7 dec): ! vooraan in het vak, alleen wat belangrijk is (acties en notities); de teller volgt', vak.value === '!' && namen() === 'Kast,Recept' && tal() === '2', vak.value + ' ' + namen());
+    controle('! (7 dec): ! vooraan in het vak, alleen wat belangrijk is (acties en notities); zonder filterbalk', vak.value === '!' && namen() === 'Kast,Recept' && d.getElementById('doenFilters').hidden, vak.value + ' ' + namen());
     vak.value = '!Ka'; vak.dispatchEvent(new w.Event('input')); await stil(20);
     controle('belangrijk en zoeken samen: !Ka', namen() === 'Kast', namen());
     vak.value = ''; vak.dispatchEvent(new w.Event('input')); vak.blur(); await stil(20);
@@ -687,18 +686,14 @@ module.exports = async () => {
     const vak = d.getElementById('doenTekst'), typ = async (x) => { vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(60); };
     const namen = () => [...d.querySelectorAll('#doenLijst .actierij .nm')].map((x) => x.textContent).sort().join();
     const knop = (k) => d.querySelector('#doenFilters .filter[data-filter="' + k + '"]');
-    await typ(':');
-    controle(': alleen wat morgen speelt; Later licht op (ring met pijl, kader, doet niets)', namen() === 'Morgentje' && knop('later').classList.contains('licht') && knop('later').getAttribute('aria-disabled') === 'true' && knop('later').querySelector('path').getAttribute('d').indexOf('M10.25 8.5') === 0, namen());
-    knop('later').click(); await stil(40);
-    controle('… een tik op Later doet dan niets', w.eval('lijstenStand.filter') === 'alles' && vak.value === ':');
-    await typ(''); knop('nu').click(); await stil(40); await typ('.');
-    controle('. met Nu gekozen: een kader (geen vlak), de knop doet niets', knop('nu').classList.contains('licht') && !knop('nu').style.background && knop('nu').getAttribute('aria-disabled') === 'true' && namen() === 'Vandaagje', [knop('nu').style.background, namen()].join(' '));
-    /* Het gekozen filter telt niet mee zolang . of : er staat (op zondag gaf : met Nu gekozen niets), en is er daarna weer. */
-    const getal = (k) => knop(k).querySelector('.n').textContent, vlak = () => [...d.querySelectorAll('#doenFilters .filter[data-filter]')].filter((b) => b.style.background || b.getAttribute('aria-pressed') === 'true').length;
-    for (const [gekozen, teken, wie, waar] of [['ooit', ':', 'Morgentje', 'later'], ['ooit', '.', 'Vandaagje', 'nu'], ['later', '.', 'Vandaagje', 'nu'], ['nu', ':', 'Morgentje', 'later'], ['ooit', ': morg', 'Morgentje', 'later']]) {
-      await typ(''); knop(gekozen).click(); await stil(40); await typ(teken); controle(teken + ' met ' + gekozen + ' gekozen: toch alles van die dag, geen gekozen knop, en de knop die oplicht telt wat je ziet', namen() === wie && !vlak() && getal(waar) === '1' && knop(waar).classList.contains('licht'), [namen(), vlak(), getal(waar)].join(' '));
-      knop('alles').click(); await stil(30); await typ(''); controle('… een tik op een andere knop doet dan niets, en leeg staat ' + gekozen + ' er weer', w.eval('lijstenStand.filter') === gekozen && knop(gekozen).getAttribute('aria-pressed') === 'true' && !d.querySelector('#doenFilters .licht, #doenFilters [aria-disabled]'), w.eval('lijstenStand.filter'));
+    const balk = () => !d.getElementById('doenFilters').hidden;
+    await typ(':'); controle(': alleen wat morgen speelt, zonder filterbalk', namen() === 'Morgentje' && !balk(), namen());
+    /* Het gekozen filter telt niet mee zolang er iets in het vak staat, en is er daarna weer. */
+    for (const [gekozen, teken, wie] of [['ooit', ':', 'Morgentje'], ['ooit', '.', 'Vandaagje'], ['later', '.', 'Vandaagje'], ['nu', ':', 'Morgentje'], ['ooit', ': morg', 'Morgentje'], ['nu', 'tje', 'Morgentje']]) {
+      await typ(''); knop(gekozen).click(); await stil(40); await typ(teken); controle(teken + ' met ' + gekozen + ' gekozen: toch alles', namen() === wie && !balk(), namen());
+      await typ(''); controle('… en leeg staat ' + gekozen + ' er weer', balk() && w.eval('lijstenStand.filter') === gekozen && knop(gekozen).getAttribute('aria-pressed') === 'true', w.eval('lijstenStand.filter'));
     }
+    d.querySelector('#doenFilters .filter.aanuit').click(); await stil(40); await typ('vandaag'); controle('ook Herhaal telt niet mee bij zoeken', namen() === 'Vandaagje', namen()); await typ(''); d.querySelector('#doenFilters .filter.aanuit').click(); await stil(40);
     await typ(''); knop('alles').click(); await stil(40); await typ('[');
     const tal = (id) => { const r = d.querySelector('#doenLijst [data-id="' + id + '"] .vaktal'); return r ? r.textContent.replace(/\D/g, '') : '-'; };
     const gblok = d.querySelector('#doenLijst [data-blok="zoekgedaan:rest"]');
@@ -1509,25 +1504,20 @@ module.exports = async () => {
     await slaap(450); { const dk = () => d.documentElement.classList.contains('donker'), s0 = dk(); knop(1).click(); await stil(10); knop(1).click(); await stil(80);
       controle('dubbeltik op Nu: het gebaar (licht / donker wisselt), en het filter blijft de hele week', dk() === !s0 && !w.__doen.lijstenStand.tweede && namen() === week, [dk(), w.__doen.lijstenStand.tweede, namen()].join(' ')); w.eval('donkerWissel()'); }
     w.eval('filterGebaar.d = "niets"'); await slaap(450);
-    /* Tijdens zoeken geldt de wissel niet: een tik op Nu zoekt dan in de hele week. */
+    /* Tijdens zoeken geldt het filter niet. */
     knop(1).click(); await stil(60); { const vak0 = d.getElementById('doenTekst'); vak0.focus(); vak0.value = 'zon'; vak0.dispatchEvent(new w.Event('input')); await stil(120);
-      const overal = namen(); knop(1).dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true, cancelable: true })); knop(1).click(); await stil(100);
-      controle('zoeken met vandaag aan: "zon" vindt Zondag en Zonder; een tik op Nu zoekt in de hele week (Zondag), niet alleen in vandaag', w.__doen.lijstenStand.tweede === true && overal === 'Zonder,Zondag'.split(',').sort().join() && namen() === 'Zondag', overal + ' / ' + namen());
-      vak0.value = ''; vak0.dispatchEvent(new w.Event('input')); vak0.blur(); await stil(120); }
+      controle('zoeken met vandaag aan: "zon" vindt Zondag en Zonder, zonder filterbalk', w.__doen.lijstenStand.tweede === true && namen() === 'Zondag,Zonder' && d.getElementById('doenFilters').hidden, namen());
+      vak0.value = ''; vak0.dispatchEvent(new w.Event('input')); vak0.blur(); await stil(120); controle('leeg: de filterbalk en het filter zijn er weer', !d.getElementById('doenFilters').hidden && w.__doen.lijstenStand.tweede === true && w.__doen.lijstenStand.filter === 'nu'); }
     /* Het teken . in het zoekvak. */
     knop(0).click(); await stil(60);
     const vak = d.getElementById('doenTekst'), typ = async (x) => { vak.focus(); vak.value = x; vak.dispatchEvent(new w.Event('input')); await stil(120); };
     await typ('.');
     controle('het teken . in het zoekvak: alleen te laat en vandaag (in Alles)', namen() === alleenDag, namen());
     { const st = w.__doen.lijstenStand, nu = () => d.querySelector('#doenFilters .filter[data-filter="nu"]'), groen = (b) => /47, ?125, ?50|2F7D32/i.test(b.style.background);
-      controle('. in het vak: Nu licht op (de stip in de ring, een kader), Alles blijft gekozen; de eigen stand van Nu blijft de week (13 dec)', vak.value === '.' && nu().classList.contains('licht') && nu().querySelectorAll('circle').length === 2 && nu().getAttribute('aria-pressed') === 'false' && st.filter === 'alles' && st.tweede === false, vak.value + ' ' + nu().className + ' ' + st.filter);
-      await typ('');
-      controle('vak leeg: Nu toont weer de week (geen kader, geen stip)', !nu().classList.contains('licht') && nu().querySelectorAll('circle').length === 0, nu().className);
-      st.filter = 'nu'; st.tweede = true; w.__doen.tekenLijsten(); await stil(60);
-      controle('Nu op vandaag (de knop zelf): groen gevuld, niet oranje', nu().getAttribute('aria-pressed') === 'true' && groen(nu()) && !nu().classList.contains('licht'), nu().style.background);
-      st.tweede = false; w.__doen.tekenLijsten(); await stil(60); await typ('.');
-      controle('Nu gekozen (de week) met . in het vak: een kader met de stip, geen vlak (17 dec)', !groen(nu()) && nu().classList.contains('licht') && nu().querySelectorAll('circle').length === 2, nu().style.background);
-      st.filter = 'alles'; w.__doen.tekenLijsten(); await stil(60); }
+      controle('. in het vak: geen filterbalk, de eigen stand blijft', d.getElementById('doenFilters').hidden && st.filter === 'alles' && st.tweede === false);
+      await typ(''); st.filter = 'nu'; st.tweede = true; w.__doen.tekenLijsten(); await stil(60);
+      controle('Nu op vandaag (de knop zelf): groen gevuld, niet oranje', nu().getAttribute('aria-pressed') === 'true' && groen(nu()), nu().style.background);
+      st.tweede = false; st.filter = 'alles'; w.__doen.tekenLijsten(); await stil(60); }
     await typ('. tel');
     controle('. met tekst: binnen vandaag gezocht', namen() === 'Telaat', namen());
     await typ('.!');

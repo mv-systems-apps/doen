@@ -247,10 +247,10 @@ module.exports = async () => {
     controle('opnieuw openen: Alles', hs.querySelector('.gedaantijd .aan').dataset.filter === 'alles' && nm().split(',').length === 5, nm());
     await kies('herhaal');
     d.getElementById('gedaanZoek').value = 'acht'; w.eval('tekenLog()'); await stil(20);
-    controle('zoeken binnen het filter: niets gevonden', /Niets gevonden/.test(hs.querySelector('.gedaanlijst').textContent));
+    controle('zoeken kijkt overal: het filter Herhaal telt niet mee, en de filterbalk is weg', nm() === 'Acht' && hs.querySelector('.wdkop').classList.contains('zoekt'), nm()); d.getElementById('gedaanZoek').value = ''; w.eval('tekenLog()'); await stil(20); controle('leeg: Herhaal staat er weer', !hs.querySelector('.wdkop').classList.contains('zoekt') && w.eval('gedaanStand.filter') === 'herhaal'); d.getElementById('gedaanZoek').value = 'acht'; w.eval('tekenLog()'); await stil(20);
     await kies('alles');
     controle('zoeken + Alles: Acht', nm() === 'Acht', nm());
-    controle('sneltoetsen in Gedaan: Alt+5 is het doosje, Alt+6 doet niets', w.eval("filterToets({ n: 0 })") === true && w.eval("filterToets({ n: 1 })") === false);
+    controle('bij zoeken doen de sneltoetsen van de filters niets', w.eval("filterToets({ n: 0 })") === false); d.getElementById('gedaanZoek').value = ''; w.eval('tekenLog()'); await stil(20); controle('sneltoetsen in Gedaan: Alt+5 is het doosje, Alt+6 doet niets', w.eval("filterToets({ n: 0 })") === true && w.eval("filterToets({ n: 1 })") === false);
     w.close();
   }
   if (deel('5zAN Archief bijhouden: Uit in de lijst, geen schakelaar (2 dec)')) {
@@ -699,9 +699,9 @@ module.exports = async () => {
     const licht = (s) => d.querySelector('#scherm-gedaan ' + s).classList.contains('licht');
     await typ('&');
     controle('& in Gedaan: alleen wat herhaalt, uit alle tijd en alles open, zoals de knop Herhaal; het filter zelf blijft Alles', filter() === 'alles' && namen() === 'Herhaalt af,Herhaalt lang geleden' && dicht() === 0, filter() + ' | ' + namen());
-    controle('& in het vak: de knop Herhaal licht op, zijn eigen stand blijft uit', z.value === '&' && licht('.gedaanherhaal') && w.eval('gedaanStand.filter') === 'alles' && d.querySelector('#scherm-gedaan .gedaanherhaal').getAttribute('aria-checked') === 'false');
+    controle('& in het vak: geen filterbalk', z.value === '&' && w.eval('gedaanStand.filter') === 'alles' && w.getComputedStyle(d.querySelector('#scherm-gedaan .wdkop')).display === 'none');
     await typ('>');
-    controle('> in het vak: de vlag licht op en Herhaal niet meer; de eigen stand van de vlag blijft uit', licht('.gedaanvolg') && !licht('.gedaanherhaal') && w.eval('gedaanStand.filter') === 'alles');
+    controle('> in het vak: ook niet', w.eval('gedaanStand.filter') === 'alles' && w.getComputedStyle(d.querySelector('#scherm-gedaan .wdkop')).display === 'none');
     controle('> in Gedaan: wat je volgt, met alles open', namen() === 'Gevolgd lang geleden' && dicht() === 0, namen() + ' dicht ' + dicht());
     await typ('>gevolgd');
     controle('> met tekst erachter: zoeken binnen wat je volgt', namen() === 'Gevolgd lang geleden', namen());
@@ -1277,7 +1277,6 @@ module.exports = async () => {
     await gtyp('/offerte'); await rust(400);
     const secs = [...d.querySelectorAll('#gedaanScherm .blok')].map((x) => x.dataset.blok);
     controle('Gedaan "/offerte": alle mappen samen onder Volgen en Overig, ook de regel uit Werk', grijen() === 'zf002,zf003,zf101', grijen() + ' ' + secs.join());
-    controle('Gedaan "/offerte": de aantallen op de filterknoppen tellen alle mappen (3, waarvan 1 gevolgd; review punt 6)', d.querySelector('#gedaanScherm .filter[data-filter="alles"] .tal, #gedaanScherm [data-filter="alles"] .tal') ? /3/.test(d.querySelector('#gedaanScherm [data-filter="alles"] .tal').textContent) : w.eval('gedaanStand.tal.alles') === 3, JSON.stringify(w.eval('gedaanStand.tal')));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'zf101', veld: 'naam', oud: 'Offerte werk', nieuw: 'Offerte werk twee' }], werk)); await stil(80);
     controle('een wijziging in Werk (zoals na een sync): Gedaan van alle mappen tekent meteen opnieuw (review punt 6)', /Offerte werk twee/.test(d.querySelector('#gedaanScherm .gedaanrij[data-id="zf101"]').textContent));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'zf101', veld: 'naam', oud: 'Offerte werk twee', nieuw: 'Offerte werk' }], werk)); await stil(80);
