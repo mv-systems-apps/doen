@@ -283,7 +283,7 @@ module.exports = async () => {
     const aan = async () => { d.getElementById('herhaalAan').click(); await stil(10); };
     w.__doen.actieOpenen(id('Filter vervangen')); await stil(30);
     await aan();
-    controle('dag: knoppen Wk, Mnd, Kw., ½ jr, Jr, alle te kiezen; de toelichting erboven (1 dec)', knoppen() === 'Wk,Mnd,Kw.,½ jr,Jr' && d.getElementById('herhaalUitleg').nextElementSibling === d.getElementById('herhaalSoort'), knoppen());
+    controle('dag: knoppen Wk, Mnd, Kw., ½ jr, Jr, alle te kiezen; de toelichting erboven (1 dec)', knoppen() === 'Wk,Mnd,Kw.,½ jr,Jr,Na afr.' && d.getElementById('herhaalUitleg').nextElementSibling === d.getElementById('herhaalSoort'), knoppen());
     const hj = [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr');
     controle('½ jr: aria-label "Half jaar", icoon een rondje met de rechterhelft gevuld', hj.getAttribute('aria-label') === 'Half jaar' && !!hj.querySelector('path[d="M12 3.5a8.5 8.5 0 0 1 0 17z"]') && !!hj.querySelector('circle[r="8.5"]'));
     hj.click(); await stil(20);
@@ -303,7 +303,7 @@ module.exports = async () => {
     controle('in het bestand: herhaal=halfjaar', /^actie;Filter vervangen;datum=2027-03-05;herhaal=halfjaar/m.test(R(od.bestanden['doen.json'].tekst)), R(od.bestanden['doen.json'].tekst));
     w.__doen.actieOpenen(id('Dakgoot')); await stil(30);
     await aan();
-    controle('maand: aan kiest elke maand; Wk grijs', knoppen() === 'Wk-,Mnd,Kw.,½ jr,Jr' && w.__doen.bewerkStand.herhaal === 'maand', knoppen());
+    controle('maand: aan kiest elke maand; Wk grijs', knoppen() === 'Wk-,Mnd,Kw.,½ jr,Jr,Na afr.' && w.__doen.bewerkStand.herhaal === 'maand', knoppen());
     [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === '½ jr').click(); await stil(20);
     controle('maand: "Elk half jaar: mrt en sep" (1 dec, kort)', d.getElementById('herhaalUitleg').textContent === 'Elk half jaar: mrt en sep', d.getElementById('herhaalUitleg').textContent);
     d.getElementById('actieDicht').click(); await stil(20); [...d.getElementById('keuze').querySelectorAll('.knop')][0].click(); await stil(20);
@@ -311,7 +311,7 @@ module.exports = async () => {
     await aan(); const wk = knoppen(); await aan(); d.getElementById('actieDicht').click(); await stil(20);
     w.__doen.actieOpenen(id('Jaar')); await stil(30);
     await aan(); const jr = knoppen(); const jh = w.__doen.bewerkStand.herhaal; await aan(); d.getElementById('actieDicht').click(); await stil(20);
-    controle('week en jaar: alleen Wk of Jr te kiezen, de rest grijs; jaar aan = elk jaar', wk === 'Wk,Mnd-,Kw.-,½ jr-,Jr-' && jr === 'Wk-,Mnd-,Kw.-,½ jr-,Jr' && jh === 'jaar', wk + ' / ' + jr);
+    controle('week en jaar: alleen Wk of Jr te kiezen, de rest grijs; jaar aan = elk jaar', wk === 'Wk,Mnd-,Kw.-,½ jr-,Jr-,Na afr.' && jr === 'Wk-,Mnd-,Kw.-,½ jr-,Jr,Na afr.' && jh === 'jaar', wk + ' / ' + jr);
     controle('botsingsmelding: "elk kwartaal", "elk half jaar"', w.eval("waardeTekst('herhaal', 'kwartaal') + '|' + waardeTekst('herhaal', 'halfjaar')") === 'elk kwartaal|elk half jaar');
     w.close();
   }
@@ -415,27 +415,31 @@ module.exports = async () => {
     const od = onedrive('actie;Filter vervangen;datum=2027-03-05\nactie;Week;datum=2027-W10\n');
     const w = await start(od); await rust(1500); const d = w.document;
     const a = (n) => w.__doen.acties.find((x) => x.naam === n), rec = (n) => w.eval('itemVan')(a(n));
-    const wz = () => d.getElementById('herhaalWijze'), knop = (t) => [...wz().querySelectorAll('button')].find((b) => b.textContent === t);
+    const na = () => d.getElementById('herhaalNaAan'), aan = () => na().getAttribute('aria-checked') === 'true', regel = (naam) => { const e = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.textContent.includes(naam)).querySelector('.herhaalt'); return e.textContent + (e.innerHTML.includes('M12 9v6M9 12h6') ? ' plus' : ''); };
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
     d.getElementById('herhaalAan').click(); await stil(20);
     [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === 'Kw.').click(); await stil(20);
-    controle('dag met herhalen: onder de keuze Vast schema en Na afronden, Vast gekozen', !wz().hidden && !!knop('Vast schema') && knop('Vast schema').getAttribute('aria-checked') === 'true' && !!knop('Na afronden'));
-    knop('Na afronden').click(); await stil(20);
-    controle('Na afronden gekozen: de toelichting zegt het', knop('Na afronden').getAttribute('aria-checked') === 'true' && /na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
+    controle('dag met herhalen: de zesde knop, onder Herh., is Na afr. en staat uit', !!na() && na() === d.getElementById('herhaalSoort').lastElementChild && d.getElementById('herhaalSoort').children.length === d.getElementById('wanneerSoort').children.length && !aan());
+    na().click(); await stil(20);
+    controle('Na afronden gekozen: de toelichting zegt het', aan() && /^Elk kwartaal na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
     d.getElementById('actieOpslaan').click(); await stil(60);
-    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal');
+    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal'); controle('in de lijst het herhaalicoon met een plusje', / plus$/.test(regel('Filter vervangen')), regel('Filter vervangen'));
+    w.__doen.actieLezen(a('Filter vervangen')); await stil(40); controle('ook in het leesvenster staat het erbij', /Elk kwartaal na afronden/.test(d.getElementById('keuze').textContent), d.getElementById('keuze').textContent); w.eval('sluitKeuze()'); await stil(30);
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
-    controle('weer openen: Na afronden staat gekozen; niets gewijzigd', knop('Na afronden').getAttribute('aria-checked') === 'true' && !w.eval('bewerkGewijzigd()'));
-    knop('Vast schema').click(); await stil(20);
-    controle('alleen Vast schema gekozen telt als wijziging', w.eval('bewerkGewijzigd()'));
+    controle('weer openen: Na afronden staat gekozen; niets gewijzigd', aan() && !w.eval('bewerkGewijzigd()'));
+    na().click(); await stil(20);
+    controle('alleen Na afr. uitzetten telt als wijziging', w.eval('bewerkGewijzigd()'));
     w.eval('actieDicht()'); await stil(30); if (d.getElementById('keuze')) { const n = [...d.querySelectorAll('#keuze button')].find((b) => /Weggooien/.test(b.textContent)); if (n) n.click(); await stil(30); }
     w.__doen.actieOpenen(a('Week').id); await stil(30);
     d.getElementById('herhaalAan').click(); await stil(20);
-    controle('een week (geen dag): ook daar de keuze Vast schema / Na afronden (19 dec), Vast gekozen', !wz().hidden && !!knop('Na afronden') && knop('Vast schema').getAttribute('aria-checked') === 'true');
-    knop('Na afronden').click(); await stil(20);
+    controle('een week (geen dag): ook daar de knop (19 dec), en hij staat uit', !!na() && !aan() && !/na afronden/.test(d.getElementById('herhaalUitleg').textContent));
+    na().click(); await stil(20);
     controle('… Na afronden gekozen: de toelichting zegt het', /na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
     d.getElementById('actieOpslaan').click(); await stil(60);
     controle('… opgeslagen: herhaalNa staat aan bij de week', rec('Week').herhaalNa === '1' && rec('Week').herhaal === 'week' && rec('Week').datum === '2027-W10');
+    w.__doen.actieOpenen(a('Week').id); await stil(30); na().click(); await stil(20); d.getElementById('actieOpslaan').click(); await stil(60); controle('een vast schema: het gewone herhaalicoon', !rec('Week').herhaalNa && !/ plus$/.test(regel('Week')), regel('Week'));
+    /* Terwijl het openstaat zet een ander apparaat het aan. */
+    w.__doen.actieOpenen(a('Week').id); await stil(30); w.eval("handelen([{ actie: 'zet', soort: 'item', b: '', id: bewerkStand.id, veld: 'herhaalNa', oud: '', nieuw: '1' }]); afgeleid(); actieBijwerken()"); await stil(40); controle('van een ander apparaat: het scherm volgt', aan() && !w.eval('bewerkGewijzigd()')); w.eval('actieDicht()'); await stil(30);
     w.close();
   }
   /* 5zCE. Knoppen bovenin (6 dec): rechts in het leesvenster en het bewerkscherm dezelfde volgorde (punaise, belangrijk,

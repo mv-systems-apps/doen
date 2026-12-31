@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MHSKNPWdU0zFg2HP1Fl/XuNh6+U/7QpZIiOPP5Fff3U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8VnQLIErgEKe6gVV41NJHrYeDzIxMMBFJgrKefzLuJ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1474,7 +1474,9 @@ const LIJSTPLUS_IC = (kleur, maat) => icoon('LIJSTPLUS', { kleur, maat });
 /* Opnieuw (een gearchiveerde regel): een nieuw item, dat in Nieuw komt; de inbox in lijnen. Terugzetten: lijst-plus. */
 const OPNIEUW_INBOX = (kleur, maat) => icoon('INBOX_LIJN', { kleur, maat });
 const TERUG_KNOP_IC = (bron, kleur, maat) => (bron ? LIJSTPLUS_IC : OPNIEUW_INBOX)(kleur, maat);
-const HERHAAL_IC = icoon('HERHAAL_IC');
+/* Herhalen vanaf het afronden: hetzelfde icoon met een plusje erin. */
+const metPlus = (svg) => svg.replace('</svg>', '<path d="M12 9v6M9 12h6"></path></svg>');
+const HERHAAL_IC = icoon('HERHAAL_IC'), HERHAAL_NA_IC = metPlus(icoon('HERHAAL_IC', { maat: 18 })).replace('-2px', '-3px');
 const LOEP = icoon('LOEP');
 const TERUG_PIJL = icoon('TERUG_PIJL');
 function svgIcoon(pad, kleur, maat) {
@@ -3058,7 +3060,7 @@ function actieVan(r, model) {
     const herhaal = datum && HERHAAL_BIJ[periodeSoort(datum)].indexOf(r.herhaal) !== -1 ? r.herhaal : '';
     return { id: r.id, naam: r.naam, datum, herhaal, maanddag: /^([1-9]|[12]\d|3[01])$/.test(r.maanddag || '') ? +r.maanddag : 0, notitie: r.notitie || '', link: veiligeLink(r.link) || '', klaar: klaarVan(r),
       open: !klaarVan(r) || !!herhaal, begin: datum ? periodeGrenzen(datum).begin : '', eind: datum ? periodeGrenzen(datum).eind : '', vast: r.vast === '1', prio: prioVan(r), inbox: r.inbox === '1', uitgesteld: uitgesteldWaarde(r.uitgesteld), // in de inbox is een eigen status: ook met een datum
-      lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', rec: r };
+      lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', van: r.van || '', herhaalNa: r.herhaalNa || '', rec: r };
   }
 }
 /* De notities: naam, notitie, link, lijst, vastgezet en prioriteit; geen datum. Gedaan: naar Gedaan (klaar). */
@@ -13510,7 +13512,7 @@ function wanneerRegel(a, vandaag, groep) {
     if (band) { const kl = groep === 'laat' ? LAAT_KLEUR : FILTER_KLEUR[band]; const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = opVandaag ? svgIcoon(VANDAAG_PAD, 'currentColor', 16) : opMorgen ? svgIcoon(FILTER_PAD.morgen(), 'currentColor', 16) : svgIcoon(FILTER_PAD[band](kl), kl, 16); w.appendChild(ic); }
     const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
     { const ps = periodeSoort(a.datum); dagIn(dt, '', ps === 'week' ? weekRegel(a.datum, vandaag) : ps === 'dag' ? dagRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag), '', soort); }
-    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.className = 'herhaalt'; h.innerHTML = HERHAAL_IC; h.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); w.appendChild(h); }
+    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.className = 'herhaalt'; h.innerHTML = herhaalIcoon(a); h.appendChild(document.createTextNode(HERHAAL_KORT[a.herhaal] || a.herhaal)); w.appendChild(h); }
     return w;
   }
   return null;
@@ -19231,7 +19233,7 @@ const bewerkVraagt = () => !PROEF && !!bewerkStand.id && bewerkGewijzigd();
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
   return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.inbox) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') || (!!o.open && bewerkStand.uitgesteld !== (o.uitgesteld || '')) ||
-    (bewerkStand.soort === 'actie' && (bewerkStand.datum !== o.datum || bewerkStand.herhaal !== o.herhaal || herhaalNaVeld() !== ((itemVan(o) || {}).herhaalNa || ''))));
+    (bewerkStand.soort === 'actie' && (bewerkStand.datum !== o.datum || bewerkStand.herhaal !== o.herhaal || herhaalNaVeld() !== (o.herhaalNa || ''))));
 }
 /* Het veld Wacht: de zandloper aan of uit, en "tot …" als er een dag is. */
 function tekenUitgesteld() {
@@ -19479,7 +19481,7 @@ function actieOpenen(id, b) {
   if (uitgesteldTerugWeg(a)) a = zoekItem(id) || a;
   /* Een notitie: zonder Wanneer en Herhalen; de kop zegt welke soort het is. Omzetten wisselt
      meteen kop en velden; Opslaan legt het vast. */
-  bewerkStand.herhaalNa = (itemVan(a) || {}).herhaalNa === '1';
+  bewerkStand.herhaalNa = a.herhaalNa === '1';
   Object.assign(bewerkStand, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal, soort: soortVan(a), lijst: a.lijst || '', nieuweLijst: null, map: a.b || '', lijstGekozen: false, uitgesteld: a.open ? a.uitgesteld || '' : '' });
   bewaarBegin();
   bewerkStand.laag = laagOpen(() => {
@@ -19501,7 +19503,7 @@ function actieOpenen(id, b) {
        wanneer-knoppen (Wanneer alleen voor de schermlezer). */
     ('<div class="veld" id="datumVeld"><div id="wanneerBlader"></div></div>' +
     '<div class="veld" id="wanneerVeld"><span class="vh" id="wanneerLabel">Wanneer</span><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div></div>' +
-    '<div class="veld" id="herhaalVeld"><span class="vh" id="herhaalLabel">Herhalen</span><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div class="segment" id="herhaalWijze" role="radiogroup" aria-label="Herhalen vanaf"></div></div>') +
+    '<div class="veld" id="herhaalVeld"><span class="vh" id="herhaalLabel">Herhalen</span><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div></div>') +
     /* geen zichtbare labels bij Link, Lijst en Map (het icoon in het veld zegt het; de schermlezer hoort het). */
     '<div class="veld"><label for="actieLink" class="vh">Link</label><span class="metic"><button class="vakic linkopen" id="actieLinkOpen" type="button" aria-label="Link kopiëren">' + VAK_LINK + '</button><textarea id="actieLink" class="eenregel" rows="1" wrap="off" aria-label="Link" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></span></div>' +
     '<div class="veld" id="lijstVeld"><span class="vh" id="lijstLabel">Lijst</span><button class="kiesveld" id="actieLijst" type="button" aria-labelledby="lijstLabel actieLijst"><span class="lijstplek"></span><span class="nm"></span>' + KLAPPIJL(true) + '</button></div>' +
@@ -19592,7 +19594,7 @@ function actieVol(a) {
   /* Voluit: het leesvenster heeft de ruimte ("volgende week (7–13 december)", "vr 18 december", "januari 2027"). */
   else if (a.datum) nregel(vol, KALENDER, periodeSoort(a.datum) === 'week' ? periodeTekst(a.datum, vandaag, true) : periodeRegel(a.datum, vandaag, true).lang, 'grijs'); // een week voluit met het nummer
   else nregel(vol, KALENDER, 'geen datum', 'grijs');
-  if (a.herhaal) nregel(vol, '<span class="hic">' + HERHAAL_IC + '</span>', herhaalTekst(a.datum, a.herhaal, a.maanddag), 'grijs');
+  if (a.herhaal) nregel(vol, '<span class="hic">' + herhaalIcoon(a) + '</span>', herhaalZin(a.datum, a.herhaal, !!a.herhaalNa, a.maanddag), 'grijs');
   return vol;
 }
 /* Wanneer en Herhalen: icoon met de kortste naam eronder, in het accent (de filterkleuren gaan over hoe dichtbij,
@@ -19605,9 +19607,6 @@ const SEG = {
   Week: { kort: 'Wk', lang: 'Week', pad: FILTER_PAD.nu },
   Maand: { kort: 'Mnd', lang: 'Maand', pad: FILTER_PAD.maand },
   'Kw.': { kort: 'Kw.', lang: 'Kwartaal', pad: FILTER_PAD.kwartaal },
-  /* Herhalen: vast schema (de kalender) of na afronden (het rondje met vinkje). */
-  'Vast schema': { kort: 'Vast schema', lang: 'Vast schema', pad: () => SEG_KAL },
-  'Na afronden': { kort: 'Na afronden', lang: 'Na afronden', pad: () => '<circle cx="12" cy="12" r="8.5"></circle><path d="M8.5 12.2l2.4 2.4 4.6-4.8"></path>' },
   /* Half jaar: een rondje met de rechterhelft gevuld. */
   '½ jr': { kort: '½ jr', lang: 'Half jaar', pad: (k) => '<circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="' + k + '"></path>' },
   Jaar: { kort: 'Jr', lang: 'Jaar', pad: () => '<circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"></path><circle cx="12" cy="12" r="2"></circle>' }
@@ -19628,6 +19627,11 @@ function segment(doel, opties, nu, kies, kleur) {
     b.addEventListener('click', () => kies(waarde));
     doel.appendChild(b);
   }
+}
+/* Een herhalende actie: het icoon, en de zin eronder of erbij ("Elke zondag", "Elke maand na afronden"). */
+function herhaalIcoon(a) { return a.herhaalNa ? HERHAAL_NA_IC : HERHAAL_IC; }
+function herhaalZin(datum, herhaal, na, maanddag) {
+  return na ? HERHAAL_WOORD[herhaal].replace(/^e/, 'E') + ' na afronden' : herhaalTekst(datum, herhaal, maanddag) || '';
 }
 /* De herhaalknop in het datumveld: uit grijs, aan wit op blauwgrijs (CSS). */
 const HERHAAL_AAN_IC = icoon('HERHAAL_AAN_IC');
@@ -19710,14 +19714,20 @@ function tekenWanneer() {
   if (soort && bewerkStand.herhaal) segment($('herhaalSoort'), ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h === 'halfjaar' ? '½ jr' : h[0].toUpperCase() + h.slice(1), HERHAAL_BIJ[soort].indexOf(h) === -1]), bewerkStand.herhaal, (h) => {
     bewerkStand.herhaal = h; tekenWanneer(); herhaalInBeeld(); // eerst tekenen, dan in beeld
   }, HERHAAL_KLEUR);
-  /* Vast schema of na afronden: bij een dag en bij een periode. */
-  const wz = $('herhaalWijze'); wz.hidden = !soort || !bewerkStand.herhaal;
-  if (!wz.hidden) segment(wz, [['', 'Vast schema'], ['na', 'Na afronden']], bewerkStand.herhaalNa ? 'na' : '', (x) => { bewerkStand.herhaalNa = x === 'na'; tekenWanneer(); }, HERHAAL_KLEUR);
+  /* Rechts, onder de herhaalknop: na afronden (aan) of een vast schema; bij een dag en bij een periode. */
+  if (soort && bewerkStand.herhaal) $('herhaalSoort').appendChild(herhaalNaKnop());
   /* De onthouden dag geldt alleen zolang de datum niet zelf veranderd is (zoals bij opslaan). */
   const uitleg = $('herhaalUitleg');
-  uitleg.textContent = herhaalNaVeld() ? HERHAAL_WOORD[bewerkStand.herhaal].replace(/^e/, 'E') + ' na afronden'
-    : herhaalTekst(bewerkStand.datum, bewerkStand.herhaal, bewerkStand.oud && bewerkStand.datum === bewerkStand.oud.datum ? bewerkStand.oud.maanddag : 0) || '';
+  uitleg.textContent = herhaalZin(bewerkStand.datum, bewerkStand.herhaal, !!herhaalNaVeld(), bewerkStand.oud && bewerkStand.datum === bewerkStand.oud.datum ? bewerkStand.oud.maanddag : 0);
   uitleg.hidden = !uitleg.textContent;
+}
+function herhaalNaKnop() {
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'herhaalNaAan'; b.className = 'segic';
+  b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!bewerkStand.herhaalNa)); b.setAttribute('aria-label', 'Na afronden');
+  b.innerHTML = metPlus(icoon('HERHAAL_AAN_IC', { maat: 20 })) + '<span>Na afr.</span>';
+  b.addEventListener('click', () => { bewerkStand.herhaalNa = !bewerkStand.herhaalNa; tekenWanneer(); });
+  return b;
 }
 /* Wat er bij Opslaan in herhaalNa komt: "1" alleen bij een actie die herhaalt (met een datum of periode) en Na afronden. */
 function herhaalNaVeld() { return bewerkStand.soort === 'actie' && bewerkStand.herhaal && periodeSoort(bewerkStand.datum) && bewerkStand.herhaalNa ? '1' : ''; }
@@ -19728,7 +19738,7 @@ function actieBijwerken() {
      stond op de id en liep dus nooit). */
   if (nu && bewerkStand.oud && bewerkStand.oud !== nu) {
     herbasis(bewerkStand, bewerkStand.oud, nu, BEWERK_TEKST.map(([veld, vorm, schoon]) => [veld, veld, vorm, PROEF ? schoon : undefined]).concat([ ['datum', 'datum'], ['herhaal', 'herhaal'], ['uitgesteld', 'uitgesteld'],
-      ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]]).concat(bewerkStand.map === (nu.b || '') ? [['lijst', 'lijst', (x) => x || '']] : []));
+      ['herhaalNa', 'herhaalNa', (x) => x === '1'], ['soort', 'soort', (x) => (x === 'notitie' ? 'notitie' : 'actie')]]).concat(bewerkStand.map === (nu.b || '') ? [['lijst', 'lijst', (x) => x || '']] : []));
     for (const [id, veld] of [['actieNaam', 'naam'], ['actieNotitie', 'notitie'], ['actieLink', 'link']]) {
       const el = $(id);
       if (el && el.value !== bewerkStand[veld]) { el.value = bewerkStand[veld]; if (el.tagName === 'TEXTAREA') vakGroei(el); if (PROEF && el.leesBij) el.leesBij(); }
@@ -19776,7 +19786,7 @@ function bewerkZets(o, naam, link, doel, inboxWil) {
   /* Vergelijken met de stand bij het openen (o), niet met nu: wat de ander intussen
      veranderde en jij niet aanraakte, blijft staan; raakten jullie hetzelfde veld,
      dan een botsingsmelding. */
-  const v = { notitie: o.notitie, link: o.link, datum: o.datum, herhaal: o.herhaal, maanddag: o.maanddag ? String(o.maanddag) : '', lijst: o.lijst || '', uitgesteld: o.uitgesteld || '' };
+  const v = { notitie: o.notitie, link: o.link, datum: o.datum, herhaal: o.herhaal, maanddag: o.maanddag ? String(o.maanddag) : '', lijst: o.lijst || '', uitgesteld: o.uitgesteld || '', herhaalNa: o.herhaalNa || '' };
   const h = [];
   if (naam !== o.naam) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: 'naam', oud: o.naam, nieuw: naam });
   const notitie = bewerkStand.soort === 'notitie';

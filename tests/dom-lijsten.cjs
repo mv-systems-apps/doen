@@ -27,7 +27,7 @@ module.exports = async () => {
     dC.querySelector('.blader [aria-label="Eerder"]').click(); await stil(10);
     dC.getElementById('herhaalAan').click(); await stil(10);
     controle('Herhalen aan: meteen elke week; de knoppen Wk, Mnd, Kw., ½ jr, Jr (geen Nee), alle vijf te kiezen bij een dag', !dC.getElementById('herhaalVeld').hidden && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'true' && wC.__doen.bewerkStand.herhaal === 'week'
-      && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd,Kw.,½ jr,Jr', [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join());
+      && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd,Kw.,½ jr,Jr,Na afr.', [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join());
     dC.getElementById('actieOpslaan').click(); await stil(50);
     const gisteren = wC.__doen.verschuif(wC.__doen.datumTekst(new Date()), -1, 'dag');
     controle('doen: gisteren is te laat (rood; A–Z gewoon op naam, 2 dec), met herhaalteken', laat('Vuilnis buiten zetten') && /wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
@@ -301,7 +301,7 @@ module.exports = async () => {
     const label = () => dW.querySelector('#wanneerBlader label') ? dW.querySelector('#wanneerBlader label').firstChild.textContent : '';
     controle('Week kiezen: deze week ("7–13 dec · wk50": de dagen en het weeknummer, 11 dec), met kalender (dag in die week); het kalendericoon "Deze week" staat uit', /^\d+( \w+ – |–)\d+ \w+ · wk\d+$/.test(label()) && !!dW.querySelector('#wanneerBlader input[type="date"]') && dW.getElementById('wanneerNu').getAttribute('aria-label') === 'Deze week' && dW.getElementById('wanneerNu').disabled, label());
     dW.getElementById('herhaalAan').click(); await stil(10);
-    controle('Week: herhalen alleen Wk; de rest grijs (1 dec)', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd-,Kw.-,½ jr-,Jr-');
+    controle('Week: herhalen alleen Wk; de rest grijs (1 dec)', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd-,Kw.-,½ jr-,Jr-,Na afr.');
     dW.getElementById('herhaalAan').click(); await stil(10);
     dW.querySelector('#wanneerBlader [aria-label="Later"]').click(); await stil(10);
     const pijlIn = (el) => !!el && el.querySelectorAll('svg.pijl').length === 1 && el.textContent.indexOf('\u2192') === -1;

@@ -88,9 +88,10 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 - Archief-regels van vóór formaat 51C: zonder lijst, notitie en herhaling; tellen alleen bij Alles. Het oude veld
   `volledig` vervalt bij het lezen en verdwijnt bij de volgende keer schrijven.
 - Gedane kopieën zonder `maanddag`: bij terugzetten blijft de maanddag van de herhalende ongemoeid.
-- **Herhalen: vast schema of na afronden.** In het bewerkscherm onder de herhaalkeuze (bij een datum op een dag en bij
-  een periode): Vast schema (zoals altijd: de volgende keer volgens het schema, na te laat de eerstvolgende in de
-  toekomst) of Na afronden (één stap na de dag van afvinken; de gewenste dag van de maand vervalt). Bij een periode
+- **Herhalen: vast schema of na afronden.** In het bewerkscherm is de zesde knop van de herhaalrij, onder
+  Herh., de schakelaar Na afr. (bij een datum op een dag en bij een periode); in de lijst heeft het herhaalicoon dan een
+  plusje. Uit is een vast schema (zoals altijd: de volgende keer volgens het schema, na te laat de eerstvolgende in de
+  toekomst), aan is na afronden (één stap na de dag van afvinken; de gewenste dag van de maand vervalt). Bij een periode
   (week, maand, kwartaal, jaar) is de volgende keer de periode van dezelfde soort waarin die dag valt: "december"
   met elk kwartaal, afgevinkt op 20 januari, wordt april; op tijd afgevinkt blijft het maart. Een oudere versie kent
   `herhaalNa` niet en houdt het vaste schema aan.

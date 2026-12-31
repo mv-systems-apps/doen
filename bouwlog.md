@@ -4489,3 +4489,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Afmelden: eerst nog versturen wat er wacht. Lukt dat niet, dan zegt de app hoeveel er verloren gaat, met Wachten of Toch afmelden. Daarna is alles van het apparaat, ook in de andere vensters en wat de oude app bewaarde.
 - In de titelbalk alleen het wolkje, zonder Proef. Het commentaar spreekt van de nieuwe en de oude app.
 - Tests: DOM 5zH9; de tests van de oude app openen met `?oud`.
+
+## 18oc — herhalen in twee rijen (31 dec)
+
+- De herhaalrij heeft dezelfde indeling als de rij met perioden: vijf perioden en rechts, onder Herh., de schakelaar Na afr. De derde rij met Vast schema en Na afronden is weg. De regel met uitleg staat er nog boven.
+- Herhalen na afronden heeft een eigen icoon, het herhaalicoon met een plusje: in de lijst en in het leesvenster. Het leesvenster zegt nu ook "na afronden"; daar stond het als een vast schema (DOM 5zGI).
+- Fout gevonden: na afronden weer uitzetten werd niet bewaard (ook in de oude app).
