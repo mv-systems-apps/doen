@@ -469,8 +469,21 @@ module.exports = async () => {
     rij('Gras maaien').querySelector('.rondje').click(); await slaap(1700);
     const kopie = w.__doen.acties.find((a) => a.naam === 'Gras maaien' && a.van) ? w.__doen.acties.find((a) => a.naam === 'Gras maaien' && a.van).id : '';
     controle('herhalend afvinken: schuift door en laat een gedane kopie achter in Gedaan (het tabblad, 7 dec)', !!kopie && !d.getElementById('gedaan') && w.eval('gedaanRegels().map((x) => x.id).join()') === kopie, blokken());
-    w.eval("gedaanTerug('" + kopie + "', 'item')"); await stil(30);
-    controle('kopie terugzetten: herhalende weer op vandaag, kopie weg', !w.__doen.huidigModel().items.has(kopie) && w.__doen.huidigModel().items.get(gras).datum === w.__doen.datumTekst(new Date()));
+    /* Een gedane keer terug wordt een losse actie; de herhalende loopt door. */
+    const M = () => w.__doen.huidigModel().items, vd = w.__doen.datumTekst(new Date()), los = () => [...M().values()].filter((r) => r.naam === 'Gras maaien' && r.id !== gras && !r.klaar).map((r) => r.id);
+    const open1 = () => los().length === 1 && !M().has(kopie) && M().get(los()[0]).datum === vd && !M().get(los()[0]).herhaal && M().get(gras).datum > vd;
+    w.eval("gedaanLezen('" + kopie + "', 'item')"); await stil(40);
+    const terugKnop = async () => { d.querySelector('#keuze .lsterug').click(); await stil(40); };
+    await terugKnop(); const aan1 = open1(); await terugKnop();
+    controle('leesvenster, Terugzetten aan en weer uit: precies zoals het was, de losse actie is weer weg', aan1 && los().length === 0 && M().has(kopie) && !!M().get(kopie).klaar && M().get(gras).datum > vd, aan1 + ' ' + los().join() + ' ' + M().has(kopie));
+    await terugKnop(); const l1 = los()[0]; d.querySelector('#keuze .lsbewerk').click(); await stil(60);
+    controle('… net teruggezet, dan het potlood: de losse actie, niet de herhalende', open1() && w.__doen.bewerkStand.id === l1, w.__doen.bewerkStand.id + ' ' + l1);
+    d.getElementById('actieDicht').click(); await stil(30); w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: l1 }], w.__doen.gekozen)); await stil(30);
+    w.__doen.actieAfvinken(w.__doen.zoekItem(gras)); await slaap(1700);
+    const kopie1 = w.__doen.acties.find((a) => a.naam === 'Gras maaien' && a.van).id;
+    d.getElementById('tab-gedaan').click(); await stil(40); w.eval("gedaanTerug('" + kopie1 + "', 'item')"); await stil(60);
+    controle('Terugzetten uit het menu: je springt naar de losse actie, niet naar de herhalende', los().length === 1 && !d.getElementById('scherm-doen').hidden && [...d.querySelectorAll('#doenLijst .oplicht')].map((r) => r.dataset.id).join() === los()[0], [...d.querySelectorAll('.oplicht')].map((r) => r.dataset.id).join() + ' / ' + los().join());
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'weg', soort: 'item', id: los()[0] }], w.__doen.gekozen)); await stil(30);
     w.__doen.actieAfvinken(w.__doen.acties.find((a) => a.naam === 'Gras maaien')); await slaap(1700);
     const kopie2 = w.__doen.acties.find((a) => a.naam === 'Gras maaien' && a.van).id;
     w.eval("gedaanWeg('" + kopie2 + "', 'item')"); await stil(30);

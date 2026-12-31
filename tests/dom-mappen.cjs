@@ -926,8 +926,8 @@ module.exports = async () => {
     const mrij = () => d.querySelector('#mapLijst .maprij[data-id="' + huis + '"]');
     mrij().querySelector('.heeftlink').click(); await stil(40);
     const m1 = lees(), knoppen = d.getElementById('keuze') ? [...d.querySelectorAll('#keuze .kop button')].map((b) => b.getAttribute('aria-label')).join() : '';
-    controle('Mappen: tik op het linkteken: het leesvenster van de map (naam, notitie, link, 1 lijst · 1 actie · 1 notitie, de bestandsnaam doen_<code>.json, 6 dec), niet de link; knoppen Favoriet, Bewerken, Sluiten',
-      new RegExp('^Huis\\|Sleutels bij de buren.*example\\.org.*1 lijst · 1 actie · 1 notitiedoen_' + huis + '\\.json · \\d+ k?B$').test(m1) && !!d.querySelector('#keuze .nregel .kopieer') && open.length === 0 && knoppen === 'Favoriet,Bewerken,Sluiten' && w.__doen.gekozen === huis, m1 + ' / ' + knoppen + ' / ' + open.join());
+    controle('Mappen: tik op het linkteken: het leesvenster van de map (naam, notitie, link, 1 lijst · 1 actie · 1 notitie; geen bestandsnaam), niet de link; knoppen Favoriet, Bewerken, Sluiten',
+      new RegExp('^Huis\\|Sleutels bij de buren.*example\\.org.*1 lijst · 1 actie · 1 notitie$').test(m1) && !d.querySelector('#keuze .bestandgrootte') && open.length === 0 && knoppen === 'Favoriet,Bewerken,Sluiten' && w.__doen.gekozen === huis, m1 + ' / ' + knoppen + ' / ' + open.join());
     d.querySelector('#keuze .lsster').click(); await stil(30);
     const fav = w.eval("centraalModel.mappen.get(" + JSON.stringify(huis) + ").fav || ''");
     controle('ster: favoriet aan, knop aan', !!fav && d.querySelector('#keuze .lsster').getAttribute('aria-pressed') === 'true', fav);
@@ -1102,8 +1102,6 @@ module.exports = async () => {
     tik(d.getElementById('mapLijst'), 'touchstart', 400); tik(d.getElementById('mapLijst'), 'touchend', 150); await stil(40);
     controle('naast de regels vegen wisselt nog wel van tabblad', tab() === 'doen', tab());
     d.getElementById('tab-mappen').click(); await stil(80);
-    { w.__veegRij = rijHuis(); w.eval('veegActies(window.__veegRij).lezen()'); await stil(40); const kz = d.getElementById('keuze'), gr = kz && kz.querySelector('.bestandgrootte');
-      controle('leesvenster van een map (12 dec): achter de bestandsnaam de grootte van het bestand ("· n kB")', !!gr && /^ · \d+ kB$/.test(gr.textContent) && !gr.classList.contains('kopieer') && w.eval('[grootteTekst(300), grootteTekst(51200), grootteTekst(1363149)].join()') === '1 kB,50 kB,1,3 MB', gr ? gr.textContent : 'geen'); w.eval('sluitKeuze()'); await stil(20); }
     controle('menu van een map met link: Favoriet, Lezen, Bewerken, Volg link', menu(rijHuis()) === 'Favoriet/Leesvenster/Bewerken/Volg link', menu(rijHuis()));
     controle('menu van een map zonder link: zonder Volg link', menu(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')) === 'Favoriet/Leesvenster/Bewerken', menu(d.querySelector('#mapLijst .maprij[data-id="' + werk + '"]')));
     { const open = []; w.open = (u) => { open.push(u); return null; }; menu(rijHuis()); [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent.trim() === 'Volg link').click(); await stil(30);

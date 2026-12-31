@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-YSMVkp1VQ9gpwqhFckBqcYU+VKoIPvQN1n1cnbvuf8o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-0sKeSxjTFMrgzo9J9YlsTk9ZHG66ldEibhtsa1AUMRA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1121,7 +1121,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296F-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296F-007</div>
   </section>
 </main>
 
@@ -2367,12 +2367,12 @@ function handelLog(model, h, verz) {
   try { verz.set(h.id, recordUitJson(h.soort, h.id, v)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
-/* Archiveren: een gedane actie naar Archief, met datum, herhaling (van de herhalende als het een gedane
-   kopie is), notitie en lijst. De id volgt uit die van de actie ("g" + id): twee apparaten die hetzelfde archiveren,
+/* Archiveren: een gedane actie naar Archief, met datum, herhaling (herhaalde: hoe een gedaan item herhaalde; anders
+   die van de herhalende als het een gedane kopie is), notitie en lijst. De id volgt uit die van de actie ("g" + id): twee apparaten die hetzelfde archiveren,
    maken dezelfde regel (de tweede is "al"). */
 function archiefId(id) { return 'g' + id; }
 function archiefVelden(model, r) {
-  const her = r.herhaal || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');
+  const her = r.herhaal || r.herhaalde || (r.van && model.items.get(r.van) ? model.items.get(r.van).herhaal || '' : '');
   const v = { naam: r.naam, tijd: r.klaar };
   if (r.soort === 'notitie') v.wat = 'notitie';
   if (r.datum) v.datum = r.datum;
@@ -14409,8 +14409,13 @@ function gedaanLezen(id, bron, b) {
     zet();
     kn.addEventListener('click', () => { if (terug) { handelen(terug); terug = null; } else terug = gedaanTerugStil(x.a); zet(); }); }
   else k.querySelector('.lsterug').remove();
-  /* Net teruggezet: het potlood opent dan het gewone bewerkscherm (een keer van een herhalende: de herhalende). */
-  k.querySelector('.lsbewerk').addEventListener('click', () => { sluitKeuze(); if (terug) actieOpenen(x.a.van || x.a.id, x.a.b); else gedaanBewerken(id, bron, null, b); });
+  /* Net teruggezet: het potlood opent dan het gewone bewerkscherm (een keer van een herhalende: de losse actie die het nu is). */
+  k.querySelector('.lsbewerk').addEventListener('click', () => {
+    sluitKeuze();
+    if (!terug) { gedaanBewerken(id, bron, null, b); return; }
+    const los = terug.find((h) => h.actie === 'weg');
+    actieOpenen(los ? los.id : x.a.van || x.a.id, x.a.b);
+  });
   leesPaneelAf(k);
 }
 /* Terug (venster, vegen, menu): nog niet gearchiveerd = Terugzetten (weer open zoals het was, met datum, herhaling en
@@ -14419,12 +14424,19 @@ function gedaanTerug(id, bron, b) {
   if (bron !== 'item') { gedaanOpnieuw(id, b); return; }
   const x = gedaanRegel(id, bron, b);
   if (!x) return;
-  actieHeropenen(x.a, true);
-  /* Geen melding: je springt naar het item op Lijsten; bij een gedane kopie van een herhalende naar de herhalende. */
-  naarItem(x.a.b || '', x.a.van || x.a.id);
+  const los = losNaTerug(x.a, () => actieHeropenen(x.a, true));
+  /* Geen melding: je springt naar het item op Lijsten; bij een gedane kopie van een herhalende naar de losse actie die het nu is. */
+  naarItem(x.a.b || '', los || x.a.van || x.a.id);
+}
+/* Een gedane keer van een herhalende komt terug als losse actie met een eigen id. Doet het terugzetten en geeft dat id; '' als er
+   geen losse actie kwam. */
+function losNaTerug(a, doe) {
+  const ids = () => Array.from(modelVan(a.b || '').items.keys()), voor = a.van ? new Set(ids()) : null;
+  doe();
+  return (voor && ids().find((id) => !voor.has(id))) || '';
 }
 /* Terugzetten zonder sprong (het leesvenster): geeft de handelingen die het ongedaan maken (null: niets gedaan).
-   Elke handeling omgekeerd, in omgekeerde volgorde; wat wegging komt terug zoals het was. */
+   Elke handeling omgekeerd, in omgekeerde volgorde; wat wegging komt terug zoals het was, en een losse actie die erbij kwam gaat weg. */
 function gedaanTerugStil(a) {
   const rec = itemVan(a), m = modelVan(a.b || '');
   if (!rec || !m || !rec.klaar) return null;
@@ -14432,7 +14444,8 @@ function gedaanTerugStil(a) {
   const terug = hs.map((h) => (h.actie === 'zet' ? Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })
     : h.soort === 'archief' ? Object.assign({ actie: 'archief', soort: 'archief', id: h.id }, recordNaarJson('archief', m.archief.get(h.id)))
     : { actie: 'terug', soort: 'item', id: h.id, record: recordNaarJson('item', m.items.get(h.id)) })).reverse();
-  handelen(metDoel(hs, a.b));
+  const los = losNaTerug(a, () => handelen(metDoel(hs, a.b)));
+  if (los) terug.unshift({ actie: 'weg', soort: 'item', id: los });
   return metDoel(terug, a.b);
 }
 /* Verwijderen, met Ongedaan maken: een gedaan item (zoals in het bewerkscherm) of een archiefregel. */
@@ -14996,8 +15009,8 @@ function mapLijstLezen(soort, id, b) {
     delen.push(tal(acties, 'actie', 'acties')); if (notities) delen.push(tal(notities, 'notitie', 'notities'));
     nregel(vol, soort === 'map' ? LIJST_IC : MAP_IC(kl), delen.join(' · '), 'grijs');
   }
-  /* Een map: de bestandsnaam in OneDrive (de interne code), handig bij backups (doen_<code>_backup_…); een tik selecteert hem. */
-  if (soort === 'map') { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs'); vol.lastChild.lastChild.classList.add('kopieer');
+  /* Een map in de oude app: de bestandsnaam in OneDrive (de interne code), handig bij backups (doen_<code>_backup_…); een tik selecteert hem. */
+  if (soort === 'map' && !PROEF) { nregel(vol, BESTAND_IC, bestandsnaam(id), 'grijs'); vol.lastChild.lastChild.classList.add('kopieer');
     /* De grootte van het bestand: wat er bij elke wijziging naar OneDrive gaat; uit de kopie op dit apparaat. */
     const kp = kopieVan(id); if (kp && kp.tekst) { const g = document.createElement('span'); g.className = 'grijs bestandgrootte'; g.textContent = ' · ' + grootteTekst(new Blob([kp.tekst]).size); vol.lastChild.appendChild(g); } }
   k.querySelector('.paneel').appendChild(vol);

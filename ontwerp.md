@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (31-12-2026): in gebruik, versie 135296F-006, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (31-12-2026): in gebruik, versie 135296F-007, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -311,7 +311,7 @@ het doosje van Gedaan.
   delen niet kan, een download. Alleen in het leesvenster (niet in het menu van een regel: daar zie je ook hoe de
   notitie eruitziet).
 - **Overal "Leesvenster"**. Het menu van een map of lijst zei "Lezen", dat van een actie "Leesvenster"; nu overal "Leesvenster".
-- **Grootte van een mapbestand en 1000 regels**. Het leesvenster van een map toont achter de bestandsnaam de grootte van het bestand (uit de kopie op dit apparaat; "· 312 kB", vanaf 1 MB "· 1,3 MB"): dat is wat bij elke wijziging naar OneDrive gaat. Gedaan bijhouden heeft er de keuze 1000 regels bij. Meer dan 1000 kan niet zonder nieuw formaat: een oudere versie van de app keurt een bestand met een hogere waarde af.
+- **Grootte van een mapbestand en 1000 regels**. In de oude app toont het leesvenster van een map achter de bestandsnaam de grootte van het bestand (uit de kopie op dit apparaat; "· 312 kB", vanaf 1 MB "· 1,3 MB"): dat is wat bij elke wijziging naar OneDrive gaat. Gedaan bijhouden heeft er de keuze 1000 regels bij. Meer dan 1000 kan niet zonder nieuw formaat: een oudere versie van de app keurt een bestand met een hogere waarde af.
 - **Sneltoetsen en hints, stap 2**. Op Lijsten en in Gedaan: Alt+5 t/m Alt+8 kiezen de vier periodes (van links naar rechts), Alt+komma en Alt+punt de vorige en volgende periode (rondom), Alt+H zet Herhaal aan of uit, Alt+V de vlag (Gedaan). De toets tikt de knop zelf aan. **Overzicht:** Alt+? of "Sneltoetsen (Alt+?)" in het menu van de titelbalk (met een muis) opent een venster met alle toetsen in groepen (tabel TOETSEN). **Hints:** op een apparaat met een muis krijgt een knop zonder zichtbare tekst de hint van de browser: zijn naam, met de sneltoets erachter als die er is. Een filter zegt in de hint wat hij toont: "Nu: te laat en deze week (Alt+6)", "Later: na deze week (Alt+7)", "Ooit: zonder datum (Alt+8)", "Herhaal: alleen wat herhaalt (Alt+H)". De hint wordt pas gezet als de muis erop komt. Met een muis altijd aan (geen instelling).
 - **Periodes en schakelaars**. Een **periode** is een keuze uit één (Lijsten: Alles, Nu, Later, Ooit) en heeft gekozen een vol vlak. Een **schakelaar** zet je aan en uit binnen de gekozen periode (Lijsten: Herhaal) en heeft aan alleen een kader van 1,5 px in zijn eigen kleur, zonder vulling (ook als de knop na een tik de focus houdt): een vol vlak is een periode, een kader een schakelaar. Gedaan heeft geen periodes: daar zijn Alles, de vlag en Herhaal drie filters, één tegelijk, elk gekozen met een vol vlak (zie Gedaan). Herhaal op Lijsten was een vijfde periode en is nu een schakelaar: een tik zet hem aan of uit; vasthouden (telefoon) of rechtsklik (eigen menu: Herhaal aan/uit, Alles wat herhaalt) zet de periode op Alles met Herhaal aan, wat de knop eerst deed. Met Herhaal aan tellen de periodes alleen wat herhaalt; het aantal bij Herhaal is wat er in de gekozen periode herhaalt. Notities herhalen niet en staan er dan niet; een vastgezet item dat niet herhaalt ook niet. Vegen over de filters en de instelling Standaard tonen gaan over de vier periodes (een bewaarde standaard Herhaal wordt Alles). Waar deze tekst elders Herhaal als filter of periode noemt, geldt dit.
 - **Losse # onderaan een notitie** (zoals in Thuis): bij het opschonen (schoonNotitie) vallen onderaan niet alleen lege regels weg, maar ook regels met alleen een `#`. Alleen een tik op de knop Tag telt dus niet als wijziging (geen vraag bij wegtikken) en een losse `#` wordt nergens bewaard (item, map, lijst, Gedaan bewerken, sync). Een `#` midden in de tekst en `#tag` blijven.
@@ -345,7 +345,7 @@ het doosje van Gedaan.
   (Niets niet, dubbel één keer), bij een open item daaronder Vastzetten/Losmaken en de prioriteit als drie vaste
   regels (Belangrijk; Neutraal; Onbelangrijk; een vinkje bij de huidige; zoals in het bewerkscherm; één functie voor beide); in Gedaan de gebaren en altijd Verwijderen; op een map of lijst de gebaren van Mappen en lijsten.
 - Lijst kiezen voor een nieuw item: tik op het lijsticoon in de kop (5 s aftellen; in de invoerbalk blijft de keus).
-- Leesvenster van een map: onderaan grijs de bestandsnaam in OneDrive (`doen_<code>.json`, de interne code; een tik
+- Leesvenster van een map, alleen in de oude app: onderaan grijs de bestandsnaam in OneDrive (`doen_<code>.json`, de interne code; een tik
   selecteert hem), handig bij backups (`backups/doen_<code>_backup_JJJJMMDD.json`).
 - Venster Welke lijst?: ? (zonder lijst), Favorieten, Lijsten, Overig; in de bovenste inklapkop alles in- of uitklappen (niet
   onthouden).

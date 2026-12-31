@@ -4522,4 +4522,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - De schermtests draaien op de nieuwe app; `tests/oude-delen.cjs` noemt de delen die nog op de oude draaien. `APPMODUS=nieuw` of `oud` kiest de app met de hand.
 - Zeven delen omgezet (namen en menu's van het Archief). Het deel dat een map uit het geheugen haalde (5zAH, laatste stap) is vervallen: in de nieuwe app staat elke map op het apparaat.
-- Gevonden in de nieuwe app, nog niet gerepareerd: het filter Herhaal in het Archief mist items (het veld `herhaalde` telt niet mee); Terugzetten van een gedane keer springt naar de herhalende in plaats van naar het teruggezette item; het leesvenster van een map noemt een bestand van de oude app.
+
+## 18oi — drie reparaties in het Archief en het leesvenster (31 dec, versie 135296F-007)
+
+- Het filter Herhaal in het Archief miste items uit de oude app en keren waarvan de herhalende weg is: `herhaalde` telt nu mee (DOM 5zAM, 5zE9, 5zEA).
+- Een gedane keer terugzetten geeft een losse actie. Je springt daar nu naartoe, en het potlood in het leesvenster opent hem; eerst was dat de herhalende (DOM 5z83).
+- Terugzetten in het leesvenster aan en weer uit liet de losse actie staan naast de gedane keer. Bij Selecteren › Terugzetten met Ongedaan maken ging het om dezelfde code. De losse actie gaat nu weg (DOM 5z83).
+- Het leesvenster van een map noemt geen bestand meer (DOM 5zCF).
+- Zes testdelen extra op de nieuwe app.
