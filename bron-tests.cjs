@@ -97,6 +97,11 @@ controle('het schrijven mislukt even: het scherm klopt meteen, er komt een meldi
   const uit = [zicht(a).split(' | ')[0], a.bron.staat().gestoord, a.meld.join()]; p.stuk = false; await a.wek(); uit.push(a.bron.staat().gestoord, a.meld.join()); a.bron.sluit(); const b = p.venster(); await b.bron.open(); uit.push(zicht(b).split(' | ')[0]);
   return gelijk(uit.join('\n'), ': twee\ntrue\ngeladen,nietBewaard\nfalse\ngeladen,nietBewaard,bewaard\n: twee');
 });
+controle('eerst doen wat wacht, dan pas aan het scherm laten weten; een keer voor alles samen', async () => {
+  const p = apparaat(GEGEVENS()), a = p.venster(), gezien = []; let b = null; await a.bron.open(); b = p.venster({ veranderd: (x) => gezien.push(Array.from(x).sort().join('+') + (b.bron.modellen().centraal.items.has('by001') ? ' met' : ' zonder')) }); await b.bron.open(); await rust();
+  await a.bron.naarVoren(); await rust(); gezien.length = 0; a.bron.handelen([nieuw('map02', 'ax001', 'van a')]); const u = b.bron.handelen([nieuw('', 'by001', 'van b')]); await rust(); await b.wek();
+  return gelijk([u, gezien.join(' | '), b.bron.modellen().mappen.get('map02').items.has('ax001')].join(), ',+map02 met,true');
+});
 controle('twee vensters: wat het ene doet ziet het andere, en wie wijzigt neemt over; er gaat niets verloren en alles komt in volgorde', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(), b = p.venster(); await a.bron.open(); await a.bron.bewaard(); await b.bron.open(); await rust(); const uit = ['baas ' + a.bron.staat().baas + ' ' + b.bron.staat().baas];
   b.bron.handelen([nieuw('', 'vanb1', 'van b')]); await a.wek(); uit.push('a ziet ' + /van b/.test(zicht(a)) + ' anders ' + a.anders.join());

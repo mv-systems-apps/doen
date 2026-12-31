@@ -678,7 +678,7 @@ controle('modules: elk met een kop (Doet) en een einde, niet in elkaar, in de in
 });
 /* De naad tussen de app en de sync (naad.md in het ontwerp): buiten de modules Stand en model, Proef en Sync gebruikt de app
    alleen de afgesproken namen. LEKKEN zijn de plekken die er nu nog langs gaan; die lijst mag alleen korter worden en
-   moet leeg zijn bij de overstap naar de nieuwe sync. `mid` staat erbij omdat andere modules die naam lokaal gebruiken. */
+   wordt leeg als de oude sync eruit gaat. `mid` staat erbij omdat andere modules die naam lokaal gebruiken. */
 const NAAD = ['gekozen', 'gekoppeld', 'centraalModel', 'modelVan', 'huidigModel', 'acties', 'notities', 'itemVan', 'zoekItem',
   'handelen', 'metDoel', 'nieuweId', 'kopieVan', 'proefStatus', 'PROEF_OPSLAG', 'proefOphalen', 'proefVerbinding', 'proefWachtMap', 'proefBron', 'proefNaar', 'planSync', 'tekenWolk', 'logboek', 'bewaar'];
 const LEKKEN = ('NIEUWER_TEKST OPSLAG SYNC_PAUZE SYNC_PAUZES SYNC_PAUZE_MOBIEL TERUG_RUST VERVERS_GEWOON aantalBekend aantalNuTeVersturen afgeleid '
@@ -705,6 +705,13 @@ controle('de naad (19 dec): buiten de modules van de sync alleen de afgesproken 
   const dubbel = LEKKEN.filter((n) => NAAD.includes(n));
   return gelijk([namen.size >= 100 ? '' : 'te weinig namen gevonden: ' + namen.size, nieuw.length ? 'nieuw lek: ' + nieuw.join(', ') : '', dicht.length ? 'gedicht, haal uit LEKKEN: ' + dicht.join(', ') : '',
     weg.length ? 'staat in NAAD maar bestaat niet: ' + weg.join(', ') : '', dubbel.length ? 'in NAAD en LEKKEN: ' + dubbel.join(', ') : '', LEKKEN.length <= 50 ? '' : 'LEKKEN is gegroeid: ' + LEKKEN.length].filter(Boolean).join('; '), '');
+});
+/* Wat de schermen van de bron gebruiken; de rest (openen, sluiten, herstellen, handelen) is voor de module Proef. */
+const BRON_BUITEN = ['bewaard', 'modellen', 'records', 'rustig', 'sync', 'verborgen', 'weggegooid', 'weggegooidItem'];
+controle('de naad (31 dec): buiten de module Proef alleen de afgesproken functies van proefBron, en nooit een toewijzing', () => {
+  const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).pop().replace(/\/\* == module Proef ==[\s\S]*?\/\* == einde module Proef == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const zet = /proefBron\s*=[^=]/.test(js) ? ' toewijzing' : '';
+  return gelijk([...new Set([...js.matchAll(/proefBron\.(\w+)/g)].map((m) => m[1]))].sort().join() + zet, BRON_BUITEN.join());
 });
 controle('de naad: de meting ziet een nieuw gebruik buiten de sync, en telt commentaar, tekst en eigenschappen niet mee', () => {
   const m = (buitenCode) => [...naadMeting('/* == module Sync ==\n Doet: x */\nfunction geheim() {}\nlet a = 1, teller = 2;\nconst VAST = 3; // let op: nep\n/* == einde module Sync == */\n/* == module Scherm ==\n Doet: y */\n' + buitenCode + '\n/* == einde module Scherm == */').buiten].sort().join();

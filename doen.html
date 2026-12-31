@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-8VnQLIErgEKe6gVV41NJHrYeDzIxMMBFJgrKefzLuJ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Kc70S+/NArQLeuSBDdUcfgB5GafNO5+tNeIU5wfLg3o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1121,7 +1121,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296F-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296F-003</div>
   </section>
 </main>
 
@@ -1228,12 +1228,12 @@ document.documentElement.classList.add('klaar');
    einde. Nieuw werk komt in een blok; wat we aanraken, verhuist naar een blok (padvindersregel). De blokken, in
    volgorde:
    - Zoektekens: de tekens vooraan een zoekvak en de zoekfunctie op naam en notitie (in de kern).
-   - Synckern: de regels van de nieuwe sync als zuivere functies (in de kern; de app gebruikt ze nog niet).
-   - Synctoestel: de toestelopslag van de nieuwe sync als rekenlaag (in de kern; de app gebruikt het nog niet).
-   - Overzetten: de oude gegevens omrekenen naar records van de nieuwe sync (in de kern; de app gebruikt het nog niet).
-   - Teruglezen: de stand van de nieuwe sync in de vorm die de schermen kennen (in de kern; de app gebruikt het nog niet).
-   - Vertalen: de handelingen van de schermen in de vorm van de nieuwe sync (in de kern; de app gebruikt het nog niet).
-   - Meelopen, het rekenwerk: vergelijken en gelijktrekken (in de kern; de app gebruikt het nog niet).
+   - Synckern: de regels van de nieuwe sync als zuivere functies (in de kern).
+   - Synctoestel: de toestelopslag van de nieuwe sync als rekenlaag (in de kern).
+   - Overzetten: de oude gegevens omrekenen naar records van de nieuwe sync (in de kern).
+   - Teruglezen: de stand van de nieuwe sync in de vorm die de schermen kennen (in de kern).
+   - Vertalen: de handelingen van de schermen in de vorm van de nieuwe sync (in de kern).
+   - Meelopen, het rekenwerk: vergelijken en gelijktrekken (in de kern; alleen voor de oude app).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
    - Vanzelf bewaren: het bewerkscherm in de nieuwe app bewaart zelf, met Ongedaan maken (in de module Bewerkscherm).
    - Bewerkkop: de kop van het bewerkscherm in de nieuwe app (in de module Bewerkscherm).
@@ -3249,8 +3249,8 @@ function lokaalOpruimen(namen, nu, periode, maanden) {
    naam elders in de app kan niets in de kern vervangen. De regels binnenin springen niet in.
    Het blok staat op zichzelf: het gebruikt niets van de rest van de app (de tests laden het los), geen DOM, geen
    opslag, geen klok, geen tijdzone, geen URL-ontleder en geen Unicode-tabellen. Daardoor valt geldigheid op elk
-   apparaat en in elke browser gelijk uit. De schermen houden bij het invoeren hun eigen, strengere controle. De app
-   gebruikt dit nog niet: de oude sync blijft tot de overstap. Een logbestand met een actie die deze versie niet kent, wordt als
+   apparaat en in elke browser gelijk uit. De schermen houden bij het invoeren hun eigen, strengere controle.
+   Een logbestand met een actie die deze versie niet kent, wordt als
    geheel tegengehouden.
    Geeft: sleutelVan, sleutelTekst, sleutelLees, sleutelHoger, codepuntHoger, utf8Bytes, profielGeldig, hlcGeldig,
    idGeldig, vraagIdVorm, veldnaamGeldig, isTekstveld, periodeVorm, waardeGeldig, handelingLees, handelingenLees,
@@ -5451,7 +5451,7 @@ return Object.freeze({
    venster op het toestel dat van de opdracht. Zo schrijft er nooit meer dan één venster, kan een venster dat in
    slaap viel niets terugschrijven, en kunnen twee vensters die tegelijk laden niet allebei de baas worden. Na een uitval telt alleen wat geschreven is: het
    toestel wordt dan opnieuw geladen. Het echte schrijven en het opnieuw proberen doet de schil (de module
-   Toestelopslag van de nieuwe sync); de app gebruikt dit nog niet.
+   Toestelopslag van de nieuwe sync).
    Gebruikt van de kern alleen wat de Synckern naar buiten geeft. Geen DOM, geen opslag, geen klok.
    Geeft: toestelLaad, toestelTik, toestelSamenstel, toestelBevestigd, toestelVerstuurPlan, toestelVerstuurd,
    toestelNieuweId, toestelOphaalPlan, toestelOpgehaald, toestelStaat, toestelBeeld, toestelIndeel, toestelSnede, toestelBasis, toestelBasisDekt,
@@ -6395,7 +6395,7 @@ return Object.freeze({ toestelLaad, toestelTik, toestelSamenstel, toestelBevesti
    Doet: de gegevens van de oude sync (het model van doen.json en van de mapbestanden) omrekenen naar records van de nieuwe
    sync (regeltabel BW). Dezelfde invoer geeft altijd dezelfde uitkomst, op elk toestel en in elke tijdzone. De invoer wordt
    alleen gelezen. Wat niet past, staat in het verslag (waar en waarom, nooit de inhoud); er wordt niets stil weggelaten.
-   Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. Alleen het meelopen gebruikt dit.
+   Zuiver rekenwerk: geen netwerk, opslag, klok of DOM. De nieuwe app gebruikt hiervan alleen recordVelden (Vertalen).
    Geeft: Overzet.overzet, Overzet.vergelijk, Overzet.recordVelden en Overzet.herhaalt (voor Vertalen).
    Toestand: geen.
    Tests: overzet-tests.cjs (vaste gevallen per regel, willekeurige gegevens met een eigen narekening per veld, snelheid). */
@@ -6574,7 +6574,7 @@ return Object.freeze({ overzet, vergelijk, recordVelden, herhaalt: overHerhaalt 
    (regeltabel BX). Een lezer onthoudt wat hij de vorige keer gaf: wat niet veranderde blijft hetzelfde object, en hij zegt van welke
    mappen het model anders is. Hij vergelijkt daarvoor elk record met de vorige keer; niemand hoeft te zeggen wat er wijzigde.
    Zijn er alleen items anders, dan werkt hij alleen de modellen daarvan bij; anders deelt hij alles opnieuw in. Zuiver
-   rekenwerk: geen netwerk, opslag, klok of DOM. Alleen het meelopen gebruikt dit.
+   rekenwerk: geen netwerk, opslag, klok of DOM. De records die hij geeft zijn alleen te lezen (bevroren): wijzigen gaat met een handeling.
    Geeft: Terug.terugMaak (lees, en voor de prullenbak weggegooid en weggegooidItem), Terug.linkVeld.
    Toestand: per lezer de vorige uitkomst.
    Tests: overzet-tests.cjs (heen en terug, willekeurige wijzigingen tegen een verse lezer, snelheid). */
@@ -6588,14 +6588,14 @@ function terugRecord(soort, r, plek) {
   if (soort !== 'item') {
     o.tags = w('tags'); o.fav = plek;
     if (soort === 'map') o.kleur = w('kleur');
-    return o;
+    return Object.freeze(o);
   }
   for (const veld of ['datum', 'herhaalNa', 'maanddag', 'klaar', 'vast', 'inbox', 'uitgesteld', 'volg', 'van', 'herhaalde']) o[veld] = w(veld);
   o.soort = w('aard'); o.op = w('gemaakt'); o.lijst = plek;
   o.herhaal = TERUG_SK.isAfgerond(r) ? '' : w('herhaal');
   const versies = terugVersies(r);
   if (versies.length) o.versies = versies;
-  return o;
+  return Object.freeze(o);
 }
 const zelfdeVersies = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => v.sleutel === b[i].sleutel && v.veld === b[i].veld);
 /* De andere versies van naam, notitie en link die het scherm toont, nieuwste eerst: { veld, tekst, t (wanneer getypt), sleutel }. */
@@ -6764,7 +6764,7 @@ return Object.freeze({ terugMaak, linkVeld });
 /* == blok Vertalen ==
    Doet: de handelingen die de schermen maken omzetten naar handelingen van de nieuwe sync (regeltabel BY en BZ). Wat bij elkaar hoort
    (een keer afronden, terugtikken, verplaatsen, een map verwijderen) herkent hij als één ding. Zuiver rekenwerk: geen netwerk, opslag,
-   klok of DOM. Alleen het meelopen gebruikt dit.
+   klok of DOM.
    Geeft: Vertaal.vertaal, en voor het meelopen Vertaal.wijzer en Vertaal.nagaan.
    Toestand: geen.
    Tests: vertaal-tests.cjs (elke regel apart, en willekeurige handelingen in de oude en de nieuwe vorm naast elkaar). */
@@ -7488,7 +7488,6 @@ async function kvDel(sleutel) {
 /* == module Toestelopslag van de nieuwe sync ==
    Doet: de schil om het blok Synctoestel (regeltabel AR; opslag deel 4 in het ontwerp): een eigen IndexedDB
    ("doen-sync") met de vakken van de toestelopslag en een vak voor het klad, en per venster het schrijven van de schrijfopdrachten.
-   De app gebruikt dit nog niet: de oude sync blijft tot de overstap.
    - schilLees leest de hele inhoud van het toestel in één transactie; schilVoer voert één schrijfopdracht uit in
      één transactie (strikt weggeschreven): eerst de beurt en het venster nakijken, dan alles of niets.
    - schilNeemOver doet het overnemen in één transactie: lezen, laden en de opdracht schrijven. Zo kan een ander
@@ -7815,7 +7814,7 @@ const Syncschil = schilMaak('doen-sync');
 
 /* == module OneDrive van de nieuwe sync ==
    Doet: de verzoeken naar OneDrive voor de nieuwe sync en de ophaalronde (regeltabel AT; onedrive-deel5.md in het
-   ontwerp). De app gebruikt dit nog niet: de oude sync blijft tot de overstap.
+   ontwerp).
    - Elk verzoek vraagt om verse inhoud (cache: 'no-store'), en de eerste ronde na het openen leest alle wijzers.
    - verkeerMaak krijgt aangereikt wat de verzoeken doet (`haal`: in de app `graph` met de aanmelding, in de tests
      een nagebootste OneDrive), het venster van de toestelopslag en de klok. Zo is alles te testen zonder netwerk.
@@ -9186,8 +9185,7 @@ function bronMaak(omgeving) {
     if (!q.klaar) return;
     const anders = lees();
     if (q.net && !baas()) q.net.meegelezen();
-    if (anders.size) o.veranderd(anders);
-    doeWatWacht();
+    doeWatWacht(anders);
   }
   function meld(wat, aantal, welke) {
     if (wat === 'overgenomen') {
@@ -9262,9 +9260,10 @@ function bronMaak(omgeving) {
   }
   /* Kwam het al op het toestel voor het van de tweede plek af was: dan niet nog eens. */
   function isGedaanWerk(hs) { const b = beeld(); return hs.some((h) => h.actie === 'nieuw' && SK.recordVan(b.stand, b.laag, h.id)); }
-  const neemOver = () => { naarVoren().then(doeWatWacht, () => {}); };
-  function doeWatWacht() {
-    if (!q.wacht.length || !q.klaar || !baas()) return;
+  const neemOver = () => { naarVoren().then(() => doeWatWacht(), () => {}); };
+  /* Eerst doen wat wacht, dan pas tekenen. eerder: mappen waarvan het scherm nog moet horen dat ze anders zijn. */
+  function doeWatWacht(eerder = new Set()) {
+    if (!q.wacht.length || !q.klaar || !baas()) { if (eerder.size) o.veranderd(eerder); return; }
     const ids = [];
     for (const hs of q.wacht.splice(0)) {
       const id = q.opzij.get(hs);
@@ -9273,7 +9272,7 @@ function bronMaak(omgeving) {
     }
     /* Pas van de tweede plek af als het op het toestel staat. */
     if (ids.length) q.venster.bewaard().then((ok) => { if (ok) opzijDoe(() => o.opzij.weg(ids)); });
-    const anders = lees();
+    const anders = new Set([...eerder, ...lees()]);
     if (anders.size) o.veranderd(anders);
   }
   /* Geeft of het begonnen is. De gebruiker wil herstellen: opnieuw beginnen vanaf wat er op OneDrive staat, met wat nog niet verstuurd is. */
@@ -9999,7 +9998,7 @@ async function aanmeldingOpTijd() {
   const auth = await kvGet('auth');
   if (!auth || !auth.aangemeldOp || !navigator.onLine) return;
   if (stilMag && Date.now() - auth.aangemeldOp > 20 * 3600 * 1000 && Date.now() - ((await kvGet('stilMislukt')) || 0) > 12 * 3600 * 1000
-    && Date.now() - ((await kvGet('stilGeprobeerd')) || 0) > 30 * 60 * 1000 && !(bewerkStand.id || $('keuze') || $('doenTekst').value.trim())) {
+    && Date.now() - ((await kvGet('stilGeprobeerd')) || 0) > 30 * 60 * 1000 && !(bewerkStand.id || $('keuze') || $('doenTekst').value.trim() || (tekstFocus() && document.activeElement.value))) {
     stilMag = false;
     /* Alleen als Microsoft echt bereikbaar is (wifi met inlogpagina, 4G zonder verbinding: dan niet weg uit
        de app), en hooguit eens per half uur (komt de omleiding nooit terug, dan niet bij elke start opnieuw). */
@@ -10927,6 +10926,9 @@ function proefNiet(rij, hs) {
   const tekst = hs.flatMap((h) => (h && h.velden ? [h.velden.naam, h.velden.notitie] : [h && h.nieuw])).filter(Boolean).join('\n');
   nietVerwerktMelden('Een wijziging is niet verwerkt.', tekst);
 }
+/* Alles wat de sync aan de schermen laat weten gaat hierdoor: gaat er daar iets stuk, dan merkt de sync er niets van en staat het in het
+   logboek. */
+const proefScherm = (f) => (...a) => { try { f(...a); } catch (e) { foutLoggen((e && e.message) || e); } };
 async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'appToken']) $(id).closest('.rij').hidden = true;
@@ -10942,12 +10944,12 @@ async function proefOpenen() {
   await proefVers();
   await proefKeuzes();
   const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: async () => null,
-    zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: proefVanBuiten, meld: proefMeld,
-    niet: proefNiet, opzij: { lees: () => proefOpzij(), erbij: (x) => proefOpzij((rij) => rij.concat(x)), weg: (ids) => proefOpzij((rij) => rij.filter((x) => ids.indexOf(x.id) === -1)) },
+    zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: proefScherm(proefVanBuiten), meld: proefScherm(proefMeld),
+    niet: proefScherm(proefNiet), opzij: { lees: () => proefOpzij(), erbij: (x) => proefOpzij((rij) => rij.concat(x)), weg: (ids) => proefOpzij((rij) => rij.filter((x) => ids.indexOf(x.id) === -1)) },
     net: { haal: proefHaal, download: proefDownload,
       loop: () => performance.now(), map: proefMap,
       wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); }, online: proefOnline,
-      mobiel: () => verbindingSoort() === 'cellular', sync: proefSync } });
+      mobiel: () => verbindingSoort() === 'cellular', sync: proefScherm(proefSync) } });
   proefNet.aan = !!((await kvGet('auth')) || {}).refresh;
   const reden = await bron.open();
   proefBron = reden ? null : bron;
@@ -11187,6 +11189,7 @@ async function proefAlles() {
       if (na) tx.objectStore('kv').put(na, 'proefMap');
       await new Promise((ja, nee) => { tx.oncomplete = ja; tx.onerror = tx.onabort = () => nee(tx.error); });
     }
+    kvVergeet('auth');
     indexedDB.deleteDatabase(MEE_OPSLAG);
     if (proefOudKanaal) proefOudKanaal.postMessage({ type: 'afgemeld' });
   } catch (e) { sluitMelding(M.afmelden, PROEF_AF_NIET); return; }

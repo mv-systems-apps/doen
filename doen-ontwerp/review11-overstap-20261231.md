@@ -9,7 +9,7 @@ Gelezen: alles sinds review10. Geprobeerd in een kopie: schermen die stukgaan te
 - Onzin als handeling: geweigerd, en daarna werkt alles nog.
 - Blijft het bewerkscherm ten onrechte "bezig", dan gaat een wijziging mee met de volgende ophaalronde (3 minuten, op mobiel 5).
 
-## Te herstellen
+## Hersteld (DOM 5zI1, bouwlog 18od)
 
 1. Stil opnieuw aanmelden (na twintig uur) let alleen op het bewerkscherm en het toevoegvak, niet op andere tekstvakken (naam van een map of lijst, zoeken in het Archief).
 2. Een schermfout tijdens een ronde wordt opgevangen, maar staat nergens. Voorstel: in het logboek.

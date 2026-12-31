@@ -33,12 +33,16 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Basis | Kleuren, iconen, meldingsnamen, vaste waarden en kleine hulpfuncties die overal gebruikt worden. |
 | Kern | Code zonder DOM: formaat en velden (SCHEMA), lezen en schrijven, handelingen, gedeelde instellingen, samenvoegen, datums en acties; met het blok Zoektekens. |
 | Opslag op het apparaat | IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. |
+| Toestelopslag van de nieuwe sync | De eigen IndexedDB van de sync: laden, wegschrijven en overnemen tussen vensters. |
+| OneDrive van de nieuwe sync | De verzoeken naar OneDrive en het ritme: ophalen, versturen, herstellen, samenvatten en opruimen. |
+| Bron van de nieuwe sync | Eén ingang voor de app: handelingen erin, modellen eruit; en de backup. |
 | Schermbasis | Meldingen, de terugknop en lagen, deelschermen, tabbladen, de donkere stand en alles opnieuw tekenen. |
 | Aanmelden en netwerk | Aanmelden bij Microsoft (PKCE), Graph-verzoeken met tijdsgrens, afmelden, de app-map en de status in Instellingen. |
 | Instellingen per apparaat | KEUZES: elke instelling die per apparaat bewaard wordt, met lezen en bewaren, en de variabelen waarin de stand staat. |
 | Nieuwe versie | Een nieuwe versie ophalen en herladen, de service worker en het kanaal tussen vensters. |
 | Stand en model | De kopieën van de bestanden, de gekozen map, het model opbouwen, handelen (een wijziging uitvoeren en bewaren) en het laden bij de start. |
-| Sync | Synchroniseren met OneDrive: wachttijden en planning, de opslaglaag (OPSLAG), de ronde, dagbackup, botsingen, meldingen en het wolkje. |
+| Proef | De schermen op de nieuwe sync: openen, handelen, het wolkje, terugzetten en afmelden. De naam is nog die van de proef. |
+| Sync | De oude sync, alleen nog met `?oud`. Synchroniseren met OneDrive: wachttijden en planning, de opslaglaag (OPSLAG), de ronde, dagbackup, botsingen, meldingen en het wolkje. |
 | Bouwstenen | Gedeelde schermdelen: klapkoppen, de bevestigvraag, de keuzelijst, de datumregel, Toon meer, focus onthouden, Ongedaan maken. |
 | Regels | Een actie- of notitieregel opbouwen: periodekleuren, de naam met link en tekens, punaise, vlag, uitgesteld, prioriteit, het geheugen van regels. |
 | Tabblad Gedaan | Gedaan en archief: de tijdlijn of per lijst, de filters, het Gedaan-venster, terugzetten, opnieuw en weggooien. |
@@ -62,7 +66,15 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Vegen tussen tabbladen | Vegen over het scherm, de tabbalk, de titelbalk en de zoekbalk: naar een ander tabblad of filter. |
 | Levenscyclus, testhaak en start | Terugkomen in de app, online en offline, fouten loggen; wat de tests van buiten mogen aanroepen; het opstarten. |
 
-## Gegevens
+## De schermen en de sync
+
+- De app draait op de nieuwe sync. Met `?oud` in het adres opent de oude nog; die gaat er later uit. `PROEF` is waar in de nieuwe.
+- Schermen wijzigen gegevens alleen met `handelen`. Wat ze te zien krijgen (de modellen) is alleen te lezen: de records zijn bevroren.
+- Een fout in een scherm raakt de sync niet (`proefScherm`) en staat in het logboek.
+- Welke namen de schermen van de sync gebruiken ligt vast in `doen-tests.cjs` (NAAD, LEKKEN en BRON_BUITEN).
+- Iets nieuws bewaren (een nieuw veld) is werk aan de sync: het Synckern, Teruglezen en Vertalen, met eigen tests.
+
+## Gegevens (oude app)
 
 - Eén centraal bestand (`doen.json`: instellingen, mappen, items zonder map) en één bestand per map (lijsten, items,
   archief) in de app-map van de eigen OneDrive. Elke wijziging is een handeling (zet, nieuw, weg) die lokaal meteen

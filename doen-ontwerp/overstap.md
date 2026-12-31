@@ -5,8 +5,8 @@
 1. **Gebouwd** (DOM 5zH9). De app opent met de nieuwe sync, zonder `?proef`. Dezelfde opslag en dezelfde map op OneDrive. De oude app opent met `?oud`.
 2. **Gebouwd.** Beginnen met de gegevens van de oude app eruit: na de overstap zijn die verouderd.
 3. **Gebouwd.** Afmelden terug, met alles wat daarbij van het apparaat weg moet; en stil opnieuw aanmelden bij het openen, dat deed tot nu toe de oude app.
-4. Klopt elk commentaar nog met wat de code doet?
-5. Een grondige review van alles sinds review10: de reparaties (bouwlog 18oa) en de overstap zelf.
+4. **Gedaan.** Klopt elk commentaar nog met wat de code doet?
+5. **Gedaan** (review11). Een grondige review van alles sinds review10: de reparaties (bouwlog 18oa) en de overstap zelf.
 6. Een zip van de versie van vlak ervoor.
 7. Zelf een backup wegzetten, en daarna elk apparaat en elk profiel één keer openen.
 

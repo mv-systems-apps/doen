@@ -4495,3 +4495,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De herhaalrij heeft dezelfde indeling als de rij met perioden: vijf perioden en rechts, onder Herh., de schakelaar Na afr. De derde rij met Vast schema en Na afronden is weg. De regel met uitleg staat er nog boven.
 - Herhalen na afronden heeft een eigen icoon, het herhaalicoon met een plusje: in de lijst en in het leesvenster. Het leesvenster zegt nu ook "na afronden"; daar stond het als een vast schema (DOM 5zGI).
 - Fout gevonden: na afronden weer uitzetten werd niet bewaard (ook in de oude app).
+
+## 18od — wat de review van de overstap vond (31 dec)
+
+- Schermen kunnen de sync niet raken: alles wat de sync laat weten gaat door één afscherming (proefScherm), en een fout daarin staat in het logboek. Eerst was hij opgevangen, maar nergens te zien (DOM 5zI1).
+- De records die de schermen krijgen zijn bevroren; wijzigen gaat alleen met een handeling. Een test bewaakt welke functies van proefBron de schermen gebruiken.
+- Wat nog wacht wordt eerst gedaan en dan pas getekend, in één keer.
+- Stil opnieuw aanmelden wacht als er in een ander tekstvak iets staat. Na afmelden is de aanmelding ook uit het geheugen weg.
+- Commentaar nagelopen: twaalf plekken over de nieuwe sync klopten niet meer. ARCHITECTUUR.md beschrijft nu de nieuwe sync en de grens met de schermen.
