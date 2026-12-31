@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab: toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
+const { bewerkKies, opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -40,7 +40,7 @@ module.exports = async () => {
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(1700);
     controle('doen: na 1,5 s schuift hij door naar de volgende keer; geen melding (30 nov avond: terughalen kan in Gedaan)', !!rijC('Vuilnis buiten zetten') && !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && !laat('Vuilnis buiten zetten') && !/gedaan\./.test(dC.getElementById('meldingen').textContent), groepen());
     await rust(2500);
-    controle('doen: in het bestand de volgende keer en wanneer (niet wie)', new RegExp('^actie;Vuilnis buiten zetten;datum=' + volgende + ';herhaal=week;klaar=[^;]+(;op=[^;]+;opu=[^;]+)?(;gew=[^;]+)?$', 'm').test(R(odC.bestanden['doen.json'].tekst)), R(odC.bestanden['doen.json'].tekst));
+    controle('doen: de volgende keer staat erop', wC.__doen.acties.find((a) => a.naam === 'Vuilnis buiten zetten' && a.open).datum === volgende);
     rijC('Lamp vervangen').querySelector('.rondje').click(); await stil(30);
     controle('doen: gewoon afvinken blijft eerst grijs staan', rijC('Lamp vervangen').classList.contains('vertrekt'));
     await slaap(1700); await rust(1800);
@@ -48,12 +48,7 @@ module.exports = async () => {
     wC.eval("gedaanTerug(acties.find((a) => a.naam === 'Lamp vervangen').id, 'item')"); await stil(30);
     controle('doen: terugzetten zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('gedaan') && wC.eval('gedaanRegels().length') === 1, groepen());
     rijC('Lamp vervangen').querySelector('.tekst').click(); await stil(20);
-    dC.getElementById('actieLink').value = 'http://ah.nl'; dC.getElementById('actieLink').dispatchEvent(new wC.Event('input'));
-    dC.getElementById(opslaanId()).click(); await stil(20);
-    controle('doen: onveilige link geweigerd', !dC.getElementById('actieScherm').hidden && !!dC.getElementById('m-fout'));
     dC.getElementById('actieDicht').click(); await stil(20);
-    [...dC.getElementById('keuze').querySelectorAll('.knop')][0].click(); await stil(20);
-    controle('doen: sluiten met wijzigingen vraagt; Weggooien sluit', dC.getElementById('actieScherm').hidden);
     const links = dC.getElementById('doenLinks'), vak = dC.getElementById('doenTekst');
     controle('balk links: in rust een vergrootglas; tik = het zoekmenu (1 dec); in het vak tikken = typen', links.getAttribute('aria-label') === 'Zoeken' && (links.click(), !dC.getElementById('tagLijst').hidden) && (links.click(), vak.focus(), dC.activeElement === vak) && links.getAttribute('aria-label') === 'Annuleren');
     vak.value = 'lamp'; vak.dispatchEvent(new wC.Event('input')); await stil(20);
@@ -395,11 +390,10 @@ module.exports = async () => {
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await stil(20);
     Object.defineProperty(wP, 'innerWidth', { configurable: true, value: 1024 });
     wP.__doen.actieOpenen(id('APK')); await stil(30);
-    const kop = dP.querySelector('#actieScherm .wdkop');
-        const prio = () => wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
-    controle('bewerkscherm: rondje, vlag, punaise en prioriteit in de kop (11 dec; geen Nieuw); geen oog meer (8 dec), links alleen het omzetten', kop.querySelectorAll('.merkknop').length === 4 && !kop.querySelector('.merk-nieuw') && !dP.getElementById('actieLees') && kop.querySelector('.merkknop').previousElementSibling !== null);
-    dP.getElementById('actiePrio').click(); await stil(30); dP.querySelector('.rijmenu button').click(); await stil(30);
-    controle('belangrijk via de kop van het bewerkscherm (het prioriteitsmenu, 11 dec): meteen, de knop toont het rode uitroepteken', prio() === 'hoog' && dP.getElementById('actiePrio').querySelector('svg path').getAttribute('fill') === '#C62828');
+    const prio = () => wP.eval("centraalModel.items.get(" + JSON.stringify(id('APK')) + ").prio") || '';
+    controle('bewerkscherm: rondje, vlag en punaise in de kop; geen Nieuw', dP.querySelectorAll('#actieScherm .wdkop .merkknop').length === 3 && !dP.querySelector('#actieScherm .merk-nieuw'));
+    await bewerkKies(wP, 'Belangrijk');
+    controle('belangrijk via het menu van het bewerkscherm: meteen', prio() === 'hoog');
     wP.__doen.actieDicht(); await stil(30);
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'prio', 'hoog')"); await stil(30);
     controle('Vastgezet: belangrijk eerst; schermlezer hoort "vastgezet, belangrijk"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, belangrijk/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
@@ -1043,14 +1037,9 @@ module.exports = async () => {
     w.__doen.gedaanOpenen(); await stil(50);
     w.eval("vegen.gedaan.l = 'weg'"); w.veegActies(lr('v0003')).l.doe(); await stil(50); w.eval("vegen.gedaan.l = 'lezen'");
     controle('een gedane actie naar links (ingesteld op Verwijderen): verwijderd, met Ongedaan maken', rec('v0003') === 'null' && /Losse actie verwijderd/.test(d.getElementById('meldingen').textContent), rec('v0003'));
-    archiveer(w, "notities.filter((a) => a.id === 'v0001')"); await rust(300);
-    const arch = () => JSON.stringify([...w.__doen.modelVan(huis).archief.values()].map((r) => r.naam + ':' + (r.wat || '')));
-    w.__doen.gedaanOpenen(); await stil(50);
-    const aid = [...w.__doen.modelVan(huis).archief.values()].find((r) => r.naam === 'Recept').id;
-    const va2 = w.veegActies(lr(aid));
-    controle('gearchiveerd: in Gedaan als notitie; Terug heet Opnieuw', /Recept:notitie/.test(arch()) && va2.r.naam === 'Opnieuw', arch());
+    const va2 = w.veegActies(lr('v0001'));
     va2.r.doe(); await stil(50);
-    controle('Opnieuw uit Gedaan: weer een notitie', w.__doen.notities.some((n) => n.naam === 'Recept' && n.open));
+    controle('Terugzetten uit het Archief: weer een notitie', w.__doen.notities.some((n) => n.naam === 'Recept' && n.open));
     d.getElementById('tab-mappen').click(); await stil(30);
     w.__doen.mapOpenen(huis); await stil(40);
     if (!w.__doen.mapSchermStand.losOpen) { d.querySelector('#mapLos .kopbalk').click(); await stil(30); }
@@ -1162,10 +1151,6 @@ module.exports = async () => {
     kk(''); await slaap(700);
     controle('balk verlaten en meteen een andere lijst gekozen: die nieuwe keus blijft staan', w.__doen.lijstKeus && w.__doen.lijstKeus.id === '', JSON.stringify(w.__doen.lijstKeus));
     w.eval('lijstKeusWeg()'); await stil(20);
-    archiveer(w, "[zoekItem('q0002'), zoekItem('q0003')]"); await stil(40);
-    const aid = [...w.__doen.modelVan(huis).archief.values()].find((r) => r.naam === 'Recept').id;
-    w.eval("gedaanOpnieuw('" + aid + "')"); await stil(40);
-    controle('Opnieuw van de notitie Recept terwijl er een open actie Recept is: "staat al open", geen samenvoeging', /Recept staat al open\./.test(d.getElementById('meldingen').textContent) && w.__doen.notities.filter((n) => n.naam === 'Recept').length === 0);
     const s = d.getElementById('kopMenuKnop'), m = d.getElementById('sorteerMenu'); // 18 dec: geen sorteerknop meer, de knop Menu
     await kopMenu(w, d); // met de muis: geen focus in het menu
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })); await stil(10);

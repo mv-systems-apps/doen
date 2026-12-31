@@ -4530,3 +4530,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Terugzetten in het leesvenster aan en weer uit liet de losse actie staan naast de gedane keer. Bij Selecteren › Terugzetten met Ongedaan maken ging het om dezelfde code. De losse actie gaat nu weg (DOM 5z83).
 - Het leesvenster van een map noemt geen bestand meer (DOM 5zCF).
 - Zes testdelen extra op de nieuwe app.
+
+## 18oj — de schermtests omgezet (31 dec)
+
+- Alle schermtests die in de nieuwe app iets betekenen, draaien daar nu op. In `tests/oude-delen.cjs` staan alleen nog delen over de oude sync, Opslaan met een vraag en het aparte archief; die gaan weg met de oude app. Uit omgezette delen is weggehaald wat alleen over de oude app ging.
+- `bewerkKies` (hulp-dom) kiest iets uit het menu van het bewerkscherm.
+- Vastgelegd zoals het nu werkt: een andere map kiezen en dan terug naar de eerste geeft het item zonder lijst (de map verandert meteen; ongedaan maken zet ook de lijst terug); herladen met een open bewerkscherm bewaart eerst.
+

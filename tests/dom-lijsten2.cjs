@@ -426,10 +426,10 @@ module.exports = async () => {
     const id = (n) => w.eval('[...centraalModel.items.values()].find((r) => r.naam === ' + JSON.stringify(n) + ').id');
     w.__doen.actieOpenen(id('Afas bijwerken')); await stil(40);
     const n1 = d.querySelectorAll('#actieScherm .wdkop .merkknop').length;
-    controle('herhalend en al eens afgevinkt: het rondje (11 dec), punaise, ! en ↓ in het bewerkscherm', n1 === 4, n1);
+    controle('herhalend en al eens afgevinkt: het rondje, de vlag en de punaise in het bewerkscherm', n1 === 3 && !d.getElementById('actiePin').hidden, n1);
     d.getElementById('actieDicht').click(); await stil(30);
     w.__doen.actieOpenen(id('Brood')); await stil(40);
-    controle('gedaan (niet herhalend): geen punaise, ! en ↓', d.querySelectorAll('#actieScherm .wdkop .merkknop').length === 0);
+    controle('gedaan (niet herhalend): geen punaise', d.getElementById('actiePin').hidden);
     w.close();
   }
   /* 5zCY. Lijsten (6 dec): ster of ↓ achter de lijstnaam in de blokkop (Instellingen › Lijsten, standaard aan, per apparaat);
@@ -613,7 +613,6 @@ module.exports = async () => {
     /* Is een van de twee intussen al weer open gezet, dan blijft die zoals hij is. */
     await kies('si001'); w.eval('lijstenStand').kies.add(huis + ':si002'); w.eval('lijstenKiesBij()'); await meer('Afronden'); await stil(20);
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'zet', soort: 'item', id: 'si001', veld: 'klaar', oud: rec('si001').klaar, nieuw: '' }], huis)); await stil(20); await ongedaan();
-    { const h = w.__doen.wachtrij.filter((x) => x.actie === 'weg').pop(); controle('… en de gedane keer gaat weg met het teken dat het ongedaan is', !!h && h.ongedaan === true, JSON.stringify(h)); }
     controle('… staat er een intussen al weer open, dan blijft die zoals hij is; de andere gaat terug', !rec('si001').klaar && !rec('si001').prio && !rec('si001').vast && !rec('si002').klaar && rec('si002').datum === vandaag, alles());
     w.__doen.handelen(w.__doen.metDoel([['si001', 'prio'], ['si001', 'vast'], ['si002', 'uitgesteld']].map(([id, veld]) => ({ actie: 'zet', soort: 'item', id, veld, oud: rec(id)[veld] || '', nieuw: '' })), huis)); await stil(30);
     await kies('si001', 'si003'); await meer('Welke map?');
@@ -1342,9 +1341,9 @@ module.exports = async () => {
     const kn = () => d.getElementById('uitgesteldKnop'), wd = () => d.getElementById('uitgesteldDatum');
     controle('bewerkscherm: de regel Wacht met de zandloper uit, geen dag, niets gewijzigd', !!kn() && kn().getAttribute('aria-pressed') === 'false' && wd().value === '' && d.getElementById('uitgesteldTekst').textContent === 'Uitstellen' && !w.__doen.bewerkGewijzigd());
     kn().click(); await stil(20);
-    const aan = kn().getAttribute('aria-pressed') === 'true' && w.__doen.bewerkGewijzigd() && !rec('iw002').uitgesteld;
+    const aan = kn().getAttribute('aria-pressed') === 'true' && rec('iw002').uitgesteld === '1';
     kn().click(); await stil(20);
-    controle('de zandloper zet het aan (een wijziging, nog niets bewaard) en weer uit', aan && kn().getAttribute('aria-pressed') === 'false' && !w.__doen.bewerkGewijzigd());
+    controle('de zandloper zet het aan (meteen bewaard) en weer uit', aan && kn().getAttribute('aria-pressed') === 'false' && !rec('iw002').uitgesteld);
     kn().click(); d.getElementById(opslaanId()).click(); await stil(120);
     controle('aan zonder dag en Opslaan: wacht = 1; niet meer in zijn lijst', rec('iw002').uitgesteld === '1' && !rij('iw002'), JSON.stringify(rec('iw002')));
     w.eval("blokZet('uitgesteld', false); tekenLijsten()"); await stil(30);

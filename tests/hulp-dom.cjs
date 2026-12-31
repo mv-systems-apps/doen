@@ -279,6 +279,15 @@ function alsBestanden(od, w) {
   } });
 }
 /* De knop die het bewerkscherm bewaart en sluit: in de nieuwe app bewaart het vanzelf en is er alleen Terug. */
+/* Een keuze uit het menu van het bewerkscherm (nieuwe app); geeft de namen als er geen keuze gevraagd is. */
+async function bewerkKies(w, naam) {
+  const d = w.document; d.getElementById('actieMeer').click(); await stil(30);
+  const ks = [...d.querySelectorAll('.rijmenu [role^="menuitem"]')], namen = ks.map((b) => b.textContent.trim()).join();
+  const k = naam && ks.find((b) => b.textContent.trim() === naam);
+  if (naam && !k) throw new Error('geen keuze ' + naam + ' in: ' + namen);
+  if (k) k.click(); else w.eval('rijMenuDicht()');
+  await stil(40); return namen;
+}
 const opslaanId = () => (nieuweApp ? 'actieDicht' : 'actieOpslaan');
 /* De app begint nooit met de gegevens van de oude app. Voor de tests is dat wel de weg om een begin op OneDrive te zetten: hier komt die
    functie erbij (oud-begin.js). od.puur: de app zoals hij is. */
@@ -461,5 +470,5 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return { wat, ok: false, heeft, n }; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
   return { wat, ok, heeft, n, id, terug };
 }
-module.exports = { opslaanId, isNieuw: () => nieuweApp, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { bewerkKies, opslaanId, isNieuw: () => nieuweApp, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

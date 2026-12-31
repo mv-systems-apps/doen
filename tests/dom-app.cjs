@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: Instellingen, logboek, laptopmodus, openen met en app-brede zaken. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
+const { bewerkKies, opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, kiesMapNaam, J, R, FORMAAT, archiefOpen, archiveer, zetKeuze , titelbalkVink , instStand, instKies, instOpties } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
   /* 5zG7. Vaste klok in de tests (18 dec, review punt 23): het venster en de tests zien dezelfde dag, om 12:00
@@ -41,6 +41,7 @@ module.exports = async () => {
     const odG = onedrive('actie;Schilder bellen\n');
     const regels = Array.from({ length: 40 }, (_, i) => '2026-11-2' + (i % 7) + ' 10:' + String(i).padStart(2, '0') + ' · regel ' + i);
     const wG = await start(odG, { logboek: regels, logboekRegels: 50 }); await rust(800); const dG = wG.document;
+    await wG.__doen.kvSet('logboek', regels); await stil(30);
     dG.getElementById('tab-instellingen').click(); await stil(30);
     const veld = () => dG.getElementById('logboekRegels').textContent;
     dG.getElementById('logboekRegels').click(); await stil(20);
@@ -67,7 +68,7 @@ module.exports = async () => {
     const r = await w.__doen.kvGet('logboek').then((x) => (x || []).join('|'));
     controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
     /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
-    await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }])"); archiveer(w, "acties.filter((a) => a.id === 'q0001')"); await stil(50);
+    await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }])"); await stil(50);
     w.__doen.gedaanOpenen('archief'); await stil(50); await archiefOpen(w.document);
     [...w.document.querySelectorAll('#gedaanScherm .gedaanrij')].find((x) => /Gieter/.test(x.textContent)).click(); await stil(50);
     w.document.querySelector('#keuze .lsbewerk').click(); await stil(30); // gearchiveerd: eerst het leesvenster (8 dec)
@@ -87,10 +88,9 @@ module.exports = async () => {
     midden.scrollTop = 150;
     const aid = wS.__doen.acties.find((a) => a.naam === 'Afval').id;
     [...dS.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes('Afval')).querySelector('.nm').click(); await stil(30);
-    controle('actie-editor open: in de laag, Doen verborgen, balk Opslaan', !dS.getElementById('actieScherm').hidden && midden.classList.contains('indeel') && dS.getElementById('balk-doen').hidden && !dS.getElementById('balk-actie').hidden && midden.scrollTop === 0);
+    controle('actie-editor open: in de laag, Doen verborgen, de balk van Lijsten weg', !dS.getElementById('actieScherm').hidden && midden.classList.contains('indeel') && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
     const lijstVoor = dS.getElementById('doenLijst').innerHTML;
-    const j = JSON.parse(odS.bestanden['doen.json'].tekst); j.items.nwx01 = { naam: 'Ramen lappen' }; odS.zet('doen.json', JSON.stringify(j));
-    wS.__doen.planSync(0); await rust(2500);
+    wS.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'nwx01', velden: { naam: 'Ramen lappen' } }]); await stil(60);
     controle('sync met de editor open: Doen eronder niet hertekend', wS.__doen.acties.some((a) => a.naam === 'Ramen lappen') && dS.getElementById('doenLijst').innerHTML === lijstVoor && !/Ramen lappen/.test(dS.getElementById('doenLijst').textContent));
     dS.getElementById('actieDicht').click(); await stil(30);
     controle('editor dicht: Doen bijgewerkt, zelfde scrollpositie, balk Doen terug', /Ramen lappen/.test(dS.getElementById('doenLijst').textContent) && midden.scrollTop === 150 &&
@@ -100,8 +100,7 @@ module.exports = async () => {
     dS.getElementById('tab-gedaan').click(); await stil(30); await archiefOpen(dS);
     controle('Archief (tabblad, 4 dec) open: balk zoeken, Doen-balk weg, bovenaan', !dS.getElementById('scherm-gedaan').hidden && !dS.getElementById('balk-gedaan').hidden && dS.getElementById('balk-doen').hidden && midden.scrollTop === 0);
     const doenVoor = dS.getElementById('doenLijst').innerHTML;
-    const j2 = JSON.parse(odS.bestanden['doen.json'].tekst); j2.items.nwx02 = { naam: 'Gras maaien' }; odS.zet('doen.json', JSON.stringify(j2));
-    wS.__doen.planSync(0); await rust(2500);
+    wS.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'nwx02', velden: { naam: 'Gras maaien' } }]); await stil(60);
     controle('sync met het Archief open: Lijsten (verborgen) niet hertekend', wS.__doen.acties.some((a) => a.naam === 'Gras maaien') && dS.getElementById('doenLijst').innerHTML === doenVoor);
     dS.getElementById('tab-doen').click(); await stil(30);
     controle('naar Lijsten: bijgewerkt', /Gras maaien/.test(dS.getElementById('doenLijst').textContent));
@@ -127,38 +126,16 @@ module.exports = async () => {
     d5.getElementById('actieNaam').value = 'Bellen!'; d5.getElementById('actieNaam').dispatchEvent(new w5.Event('input')); await stil(10);
     let herladen = 0; w5.eval('herlaadMetWachtendeWorker = () => { window.__herladen = (window.__herladen || 0) + 1; }');
     await w5.eval('herlaadVoorUpdate()'); await stil(30); herladen = w5.eval('window.__herladen || 0');
-    controle('herladen met een gewijzigd bewerkscherm: eerst opslaan of weggooien (niets weg)', herladen === 0 && /Sla eerst je wijziging op/.test((d5.getElementById('m-herladen') || {}).textContent || ''));
+    controle('herladen met een open bewerkscherm: eerst bewaard, dan herladen', herladen === 1 && w5.__doen.acties.some((a) => a.naam === 'Bellen!'), herladen + ' ' + w5.__doen.acties.map((a) => a.naam).join());
     w5.close();
-    const od6 = onedrive(null);
-    const w6 = await start(od6); await rust(800);
-    w6.close();
-    const od7 = onedrive('actie;Schilder bellen\n');
-    const w7b = await start(od7); await rust(1500);
-    od7.zet('doen.json', '{"versie": "FFFFFFFF-FFFF"}');
-    const dl = () => od7.verzoeken.filter((v) => v.startsWith('GET https://download.test/')).length;
-    w7b.__doen.planSync(0); await rust(1500); const n1 = dl();
-    w7b.__doen.planSync(0); await rust(1500); w7b.__doen.planSync(0); await rust(1500);
-    controle('nieuwer of onleesbaar bestand: niet elke ronde opnieuw downloaden; Nu synchroniseren wel (review)', n1 >= 1 && dl() === n1 && (w7b.document.getElementById('btnSyncNu').click(), true), n1 + '/' + dl());
-    await rust(1500);
-    controle('… na Nu synchroniseren één keer opnieuw', dl() === n1 + 1, n1 + '/' + dl());
-    w7b.close();
-    const w6b = await start(onedrive(null)); await rust(800);
-    w6b.eval('lokaalMaken()'); await stil(30);
-    controle('lokale backup van een lege lijst: niet gemaakt, met melding', /geen backup gemaakt/.test((w6b.document.getElementById('m-lokaal-klaar') || {}).textContent || '') && w6b.__doen.lokaal.laatst === 0);
-    w6b.close();
   }
 
   /* 5z96. Review-besluiten 30 nov, UI: verplaatsmelding, mapscherm vers, alleen inlezen wat veranderde, Map?/Lijst?,
      rondje leisteen, mapregel met twee knoppen. */
   if (deel('5z96 review-besluiten 30 nov: UI')) {
     const od = onedrive('actie;Los\n');
-    const echt = od.fetch; let uit = false;
-    od.fetch = async (u, i) => { if (uit) throw new TypeError('Failed to fetch'); return echt(u, i); };
     const w = await start(od); await rust(1500); const d = w.document;
-    const onLine = (x) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => x });
     const plus = async (n) => { d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = n; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); return w.__doen.mapLijst().find((c) => c.naam === n).id; };
-    const bestand = (b) => JSON.parse(od.bestanden['doen_' + b + '.json'].tekst);
-    const zetServer = (b, f) => { const j = bestand(b); f(j); od.zet('doen_' + b + '.json', JSON.stringify(j)); };
     const huis = await plus('Huis'), werk = await plus('Werk');
     w.__doen.kiesMap(werk); await rust(2000); w.__doen.kiesMap(huis); await rust(2000);
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'k1111', velden: { naam: 'Kraan' } }], huis)); await rust(2500);
@@ -172,22 +149,6 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], huis)); w.eval('bouwModel()');
     controle('punt 16: een wijziging in Huis leest Werk niet opnieuw in (zelfde model)', voor === 1 && w.eval("window.__m === modelVan('" + werk + "')") && w.__doen.modelVan(huis).items.has('h2222'));
     await rust(2500);
-    /* Punt 13: verplaatst, maar in Werk bestond die naam intussen al: eigen melding, blijft in Huis. */
-    uit = true; onLine(false);
-    w.__doen.actieOpenen('k1111'); await stil(50); w.__doen.bewerkStand.map = werk; d.getElementById(opslaanId()).click(); await slaap(200);
-    zetServer(werk, (j) => { j.items.z9999 = { naam: 'Kraan' }; });
-    uit = false; onLine(true); w.__doen.planSync(0, true); await rust(4000); await rust(3000);
-    controle('punt 13: "Kraan niet verplaatst: in Werk bestond die naam al. Hij staat nog in Huis."', /Kraan niet verplaatst: in Werk bestond die naam al\. Hij staat nog in Huis\./.test(d.getElementById('meldingen').textContent) && !!bestand(huis).items.k1111 && !/Niet doorgevoerd/.test(d.getElementById('meldingen').textContent), d.getElementById('meldingen').textContent);
-    /* Punt 14: het mapscherm van een niet-gekozen map met een oude kopie haalt hem vers op. */
-    zetServer(werk, (j) => { j.lijsten = (j.lijsten || []).concat([{ id: 'l7777', naam: 'Offertes' }]); });
-    w.__doen.kopieen.get(werk).tijd = Date.now() - 5 * 60000;
-    d.getElementById('tab-mappen').click(); await stil(30);
-    w.__doen.mapOpenen(werk);
-    const eerst = [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
-    await rust(3000); await slaap(300);
-    const daarna = [...d.querySelectorAll('#mapScherm .maprij .nm')].map((x) => x.textContent).join();
-    controle('punt 14: mapscherm toont eerst de kopie, daarna vers (met Offertes)', !/Offertes/.test(eerst) && /Offertes/.test(daarna), eerst + ' → ' + daarna);
-    w.__doen.mapSluiten();
     /* Punt 10: het afgevinkte rondje is leisteen. */
     controle('punt 10: afgevinkt rondje leisteen (#334E68)', /fill="#334E68"/.test(w.eval('RONDJE.vol')) && !/14B3BF/.test(w.eval('RONDJE.vol')));
     w.close(); vensters.length = 0;
