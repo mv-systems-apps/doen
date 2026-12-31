@@ -4503,3 +4503,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Wat nog wacht wordt eerst gedaan en dan pas getekend, in één keer.
 - Stil opnieuw aanmelden wacht als er in een ander tekstvak iets staat. Na afmelden is de aanmelding ook uit het geheugen weg.
 - Commentaar nagelopen: twaalf plekken over de nieuwe sync klopten niet meer. ARCHITECTUUR.md beschrijft nu de nieuwe sync en de grens met de schermen.
+
+## 18oe — de tests in de browser, en de regel met de OneDrive-map terug (31 dec)
+
+- De testrun op GitHub was na de overstap rood: de tests van de opmaak, de prestaties en de toegankelijkheid openden de app zonder `?oud` en zetten daar gegevens van de oude app in. Zij openen nu de oude app. Een test van de opmaak verwachtte nog de derde herhaalrij (18oc). Aan de app zelf lag het niet.
+- Instellingen › Synchroniseren noemt weer de map op OneDrive (DOM 5zH9). De naam wordt per apparaat één keer gevraagd.

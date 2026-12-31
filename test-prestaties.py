@@ -101,7 +101,7 @@ async def main():
         b = await p.chromium.launch(executable_path=CHROME)
         pg = await b.new_page(viewport={'width':390,'height':800})
         cdp = await pg.context.new_cdp_session(pg)
-        await pg.add_init_script(KORT); await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/doen.html'); await pg.wait_for_timeout(800)
+        await pg.add_init_script(KORT); await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/doen.html?oud'); await pg.wait_for_timeout(800)
         t = await pg.evaluate(DATA, N)
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         r = await pg.evaluate(MEET)

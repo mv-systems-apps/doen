@@ -50,7 +50,7 @@ async def main():
         pg = await ctx.new_page()
         pagefout = []
         pg.on('pageerror', lambda e: pagefout.append(str(e)))
-        await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(800)
+        await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html?oud'); await pg.wait_for_timeout(800)
         await pg.evaluate(DATA); await pg.wait_for_timeout(300)
         await pg.add_script_tag(path=AXE)
         # Licht, en dan dezelfde schermen in de donkere modus (contrast: de donkere kleuren moeten ook voldoen).

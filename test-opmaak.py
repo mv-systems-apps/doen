@@ -44,7 +44,7 @@ DATA = r"""() => {
 async def opmaak_voorbeeld(b, pagefout):
     ctx = await b.new_context(viewport={'width': 390, 'height': 760}); pg = await ctx.new_page()
     pg.on('pageerror', lambda e: pagefout.append(str(e)))
-    await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(800)
+    await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html?oud'); await pg.wait_for_timeout(800)
     await pg.evaluate(VOORBEELD); await pg.wait_for_timeout(300)
     await pg.evaluate("() => donkerZetten({ stand: 'aan' })")  # de eerste controle begint in donker (zoals na de axe-ronde)
     # Leisteen-mapje en het volle lijsticoon in een Leisteen-map: in donker effen in het lichte accent (geen donkere
@@ -134,7 +134,7 @@ async def main():
         pg = await ctx.new_page()
         pagefout = []
         pg.on('pageerror', lambda e: pagefout.append(str(e)))
-        await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(600)
+        await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html?oud'); await pg.wait_for_timeout(600)
         await pg.evaluate(DATA); await stil(pg, 100)
 
         # 1. Melding in beeld, ook als je ver naar beneden gescrold bent
@@ -595,7 +595,7 @@ async def main():
         kr = []
         for bw in (320, 360, 1200):  # smaller dan 320 passen de vijf notitieknoppen zelf niet meer
             octx = await b.new_context(viewport={'width': bw, 'height': 760}); op = await octx.new_page()
-            await op.add_init_script(KORT); await op.goto(BASIS + 'doen.html'); await op.wait_for_timeout(500); await op.evaluate(DATA); await stil(op, 100)
+            await op.add_init_script(KORT); await op.goto(BASIS + 'doen.html?oud'); await op.wait_for_timeout(500); await op.evaluate(DATA); await stil(op, 100)
             kr.append((bw, await op.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];
               const kijk = (naam, kop) => { const kb = kop.getBoundingClientRect(), x = kop.querySelector('.kruis, #actieDicht'), xb = x.getBoundingClientRect();
                 const plat = [...kop.querySelectorAll('button')].filter((q) => q.offsetParent && q.getBoundingClientRect().width < 36).length;
@@ -858,7 +858,7 @@ async def main():
         # Notitieknoppen op de laptop (muis, geen aanraakscherm; 29 nov, als thuis 1352909-004): 24 px hoog, 8 px ruimte
         # tot het veld erboven, 6 px tot het notitieveld, de labelregel niet hoger.
         lctx2 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp2 = await lctx2.new_page()
-        await lp2.add_init_script(KORT); await lp2.goto(BASIS + 'doen.html'); await lp2.wait_for_timeout(600); await lp2.evaluate(DATA); await stil(lp2, 100)
+        await lp2.add_init_script(KORT); await lp2.goto(BASIS + 'doen.html?oud'); await lp2.wait_for_timeout(600); await lp2.evaluate(DATA); await stil(lp2, 100)
         r = await lp2.evaluate('''async () => { const fijn = matchMedia('(hover:hover) and (pointer:fine)').matches; window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); document.getElementById('actieNotitie').focus(); await new Promise((x) => setTimeout(x, 30));
           const k = document.querySelector('#actieScherm .wdkop .notknop').getBoundingClientRect(), kr = document.getElementById('actieDicht').getBoundingClientRect();
           const res = [fijn, Math.round(k.height) === Math.round(kr.height), Math.round(k.width) === Math.round(kr.width), Math.round(k.top) === Math.round(kr.top)];
@@ -1224,12 +1224,12 @@ async def main():
           window.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'rh001', velden: { naam: 'Ruimte', datum: window.__doen.datumTekst(new Date()), herhaal: 'week', notitie: 'x' } }]); window.__doen.afgeleid();
           window.__doen.toonScherm('doen'); window.__doen.actieOpenen('rh001'); await wacht();
           const q = (s) => document.querySelector(s).getBoundingClientRect();
-          const rij = ['#actieNaam', '#notitieVeld .metic', '#wanneerBlader', '#wanneerSoort', '#herhaalUitleg', '#herhaalSoort', '#herhaalWijze', '#actieLink'].map(q);
+          const rij = ['#actieNaam', '#notitieVeld .metic', '#wanneerBlader', '#wanneerSoort', '#herhaalUitleg', '#herhaalSoort', '#actieLink'].map(q);
           const gaten = rij.slice(1).map((r, i) => Math.round(r.top - rij[i].bottom));
           const hk = document.querySelector('#herhaalSoort button[aria-checked="true"]'), hu = document.querySelector('#herhaalSoort button[aria-checked="false"]');
           const kl = [getComputedStyle(hk).backgroundColor, getComputedStyle(hu).backgroundColor, getComputedStyle($('herhaalAan')).backgroundColor, $('herhaalAan').textContent];
           window.__doen.actieDicht(); window.__doen.handelen([{ actie: 'weg', soort: 'item', id: 'rh001' }]); return gaten.join() + '|' + kl.join(); }''')
-        check('ruimte 12 px tussen velden, ook boven de rij Dag/Wk/Mnd (16 dec); eronder 8 px tot de herhaaluitleg; 6 px tussen toelichting, herhaalknoppen en Vast schema / Na afronden; herhaalknoppen en Herh. (aan) blauwgrijs, Herh. uit zonder vlak (4 dec)', r == '12,12,12,8,6,6,12|rgb(91, 108, 143),rgba(0, 0, 0, 0),rgb(91, 108, 143),Herh.', r)
+        check('ruimte 12 px tussen velden, ook boven de rij Dag/Wk/Mnd (16 dec); eronder 8 px tot de herhaaluitleg; 6 px tussen toelichting en herhaalknoppen; herhaalknoppen en Herh. (aan) blauwgrijs, Herh. uit zonder vlak (4 dec)', r == '12,12,12,8,6,12|rgb(91, 108, 143),rgba(0, 0, 0, 0),rgb(91, 108, 143),Herh.', r)
         # Knoppen onderin (1 dec): hooguit zo hoog als de zoekbalk (48 px) in de onderbalk, de melding en de panelen; 8 px
         # boven en onder in de onderbalk; op de laptop de onderbalk 640 px breed in het midden.
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60)), h = (e) => Math.round(e.getBoundingClientRect().height);
@@ -1251,7 +1251,7 @@ async def main():
         zr = []
         for z in [0.3333334, 0.9, 0.8]:
             zctx = await b.new_context(viewport={'width': 1280, 'height': 800}); zp = await zctx.new_page()
-            await zp.add_init_script(KORT); await zp.goto(BASIS + 'doen.html'); await zp.wait_for_timeout(500); await zp.evaluate(DATA); await stil(zp, 100)
+            await zp.add_init_script(KORT); await zp.goto(BASIS + 'doen.html?oud'); await zp.wait_for_timeout(500); await zp.evaluate(DATA); await stil(zp, 100)
             zr.append(await zp.evaluate('''async (z) => { document.documentElement.style.zoom = z; const w = () => new Promise((x) => setTimeout(x, 80)); const D = window.__doen; D.handelen([{ actie: 'nieuw', soort: 'map', id: 'cz001', velden: { naam: 'Zoom' } }]); const m = D.leegModel(); m.map = { naam: 'Zoom' }; D.modellen.set('cz001', m); D.kopieen.set('cz001', { formaat: FORMAAT, tekst: '{}', eTag: '', fileId: '', tijd: Date.now(), serverDag: '', scheef: null });
               D.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lz001', velden: { naam: 'Tuin' } }); const v = D.datumTekst(new Date());
               for (let i = 2; i < 40; i++) D.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iz' + String(i).padStart(3, '0'), velden: { naam: 'Dag ' + i, lijst: 'lz001', vast: '1', datum: D.verschuif(v, i, 'dag') } });
@@ -1262,7 +1262,7 @@ async def main():
             await zctx.close()
         check('Zoom: de datum achter het icoon breekt niet af bij een gebroken zoomstand (33%, 90%, 80%; 10 dec)', all(x.endswith('|0') and not x.startswith('0|') for x in zr), str(zr))
         lctx3 = await b.new_context(viewport={'width': 1280, 'height': 800}); lp3 = await lctx3.new_page()
-        await lp3.add_init_script(KORT); await lp3.goto(BASIS + 'doen.html'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await stil(lp3, 100)
+        await lp3.add_init_script(KORT); await lp3.goto(BASIS + 'doen.html?oud'); await lp3.wait_for_timeout(600); await lp3.evaluate(DATA); await stil(lp3, 100)
         r = await lp3.evaluate('''async () => { window.__doen.weergaveToepassen(); window.__doen.toonScherm('doen'); const i = document.querySelector('#balk-doen .invoerbalk').getBoundingClientRect(), m = $('doenLijst').getBoundingClientRect();
           const zoek = [Math.round(i.left) === Math.round(m.left) && Math.round(i.right) === Math.round(m.right)];
           window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const k = document.querySelector('#balk-actie .bewerkknoppen').getBoundingClientRect(), v = $('actieNaam').getBoundingClientRect();
@@ -1457,7 +1457,7 @@ async def main():
         check('inzoomen: uit geen knijpen, aan knijpen op de pagina en op de regels', '/' in r and 'pinch' not in r.split(' / ')[0] and all(x in ('manipulation',) or 'pinch-zoom' in x for x in r.split(' / ')[1].split('|')), r)
         # Aanraakscherm: geen tekstselectie op koppen (lang indrukken klapt alles).
         tp = await b.new_page(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True)
-        await tp.add_init_script(KORT); await tp.goto(BASIS + 'doen.html'); await tp.wait_for_timeout(600)
+        await tp.add_init_script(KORT); await tp.goto(BASIS + 'doen.html?oud'); await tp.wait_for_timeout(600)
         r = await tp.evaluate("() => { const k = document.querySelector('.kopbalk'); return matchMedia('(pointer:coarse)').matches + ',' + (k ? getComputedStyle(k).userSelect || getComputedStyle(k).webkitUserSelect : '-'); }")
         # Vegen op de titelbalk = als de tabbalk (meteen een ander tabblad); op de zoekbalk = als in de lijst (eerst de filters).
         cdpT = await tp.context.new_cdp_session(tp)
@@ -1575,7 +1575,7 @@ async def main():
         ov = []
         for bw in (280, 296, 310, 320, 360, 1280):
             octx = await b.new_context(viewport={'width': bw, 'height': 760}); op = await octx.new_page()
-            await op.add_init_script(KORT); await op.goto(BASIS + 'doen.html'); await op.wait_for_timeout(500); await op.evaluate(DATA); await stil(op, 100)
+            await op.add_init_script(KORT); await op.goto(BASIS + 'doen.html?oud'); await op.wait_for_timeout(500); await op.evaluate(DATA); await stil(op, 100)
             if bw > 1000: await op.evaluate("() => { titelGedaan = true; window.__doen.weergaveToepassen(); }")
             await op.evaluate("async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 150)); }")
             await op.mouse.click(2, 400); await stil(op, 60)
@@ -1592,7 +1592,7 @@ async def main():
         tb = []
         for bw in (280, 320, 360, 420):
             octx = await b.new_context(viewport={'width': bw, 'height': 760}); op = await octx.new_page()
-            await op.add_init_script(KORT); await op.goto(BASIS + 'doen.html'); await op.wait_for_timeout(500); await op.evaluate(DATA); await stil(op, 100)
+            await op.add_init_script(KORT); await op.goto(BASIS + 'doen.html?oud'); await op.wait_for_timeout(500); await op.evaluate(DATA); await stil(op, 100)
             await op.evaluate("async () => { window.__doen.toonScherm('doen'); window.__doen.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 150)); }")
             await op.keyboard.press('Shift'); await op.keyboard.press('Tab'); await stil(op, 80)
             kop = await op.evaluate("() => { const nk = document.querySelector('#actieScherm .notknoppen'); if (nk && nk.stand) nk.stand(); return [...document.querySelectorAll('#actieScherm .wdkop .merkknop')].filter((x) => !x.hidden && x.offsetParent).map((x) => x.getAttribute('aria-label')); }")
@@ -1802,7 +1802,7 @@ async def main():
         await opmaak_voorbeeld(b, pagefout)
         # Lijsten en Archief (6 dec): de filterbalk en het eerste blok op dezelfde hoogte, dan springt het scherm niet bij wisselen.
         sctx = await b.new_context(viewport={'width': 360, 'height': 760}); sp = await sctx.new_page()
-        await sp.add_init_script(KORT); await sp.goto(BASIS + 'doen.html'); await sp.wait_for_timeout(700); await sp.evaluate(VOORBEELD); await sp.wait_for_timeout(300)
+        await sp.add_init_script(KORT); await sp.goto(BASIS + 'doen.html?oud'); await sp.wait_for_timeout(700); await sp.evaluate(VOORBEELD); await sp.wait_for_timeout(300)
         MEET = """() => { const r = (sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.offsetParent); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; };
           const f = r('#doenFilters, #gedaanScherm .gedaantijd'), e = r('#doenLijst .blok, #gedaanScherm .gedaanlijst > :first-child'); return JSON.stringify([f, e && e[0]]); }"""
         await sp.evaluate("() => { document.querySelectorAll('#meldingen .melding').forEach((m) => m.remove()); toonScherm('doen'); tekenLijsten(); }"); await sp.wait_for_timeout(300)
@@ -1814,7 +1814,7 @@ async def main():
         # Een ander formaat (6 dec, review 10: één luisteraar): de taglijst past zich aan de nieuwe hoogte aan, en een lange
         # mapnaam in de kop wordt bij een smaller scherm alleen het icoon (krap).
         fctx = await b.new_context(viewport={'width': 390, 'height': 760}); fp = await fctx.new_page()
-        await fp.add_init_script(KORT); await fp.goto(BASIS + 'doen.html'); await fp.wait_for_timeout(700)
+        await fp.add_init_script(KORT); await fp.goto(BASIS + 'doen.html?oud'); await fp.wait_for_timeout(700)
         await fp.evaluate(VOORBEELD); await fp.wait_for_timeout(300)
         await fp.evaluate("""() => { document.querySelectorAll('#meldingen .melding').forEach((m) => m.remove()); toonScherm('doen');
           handelen([{ actie: 'zet', soort: 'map', id: 'c0001', veld: 'naam', oud: 'Huis', nieuw: 'Huis met een behoorlijk lange naam erbij' }]); afgeleid(); toonScherm('doen');

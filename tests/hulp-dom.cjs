@@ -246,11 +246,12 @@ function kanaalVoor(idb) {
    OneDrive, de wachtrij of het oude archief kijken, slagen dan niet; zie doen-ontwerp/stap-d3-1.md voor wat er hoort te slagen. */
 async function start(od, vooraf, gedeeld, adres) {
   if (adres || !process.env.IN_PROEF) return startEcht(od, vooraf, gedeeld, adres);
+  if (!od.metNieuw) { od.metNieuw = true; metProef(od, 'proefnr'); }
   const idb = gedeeld || new (require('fake-indexeddb').IDBFactory)();
   if (!(await idb.databases()).some((x) => x.name === 'doen-proefapp-sync')) {
     const w = await startEcht(od, vooraf, idb); await rust(3000); await slaap(120); w.close(); vensters.splice(vensters.indexOf(w), 1);
   }
-  const x = await startEcht(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html?proef'); await slaap(150); return x;
+  const x = await startEcht(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html'); for (let i = 0; i < 100 && !x.eval('proefNet.compleet'); i++) await slaap(30); await slaap(150); return x;
 }
 /* De app begint nooit met de gegevens van de oude app. Voor de tests is dat wel de weg om een begin op OneDrive te zetten: hier komt die
    functie erbij (oud-begin.js). od.puur: de app zoals hij is. */
