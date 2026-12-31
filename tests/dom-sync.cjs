@@ -2081,8 +2081,9 @@ module.exports = async () => {
     stap(huis, [{ actie: 'weg', soort: 'item', id: met('Overleg').find((r) => r.id !== 'ov001').id }]); await stil(60); controle('weer uniek: de dag is weg', dagen() === 'Los ding:|Overleg:', dagen());
     /* Hernoemen naar een naam die er al is. */
     P.__doen.actieOpenen('lo001'); await stil(60); { const n = d.getElementById('actieNaam'); n.value = 'Overleg'; n.dispatchEvent(new P.Event('input')); P.eval('bewaarNu()'); await stil(80); controle('hernoemen naar een naam die er al is mag', met('Overleg').length === 2 && !d.querySelector('#actieScherm .veldfout:not([hidden])'), met('Overleg').length); P.eval('actieDicht()'); await stil(60); }
-    /* In het lijstscherm van een map. */
-    await typ('! Overleg'); await enter(); controle('ook met een teken ervoor: nog een, belangrijk', met('Overleg').length === 3 && met('Overleg').some((r) => r.prio === 'hoog'), met('Overleg').length);
+    /* Verplaatsen naar een map waar de naam al staat: de naam blijft. */
+    stap('', [item('zm001', 'Overleg', { op: '2026-01-13T09:00' })]); await stil(60); P.eval("verplaatsen")(Object.assign({}, P.eval('centraalModel').items.get('zm001'), { b: '' }), P.eval('centraalModel').items.get('zm001'), [], [], huis, P.eval('vrijeNaam')('Overleg', P.eval('modelVan')(huis).items, 'zm001', 'Map?')); await stil(80); controle('verplaatsen naar een map waar de naam al staat: zonder herkomst erachter', met('Overleg').length === 3 && !met('Overleg [Map?]').length && !P.eval('centraalModel').items.has('zm001'), JSON.stringify([...P.eval('modelVan')(huis).items.values()].map((r) => r.naam)));
+    await typ('! Overleg'); await enter(); controle('ook met een teken ervoor: nog een, belangrijk', met('Overleg').length === 4 && met('Overleg').some((r) => r.prio === 'hoog'), met('Overleg').length);
     P.close(); vensters.length = 0;
   }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {

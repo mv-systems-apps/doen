@@ -128,7 +128,7 @@ module.exports = async () => {
     controle('weg uit Huis, in Werk (zonder lijst, met notitie)', !itH() && !!itW() && itW().notitie === 'kort' && !itW().lijst && !d.querySelector('#doenLijst .actierij[data-id="i1111"]'));
     w.__doen.actieOpenen(itW().id, werk); await stil(30); await w.__doen.mapVeldZetten(huis); await stil(20); d.getElementById(opslaanId()).click(); await stil(30);
     controle('en terug in Huis', !!itH() && !itW());
-    controle('vrije naam: [Huis 2] als [Huis] ook bezet is; uit Zonder map [Map?]', w.eval("vrijeNaam('Bellen', new Map([['x', { id: 'x', naam: 'Bellen' }], ['y', { id: 'y', naam: 'Bellen [Huis]' }]]), '', 'Huis') + '|' + vrijeNaam('Bellen', new Map([['x', { id: 'x', naam: 'Bellen' }]]), '', herkomstVan(''))") === 'Bellen [Huis 2]|Bellen [Map?]');
+    controle('een bezette naam blijft zoals hij is (gelijke namen mogen)', w.eval("vrijeNaam('Bellen', new Map([['x', { id: 'x', naam: 'Bellen' }], ['y', { id: 'y', naam: 'Bellen [Huis]' }]]), '', 'Huis') + '|' + vrijeNaam('Bellen', new Map([['x', { id: 'x', naam: 'Bellen' }]]), '', herkomstVan(''))") === 'Bellen|Bellen');
     await rust(2500); await rust(2500);
     /* Gedaan naar Geen (doen.json). */
     w.__doen.actieOpenen('i2222'); await stil(30);
@@ -974,9 +974,10 @@ module.exports = async () => {
     const dv = d.getElementById('doenTekst'), rijen = () => [...d.querySelectorAll('#scherm-doen .actierij .nm')].map((n) => n.textContent.trim()).join();
     dv.value = '&'; dv.dispatchEvent(new w.Event('input')); await stil(100);
     controle('Lijsten, &: alleen wat herhaalt', rijen() === 'Herhaalt', rijen());
-    { controle('& in het vak: geen filterbalk, en de stand van Herhaal blijft uit', dv.value === '&' && d.getElementById('doenFilters').hidden && w.__doen.lijstenStand.herhaal === false);
+    { const hk = () => d.querySelector('#doenFilters .filter.aanuit').getAttribute('aria-pressed'), aan = hk();
+      controle('& in het vak: de knop Herhaal licht op, zijn eigen stand blijft uit; het teken blijft staan (13 dec)', dv.value === '&' && aan === 'true' && w.__doen.lijstenStand.herhaal === false, dv.value + ' ' + aan);
       dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60);
-      controle('vak leeg: de filterbalk en alles staan er weer', !d.getElementById('doenFilters').hidden && /Eenmalig/.test(rijen()), rijen()); }
+      controle('vak leeg: de knop Herhaal toont weer zijn eigen stand (uit) en alles staat er weer', hk() === 'false' && /Eenmalig/.test(rijen()), hk() + ' ' + rijen()); }
     { dv.value = ''; dv.dispatchEvent(new w.Event('input')); await stil(60);
       w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iz009', velden: { naam: 'Een notitie', soort: 'notitie' } }], nu)); await stil(60);
       const alles = () => [...d.querySelectorAll('#scherm-doen .actierij')].map((r) => r.textContent).join('|');
