@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-YBHBRJ9Jv1dqzUsfdxYk2EQVo+y7jPPfsMxlmm5/usI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-yBf/yzUbc+rPM1pkiieDqEz51acpVHzAn1cDDv0ytlU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -9062,6 +9062,7 @@ function bronNet({ o, venster, records, gelezen }) {
     if (u.uitkomst !== 'gemaakt' && u.uitkomst !== 'stond') return u.reden || u.uitkomst;
     for (let i = 0; i < BRON_OPHAAL_KEER && !n.dicht; i++) {
       const r = await ophaalRonde();
+      if (compleet()) gelezen(); // eerst de gegevens, dan pas zeggen dat alles er is: het scherm zoekt er de gekozen map in op
       zeg();
       if (r.uitkomst !== 'verder') return compleet() ? '' : r.reden || r.uitkomst;
     }
@@ -9089,7 +9090,7 @@ function bronNet({ o, venster, records, gelezen }) {
     if (!was && n.reden === 'klaar') verkeer = null;
     if (!n.reden) {
       n.keer = 0;
-      if (!was) { n.laatst = o.nu(); gelezen(); }
+      if (!was) n.laatst = o.nu(); // gelezen is het al (eersteKeer)
       ritmeMaken();
     }
     else if (n.reden !== 'toegang') n.zegAf = net.wekker(start, BRON_NET_OPNIEUW[Math.min(n.keer++, BRON_NET_OPNIEUW.length - 1)]);

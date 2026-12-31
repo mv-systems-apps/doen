@@ -2048,6 +2048,17 @@ module.exports = async () => {
     await inA(''); controle('zonder zoeken het Archief zoals het was', /Vandaag.* 2\+/.test(A()) && !/Prullenbak|Open/.test(A()), A());
     P.close(); vensters.length = 0;
   }
+  if (deel('5zHB alles opnieuw ophalen: de gekozen map komt terug')) {
+    const IDB = require('fake-indexeddb').IDBFactory, ADRES = 'https://mv-systems-apps.github.io/doen/doen.html?proef', od = onedrive(null); metProef(od, 'proefnr'); const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const lap = new IDB(), tel = new IDB(), g = await start(od, null, lap); await rust(1500); const huis = await maakMap(g, g.document, 'Huis'); await rust(2500); g.close();
+    const L = await start(od, 'geen', lap, ADRES); await tot(() => L.eval('proefNet.compleet && proefBron.sync().wacht === 0'), 20000); L.close();
+    (await start(od, null, tel)).close(); const T = await start(od, 'geen', tel, ADRES); await tot(() => T.eval('proefNet.compleet')); T.__doen.kiesMap(huis); await stil(300); T.close();
+    /* Alleen de aanmelding en de gekozen map blijven op het apparaat; de gegevens moeten opnieuw komen. */
+    for (const { name } of await tel.databases()) if (/-sync$/.test(name)) await new Promise((ja) => { const q = tel.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = ja; });
+    const P = await start(od, 'geen', tel, ADRES); await tot(() => P.eval('proefNet.compleet && modellen.size > 0')); await stil(60);
+    controle('alles is er weer, en de map die gekozen was ook', P.eval('gekozen') === huis, P.eval('gekozen + "|" + [...modellen.keys()].join()'));
+    P.close(); vensters.length = 0;
+  }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);
     const compleet = (w) => tot(() => w.eval('proefNet.compleet')), namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join(), meld = (w) => $(w, 'meldingen').textContent, naar = (w) => w.eval("window.__naar = ''; proefNaar = (a) => { window.__naar = a; }"), voeg = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), net = (w, aan) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => aan });

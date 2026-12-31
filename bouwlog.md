@@ -4550,3 +4550,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - In alle mappen zoeken: Volgen en Overig van alle mappen samen, met de map in de regel; eerst stond er per map een eigen blok.
 - Tijdens zoeken in het Archief geen kopjes per periode of per lijst meer.
 - De prullenbak wordt pas bij zoeken gelezen, en opnieuw als er iets verandert. DOM 5zHA.
+
+## 18om — de gekozen map bleef weg na opnieuw ophalen (31 dec, versie 135296F-009)
+
+- Haalde een apparaat alles opnieuw op, dan stond het daarna op Map? in plaats van op de gekozen map. De bron zei dat alles er was voordat de gegevens gelezen waren; het scherm vond de map dan nog niet. Nu eerst lezen, dan zeggen. DOM 5zHB.
