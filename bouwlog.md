@@ -4562,7 +4562,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 ## 18oo — gelijke namen, vastzetten in het menu, en een ander icoon voor na afronden (31 dec, versie 135296F-009)
 
-- Open items mogen dezelfde naam hebben (elke week hetzelfde overleg). Inbox en + openden eerst het bestaande item; nu maken ze een nieuw. Enter met de hele naam maakt er ook een, met Ongedaan maken; een deel van de naam opent nog steeds het bovenste resultaat. Bij gelijke namen staat de dag van aanmaken in de regel. DOM 5zHC.
+- Open items mogen dezelfde naam hebben (elke week hetzelfde overleg). Inbox en + openden eerst het bestaande item; nu maken ze een nieuw. Enter met de hele naam maakt er ook een, met Ongedaan maken; een deel van de naam opent nog steeds het bovenste resultaat. Bij gelijke namen staat de dag van aanmaken onder de naam, tenzij het item een eigen datum heeft. DOM 5zHC.
 - Bewerkscherm: de punaise is uit de kop; Vastzetten staat in het menu en de punaise is te zien in het naamveld, naast de prioriteit (DOM 5zH7).
 - Herhalen na afronden: de stip in het herhaalicoon is vervangen door een eigen icoon, een rechte pijl met een vinkje erboven.
 - Verplaatsen naar een map waar de naam al staat zet geen herkomst meer achter de naam (DOM 5zHC).

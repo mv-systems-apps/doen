@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-GjBWZCBze8+34P6D1hB4iQQnYeC+0LxzptOGPUfpYyY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rzZftNo/+JzufVQ5hcojv+c0KGNsZTVFefkKoxfIOf0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -412,7 +412,6 @@
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #uitgesteldKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
   #uitgesteldKnop[aria-pressed="true"] svg{stroke:var(--accent);stroke-width:2.8} /* aan (gemeld: aan en uit leken op elkaar): dikker, in de accentkleur */
-  .actierij .nmrij .naamdag{flex-shrink:0;margin-left:auto;padding-left:4px;font-size:15px;color:var(--grijs);white-space:nowrap} /* gelijke namen: de dag van aanmaken */
   .actierij .nmrij .uitgesteldteken{flex-shrink:0;display:inline-flex;align-self:center} /* zo groot en zo hoog als het inbox-teken ernaast */
   #actiePrio{gap:0}
   #actiePrio svg{flex-shrink:0}
@@ -13681,7 +13680,8 @@ function uitgesteldRegel(x, vandaag) {
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* == blok Gelijke namen ==
    Doet: in de nieuwe app mogen open items dezelfde naam hebben (elke week hetzelfde overleg). Staan er in een map meer open met dezelfde naam,
-   dan staat in de regel de dag van aanmaken erbij. Eén keer geteld per map, en opnieuw als er iets verandert.
+   dan staat onder de naam de dag van aanmaken, met het teken van de twee blaadjes ervoor; heeft een item een eigen datum, dan niet (die
+   onderscheidt het al). Eén keer geteld per map, en opnieuw als er iets verandert.
    Geeft: naamVaker, naamDag.
    Toestand: naamTelling.
    Tests: DOM 5zHC (sync). */
@@ -13698,12 +13698,13 @@ function naamVaker(a) {
   }
   return vaker.size > 0 && vaker.has(normNaam(a.naam));
 }
-/* "ma 12 jan"; uit een ander jaar met het jaar erbij. */
+/* De regel onder de naam: "ma 12 jan"; uit een ander jaar met het jaar erbij. */
 function naamDag(op) {
-  const d = dagVan(op.slice(0, 10)), t = document.createElement('span'); t.className = 'naamdag';
+  const d = dagVan(op.slice(0, 10)), w = document.createElement('span'); w.className = 'wanneer naamdag';
   const jaar = d.getFullYear() === new Date().getFullYear() ? '' : " '" + String(d.getFullYear()).slice(2);
-  t.textContent = WEEKDAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()] + jaar;
-  return t;
+  w.innerHTML = '<span class="wicoon" role="img" aria-label="aangemaakt">' + icoon('VERSIES', { maat: 16 }) + '</span><span class="nd"></span>';
+  w.lastChild.textContent = WEEKDAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()] + jaar;
+  return w;
 }
 /* == einde Gelijke namen == */
 /* Eén regel voor een actie of notitie, overal hetzelfde: Lijsten is de basis; het map- en lijstscherm en zoeken
@@ -13722,11 +13723,11 @@ function actieRij(a, vandaag, groep, metLijst, inVast) {
   if (a.uitgesteld && a.open && groep !== 'uitgesteld') naamMetTeken(rij, uitgesteldTeken());
   if (a.rec && a.rec.versies) naamMetTeken(rij, versieTeken());
   if (a.link) naamMetLink(rij, a.link);
-  if (naamVaker(a)) naamMetTeken(rij, naamDag(a.rec.op));
   const tekst = rij.querySelector('.tekst');
   const knop = rij.querySelector('.tekstknop');
   const ur = groep === 'uitgesteld' ? uitgesteldRegel(a, vandaag) : null, wr = ur ? ur.eigen : wanneerRegel(a, vandaag, groep);
   if (wr) { knop.appendChild(wr); if (wr.classList.contains('vandaag')) rij.classList.add('opvandaag'); } // vandaag: een dun groen lijntje links (zoals Trends)
+  else if (naamVaker(a)) knop.appendChild(naamDag(a.rec.op));
   if (a.open && (a.vast || metLijst)) metLijstLabel(knop, a);
   if (ur && ur.tot) knop.insertBefore(ur.tot, knop.querySelector('.vh')); // onder de datumregel (en de lijst), een eigen regel
   /* Geen link in de lijst (wel in de actie zelf). */
@@ -13865,7 +13866,7 @@ function notitieRij(n, metLijst, inVast, groep) {
   if (groep === 'uitgesteld') { const ur = uitgesteldRegel(n, datumTekst(new Date())); if (ur.tot) rij.querySelector('.tekstknop').appendChild(ur.tot); }
   if (n.rec && n.rec.versies) naamMetTeken(rij, versieTeken());
   if (n.link) naamMetLink(rij, n.link);
-  if (naamVaker(n)) naamMetTeken(rij, naamDag(n.rec.op));
+  if (naamVaker(n)) rij.querySelector('.tekstknop').appendChild(naamDag(n.rec.op));
   if (n.vast || n.prio) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (n.vast ? ', vastgezet' : '') + (n.prio ? ', ' + PRIO_NAAM[n.prio] : '');
     rij.querySelector('.tekstknop').appendChild(sr);
