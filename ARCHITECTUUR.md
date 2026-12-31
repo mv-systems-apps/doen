@@ -57,7 +57,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Toetsenbord | Sneltoetsen, met de pijltjes door de regels, de focus op een regel, het overzicht van sneltoetsen en de hints. |
 | Titelbalk | De knoppen in de titelbalk (inklappen, indeling, licht en donker, smal venster) en het menu van de titelbalk. |
 | Zoeken (blok) | Zoeken in beeld en in alle mappen, geel markeren en het zoekmenu. |
-| Gelijke namen (blok) | Open items met dezelfde naam, met de dag van aanmaken in de regel. |
+| Gelijke namen (blok) | Open items met dezelfde naam, met een teken in de regel. |
 | Zoekresultaat (blok) | De koppen bij zoeken, op Lijsten en in het Archief gelijk. |
 | Tabblad Lijsten | De filters, de blokken per lijst, lijsten beheren, tekenen, afvinken, de gekozen lijst, toevoegen en de knop links in een zoekvak. |
 | Tags en keuzegroepen | Het taglijstje bij # in een tekstvak (plaatsen, toetsen, bronnen) en keuzegroepen als één Tab-stop met pijltjes. |
