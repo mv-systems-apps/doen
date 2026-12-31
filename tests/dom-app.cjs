@@ -243,16 +243,16 @@ module.exports = async () => {
     d.getElementById('tab-instellingen').click(); await stil(30);
     controle('Menu\'s › Titelbalk (19 dec): bovenaan het blok, vóór Menu in Lijsten; per knop een icoon, een schakelaar en een greep; de standaardvolgorde, alles uit; Smal venster alleen waar het kan',
       d.getElementById('titelbalkLijst').closest('.blok').dataset.klap === 'menus' && !!(d.getElementById('titelbalkLijst').compareDocumentPosition(d.getElementById('menuIconenLijst')) & 4) && d.getElementById('titelbalkLijst').previousElementSibling.textContent === 'Titelbalk'
-      && stand() === 'Licht / donker,Per lijst / Eén lijst,Inklappen,Gedaan' && tl().every((r) => !!r.querySelector('.mbic svg') && r.querySelector('.schakel').getAttribute('role') === 'switch' && r.querySelector('.schakel').getAttribute('aria-label') === r.querySelector('.label').textContent && !!r.querySelector('.greep'))
+      && stand() === 'Licht / donker,Per lijst / Eén lijst,Inklappen,Archief' && tl().every((r) => !!r.querySelector('.mbic svg') && r.querySelector('.schakel').getAttribute('role') === 'switch' && r.querySelector('.schakel').getAttribute('aria-label') === r.querySelector('.label').textContent && !!r.querySelector('.greep'))
       && w.getComputedStyle(d.querySelector('nav')).display !== 'none' && !d.body.classList.contains('titelgedaan'), stand());
     await titelbalkVink(w, 'gedaan');
-    controle('een schakelaar: aan; Gedaan staat in de titelbalk en is bewaard', stand() === 'Licht / donker,Per lijst / Eén lijst,Inklappen,Gedaan*' && d.body.classList.contains('titelgedaan') && (await w.__doen.kvGet('titelArchief')) === '1', stand());
+    controle('een schakelaar: aan; Gedaan staat in de titelbalk en is bewaard', stand() === 'Licht / donker,Per lijst / Eén lijst,Inklappen,Archief*' && d.body.classList.contains('titelgedaan') && (await w.__doen.kvGet('titelArchief')) === '1', stand());
     await titelbalkVink(w, 'donker');
     controle('Licht / donker aan: de knop staat in de titelbalk', /^Licht \/ donker\*/.test(stand()) && !d.getElementById('kopDonker').hidden && (await w.__doen.kvGet('titelDonker')) === '1', stand());
     await titelbalkVink(w, 'donker');
-    controle('nog een tik: weer uit (en bewaard)', d.getElementById('kopDonker').hidden && (await w.__doen.kvGet('titelDonker')) === '' && stand() === 'Licht / donker,Per lijst / Eén lijst,Inklappen,Gedaan*', stand());
+    controle('nog een tik: weer uit (en bewaard)', d.getElementById('kopDonker').hidden && (await w.__doen.kvGet('titelDonker')) === '' && stand() === 'Licht / donker,Per lijst / Eén lijst,Inklappen,Archief*', stand());
     w.eval('smalKan = () => true; weergaveToepassen()');
-    controle('waar het kan (laptop, geïnstalleerd) ook Smal venster, op zijn plek', stand() === 'Licht / donker,Smal venster,Per lijst / Eén lijst,Inklappen,Gedaan*', stand());
+    controle('waar het kan (laptop, geïnstalleerd) ook Smal venster, op zijn plek', stand() === 'Licht / donker,Smal venster,Per lijst / Eén lijst,Inklappen,Archief*', stand());
     w.eval('smalKan = () => false; weergaveToepassen()');
     sw('swCompact').click(); await stil(30);
     controle('Knoppen zonder bijschrift aan', aan('swCompact') && d.body.classList.contains('compact'));
@@ -443,7 +443,7 @@ module.exports = async () => {
     controle('standaard: geen archiefknop in de titelbalk', w2.getComputedStyle(d2.getElementById('kopGedaan')).display === 'none');
     await zetKeuze(w2, 'titelArchief', '1');
     const ka = d2.getElementById('kopGedaan');
-    controle('Gedaan in de titelbalk: het doosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Gedaan' && ka.getAttribute('aria-pressed') === 'false');
+    controle('Gedaan in de titelbalk: het doosje in de titelbalk', w2.getComputedStyle(ka).display !== 'none' && ka.getAttribute('aria-label') === 'Archief' && ka.getAttribute('aria-pressed') === 'false');
     ka.click(); await stil(40);
     controle('tik: het Archief, de knop ingedrukt', !d2.getElementById('scherm-gedaan').hidden && ka.getAttribute('aria-pressed') === 'true');
     controle('leeg Gedaan: "Niets gedaan" (zonder nog, 4 dec)', (d2.querySelector('#gedaanScherm .leegregel') || {}).textContent === 'Niets gedaan');
@@ -452,7 +452,7 @@ module.exports = async () => {
     /* Mappen: het archiefdoosje rechts in de kop Huidig (4 dec; ook zonder map) */
     await zetKeuze(w2, 'titelArchief', ''); d2.getElementById('tab-mappen').click(); await stil(40);
     const hk = [...d2.querySelectorAll('#mapLijst .kopbalk')].find((k) => /Huidig/.test(k.textContent));
-    controle('Mappen: in de kop Huidig rechts het doosje naar Gedaan', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Gedaan');
+    controle('Mappen: in de kop Huidig rechts het doosje naar Gedaan', !!hk && !!hk.querySelector('.naararchief') && hk.lastElementChild.classList.contains('naararchief') && hk.querySelector('.naararchief').getAttribute('aria-label') === 'Archief');
     hk.querySelector('.naararchief').click(); await stil(40);
     controle('tik op het doosje: het tabblad Gedaan', !d2.getElementById('scherm-gedaan').hidden && d2.getElementById('tab-gedaan').getAttribute('aria-current') === 'page');
     w2.close();
@@ -888,10 +888,10 @@ module.exports = async () => {
     w.eval('metMuis = () => true');
     d.getElementById('tab-instellingen').click(); await stil(100);
     const lijst = d.getElementById('muisbalkGedaanLijst'), rijen = () => [...lijst.querySelectorAll('.sleeprij')], vorm = () => rijen().map((r) => r.querySelector('.label').textContent + (r.querySelector('.schakel').getAttribute('aria-checked') === 'true' ? '+' : '-')).join();
-    controle('Instellingen: kopjes In Lijsten en In Gedaan; In Gedaan vier knoppen, standaard Terugzetten, Leesvenster en Volgen aan (16 dec: de vlag na het leesvenster)', !lijst.hidden && !d.getElementById('muisLijstenKop').hidden && d.getElementById('muisGedaanKop').textContent === 'In Gedaan' && vorm() === 'Terugzetten of Opnieuw+,Leesvenster+,Volgen+,Verwijderen-', vorm());
+    controle('Instellingen: kopjes In Lijsten en In Gedaan; In Gedaan vier knoppen, standaard Terugzetten, Leesvenster en Volgen aan (16 dec: de vlag na het leesvenster)', !lijst.hidden && !d.getElementById('muisLijstenKop').hidden && d.getElementById('muisGedaanKop').textContent === 'In Archief' && vorm() === 'Terugzetten+,Leesvenster+,Volgen+,Verwijderen-', vorm());
     const sw = (naam) => rijen().find((r) => r.querySelector('.label').textContent === naam).querySelector('.schakel');
     sw('Verwijderen').click(); await stil(40); sw('Volgen').click(); await stil(40);
-    controle('schakelaars: Volgen uit, Verwijderen aan; bewaard op het apparaat', vorm() === 'Terugzetten of Opnieuw+,Leesvenster+,Volgen-,Verwijderen+' && (await w.__doen.kvGet('muisbalkGedaan')) === 'terug+,lezen+,volg-,weg+', await w.__doen.kvGet('muisbalkGedaan'));
+    controle('schakelaars: Volgen uit, Verwijderen aan; bewaard op het apparaat', vorm() === 'Terugzetten+,Leesvenster+,Volgen-,Verwijderen+' && (await w.__doen.kvGet('muisbalkGedaan')) === 'terug+,lezen+,volg-,weg+', await w.__doen.kvGet('muisbalkGedaan'));
     d.getElementById('tab-gedaan').click(); await stil(120);
     const over = async (el) => { el.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true })); await stil(20); };
     const namen = () => [...d.querySelectorAll('.muisbalk .muisknop')].map((k) => k.title).join('|');
@@ -980,7 +980,7 @@ module.exports = async () => {
     controle('Gedaan: Alt+5 op het gekozen doosje wisselt de indeling (de tweede tik), nog eens: terug', i5 === 'lijst' && d.querySelector('.gedaanalles').dataset.indeling === 'periode', i5);
     await alt('Slash', '?', true);
     const k = d.getElementById('keuze');
-    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken en toevoegen,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Selecteren in Gedaan,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
+    controle('Alt+?: het venster Sneltoetsen, met de groepen en Alt+5 … Alt+8 erin', !!k && k.getAttribute('aria-label') === 'Sneltoetsen' && [...k.querySelectorAll('h4')].map((x) => x.textContent).join() === 'Tabbladen,Zoeken en toevoegen,Zoekvak (tekens vooraan),Periodes en schakelaars,In de lijst,Weergave,Bewerkscherm,Selecteren in Archief,Notities (typen),Vensters' && /Alt\+5 … Alt\+8/.test(k.textContent) && /Alt\+H/.test(k.textContent), k ? k.textContent.slice(0, 80) : 'geen venster');
     w.eval('sluitKeuze()'); await stil(30);
     /* Hints: met een muis krijgt een knop zonder zichtbare tekst zijn naam en de toets; zonder muis of met de instelling uit niet. */
     d.getElementById('tab-doen').click(); await stil(80);
@@ -989,7 +989,7 @@ module.exports = async () => {
     const zonderMuis = await over(nu());
     w.eval('metMuis = () => true');
     const t1 = await over(nu()), t2 = await over(hk()), t3 = await over(d.getElementById('tab-gedaan')), t4 = await over(d.getElementById('doenPlus'));
-    controle('hints: zonder muis geen; met een muis wat de knop toont en de toets ("Nu: te laat en deze week (Alt+6)", "Herhaal: alleen wat herhaalt (Alt+H)", "Gedaan (Alt+3)")', zonderMuis === '' && t1 === 'Nu: te laat en deze week (Alt+6)' && t2 === 'Herhaal: alleen wat herhaalt (Alt+H)' && t3 === 'Gedaan (Alt+3)' && t4.length > 2, [zonderMuis, t1, t2, t3, t4].join(' | '));
+    controle('hints: zonder muis geen; met een muis wat de knop toont en de toets ("Nu: te laat en deze week (Alt+6)", "Herhaal: alleen wat herhaalt (Alt+H)", "Gedaan (Alt+3)")', zonderMuis === '' && t1 === 'Nu: te laat en deze week (Alt+6)' && t2 === 'Herhaal: alleen wat herhaalt (Alt+H)' && t3 === 'Archief (Alt+3)' && t4.length > 2, [zonderMuis, t1, t2, t3, t4].join(' | '));
     { const naam = d.querySelector('#scherm-doen .actierij .tekstknop'); const tn = await over(naam);
       controle('een knop met zichtbare tekst (de naam van een regel) krijgt geen hint', tn === '', tn); }
     { d.getElementById('tab-mappen').click(); await stil(80); const mn = d.querySelector('#mapLijst .maprij[data-id] button.nm'); const tm = await over(mn);

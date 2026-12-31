@@ -4517,3 +4517,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18og — een stip in het herhaalicoon (31 dec)
 
 - Herhalen na afronden heeft een stip in het herhaalicoon in plaats van een plusje: rustiger, en even groot als het gewone icoon.
+
+## 18oh — de schermtests op de nieuwe app (31 dec, loopt)
+
+- De schermtests draaien op de nieuwe app; `tests/oude-delen.cjs` noemt de delen die nog op de oude draaien. `APPMODUS=nieuw` of `oud` kiest de app met de hand.
+- Zeven delen omgezet (namen en menu's van het Archief). Het deel dat een map uit het geheugen haalde (5zAH, laatste stap) is vervallen: in de nieuwe app staat elke map op het apparaat.
+- Gevonden in de nieuwe app, nog niet gerepareerd: het filter Herhaal in het Archief mist items (het veld `herhaalde` telt niet mee); Terugzetten van een gedane keer springt naar de herhalende in plaats van naar het teruggezette item; het leesvenster van een map noemt een bestand van de oude app.

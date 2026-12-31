@@ -340,7 +340,7 @@ module.exports = async () => {
     w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: new Date(Date.now() - 864e5).toISOString().slice(0, 16) }]); await stil(30);
     w.eval("gedaanOpenen()"); await stil(40); await archiefOpen(d);
     const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
-    controle('gearchiveerd in Gedaan: Opnieuw, Leesvenster en altijd Verwijderen (rood, 7 dec; geen Selecteren, 15 dec)', m7 === 'Opnieuw,Leesvenster,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
+    controle('in het Archief: Terugzetten, Leesvenster, Volgen en altijd Verwijderen (rood, 7 dec; geen Selecteren, 15 dec)', m7 === 'Terugzetten,Leesvenster,Volgen,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     w.close();
   }
@@ -717,7 +717,7 @@ module.exports = async () => {
     controle('Gedaan [: de gedane met open vakjes, met het aantal', [...d.querySelectorAll('#gedaanScherm .gedaanrij')].map((r) => r.dataset.id).join() === 'tk005' && !!d.querySelector('#gedaanScherm .gedaanrij .vaktal'));
     gz.value = ''; gz.dispatchEvent(new w.Event('input')); d.getElementById('gedaanLinks').click(); await stil(20);
     const gm = [...d.querySelectorAll('#tagLijst [data-menu]')].map((b) => b.dataset.menu).join('');
-    controle('zoekmenu Gedaan: / en * als regels, dan > & [ #', gm === '/*>&[#', gm); w.eval('zoekMenuDicht()');
+    controle('zoekmenu Gedaan: / * @ en = als regels, dan > & [ #', gm === '/*@=>&[#', gm); w.eval('zoekMenuDicht()');
     w.close();
   }
   /* 5zG8. Review 18 dec. Punt 1: toevoegen met . (vandaag) en : (morgen) vooraan, samen met ^ ! -; met een ander teken

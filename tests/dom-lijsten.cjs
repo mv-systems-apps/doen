@@ -112,9 +112,9 @@ module.exports = async () => {
     controle('Map? gekozen (6 dec): "@Map? ", toetsenbord blijft open om door te typen', vak.value === '@Map? ' && d.activeElement === vak, vak.value);
     await typ('@');
     [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Huis').click(); await stil(40);
-    controle('map gekozen: "@Huis ", de lijsten met Lijst? bovenaan; alles van Huis per lijst, wat gedaan is in een ingeklapt blok (30 dec)', vak.value === '@Huis ' && opties() === 'Lijst?,Klussen,Tuin' && blokken() === 'Huis · Lijst?:Los ding | Huis · Klussen:Kraan | Huis · Tuin:Gras maaien | Gedaan / Archief:' && d.getElementById('doenFilters').hidden, opties() + ' / ' + blokken());
+    controle('map gekozen: "@Huis ", de lijsten met Lijst? bovenaan; alles van Huis per lijst, wat gedaan is in een ingeklapt blok (30 dec)', vak.value === '@Huis ' && opties() === 'Lijst?,Klussen,Tuin' && blokken() === 'Huis · Lijst?:Los ding | Huis · Klussen:Kraan | Huis · Tuin:Gras maaien | Archief:' && d.getElementById('doenFilters').hidden, opties() + ' / ' + blokken());
     [...tl.querySelectorAll('.atoptie')].find((b) => b.textContent === 'Tuin').click(); await stil(40);
-    controle('lijst gekozen (6 dec): "@Huis =Tuin " met een spatie, toetsenbord blijft open om door te typen, alleen Tuin; de gekozen map blijft Werk', vak.value === '@Huis =Tuin ' && d.activeElement === vak && tl.hidden && blokken() === 'Huis · Tuin:Gras maaien | Gedaan / Archief:' && w.__doen.gekozen === werk, blokken());
+    controle('lijst gekozen (6 dec): "@Huis =Tuin " met een spatie, toetsenbord blijft open om door te typen, alleen Tuin; de gekozen map blijft Werk', vak.value === '@Huis =Tuin ' && d.activeElement === vak && tl.hidden && blokken() === 'Huis · Tuin:Gras maaien | Archief:' && w.__doen.gekozen === werk, blokken());
     await typ('@Huis =?'); vak.blur(); await stil(20);
     controle('"@Huis =?": alleen Lijst?', blokken() === 'Huis · Lijst?:Los ding', blokken());
     await typ('@Huis =k');
@@ -135,11 +135,6 @@ module.exports = async () => {
     vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await stil(40);
     controle('Enter bij @ (2 dec): het bovenste resultaat in het bewerkscherm, niets toegevoegd', !d.getElementById('actieScherm').hidden && w.__doen.modelVan(werk).items.size === n0);
     d.getElementById('actieDicht').click(); await stil(40);
-    /* Een map die nog niet op dit apparaat staat: eerst Laden…, dan opgehaald. */
-    (w.__doen.kopieen.delete(huis), w.__doen.modellen.delete(huis));
-    await typ('x'); await typ('@Huis =Klussen'); vak.blur();
-    await rust(4000); await stil(100);
-    controle('map nog niet hier: opgehaald en getoond', !!w.__doen.kopieVan(huis) && blokken() === 'Huis · Klussen:Kraan', blokken());
     await typ('');
     controle('vak leeg: gewoon Lijsten, filters terug', !d.getElementById('doenFilters').hidden && !d.querySelector('#doenLijst .zoekrij'));
     w.close();
