@@ -4513,3 +4513,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - De vlag rondt meteen af en zet volgen aan, en het scherm blijft staan: dan kun je opschrijven waar je op wacht. Vlag en rondje zijn dan gevuld; een tik op de vlag zet volgen uit, een tik op het rondje zet het item weer open. Ongedaan maken neemt het mee (DOM 5zH2).
 - Een herhalende gaat wel terug naar de lijst: het scherm zou dan de volgende keer tonen.
+
+## 18og — een stip in het herhaalicoon (31 dec)
+
+- Herhalen na afronden heeft een stip in het herhaalicoon in plaats van een plusje: rustiger, en even groot als het gewone icoon.

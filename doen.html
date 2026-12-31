@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-BW7RkwQdOGmIBS/Q5Y7O3srf888kcmmZCQQ7mpu9sk0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-YSMVkp1VQ9gpwqhFckBqcYU+VKoIPvQN1n1cnbvuf8o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1121,7 +1121,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296F-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296F-006</div>
   </section>
 </main>
 
@@ -1474,9 +1474,9 @@ const LIJSTPLUS_IC = (kleur, maat) => icoon('LIJSTPLUS', { kleur, maat });
 /* Opnieuw (een gearchiveerde regel): een nieuw item, dat in Nieuw komt; de inbox in lijnen. Terugzetten: lijst-plus. */
 const OPNIEUW_INBOX = (kleur, maat) => icoon('INBOX_LIJN', { kleur, maat });
 const TERUG_KNOP_IC = (bron, kleur, maat) => (bron ? LIJSTPLUS_IC : OPNIEUW_INBOX)(kleur, maat);
-/* Herhalen vanaf het afronden: hetzelfde icoon met een plusje erin. */
-const metPlus = (svg) => svg.replace('</svg>', '<path d="M12 9v6M9 12h6"></path></svg>');
-const HERHAAL_IC = icoon('HERHAAL_IC'), HERHAAL_NA_IC = metPlus(icoon('HERHAAL_IC', { maat: 18 })).replace('-2px', '-3px');
+/* Herhalen vanaf het afronden: hetzelfde icoon met een stip erin (een lijn zonder lengte, dus in de kleur van het icoon). */
+const metStip = (svg) => svg.replace('</svg>', '<path d="M12 12h.01" stroke-width="3.6"></path></svg>');
+const HERHAAL_IC = icoon('HERHAAL_IC'), HERHAAL_NA_IC = metStip(HERHAAL_IC);
 const LOEP = icoon('LOEP');
 const TERUG_PIJL = icoon('TERUG_PIJL');
 function svgIcoon(pad, kleur, maat) {
@@ -19740,7 +19740,7 @@ function herhaalNaKnop() {
   const b = document.createElement('button');
   b.type = 'button'; b.id = 'herhaalNaAan'; b.className = 'segic';
   b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!bewerkStand.herhaalNa)); b.setAttribute('aria-label', 'Na afronden');
-  b.innerHTML = metPlus(icoon('HERHAAL_AAN_IC', { maat: 20 })) + '<span>Na afr.</span>';
+  b.innerHTML = metStip(icoon('HERHAAL_AAN_IC', { maat: 20 })) + '<span>Na afr.</span>';
   b.addEventListener('click', () => { bewerkStand.herhaalNa = !bewerkStand.herhaalNa; tekenWanneer(); });
   return b;
 }

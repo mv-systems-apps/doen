@@ -415,7 +415,7 @@ module.exports = async () => {
     const od = onedrive('actie;Filter vervangen;datum=2027-03-05\nactie;Week;datum=2027-W10\n');
     const w = await start(od); await rust(1500); const d = w.document;
     const a = (n) => w.__doen.acties.find((x) => x.naam === n), rec = (n) => w.eval('itemVan')(a(n));
-    const na = () => d.getElementById('herhaalNaAan'), aan = () => na().getAttribute('aria-checked') === 'true', regel = (naam) => { const e = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.textContent.includes(naam)).querySelector('.herhaalt'); return e.textContent + (e.innerHTML.includes('M12 9v6M9 12h6') ? ' plus' : ''); };
+    const na = () => d.getElementById('herhaalNaAan'), aan = () => na().getAttribute('aria-checked') === 'true', regel = (naam) => { const e = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.textContent.includes(naam)).querySelector('.herhaalt'); return e.textContent + (e.innerHTML.includes('M12 12h.01') ? ' stip' : ''); };
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
     d.getElementById('herhaalAan').click(); await stil(20);
     [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === 'Kw.').click(); await stil(20);
@@ -423,7 +423,7 @@ module.exports = async () => {
     na().click(); await stil(20);
     controle('Na afronden gekozen: de toelichting zegt het', aan() && /^Elk kwartaal na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
     d.getElementById('actieOpslaan').click(); await stil(60);
-    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal'); controle('in de lijst het herhaalicoon met een plusje', / plus$/.test(regel('Filter vervangen')), regel('Filter vervangen'));
+    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal'); controle('in de lijst het herhaalicoon met een stip', / stip$/.test(regel('Filter vervangen')), regel('Filter vervangen'));
     w.__doen.actieLezen(a('Filter vervangen')); await stil(40); controle('ook in het leesvenster staat het erbij', /Elk kwartaal na afronden/.test(d.getElementById('keuze').textContent), d.getElementById('keuze').textContent); w.eval('sluitKeuze()'); await stil(30);
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
     controle('weer openen: Na afronden staat gekozen; niets gewijzigd', aan() && !w.eval('bewerkGewijzigd()'));
@@ -437,7 +437,7 @@ module.exports = async () => {
     controle('… Na afronden gekozen: de toelichting zegt het', /na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
     d.getElementById('actieOpslaan').click(); await stil(60);
     controle('… opgeslagen: herhaalNa staat aan bij de week', rec('Week').herhaalNa === '1' && rec('Week').herhaal === 'week' && rec('Week').datum === '2027-W10');
-    w.__doen.actieOpenen(a('Week').id); await stil(30); na().click(); await stil(20); d.getElementById('actieOpslaan').click(); await stil(60); controle('een vast schema: het gewone herhaalicoon', !rec('Week').herhaalNa && !/ plus$/.test(regel('Week')), regel('Week'));
+    w.__doen.actieOpenen(a('Week').id); await stil(30); na().click(); await stil(20); d.getElementById('actieOpslaan').click(); await stil(60); controle('een vast schema: het gewone herhaalicoon', !rec('Week').herhaalNa && !/ stip$/.test(regel('Week')), regel('Week'));
     /* Terwijl het openstaat zet een ander apparaat het aan. */
     w.__doen.actieOpenen(a('Week').id); await stil(30); w.eval("handelen([{ actie: 'zet', soort: 'item', b: '', id: bewerkStand.id, veld: 'herhaalNa', oud: '', nieuw: '1' }]); afgeleid(); actieBijwerken()"); await stil(40); controle('van een ander apparaat: het scherm volgt', aan() && !w.eval('bewerkGewijzigd()')); w.eval('actieDicht()'); await stil(30);
     w.close();

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (31-12-2026): in gebruik, versie 135296F-005, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (31-12-2026): in gebruik, versie 135296F-006, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -90,7 +90,7 @@ De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
 - Gedane kopieën zonder `maanddag`: bij terugzetten blijft de maanddag van de herhalende ongemoeid.
 - **Herhalen: vast schema of na afronden.** In het bewerkscherm is de zesde knop van de herhaalrij, onder
   Herh., de schakelaar Na afr. (bij een datum op een dag en bij een periode); in de lijst heeft het herhaalicoon dan een
-  plusje. Uit is een vast schema (zoals altijd: de volgende keer volgens het schema, na te laat de eerstvolgende in de
+  stip. Uit is een vast schema (zoals altijd: de volgende keer volgens het schema, na te laat de eerstvolgende in de
   toekomst), aan is na afronden (één stap na de dag van afvinken; de gewenste dag van de maand vervalt). Bij een periode
   (week, maand, kwartaal, jaar) is de volgende keer de periode van dezelfde soort waarin die dag valt: "december"
   met elk kwartaal, afgevinkt op 20 januari, wordt april; op tijd afgevinkt blijft het maart. Een oudere versie kent
