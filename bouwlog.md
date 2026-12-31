@@ -4537,3 +4537,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - `bewerkKies` (hulp-dom) kiest iets uit het menu van het bewerkscherm.
 - Vastgelegd zoals het nu werkt: een andere map kiezen en dan terug naar de eerste geeft het item zonder lijst (de map verandert meteen; ongedaan maken zet ook de lijst terug); herladen met een open bewerkscherm bewaart eerst.
 
+## 18ok — browsertests op de nieuwe app, en twee foutjes in de kop van het bewerkscherm (31 dec, versie 135296F-008)
+
+- De tests van opmaak, snelheid en toegankelijkheid openen de nieuwe app, met een nagebootste OneDrive (`NIEUW` en `VERSTUURD` in pw_hulp.py). Met 27.000 items kost een wijziging evenveel als met 2500, zolang er weinig wacht. Zoeken in alle mappen is bij 25.000 gedane items 2 tot 4 keer zo traag als in de oude app; de grenzen zijn daarop gezet.
+- Donker: de vastgezette punaise en de puntjes van het menu in het bewerkscherm hebben de lichte accentkleur (test-opmaak).
+- Smal scherm (320 px): tijdens het typen in de notitie viel het menu buiten beeld; nu maakt ongedaan maken plaats (test-opmaak).
+- De grote controle (DOM 5zGW) maakt elke dag zeker één nieuw item: door toeval waren het er op GitHub te weinig en was de testrun rood.

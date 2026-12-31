@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-0sKeSxjTFMrgzo9J9YlsTk9ZHG66ldEibhtsa1AUMRA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-4aTVK+sbT5GZaiJyASIZ1rFYd1I4oxCBcxD+QSBQQC4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -191,7 +191,7 @@
   #actieScherm #wanneerVeld:has(+ #herhaalVeld:not([hidden])){margin-bottom:-4px} /* de herhaalkeuze hoort erbij */
   /* De punaise als knop: uit grijs, aan in de accentkleur. :root ervoor, anders wint de donkere kleurregel op het attribuut. */
   :root .merkknop[aria-pressed="false"] svg{stroke:var(--merk-uit)}
-  :root.donker .merk-vast[aria-pressed="true"] svg{fill:var(--accent)}
+  :root.donker .merk-vast[aria-pressed="true"] svg,:root.donker #actiePin[aria-pressed="true"] svg,:root.donker #actieMeer svg{fill:var(--accent)}
   #actieScherm .wdkop .notknoppen.verstopt,#keuze .kop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
   #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (het oog weg); zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
@@ -1121,7 +1121,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296F-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296F-008</div>
   </section>
 </main>
 
@@ -16799,15 +16799,17 @@ function prioMenuKnop(kop, id, b) {
 /* Eén regel voor de kop van het bewerkscherm, het Gedaan-venster en het leesvenster: het icoon links en het kruisje
    blijven altijd. De knoppen die wijken (merkknoppen, en de vlag in het Gedaan-venster: .wijktvoornot, want een
    merkknop krijgt uit een andere kleur) maken plaats voor de notitieknoppen zolang die er staan (met het toetsenbord
-   staan beide er); wat dan niet past, valt van rechts af weg. Gemeten op de echte kop, bij openen, typen en een ander
+   staan beide er); wat dan niet past, valt van rechts af weg, en tijdens het typen als laatste ongedaan maken. Gemeten op de echte kop, bij openen, typen en een ander
    formaat (kopsIndelen). */
 function kopIndelen(kop) {
   if (!kop) return;
   const nk = kop.querySelector('.notknoppen'), not = !!nk && !nk.classList.contains('verstopt');
-  const wijk = [...kop.querySelectorAll('.merkknop, .wijktvoornot')];
+  const wijk = [...kop.querySelectorAll('.merkknop, .wijktvoornot')], terug = kop.querySelector('#actieTerug');
   kop.classList.remove('krap');
+  if (terug) terug.hidden = false;
   wijk.forEach((m) => { m.hidden = not && !metToetsen; });
   for (let i = wijk.length - 1; i >= 0 && kop.scrollWidth > kop.clientWidth + 1; i--) wijk[i].hidden = true;
+  if (terug && not && kop.scrollWidth > kop.clientWidth + 1) terug.hidden = true;
   if (kop.scrollWidth > kop.clientWidth + 1) kop.classList.add('krap'); // dan pas de notitieknoppen smaller
 }
 function kopsIndelen() { kopIndelen(document.querySelector('#actieScherm .wdkop')); const k = $('keuze'); if (k) kopIndelen(k.querySelector('.kop')); }
