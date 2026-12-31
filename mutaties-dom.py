@@ -1737,7 +1737,7 @@ M = [
     ('opnieuw ophalen: eerst zeggen dat alles er is, dan pas lezen', "      if (compleet()) gelezen();", "      if (compleet()) setTimeout(gelezen);", '5zHB'),
     ('bewerkkop: vastgezet en prioriteit niet te zien in het naamveld', "  bewerkTekens(open && r.vast === '1', open && PRIO_NAAM[r.prio] ? r.prio : '');\n", "", '5zH7'),
     ('bewerkkop: het teken gaat niet weg', "  if (oud) oud.remove();\n  if (wat) {", "  if (wat) {", '5zH7'),
-    ('bewerkkop: de punaise niet in het naamveld', "t.innerHTML = (vast ? PIN(true) : '') + (p ? PRIO(p, true) : '');", "t.innerHTML = (p ? PRIO(p, true) : '');", '5zH7'),
+    ('bewerkkop: de punaise niet in het naamveld', "t.innerHTML = (vast ? '<span class=\"naampin\">' + PIN(true) + '</span>' : '') + (p", "t.innerHTML = (p", '5zH7'),
     ('bewerkkop: Vastzetten niet in het menu', "    uit.push([PIN(r.vast === '1'), 'Vastzetten', () => bewerkMerk('vast', '1'), 'vast', r.vast === '1']);\n", "", '5zH7'),
     ('gelijke namen: verplaatsen zet de herkomst erbij', "  if (PROEF || !zoekOpNaam(verz, naam, behalve)) return naam;", "  if (!zoekOpNaam(verz, naam, behalve)) return naam;", '5zHC'),
     ('gelijke namen: + opent het bestaande', "const bestaand = PROEF ? null : openOpNaam(nn);", "const bestaand = openOpNaam(nn);", '5zHC'),

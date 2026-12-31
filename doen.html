@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-97gZJrKA8aNzeP8YNMAKBEYRzAoWGVzWTen/cXdYAlA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-etAd+Oja++bAstGjRmeHBL4ktrrrtUhLDHPojYUjvEA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -192,6 +192,8 @@
   /* De punaise als knop: uit grijs, aan in de accentkleur. :root ervoor, anders wint de donkere kleurregel op het attribuut. */
   :root .merkknop[aria-pressed="false"] svg{stroke:var(--merk-uit)}
   :root.donker .merk-vast[aria-pressed="true"] svg,:root.donker #actieMeer svg{fill:var(--accent)}
+  .naampin{display:flex}
+  :root.donker .naampin svg{fill:var(--accent);stroke:var(--accent)} /* de punaise in het naamveld */
   #actieScherm .wdkop .notknoppen.verstopt,#keuze .kop .notknoppen.verstopt,.notknoppen.verstopt{display:none} /* alleen in het notitieveld zichtbaar; daarbuiten staan daar de merkknoppen */
   #actieScherm .wdkop:not(.metnot) #actieOmzetten{margin-right:auto} /* links omzetten (het oog weg); zonder notitieknoppen de rest naar rechts */
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
@@ -20312,7 +20314,7 @@ function bewerkTekens(vast, p) {
   if (oud) oud.remove();
   if (wat) {
     const t = document.createElement('span'); t.className = 'naamprio' + (vast && p ? ' twee' : ''); t.dataset.wat = wat;
-    t.innerHTML = (vast ? PIN(true) : '') + (p ? PRIO(p, true) : '');
+    t.innerHTML = (vast ? '<span class="naampin">' + PIN(true) + '</span>' : '') + (p ? PRIO(p, true) : '');
     t.setAttribute('role', 'img');
     t.setAttribute('aria-label', [vast ? 'vastgezet' : '', PRIO_NAAM[p] || ''].filter(Boolean).join(', '));
     veld.prepend(t);
