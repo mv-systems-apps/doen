@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MfDEQxXWhFS8LSWHbz0AxAzG6UC9JiG9iYhcVUCikTY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ocaQioig4WzJPQPqJ7XPrjawIafqpUx0UkaqjLuDO3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -197,14 +197,6 @@
   #actieScherm .wdkop{min-height:50px;height:50px;padding:0 6px 0 8px;margin-bottom:-8px} /* minder wit boven de naam */
   :root.proef #actieScherm .wdkop:not(.metnot) #actieDicht{margin-right:auto} /* terug links, de rest rechts */
   :root.proef #actieScherm .wdkop .icoonknop:disabled{opacity:.35;cursor:default}
-  /* De datum op één regel: links de soort met een pijltje, rechts herhalen achter een streepje. */
-  :root.proef #wanneerBlader.blader .soortknop{width:54px;padding-left:4px;gap:1px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  :root.proef #wanneerBlader.blader .soortknop > svg:last-child{width:14px;height:14px}
-  :root.proef #wanneerBlader.blader .geendatum{flex:1;min-width:0;height:44px;border:0;background:transparent;padding:0;justify-content:flex-start;font:inherit;font-size:20px;font-weight:400;color:var(--grijs)}
-  :root.proef #wanneerBlader.blader :is(span.pas,label){font-size:18px} /* anders valt op de telefoon de datum zelf weg */
-  :root.proef #wanneerBlader.blader button:is([aria-label="Eerder"],[aria-label="Later"]){width:36px}
-  :root.proef #wanneerBlader.blader .herhaalaan{width:46px;flex-shrink:0;border:0;border-left:1px solid var(--lijn);border-radius:0;background:transparent;color:var(--herhaal);display:flex;align-items:center;justify-content:center}
-  :root.proef #wanneerBlader.blader .herhaalaan[aria-checked="true"]{background:var(--herhaal-aan);color:var(--wit)}
   #actieScherm .wdkop .notknop{width:44px;height:44px;border-radius:var(--r)}
   .krap .notknoppen{flex:0 1 auto;min-width:188px;gap:2px} .krap .notknoppen .notknop{flex:0 1 44px;min-width:36px} /* kopIndelen: past het met alle merkknoppen weg nog niet (320 px), dan de vijf notitieknoppen iets smaller (5 x 36 + 4 x 2) */
   #actieScherm .wdkop .notknop svg{width:24px;height:24px}
@@ -1129,7 +1121,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296E-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296F-001</div>
   </section>
 </main>
 
@@ -1244,7 +1236,7 @@ document.documentElement.classList.add('klaar');
    - Meelopen, het rekenwerk: vergelijken en gelijktrekken (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
    - Vanzelf bewaren: het bewerkscherm in de proef bewaart zelf, met Ongedaan maken (in de module Bewerkscherm).
-   - Bewerkkop: de kop en de datumregel van het bewerkscherm in de proef (in de module Bewerkscherm).
+   - Bewerkkop: de kop van het bewerkscherm in de proef (in de module Bewerkscherm).
    - Andere versie: wat op twee apparaten tegelijk in dezelfde tekst getypt is laten zien en kiezen (in de module Bewerkscherm).
    - Prullenbak: wat weggegooid is lezen en terugzetten (in de module Lokale backup en terugzetten).
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
@@ -6945,11 +6937,13 @@ function vertaal(keuze) {
   const uit = [], niet = [], verwacht = new Set(), record = (id) => VERT_SK.recordVan(stand, laag, id);
   const oudModel = (b) => (oud ? (b ? oud.mappen.get(b) : oud.centraal) : null), oudRecord = vertOudRecord(oud);
   const meld = (h, reden, veld) => { niet.push({ actie: h.actie, soort: h.soort || '', veld: veld || h.veld || '', reden }); };
+  /* De kern neemt de waarde niet aan (te lang): dan gaat de tekst mee, zodat het scherm hem kan teruggeven. */
+  const meldWaarde = (h, veld, tekst) => { meld(h, 'waarde', veld); niet[niet.length - 1].tekst = tekst; };
   const { eigenNaam, keerVan, kenmerk, mapVan, lijstVan } = vertWijzer({ stand, laag, naar, oud });
   /* Eén veld van een record dat er is: alleen als het verandert en de kern de waarde aanneemt. */
   const zetVeld = (h, r, veld, waarde, voort, toch) => {
     if (VERT_SK.veldWaarde(r, veld) === waarde && !toch) return;
-    if (!VERT_SK.waardeGeldig(veld, waarde)) { meld(h, 'waarde'); return; }
+    if (!VERT_SK.waardeGeldig(veld, waarde)) { meldWaarde(h, '', waarde); return; }
     const z = { a: 'zet', id: r.id, v: veld, w: waarde };
     if (voort && voort.length) z.vt = voort;
     uit.push(z);
@@ -6964,7 +6958,7 @@ function vertaal(keuze) {
   const zetNotitie = (h, r) => {
     const was = h.oud || '', waarde = h.nieuw || '', getoond = VERT_SK.tekstMetGetoond(r);
     if (waarde === getoond) return;
-    if (!VERT_SK.waardeGeldig('notitie', waarde)) { meld(h, 'waarde'); return; }
+    if (!VERT_SK.waardeGeldig('notitie', waarde)) { meldWaarde(h, '', waarde); return; }
     if (!VERT_SK.alleenVakjesAnders(was, waarde)) zetVeld(h, r, 'notitie', waarde, voortVan(r, 'notitie', getoond, was, h.houd));
     const k = VERT_SK.vinkBijOpslaan(waarde, vertBasis(was));
     for (let i = 0; i < k.length; i += VERT_VINKEN) uit.push({ a: 'vink', id: r.id, k: k.slice(i, i + VERT_VINKEN) });
@@ -7001,8 +6995,9 @@ function vertaal(keuze) {
     const w = { map: h.soort === 'lijst' ? mapVan(b) : '', lijst: lijstVan(b, r.lijst), van: r.van && kenmerk('item', b, r.van), klaar: r.klaar };
     for (const [veld, waarde] of Overzet.recordVelden(h.soort, r, w)) {
       if (veld === 'soort') continue;
-      if (VERT_SK.waardeGeldig(veld, waarde)) v[veld] = waarde; else meld(h, 'waarde', veld);
+      if (VERT_SK.waardeGeldig(veld, waarde)) v[veld] = waarde; else meldWaarde(h, veld, waarde);
     }
+    if (r.naam && !v.naam) return; // de naam is te lang: geen item zonder naam, de tekst gaat terug naar het scherm
     uit.push({ a: 'nieuw', id, s: h.soort === 'archief' ? 'item' : h.soort, v });
   };
   /* Een afgeronde keer weer open (BZ4): een losse actie, met wat het scherm er verder op zette er meteen in. */
@@ -9238,7 +9233,7 @@ function bronMaak(omgeving) {
     for (const h of hs0) if (h.actie === 'nieuw' && h.soort === 'item' && h.bij) q.keer.set(h.id, h.bij + '.' + (h.velden.datum || ''));
     const hs = hs0.map((h) => (h.actie !== 'nieuw' && q.keer.has(h.id) && levend(b, q.keer.get(h.id)) ? Object.assign({}, h, { id: q.keer.get(h.id) }) : h));
     const u = Vertaal.vertaal({ hs, stand: b.stand, laag: b.laag, moment: o.tijdstip(), oud, nieuwId: o.nieuwId });
-    for (const n of u.niet) mis.push({ soort: n.soort, veld: n.veld, reden: n.reden });
+    for (const n of u.niet) mis.push({ soort: n.soort, veld: n.veld, reden: n.reden, tekst: n.tekst });
     const f = zet(b, u.handelingen);
     if (f) { q.onderweg.push({ hs: hs0, f }); q.onderweg = q.onderweg.slice(-Math.max(1, q.venster.staat().teSchrijven)); }
     const na = beeld();
@@ -10961,10 +10956,11 @@ const PROEF_REDEN = { staat: 'De proefkopie is niet te lezen.', opslag: 'De opsl
 /* Wat niet of anders overkwam staat in het logboek. Ging een hele handeling verloren (hs), dan ook een melding, met wat er getypt was. */
 function proefNiet(rij, hs) {
   logboek(rij.map((x) => 'Proef: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
+  const lang = rij.map((x) => x.tekst).filter(Boolean).join('\n');
+  if (lang) teLangMelden(lang);
   if (!hs) return;
   const tekst = hs.flatMap((h) => (h && h.velden ? [h.velden.naam, h.velden.notitie] : [h && h.nieuw])).filter(Boolean).join('\n');
-  melding(M.nietVerwerkt, 'Een wijziging is niet verwerkt.', (tekst ? [{ tekst: 'Kopiëren', actie: () => naarKlembord(tekst, 'Tekst') }] : [])
-    .concat([{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(M.nietVerwerkt) }]), 'fout');
+  nietVerwerktMelden('Een wijziging is niet verwerkt.', tekst);
 }
 async function proefOpenen() {
   document.documentElement.classList.add('proef');
@@ -10992,7 +10988,7 @@ async function proefOpenen() {
   const reden = await bron.open();
   proefBron = reden ? null : bron;
   if (reden) melding(M.start, PROEF_REDEN[reden], reden === 'opslag' ? [{ tekst: 'Opnieuw proberen', actie: proefHerladen }] : []);
-  bouwModel(); tekenLijsten();
+  bouwModel(); proefVroegDoen(); tekenLijsten();
 }
 /* Een ander venster wijzigde iets. De gekozen map kan daar verwijderd zijn: dan Zonder map, met dezelfde melding als in de gewone app. */
 function proefVanBuiten() {
@@ -11032,17 +11028,24 @@ function proefLos() {
 }
 /* Naar een ander nummer. Wat hier stond, ook wat nog niet verstuurd was, blijft als backup op dit apparaat (proefTerug). De keuzes en
    het logboek blijven; de rest hoort bij de oude stand. */
-const PROEF_HOUDEN = ['proefKeuzes', 'proefVoor', 'proefBak', 'lokaalMap', 'logboek'];
+const PROEF_HOUDEN = ['proefKeuzes', 'proefVoor', 'proefBak', 'proefWacht', 'lokaalMap', 'logboek'];
+/* Geeft [sleutel, waarde]. Is er geen backup te maken, dan de leesbare tekst (Van vóór het herstel); lukt ook die niet, dan gooit dit en
+   gaat het overstappen niet door. */
+async function proefKopieMaken() {
+  const t = Date.now();
+  try { return ['proefTerug', { t, tekst: await bronBackup(proefBron.records(), new Date(t).toISOString()) }]; } catch (e) { logboek(['Proef: ' + bronFout(e).reden]); }
+  return ['proefVoor', await proefVoorErbij(t)];
+}
+const proefVoorErbij = async (t) => [{ t, tekst: proefTekst() }].concat((await kvLees('proefVoor')) || []).slice(0, 3);
 async function proefLeeg(nr, oud) {
-  let was = null;
-  try { was = { t: Date.now(), tekst: await bronBackup(proefBron.records(), new Date().toISOString()) }; } catch (e) { logboek(['Proef: ' + bronFout(e).reden]); }
+  const was = await proefKopieMaken();
   if (vensterKanaal) vensterKanaal.postMessage({ type: 'proefOpnieuw' });
   proefLos();
   try {
     const tx = (await db()).transaction('kv', 'readwrite'), st = tx.objectStore('kv'), alle = st.getAllKeys();
     alle.onsuccess = () => {
       for (const k of alle.result) if (!KEUZES[k] && PROEF_HOUDEN.indexOf(k) === -1) st.delete(k);
-      if (was) st.put(was, 'proefTerug');
+      st.put(was[1], was[0]);
       st.put({ leeg: true, nr, oud }, 'proefMap');
     };
     await new Promise((ja, nee) => { tx.oncomplete = ja; tx.onerror = tx.onabort = () => nee(tx.error); });
@@ -11054,6 +11057,8 @@ async function proefTerugzetten(records) {
   const nrs = await proefNummers();
   if (typeof nrs === 'string') return nrs;
   const nr = Math.max(((await kvLees('proefMap')) || {}).nr || 0, ...nrs) + 1, reden = await proefBron.elders(PROEF_NAAM + nr, records);
+  /* Zette een ander apparaat net ook een backup terug, dan geldt die: zijn map blijft, en dit apparaat gaat erin mee. */
+  if (reden === 'stond') { proefNet.nagegaan = 0; return reden; }
   if (reden) {
     await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr, { method: 'DELETE' }).catch(() => null);
     return reden;
@@ -11062,7 +11067,7 @@ async function proefTerugzetten(records) {
   return '';
 }
 const PROEF_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de proef.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
-  beschadigd: 'Deze backup is beschadigd.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
+  beschadigd: 'Deze backup is beschadigd.', stond: 'Op een ander apparaat is net ook een backup teruggezet. Die geldt nu.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
 /* Een backup (de tekst): eerst van wanneer hij is en wat erin zit, dan bevestigen. */
 async function proefTerugVragen(tekst) {
   const u = await bronBackupLees(tekst), niet = (reden) => sluitMelding(M.terug, PROEF_TERUG_NIET[reden] || 'Terugzetten lukte niet. Er is niets veranderd.');
@@ -11189,8 +11194,21 @@ function proefModel() {
   afgeleid();
   getekend.sleutel = momentSleutel(new Date());
 }
+/* Zonder bron: tijdens het openen even onthouden; ging de opslag niet open of is hij al los (dit venster herlaadt zo), dan op de tweede
+   plek (proefOpzij), en het openen daarna doet het alsnog. */
+let proefVroeg = [];
+function proefZonderBron(hs) {
+  if (proefVroeg) { proefVroeg.push(hs); return; }
+  const id = nieuweId();
+  proefOpzij((rij) => rij.concat({ id, hs })).catch((e) => { proefNiet([bronFout(e)], hs); });
+}
+function proefVroegDoen() {
+  const rij = proefVroeg || [];
+  proefVroeg = null;
+  rij.forEach(proefHandelen);
+}
 function proefHandelen(hs) {
-  if (!proefBron) return;
+  if (!proefBron) { proefZonderBron(hs); return; }
   /* null: een ander venster was de baas; dan komt de wijziging zo, via proefVanBuiten. */
   if (proefBron.handelen(hs)) proefModel();
   tekenAlles();
@@ -11389,7 +11407,7 @@ async function proefHerstellen() {
   proefNet.herstelt = true;
   try {
     /* De laatste drie, nieuwste eerst: wie nog eens herstelt raakt de goede kopie niet kwijt. */
-    if (proefNet.compleet) await kvSet('proefVoor', [{ t: Date.now(), tekst: proefTekst() }].concat((await kvLees('proefVoor')) || []).slice(0, 3));
+    if (proefNet.compleet) await kvSet('proefVoor', await proefVoorErbij(Date.now()));
     proefVoorTekenen();
     if (!await proefBron.herstel()) throw new Error('niet overgenomen');
   } catch (e) {
@@ -12863,8 +12881,6 @@ function wanneerTreden(d, vandaag) {
   const r0 = periodeSoort(d) === 'maand' ? [t.lang, t.kort, c.kort, g.kort] : [t.lang, c.lang, g.lang].concat(t.kort !== t.lang ? [t.kort, c.kort, g.kort] : []);
   /* Een dag: met het aantal dagen ervoor, zoals in de regel ("+3 · di 15 dec"); te smal: zonder. */
   const hoe = periodeSoort(d) === 'dag' ? dagHoe(d, vandaag) : '', r = hoe ? r0.map((x) => hoe + ' · ' + x).concat(r0) : periodeSoort(d) === 'dag' ? r0.map((x) => woordPunt(d, x)) : r0;
-  /* Vandaag, morgen en gisteren: te smal, dan eerst zonder de weekdag ("vandaag · 30 dec"). */
-  if (PROEF && !hoe && / · [a-z]{2} \d/.test(r[0])) r.splice(1, 0, r[0].replace(/ · [a-z]{2} /, ' · '));
   return r.filter((x, i) => r.indexOf(x) === i);
 }
 /* Een week in het datumveld: zoals in de regel van een actie (weekRegel: "7–13 dec", "+1 · 14–20 dec"), met het
@@ -19171,11 +19187,19 @@ function naamFout(naam, oud, bestaat, wat) {
   if (naam !== oud && bestaat) return ['Er is al ' + wat + ' ', { vet: naam }, '.'];
   return '';
 }
+/* Iets kon niet bewaard worden: zeggen, met de tekst om te kopiëren. */
+function nietVerwerktMelden(wat, tekst) {
+  melding(M.nietVerwerkt, wat, (tekst ? [{ tekst: 'Kopiëren', actie: () => naarKlembord(tekst, 'Tekst') }] : [])
+    .concat([{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(M.nietVerwerkt) }]), 'fout');
+}
+const TE_LANG = 'Te lang om te bewaren.';
+function teLangMelden(tekst) { nietVerwerktMelden('Een tekst is te lang en is niet bewaard.', tekst); }
 /* De link uit een invoervak: '' (leeg), het veilige adres, of null (geweigerd). */
 const LINK_FOUT = ['Alleen links met ', { vet: 'https://' }, ' zijn toegestaan.'];
 /* De melding bij een link die linkVanInvoer weigert: te lange zoekwoorden, of een adres zonder https. */
 function linkFout(ruw) {
   const t = String(ruw || '').replace(/\s+/g, ' ').trim();
+  if (/^https:/i.test(t) && linkVanInvoer(t.slice(0, 200)) !== null) return TE_LANG;
   return !/^[a-z][a-z0-9+.-]*:/i.test(t) && t.length > 200 ? 'Zoekwoorden hooguit 200 tekens.' : LINK_FOUT;
 }
 /* "Wijzigingen opslaan?" voor de editor (het kruisje van de vraag = verder bewerken): Weggooien sluit,
@@ -19217,7 +19241,7 @@ function tekenUitgesteld() {
 function tekenSoort() {
   const notitie = bewerkStand.soort === 'notitie';
   $('actieKop').textContent = notitie ? 'Notitie' : 'Actie';
-  $('wanneerVeld').hidden = notitie || PROEF;
+  $('wanneerVeld').hidden = notitie;
   if (notitie) { $('herhaalVeld').hidden = true; $('datumVeld').hidden = true; tekenUitgesteld(); } else tekenWanneer();
   if (PROEF) { bewerkKopTekenen(); return; }
   const k = $('actieOmzetten');
@@ -19406,7 +19430,7 @@ function actieOmzetten() {
   if (PROEF && bewerkStand.soort === 'notitie') bewerkStand.uitgesteld = ''; // een notitie stel je niet uit
   tekenSoort();
   /* Een actie geworden: Wanneer verschijnt onderaan; in beeld. */
-  if (bewerkStand.soort === 'actie') inBeeld($(PROEF ? 'datumVeld' : 'wanneerVeld'));
+  if (bewerkStand.soort === 'actie') inBeeld($('wanneerVeld'));
 }
 /* Wat na een keuze onder in beeld verschijnt: tot de onderkant ervan scrollen (eerst tekenen, dan dit). Is het hoger
    dan het scherm, dan de bovenkant. */
@@ -19644,9 +19668,9 @@ function periodeBlader(bl, datum, zet, vandaag, nuId) {
 }
 const WANNEER_SOORTEN = [['dag', 'Dag'], ['week', 'Week'], ['maand', 'Maand'], ['kwartaal', 'Kw.'], ['jaar', 'Jaar']];
 function herhaalInBeeld() { const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-/* Een andere soort periode ('' is geen datum); nu: opnieuw beginnen bij nu. */
-function wanneerSoortKies(s, nu) {
-  bewerkStand.datum = s ? naarSoort(nu ? '' : bewerkStand.datum, s, datumTekst(new Date())) : '';
+/* Een andere soort periode ('' is geen datum). */
+function wanneerSoortKies(s) {
+  bewerkStand.datum = s ? naarSoort(bewerkStand.datum, s, datumTekst(new Date())) : '';
   /* Kan de herhaling niet meer bij de nieuwe periode: die van de nieuwe periode; zonder periode geen herhaling. */
   if (bewerkStand.herhaal && (!s || HERHAAL_BIJ[s].indexOf(bewerkStand.herhaal) === -1)) bewerkStand.herhaal = s ? herhaalBij(s) : '';
   tekenWanneer();
@@ -19656,21 +19680,20 @@ function tekenWanneer() {
   const vandaag = datumTekst(new Date()), soort = periodeSoort(bewerkStand.datum);
   tekenUitgesteld(); // rood als hij pas na de (nieuwe) eigen datum terugkomt
   /* Nog een tik op de gekozen periode: geen datum (geen knop n.v.t. meer). */
-  if (!PROEF) segment($('wanneerSoort'), WANNEER_SOORTEN, soort, (s) => wanneerSoortKies(s === soort ? '' : s));
+  segment($('wanneerSoort'), WANNEER_SOORTEN, soort, (s) => wanneerSoortKies(s === soort ? '' : s));
   periodeBlader($('wanneerBlader'), bewerkStand.datum, (d) => { bewerkStand.datum = d; tekenWanneer(); }, vandaag, 'wanneerNu');
-  if (PROEF) datumRegel(soort);
   /* De laatste knop: Herhalen (aan/uit), helemaal rechts zoals Herhaal bij de filters; zonder datum
      grijs en niet te kiezen. */
   { const hk = document.createElement('button');
-    hk.type = 'button'; hk.id = 'herhaalAan'; hk.className = (PROEF ? '' : 'segic ') + 'herhaalaan';
+    hk.type = 'button'; hk.id = 'herhaalAan'; hk.className = 'segic herhaalaan';
     hk.setAttribute('role', 'switch'); hk.setAttribute('aria-checked', String(!!bewerkStand.herhaal)); hk.setAttribute('aria-label', 'Herhalen');
-    hk.innerHTML = icoon('HERHAAL_AAN_IC', { maat: PROEF ? 22 : 20 }) + (PROEF ? '' : '<span>Herh.</span>');
+    hk.innerHTML = icoon('HERHAAL_AAN_IC', { maat: 20 }) + '<span>Herh.</span>';
     hk.disabled = !soort;
     hk.addEventListener('click', () => { bewerkStand.herhaal = bewerkStand.herhaal ? '' : herhaalBij(soort); tekenWanneer(); if (bewerkStand.herhaal) herhaalInBeeld(); });
-    if (!PROEF || soort) $(PROEF ? 'wanneerBlader' : 'wanneerSoort').appendChild(hk); }
+    $('wanneerSoort').appendChild(hk); }
   /* Herhalen aan/uit: aan kiest meteen de herhaling die bij de periode past; de knoppen alleen als hij aan
      staat, alle vijf, wat bij deze periode niet kan grijs. */
-  $('datumVeld').hidden = !soort && !PROEF;
+  $('datumVeld').hidden = !soort;
   $('herhaalVeld').hidden = !soort || !bewerkStand.herhaal;
   if (soort && bewerkStand.herhaal) segment($('herhaalSoort'), ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h === 'halfjaar' ? '½ jr' : h[0].toUpperCase() + h.slice(1), HERHAAL_BIJ[soort].indexOf(h) === -1]), bewerkStand.herhaal, (h) => {
     bewerkStand.herhaal = h; tekenWanneer(); herhaalInBeeld(); // eerst tekenen, dan in beeld
@@ -19753,7 +19776,8 @@ function bewerkZets(o, naam, link, doel, inboxWil) {
     const al = Array.from(ml.lijsten.values()).find((x) => normNaam(x.naam) === normNaam(nl.naam));
     if (al) lijst = al.id; else voor.push({ actie: 'nieuw', soort: 'lijst', id: nl.id, velden: { naam: nl.naam } });
   }
-  const velden = { notitie: schoonNotitie(bewerkStand.notitie), link, lijst, datum: notitie ? '' : bewerkStand.datum, herhaal: !notitie && bewerkStand.datum ? bewerkStand.herhaal : '', herhaalNa: herhaalNaVeld(), uitgesteld: o.open ? bewerkStand.uitgesteld : o.uitgesteld || '' };
+  const tekst = schoonNotitie(bewerkStand.notitie);
+  const velden = { notitie: teLang('notitie', tekst) ? v.notitie || '' : tekst, link, lijst, datum: notitie ? '' : bewerkStand.datum, herhaal: !notitie && bewerkStand.datum ? bewerkStand.herhaal : '', herhaalNa: herhaalNaVeld(), uitgesteld: o.open ? bewerkStand.uitgesteld : o.uitgesteld || '' };
   /* Zelf een andere datum gekozen (of een notitie geworden): de onthouden dag van de maand vervalt. */
   if (velden.datum !== (v.datum || '')) velden.maanddag = '';
   for (const k of Object.keys(velden)) if (velden[k] !== (v[k] || '')) h.push({ actie: 'zet', soort: 'item', id: o.id, veld: k, oud: v[k] || '', nieuw: velden[k] });
@@ -19887,8 +19911,10 @@ function actieDicht() {
    Tests: DOM 5zH2 (sync). */
 const BEWAAR_NA_MS = 800, BEWAAR_UITERLIJK_MS = 3000;
 /* De tekstvelden: de naam, hoe hij in het veld staat, en hoe wat er getypt is bewaard wordt (null: kan niet). */
-const BEWERK_TEKST = [['naam', (x) => x, (x) => { const n = schoonTekst(x); return n && n[0] !== '#' ? n : null; }],
-  ['notitie', (x) => x, (x) => schoonNotitie(x)], ['link', linkTekst, linkVanInvoer]];
+const BEWERK_TEKST = [['naam', (x) => x, (x) => { const n = schoonTekst(x); return n && n[0] !== '#' && !teLang('naam', n) ? n : null; }],
+  ['notitie', (x) => x, (x) => { const n = schoonNotitie(x); return teLang('notitie', n) ? null : n; }], ['link', linkTekst, linkVanInvoer]];
+/* Neemt de nieuwe sync deze tekst niet aan? (Een naam tot 1.000 tekens, een notitie tot 100 kB.) */
+function teLang(veld, tekst) { return PROEF && !Synckern.waardeGeldig(veld, tekst); }
 function bewaarBegin() {
   const o = bewerkStand.oud;
   Object.assign(bewerkStand, { basis: { naam: o.naam, notitie: o.notitie, link: o.link }, eigen: new Map(), gedraaid: null, straks: null, sinds: 0,
@@ -19899,6 +19925,13 @@ function bewaarRust(aan) { if (PROEF && proefBron) proefBron.rustig(aan); }
 /* Na een nieuwe stand: wat er nu staat is de nieuwe basis, behalve van een tekst waar je zelf nog aan bezig bent. */
 function bewerkBasis() {
   for (const [veld, , schoon] of BEWERK_TEKST) if (schoon(bewerkStand[veld]) === bewerkStand.oud[veld]) bewerkStand.basis[veld] = bewerkStand.oud[veld];
+}
+/* Bij het sluiten staat er nog een te lange tekst in het scherm: teruggeven, want bewaard is hij niet. */
+function teLangOver() {
+  const st = bewerkStand;
+  if (!PROEF || !st.id || !st.oud || !itemVan(st.oud)) return;
+  const over = [['naam', schoonTekst(st.naam)], ['notitie', schoonNotitie(st.notitie)]].filter(([veld, t]) => teLang(veld, t)).map(([, t]) => t);
+  if (over.length) teLangMelden(over.join('\n'));
 }
 function bewaarStraks(ms) {
   if (!PROEF || !bewerkStand.id) return;
@@ -19924,7 +19957,8 @@ function bewaarNu() {
   if (!PROEF || !st.id || st.bezig || !o || !itemVan(o)) return;
   const kan = {}, kapot = {};
   for (const [veld, , schoon] of BEWERK_TEKST) { const w = schoon(st[veld]); kapot[veld] = w === null; kan[veld] = w === null ? o[veld] : w; }
-  veldFout('actieNaam', kapot.naam && schoonTekst(st.naam) ? naamFout(schoonTekst(st.naam), '', false, '') : '');
+  veldFout('actieNaam', kapot.naam && schoonTekst(st.naam) ? naamFout(schoonTekst(st.naam), '', false, '') || TE_LANG : '');
+  veldFout('actieNotitie', kapot.notitie ? TE_LANG : '');
   veldFout('actieLink', kapot.link ? linkFout(st.link) : '');
   const doel = modelVan(st.map || '') ? st.map || '' : o.b || '', verhuist = doel !== (o.b || '');
   const { h, voor, lijst } = bewerkZets(o, kan.naam, kan.link, doel, null);
@@ -19978,7 +20012,7 @@ function bewerkTerug() {
   for (const [veld, vorm] of BEWERK_TEKST) st[veld] = vorm(o[veld]);
   Object.assign(st, { datum: o.datum, herhaal: o.herhaal, soort: soortVan(o), lijst: o.lijst || '',
     uitgesteld: o.open ? o.uitgesteld || '' : '', nieuweLijst: null });
-  veldFout('actieNaam', ''); veldFout('actieLink', '');
+  veldFout('actieNaam', ''); veldFout('actieNotitie', ''); veldFout('actieLink', '');
   const doel = naar.has('map') && modelVan(naar.get('map')) ? naar.get('map') : o.b || '';
   if (doel !== (o.b || '')) { st.map = doel; st.lijst = naar.get('lijst') || ''; }
   uitvoeren(h, [], doel, naar.get('lijst') || '');
@@ -19998,7 +20032,7 @@ function terugTekenen() {
   k.dataset.stand = String(opnieuw);
   k.innerHTML = icoon(opnieuw ? 'REDO' : 'UNDO', { kleur: ACCENT }); k.setAttribute('aria-label', opnieuw ? 'Opnieuw' : 'Ongedaan maken');
 }
-function bewaarEinde() { bewaarNu(); versiesOpruimen(); clearTimeout(bewerkStand.straks); bewaarRust(false); }
+function bewaarEinde() { bewaarNu(); teLangOver(); versiesOpruimen(); clearTimeout(bewerkStand.straks); bewaarRust(false); }
 /* De knoppen die het scherm sluiten: afvinken (volg: en volgen) zoals het rondje in de lijst, en de inbox. */
 function bewerkAf(volg) {
   bewaarNu();
@@ -20030,9 +20064,9 @@ function bewerkMerk(veld, waarde) {
 /* == einde Vanzelf bewaren == */
 /* == blok Bewerkkop ==
    Doet: in de proef de kop van het bewerkscherm (terug, ongedaan maken, pin, volgen, gedaan en het menu; bij een notitie naar het Archief in
-   plaats van volgen en gedaan) en de datum op één regel. Volgen, gedaan, inbox en weggooien gaan terug naar de lijst, de rest laat het
+   plaats van volgen en gedaan). Volgen, gedaan, inbox en weggooien gaan terug naar de lijst, de rest laat het
    scherm staan.
-   Geeft: bewerkKop, bewerkKopBij, bewerkKopTekenen, datumRegel.
+   Geeft: bewerkKop, bewerkKopBij, bewerkKopTekenen.
    Tests: DOM 5zH7 (sync). */
 function bewerkKop() {
   const knop = (id, naam, ic) => '<button class="icoonknop" id="' + id + '" type="button" aria-label="' + naam + '">' + ic + '</button>';
@@ -20072,25 +20106,6 @@ function bewerkMenu() {
   uit.push([om, notitie ? 'Maak actie' : 'Maak notitie', () => { actieOmzetten(); bewaarStraks(0); }, 'omzetten']);
   uit.push('-', [MENU_IC.weg(), 'Weggooien', actieVerwijderen, 'weg']);
   return uit;
-}
-/* De datumregel: links de soort (dag tot jaar) met een menu; dezelfde soort nog eens is terug naar nu. */
-function datumRegel(soort) {
-  const bl = $('wanneerBlader'), k = document.createElement('button'), oud = bl.querySelector('.naarnu');
-  const open = () => { const p = bl.getBoundingClientRect(); rijMenuOpen(k, p.left, p.bottom + 2, null, datumKeuzes(soort)); };
-  const naam = soort ? WANNEER_SOORTEN.find((x) => x[0] === soort)[1] : 'Dag';
-  const pad = soort === 'kwartaal' ? FILTER_PAD.kwartaal(ACCENT, +bewerkStand.datum.slice(6)) : SEG[naam].pad(ACCENT);
-  k.type = 'button'; k.id = 'wanneerMenu'; k.className = 'soortknop'; k.setAttribute('aria-haspopup', 'menu'); k.setAttribute('aria-label', 'Soort datum');
-  k.innerHTML = svgIcoon(pad, ACCENT, 22) + KLAPPIJL(true);
-  k.addEventListener('click', open);
-  if (oud) { oud.replaceWith(k); return; }
-  const leeg = document.createElement('button'); leeg.type = 'button'; leeg.className = 'geendatum'; leeg.textContent = 'Datum';
-  leeg.addEventListener('click', open);
-  bl.classList.add('blader'); bl.append(k, leeg);
-}
-function datumKeuzes(soort) {
-  const doe = (s, nu) => () => { wanneerSoortKies(s, nu); bewaarStraks(0); };
-  const uit = WANNEER_SOORTEN.map(([s, naam]) => [svgIcoon(SEG[naam].pad(ACCENT), ACCENT, 22), SEG[naam].lang, doe(s, s === soort), s, s === soort]);
-  return soort ? uit.concat(['-', [svgIcoon(FILTER_PAD.ooit(KLEUR.grijs), KLEUR.grijs, 22), 'Geen datum', doe(''), 'geen']]) : uit;
 }
 /* == einde Bewerkkop == */
 /* == blok Andere versie ==

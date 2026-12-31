@@ -21,6 +21,8 @@ opnieuw (die is in de eerdere reviews gelezen); beide zijn wel met nieuwe toeval
    dat niet, dan niet meegaan.
 4. **Op twee apparaten tegelijk een backup terugzetten.** De verliezer gooit de nieuwe map van de winnaar weg (proefTerugzetten na 'stond'). Voorstel: bij 'stond' niets weggooien, maar meegaan.
 
+De punten 1 tot en met 4 zijn hersteld (DOM 5zH8, bouwlog 18oa).
+
 ## Ontbreekt nog
 
 5. **Wat bij herstellen opzij gaat is nergens te zien** (een beschadigde wijziging, of een die niet aangenomen werd). Besloten was één lijst Niet gelukt. Alleen bij een beschadigde opslag. Kan na de overstap; tot dan

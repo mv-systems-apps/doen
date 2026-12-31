@@ -4472,3 +4472,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 - De grote controle (DOM 5zGW) laat de apparaten ook in hetzelfde item typen, met uitval, sluiten midden in het typen en het kiezen uit andere versies: elk bewaard woord staat daarna nog in de tekst of in een andere versie. Met APPARATEN=3 doen er drie mee. Tegenproef: zonder andere versies is hij meteen rood.
 - De bevindingen van de tweede volledige review staan in doen-ontwerp/review10-proef-20261231.md.
+
+## 18oa — de knoppenbalk van de datum terug, en vier fouten uit de review (31 dec)
+
+- In de proef staat de knoppenbalk met de periode en herhalen er weer, zoals in de gewone app; de datumregel met het menu (18ny) is weg.
+- Toevoegen of wijzigen terwijl de opslag nog niet open is, of al los omdat het venster zo herlaadt, ging verloren. Nu wacht het in het geheugen of op de tweede plek (DOM 5zH8).
+- Een te lange naam, notitie of link werd stil niet bewaard. Nu staat het onder het veld; bij het sluiten of toevoegen komt er een melding met de tekst om te kopiëren. Een te lange naam geeft geen item zonder naam meer.
+- Ging een apparaat mee met een teruggezette backup en mislukte de eigen backup, dan was weg wat nog niet verstuurd was. Nu blijft de leesbare tekst staan; lukt ook die niet, dan gaat het apparaat niet mee.
+- Zetten twee apparaten tegelijk een backup terug, dan gooide de verliezer de map van de winnaar weg. Nu blijft die staan en gaat de verliezer erin mee.
