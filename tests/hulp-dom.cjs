@@ -252,6 +252,9 @@ async function start(od, vooraf, gedeeld, adres) {
   }
   const x = await startEcht(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html?proef'); await slaap(150); return x;
 }
+/* De app begint nooit met de gegevens van de oude app. Voor de tests is dat wel de weg om een begin op OneDrive te zetten: hier komt die
+   functie erbij (oud-begin.js). od.puur: de app zoals hij is. */
+const htmlBegin = html.replace('nieuwId: nieuweId, vers: async () => null,', 'nieuwId: nieuweId, vers: proefBegin,').replace('let proefBron = null;\n', () => 'let proefBron = null;\n' + fs.readFileSync(path.join(__dirname, 'oud-begin.js'), 'utf8'));
 async function startEcht(od, vooraf, gedeeld, adres) {
   const fakeIdb = require('fake-indexeddb');
   const idb = gedeeld || new fakeIdb.IDBFactory();
@@ -272,8 +275,8 @@ async function startEcht(od, vooraf, gedeeld, adres) {
     };
     req.onerror = () => reject(req.error);
   });
-  const dom = new JSDOM(html, {
-    url: adres || 'https://mv-systems-apps.github.io/doen/doen.html',
+  const dom = new JSDOM(od && od.puur ? html : htmlBegin, {
+    url: adres || 'https://mv-systems-apps.github.io/doen/doen.html?oud',
     runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
       /* Korte timers en animatieframes van de app bijhouden (voor stil()): wat de app binnen 60 ms nog wil doen

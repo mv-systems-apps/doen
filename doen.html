@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-ocaQioig4WzJPQPqJ7XPrjawIafqpUx0UkaqjLuDO3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-MHSKNPWdU0zFg2HP1Fl/XuNh6+U/7QpZIiOPP5Fff3U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -928,7 +928,7 @@
      en een los vak krijgt een rand in het accent. */
   input:focus,input:focus-visible{outline:none}
   .stilfocus:focus-visible{outline:none !important;box-shadow:none !important}
-  /* De proef: wat daar niet werkt is er niet te zien, en Proef blijft altijd staan. */
+  /* De nieuwe app: wat daar niet werkt is er niet te zien. */
   .proef #syncPauzeVeld,.proef #syncPauzeMobielVeld,.proef #rijAppMap{display:none !important}
   .proef #wolk{flex-shrink:0}
   #wolk.oranje svg{color:var(--geel)}
@@ -1026,7 +1026,7 @@
         <div class="rij"><span class="label" id="meelopenLabel">Meelopen</span><button class="schakel" id="meelopen" type="button" role="switch" aria-labelledby="meelopenLabel"></button></div>
         <div class="rij" id="meelopenRegel" hidden><span class="label rijstatus" id="meelopenStatus"></span><button class="knop tweede" id="meelopenKopie" type="button">Kopiëren</button></div>
         <button class="rij knoprij" id="proefGegevens" type="button" hidden><span class="label">Gegevens kopiëren</span></button>
-        <button class="rij knoprij" id="proefWissel" type="button"><span class="label">Proef openen</span></button>
+        <button class="rij knoprij" id="proefWissel" type="button"><span class="label">Nieuwe app openen</span></button>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
@@ -1121,7 +1121,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296F-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135296F-002</div>
   </section>
 </main>
 
@@ -1235,8 +1235,8 @@ document.documentElement.classList.add('klaar');
    - Vertalen: de handelingen van de schermen in de vorm van de nieuwe sync (in de kern; de app gebruikt het nog niet).
    - Meelopen, het rekenwerk: vergelijken en gelijktrekken (in de kern; de app gebruikt het nog niet).
    - Zoeken: zoeken in beeld, in alle mappen, het blok Gedaan / Archief, geel markeren en het zoekmenu.
-   - Vanzelf bewaren: het bewerkscherm in de proef bewaart zelf, met Ongedaan maken (in de module Bewerkscherm).
-   - Bewerkkop: de kop van het bewerkscherm in de proef (in de module Bewerkscherm).
+   - Vanzelf bewaren: het bewerkscherm in de nieuwe app bewaart zelf, met Ongedaan maken (in de module Bewerkscherm).
+   - Bewerkkop: de kop van het bewerkscherm in de nieuwe app (in de module Bewerkscherm).
    - Andere versie: wat op twee apparaten tegelijk in dezelfde tekst getypt is laten zien en kiezen (in de module Bewerkscherm).
    - Prullenbak: wat weggegooid is lezen en terugzetten (in de module Lokale backup en terugzetten).
    Kerntests bewaken de modules (kop, einde, deze lijst, geen code erbuiten) en de blokken (kop, einde, deze lijst,
@@ -3192,7 +3192,7 @@ function backupCsvDeel(regels, mapNaam, model) {
 }
 /* Bestandsnaam met datum en tijd: doen_lokaal_JJJJMMDD_HHMM (.json en.csv horen bij elkaar; een andere naam dan de
    dagbackups op OneDrive, doen_backup_JJJJMMDD.json, zodat die nooit door elkaar lopen). */
-/* soort 'alles': de backup van de nieuwe sync; die telt bij het opruimen niet mee met die van de gewone app. */
+/* soort 'alles': de backup van de nieuwe sync; die telt bij het opruimen niet mee met die van de oude app. */
 function lokaalStam(d, soort = 'lokaal') {
   return 'doen_' + soort + '_' + datumTekst(d).replace(/-/g, '') + '_' + tweeCijfers(d.getHours()) + tweeCijfers(d.getMinutes());
 }
@@ -7302,9 +7302,9 @@ return Object.freeze({ vergelijk: meeVergelijk });
 /* == einde kern == */
 /* == module Opslag op het apparaat ==
    Doet: IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. */
-/* De proef (stap-d3-1.md in het ontwerp): met ?proef in het adres draait dit venster op de nieuwe sync, met een eigen opslag. De gewone
-   gegevens (opslag 'doen') zijn dan alleen te lezen, één keer, om mee te beginnen. */
-const PROEF = new URLSearchParams(location.search).has('proef');
+/* De app draait op de nieuwe sync, met een eigen opslag. Met ?oud in het adres opent de oude app nog, met zijn eigen gegevens (opslag
+   'doen'); dat is de weg terug tot de oude sync eruit gaat. PROEF is waar in de nieuwe: de namen zijn nog die van de proef. */
+const PROEF = !new URLSearchParams(location.search).has('oud');
 let __db = null;
 function db() {
   if (__db) return __db;
@@ -7320,14 +7320,14 @@ function db() {
   });
   return __db;
 }
-/* In de proef staat de aanmelding in de gewone opslag: vernieuwt de proef hem, dan moet de gewone app dat weten. Het enige wat de proef
-   daar schrijft. Is er geen gewone opslag, dan komt die er ook niet. */
+/* De aanmelding staat voor beide in de opslag van de oude app: vernieuwt de ene hem, dan weet de andere het. Op een apparaat zonder die
+   opslag wordt hij gemaakt; anders was er niet aan te melden. */
 const PROEF_GEDEELD = ['auth', 'pkce'];
 let __gewoneDb = null;
 function gewoneDb() {
   if (!__gewoneDb) __gewoneDb = new Promise((resolve) => {
-    const req = indexedDB.open('doen');
-    req.onupgradeneeded = () => req.transaction.abort();
+    const req = indexedDB.open('doen', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
     req.onsuccess = () => { const d = req.result; d.onversionchange = () => { d.close(); __gewoneDb = null; }; resolve(d); };
     req.onerror = (e) => { e.preventDefault(); __gewoneDb = null; resolve(null); };
   });
@@ -9002,8 +9002,8 @@ return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, v
    Toestand: per bron het venster, de lezer, de modellen, wat nog geschreven moet worden en wat op overnemen wacht.
    Tests: bron-tests.cjs (met fake-indexeddb: opnieuw openen, uitval van het schrijven, twee vensters) en bronnet-tests.cjs (twee
    apparaten op de nagebootste OneDrive). */
-/* omgeving: { schil, profiel, nu, tijdstip, nieuwId, zichtbaar, straks, vers, veranderd, meld, niet }. vers() geeft de gewone gegevens
-   { centraal, mappen }, of null als die er niet zijn; veranderd(mappen) zegt dat er van buiten iets anders werd; meld(wat, aantal) is
+/* omgeving: { schil, profiel, nu, tijdstip, nieuwId, zichtbaar, straks, vers, veranderd, meld, niet }. vers() geeft gegevens om mee te
+   beginnen in de vorm van de oude app { centraal, mappen }, of null: dan komt alles van OneDrive (zo doet de app het altijd); veranderd(mappen) zegt dat er van buiten iets anders werd; meld(wat, aantal) is
    die van schilVenster; niet(rij) noemt wat niet of anders overkwam, als { soort, veld, reden }. net (mag ontbreken): { haal, download,
    loop, wekker, online, mobiel, map, sync }; map() geeft de map op OneDrive als { map }, of { reden } als die nog niet te weten is;
    sync() zegt dat er iets veranderde aan hoe het met het synchroniseren staat. opzij (mag ontbreken): { lees, erbij, weg }, een tweede plek
@@ -9164,7 +9164,7 @@ function bronMaak(omgeving) {
     const b = beeld(), s = ST.toestelStaat(q.venster.staat().toestel);
     return !s.wachtend && !s.verzegeld && !Array.from(SK.momentopname(b.stand, b.laag)).length;
   };
-  /* De eerste keer: alles van de gewone gegevens als één handeling. Geeft '' als het op het toestel staat, 'begin' als er geen gegevens
+  /* De eerste keer: alles van de gegevens van de oude app als één handeling. Geeft '' als het op het toestel staat, 'begin' als er geen gegevens
      zijn, en 'ander' als een ander venster ertussen kwam (dat is dan zelf al begonnen). */
   async function begin() {
     const oud = await o.vers();
@@ -9174,7 +9174,7 @@ function bronMaak(omgeving) {
     zet(b, alles.handelingen);
     return (await q.venster.bewaard()) ? '' : 'ander';
   }
-  /* De gewone gegevens als records, voor het begin op OneDrive; zonder gewone gegevens geen: dan kan dit apparaat alleen meedoen. */
+  /* De gegevens van de oude app als records, voor het begin op OneDrive; zonder die gegevens geen: dan kan dit apparaat alleen meedoen. */
   async function eersteRecords() {
     const oud = await o.vers();
     return oud ? Overzet.overzet({ centraal: oud.centraal, mappen: oud.mappen, moment: o.nu() }).records : [];
@@ -9718,7 +9718,6 @@ function donkerKopie(nu = new Date()) {
 }
 let donkerKopieTekst = '';
 function donkerOnthouden() {
-  if (PROEF) return; // de gewone app houdt zijn eigen stand
   try { const t = JSON.stringify(donkerKopie()); if (t !== donkerKopieTekst) { localStorage.setItem(DONKER_KOPIE, t); donkerKopieTekst = t; } } catch (e) { /* dan flitst alleen de volgende start */ }
 }
 /* Toepassen, en een timer tot het volgende wisselmoment (hooguit 6 uur vooruit; bij terugkomen in de app opnieuw). */
@@ -9766,7 +9765,7 @@ function geenVerbinding(e) {
     : Object.assign(new Error('geen verbinding'), { geenVerbinding: true });
 }
 async function metGrens(url, init, grootte) {
-  /* In de proef gaat alleen zijn eigen verkeer (mee, zie meeHaal) en de aanmelding naar buiten; de gewone sync nooit. */
+  /* In de nieuwe app gaat alleen zijn eigen verkeer (mee, zie meeHaal) en de aanmelding naar buiten; de oude sync nooit. */
   if (PROEF && !(init && init.mee) && !url.startsWith(AUTH)) throw geenVerbinding(null);
   const ac = new AbortController();
   /* grootte: de verwachte grootte bij downloaden (bytes); bij uploaden de lengte van de inhoud: van tekst, en ook
@@ -9828,7 +9827,7 @@ async function aanmelden(e) {
 async function naarMicrosoft(stil) {
   const verifier = willekeurig(48);
   const state = willekeurig(16);
-  await kvSet('pkce', Object.assign({ verifier, state, t: Date.now(), stil: !!stil }, PROEF ? { proef: true } : null));
+  await kvSet('pkce', Object.assign({ verifier, state, t: Date.now(), stil: !!stil }, PROEF ? null : { oud: true }));
   const p = new URLSearchParams(Object.assign({
     client_id: CLIENT_ID,
     response_type: 'code',
@@ -9899,8 +9898,8 @@ async function terugVanMicrosoft() {
     await tokenAanvraag({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier });
     meldingWeg(M.aanmelden);
     await appMapNaamLezen();
-    /* Begonnen vanuit de proef: daar ook weer heen (Microsoft kent alleen het adres van de app zelf). */
-    if (pkce.proef) { proefNaar(location.pathname + '?proef'); return true; }
+    /* Begonnen in de oude app: daar ook weer heen (Microsoft kent alleen het adres van de app zelf). */
+    if (pkce.oud) { proefNaar(location.pathname + '?oud'); return true; }
   } catch (e) {
     melding(M.aanmelden, 'Aanmelden is niet gelukt (' + e.message + ').', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
   }
@@ -9941,7 +9940,7 @@ async function toegang() {
   try {
     return (await toegang.bezig).access;
   } catch (e) {
-    /* In de proef zegt het wolkje het, met de knop in Instellingen. */
+    /* In de nieuwe app zegt het wolkje het, met de knop in Instellingen. */
     if (e.opnieuwAanmelden && !PROEF) {
       melding(M.aanmelden, 'De aanmelding bij Microsoft is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
     }
@@ -9995,15 +9994,14 @@ async function microsoftBereikbaar() {
   catch (e) { return false; } finally { clearTimeout(klok); }
 }
 async function aanmeldingOpTijd() {
-  if (PROEF) return; // niet weg uit de proef; de gewone app vernieuwt hem op tijd
   const auth = await kvGet('auth');
   if (!auth || !auth.aangemeldOp || !navigator.onLine) return;
   if (stilMag && Date.now() - auth.aangemeldOp > 20 * 3600 * 1000 && Date.now() - ((await kvGet('stilMislukt')) || 0) > 12 * 3600 * 1000
-    && Date.now() - ((await kvGet('stilGeprobeerd')) || 0) > 30 * 60 * 1000 && !(bewerkStand.id || $('keuze'))) {
+    && Date.now() - ((await kvGet('stilGeprobeerd')) || 0) > 30 * 60 * 1000 && !(bewerkStand.id || $('keuze') || $('doenTekst').value.trim())) {
     stilMag = false;
     /* Alleen als Microsoft echt bereikbaar is (wifi met inlogpagina, 4G zonder verbinding: dan niet weg uit
        de app), en hooguit eens per half uur (komt de omleiding nooit terug, dan niet bij elke start opnieuw). */
-    if (await microsoftBereikbaar()) { await kvSet('stilGeprobeerd', Date.now()); await naarMicrosoft(true); return; }
+    if (await microsoftBereikbaar()) { await kvSet('stilGeprobeerd', Date.now()); if (proefBron) await proefBron.bewaard(); await naarMicrosoft(true); return; }
   }
   stilMag = false;
   const over = AANMELD_GRENS - (Date.now() - auth.aangemeldOp);
@@ -10077,7 +10075,7 @@ async function toonStatus() {
 let statusGetekend = false;
 
 $('btnAanmelden').addEventListener('click', aanmelden);
-$('btnAfmelden').addEventListener('click', afmelden);
+if (!PROEF) $('btnAfmelden').addEventListener('click', afmelden); // anders proefAfmelden
 $('appBrowser').textContent = browserNaam(navigator.userAgent) +
   (matchMedia('(display-mode: standalone)').matches ? ' · geïnstalleerd' : ' · in de browser');
 /* == einde module Aanmelden en netwerk == */
@@ -10873,20 +10871,20 @@ async function gegevensLaden() {
 /* == einde module Stand en model == */
 
 /* == module Proef ==
-   Doet: de schermen op de nieuwe sync laten draaien (stap-d3-1.md in het ontwerp), alleen met ?proef in het adres: beginnen met een kopie
-   van de gewone gegevens en keuzes, de modellen van de bron doorgeven, en handelingen naar de bron. De gewone sync staat dan stil:
-   geen ronde, geen wachtrij. De proef heeft een eigen map op OneDrive, voor alle apparaten samen; de aanmelding is die van de gewone app.
+   Doet: de schermen op de nieuwe sync laten draaien (stap-d3-1.md en overstap.md in het ontwerp): de modellen van de bron doorgeven, en
+   handelingen naar de bron. De oude sync staat stil: geen ronde, geen wachtrij. De gegevens komen van OneDrive, uit een eigen map voor
+   alle apparaten samen, en nooit uit de oude app: die zijn verouderd. Alleen de keuzes van het apparaat gaan één keer mee.
    proefStand is de enige ingang voor wat het wolkje en Instellingen tonen (stap-d3-2.md).
    Geeft: proefOpenen, proefModel, proefHandelen, proefKopie, proefStatus, proefTekenen, proefVerbinding, proefKnop, proefOphalen, proefWachtMap,
      proefNaar.
-   Toestand: proefBron, proefNet.
-   Tests: DOM 5zGQ tot en met 5zGX; bron-tests.cjs voor de bron zelf. */
+   Toestand: proefBron, proefNet, proefVroeg.
+   Tests: DOM 5zGQ tot en met 5zH9; bron-tests.cjs voor de bron zelf. */
 const PROEF_OPSLAG = 'doen-proefapp-sync';
 const PROEF_NAAM = 'proefnr', PROEF_WORTEL = '/me/drive/special/approot:/v2'; // op OneDrive
 /* Opslag van de losse testpagina's van de sync en van de eerste versie van de proef: weg ermee. */
 const PROEF_OUD = ['doen-proef', 'doen-proef2', 'doen-proef2-kopie', 'doen-proef-sync'];
 let proefBron = null;
-/* Alles uit de gewone opslag, in één keer gelezen: sleutel naar waarde, of null als er geen gewone opslag is. Schrijft nooit. */
+/* Alles uit de opslag van de oude app, in één keer gelezen: sleutel naar waarde, of null als er geen oude app is. Schrijft nooit. */
 function proefGewoneOpslag() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('doen');
@@ -10899,9 +10897,9 @@ function proefGewoneOpslag() {
     };
   });
 }
-/* Keuzes die in de proef niets te zoeken hebben. */
+/* Keuzes van de oude app die hier niets te zoeken hebben. */
 const PROEF_NIET = ['meelopen', 'lokaal', 'backupTal'];
-/* De keuzes van dit apparaat, één keer: bij de eerste keer openen van de proef. */
+/* De keuzes van dit apparaat uit de oude app, één keer: bij de eerste keer openen. */
 async function proefKeuzes() {
   if (await kvLees('proefKeuzes')) return;
   const alle = await proefGewoneOpslag();
@@ -10909,42 +10907,7 @@ async function proefKeuzes() {
   for (const k of Object.keys(KEUZES)) if (PROEF_NIET.indexOf(k) === -1 && alle.has(k)) await kvSet(k, alle.get(k));
   await kvSet('proefKeuzes', true);
 }
-/* De gewone gegevens zoals de app ze toont: de kopieën met de wachtende wijzigingen erin. Een map die nooit op dit apparaat kwam, wordt
-   nu gehaald; lukt dat niet, dan een fout: het begin wacht dan en probeert het later nog eens. */
-async function proefBegin() {
-  const alle = await proefGewoneOpslag(), kopie = alle && alle.get('kopie');
-  if (!kopie) return null;
-  let rij = metKenmerk(alle.get('wachtrij') || []), lijst = null;
-  const doe = (model, b) => {
-    const { alias } = pasAllesToe(model, rij.filter((h) => doelVan(h) === b));
-    if (alias.size) rij = rij.map((h) => vervangIds(h, alias));
-    return model;
-  };
-  const haal = async (b) => {
-    const nietTeHalen = (reden) => Object.assign(new Error('een map komt niet'), { reden }), weg = (e) => { throw e && e.meeNet ? nietTeHalen('netwerk') : e; };
-    lijst = lijst || await meeLijst().catch(weg);
-    if (!lijst) throw nietTeHalen('storing');
-    if (!lijst.has(bestandsnaam(b))) return ''; // een nieuwe map krijgt pas een bestand als er iets in komt
-    const tekst = await meeBestand(lijst, b).catch(weg);
-    if (tekst === null) throw nietTeHalen('storing');
-    return tekst;
-  };
-  /* De kopie van dit apparaat; is die er niet of niet te lezen, dan het bestand van OneDrive. Alleen een map zonder bestand is leeg (null). Is
-     ook het bestand niet te lezen, dan niet beginnen: anders was die map straks op elk apparaat leeg. */
-  const lees = async (b, k) => {
-    const goed = (g) => (g.ok && (!b || g.model.map) ? g.model : null), hier = k && goed(leesBestand(k.tekst));
-    if (hier) return hier;
-    const tekst = await haal(b), daar = tekst && goed(leesBestand(tekst));
-    if (tekst && !daar) throw Object.assign(new Error('een bestand is niet te lezen'), { reden: 'onleesbaar' });
-    return daar || null;
-  };
-  const hoofd = await lees('', kopie), mappen = new Map();
-  if (!hoofd) return null;
-  const centraal = doe(hoofd, '');
-  for (const [b, c] of centraal.mappen) mappen.set(b, doe(await lees(b, alle.get('kopie_' + b)) || Object.assign(leegModel(), { map: { id: b, naam: c.naam } }), b));
-  return { centraal, mappen };
-}
-/* Wat gedaan wordt terwijl de opslag van de proef niet te lezen is, staat zolang in die van de keuzes. f: de nieuwe rij uit de oude, in
+/* Wat gedaan wordt terwijl de opslag van de nieuwe sync niet te lezen is, staat zolang in die van de keuzes. f: de nieuwe rij uit de oude, in
    één opdracht; zonder f alleen lezen. */
 async function proefOpzij(f) {
   if (!f) return (await kvLees('proefWacht')) || [];
@@ -10952,10 +10915,10 @@ async function proefOpzij(f) {
   q.onsuccess = () => { const rij = f(q.result || []); if (rij.length) st.put(rij, 'proefWacht'); else st.delete('proefWacht'); };
   return new Promise((ja, nee) => { tx.oncomplete = () => ja(); tx.onerror = tx.onabort = () => nee(tx.error); });
 }
-const PROEF_REDEN = { staat: 'De proefkopie is niet te lezen.', opslag: 'De opslag van de proef ging niet open.' };
+const PROEF_REDEN = { staat: 'De gegevens op dit apparaat zijn niet te lezen.', opslag: 'De opslag van de app ging niet open.' };
 /* Wat niet of anders overkwam staat in het logboek. Ging een hele handeling verloren (hs), dan ook een melding, met wat er getypt was. */
 function proefNiet(rij, hs) {
-  logboek(rij.map((x) => 'Proef: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
+  logboek(rij.map((x) => 'Sync: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
   const lang = rij.map((x) => x.tekst).filter(Boolean).join('\n');
   if (lang) teLangMelden(lang);
   if (!hs) return;
@@ -10965,7 +10928,7 @@ function proefNiet(rij, hs) {
 async function proefOpenen() {
   document.documentElement.classList.add('proef');
   for (const id of ['archiefBewaren', 'gedaanBewaren', 'appToken']) $(id).closest('.rij').hidden = true;
-  $('meelopen').closest('.rij').hidden = true; $('btnAfmelden').parentNode.hidden = true;
+  $('meelopen').closest('.rij').hidden = true; $('proefWissel').hidden = true;
   $('naarPrullenbak').hidden = false; $('actieOpslaan').hidden = true;
   /* Gedaan heet hier Archief; de vaste teksten van de pagina. */
   for (const e of document.querySelectorAll('[data-archief]')) {
@@ -10973,11 +10936,10 @@ async function proefOpenen() {
     else e.textContent = e.textContent.replace('Gedaan', GEDAAN.titel);
   }
   proefVoorTekenen();
-  $('proefWissel').firstElementChild.textContent = 'Proef sluiten';
   for (const naam of PROEF_OUD) indexedDB.deleteDatabase(naam);
   await proefVers();
   await proefKeuzes();
-  const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: proefBegin,
+  const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: async () => null,
     zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: proefVanBuiten, meld: proefMeld,
     niet: proefNiet, opzij: { lees: () => proefOpzij(), erbij: (x) => proefOpzij((rij) => rij.concat(x)), weg: (ids) => proefOpzij((rij) => rij.filter((x) => ids.indexOf(x.id) === -1)) },
     net: { haal: proefHaal, download: proefDownload,
@@ -10988,9 +10950,10 @@ async function proefOpenen() {
   const reden = await bron.open();
   proefBron = reden ? null : bron;
   if (reden) melding(M.start, PROEF_REDEN[reden], reden === 'opslag' ? [{ tekst: 'Opnieuw proberen', actie: proefHerladen }] : []);
+  gekoppeld = proefGekoppeld();
   bouwModel(); proefVroegDoen(); tekenLijsten();
 }
-/* Een ander venster wijzigde iets. De gekozen map kan daar verwijderd zijn: dan Zonder map, met dezelfde melding als in de gewone app. */
+/* Een ander venster wijzigde iets. De gekozen map kan daar verwijderd zijn: dan Zonder map, met dezelfde melding als in de oude app. */
 function proefVanBuiten() {
   const was = gekozen && centraalModel.mappen.get(gekozen);
   proefModel();
@@ -11002,7 +10965,7 @@ function proefVanBuiten() {
   }
   tekenAlles();
 }
-/* Niet bewaard: dezelfde melding als in de gewone app; de bron probeert het zelf opnieuw. */
+/* Niet bewaard: dezelfde melding als in de oude app; de bron probeert het zelf opnieuw. */
 function proefMeld(wat) {
   if (wat === 'nietBewaard') melding(M.opslag, 'Opslaan niet gelukt', []);
   if (wat === 'bewaard') meldingWeg(M.opslag);
@@ -11012,9 +10975,9 @@ function proefMeld(wat) {
 async function proefNaarVoren() { if (proefBron && !document.hidden) { await proefBron.naarVoren(); proefNagaan(PROEF_TERUG_MS); } }
 if (PROEF) for (const wat of ['focus', 'pointerdown', 'keydown']) window.addEventListener(wat, () => { if (proefBron && !proefBron.staat().baas) proefNaarVoren(); }, { capture: true, passive: true });
 function proefHerladen() { location.reload(); }
-/* Naar de proef en terug: de app opent opnieuw, dus nooit twee soorten gegevens in één venster. Sluiten en openen geeft ook de gewone app. */
+/* Van de oude app naar de nieuwe: de app opent opnieuw, dus nooit twee soorten gegevens in één venster. */
 function proefNaar(adres) { location.replace(adres); }
-$('proefWissel').addEventListener('click', () => proefNaar(location.pathname + (PROEF ? '' : '?proef')));
+$('proefWissel').addEventListener('click', () => proefNaar(location.pathname));
 /* Een backup terugzetten geldt voor alle apparaten. Elke stand heeft een eigen genummerde map op OneDrive; terugzetten is het volgende
    nummer, met de records uit de backup. Eerst staat die map er helemaal, pas dan verandert er hier iets: lukt het niet, dan blijft alles
    zoals het was. Een apparaat dat nog bij een lager nummer is schrijft nooit in de nieuwe; het merkt het hogere nummer, bewaart wat het
@@ -11033,7 +10996,7 @@ const PROEF_HOUDEN = ['proefKeuzes', 'proefVoor', 'proefBak', 'proefWacht', 'lok
    gaat het overstappen niet door. */
 async function proefKopieMaken() {
   const t = Date.now();
-  try { return ['proefTerug', { t, tekst: await bronBackup(proefBron.records(), new Date(t).toISOString()) }]; } catch (e) { logboek(['Proef: ' + bronFout(e).reden]); }
+  try { return ['proefTerug', { t, tekst: await bronBackup(proefBron.records(), new Date(t).toISOString()) }]; } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
   return ['proefVoor', await proefVoorErbij(t)];
 }
 const proefVoorErbij = async (t) => [{ t, tekst: proefTekst() }].concat((await kvLees('proefVoor')) || []).slice(0, 3);
@@ -11066,7 +11029,7 @@ async function proefTerugzetten(records) {
   await proefLeeg(nr, nrs);
   return '';
 }
-const PROEF_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de proef.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
+const PROEF_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de nieuwe app.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
   beschadigd: 'Deze backup is beschadigd.', stond: 'Op een ander apparaat is net ook een backup teruggezet. Die geldt nu.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
 /* Een backup (de tekst): eerst van wanneer hij is en wat erin zit, dan bevestigen. */
 async function proefTerugVragen(tekst) {
@@ -11080,7 +11043,7 @@ async function proefTerugVragen(tekst) {
       proefNet.terug = true;
       melding(M.terug, 'Backup terugzetten…', []);
       let reden = 'fout';
-      try { reden = await proefTerugzetten(u.records); } catch (e) { logboek(['Proef: ' + bronFout(e).reden]); }
+      try { reden = await proefTerugzetten(u.records); } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
       proefNet.terug = false;
       if (reden) niet(reden); else meldingWeg(M.terug);
     } });
@@ -11158,7 +11121,7 @@ async function proefBackups() {
   } });
 }
 if (PROEF) $('naarBackups').addEventListener('click', proefBackups);
-/* Bij het openen: moest de proef leeg, dan nu. Eén venster tegelijk, anders haalt het ene weg wat het andere net begon. */
+/* Bij het openen: moest de opslag leeg, dan nu. Eén venster tegelijk, anders haalt het ene weg wat het andere net begon. */
 async function proefVers() {
   const doe = async () => {
     const p = await kvLees('proefMap');
@@ -11177,13 +11140,57 @@ if (PROEF && vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
   proefLos();
   setTimeout(proefHerladen, PROEF_LOS_MS);
 });
-/* In de gewone app is er afgemeld: dan is ook de opslag van de proef weg. Hier niets meer laten staan of bewaren; terug naar de gewone app. */
+/* -- afmelden -- */
+/* In een ander venster is er afgemeld: hier niets meer laten staan of bewaren, en opnieuw openen. */
 function proefWeg() {
   proefLos();
   centraalModel = leegModel(); modellen.clear();
   proefNaar(location.pathname);
 }
-if (PROEF && typeof BroadcastChannel === 'function') new BroadcastChannel('doen-vensters').onmessage = (e) => { if (e.data && e.data.type === 'afgemeld') proefWeg(); };
+const PROEF_AF_MS = 5000; // zo lang mag het versturen bij het afmelden duren voor er iets gevraagd wordt
+const proefOudKanaal = PROEF && typeof BroadcastChannel === 'function' ? new BroadcastChannel('doen-vensters') : null;
+if (proefOudKanaal) proefOudKanaal.onmessage = (e) => { if (e.data && e.data.type === 'afgemeld') proefWeg(); };
+/* Hoeveel er alleen nog op dit apparaat staat, ook wat nog op overnemen van een ander venster wacht. */
+async function proefNietVerstuurd() {
+  if (!proefBron) return (await proefOpzij()).length;
+  const s = proefBron.staat();
+  return proefBron.sync().wacht + (s.klaar ? s.wacht : 0);
+}
+const PROEF_AF_NIET = 'Afmelden lukte niet. Probeer het opnieuw.';
+/* Eerst nog versturen wat er wacht. Lukt dat niet meteen, dan vragen: wachten, of toch afmelden en het kwijt zijn. */
+async function proefAfmelden(e) {
+  const herstel = bezigKnop(e && e.currentTarget, 'Afmelden…');
+  try {
+    meldingWeg(M.afmelden);
+    if (proefBron && proefBron.staat().klaar && !await proefBron.naarVoren()) { sluitMelding(M.afmelden, PROEF_AF_NIET); return; }
+    if (proefBron && proefOnline() && await proefNietVerstuurd()) proefBron.nu();
+    for (const tot = Date.now() + PROEF_AF_MS; proefOnline() && await proefNietVerstuurd() && Date.now() < tot;) await new Promise((r) => setTimeout(r, 100));
+    const n = await proefNietVerstuurd();
+    if (!n) { await proefAlles(); return; }
+    const wat = telTekst(n, 'wijziging is', 'wijzigingen zijn') + ' nog niet verstuurd en ' + (n === 1 ? 'gaat' : 'gaan') + ' verloren als je nu afmeldt.';
+    melding(M.afmelden, wat, [
+      { tekst: 'Wachten', actie: () => meldingWeg(M.afmelden) },
+      { tekst: 'Toch afmelden', tweede: true, actie: () => { meldingWeg(M.afmelden); return proefAlles(); } }]);
+  } finally { herstel(); }
+}
+/* Alles van dit apparaat: beide opslagen leeg (ook de aanmelding en wat de oude app bewaarde), en de gegevens van de nieuwe sync weg. Dat
+   laatste staat eerst als opdracht in de opslag en gebeurt bij het openen (proefVers): valt het weg, dan gaat het daar verder. */
+async function proefAlles() {
+  proefLos();
+  try {
+    for (const [d, na] of [[await db(), { leeg: true }], [await gewoneDb(), null]]) {
+      if (!d) continue;
+      const tx = d.transaction('kv', 'readwrite');
+      tx.objectStore('kv').clear();
+      if (na) tx.objectStore('kv').put(na, 'proefMap');
+      await new Promise((ja, nee) => { tx.oncomplete = ja; tx.onerror = tx.onabort = () => nee(tx.error); });
+    }
+    indexedDB.deleteDatabase(MEE_OPSLAG);
+    if (proefOudKanaal) proefOudKanaal.postMessage({ type: 'afgemeld' });
+  } catch (e) { sluitMelding(M.afmelden, PROEF_AF_NIET); return; }
+  proefWeg();
+}
+if (PROEF) $('btnAfmelden').addEventListener('click', proefAfmelden);
 /* De modellen van de bron zijn die van de schermen. nu: de tijd van dit moment, zoals een gewoon model hem heeft. */
 function proefModel() {
   const u = proefBron && proefBron.modellen();
@@ -11214,7 +11221,7 @@ function proefHandelen(hs) {
   tekenAlles();
   proefTekenen();
 }
-/* De schermen vragen naar de kopie om te weten of een map er is: in de proef is elke map er meteen, zolang hij bestaat. */
+/* De schermen vragen naar de kopie om te weten of een map er is: in de nieuwe app is elke map er meteen, zolang hij bestaat. */
 const PROEF_KOPIE = Object.freeze({ tekst: '', eTag: '', fileId: '', tijd: Infinity });
 function proefKopie(b) { return proefBron && (b ? modellen.has(b) : proefBron.sync().compleet) ? PROEF_KOPIE : null; }
 /* -- het net -- */
@@ -11237,13 +11244,13 @@ async function proefHaal(pad, init, tweede) {
   try { bewijs = await toegang(); res = await meeHaal(pad, init); } catch (e) { if (e && (e.opnieuwAanmelden || !proefNet.aan)) return PROEF_GEEN_TOEGANG; throw e; }
   /* Vol: schrijven gaat niet, lezen nog wel. Voorbij zodra er weer iets geschreven is. */
   if (init && init.method === 'PUT' && (res.ok || res.status === 507)) proefNet.vol = !res.ok;
-  /* De map van deze proef is weg: waarschijnlijk is er elders een backup teruggezet, dus nu kijken in plaats van over een kwartier. */
+  /* De map van deze stand is weg: waarschijnlijk is er elders een backup teruggezet, dus nu kijken in plaats van over een kwartier. */
   if (res.status === 404 && pad.indexOf('/wijzer:/children') !== -1) proefNagaan(PROEF_WEG_MS);
   if (res.status !== 401 || tweede === true) return res;
   await bewijsGeweigerd(bewijs);
   return proefHaal(pad, init, true);
 }
-/* De nummers van de proeven die op OneDrive staan, of waarom dat niet te zeggen is ('toegang', 'storing' of 'netwerk'). */
+/* De nummers van de standen die op OneDrive staan, of waarom dat niet te zeggen is ('toegang', 'storing' of 'netwerk'). */
 async function proefNummers() {
   try {
     const res = await proefHaal(PROEF_WORTEL + ':/children?$select=name&$top=200');
@@ -11266,7 +11273,7 @@ async function proefHoogste(nrs, vanaf) {
   }
   return 0;
 }
-/* De map van deze proef: het nummer dat dit apparaat al heeft; anders het hoogste dat af is, of het eerste. Het nummer wordt eerst
+/* De map van deze stand: het nummer dat dit apparaat al heeft; anders het hoogste dat af is, of het eerste. Het nummer wordt eerst
    bewaard: valt het begin halverwege weg, dan gaat het in dezelfde map verder. */
 async function proefMap() {
   const p = (await kvLees('proefMap')) || {};
@@ -11331,10 +11338,10 @@ const PROEF_KNOP = { aanmelden: 'Aanmelden', herstel: 'Herstel dit apparaat', te
 function proefTekenen() {
   const t = proefStand(), s = proefBron && proefBron.sync(), vorm = t.teken === 'streep' ? WOLK_STREEP : t.teken === 'vink' ? WOLK_VINK : '';
   $('wolkTeken').setAttribute('d', vorm);
-  $('wolkTekst').textContent = (t.getal ? t.getal + ' · ' : '') + 'Proef';
+  $('wolkTekst').textContent = t.getal || '';
   $('wolkStip').hidden = !t.stip;
   $('wolk').classList.toggle('oranje', t.oranje);
-  $('wolk').setAttribute('aria-label', 'Proef, synchroniseren: ' + [t.woord, t.sub].filter(Boolean).join(', '));
+  $('wolk').setAttribute('aria-label', 'Synchroniseren: ' + [t.woord, t.sub].filter(Boolean).join(', '));
   kopPassen();
   $('syncToestand').className = 'synctoestand' + (t.stip || t.oranje ? ' warn' : '');
   document.querySelector('#scherm-instellingen .blok[data-klap="sync"] h2').className = t.stip ? 'rood' : t.oranje ? 'oranje' : '';
@@ -11398,7 +11405,7 @@ function proefVerbinding() {
   if (proefBron) proefBron.verbonden();
   proefSync();
 }
-/* Alles wat er te zien is, als tekst: per map het bestand zoals de gewone app het schrijft. */
+/* Alles wat er te zien is, als tekst: per map het bestand zoals de oude app het schrijft. */
 const proefTekst = () => [centraalModel].concat(Array.from(modellen.values())).map(schrijfBestand).join('\n');
 /* Herstellen: eerst bewaren wat er staat (ook wat nog niet verstuurd is), dan opnieuw vanaf OneDrive. Tot alles gelezen is staat er
    Ophalen…. Zonder verbinding begint het zodra die er weer is. */
@@ -11439,16 +11446,21 @@ function proefKnop(e) {
   proefNagaan(0);
   proefSync();
 }
-/* De aanmelding kan in de gewone app veranderd zijn: opnieuw lezen, niet die in het geheugen. Is hij vernieuwd, dan verder. */
+/* Zonder aanmelding en zonder gegevens staat er alleen de knop om aan te melden. */
+const proefGekoppeld = () => !!proefBron && (proefNet.aan || proefBron.sync().compleet);
+/* De aanmelding kan in een ander venster veranderd zijn: opnieuw lezen, niet die in het geheugen. Is hij vernieuwd, dan verder. */
 async function proefStatus() {
   kvVergeet('auth');
   const auth = await kvGet('auth'), was = proefNet.op;
   if (proefNet.aan && !auth) { proefWeg(); return; }
   proefNet.aan = !!(auth && auth.refresh); proefNet.op = (auth && auth.aangemeldOp) || 0;
-  gekoppeld = !!proefBron;
+  const had = gekoppeld;
+  gekoppeld = proefGekoppeld();
+  $('btnAanmelden').hidden = true; // die knop staat er al, naast de toestand
+  $('btnAfmelden').hidden = $('btnAfmelden').parentNode.hidden = !proefNet.aan;
   if (proefBron && proefNet.aan && proefNet.op !== was) proefBron.aangemeld();
   proefTekenen();
-  if (!statusGetekend) { statusGetekend = true; tekenLijsten(); }
+  if (had !== gekoppeld || !statusGetekend) { statusGetekend = true; tekenLijsten(); }
 }
 /* == einde module Proef == */
 
@@ -13331,7 +13343,7 @@ function notitieTekstIn(el, tekst, vol) {
   // een lege regel helemaal aan het eind telt niet mee (zoals in het tekstvak niet zichtbaar)
 }
 /* Een tik op een hokje: in de leesstand van het bewerkscherm verandert het tekstvak (opslaan zoals altijd met
-   Opslaan); in het leesvenster (gedaan alleen in de proef) wordt de notitie meteen gewijzigd. Bewerken gaat er niet voor aan. */
+   Opslaan); in het leesvenster (gedaan alleen in de nieuwe app) wordt de notitie meteen gewijzigd. Bewerken gaat er niet voor aan. */
 document.addEventListener('click', (e) => {
   const h = e.target.closest ? e.target.closest('.hokje') : null;
   if (!h) return;
@@ -13601,7 +13613,7 @@ function volgKnop(kop, x) {
   kop.insertBefore(vk, kop.querySelector('.kruis'));
 }
 /* Volgen aan of uit op een gedaan item (venster en menu in Gedaan). */
-/* In de proef volg je een notitie niet; staat de vlag er nog op, dan kan hij eraf. x: een regel van het Archief. */
+/* In de nieuwe app volg je een notitie niet; staat de vlag er nog op, dan kan hij eraf. x: een regel van het Archief. */
 const volgbaar = (x) => !PROEF || x.wat !== 'notitie' || !!x.volg;
 function volgWissel(a) {
   const r = itemVan(a);
@@ -13831,7 +13843,7 @@ const opPrio = (l) => l.filter((a) => a.prio === 'hoog').concat(l.filter((a) => 
    Doet: Gedaan en archief: de tijdlijn of per lijst, de filters, het Gedaan-venster, terugzetten, opnieuw en weggooien. */
 /* Gedaan: een tijdlijn (gedaanIndeling), nieuwste eerst, van wat gedaan is en nog terug te zetten (bron 'item', met
    het terugzet-icoon) en wat al gearchiveerd is. Zoeken in de balk onderaan; een tik op een gearchiveerde regel opent
-   het leesvenster, op een gedaan item het bewerkscherm (in de proef altijd het leesvenster; daar is alles een item en heet dit Archief); het menu van een regel heeft Terugzetten, Selecteren en
+   het leesvenster, op een gedaan item het bewerkscherm (in de nieuwe app altijd het leesvenster; daar is alles een item en heet dit Archief); het menu van een regel heeft Terugzetten, Selecteren en
    Verwijderen (met Ongedaan maken). */
 const GEDAAN = { titel: PROEF ? 'Archief' : 'Gedaan', doel: 'gedaanScherm', leeg: 'Niets gedaan', terug: PROEF ? 'Terugzetten' : 'Terugzetten of Opnieuw' }; // leeg zonder "nog": ook als een filter niets toont
 /* De regels van het logboek: de gedane items van de gekozen map in de vorm van een archiefregel (archiefVelden, met
@@ -14078,7 +14090,7 @@ function gedaanGroepSectie(g, open, allesKnop, kies, klik) {
 /* Een regel in Gedaan: de naam (geen tijdstip, de dag zegt genoeg) met de vlag erachter buiten het afkappen, de
    periode van toen en de notitie op één regel, het grijze terugzet-icoon (geen eigen knop in de knop) en bij selecteren
    het hokje (niet bij een gevolgd item: dat gaat alleen via het menu weg). In een week, maand of jaar staat de dag
-   klein rechts (metDag). Bij zoeken in de proef de lijst achter de datumregel, zoals op Lijsten (metLijst: { b }, de map). */
+   klein rechts (metDag). Bij zoeken in de nieuwe app de lijst achter de datumregel, zoals op Lijsten (metLijst: { b }, de map). */
 function gedaanRegelKnop(x, vandaag, kies, metDag, metLijst) {
   const r = document.createElement('button'); r.type = 'button'; r.className = 'gedaanrij'; r.dataset.id = x.id; if (x.bron) r.dataset.bron = x.bron;
   r.innerHTML = '<span class="nm"></span>';
@@ -15154,7 +15166,7 @@ function veegActies(r) {
     lijst: lijst ? () => lijstWisselen(a) : () => actieLezen(a),
     menu: () => rijMenuBij(r)
   };
-  /* In de proef heeft een notitie geen afvinken, volgen of uitstellen: hij gaat naar het Archief. */
+  /* In de nieuwe app heeft een notitie geen afvinken, volgen of uitstellen: hij gaat naar het Archief. */
   const notitie = PROEF && a.soort === 'notitie';
   const ic = { vink: notitie && !weg ? 'arch' : 'r', terug: 'opn', weg: 'weg', lezen: 'not', lijst: lijst ? 'lijst' : 'not', menu: 'menu' };
   const naam = (w) => (w === 'vink' && weg ? 'Terugzetten' : w === 'vink' && notitie ? 'Naar Archief' : w === 'terug' ? 'Terugzetten' : '');
@@ -17820,7 +17832,7 @@ function gedaanPast(tk, negeer) {
   if (!negeer && (tk.vast || tk.prio || tk.vandaag || tk.morgen)) return () => false;
   return (x) => (!tk.volg || !!x.volg) && (!tk.herhaal || !!x.herhaal) && (!tk.vakjes || openVakjes(x.notitie) > 0) && (!p || p(x.naam, x.notitie || ''));
 }
-/* In het Archief (de proef): @map en =lijst vooraan, zoals op Lijsten (atDelen, isDelen). Geeft null als dat er niet staat;
+/* In het Archief (de nieuwe app): @map en =lijst vooraan, zoals op Lijsten (atDelen, isDelen). Geeft null als dat er niet staat;
    anders { heel, sleutel, zoek }, en als de map of lijst gekozen is (heel) ook b, m (het model) en inLijst(x). */
 function archiefPlek(waarde, tk) {
   const ruw = waarde.replace(/^\s+/, ''), at = IS_AT.test(ruw);
@@ -19140,7 +19152,7 @@ function atSpatie(vak, e) {
   atKeuze(vak);
 }
 atKeuzeAan($('doenTekst'));
-if (PROEF) atKeuzeAan($('gedaanZoek')); // in de gewone app zoekt Gedaan niet op map en lijst
+if (PROEF) atKeuzeAan($('gedaanZoek')); // in de oude app zoekt Gedaan niet op map en lijst
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
 for (const k of ['doenInbox', 'doenPlus']) for (const ev of ['pointerdown', 'mousedown']) $(k).addEventListener(ev, (e) => { if (document.activeElement === $('doenTekst')) e.preventDefault(); });
 /* == einde module Zoekvak, toevoegen en toetsen == */
@@ -19214,7 +19226,7 @@ const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', no
   versieWeg: new Map(), versieWas: new Map(), // het blok Andere versie: wat bij het sluiten weg mag (sleutel naar veld), en dat van vóór Ongedaan maken
   basis: {}, eigen: new Map(), gedraaid: null, straks: null, sinds: 0, bezig: false }; // de laatste regel: het blok Vanzelf bewaren. laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
-/* Moet er bij het sluiten gevraagd worden of de wijzigingen bewaard moeten? In de proef nooit: daar is alles al bewaard. */
+/* Moet er bij het sluiten gevraagd worden of de wijzigingen bewaard moeten? In de nieuwe app nooit: daar is alles al bewaard. */
 const bewerkVraagt = () => !PROEF && !!bewerkStand.id && bewerkGewijzigd();
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
@@ -19478,7 +19490,7 @@ function actieOpenen(id, b) {
   const doel = $('actieScherm');
   /* Vanuit het map- of lijstscherm: dat scherm blijft eronder en komt bij sluiten terug. */
   bewerkStand.onder = deel.el && deel.el.id === 'mapScherm' ? deelOnder() : null;
-  deelOpen(doel, PROEF ? '' : 'balk-actie'); // in de proef staan alle knoppen in de kop
+  deelOpen(doel, PROEF ? '' : 'balk-actie'); // in de nieuwe app staan alle knoppen in de kop
   /* Kop: de soort alleen voor de schermlezer; zichtbaar de wisselknop (toont waar hij heen gaat) en de
      notitieknoppen. */
   doel.innerHTML = (PROEF ? bewerkKop() : '<div class="wdkop"><h2 id="actieKop" class="vh"></h2><button class="icoonknop" id="actieOmzetten" type="button"></button><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>') +
@@ -19901,7 +19913,7 @@ function actieDicht() {
   if (onder && mapSchermStand.id) deelTerug(onder, tekenMapScherm); else deelDicht();
 }
 /* == blok Vanzelf bewaren ==
-   Doet: in de proef bewaart het bewerkscherm zelf: na even niet typen (uiterlijk na BEWAAR_UITERLIJK_MS), meteen na een tik, en bij het
+   Doet: in de nieuwe app bewaart het bewerkscherm zelf: na even niet typen (uiterlijk na BEWAAR_UITERLIJK_MS), meteen na een tik, en bij het
    sluiten of als de app naar de achtergrond gaat. Ongedaan maken zet terug wat je sinds het openen veranderde; nog eens is Opnieuw.
    Een tekst wordt bewaard als vervolg op wat er in beeld stond (basis): typt een ander apparaat tegelijk, dan blijft diens tekst als
    andere versie bestaan. Een naam of link die niet kan, blijft in het veld staan met de fout eronder; bewaard blijft de vorige.
@@ -20063,7 +20075,7 @@ function bewerkMerk(veld, waarde) {
 }
 /* == einde Vanzelf bewaren == */
 /* == blok Bewerkkop ==
-   Doet: in de proef de kop van het bewerkscherm (terug, ongedaan maken, pin, volgen, gedaan en het menu; bij een notitie naar het Archief in
+   Doet: in de nieuwe app de kop van het bewerkscherm (terug, ongedaan maken, pin, volgen, gedaan en het menu; bij een notitie naar het Archief in
    plaats van volgen en gedaan). Volgen, gedaan, inbox en weggooien gaan terug naar de lijst, de rest laat het
    scherm staan.
    Geeft: bewerkKop, bewerkKopBij, bewerkKopTekenen.
@@ -20109,7 +20121,7 @@ function bewerkMenu() {
 }
 /* == einde Bewerkkop == */
 /* == blok Andere versie ==
-   Doet: in de proef de andere versies van naam, notitie en link tonen (op twee apparaten getypt voor ze van elkaar wisten): een balk onder
+   Doet: in de nieuwe app de andere versies van naam, notitie en link tonen (op twee apparaten getypt voor ze van elkaar wisten): een balk onder
    het veld, en een venster met de tekst, geel waar hij anders is. Kiezen kan met Ongedaan maken terug; pas bij het sluiten van het
    bewerkscherm is de andere versie echt weg. Wie niets kiest houdt hem.
    Geeft: versiesTekenen, versiesOpruimen.
@@ -20743,7 +20755,7 @@ function lokaalLezen(tekst) {
   return { bestanden: { [bestandsnaam('')]: String(tekst) }, ontbreken: [] };
 }
 const LOKAAL_LEEG = 'Er staat nog niets in: geen backup gemaakt.';
-/* De backup in de proef: het bestand met alles, en een CSV met alleen wat nog speelt: open en gevolgde acties, en wat
+/* De backup in de nieuwe app: het bestand met alles, en een CSV met alleen wat nog speelt: open en gevolgde acties, en wat
    vastgezet is. Een gewone notitie niet, anders wordt de CSV te vol. */
 async function lokaalVanBron(nu) {
   if (!proefBron || !proefBron.sync().compleet) return { niet: 'Nog niet alles is opgehaald: geen backup gemaakt.' };
@@ -20815,7 +20827,7 @@ $('btnLokaal').addEventListener('click', lokaalMaken);
 $('btnLokaalTerug').addEventListener('click', () => { $('lokaalBestand').value = ''; $('lokaalBestand').click(); });
 $('lokaalBestand').addEventListener('change', async () => {
   const f = $('lokaalBestand').files && $('lokaalBestand').files[0];
-  if (!f || PROEF) return; // in de proef: proefTerugVragen
+  if (!f || PROEF) return; // in de nieuwe app: proefTerugVragen
   let tekst = '';
   try { tekst = await f.text(); } catch (e) { sluitMelding(M.terug, 'Dit bestand is niet te lezen.'); return; }
   lokaalTerugVragen(f.name, f.lastModified, tekst);
@@ -21014,7 +21026,7 @@ function backupSluiten() {
   laagDicht(backupLaag); backupLaag = null; prulStand.open = false;
   if (deel.el === $('backupScherm')) deelDicht();
 }
-if (!PROEF) $('naarBackups').addEventListener('click', backupsOpenen); // de proef heeft een eigen lijst
+if (!PROEF) $('naarBackups').addEventListener('click', backupsOpenen); // de nieuwe app heeft een eigen lijst
 
 /* Logboek: wat de app zelf oploste of deed, per telefoon, nieuwste eerst (hooguit 100).
    Gebruikt hetzelfde subscherm als Backups. */
@@ -21051,7 +21063,7 @@ function logTijd(t) {
 }
 $('naarLogboek').addEventListener('click', logboekOpenen);
 /* == blok Prullenbak ==
-   Doet: wat weggegooid is, uit alle mappen, het laatste bovenaan (Instellingen › Gegevens; alleen in de proef). De laatste 90 dagen, en
+   Doet: wat weggegooid is, uit alle mappen, het laatste bovenaan (Instellingen › Gegevens; alleen in de nieuwe app). De laatste 90 dagen, en
    met Ouder tonen de rest. Een tik laat het item lezen, met Terugzetten: terug op zijn oude plek, met Ongedaan maken.
    Alles staat al op het apparaat; de lijst komt pas bij het openen en alleen wat in beeld is wordt een regel.
    Geeft: prulTellen, prulTekenen, prullenbakOpenen.
@@ -21720,7 +21732,7 @@ async function meeHaal(pad, init) {
   opt.headers = Object.assign({ Authorization: 'Bearer ' + await toegang() }, opt.headers || {});
   return metGrens(pad.startsWith('http') ? pad : GRAPH + pad, opt);
 }
-/* De bestanden van de app zoals ze op OneDrive staan (CC5): alleen lezen, buiten de gewone sync om. Eén lijst met wat er staat; alleen wat
+/* De bestanden van de app zoals ze op OneDrive staan (CC5): alleen lezen, buiten de oude sync om. Eén lijst met wat er staat; alleen wat
    anders is dan de kopie of de vorige keer wordt gehaald. Geeft { centraal, mappen }, of een tekst: waarom het niet kon. */
 const meeGelezen = new Map(); // bestandsnaam → { eTag, tekst }
 async function meeLijst() {
@@ -21813,7 +21825,7 @@ function meeZet(aan) {
   keuzeBewaren('meelopen');
   if (aan) meeStart(true);
 }
-/* Afgemeld: ook de opslag van de meeloper en van de proef weg. */
+/* Afgemeld: ook de opslag van de meeloper en van de nieuwe app weg. */
 function meeWeg() {
   if (meeloper) meeloper.stop();
   meeloper = null; meeAan = false; meeGelezen.clear();
@@ -21946,7 +21958,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     opslagVastzetten();
     await kladTerug().catch(() => {});
     await botsingenTerug().catch(() => {});
-    if (await terugVanMicrosoft()) return; // de proef gaat open
+    if (await terugVanMicrosoft()) return; // de oude app gaat open
     stilMag = true; // 5.1: alleen bij het starten
     await aanmeldingOpTijd();
     await toonStatus();

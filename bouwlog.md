@@ -4480,3 +4480,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Een te lange naam, notitie of link werd stil niet bewaard. Nu staat het onder het veld; bij het sluiten of toevoegen komt er een melding met de tekst om te kopiëren. Een te lange naam geeft geen item zonder naam meer.
 - Ging een apparaat mee met een teruggezette backup en mislukte de eigen backup, dan was weg wat nog niet verstuurd was. Nu blijft de leesbare tekst staan; lukt ook die niet, dan gaat het apparaat niet mee.
 - Zetten twee apparaten tegelijk een backup terug, dan gooide de verliezer de map van de winnaar weg. Nu blijft die staan en gaat de verliezer erin mee.
+
+## 18ob — de overstap: de app opent met de nieuwe sync (31 dec)
+
+- Zonder iets in het adres opent nu de nieuwe sync, met dezelfde opslag en dezelfde map op OneDrive als de proef. De oude app is er nog met `?oud`, als weg terug; daar staat een knop Nieuwe app openen. `?proef` blijft werken en geeft ook de nieuwe.
+- De gegevens van de oude app worden nooit meer het begin: staat er op OneDrive niets, dan zegt de app dat. Alleen voor de tests bestaat dat begin nog (tests/oud-begin.js). De keuzes van het apparaat gaan nog wel één keer mee.
+- Aanmelden kan nu ook op een apparaat waar de oude app nooit was (de opslag voor de aanmelding ontbrak daar), en na twintig uur gaat de app bij het openen zelf even langs Microsoft. In de proef liet hij dat aan de gewone app over; zonder dit was je na een dag afgemeld.
+- Afmelden: eerst nog versturen wat er wacht. Lukt dat niet, dan zegt de app hoeveel er verloren gaat, met Wachten of Toch afmelden. Daarna is alles van het apparaat, ook in de andere vensters en wat de oude app bewaarde.
+- In de titelbalk alleen het wolkje, zonder Proef. Het commentaar spreekt van de nieuwe en de oude app.
+- Tests: DOM 5zH9; de tests van de oude app openen met `?oud`.
