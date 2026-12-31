@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-etAd+Oja++bAstGjRmeHBL4ktrrrtUhLDHPojYUjvEA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-GjBWZCBze8+34P6D1hB4iQQnYeC+0LxzptOGPUfpYyY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1485,8 +1485,9 @@ const LIJSTPLUS_IC = (kleur, maat) => icoon('LIJSTPLUS', { kleur, maat });
 const OPNIEUW_INBOX = (kleur, maat) => icoon('INBOX_LIJN', { kleur, maat });
 const TERUG_KNOP_IC = (bron, kleur, maat) => (bron ? LIJSTPLUS_IC : OPNIEUW_INBOX)(kleur, maat);
 /* Herhalen vanaf het afronden: hetzelfde icoon met een stip erin (een lijn zonder lengte, dus in de kleur van het icoon). */
-/* Herhalen na afronden: de tweede helft van de cirkel gestippeld (die komt pas na het afronden). */
-const naAfrondenIc = (svg) => svg.replace('<path d="M20 12a8 8 0 0 1-14 5.3L4 15"></path><path d="M4 20v-5h5"></path>', '<path d="M20 12a8 8 0 0 1-14 5.3" stroke-dasharray="1.2 3.6"></path>');
+/* Herhalen na afronden: geen kringloop maar een rechte pijl met een vinkje erboven (eerst afvinken, dan verder). */
+const NA_AFRONDEN_PAD = '<path d="M3.5 17.5h16"></path><path d="M15.5 13.5l4 4-4 4"></path><path d="M8 7.2l2.8 2.8 5-5.6"></path>';
+const naAfrondenIc = (svg) => svg.replace(/<path[\s\S]*<\/path>/, NA_AFRONDEN_PAD);
 const HERHAAL_IC = icoon('HERHAAL_IC'), HERHAAL_NA_IC = naAfrondenIc(HERHAAL_IC);
 const LOEP = icoon('LOEP');
 const TERUG_PIJL = icoon('TERUG_PIJL');
