@@ -43,4 +43,54 @@ VOORBEELD = r"""async () => { gekoppeld = true; await kvSet('auth', { refresh: '
     { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Gras maaien', lijst: 'l0001', datum: v } }, { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Heg knippen', lijst: 'l0001', datum: wk, herhaal: 'week', notitie: 'Schaar uit de schuur', link: 'https://example.org/heg', prio: 'hoog' } },
     { actie: 'nieuw', soort: 'item', id: 'i0003', velden: { naam: 'Melk', lijst: 'l0002', vast: '1' } }, { actie: 'nieuw', soort: 'item', id: 'i0004', velden: { naam: 'Recept', soort: 'notitie', notitie: 'Pasta' } },
     { actie: 'nieuw', soort: 'item', id: 'i0005', velden: { naam: 'Lamp vervangen', klaar: v + 'T09:00' } }, { actie: 'nieuw', soort: 'item', id: 'i0006', velden: { naam: 'Band plakken', klaar: v + 'T08:00', notitie: 'Ventiel' } }], 'c0001'));
-  afgeleid(); ((l) => handelen(l.flatMap((a) => { const r = itemVan(a), m = modelVan(a.b || ''); return [Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r)), { actie: 'weg', soort: 'item', b: a.b, id: a.id }]; })))(acties.filter((a) => a.id === 'i0006')); lijstenStand.filter = 'alles'; toonScherm('doen'); tekenLijsten(); }"""
+  afgeleid(); lijstenStand.filter = 'alles'; toonScherm('doen'); tekenLijsten(); }"""
+
+# De nieuwe app in de browser: de echte sync met de echte opslag (IndexedDB), op de nagebootste OneDrive uit verkeer-tests.cjs. De bron
+# begint met lege gegevens. Eerst openen (adres zonder ?oud), dan NIEUW, dan de gegevens, dan VERSTUURD: daarna is alles op "OneDrive" en
+# wacht er niets, zoals in het echt. window.__mis: wat de sync niet kon verwerken.
+import os
+_V = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verkeer-tests.cjs'), encoding='utf-8').read()
+def _stuk(begin, eind): a = _V.index(begin); return _V[a:_V.index(eind, a)]
+_NEP = ("let OP_NAAM = 0; const even = () => Promise.resolve(); " + _stuk('const NUMMER = ', 'const even = ') + _stuk('const tekstBytes', '/* Eén toestel: een eigen')).replace('/v2/1/', '/v2/proefnr1/')
+
+NIEUW = "async () => { const nepMaak = (KT) => { " + _NEP + "\nreturn drive(); };" + r"""
+  proefLos();
+  const G = 'https://graph.microsoft.com/v1.0', nep = window.__nep = nepMaak(Date.now()), echt = window.fetch;
+  const antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
+  window.fetch = async (u, i) => {
+    u = String(u); nep.nu = Date.now();
+    if (u.startsWith('https://download/')) return nep.download(u);
+    if (!u.startsWith(G)) return echt(u, i);
+    if (/\/v2:\/children/.test(u)) return antw(200, { value: [{ name: 'proefnr1' }] });
+    return /\/v2\/proefnr1\/|\/items\//.test(u) ? nep.haal(u.slice(G.length), i) : antw(404, {});
+  };
+  toegang = async () => 'nep';
+  const naam = 'doen-proefapp-browsertest', mis = window.__mis = [];
+  await new Promise((ja) => { const q = indexedDB.deleteDatabase(naam); q.onsuccess = q.onerror = q.onblocked = ja; });
+  await kvSet('auth', { refresh: 'x', aangemeldOp: Date.now() }); proefNet.aan = true;
+  const begin = leegModel(); begin.items.set('zaad0', { id: 'zaad0', naam: 'Begin' });
+  const b = bronMaak({ schil: schilMaak(naam), profiel: meeProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, vers: async () => ({ centraal: begin, mappen: new Map() }),
+    zichtbaar: () => true, straks: (f, ms) => setTimeout(f, ms), veranderd: proefScherm(proefVanBuiten), meld: proefScherm(proefMeld), niet: (r) => { mis.push(...r); },
+    net: { haal: proefHaal, download: proefDownload, loop: () => performance.now(), map: async () => ({ map: 'proefnr1' }), wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); },
+      online: () => true, mobiel: () => false, sync: proefScherm(proefSync) } });
+  const reden = await b.open(); if (reden) throw new Error('bron: ' + reden);
+  proefBron = b;
+  for (let i = 0; i < 400 && !b.sync().compleet; i++) await new Promise((r) => setTimeout(r, 25));
+  if (!b.sync().compleet) throw new Error('niet compleet: ' + JSON.stringify(b.sync()));
+  gekoppeld = proefGekoppeld(); proefModel(); handelen([{ actie: 'weg', soort: 'item', b: '', id: 'zaad0' }]);
+  toonScherm('doen'); tekenAlles(); proefTekenen(); }"""
+
+VERSTUURD = r"""async () => { for (let i = 0; i < 1200; i++) { const s = proefBron.sync(); if (!s.wacht) return true; if (!s.bezig) proefBron.nu(); await new Promise((r) => setTimeout(r, 25)); }
+  throw new Error('niet verstuurd: ' + JSON.stringify(proefBron.sync())); }"""
+
+# Voor test-opmaak: een model dat de test zelf maakt en met modellen.set een map geeft, hoort daarna bij die map; pasToe erop is dan een
+# gewone handeling. De nieuwe app maakt zijn modellen zelf (alleen te lezen).
+# window.__d is window.__doen met die hulp erin.
+MAPHULP = r"""() => { const echt = window.__doen, van = new Map();
+  const nepKaart = (kaart) => new Proxy(kaart, { get: (k, naam) => (naam === 'set' ? (b, m) => { if (m && m.items) van.set(m, b); return k; } : naam === 'get' ? (b) => { const m = k.get(b); if (m && m.items) van.set(m, b); return m; } : naam === 'delete' ? () => true : typeof k[naam] === 'function' ? k[naam].bind(k) : k[naam]) });
+  const pasToe = (m, h) => { if (!van.has(m)) throw new Error('pasToe op een onbekend model'); handelen([Object.assign({ b: van.get(m) }, h)]); };
+  /* Het bewerkscherm bewaart vanzelf: elke controle begint met ac1 zoals hij was (zonder datum, open), in Zonder map. */
+  const fris = () => { const r = centraalModel.items.get('ac1'), wil = { notitie: '#Ronnie', soort: '', klaar: '', datum: '', herhaal: '', herhaalNa: '', prio: '', vast: '', inbox: '', link: '', lijst: '' }; if (gekozen) { gekozen = ''; afgeleid(); }
+    if (r) handelen(Object.keys(wil).filter((v) => (r[v] || '') !== wil[v]).map((v) => ({ actie: 'zet', soort: 'item', b: '', id: 'ac1', veld: v, oud: r[v] || '', nieuw: wil[v] }))); };
+  const openen = (id, b) => { if (id === 'ac1' && bewerkStand.id !== 'ac1') fris(); return echt.actieOpenen(id, b); };
+  window.__d = new Proxy(echt, { get: (o, naam) => (naam === 'pasToe' ? pasToe : naam === 'actieOpenen' ? openen : naam === 'modelVan' ? (b) => { const m = echt.modelVan(b); if (m) van.set(m, b); return m; } : naam === 'model' ? (van.set(echt.model, ''), echt.model) : naam === 'modellen' ? nepKaart(modellen) : naam === 'kopieen' ? { set() {}, get: () => null, has: () => true, delete() {} } : o[naam]) }); }"""

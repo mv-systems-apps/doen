@@ -1823,6 +1823,8 @@ module.exports = async () => {
         const in1 = new Set(JSON.parse(x.w.eval('JSON.stringify(proefBron.weggegooid())')).map((q) => q.id)), nergens = JSON.parse(await leeft(x.w, [...bak])).filter((id) => !in1.has(id)); if (nergens.length) fouten.push(waar + ' ' + x.naam + ' weg maar niet in de prullenbak ' + nergens.join()); }
     };
     for (let dag = 0; dag < DAGEN && !fouten.length; dag++) {
+      /* Elke dag zeker één nieuw item om in de gaten te houden: het toeval maakt er soms te weinig. */
+      { const x = T[dag % T.length], id = 'dag' + dag + 'x'; await beurt(x); if (!x.w) await open(x); if (await tot(() => x.w.eval('!!proefBron && proefNet.compleet'))) { x.w.eval(`handelen([{ actie: 'nieuw', soort: 'item', b: '', id: '${id}', velden: { naam: 'item van dag ${dag}' } }])`); blijft.set(id, 'dag'); bewaakt++; spoor.push(x.naam + ' dag ' + id); } }
       for (let stap = 0; stap < 30; stap++) {
         const x = kies(T); bezig = dag + '.' + stap; await beurt(x); const wat = kies(['typ', 'typ', 'typ', 'typ', 'doe', 'doe', 'doe', 'doe', 'doe', 'doe', 'doe', 'doe', 'open', 'dicht', 'midden', 'net', 'tijd', 'nu']); if (!x.w) { x.slecht = kies([0, 0, 0.1, 0.3]); await open(x); await tot(() => x.w.eval('proefNet.compleet'), x.net ? 1500 : 0); } if (wat === 'open') await slaap(10); else if (wat === 'typ') await typ(x);
         else if (wat === 'doe') { for (let i = 1 + Math.floor(r() * 3); i > 0; i--) await doe(x); } else if (wat === 'dicht') await dicht(x, true); else if (wat === 'midden') await dicht(x, false);

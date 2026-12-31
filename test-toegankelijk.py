@@ -5,7 +5,7 @@ schermen op de regels van WCAG 2.1 A en AA (labels, contrast, rollen, namen van 
 """
 import asyncio, http.server, threading, functools, os, sys, glob, json
 from playwright.async_api import async_playwright
-from pw_hulp import KORT, stil, VOORBEELD as DATA  # wachten tot het scherm klaar is; verzonnen gegevens (zie pw_hulp.py)
+from pw_hulp import KORT, NIEUW, VERSTUURD, stil, VOORBEELD as DATA  # wachten tot het scherm klaar is; verzonnen gegevens (zie pw_hulp.py)
 
 MAP = os.environ.get('APP') or os.path.dirname(os.path.abspath(__file__))
 AXE = os.environ.get('AXE') or next((p for p in [os.path.join(d, 'axe-core', 'axe.min.js') for d in (os.environ.get('NODE_PATH') or '').split(os.pathsep) if d] + ['/tmp/testenv/node_modules/axe-core/axe.min.js'] if os.path.exists(p)), None)
@@ -27,11 +27,14 @@ SCHERMEN = [
     ('leesvenster', "() => { sluitKeuze(); toonScherm('doen'); tekenLijsten(); actieLezen(zoekItem('i0002')); }"),
     ('bewerkscherm', "() => { sluitKeuze(); actieOpenen('i0002'); }"),
     ('Gedaan', "() => { actieDicht(); gedaanOpenen('archief'); }"),
-    ('Gedaan-venster', "() => { document.querySelector('#gedaanScherm .gedaanrij').click(); }"),
+    ('leesvenster in het Archief', "() => { document.querySelector('#gedaanScherm .gedaanrij').click(); }"),
+    ('Gedaan-venster', "() => { document.querySelector('#keuze .lsbewerk').click(); }"),
     # Review 15 dec: ook tijdens typen in een notitie (de notitieknoppen in de kop) en de selectiestand in Gedaan.
     ('Gedaan-venster tijdens typen', "() => { document.getElementById('lzNotitie').focus(); }"),
     ('selecteren in Gedaan', "() => { sluitKeuze(); gedaanKiesStart(document.querySelector('#gedaanScherm .gedaanrij')); if (!document.querySelector('#gedaanScherm .selbalk:not([hidden])')) throw new Error('geen selectiestand'); }"),
     ('bewerkscherm tijdens typen', "() => { gedaanKiesStop(); gedaanSluiten(); actieOpenen('i0002'); document.getElementById('actieNotitie').focus(); }"),
+    ('menu van het bewerkscherm', "() => { document.getElementById('actieMeer').click(); if (!document.querySelector('.rijmenu')) throw new Error('geen menu'); }"),
+    ('prullenbak', "() => { rijMenuDicht(); actieDicht(); toonScherm('instellingen'); document.getElementById('naarPrullenbak').click(); }"),
     ('Instellingen', "() => { sluitKeuze(); actieDicht(); gedaanSluiten(); toonScherm('instellingen'); }"),
     # 14 dec (review): ook een menu en het overzicht van de sneltoetsen (het rood in het menu haalde in donker 4,3).
     ('menu van een regel', "() => { toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); rijMenuBij(document.querySelector('#scherm-doen .actierij')); if (!document.querySelector('.rijmenu button.rood')) throw new Error('geen menu met een rode keuze'); }"),
@@ -50,8 +53,8 @@ async def main():
         pg = await ctx.new_page()
         pagefout = []
         pg.on('pageerror', lambda e: pagefout.append(str(e)))
-        await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html?oud'); await pg.wait_for_timeout(800)
-        await pg.evaluate(DATA); await pg.wait_for_timeout(300)
+        await pg.add_init_script(KORT); await pg.goto(BASIS + 'doen.html'); await pg.wait_for_timeout(800)
+        await pg.evaluate(NIEUW); await pg.evaluate(DATA); await pg.evaluate(VERSTUURD); await pg.wait_for_timeout(300)
         await pg.add_script_tag(path=AXE)
         # Licht, en dan dezelfde schermen in de donkere modus (contrast: de donkere kleuren moeten ook voldoen).
         for modus in ('licht', 'donker'):
