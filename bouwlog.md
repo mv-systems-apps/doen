@@ -4638,3 +4638,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Typen: ook een open venster met invoervelden telt (een map, lijst of gedaan item bewerken), zodat het apparaat dan niet overstapt na een teruggezette backup.
 - Een fout in het tekenen laat nagaan en de dagbackup niet meer wegvallen.
 - DOM 5zHG. Het overzicht staat in ARCHITECTUUR.md onder De schermen en de sync.
+
+## 18p1 — tabblad sluiten: de telling ging over de vorige wijziging (1 jan, versie 1354C15-00D)
+- Eigen fout in 18ow: de app vroeg de bron of alles bewaard was vóór hij de handeling aanbood. Het antwoord ging dus over wat er daarvoor al stond, en de vraag "Pagina verlaten?" kon verdwijnen voor de laatste wijziging op het toestel stond. Nu wordt het na de handeling gevraagd. DOM 5zHF.
+- De test met dagen willekeurig gebruik (5zGW) faalde op GitHub met "getypte woorden kwijt" en was lokaal in achttien runs niet na te bootsen. Hij zet bij een fout nu de tekst, de andere versies en de laatste 250 stappen in de uitvoer.
