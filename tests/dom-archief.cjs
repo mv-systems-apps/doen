@@ -35,7 +35,7 @@ module.exports = async () => {
     controle('tik op een regel uit Club: het venster van die regel, zonder van map te wisselen (18 dec, review punt 4); geen sprong naar het tabblad Gedaan', w.__doen.gekozen !== club && !!d.getElementById('keuze') && /Kaskraam|Kascontrole/.test(d.getElementById('keuze').textContent) && !w.eval('gedaanStand.alles'), [w.__doen.gekozen === club, !!d.getElementById('keuze')].join());
     w.__doen.sluitKeuze(); await stil(30);
     d.getElementById('tab-doen').click(); await stil(40); d.getElementById('tab-gedaan').click(); await stil(80);
-    controle('daarna gewoon naar Gedaan: op Alles, het zoekvak leeg (de zoekstand blijft niet hangen)', w.eval('gedaanStand.alles') !== true && w.eval('gedaanStand.filter') === 'alles' && d.getElementById('gedaanZoek').value === '', w.eval('gedaanStand.filter'));
+    controle('daarna naar Gedaan: op Alles, en de zoekterm van Lijsten gaat mee', w.eval('gedaanStand.alles') !== true && w.eval('gedaanStand.filter') === 'alles' && d.getElementById('gedaanZoek').value === '/kas' && v.value === '', d.getElementById('gedaanZoek').value);
     w.__doen.gedaanSluiten(); v.value = '/kaskraam'; v.dispatchEvent(new w.Event('input')); await rust(400);
     controle('alleen in Gedaan gevonden: het blok Gedaan / Archief van Club, geen "Niets gevonden"', !!d.querySelector('#doenLijst [data-blok="zoekgedaan:rest"] .gedaanrij') && !/Niets gevonden/.test(d.getElementById('doenLijst').textContent));
     w.close();

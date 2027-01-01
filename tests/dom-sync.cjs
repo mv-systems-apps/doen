@@ -2046,6 +2046,12 @@ module.exports = async () => {
     await inA('schuur'); controle('alleen open gevonden: dat staat er, dicht, geen Niets gevonden', A() === 'Open 1-' && !d.querySelector('#gedaanScherm .leegregel'), A()); await inA('zzzz'); controle('niets: Niets gevonden', /Niets gevonden/.test(d.getElementById('gedaanScherm').textContent));
     await inA('heg'); controle('de filterbalk blijft staan bij zoeken, met het hokje', P.getComputedStyle(d.querySelector('#gedaanScherm .wdkop')).display !== 'none' && !!d.querySelector('#gedaanScherm .wdkop .gedaankiesknop') && !d.querySelector('#gedaanScherm .gedaanlijst .gedaankiesknop')); d.querySelector('#gedaanF-volg').click(); await stil(40); controle('en de filters werken op het resultaat', A() === 'Volgen 1+zv001', A()); d.querySelector('#gedaanF-alles').click(); await stil(40); P.eval('gedaanKiesStart()'); await stil(40);
     controle('bij selecteren alleen wat te selecteren is', A() === 'Volgen 1+zv001 | Overig 1+zk001', A()); P.eval('gedaanKiesStop()'); await stil(40);
+    /* Wat je zocht gaat mee van Lijsten naar het Archief en terug. */
+    { const lv = d.getElementById('doenTekst'), av = d.getElementById('gedaanZoek'); await inA(''); await opL('=Tuin heg'); d.getElementById('tab-gedaan').click(); await stil(80);
+      controle('van Lijsten naar het Archief: de zoekterm gaat mee, met het resultaat', av.value === '=Tuin heg' && lv.value === '' && /^Open \d+- \| Volgen 1\+zv001/.test(A()), av.value + '|' + A());
+      await inA('klaar'); d.getElementById('tab-doen').click(); await stil(80); controle('en terug: wat je daar zocht staat op Lijsten', lv.value === 'klaar' && L() === 'Archief 1+zk001' && av.value === '', lv.value + '|' + L());
+      d.getElementById('tab-gedaan').click(); await stil(80); await inA(''); d.getElementById('tab-doen').click(); await stil(80); controle('leeggemaakt in het Archief: ook leeg op Lijsten', lv.value === '' && !d.querySelector('#doenLijst .zoekgedaan'), lv.value);
+      await opL('heg'); d.getElementById('tab-mappen').click(); await stil(60); d.getElementById('tab-gedaan').click(); await stil(80); controle('via een ander tabblad gaat er niets mee', av.value === '', av.value); await opL(''); d.getElementById('tab-gedaan').click(); await stil(80); }
     await inA(''); controle('zonder zoeken het Archief zoals het was', /Vandaag.* 2\+/.test(A()) && !/Prullenbak|Open/.test(A()), A());
     P.close(); vensters.length = 0;
   }

@@ -383,7 +383,7 @@ het doosje van Gedaan.
   bovenste. Lijsten: wat open is (per lijst of map; zonder teken onder Open), **Volgen**, **Overig**, **Prullenbak**. Archief: dezelfde
   volgorde, met **Open** bovenaan. Alleen koppen met treffers; is er niets gevolgds, dan heet Overig gewoon Archief. Alles begint open,
   behalve Prullenbak en (in het Archief) Open; iets anders zoeken begint weer zo. Zoek je in één lijst, dan staat de lijst niet in de
-  regel; in alle mappen staat de map erbij ("Huis · Tuin"). Bij selecteren in het Archief geen Prullenbak en Open.
+  regel; in alle mappen staat de map erbij ("Huis · Tuin"). Bij selecteren in het Archief geen Prullenbak en Open. Wissel je tussen Lijsten en het Archief, dan gaat de zoekterm mee.
 - Bij @ boven de balk: Map? bovenaan, dan de mappen; na een map Lijst? bovenaan, dan de lijsten. Na het kiezen van een
   lijst een spatie erachter en het toetsenbord blijft open (door met de zoekterm).
   Ook namen waar de getypte tekst ergens in staat: eerst wat ermee begint, dan een woord dat ermee begint, dan de rest

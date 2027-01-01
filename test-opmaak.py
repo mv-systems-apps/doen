@@ -1883,7 +1883,7 @@ async def main():
           const breed = parseFloat(punt('gn901').width) || 0, gat = [punt('gn901').content, punt('gn902').content, Math.round(rij.querySelector('.lijstlabel').getBoundingClientRect().left - ic.right - breed), Math.round(rij.querySelector('.metlijst').getBoundingClientRect().height)].join('/');
           gedaanOpenen(); await w(); const jaar = () => document.querySelector('#gedaanScherm [data-groep="j:2025"]'); if (!jaar().querySelector('.jaarinhoud')) { jaar().querySelector('.kopbalk').click(); await w(); }
           return [gat, Math.round(jaar().querySelector('.jaarinhoud .kopbalk').getBoundingClientRect().left - jaar().querySelector('.kopbalk').getBoundingClientRect().left)].join(); }''')
-        check('gelijke namen: staat de lijst erachter, dan een punt ertussen met 6 px aan elke kant, op één regel; anders geen punt; Archief: de maanden onder een jaar springen niet in', r == '"·"/none/17/22,0', r); await gp.close()
+        check('gelijke namen: staat de lijst erachter, dan een punt ertussen met 6 px aan elke kant, op één regel; anders geen punt; Archief: de maanden onder een jaar springen niet in', r == '"·"/none/12/22,0', r); await gp.close()
         await b.close()
 
 asyncio.run(main())

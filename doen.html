@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Umlpzi1mFFCddMPQTAMlLeCEM7WXQeXE4HsIUEmv1D0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-BKtsWxhPHGd+kNjHtOaTBBfZ8ZcaEhb7uBm9MOCmWSA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -9596,6 +9596,9 @@ function toonScherm(naam) {
 }
 function tabWisselen(vorig, naam) {
   titelMenuDicht(); // het menu van de titelbalk hoort bij het scherm waar je het opende
+  /* Van Lijsten naar het Archief of terug: wat je zocht gaat mee (het resultaat is daar hetzelfde, blok Zoekresultaat). */
+  const mee = vorig === 'doen' && naam === 'gedaan' ? $('doenTekst').value : vorig === 'gedaan' && naam === 'doen' ? $('gedaanZoek').value : '';
+  if (mee.trim()) { if (naam === 'gedaan') vakLeeg($('doenTekst')); else vakZet($('doenTekst'), mee); }
   if (naam !== 'doen') lijstenKiesStop(); // een ander tabblad: niet meer selecteren
   actieDicht();
   if (mapSchermStand.id) mapSluiten();
@@ -9618,8 +9621,9 @@ function tabWisselen(vorig, naam) {
   if (naam !== 'doen' && alleZoek.aan) alleZoekKlaar();
   if (naam === 'doen') tekenLijsten();
   if (naam === 'mappen') { mapStand.volgorde = false; tekenMappen(); }
-  /* Archief (tabblad): bij elke tik op het tabblad opnieuw (Alles, Herhaal uit, zoeken leeg); weg = dicht. */
+  /* Archief (tabblad): bij elke tik op het tabblad opnieuw (Alles, Herhaal uit, zoeken leeg of wat je op Lijsten zocht); weg = dicht. */
   if (naam === 'gedaan') gedaanTonen(); else if (gedaanStand.open) gedaanSluiten();
+  if (naam === 'gedaan' && mee.trim()) { vakZet($('gedaanZoek'), mee); tekenLog(); }
   /* Backups/Logboek sluit bij wisselen, zodat terug meteen werkt. */
   if (naam !== 'instellingen' && !$('backupScherm').hidden) backupSluiten();
   if (naam === 'instellingen') { backupSluiten(); tekenInstellingen(); backupsTellen(); logboekTellen(); tekenWolk(); }
