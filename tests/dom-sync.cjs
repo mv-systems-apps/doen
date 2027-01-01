@@ -349,7 +349,7 @@ module.exports = async () => {
     wT.eval('window.__tekst = ' + JSON.stringify(J('actie;Thee\nactie;Koffie\n')));
     wT.eval("lokaalTerugVragen('doen_lokaal_20261128_2010.json', 0, window.__tekst)"); await stil(30);
     const kt = dT.getElementById('keuze');
-    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 items\. De huidige stand wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
+    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov( 2026)? 20:10 · 2 items\. De huidige stand wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
     [...kt.querySelectorAll('.bewerkknoppen .knop')].pop().click(); await rust(2500);
     controle('… na bevestigen: teruggezet, de huidige stand bewaard, met Ongedaan maken', wT.__doen.acties.map((a) => a.naam).sort().join() === 'Koffie,Thee' && !!odT.bestanden[wT.eval('VOOR_TERUGZETTEN')] && /Ongedaan maken/.test((dT.getElementById('m-terug') || {}).textContent || ''), wT.__doen.acties.map((a) => a.naam).join());
     { const mt = dT.getElementById('m-terug');
