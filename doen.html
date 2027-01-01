@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-B2RNP+KKwoLXjaza97CMnY6kuhrlRyNgIku26pOkC9M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Umlpzi1mFFCddMPQTAMlLeCEM7WXQeXE4HsIUEmv1D0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -412,7 +412,8 @@
   #uitgesteldKnop{z-index:1} /* boven het datumvak, anders vangt dat de tik */
   #uitgesteldKnop[aria-pressed="false"] svg{stroke:var(--grijs)}
   #uitgesteldKnop[aria-pressed="true"] svg{stroke:var(--accent);stroke-width:2.8} /* aan (gemeld: aan en uit leken op elkaar): dikker, in de accentkleur */
-  .actierij .wanneer.naamdag .wicoon{color:var(--waarschuw)} /* gelijke namen */
+  .actierij .wanneer.naamdag .wicoon{color:var(--waarschuw);margin-right:0} /* gelijke namen; er staat geen tekst achter */
+  .actierij .metlijst > .naamdag::after{content:"·";margin:0 -4px 0 6px} /* staat er iets achter (de lijst), dan een punt ertussen: 6 px aan elke kant */
   .actierij .nmrij .uitgesteldteken{flex-shrink:0;display:inline-flex;align-self:center} /* zo groot en zo hoog als het inbox-teken ernaast */
   #actiePrio{gap:0}
   #actiePrio svg{flex-shrink:0}
@@ -674,7 +675,7 @@
   /* Met het terugzet-icoon: de datum boven het icoon, zodat de naam niet twee keer ruimte inlevert. */
   .jaarkop .kopnaam{font-size:22px;font-weight:700}
   .gedaanjaar > .klapkop .kopbalk{border-top:2px solid var(--accent)}
-  .jaarinhoud{padding:12px 0 0 8px}
+  .jaarinhoud{padding:12px 0 0}
   .jaarinhoud .gedaanmaand:last-child{margin-bottom:0}
   /* Het lijstscherm: naam en eronder de map. */
   .wdkop h2.metsub{display:flex;flex-direction:column;line-height:1.15}
@@ -1129,7 +1130,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135296F-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-001</div>
   </section>
 </main>
 
@@ -14086,7 +14087,8 @@ function tekenLog(regels) {
   /* Zoeken: dezelfde koppen als op Lijsten (blok Zoekresultaat); bij selecteren alleen wat te selecteren is. */
   const bij = { b: gekozen || '', map: !!zicht.alle, geen: !!(plek && plek.geen) };
   const groepen = !zoekt ? (gedaanPerLijst ? gedaanPerLijstIndeling(alle, waar) : gedaanIndeling(alle, datumTekst(new Date())))
-    : zoekArchiefDelen(alle).map((g) => Object.assign(g, { soort: 'lijst', waar: bij })).concat(st.kies ? [] : [zoekPrulBij(zicht, bij), zoekOpen(zicht)].filter((g) => g.regels.length));
+    : (st.kies ? [] : [zoekOpen(zicht)]).concat(zoekArchiefDelen(alle).map((g) => Object.assign(g, { soort: 'lijst', waar: bij })), st.kies ? [] : [zoekPrulBij(zicht, bij)])
+      .filter((g) => g.regels.length); // de volgorde van Lijsten; wat open is staat hier dicht
   if (!alle.length && !(zoekt && groepen.length)) { gedaanKiesBij(); if (!plek || plek.heel) leegRegel(lijstEl, plek || zicht.z || zicht.alle || filterAan(zicht.tk) ? 'Niets gevonden' : GEDAAN.leeg); } // nog geen map of lijst: de keuze boven de balk
   else lijstEl.appendChild(gedaanGroepenTekenen(groepen, zicht.allesOpen));
   if (samen) nietDoorzocht(lijstEl, samen.niet);
@@ -18025,7 +18027,7 @@ function zoekMenu(knop, vak, regels, rijen) {
 /* == module Tabblad Lijsten ==
    Doet: De filters, de blokken per lijst, lijsten beheren, tekenen, afvinken, de gekozen lijst, toevoegen en de knop links in een zoekvak. */
 /* == blok Zoekresultaat ==
-   Doet: de koppen bij zoeken, op Lijsten en in het Archief gelijk: wat open is, Volgen, Overig en Prullenbak. Elke
+   Doet: de koppen bij zoeken, op Lijsten en in het Archief gelijk: wat open is, Volgen, Overig en Prullenbak, in die volgorde. Elke
    kop klapt; de bovenste klapt alles. Iets anders zoeken begint weer zoals het hoort: alles open, behalve wat standaard dicht is.
    Geeft: zoekKoppen, zoekKop, zoekArchief, zoekArchiefDelen, zoekPrul, zoekOpen, zoekRegelTik.
    Toestand: zoekKlap (bij: de tekst in het zoekvak; anders: de koppen die je zelf open- of dichtklapte; dicht: welke standaard dicht zijn).
@@ -18063,11 +18065,9 @@ function zoekArchiefDelen(rs) {
     { sleutel: 'zoekgedaan:rest', titel: volg.length ? 'Overig' : GEDAAN.titel, icoon: icoon('ARCHIEFDOOS', { kleur: ACCENT, maat: 20 }), regels: rest }]
     .filter((g) => g.regels.length);
 }
-/* Eén gevonden regel. waar: { b, map, geen }: de map, of de mapnaam erbij moet (alle mappen), en geen plek (je zoekt in één lijst). Onder de
-   kop Volgen geen vlag: de kop zegt het al. */
+/* Eén gevonden regel. waar: { b, map, geen }: de map, of de mapnaam erbij moet (alle mappen), en geen plek (je zoekt in één lijst). */
 function zoekArchiefRegel(x, vandaag, q, waar, kies) {
   const b = x.b === undefined ? waar.b : x.b, rij = gedaanRegelKnop(x, vandaag, kies, true, waar.geen ? null : { b, map: waar.map });
-  const v = rij.querySelector('.volgteken'); if (v) v.remove();
   if (x.b !== undefined) rij.dataset.b = x.b;
   return markeerIn(rij, q);
 }

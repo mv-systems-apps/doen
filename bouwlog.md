@@ -4566,3 +4566,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Bewerkscherm: de punaise is uit de kop; Vastzetten staat in het menu en de punaise is te zien in het naamveld, naast de prioriteit (DOM 5zH7).
 - Herhalen na afronden: de stip in het herhaalicoon is vervangen door een eigen icoon, een rechte pijl met een vinkje erboven.
 - Verplaatsen naar een map waar de naam al staat zet geen herkomst meer achter de naam (DOM 5zHC).
+
+## 18op — drie kleine dingen na 009 (1 jan, versie 1354C15-001)
+
+- Gelijke namen: minder ruimte tussen het oranje teken en de lijst (test-opmaak).
+- Archief: de maanden onder een jaar springen niet meer in (test-opmaak).
+- Zoeken in het Archief: dezelfde volgorde als op Lijsten, met Open bovenaan (dicht) en Prullenbak onderaan (DOM 5zHA).
+- Gelijke namen: staat de lijst achter het teken, dan een punt ertussen (test-opmaak).
+- Zoekresultaat: de vlag staat ook in de regels onder de kop Volgen (DOM 5zHA).
+- De opmaaktest van de afgekapte lijstnaam gebruikte een lijst die er al was, en slaagde alleen bij een lange datum; hij heeft nu een eigen lijst.

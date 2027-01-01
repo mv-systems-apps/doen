@@ -915,15 +915,15 @@ async def main():
         check('Vastgezet: lijstnaam achter de datum, ook op de telefoon (1 dec, avond); één regel', r == 'achter|achter', r)
         # Zoeken (1 dec, avond): kleine filters over de hele breedte, 12 px eronder; lange lijstnaam afgekapt op één regel; wolk rechts.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 60)); const m = window.__d.modellen.get('cv001');
-          window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Een heel lange lijstnaam die nooit op een telefoonregel past' } });
-          window.__d.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Zoekding', lijst: 'lv002', datum: window.__d.datumTekst(new Date()) } });
+          window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv003', velden: { naam: 'Een heel lange lijstnaam die nooit op een telefoonregel past' } }); // een eigen id: lv002 is er al (Klussen)
+          window.__d.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv003', velden: { naam: 'Zoekding', lijst: 'lv003', datum: window.__d.datumTekst(new Date()) } });
           const oud = gekozen; gekozen = 'cv001'; window.__d.afgeleid(); window.__d.toonScherm('doen'); const v = $('doenTekst'); v.value = 'Zoekding'; window.__d.tekenLijsten(); await w();
           const f = $('doenFilters').getBoundingClientRect(), k = [...document.querySelectorAll('#doenFilters .filter')].map((b) => b.getBoundingClientRect()), l = $('doenLijst').firstElementChild.getBoundingClientRect();
           const rij = document.querySelector('#doenLijst .actierij[data-id="iv003"]'), ml = rij.querySelector('.metlijst').getBoundingClientRect(), ls = rij.querySelector('.lijstlabel span');
           const h = document.querySelector('header').getBoundingClientRect(), wo = $('wolk').getBoundingClientRect();
           const br = k.map((x) => Math.round(x.width)), gelijk = Math.max(...br) - Math.min(...br) <= 1;
           const mid = [...document.querySelectorAll('#doenFilters .filter')].every((b) => { const ic = b.querySelector('svg').getBoundingClientRect(), r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b.querySelector('.n')); const t = g.getBoundingClientRect(); return Math.abs((ic.left - r.left) - (r.right - t.right)) <= 1 && Math.round(t.left - ic.right) === 8; });
-          const uit = [gelijk, mid, Math.round(k[0].left - l.left), Math.round(l.right - k[4].right), Math.round(k[0].height), Math.round(l.top - f.bottom), Math.round(ml.height), ls.scrollWidth > ls.clientWidth, Math.round(h.right - wo.right) <= 8].join(',');
+          const uit = [gelijk, mid, Math.round(k[0].left - l.left), Math.round(l.right - k[4].right), Math.round(k[0].height), Math.round(l.top - f.bottom), Math.round(ml.height), /^Een heel lange/.test(ls.textContent) && ls.scrollWidth > ls.clientWidth, Math.round(h.right - wo.right) <= 8].join(',');
           v.value = ''; gekozen = oud; window.__d.afgeleid(); window.__d.tekenLijsten(); return uit; }''')
         check('zoeken: filters vijf gelijke vakken (icoon en aantal samen in het midden, 8 px ertussen, zoals laptop; 2 dec), 40 px over de hele breedte, 12 px eronder; lijstnaam afgekapt op één regel; de wolk rechts (18 dec: geen sorteerknop meer)', r == 'true,true,0,0,40,12,22,true,true', r)
         # Standaard tonen (1 dec, avond): elke naam past in zijn knop, ook op 360 px.
@@ -1873,6 +1873,17 @@ async def main():
           return uit; }''')
         check('Uitgesteld: de uitstelregel onder de datumregel, even groot, de iconen recht onder elkaar (14 dec: geen woord tot); in het bewerkscherm de pijlen rechts in het veld, midden, de tekst ervoor', r == 'true,true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
+        # Gelijke namen: het teken staat dicht tegen de lijst aan; in het Archief springen de maanden onder een jaar niet in. Een eigen pagina.
+        gp = await ctx.new_page(); await gp.add_init_script(KORT); await gp.goto(BASIS + 'doen.html'); await gp.wait_for_timeout(600); await gp.evaluate(NIEUW)
+        r = await gp.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), b = 'mg901'; gekoppeld = true;
+          handelen(metDoel([{ actie: 'nieuw', soort: 'map', id: b, velden: { naam: 'Gelijk' } }], '')); handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lg901', velden: { naam: 'Lijst' } }], b));
+          handelen(metDoel(['gn901', 'gn902'].map((id) => ({ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam: 'Gelijke naam proef', lijst: 'lg901' }, id === 'gn901' ? { vast: '1' } : {}) })).concat([{ actie: 'nieuw', soort: 'item', id: 'gn903', velden: { naam: 'Jaarproef', klaar: '2025-03-02T10:00' } }]), b));
+          kiesMap(b); toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w();
+          const rij = document.querySelector('.actierij[data-id="gn901"]'), ic = rij.querySelector('.naamdag svg').getBoundingClientRect(), punt = (id) => getComputedStyle(document.querySelector('.actierij[data-id="' + id + '"] .naamdag'), '::after');
+          const breed = parseFloat(punt('gn901').width) || 0, gat = [punt('gn901').content, punt('gn902').content, Math.round(rij.querySelector('.lijstlabel').getBoundingClientRect().left - ic.right - breed)].join('/');
+          gedaanOpenen(); await w(); const jaar = () => document.querySelector('#gedaanScherm [data-groep="j:2025"]'); if (!jaar().querySelector('.jaarinhoud')) { jaar().querySelector('.kopbalk').click(); await w(); }
+          return [gat, Math.round(jaar().querySelector('.jaarinhoud .kopbalk').getBoundingClientRect().left - jaar().querySelector('.kopbalk').getBoundingClientRect().left)].join(); }''')
+        check('gelijke namen: staat de lijst erachter, dan een punt ertussen met 6 px aan elke kant, anders geen punt; Archief: de maanden onder een jaar springen niet in', r == '"·"/none/17,0', r); await gp.close()
         await b.close()
 
 asyncio.run(main())
