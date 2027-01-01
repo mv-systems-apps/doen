@@ -255,10 +255,10 @@ function kanaalVoor(idb) {
 /* De gegevens van een test staan in de vorm van de oude app (doen.json en doen_<map>.json in od). Bij de eerste keer openen op een opslag zet
    dit ze als begin klaar; de app haalt ze daarna van de nagebootste OneDrive. Met een adres opent alleen de app, zoals hij is. */
 async function start(od, vooraf, gedeeld, adres) {
-  if (!od.metNieuw) metSync(od, 'proefnr');
+  if (!od.metNieuw) metSync(od, 'stand');
   const idb = gedeeld || new (require('fake-indexeddb').IDBFactory)();
   if (adres || vooraf === 'geen') return startEcht(od, vooraf, idb, adres);
-  const eerste = !(await idb.databases()).some((x) => x.name === 'doen-proefapp-sync');
+  const eerste = !(await idb.databases()).some((x) => x.name === 'doen-gegevens');
   if (eerste) await gegevensKlaar(od, vooraf, idb);
   const x = await startEcht(od, 'geen', idb); for (let i = 0; i < 100 && !x.eval('syncNet.compleet'); i++) await slaap(30);
   await slaap(150);
@@ -408,14 +408,14 @@ async function instOpties(w, id) {
 }
 /* Meelopen in de echte app: alles in de map van de nieuwe sync gaat naar de nagebootste OneDrive daarvan (nep-drive.cjs), de rest naar od.
    mee: die verzoeken; stand.weiger: een status waarmee ze geweigerd worden; venster(w): de hash die jsdom mist. */
-/* map: proef (het meelopen) of proefnr (de proef: een map per nummer, elk met een eigen nagebootste OneDrive in neps; nep is die van nummer 1).
+/* map: proef (het meelopen) of stand (de proef: een map per nummer, elk met een eigen nagebootste OneDrive in neps; nep is die van nummer 1).
    Bij de proef krijgt elk venster meteen een echte hash (subtle). */
 function metSync(od, map = 'proef') {
   od.metNieuw = true; od.metSubtle = map !== 'proef';
-  const G = 'https://graph.microsoft.com/v1.0', proefnr = map === 'proefnr', neps = new Map(), van = (naam) => { if (!neps.has(naam)) { const n = require('./nep-drive.cjs')(Date.now(), naam); n.teller = neps.size * 1e6; neps.set(naam, n); } return neps.get(naam); }, nep = van(proefnr ? 'proefnr1' : map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
+  const G = 'https://graph.microsoft.com/v1.0', perStand = map === 'stand', neps = new Map(), van = (naam) => { if (!neps.has(naam)) { const n = require('./nep-drive.cjs')(Date.now(), naam); n.teller = neps.size * 1e6; neps.set(naam, n); } return neps.get(naam); }, nep = van(perStand ? 'stand1' : map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
   /* De map met dagbackups van de proef: naam naar bytes. */
   const bak = new Map(), bakFetch = (u, i, antw) => {
-    const naam = (/\/v2\/backups\/([^:?]+)/.exec(u) || [])[1], er = naam && bak.get(naam), wat = (i && i.method) || 'GET';
+    const naam = (/\/gegevens\/backups\/([^:?]+)/.exec(u) || [])[1], er = naam && bak.get(naam), wat = (i && i.method) || 'GET';
     if (!naam) return bak.size ? antw(200, { value: [...bak.keys()].map((name) => ({ name })) }) : antw(404, {});
     if (wat === 'PUT') { if (er) return antw(409, {}); bak.set(naam, stand.half ? i.body.slice(0, 9) : i.body); return antw(201, { size: bak.get(naam).length }); }
     if (!er) return antw(404, {}); if (wat === 'DELETE') { bak.delete(naam); return antw(204, {}); }
@@ -425,18 +425,18 @@ function metSync(od, map = 'proef') {
     u = String(u); const vast = stand.vang && stand.vang(u, i); if (vast) return vast;
     const antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
     if (i && i.body && ArrayBuffer.isView(i.body)) i = Object.assign({}, i, { body: Uint8Array.from(i.body) }); // ingepakt in het venster: van een andere wereld
-    if (proefnr && /\/v2\/backups[/:]/.test(u)) { mee.push(((i && i.method) || 'GET') + ' ' + u); return bakFetch(u, i, antw); }
+    if (perStand && /\/gegevens\/backups[/:]/.test(u)) { mee.push(((i && i.method) || 'GET') + ' ' + u); return bakFetch(u, i, antw); }
     if (u.startsWith('https://download/backups/')) { const b = bak.get(u.slice(25)); return { ok: !!b, status: b ? 200 : 404, headers: { get: () => null }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; }
-    const wortel = proefnr && /\/v2(:\/children|\/(proefnr\d+)$)/.exec(u);
-    const eigen = !!wortel || (proefnr ? /\/v2\/proefnr\d+\// : new RegExp('/v2/' + map + '/')).test(u) || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
+    const wortel = perStand && /\/gegevens(:\/children|\/(stand\d+)$)/.exec(u);
+    const eigen = !!wortel || (perStand ? /\/gegevens\/stand\d+\// : new RegExp('/gegevens/' + map + '/')).test(u) || u.startsWith('https://download/') || (u.indexOf('/items/') !== -1 && u.indexOf('/items/id-') === -1);
     if (!eigen) return echt(u, i);
     for (const n of neps.values()) n.nu = Date.now() + (od.klokVoor || 0); mee.push(((i && i.method) || 'GET') + ' ' + u);
     if (stand.weiger) return { ok: false, status: stand.weiger, headers: { get: () => null }, json: async () => ({}), text: async () => '' };
     /* De nummers die er staan, en een hele map weg. */
-    if (wortel && !wortel[2]) { const er = [...neps].filter(([, n]) => n.bestanden.size).map(([naam]) => ({ name: naam })); return er.length ? antw(200, { value: er.concat([{ name: 'proef' }]) }) : antw(404, {}); }
+    if (wortel && !wortel[2]) { const er = [...neps].filter(([, n]) => n.bestanden.size).map(([naam]) => ({ name: naam })); return er.length ? antw(200, { value: er.concat([{ name: 'anders' }]) }) : antw(404, {}); }
     if (wortel) { const er = neps.has(wortel[2]) && neps.get(wortel[2]).bestanden.size; if (er) neps.get(wortel[2]).bestanden.clear(); return antw(er ? 204 : 404); }
-    const m = /\/v2\/(proefnr\d+)\//.exec(u), alle = [...neps.values()].reverse(), pad = u.replace('https://download/', ''), id = (/\/items\/([^/:?]+)/.exec(u) || [])[1];
-    const n = !proefnr ? nep : m ? van(m[1]) : (u.startsWith('https://download/') ? alle.find((x) => x.bestanden.has(pad)) : alle.find((x) => x.nummers.has(decodeURIComponent(id || '')))) || nep;
+    const m = /\/gegevens\/(stand\d+)\//.exec(u), alle = [...neps.values()].reverse(), pad = u.replace('https://download/', ''), id = (/\/items\/([^/:?]+)/.exec(u) || [])[1];
+    const n = !perStand ? nep : m ? van(m[1]) : (u.startsWith('https://download/') ? alle.find((x) => x.bestanden.has(pad)) : alle.find((x) => x.nummers.has(decodeURIComponent(id || '')))) || nep;
     return u.startsWith('https://download/') ? n.download(u) : n.haal(u.slice(G.length), i);
   };
   const venster = (w) => Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true });

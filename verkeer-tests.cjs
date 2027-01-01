@@ -29,7 +29,7 @@ let OP_NAAM = 0;
 function controle(naam, fn, verwacht, alleenEigen) { if (!process.env.ALLEEN || naam.indexOf(process.env.ALLEEN) !== -1) controles.push([naam, fn, verwacht, alleenEigen === true]); }
 const P1 = 'aaaaaaa1', P2 = 'bbbbbbb2', P3 = 'ccccccc3', P4 = 'ddddddd4', KT = 1767312000000;
 const NUMMER = /^\/me\/drive\/items\/([^/?]+)\/content$/;
-const BASIS = '/me/drive/special/approot:/v2/1/', SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', MAAK = ':/content?@microsoft.graph.conflictBehavior=fail';
+const BASIS = '/me/drive/special/approot:/gegevens/1/', SELECT = '?$select=createdDateTime,size,@microsoft.graph.downloadUrl', MAAK = ':/content?@microsoft.graph.conflictBehavior=fail';
 const even = () => new Promise((r) => setImmediate(r));
 const rust = async () => { for (let i = 0; i < 40; i++) await even(); };
 const tekstBytes = (t) => new TextEncoder().encode(t);
@@ -1492,7 +1492,7 @@ controle('twee toestellen beginnen tegelijk met verschillende gegevens (CA5): ho
   return mis + Array.from(uit.keys()).sort().join();
 }, 'a,b', true);
 controle('een eigen plek (CA6): met map staat alles onder die map; een opslag met een eigen naam weet niets van de andere; een map die geen naam is geeft een fout', async (V) => {
-  const d1 = drive(), d2 = drive(), paden = new Set(), a = await toestel(d1, V, P1, 'a'), uit = [], S2 = a.m.Syncschil, haal = (pad, init) => { const m = /\/v2\/([a-z0-9]+)\//.exec(pad); if (m) paden.add(m[1]); return m && m[1] === 'proef' ? d2.haal(pad.replace('/v2/proef/', '/v2/1/'), init) : d2.haal(pad, init); };
+  const d1 = drive(), d2 = drive(), paden = new Set(), a = await toestel(d1, V, P1, 'a'), uit = [], S2 = a.m.Syncschil, haal = (pad, init) => { const m = /\/gegevens\/([a-z0-9]+)\//.exec(pad); if (m) paden.add(m[1]); return m && m[1] === 'proef' ? d2.haal(pad.replace('/gegevens/proef/', '/gegevens/1/'), init) : d2.haal(pad, init); };
   await a.tik([nieuw('aaa')]); const eigen = a.m.schilMaak('doen-sync-proef'), v2 = eigen.schilVenster({ profiel: P2, straks: () => {} }); await v2.naarVoren(); const vk = V.verkeerMaak({ haal, download: d2.download, wekker: d2.wekker, venster: v2, nu: () => d2.nu, loop: () => d2.nu, map: 'proef', profiel: () => 'nieuw001', kern: a.SK, toestel: a.ST });
   uit.push((await vk.beginRonde(beginRecords(a.SK, OUD))).uitkomst, (await vk.ophaalRonde()).uitkomst, (await vk.ophaalRonde()).uitkomst, (await vk.ophaalRonde()).uitkomst); v2.doe((t) => a.ST.toestelTik(t, { handelingen: [nieuw('bbb')], klok: d2.nu + 5 })); await v2.bewaard(); uit.push((await vk.verstuurRonde()).uitkomst, 'mappen ' + Array.from(paden).join());
   const b = a.ST.toestelBeeld(v2.staat().toestel); uit.push('kanalen ' + a.namen.join(), 'proef ' + Array.from(a.SK.momentopname(b.stand, b.laag).keys()).sort().join(), 'gewoon ' + a.ids(), 'opslag ' + ((await S2.schilLees()).wachtrij.length) + ' ' + ((await eigen.schilLees()).wachtrij.length)); for (const map of ['', 'A', '../x', 1, null]) { try { V.verkeerMaak({ haal, download: d2.download, venster: v2, map }); uit.push('geen fout'); } catch (e) { uit.push(e.message.slice(0, 16)); } } return uit.join(' | ');

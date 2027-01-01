@@ -4658,3 +4658,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18p5 — opschonen: de namen met proef hernoemd (1 jan, versie 1354C15-011)
 - In de code heten de functies en vaste waarden van de sync op het scherm nu sync… in plaats van proef…; de module heet Koppeling. Het gedrag is gelijk; de tests zijn mee hernoemd.
 - Niet hernoemd: de namen waaronder iets bewaard staat (op het apparaat, de aanmelding, het bestand op OneDrive). Die houden het woord proef, anders zijn bestaande gegevens en de aanmelding onvindbaar.
+
+## 18p6 — schoon beginnen: nette namen overal, OneDrive opruimen (1 jan, versie 1354C15-012)
+- Gevraagd: het woord proef moet echt overal weg, ook uit wat bewaard staat, en helemaal schoon beginnen vanuit een lokale backup (idee van de gebruiker, eenvoudiger dan verplaatsen).
+- OneDrive: alles staat nu in de map `gegevens` van de app-map (`stand1`, `stand2`, `backups`); de oude plek `v2` wordt niet meer gelezen. De telling van de standen begint opnieuw.
+- Apparaat: één opslag `doen` (keuzes, aanmelding, logboek) en `doen-gegevens` (de sync). Bij het eerste openen gaan de keuzes en het logboek uit de vorige opslag mee, de gegevens niet. De vorige opslag blijft staan tot `v2` van OneDrive weg is.
+- Nieuw: de regel OneDrive opruimen onder Gegevens, alleen zichtbaar als er iets naast `gegevens` staat; na de vraag gaat dat weg.
+- Bug gevonden bij het testen: een apparaat dat leeg stond te wachten ("Nog geen gegevens") ging nooit mee als er elders een backup werd teruggezet. Hersteld: ook een wachtend apparaat kijkt nu of er een nieuwere stand is.
+- De overgangscode (blok Opslag verhuizen, met de vorige namen erin) kan weg als elk apparaat over is. DOM 5zHH.

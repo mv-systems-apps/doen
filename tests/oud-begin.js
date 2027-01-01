@@ -1,5 +1,12 @@
 /* Alleen voor de tests: het begin op OneDrive uit de gegevens die de test in de vorm van de oude app klaarzette (hulp-dom.cjs zet ze in de
    opslag en plakt dit in de app). Geeft { centraal, mappen }, of null. */
+function syncGewoneOpslag() {
+  return db().then((d) => new Promise((ja, nee) => {
+    const st = d.transaction('kv').objectStore('kv'), namen = st.getAllKeys(), waarden = st.getAll();
+    waarden.onsuccess = () => ja(new Map(namen.result.map((k, i) => [k, waarden.result[i]])));
+    waarden.onerror = () => nee(waarden.error);
+  }));
+}
 async function syncBegin() {
   const alle = await syncGewoneOpslag(), kopie = alle && alle.get('kopie');
   if (!kopie) return null;

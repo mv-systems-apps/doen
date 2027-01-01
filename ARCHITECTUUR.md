@@ -58,6 +58,8 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Titelbalk | De knoppen in de titelbalk (inklappen, indeling, licht en donker, smal venster) en het menu van de titelbalk. |
 | Zoeken (blok) | Zoeken in beeld en in alle mappen, geel markeren en het zoekmenu. |
 | Vinkje starten (blok) | `[` en een spatie aan het begin van een regel in de notitie wordt een open hokje. |
+| Opslag verhuizen (blok) | Eén keer per apparaat de keuzes, het logboek en de aanmelding uit de opslag van de vorige versie; de gegevens beginnen schoon. Kan weg als elk apparaat over is. |
+| OneDrive opruimen (blok) | De regel onder Gegevens die weghaalt wat er van eerdere versies naast de map `gegevens` staat. |
 | Gelijke namen (blok) | Open items met dezelfde naam, met een teken in de regel. |
 | Zoekresultaat (blok) | De koppen bij zoeken, op Lijsten en in het Archief gelijk. |
 | Tabblad Lijsten | De filters, de blokken per lijst, lijsten beheren, tekenen, afvinken, de gekozen lijst, toevoegen en de knop links in een zoekvak. |
@@ -71,7 +73,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 
 ## De schermen en de sync
 
-- De app draait op de nieuwe sync; de oude is eruit. De namen `proef…` zijn nog die van de proef. Tests zetten hun gegevens in de oude bestandsvorm klaar: `metOud` (test-hulp.cjs) plakt daarvoor `tests/oud-bestand.js` in de kern.
+- De app draait op de nieuwe sync; de oude is eruit. Op OneDrive staat alles in de map `gegevens` van de app-map: een map per stand (`stand1`, `stand2`: een hoger nummer na terugzetten) en `backups`. Op het apparaat: de opslag `doen` (keuzes, aanmelding, logboek) en `doen-gegevens` (de sync). Tests zetten hun gegevens in de oude bestandsvorm klaar: `metOud` (test-hulp.cjs) plakt daarvoor `tests/oud-bestand.js` in de kern.
 - Schermen wijzigen gegevens alleen met `handelen`. Wat ze te zien krijgen (de modellen) is alleen te lezen: de records zijn bevroren.
 - Een fout in een scherm raakt de sync niet (`syncScherm`) en staat in het logboek.
 - Welke namen de schermen van de sync gebruiken ligt vast in `doen-tests.cjs` (NAAD, LEKKEN en BRON_BUITEN).

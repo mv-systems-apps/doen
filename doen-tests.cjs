@@ -350,14 +350,14 @@ controle('regel: localStorage alleen voor de kopie van Donker (doen.donker), aan
   if (sleutel !== 'doen.donker') return 'DONKER_KOPIE is ' + sleutel;
   const gebruik = [...scripts.matchAll(/localStorage\.(\w+)\(([^,)]*)/g)].map((m) => m[1] + '(' + m[2]);
   /* removeItem: alleen de resten van de proef (doen-proef-…) opruimen. */
-  return gelijk(gebruik.join(' '), "getItem('doen.donker' removeItem(k setItem(DONKER_KOPIE");
+  return gelijk(gebruik.join(' '), "getItem('doen.donker' setItem(DONKER_KOPIE");
 });
 controle('regel: versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
 controle('regel: verborgen blijft verborgen, ook met een eigen display', () =>
   /\[hidden\]\{display:none!important\}/.test(html) || 'regel [hidden]{display:none!important} ontbreekt');
 controle('regel: opslag wordt vastgezet (navigator.storage.persist), en getoond bij App', () =>
   (/navigator\.storage\.persist\(\)/.test(scripts) && /id="appOpslag"/.test(html)) || 'persist of de regel bij App ontbreekt');
-controle('regel: meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één timer; Ongedaan maken, de lokale backup, Notitie gekopieerd (8 dec) en Bewaren als tekst (15 dec))', () => {
+controle('regel: meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk (één timer; Ongedaan maken, de lokale backup, Notitie gekopieerd (8 dec), Bewaren als tekst (15 dec) en OneDrive opruimen)', () => {
   /* Elke setTimeout(…) met zijn volledige argumenten (haakjes geteld), in welke schrijfwijze ook. */
   const timers = [];
   for (let i = scripts.indexOf('setTimeout('); i !== -1; i = scripts.indexOf('setTimeout(', i + 1)) {
@@ -369,7 +369,7 @@ controle('regel: meldingen verdwijnen niet vanzelf, behalve via meldingTijdelijk
   if (timers.length !== 1) return 'verwacht 1 timer die een melding weghaalt, gevonden: ' + timers.map((t) => t.stuk.slice(0, 60)).join(' | ');
   const f = /function meldingTijdelijk[^\n]*\n/.exec(scripts);
   const wie = [...scripts.matchAll(/meldingTijdelijk\((?!id\) \{)/g)].length;
-  return (!!f && timers[0].i >= f.index && timers[0].i < f.index + f[0].length && wie === 5) || 'de timer staat niet in meldingTijdelijk, of die wordt niet precies 5 keer gebruikt (' + wie + ')';
+  return (!!f && timers[0].i >= f.index && timers[0].i < f.index + f[0].length && wie === 6) || 'de timer staat niet in meldingTijdelijk, of die wordt niet precies 6 keer gebruikt (' + wie + ')';
 });
 
 controle('regel: alle meldingsnamen in één tabel M (geen dubbele waarden), nergens anders een losse \'m-…\'', () => {
@@ -646,7 +646,7 @@ controle('modules: elk met een kop (Doet) en een einde, niet in elkaar, in de in
 /* De naad tussen de app en de sync (naad.md in het ontwerp): buiten de modules Stand en model en Koppeling gebruikt de app
    alleen de afgesproken namen. LEKKEN zijn de plekken die er nu nog langs gaan; die lijst mag alleen korter worden. */
 const NAAD = ['gekozen', 'gekoppeld', 'centraalModel', 'modelVan', 'huidigModel', 'acties', 'notities', 'itemVan', 'zoekItem', 'allesEr',
-  'handelen', 'metDoel', 'nieuweId', 'syncStatus', 'SYNC_OPSLAG', 'syncOphalen', 'syncVerbinding', 'syncWachtMap', 'syncBron', 'syncNaarVoren', 'syncNietBewaard', 'syncOnbekend', 'tekenWolk', 'bewaar',
+  'handelen', 'metDoel', 'nieuweId', 'syncStatus', 'SYNC_OPSLAG', 'syncOphalen', 'syncVerbinding', 'syncWachtMap', 'syncBron', 'syncNaarVoren', 'syncNietBewaard', 'syncOnbekend', 'opruimTekenen', 'tekenWolk', 'bewaar',
   'verbindingSoort'];
 const LEKKEN = 'afgeleid afgeleidTeller dagNagaan gegevensLaden mappenMet modellen vreemdItem'.split(' ');
 function naadMeting(js) {

@@ -3,7 +3,7 @@
 // Gebouwd uit alleen de tekst van AT. De module kent zelf geen netwerk, geen opslag en geen klok: alles komt via
 // `keuze`. Gebruikt alleen wat Node zelf heeft. Waar de tekst liet raden staat RAAD met een nummer (zie verslag.md).
 
-const B = '/me/drive/special/approot:/v2/1/';
+const B = '/me/drive/special/approot:/gegevens/1/';
 const LIJST = B + 'wijzer:/children?$select=name,eTag,id&$top=200'; // AZ2 (6.82): met id
 const KEEPALIVE_MAX = 60000, SNEL_MS = 10000, VERS_MS = 900000, SPRONG_MS = 2000, MAX_STAPPEN = 12, NIET_BESTAAN = '?@microsoft.graph.conflictBehavior=fail';
 const WEKKER_MS = 300000; // AZ1 (6.82): S vervalt: de kenmerken altijd zonder $select
