@@ -1039,6 +1039,7 @@ M = [
     ('andere versie: onder elkaar vervangt', "() => st.notitie + '\\n\\n' + v.tekst);", "() => v.tekst);", '5zH6'),
     ('andere versie: geel is alles na het eerste verschil', "if (p.length * q.length > VERSIE_MAX)", "if (p.length)", '5zH6'),
     ('andere versie: heel lang hangt', "if (p.length * q.length > VERSIE_MAX)", "if (false)", '5zH6'),
+    ('dagbackup: ook als er lang niet is opgehaald', "  if (Date.now() - (proefBron.sync().laatst || 0) > PROEF_BAK_VERS_MS) return;", "", '5zH4'),
     ('dagbackup: meteen bij het openen', "  if (performance.now() < PROEF_BAK_WACHT_MS || ", "  if (", '5zH4'),
     ('dagbackup: elke keer kijken', "  if (performance.now() < PROEF_BAK_WACHT_MS || b.dag === dag || ", "  if (performance.now() < PROEF_BAK_WACHT_MS || ", '5zH4'),
     ('dagbackup: niet onthouden na opnieuw openen', "        await kvSet('proefBak', { dag, t: Date.now() });\n", "", '5zH4'),

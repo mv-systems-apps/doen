@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7y0oj2kopf2uRDYP1axvmBxFeEcIG6PdmPk2BvMFHrE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-a6kol+xiLb1N5TCj1MkI1hGy6N2c2kjU8GiN/1Pa9UU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-00B</div>
   </section>
 </main>
 
@@ -11130,10 +11130,14 @@ $('proefTerug').addEventListener('click', async () => { const was = await kvLees
    Lokale backup, ingepakt. Lukt het niet, dan een uur later weer; lukt het een week niet, dan een melding. */
 const PROEF_BAK = PROEF_WORTEL + '/backups', PROEF_BAK_WEER_MS = 3600000, PROEF_BAK_LANG_MS = 7 * 864e5;
 const PROEF_BAK_WACHT_MS = 20000; // niet meteen bij het openen: dan is het toestel al druk
+const PROEF_BAK_VERS_MS = 600000; // de laatste ophaalronde mag hooguit zo oud zijn
 setTimeout(() => { if (PROEF) proefDagBackup(); }, PROEF_BAK_WACHT_MS + 100);
 async function proefDagBackup() {
   const dag = datumTekst(new Date()), b = proefNet.bak;
   if (performance.now() < PROEF_BAK_WACHT_MS || b.dag === dag || b.bezig || Date.now() < b.na || !proefBron || !proefNet.compleet || !proefBron.staat().baas || !proefOnline() || proefBron.sync().bezig) return;
+  /* Pas als er kort geleden is opgehaald: stond de app open zonder net (een nacht), dan zit wat een ander apparaat intussen deed er
+     nog niet in. Na de ronde komt deze functie vanzelf weer langs (proefSync). */
+  if (Date.now() - (proefBron.sync().laatst || 0) > PROEF_BAK_VERS_MS) return;
   b.bezig = true;
   try {
     const was = (await kvLees('proefBak')) || { dag: '', t: Date.now() };
