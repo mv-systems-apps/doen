@@ -1208,6 +1208,11 @@ module.exports = async () => {
       zet('[ ] eieren\n[ ] melk\n[ ] brood\n[ ] kaas\n#winkel'); await stil(20);
       lh()[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(60);
       controle('er kwam een regel bij terwijl het venster open stond: de tik op kaas vinkt kaas af', rec('vf002').notitie === '[ ] eieren\n[ ] melk\n[ ] brood\n[x] kaas\n#winkel', JSON.stringify(rec('vf002').notitie));
+      /* Twee regels met dezelfde tekst: de tik hoort bij de hoeveelste met die tekst. */
+      w.eval('sluitKeuze()'); await stil(30); zet('[ ] melk\n[ ] brood\n[ ] melk\n#winkel'); await stil(60); w.eval("actieLezen(acties.find((x) => x.id === 'vf002'))"); await stil(60);
+      zet('[ ] eieren\n[ ] melk\n[ ] brood\n[ ] melk\n#winkel'); await stil(20);
+      lh()[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(60);
+      controle('twee keer dezelfde tekst en een regel erbij: de tik op de tweede melk vinkt de tweede melk af', rec('vf002').notitie === '[ ] eieren\n[ ] melk\n[ ] brood\n[x] melk\n#winkel', JSON.stringify(rec('vf002').notitie));
       w.eval('sluitKeuze()'); await stil(30);
       controle('in de regel van de lijst staan de open hokjes er ook', /☐\u2002eieren/.test(d.querySelector('#doenLijst [data-id="vf002"]').textContent), d.querySelector('#doenLijst [data-id="vf002"]').textContent); }
     w.close();

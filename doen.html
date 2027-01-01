@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-gJM5ZxozGJpM82HHOYG4VmSmKO+Li+/mDs0am7lGbiU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rO9/MgaoOq1Z/ABbup2EuN9YNy5cOny9mKPSED7NCNU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1794,18 +1794,17 @@ function lijstNiveau(r) { const m = /^( *)(?:- |\d{1,3}\. |\[[ xX]\] )/.exec(r);
 /* Vinkregel: "[ ] tekst" (open) of "[x] tekst" (afgevinkt), vooraan de regel (na de inspringing). Geeft [af, tekst] of null. */
 function vinkRegel(r) { const m = /^ *\[( |x|X)\] +(\S.*)$/.exec(r); return m ? [m[1] !== ' ', m[2]] : null; }
 const VINK_TEKEN = ['\u2610\u2002', '\u2611\u2002']; // ☐ en ☑: in de lijst (kaal)
-/* De n-de vinkregel (0 = de eerste) omzetten: open wordt afgevinkt en andersom. Met label (de tekst naast het hokje waar
-   op getikt is; toon maakt van een regel wat er in beeld stond): alleen als die tekst daar nog staat. Staat er iets anders (er
-   kwamen regels bij, of een regel stond niet als hokje in beeld), dan de dichtstbijzijnde vinkregel met die tekst; is die er
-   niet, dan verandert er niets. Zo vinkt een tik nooit een andere regel af dan waar hij op stond. */
+/* Een vinkregel omzetten: open wordt afgevinkt en andersom. Zonder label de n-de vinkregel (0 = de eerste). Met label (de
+   tekst naast het hokje waar op getikt is; toon maakt van een regel wat er in beeld stond) hoort de tik bij die tekst en niet
+   bij een plek: de n-de vinkregel met die tekst, zoals de sync een vakje ook kent (de regel en de hoeveelste met die regel).
+   Regels die erbij kwamen of niet als hokje in beeld stonden doen er dan niet toe; staat de tekst er niet meer, dan verandert
+   er niets. */
 function vinkWissel(tekst, n, label, toon) {
-  const regels = tekst.split('\n'), vinks = [];
-  regels.forEach((r, i) => { const v = vinkRegel(r); if (v) vinks.push([i, v[0], vinks.length]); });
-  let doel = vinks[n];
-  if (label !== undefined) {
-    const staat = (x) => { const v = x && vinkRegel(toon ? toon(regels[x[0]]) : regels[x[0]]); return !!v && v[1] === label; };
-    if (!staat(doel)) doel = vinks.filter(staat).sort((a, b) => Math.abs(a[2] - n) - Math.abs(b[2] - n))[0];
-  }
+  const regels = tekst.split('\n');
+  let vinks = [];
+  regels.forEach((r, i) => { const v = vinkRegel(r); if (v) vinks.push([i, v[0]]); });
+  if (label !== undefined) vinks = vinks.filter((x) => { const v = vinkRegel(toon ? toon(regels[x[0]]) : regels[x[0]]); return !!v && v[1] === label; });
+  const doel = vinks[n];
   if (!doel) return tekst;
   regels[doel[0]] = regels[doel[0]].replace(/\[( |x|X)\]/, doel[1] ? '[ ]' : '[x]');
   return regels.join('\n');
@@ -13408,19 +13407,21 @@ function notitieTekstIn(el, tekst, vol) {
 document.addEventListener('click', (e) => {
   const h = e.target.closest ? e.target.closest('.hokje') : null;
   if (!h) return;
-  const n = +h.dataset.vink, lees = h.closest('.notlees'), k = h.closest('#keuze');
+  const lees = h.closest('.notlees'), k = h.closest('#keuze'), label = h.getAttribute('aria-label');
+  /* De hoeveelste met deze tekst, binnen dezelfde notitie. */
+  const n = Array.from((h.closest('.ntekst') || lees || h.parentNode).querySelectorAll('.hokje')).filter((x) => x.getAttribute('aria-label') === label).indexOf(h);
   if (lees) {
     const vak = lees.parentNode.querySelector('textarea');
     if (!vak) return;
     e.preventDefault(); e.stopPropagation();
-    vak.value = vinkWissel(vak.value, n, h.getAttribute('aria-label')); vak.dispatchEvent(new Event('input', { bubbles: true })); // ook voor het vanzelf bewaren
+    vak.value = vinkWissel(vak.value, n, label); vak.dispatchEvent(new Event('input', { bubbles: true })); // ook voor het vanzelf bewaren
     return;
   }
   if (!k || !k.dataset.item) return;
   const b = k.dataset.b || '', a = (b === gekozen ? zoekItem(k.dataset.item) : null) || (modelVan(b) ? itemIn(b, k.dataset.item) : null), r = a && itemVan(a);
   if (!r || (r.klaar && !PROEF) || !r.notitie) return;
   e.preventDefault(); e.stopPropagation();
-  const nieuw = vinkWissel(r.notitie, n, h.getAttribute('aria-label'), notitieZonderTags);
+  const nieuw = vinkWissel(r.notitie, n, label, notitieZonderTags);
   if (nieuw === r.notitie) return;
   handelen(metDoel([{ actie: 'zet', soort: 'item', id: r.id, veld: 'notitie', oud: r.notitie, nieuw }], b));
   const af = h.getAttribute('aria-checked') !== 'true', blok = h.closest('.nvink');

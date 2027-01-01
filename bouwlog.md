@@ -4590,4 +4590,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18or — een vinkje in een notitie met een tag vinkte de verkeerde regel af (1 jan, versie 1354C15-003)
 - Gevonden in de diepe review (twee onafhankelijke lezers, elk met proefscripts): notitie "[ ] melk / [x] brood / [ ] kaas / #winkel". In het leesvenster en in de lijst hadden melk en kaas geen hokje, en een tik op het hokje van brood vinkte melk af.
 - Oorzaak: bij het weghalen van de tags uit de getoonde tekst gingen ook lege haakjes weg, dus ook het lege hokje "[ ]". Het hokje telde daarna in de getoonde tekst, het wisselen in de echte notitie.
-- Nu gaan alleen haakjes en aanhalingstekens weg die om een tag stonden. En een tik geeft de tekst van zijn regel mee: gewisseld wordt de regel waar die tekst nog staat (de dichtstbijzijnde als er regels bij kwamen), anders niets. Kerntest en DOM 5zFF.
+- Nu gaan alleen haakjes en aanhalingstekens weg die om een tag stonden. En een tik geeft de tekst van zijn regel mee: gewisseld wordt de zoveelste vinkregel met die tekst, zoals de sync een vakje ook kent (de regel en de hoeveelste); staat de tekst er niet meer, dan niets. Kerntest en DOM 5zFF.
