@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-gVTl60B6hiLnQvy2NRU132q0Fv8FEETzWwoiKqEXfKM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-R8+FB60POBKRbN590H9KDrsi81JwXMmqeZHhaZJXhEQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-006</div>
   </section>
 </main>
 
@@ -3032,13 +3032,16 @@ function opMorgen(d, vandaag) { return !!periodeSoort(d) && periodeGrenzen(d).ei
 function inFilter(d, filter, vandaag) { return filter === 'alles' || filterBand(d, vandaag) === filter; }
 /* Een andere soort periode kiezen: rond de huidige (of vandaag). */
 function naarSoort(d, soort, vandaag) {
-  const s = periodeSoort(d);
-  /* Een week telt bij de maand/het jaar van zijn donderdag (ISO): week 1 van 2026 is januari, niet december. */
-  const b = !s ? vandaag : s === 'week' ? verschuif(periodeGrenzen(d).begin, 3, 'dag') : periodeGrenzen(d).begin;
+  const s = periodeSoort(d), g = s && s !== 'dag' ? periodeGrenzen(d) : null;
+  /* Valt vandaag in de periode, dan telt vandaag: van "deze week" naar maand of jaar is deze maand of dit jaar, ook in een
+     week die over de jaargrens loopt (op 1 januari 2027 is week 53 van 2026 niet december). */
+  const nu = !!g && g.begin <= vandaag && vandaag <= g.eind;
+  /* Anders telt een week bij de maand/het jaar van zijn donderdag (ISO): week 1 van 2026 is januari, niet december. */
+  const b = !s || nu ? vandaag : s === 'week' ? verschuif(g.begin, 3, 'dag') : g ? g.begin : periodeGrenzen(d).begin;
   /* Naar een dag: vandaag als vandaag in de periode valt, anders de eerste dag. */
-  if (soort === 'dag') { if (s && s !== 'dag') { const g = periodeGrenzen(d); return g.begin <= vandaag && vandaag <= g.eind ? vandaag : g.begin; } return b; }
+  if (soort === 'dag') return g && !nu ? g.begin : b;
   /* Van een maand, kwartaal of jaar naar een week: de eerste week met minstens vier dagen erin. */
-  if (soort === 'week') return weekVan(s && s !== 'dag' ? verschuif(b, 3, 'dag') : b);
+  if (soort === 'week') return weekVan(g && !nu ? verschuif(b, 3, 'dag') : b);
   if (soort === 'maand') return b.slice(0, 7);
   if (soort === 'kwartaal') return b.slice(0, 4) + '-K' + Math.ceil(+b.slice(5, 7) / 3);
   if (soort === 'jaar') return b.slice(0, 4);
@@ -9778,7 +9781,8 @@ function tekenAlles() {
   /* Met een deelscherm open alleen dat bijwerken; het tabblad eronder tekent bij sluiten. */
   if (bewerkStand.id) actieBijwerken();
   if (gedaanStand.open) tekenLog();
-  if (mapSchermStand.id && !$('keuze') && !mapStand.sleept) tekenMapScherm();
+  /* Met een venster erboven wacht het mapscherm: bij het sluiten van dat venster tekent het alsnog (sluitKeuze). */
+  if (mapSchermStand.id && !mapStand.sleept) { if ($('keuze')) mapSchermStand.achter = true; else tekenMapScherm(); }
   if (prulStand.open) prulTekenen();
   if (!deel.el) tekenTab();
 }
@@ -13126,6 +13130,7 @@ function sluitKeuze() {
   const k = $('keuze');
   if (!k) return;
   laagDicht(k.laag); k.remove();
+  if (mapSchermStand.achter) { mapSchermStand.achter = false; if (mapSchermStand.id) tekenMapScherm(); }
   focusTerug(k);
   /* naSluiten: hoe dan ook dicht (kiezen, kruisje, achtergrond, terugknop), daarna terug naar waar je was. */
   if (k.naSluiten) setTimeout(k.naSluiten, 0);
@@ -16344,7 +16349,7 @@ $('mapLijst').addEventListener('click', (e) => {
   if (e.target.closest('.naar')) mapOpenen(r.dataset.id); else { lijstenStand.filter = 'alles'; kiesMap(r.dataset.id); } // de regel kiest, het pijltje opent
 });
 /* Het mapscherm: kop met terug, naam, ster en potlood; daaronder de lijsten van deze map. */
-const mapSchermStand = { id: '', bewerkNa: false, laag: null, volgorde: false, max: perKeer, losOpen: false, losMax: perKeer, lijst: '', lijstLaag: null, lijstMeer: new Map() }; // lijstMeer: per blok van het lijstscherm hoeveel rijen (anders perKeer); kopVol: de lange naam helemaal
+const mapSchermStand = { id: '', bewerkNa: false, laag: null, volgorde: false, max: perKeer, losOpen: false, losMax: perKeer, lijst: '', lijstLaag: null, lijstMeer: new Map(), achter: false }; // lijstMeer: per blok van het lijstscherm hoeveel rijen (anders perKeer); kopVol: de lange naam helemaal
 function mapOpenen(id) {
   if (!centraalModel || !centraalModel.mappen.get(id)) return;
   mapSchermStand.id = id; mapSchermStand.volgorde = false; mapSchermStand.losOpen = false; mapSchermStand.losMax = perKeer; // Lijst? bij openen dicht
@@ -16753,10 +16758,11 @@ async function mapVerwijderen(id) {
   const m = modelVan(id);
   /* Een regel die de app niet kan lezen, kan niet mee naar Map?: dan niet verwijderen. */
   if (m.kapot && m.kapot.length) { mapNietWegMelden(id, c.naam); return; }
-  const mee = Array.from(m.items.values()).filter((r) => !isGedaan(r));
+  const mee = Array.from(m.items.values()).filter((r) => !isGedaan(r)), gedaan = m.items.size - mee.length;
   if (!mee.length) { mapWegUitvoeren(id, c, mee); return; }
-  bevestigPaneel({ titel: [{ vet: c.naam }, ' verwijderen?'], ja: 'Verwijderen',
-    tekst: telTekst(mee.length, 'item gaat', 'items gaan') + ' naar Map?.', opJa: () => mapWegUitvoeren(id, c, mee) });
+  /* Ook wat gedaan is gaat mee naar Map?: dat staat erbij. */
+  const tekst = gedaan ? telTekst(mee.length, 'open item', 'open items') + ' en ' + gedaan + ' uit het Archief gaan naar Map?.' : telTekst(mee.length, 'item gaat', 'items gaan') + ' naar Map?.';
+  bevestigPaneel({ titel: [{ vet: c.naam }, ' verwijderen?'], ja: 'Verwijderen', tekst, opJa: () => mapWegUitvoeren(id, c, mee) });
 }
 function mapWegUitvoeren(id, c, mee) {
   const paar = willekeurig(8), groep = willekeurig(6), wacht = Date.now() + ONGEDAAN + 1000;
@@ -18695,7 +18701,7 @@ function tekenLijstenInhoud(doel, leest) {
   const { open, zichtN, blokken } = lijstenBlokken({ acties, notities, toonActies, toonNotities, z, past, prioPast: (x) => filterPast(tk, x), filterAan: filterAan(tk),
     actief, herhaal: lijstenStand.herhaal, tweede: !z && lijstenStand.tweede, gekozen, platLijst, vertrekt: lijstenStand.vertrekt, vandaag,
     lijsten: gekozen ? lijstVolgorde(huidigModel()) : [], volgVan: nieuwVolgorde });
-  tekenLijstenFilters(open, vandaag, !!z, actief, zichtN.length);
+  tekenLijstenFilters(open, vandaag, !!z, actief, zichtN.length, zichtN.filter((n) => !n.inbox).length);
   /* Universal pin: staat er in andere mappen iets vast, dan krijgt de kop Vastgezet het signaal; heeft de eigen map
      niets vastgezet, dan komt die kop er alleen voor het signaal (bovenaan, zonder regels). Niet tijdens zoeken. */
   const elders = z ? 0 : pinElders();
@@ -18737,22 +18743,22 @@ function tweedeVan(k) {
   const t = lijstenStand.tweede;
   return !t ? '' : k === 'nu' ? (t === 'morgen' ? 'morgen' : 'vandaag') : k === 'later' ? 'morgen' : k === 'ooit' ? 'notities' : '';
 }
-function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal) {
+function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal, notOoit) {
   const f = $('doenFilters'), fp = focusPlek(f);
   f.innerHTML = '';
   /* Oplichten: Herhaal en Nu (vandaag) tonen ook aan zolang hun teken (& of .) in het vak staat. De
      knoppen houden hun eigen stand: vak leeg is weer wat de knoppen aangeven. Met / of * ervoor is er geen filterbalk. */
   const licht = zoekTekens($('doenTekst').value), opDag = licht.vandaag || licht.morgen;
   for (const k of FILTER_SOORTEN) {
-    /* Notities tellen mee bij Alles en Ooit. */
-    const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);
+    /* Notities tellen mee bij Alles en Ooit; bij Ooit (en Alleen notities) zonder wat in Nieuw staat, zoals de regels eronder. */
+    const n = open.filter((a) => inFilter(a.datum, k, vandaag) && !(k === 'ooit' && a.inbox)).length + (k === 'alles' ? notTal || 0 : k === 'ooit' ? notOoit || 0 : 0);
     const aan = actief === k;
     /* . en : in het vak: Nu (vandaag) en Later (morgen) lichten op met hun eigen icoon, altijd met een kader (nooit een
        vlak) en het aantal dat je ziet; geen van de knoppen doet iets zolang het teken er staat: het zoekvak bepaalt het. */
     const lichtDag = k === 'nu' && licht.vandaag, lichtMorgen = k === 'later' && licht.morgen, lt = lichtDag || lichtMorgen;
     /* De tweede tik (TWEEDE_TIK): een eigen icoon in de kleur van de knop (Vandaag groen), het getal telt wat je ziet. */
     const tw = aan && !zoekend && !lt ? tweedeVan(k) : '';
-    const tal = tw === 'morgen' ? open.filter((a) => opMorgen(a.datum, vandaag)).length : tw === 'vandaag' ? open.filter((a) => totVandaag(a.datum, vandaag)).length : tw === 'notities' ? notTal || 0 : lt ? open.length : n;
+    const tal = tw === 'morgen' ? open.filter((a) => opMorgen(a.datum, vandaag)).length : tw === 'vandaag' ? open.filter((a) => totVandaag(a.datum, vandaag)).length : tw === 'notities' ? notOoit || 0 : lt ? open.length : n;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'filter'; b.dataset.toets = 'Alt+' + (5 + FILTER_SOORTEN.indexOf(k)); b.dataset.uitleg = FILTER_UITLEG[tw || k];
     b.dataset.filter = k; if (tw) b.dataset.tweede = tw; if (k === 'nu' && tw) b.dataset.dag = tw === 'morgen' ? 'morgen' : '1';
@@ -18806,11 +18812,14 @@ function actieAfvinken(a, volg) {
   /* Geen eigenaar: alleen wanneer, niet wie. In Archief: naam en moment (uit = geen regel). Kern (3.1). */
   /* Een herhalende laat in Gedaan een losse gedane kopie achter. */
   /* Geen regel in Archief meer bij afvinken: die komt pas bij archiveren. */
+  if (!itemVan(a)) return; // intussen elders weggegooid of verplaatst
   const kid = a.herhaal ? nieuweId() : '';
   const hs = metDoel(bouwAfvinken(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), '', kid, !!volg), a.b);
   const verstuur = () => {
     if (!lijstenStand.vertrekt.has(a.id)) return;
     clearTimeout(lijstenStand.vertrekt.get(a.id).timer); lijstenStand.vertrekt.delete(a.id);
+    /* In die anderhalve tel weggegooid of naar een andere map gegaan: dan wordt er niets meer afgevinkt. */
+    if (!itemVan(a)) return;
     handelen(hs);
     /* Geen melding met Ongedaan maken: hij staat na 1,5 s in Gedaan en is daar terug te halen. */
   };

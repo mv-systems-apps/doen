@@ -4600,3 +4600,11 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18ot — sluiten met een naam of link die niet kan (1 jan, versie 1354C15-005)
 - Gevonden in de diepe review, met proef: een link zonder https plakken (of een naam die met # begint) en binnen 0,8 seconde sluiten: de fout onder het veld was er nog niet, en het getypte was weg zonder melding.
 - Nu komt bij het sluiten dezelfde melding als bij een te lange tekst, met Kopiëren ("Een naam of link kan zo niet en is niet bewaard."). Een lege naam zegt niets: de vorige blijft. DOM 5zH8.
+
+## 18ou — vijf kleine fouten uit de diepe review (1 jan, versie 1354C15-006)
+- Het mapscherm bleef achter als er iets binnenkwam terwijl er een venster boven open stond (oude naam, een item dat al weg was): het tekent nu alsnog bij het sluiten van dat venster.
+- Afvinken en binnen anderhalve tel weggooien (of verplaatsen) van een actie: het afvinken ging toch door, met een gedane keer in het Archief. Nu wordt er dan niets meer afgevinkt. Ook een tik op Afronden voor een item dat intussen weg is doet niets.
+- De teller van Ooit en van Alleen notities telde een notitie in Nieuw mee, terwijl die er niet onder staat.
+- Van Week naar Maand, Kwartaal of Jaar: valt vandaag in de periode, dan telt vandaag. Op 1 januari 2027 gaf "deze week" (week 53 van 2026) december en 2026, meteen te laat. Kerntest.
+- Map verwijderen: de vraag noemt nu ook wat uit het Archief meegaat naar Map?.
+- DOM 5zHE.

@@ -101,7 +101,11 @@ M = [
  ("verwijderen: wacht niet op de Ongedaan-tijd", "  const i = rij.findIndex((h) => h && h.wacht > Date.now());", "  const i = -1;"),
  # (30 nov) 'bestand weg voor de items in doen.json staan' vervalt als mutatie: het vangnet in bestandWegDoen (A1) vangt
  # dezelfde volgorde nu op; die wordt getest met 'A1: verwijderen zonder verse controle'.
- ("verwijderen: gedane gaan ook mee", "  const mee = Array.from(m.items.values()).filter((r) => !isGedaan(r));", "  const mee = Array.from(m.items.values());"),
+ ("verwijderen: gedane gaan ook mee", "  const mee = Array.from(m.items.values()).filter((r) => !isGedaan(r)), gedaan", "  const mee = Array.from(m.items.values()), gedaan"),
+ ('map verwijderen: de vraag noemt niet wat uit het Archief meegaat', "const tekst = gedaan ? telTekst(", "const tekst = false ? telTekst(", '5zHE'),
+ ('map onder een venster: niet alsnog getekend bij het sluiten', "if (mapSchermStand.achter) { mapSchermStand.achter = false; if (mapSchermStand.id) tekenMapScherm(); }", "if (mapSchermStand.achter) { mapSchermStand.achter = false; }", '5zHE'),
+ ('afvinken en dan weggooien: toch afgevinkt', "    if (!itemVan(a)) return;\n    handelen(hs);", "    handelen(hs);", '5zHE'),
+ ('teller Ooit: notities in Nieuw tellen mee', "k === 'ooit' ? notOoit || 0 : 0);", "k === 'ooit' ? notTal || 0 : 0);", '5zHE'),
  ("verwijderen: geen [Huis] bij een bezette naam", "    if (!PROEF) record.naam = vrijeNaam(r.naam, verz, r.id, c.naam);", ""),
  ("elders verwijderd: toch versturen", "  if (b && !kent && !wachtrij.some((h) => h.actie === 'bestandWeg' && doelVan(h) === b)) return mapEldersWeg(b, voorDit());", ""),
  ("mapscherm blijft open bij een ander tabblad", "  if (mapSchermStand.id) mapSluiten();\n", ""),
@@ -353,7 +357,7 @@ M = [
  ('tonen: acties uit doet niets', '  const zichtA = !toonActies ? [] :', '  const zichtA = false ? [] :'),
  ('tonen: notities uit doet niets', '  const alleN = !toonNotities || herhaal ? [] :', '  const alleN = herhaal ? [] :'),
  ('tonen: notities niet bij Ooit', "  const notInF = !actief || actief === 'alles' || actief === 'ooit';", "  const notInF = !actief || actief === 'alles';"),
- ('tonen: teller zonder notities', "+ (k === 'alles' || k === 'ooit' ? notTal || 0 : 0);", '+ 0;'),
+ ('tonen: teller zonder notities', "+ (k === 'alles' ? notTal || 0 : k === 'ooit' ? notOoit || 0 : 0);", '+ 0;'),
  ('tonen: allebei uit kan', "  if (!toonActies && !toonNotities) { if (wat === 'acties') toonNotities = true; else toonActies = true; }\n", ''),
  ('tonen: niet bewaard', "  keuzeBewaren('toonActies'); keuzeBewaren('toonNotities');\n}", '}'),
  ('merk: niet achter de mapnaam in de regels', "  if (merk && merk !== o.geenMerk) blokMerk(r.querySelector('.nm'), merk);", ''),
@@ -1639,7 +1643,7 @@ M = [
     ('tweede: Alleen notities toont ook acties', ", alleenNot = !!tweede && actief === 'ooit';", ', alleenNot = false;'),
     ('tweede: geen eigen icoon', ': FILTER_PAD[tw] || (lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k]), 20);', ": (tw === 'vandaag' && FILTER_PAD[tw]) || (lichtDag ? FILTER_PAD.vandaag : FILTER_PAD[k]), 20);"),
     ('tweede: Alleen notities zonder notitie-icoon', "(tw === 'notities' ? icoon('NOTITIE_ICOON', { kleur: KLEUR.wit, maat: 20 }) : ic)", 'ic'),
-    ('tweede: Alleen notities telt alles', "tw === 'notities' ? notTal || 0 : lt ? open.length : n;", 'n;'),
+    ('tweede: Alleen notities telt alles', "tw === 'notities' ? notOoit || 0 : lt ? open.length : n;", 'n;'),
     ('tweede: de knop heet bij Morgen nog Later', "morgen: 'Morgen', een: 'Eén lijst'", "morgen: 'Later', een: 'Eén lijst'"),
     ('tweede: de klik op een opnieuw getekende knop telt mee', "      if (!b.isConnected || b.getAttribute('aria-disabled') === 'true') return;", "      if (b.getAttribute('aria-disabled') === 'true') return;"),
     ('tweede: de pijl van Morgen niet in het midden (alleen opmaak)', 'M10.25 8.5l3.5 3.5-3.5 3.5', 'M10 8.5l3.5 3.5-3.5 3.5'),
@@ -1692,7 +1696,7 @@ M = [
     ('gedaan andere map: zoekt in de gekozen map', "  const m = gedaanModelVan(b);\n  if (bron === 'item') {", "  const m = gedaanModelVan(); b = undefined;\n  if (bron === 'item') {"),
     ('oplichten: de knop blijft te gebruiken bij . of :', "    if (!b.isConnected || b.getAttribute('aria-disabled') === 'true') return;", '    if (!b.isConnected) return;'),
     ('oplichten: het gekozen filter telt mee bij . en :', "actief = dag ? '' : z ? lijstenStand.zoekIn", "actief = z ? lijstenStand.zoekIn"),
-    ('oplichten: het getal is dat van de periode', "notTal || 0 : lt ? open.length : n;", "notTal || 0 : n;"),
+    ('oplichten: het getal is dat van de periode', "notOoit || 0 : lt ? open.length : n;", "notOoit || 0 : n;"),
     ('oplichten: de andere knoppen doen nog iets', "    if (opDag) b.setAttribute('aria-disabled', 'true');", "    if (lt) b.setAttribute('aria-disabled', 'true');"),
     ('oplichten: Later licht niet op bij :', "lichtMorgen = k === 'later' && licht.morgen,", 'lichtMorgen = false,'),
     ('zoekteken :: filtert niet op morgen', "(!u.morgen || opMorgen(x.datum || '', u.dag || (u.dag = datumTekst(new Date())))) &&", '(true) &&'),
@@ -1938,7 +1942,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zA4', '5zEP', '5zEQ', '5zER', '5zGN', '5zGW']  # wachten echt (een minuut; twee vensters; 3000 regels; een trage download; twee keer twee echte apps, dagenlang): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zI1,5zHA,5zHB,5zHC,5zHD,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGM,5zGO,5zGP,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
+DELEN = '5zI1,5zHA,5zHB,5zHC,5zHD,5zHE,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGM,5zGO,5zGP,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z87,5z88,5z91,5z92,5z93,5z94,5z95,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zA1,5zA5,5zA6,5zA7,5zA8,5zA9,5zAA,5zAB,5zAC,5z11,5z80,5z49,5m,5zAJ,5z69,5zAK,5zAL,5zAM,5zAN,5zAO,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB4,5zB5,5zB6,5zB7,5zB8,5zB9,5zBA,5zBB,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBM,5zBN,5zBP,5zBQ,5zBS,5zBT,5zBU,5zBV,5zBX,5zBY,5zBZ,5zC0,5zC1,5zC2,5zC3,5zC4,5zC5,5zC6,5zC7,5zC8,5zC9,5zCA,5zCB,5zCC,5zCD,5zCE,5zCF,5zCG,5zCH,5zCI,5zCJ,5zCK,5zCL,5zCM,5zCN,5zCO,5zCP,5zCQ,5zCR,5zCS,5zCT,5zCV,5zCW,5zCX,5zCY,5zCZ,5zD0,5zD1,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5k,5z1e,5z35,5z75,5z1f,5s,5w,5z82,5z9,5z13,5z21,5x,5z62,5z90,geen utf-8,5z18,5t,5z48,5z73,5z89,5z,5z1d,5z2,5z3,5z4,5z8,5z10,5z12,5z14,5z15,5z16,5z19,5z20,5z20b,5z22,5z23,5p,5v,5z31,5z74,5z76,5z66,5z67,5z59,5zDB,5zDC,5zDD,5zDE,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDT,5zDU,5zDV,5zDW,5zDX,5zDY,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE4,5zE5,5zE6,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEL,5zEM,5zEN,5zEO,5zES,5zEU,5zEV,5zEW,5zEX,5zEY,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFJ,5zFK,5zFL,5zFM,5zFN,5zFO,5zFP,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)

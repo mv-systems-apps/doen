@@ -2131,6 +2131,34 @@ module.exports = async () => {
     controle('lijst: alleen de naam veranderd; de notitie van elders blijft', lijst().naam === 'Klussen buiten' && lijst().notitie === 'eerst het dak', JSON.stringify([lijst().naam, lijst().notitie]));
     P.close(); vensters.length = 0;
   }
+  /* 5zHE. Vijf kleine fouten uit de diepe review: het mapscherm onder een venster, afvinken en dan weggooien, de teller van Ooit,
+     en de vraag bij een map verwijderen. */
+  if (deel('5zHE kleine fouten uit de review: mapscherm onder een venster, afvinken en weggooien, teller Ooit, vraag bij map weg')) {
+    const od = onedrive(null); metProef(od, 'proefnr'); const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const idb = new (require('fake-indexeddb').IDBFactory)(); (await start(od, null, idb)).close(); const P = await start(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html?proef'); await tot(() => P.eval('proefNet.compleet')); const d = P.document;
+    const huis = 'mh001', stap = (b, hs) => P.__doen.handelen(P.__doen.metDoel(hs, b)), item = (id, naam, x) => ({ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, x) });
+    stap('', [{ actie: 'nieuw', soort: 'map', id: huis, velden: { naam: 'Huis' } }]);
+    stap(huis, [item('ms001', 'Oude naam'), item('ms002', 'Wordt elders weggegooid'), item('nt001', 'Gewone notitie', { soort: 'notitie' }), item('nt002', 'Notitie in Nieuw', { soort: 'notitie', inbox: '1' }),
+      item('cc001', 'Wekelijks', { datum: '2026-12-30', herhaal: 'week' }), item('gd001', 'Al gedaan', { klaar: '2026-12-30T10:00' }), item('gd002', 'Ook gedaan', { klaar: '2026-12-30T11:00' })]); P.__doen.kiesMap(huis); await stil(60);
+    /* De teller van Ooit en van Alleen notities: zonder de notitie die in Nieuw staat, zoals de regels eronder. */
+    P.__doen.toonScherm('doen'); await stil(40);
+    { const klik = async () => { d.querySelector('#doenFilters [data-filter="ooit"]').click(); await stil(450); }, tal = () => +d.querySelector('#doenFilters [data-filter="ooit"]').getAttribute('aria-label').replace(/^.*, /, ''), rijen = () => d.querySelectorAll('#doenLijst .actierij').length;
+      await klik(); controle('Ooit: het getal is het aantal regels eronder (de notitie in Nieuw telt niet mee)', tal() === rijen() && rijen() === 3, tal() + ' ' + rijen());
+      await klik(); controle('tweede tik, Alleen notities: ook daar', tal() === rijen() && rijen() === 1, tal() + ' ' + rijen()); d.querySelector('#doenFilters [data-filter="alles"]').click(); await stil(450); }
+    /* Afvinken en binnen anderhalve tel weggooien: er wordt niets afgevinkt. */
+    P.eval("actieAfvinken(zoekItem('cc001'))"); await stil(30); P.eval("itemWegMetOngedaan(zoekItem('cc001'))"); await slaap(1800);
+    { const ms = [...P.eval('modelVan')(huis).items.values()], weg = P.eval('proefBron.weggegooid()').find((x) => x.id === 'cc001');
+      controle('afvinken en meteen weggooien van een herhalende actie: hij ligt in de prullenbak en er staat geen gedane keer in het Archief', !ms.some((r) => r.naam === 'Wekelijks') && !!weg, JSON.stringify([ms.map((r) => r.naam + ':' + (r.klaar || '')), weg])); }
+    /* Het mapscherm met een leesvenster erboven: wat intussen binnenkomt staat er na het sluiten. */
+    P.__doen.toonScherm('mappen'); await stil(40); P.eval("mapOpenen('" + huis + "')"); await stil(80); P.eval('mapSchermStand.losOpen = true; tekenMapScherm()'); await stil(40);
+    { const namen = () => [...d.querySelectorAll('#mapScherm [data-id] .nm')].map((x) => x.textContent).join();
+      P.eval("actieLezen(itemIn('" + huis + "', 'ms001'))"); await stil(40); stap(huis, [{ actie: 'zet', soort: 'item', id: 'ms001', veld: 'naam', oud: 'Oude naam', nieuw: 'Nieuwe naam' }, { actie: 'weg', soort: 'item', id: 'ms002' }]); await stil(60);
+      P.eval('sluitKeuze()'); await stil(100); controle('mapscherm onder een venster: na het sluiten de nieuwe naam, en wat weg is staat er niet meer', /Nieuwe naam/.test(namen()) && !/Oude naam|elders weggegooid/.test(namen()), namen()); }
+    /* Map verwijderen: de vraag noemt ook wat uit het Archief meegaat. */
+    P.eval("mapVerwijderen('" + huis + "')"); await tot(() => !!d.querySelector('.bevestig, #keuze')); await stil(60);
+    { const t = (d.querySelector('#keuze') || d.body).textContent; controle('map verwijderen: de vraag telt open items en wat uit het Archief meegaat', /3 open items en 2 uit het Archief gaan naar Map\?/.test(t), t.slice(0, 200)); }
+    P.close(); vensters.length = 0;
+  }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);
     const compleet = (w) => tot(() => w.eval('proefNet.compleet')), namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join(), meld = (w) => $(w, 'meldingen').textContent, naar = (w) => w.eval("window.__naar = ''; proefNaar = (a) => { window.__naar = a; }"), voeg = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), net = (w, aan) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => aan });

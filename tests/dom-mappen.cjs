@@ -159,7 +159,7 @@ module.exports = async () => {
     }
     controle('kleur Okergeel #AF5B07 (in plaats van Oker)', !![...d.querySelectorAll('#mapKleur button')].find((b) => /Okergeel/.test(b.getAttribute('aria-label') || '')) && w.eval("KLEUR_HEX.oker") === '#AF5B07');
     d.getElementById('mapWeg').click(); await rust(1500); await slaap(300); // 30 nov: eerst vers ophalen
-    controle('vraag: "Huis verwijderen?", "2 items gaan naar Zonder map."', d.getElementById('keuze').getAttribute('aria-label') === 'Huis verwijderen?' && /2 items gaan naar Map\?\./.test(d.getElementById('keuze').textContent));
+    controle('vraag: "Huis verwijderen?", "2 open items en 1 uit het Archief gaan naar Map?." (ook wat gedaan is gaat mee)', d.getElementById('keuze').getAttribute('aria-label') === 'Huis verwijderen?' && /2 open items en 1 uit het Archief gaan naar Map\?\./.test(d.getElementById('keuze').textContent));
     [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Verwijderen').click(); await stil(60);
     const lokaal = () => [w.__doen.model.mappen.has(huis), w.__doen.gekozen, w.__doen.model.items.has('i1111') ? w.__doen.model.items.get('i1111').naam : '-', w.__doen.model.items.has('i2222') ? (w.__doen.model.items.get('i2222').lijst || '') + '/' + w.__doen.model.items.get('i2222').notitie : '-', w.__doen.model.items.has('i3333')].join('|');
     controle('meteen hier: map weg, geen gekozen, items in Zonder map ("Bellen [Huis]", Gras zonder lijst), gedaan niet', lokaal() === 'false||Bellen [Huis]|/kort|false' && d.getElementById('kopNaam').textContent === 'Doen'
