@@ -1880,10 +1880,10 @@ async def main():
           handelen(metDoel(['gn901', 'gn902'].map((id) => ({ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam: 'Gelijke naam proef', lijst: 'lg901' }, id === 'gn901' ? { vast: '1' } : {}) })).concat([{ actie: 'nieuw', soort: 'item', id: 'gn903', velden: { naam: 'Jaarproef', klaar: '2025-03-02T10:00' } }]), b));
           kiesMap(b); toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w();
           const rij = document.querySelector('.actierij[data-id="gn901"]'), ic = rij.querySelector('.naamdag svg').getBoundingClientRect(), punt = (id) => getComputedStyle(document.querySelector('.actierij[data-id="' + id + '"] .naamdag'), '::after');
-          const breed = parseFloat(punt('gn901').width) || 0, gat = [punt('gn901').content, punt('gn902').content, Math.round(rij.querySelector('.lijstlabel').getBoundingClientRect().left - ic.right - breed)].join('/');
+          const breed = parseFloat(punt('gn901').width) || 0, gat = [punt('gn901').content, punt('gn902').content, Math.round(rij.querySelector('.lijstlabel').getBoundingClientRect().left - ic.right - breed), Math.round(rij.querySelector('.metlijst').getBoundingClientRect().height)].join('/');
           gedaanOpenen(); await w(); const jaar = () => document.querySelector('#gedaanScherm [data-groep="j:2025"]'); if (!jaar().querySelector('.jaarinhoud')) { jaar().querySelector('.kopbalk').click(); await w(); }
           return [gat, Math.round(jaar().querySelector('.jaarinhoud .kopbalk').getBoundingClientRect().left - jaar().querySelector('.kopbalk').getBoundingClientRect().left)].join(); }''')
-        check('gelijke namen: staat de lijst erachter, dan een punt ertussen met 6 px aan elke kant, anders geen punt; Archief: de maanden onder een jaar springen niet in', r == '"·"/none/17,0', r); await gp.close()
+        check('gelijke namen: staat de lijst erachter, dan een punt ertussen met 6 px aan elke kant, op één regel; anders geen punt; Archief: de maanden onder een jaar springen niet in', r == '"·"/none/17/22,0', r); await gp.close()
         await b.close()
 
 asyncio.run(main())
