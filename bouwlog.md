@@ -4578,3 +4578,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Van Lijsten naar het Archief en terug gaat de zoekterm mee (DOM 5zHA).
 - Archief: bij zoeken wisselt de tweede tik op het doosje de indeling niet meer (er was niets van te zien) (DOM 5zHA).
 - Notitie: `[` en een spatie aan het begin van een regel wordt een open hokje; backspace zet terug (DOM 5zFF, test-opmaak met echte toetsen).
+
+## 18oq — de treffer in beeld bij zoeken, en het icoon voor na afronden als vierkant (1 jan, versie 1354C15-002)
+- Gevraagd: bij zoeken het stuk tekst laten zien waar de zoekterm staat; dat gebeurde niet bij regels uit het Archief en niet als de term achterin een lange naam stond.
+- Een regel uit het Archief of de prullenbak toont nu ook het stukje notitie met de treffer (DOM 5zHA). Staat de treffer verder dan 24 tekens in de regel, dan begint het stukje kort ervoor (kerntest).
+- Een lange naam: na het tekenen wordt gemeten of de treffer achter de "…" valt; dan begint de naam met "…" en een paar woorden ervoor, of zonder die woorden als het dan nog niet past (test-opmaak). Gemeten met 50 regels die allemaal ingekort worden: ruim 4 ms per keer tekenen erbij; zonder inkorten alleen het meten.
+- Herhalen na afronden: de twee pijlen van herhalen als vierkant met afgeronde hoeken, in plaats van de rechte pijl met het vinkje (DOM 5zGI).
+- De test van terugzetten uit een bestand verwachtte een datum zonder jaar en faalde sinds de jaarwisseling; hij is goed met en zonder jaar.

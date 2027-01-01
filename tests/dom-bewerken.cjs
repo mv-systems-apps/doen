@@ -390,7 +390,7 @@ module.exports = async () => {
     const od = onedrive('actie;Filter vervangen;datum=2027-03-05\nactie;Week;datum=2027-W10\n');
     const w = await start(od); await rust(1500); const d = w.document;
     const a = (n) => w.__doen.acties.find((x) => x.naam === n), rec = (n) => w.eval('itemVan')(a(n));
-    const na = () => d.getElementById('herhaalNaAan'), aan = () => na().getAttribute('aria-checked') === 'true', regel = (naam) => { const e = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.textContent.includes(naam)).querySelector('.herhaalt'); return e.textContent + (e.innerHTML.includes('M3.5 17.5h16') && !e.innerHTML.includes('a8 8') ? ' stip' : ''); };
+    const na = () => d.getElementById('herhaalNaAan'), aan = () => na().getAttribute('aria-checked') === 'true', regel = (naam) => { const e = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.textContent.includes(naam)).querySelector('.herhaalt'); return e.textContent + (e.innerHTML.includes('a3 3 0 0 1 3-3H19') && !e.innerHTML.includes('a8 8') ? ' stip' : ''); };
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
     d.getElementById('herhaalAan').click(); await stil(20);
     [...d.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === 'Kw.').click(); await stil(20);
@@ -398,7 +398,7 @@ module.exports = async () => {
     na().click(); await stil(20);
     controle('Na afronden gekozen: de toelichting zegt het', aan() && /^Elk kwartaal na afronden/.test(d.getElementById('herhaalUitleg').textContent), d.getElementById('herhaalUitleg').textContent);
     d.getElementById(opslaanId()).click(); await stil(60);
-    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal'); controle('in de lijst het icoon van na afronden: een rechte pijl met een vinkje', / stip$/.test(regel('Filter vervangen')), regel('Filter vervangen'));
+    controle('opgeslagen: herhaalNa staat aan', rec('Filter vervangen').herhaalNa === '1' && rec('Filter vervangen').herhaal === 'kwartaal'); controle('in de lijst het icoon van na afronden: de pijlen als vierkant', / stip$/.test(regel('Filter vervangen')), regel('Filter vervangen'));
     w.__doen.actieLezen(a('Filter vervangen')); await stil(40); controle('ook in het leesvenster staat het erbij', /Elk kwartaal na afronden/.test(d.getElementById('keuze').textContent), d.getElementById('keuze').textContent); w.eval('sluitKeuze()'); await stil(30);
     w.__doen.actieOpenen(a('Filter vervangen').id); await stil(30);
     controle('weer openen: Na afronden staat gekozen; niets gewijzigd', aan() && !w.eval('bewerkGewijzigd()'));

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-FaqyKIkzdOuKiKXN1S0Ig3fCA58m3oeFPE3PMNQQjb8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-vQR5LsblNoqxLhmxad7/HIWR/qbS9Jk1gJhHafxO5hI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-002</div>
   </section>
 </main>
 
@@ -1487,9 +1487,9 @@ const LIJSTPLUS_IC = (kleur, maat) => icoon('LIJSTPLUS', { kleur, maat });
 /* Opnieuw (een gearchiveerde regel): een nieuw item, dat in Nieuw komt; de inbox in lijnen. Terugzetten: lijst-plus. */
 const OPNIEUW_INBOX = (kleur, maat) => icoon('INBOX_LIJN', { kleur, maat });
 const TERUG_KNOP_IC = (bron, kleur, maat) => (bron ? LIJSTPLUS_IC : OPNIEUW_INBOX)(kleur, maat);
-/* Herhalen vanaf het afronden: hetzelfde icoon met een stip erin (een lijn zonder lengte, dus in de kleur van het icoon). */
-/* Herhalen na afronden: geen kringloop maar een rechte pijl met een vinkje erboven (eerst afvinken, dan verder). */
-const NA_AFRONDEN_PAD = '<path d="M3.5 17.5h16"></path><path d="M15.5 13.5l4 4-4 4"></path><path d="M8 7.2l2.8 2.8 5-5.6"></path>';
+/* Herhalen na afronden: dezelfde twee pijlen als het gewone herhaalicoon, maar als vierkant met afgeronde hoeken in plaats van een cirkel. */
+const NA_AFRONDEN_PAD = '<path d="M4.5 12V8.5a3 3 0 0 1 3-3H19"></path><path d="M16 2.5l3 3-3 3"></path>' +
+  '<path d="M19.5 12v3.5a3 3 0 0 1-3 3H5"></path><path d="M8 15.5l-3 3 3 3"></path>';
 const naAfrondenIc = (svg) => svg.replace(/<path[\s\S]*<\/path>/, NA_AFRONDEN_PAD);
 const HERHAAL_IC = icoon('HERHAAL_IC'), HERHAAL_NA_IC = naAfrondenIc(HERHAAL_IC);
 const LOEP = icoon('LOEP');
@@ -1657,7 +1657,7 @@ function zoekVorm(s) { return normNaam(s).normalize('NFD').replace(/[̀-ͯ]/g, '
    Doet: de tekens vooraan in een zoekvak lezen (zoekTekens), en de zoekfunctie op naam en notitie (zoeker,
    met # op tags), met de zoekvorm per tekst bewaard (vormVan) en het stukje notitie rond een treffer; het aantal open
    vinkvakjes van een notitie (openVakjes). Zonder DOM: in de kern, getest in doen-tests.cjs.
-   Geeft: ZOEKTEKENS, zoekTekens, tekensTekst, zoeker, vormVan, notitieStukje, zoekStukje, openVakjes, toevoegKan.
+   Geeft: ZOEKTEKENS, zoekTekens, tekensTekst, zoeker, vormVan, notitieStukje, stukjeBegin, zoekStukje, openVakjes, toevoegKan.
    Toestand: ZOEK_VORM en VAKJES (geheugens per tekst).
    Tests: kern (zoekTekens, zoeker, openVakjes, notitieStukje); DOM 5zG5, 5zG6 (via het blok Zoeken). */
 /* Zoektekens vooraan in een zoekvak: / alle mappen of * favoriete mappen, alleen als eerste teken; daarna de andere
@@ -1697,15 +1697,23 @@ function tekensTekst(u) {
    (begint met wat je typt), anders op naam en notitie (bevat, zonder hoofdletters en accenten). Eén keer per zoekterm
    voorbereid: (naam, notitie) → past het? */
 /* Een stukje notitie rond de treffer (alleen als de naam niet past): de regel waarin hij staat, met het lijstteken
-   vooraan (zodat de opmaak blijft: bolletje, nummer, hokje); een lange regel ingekort rond de treffer. */
+   vooraan (zodat de opmaak blijft: bolletje, nummer, hokje). Staat de treffer verder dan STUKJE_VOOR tekens in de regel, dan
+   begint het stukje kort ervoor (een smal scherm toont alleen het begin); hooguit 80 tekens. */
+const STUKJE_VOOR = 24;
+/* Waar een ingekort stuk begint: een paar woorden voor de treffer op plek i, liefst aan het begin van een woord. */
+function stukjeBegin(t, i) {
+  const van = Math.max(0, i - 16), spatie = t.indexOf(' ', van);
+  return spatie !== -1 && spatie < i ? spatie + 1 : van;
+}
 function notitieStukje(notitie, q) {
   const t = String(notitie || ''), z = zoekVorm(String(q || '').trim());
   if (!t.trim() || !z || z[0] === '#') return '';
   const regels = t.split('\n'), regel = regels.find((r) => zoekVorm(r).indexOf(z) !== -1);
   if (regel === undefined) { const e = t.replace(/\s+/g, ' ').trim(); return e.length > 60 ? e.slice(0, 59) + '…' : e; }
   const m = /^\s*(?:[-*•]|\d+[.)]|\[[ xX]\])\s+/.exec(regel), voor = m ? m[0].trimStart() : '', rest = regel.slice(m ? m[0].length : 0).trim();
-  if (rest.length <= 80) return voor + rest;
-  const i = Math.max(0, zoekVorm(rest).indexOf(z)), van = Math.max(0, i - 25), tot = Math.min(rest.length, i + z.length + 45);
+  const i = Math.max(0, zoekVorm(rest).indexOf(z));
+  if (rest.length <= 80 && i <= STUKJE_VOOR) return voor + rest;
+  const van = i > STUKJE_VOOR ? stukjeBegin(rest, i) : 0, tot = Math.min(rest.length, van + 80);
   return voor + (van ? '…' : '') + rest.slice(van, tot) + (tot < rest.length ? '…' : '');
 }
 function zoeker(term) {
@@ -14101,6 +14109,7 @@ function tekenLog(regels) {
   if (!alle.length && !(zoekt && groepen.length)) { gedaanKiesBij(); if (!plek || plek.heel) leegRegel(lijstEl, plek || zicht.z || zicht.alle || filterAan(zicht.tk) ? 'Niets gevonden' : GEDAAN.leeg); } // nog geen map of lijst: de keuze boven de balk
   else lijstEl.appendChild(gedaanGroepenTekenen(groepen, zicht.allesOpen));
   if (samen) nietDoorzocht(lijstEl, samen.niet);
+  if (zoekt) trefferInBeeld(lijstEl);
   gedaanKiesBij();
 }
 /* De filterbalk bijwerken als de aantallen of het oplichten (teken in het zoekvak) anders zijn. */
@@ -17569,7 +17578,7 @@ document.addEventListener('keydown', (e) => {
    Doet: zoeken in beeld. Zoeken in alle (favoriete) mappen op Lijsten en in Gedaan, @ map en lijst, = lijst, * favoriete
    mappen; het gevonden stuk geel (markeerIn, en zoekLaag in het naamveld); het
    aantal open vinkvakjes in een regel (vakjesIn); het zoekmenu achter het vergrootglas (zoekMenu).
-   Geeft: alleZoekStart, alleZoekKlaar, tekenAlleZoeken, tekenAtZoeken, zoekRij, markeerIn, stukjeIn, zoekQNu, zoekLaag,
+   Geeft: alleZoekStart, alleZoekKlaar, tekenAlleZoeken, tekenAtZoeken, zoekRij, markeerIn, stukjeIn, trefferInBeeld, zoekQNu, zoekLaag,
    vakjesIn, gedaanPast, archiefPlek, archiefPlekRegels, gedaanZoekStand, gedaanZoekOpen, gedaanAlleRegels, zoekMenu, zoekMenuDicht.
    Schermdelen: #tagLijst als zoekmenu (de knoppen #doenLinks, #gedaanLinks, #mapLinks koppelt linksKnop elders).
    Toestand: alleZoek, atHalen, zoekMenuOpen.
@@ -17898,8 +17907,27 @@ function stukjeIn(rij, st) {
   if (!st || !rij.querySelector) return rij;
   const n = document.createElement('span'), r = document.createElement('span'); n.className = 'notitie stukje'; r.className = 'ntekst';
   notitieTekstIn(r, st, false); n.appendChild(r); // met de opmaak van de notitieregel (bolletje, nummer, hokje, vet)
-  const oud = rij.querySelector('.tekst > .notitie'); if (oud) oud.replaceWith(n); else rij.querySelector('.tekst').appendChild(n);
+  const tekst = rij.querySelector('.tekst');
+  if (tekst) { const oud = tekst.querySelector(':scope > .notitie'); if (oud) oud.replaceWith(n); else tekst.appendChild(n); return rij; }
+  /* Een regel van het Archief of de prullenbak: de notitie staat los onder de naam. */
+  const oud = rij.querySelector(':scope > .notitie');
+  if (oud) oud.replaceWith(n); else rij.insertBefore(n, rij.querySelector(':scope > .vh'));
+  rij.classList.add('metnotitie');
   return rij;
+}
+/* Zoeken: valt de treffer in een lange naam achter de "…", dan begint de naam met "…" en een paar woorden ervoor; past het dan
+   nog niet (smal scherm, lang woord), dan zonder die woorden. Eerst alle namen meten, dan pas wijzigen (de opmaak hooguit
+   twee keer rekenen, en alleen als er iets achter de "…" viel); alleen de regels die getekend zijn. */
+function trefferInBeeld(doel) {
+  const buiten = (m) => m.getBoundingClientRect().right > m.parentNode.getBoundingClientRect().right + 0.5;
+  const werk = [...doel.querySelectorAll('.nm > mark:first-of-type, .nmt > mark:first-of-type')].filter(buiten);
+  for (const m of werk) {
+    let voor = '';
+    while (m.previousSibling && m.previousSibling.nodeType === 3) { voor = m.previousSibling.textContent + voor; m.previousSibling.remove(); }
+    m.before('…' + voor.slice(stukjeBegin(voor, voor.length)));
+  }
+  for (const m of werk.filter(buiten)) m.previousSibling.textContent = '…';
+  return werk.length;
 }
 /* Zoeken met [: rechts in de regel een leeg hokje met het aantal open vinkvakjes. */
 function vakjesIn(rij, t) {
@@ -18105,7 +18133,8 @@ function zoekArchiefDelen(rs) {
 function zoekArchiefRegel(x, vandaag, q, waar, kies) {
   const b = x.b === undefined ? waar.b : x.b, rij = gedaanRegelKnop(x, vandaag, kies, true, waar.geen ? null : { b, map: waar.map });
   if (x.b !== undefined) rij.dataset.b = x.b;
-  return markeerIn(rij, q);
+  const st = zoekStukje(x.naam, x.notitie, q);
+  return markeerIn(st ? stukjeIn(rij, st) : rij, q);
 }
 /* De delen van het Archief onderaan een resultaat op Lijsten, elk met Toon meer, en dicht eronder wat er in de prullenbak gevonden is (weg).
    dicht: er is nog geen zoekterm. */
@@ -18565,7 +18594,7 @@ function nieuwVolgorde(gelijk) {
   for (const b of new Set(gelijk.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (ids.has(id)) volg.set(id, i++); }
   return volg;
 }
-function tekenLijsten() { tekenLijstenKern(); lijstenKiesBij(); if (!deel.el) rijFocusNaTekenen(); }
+function tekenLijsten() { tekenLijstenKern(); if (lijstenStand.zoekQ) trefferInBeeld($('doenLijst')); lijstenKiesBij(); if (!deel.el) rijFocusNaTekenen(); }
 function tekenLijstenKern() {
   /* Met een deelscherm open (editor, Archief) niet: dat tekent bij sluiten. */
   if (!centraalModel || $('scherm-doen').hidden || deel.el) return;

@@ -2056,6 +2056,12 @@ module.exports = async () => {
       d.getElementById('tab-gedaan').click(); await stil(80); await inA(''); d.getElementById('tab-doen').click(); await stil(80); controle('leeggemaakt in het Archief: ook leeg op Lijsten', lv.value === '' && !d.querySelector('#doenLijst .zoekgedaan'), lv.value);
       await opL('heg'); d.getElementById('tab-mappen').click(); await stil(60); d.getElementById('tab-gedaan').click(); await stil(80); controle('via een ander tabblad gaat er niets mee', av.value === '', av.value); await opL(''); d.getElementById('tab-gedaan').click(); await stil(80); }
     await inA(''); controle('zonder zoeken het Archief zoals het was', /Vandaag.* 2\+/.test(A()) && !/Prullenbak|Open/.test(A()), A());
+    /* Gevonden in de notitie van iets uit het Archief: het stukje met de treffer, niet de eerste regel van de notitie. */
+    stap(huis, [item('zn001', 'Dakgoot', { klaar: NU, notitie: 'eerste regel\n- ladder lenen bij de buren' }), item('zn002', 'Regenpijp', { klaar: NU, notitie: 'eerste regel' })]); await stil(40);
+    { const st = (plek, id) => d.querySelector(plek + ' .gedaanrij[data-id="' + id + '"] > .notitie'), vorm = (e) => !!e && e.classList.contains('stukje') && /ladder lenen bij de buren/.test(e.textContent) && !/eerste regel/.test(e.textContent) && e.querySelector('mark').textContent === 'ladder' && e.nextElementSibling.classList.contains('vh');
+      await opL('ladder'); controle('Lijsten, een regel uit het Archief: het stukje notitie met de treffer, geel, onder de naam', vorm(st('#doenLijst', 'zn001')), d.querySelector('#doenLijst').textContent);
+      await opL('regenp'); controle('gevonden in de naam: de notitie blijft zoals hij was', !!st('#doenLijst', 'zn002') && !st('#doenLijst', 'zn002').classList.contains('stukje'));
+      await opL(''); await inA('ladder'); controle('Archief: hetzelfde stukje', vorm(st('#gedaanScherm', 'zn001')), d.querySelector('#gedaanScherm .gedaanlijst').textContent); await inA(''); }
     P.close(); vensters.length = 0;
   }
   if (deel('5zHB alles opnieuw ophalen: de gekozen map komt terug')) {

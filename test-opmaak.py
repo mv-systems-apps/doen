@@ -1891,6 +1891,19 @@ async def main():
         await gp.keyboard.type(' melk'); await gp.keyboard.press('Enter'); v4 = await gp.evaluate(nv); await gp.keyboard.type('zie [ '); v5 = await gp.evaluate(nv)
         r = [v1, v2, v3, v4, v5]
         check('vinkje starten met echte toetsen: hokje; backspace zet terug en is daarna gewoon; Enter gaat door met een hokje; midden in de regel niet', r == ['[ ] |4', '[ |2', '[|1', '[ ] melk\n[ ] |13', '[ ] melk\n[ ] zie [ |19'], r); await gp.close()
+        # Zoeken: de treffer achterin een lange naam valt niet achter de "…" (de naam begint dan met "…"); een korte naam blijft heel. Een eigen pagina.
+        gp = await ctx.new_page(); await gp.add_init_script(KORT); await gp.goto(BASIS + 'doen.html'); await gp.wait_for_timeout(600); await gp.evaluate(NIEUW); await gp.set_viewport_size({'width': 360, 'height': 700})
+        r = await gp.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)), b = 'mt901', nu = datumTekst(new Date()) + 'T00:05'; gekoppeld = true;
+          const it = (id, naam, x) => ({ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, x) }), lang = 'Overleg met de leverancier over de nieuwe planning en de inrichting van het centrale ';
+          handelen(metDoel([{ actie: 'nieuw', soort: 'map', id: b, velden: { naam: 'Treffer' } }], ''));
+          handelen(metDoel([it('tf901', lang + 'zoekdoel', {}), it('tf902', 'Zoekdoel kort', {}), it('tf903', lang + 'zoekdoel klaar', { klaar: nu, volg: '1' })], b));
+          kiesMap(b); toonScherm('doen'); const zoek = async (id) => { const v = document.getElementById(id); v.value = 'zoekdoel'; v.dispatchEvent(new Event('input')); await w(); };
+          const zie = (plek) => [...document.querySelectorAll(plek + ' [data-id]')].map((rij) => { const m = rij.querySelector('.nm mark'), v = m.parentNode;
+            return rij.dataset.id + ':' + (m.getBoundingClientRect().right <= v.getBoundingClientRect().right + 0.5) + ':' + (v.textContent[0] === '…') + ':' + /centrale zoekdoel/.test(v.textContent); }).sort().join();
+          await zoek('doenTekst'); const l = zie('#doenLijst'); toonScherm('gedaan'); await w(); await zoek('gedaanZoek'); const a = zie('#gedaanScherm .gedaanlijst');
+          return l + ' | ' + a; }''')
+        check('zoeken: de treffer achterin een lange naam staat in beeld, de naam begint met … en een paar woorden ervoor, en zonder die woorden als het anders niet past (met de vlag en de dag erbij); een korte naam blijft zoals hij is (Lijsten en Archief)',
+              r == 'tf901:true:true:true,tf902:true:false:false,tf903:true:true:false | tf903:true:true:false', r); await gp.close()
         await b.close()
 
 asyncio.run(main())
