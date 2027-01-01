@@ -1110,6 +1110,7 @@ controle('handelingen: elke soort zegt welke velden een id bevatten', () => {
   const zonder = Object.keys(k.HANDELINGEN).filter((n) => !Array.isArray(k.HANDELINGEN[n].ids));
   return gelijk(zonder.join(), '');
 });
+controle('samengestelde emoji blijven heel (het lijmteken tussen twee emoji blijft); een los lijmteken in of na gewone tekst gaat weg', () => gelijk(JSON.stringify([K.schoonTekst('\u{1F468}\u200D\u{1F469}\u200D\u{1F467} thuis') === '\u{1F468}\u200D\u{1F469}\u200D\u{1F467} thuis', K.schoonTekst('\u{1F3F3}\uFE0F\u200D\u{1F308}') === '\u{1F3F3}\uFE0F\u200D\u{1F308}', K.schoonTekst('\u{1F469}\u{1F3FD}\u200D\u{1F4BB}') === '\u{1F469}\u{1F3FD}\u200D\u{1F4BB}', K.schoonTekst('Me\u200Dlk'), K.schoonTekst('melk\u200D\u{1F468}') === 'melk\u{1F468}', K.schoonTekst('\u{1F468}\u200Dmelk') === '\u{1F468}melk', K.schoonNotitie('\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\nregel') === '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\nregel']), JSON.stringify([true, true, true, 'Melk', true, true, true])));
 controle('platte tekst: HTML-tags gaan eruit, losse < > blijven (B9); onzichtbare en richting-tekens weg (K20)', () => gelijk([
   K.schoonTekst(' Kaas <img src=x onerror=1> en <b>brood</b> 3 > 2 '), K.schoonTekst('kip < 500 g en > 2 stuks'), K.schoonTekst('<3 <!-- x --> ok </div>'),
   K.schoonTekst('Me\u200Blk\u202Eabc\uFEFF'), K.schoonTekst('<script>alert(1)</script>')].join('|'),

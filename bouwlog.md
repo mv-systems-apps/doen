@@ -4608,3 +4608,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Van Week naar Maand, Kwartaal of Jaar: valt vandaag in de periode, dan telt vandaag. Op 1 januari 2027 gaf "deze week" (week 53 van 2026) december en 2026, meteen te laat. Kerntest.
 - Map verwijderen: de vraag noemt nu ook wat uit het Archief meegaat naar Map?.
 - DOM 5zHE.
+
+## 18ov — samengestelde emoji blijven heel (1 jan, versie 1354C15-007)
+- Gevonden in de diepe review: een gezin, de regenboogvlag of een beroep viel na bewaren uit elkaar in losse emoji, doordat het lijmteken (U+200D) als onzichtbaar teken werd weggehaald.
+- Het lijmteken blijft nu staan tussen twee emoji; overal elders gaat het nog weg. De sync nam zo'n naam al aan (kerntest erbij), dus een apparaat met een oudere versie leest hem gewoon.

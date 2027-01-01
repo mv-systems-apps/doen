@@ -240,6 +240,7 @@ controle('bytes in UTF-8: gelijk aan wat node telt, ook voor tekens buiten het b
   const ts = ['', 'abc', 'é', '€', '\u{1F600}', 'a\u{1F600}b€é', 'ÿ\u0800\uFFFF', '\u007f\u0080\u07ff\u0800\ud7ff\ue000\u{10000}\u{10FFFF}'];
   return gelijk(ts.map(utf8Bytes).join(), ts.map((t) => Buffer.byteLength(t, 'utf8')).join());
 });
+controle('een naam of notitie met een samengestelde emoji (met het lijmteken U+200D) is geldig: ook een apparaat met een oudere versie neemt hem aan', () => gelijk([waardeGeldig('naam', '\u{1F468}\u200D\u{1F469}\u200D\u{1F467} thuis'), waardeGeldig('notitie', '\u{1F3F3}\uFE0F\u200D\u{1F308}\nregel')].join(), 'true,true'));
 controle('een los halfteken is nooit welgevormd: utf8Bytes geeft -1, en de waarde is in geen enkel veld geldig (twee verschillende geven dezelfde bytes)', () => {
   const los = ['\uD800', '\uDBFF', '\uDC00', 'x\uDC00y', 'a\uD83D', '\uD83Dx', '\uDE00\uD83D', '\uD83D\uE000', '\uD83D\uFFFF', '\uDC00\uDC00', '\uDE00\uDE00x', '\uD83D\uD83D\uDE00'];
   return gelijk([los.map(utf8Bytes).join(), los.filter((t) => waardeGeldig('onbekendVeld', t) || waardeGeldig('notitie', t) || waardeGeldig('naam', t) || waardeGeldig('tags', '#' + t)).length, waardeGeldig('onbekendVeld', '\uD83D\uDE00')].join(' '),
