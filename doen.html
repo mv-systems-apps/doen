@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-SwCf//zrEYBTEdEz7jCnobdx+W7YBts/0JMMn5oNkLk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7y0oj2kopf2uRDYP1axvmBxFeEcIG6PdmPk2BvMFHrE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-00A</div>
   </section>
 </main>
 
@@ -6343,6 +6343,7 @@ function toestelOpgehaald(toestel, binnen) {
     if (!perProfiel.get(b.profiel).has(b.nr)) perProfiel.get(b.profiel).set(b.nr, b);
   }
   const hs = [];
+  let vervallen = 0;
   for (const profiel of Array.from(perProfiel.keys()).sort(toestelTekstOrde)) {
     const g = stand(profiel), rij = perProfiel.get(profiel);
     let nr = g.nr, hoogste = 0;
@@ -6354,6 +6355,9 @@ function toestelOpgehaald(toestel, binnen) {
       if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); break; }
       for (const h of l.hs) hs.push(h);
       nr++;
+      /* Een handeling die hier niet geldig is vervalt alleen zelf (niets loopt vast), maar niet stil: geteld voor de app. Dat hoort
+         alleen te gebeuren als een ander apparaat een nieuwere versie heeft waarvan de regelversie niet opgehoogd is. */
+      vervallen += l.vervallen.length;
     }
     if (nr < hoogste) t.vast.add(profiel); else if (nr > g.nr) t.vast.delete(profiel);
     if (nr !== g.nr) { nieuw.set(profiel, { nr, tot: Math.max(g.tot, nr), etag: g.etag }); gevorderd = true; }
@@ -6369,7 +6373,7 @@ function toestelOpgehaald(toestel, binnen) {
   if (plekVoor === 'lezen' && !gevorderd) toestelZetStaat(t, zet, 'basisSnede', '');
   if (hs.length) toestelWachtlaag(t);
   gemeld.sort((a, b) => toestelTekstOrde(a.profiel, b.profiel) || a.nr - b.nr);
-  return Object.freeze({ schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), gemeld: toestelBevroren(gemeld) });
+  return Object.freeze({ vervallen, schrijf: toestelOpdracht(t.staat.beurt, t.staat.venster, zet, []), gemeld: toestelBevroren(gemeld) });
 }
 /* Verder onder een nieuwe id (AR16): de oude id wordt een ander profiel dat verder gelezen wordt, het bestand dat
    klaarstond wordt bestand 1 van de nieuwe id (de verwijzingen naar zijn eigen handelingen verhuizen mee), en de
@@ -7934,7 +7938,7 @@ function verkeerMaak(keuze) {
   const compleet = [k.haal, k.download, nu, wekker, loop, v.staat, v.doe, v.bewaard, v.stelSamen, v.herstel, v.lees, v.ververs].concat(vanToestel).every(functie);
   if (!compleet) throw new Error('syncverkeer: verkeerMaak vraagt { haal, download, venster } en de functies van het toestel');
   if (!vanBasis.every(functie)) throw new Error('syncverkeer: verkeerMaak vraagt ook de functies van de basis');
-  const s = { rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null, begin: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0, gat: false, achterNr: 0,
+  const s = { vervallen: 0, rij: Promise.resolve(), gevraagd: { ophalen: null, versturen: null, herstel: null, basis: null, ruim: null, begin: null }, bezig: 0, wachtTot: 0, allesGelezen: false, startKeer: 0, gat: false, achterNr: 0,
     reden: '', meting: null, klaar: null, toch: false, wijzer: '', nummers: new Map(), kop: null };
   /* Waarom een verzoek mislukte, voor wie de ronde vroeg: 'toegang' (401, 403: opnieuw aanmelden helpt, opnieuw
      proberen niet), 'storing' (een andere status van OneDrive), 'netwerk' (geen antwoord, of niet te lezen). De
@@ -8297,6 +8301,7 @@ function verkeerMaak(keuze) {
     const pasToe = async (binnen) => {
       const u = await meld((t) => ST.toestelOpgehaald(t, binnen));
       if (!u) return false;
+      s.vervallen += u.vervallen || 0; // handelingen uit andermans bestanden die hier niet geldig waren
       for (const g of u.gemeld) { gemeld.push(g); if (g.reden !== 'wijzer' && g.reden !== 'teller') gestopt.add(g.profiel); }
       for (const g of u.gemeld) {
         if (g.reden !== 'ontbreekt' || gat || s.startKeer >= VERKEER_START_KEER) continue;
@@ -8824,7 +8829,9 @@ function verkeerMaak(keuze) {
   const nietVers = () => { s.meting = null; };
   const staat = () => Object.freeze({ bezig: s.bezig > 0, wachtTot: s.wachtTot, vers: vers(), wijzer: s.wijzer });
   const ruimAlsNodig = () => inDeRij('ruim', ruimOp), beginRonde = (records) => inDeRij('begin', () => maakBegin(records));
-  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, basisAlsNodig, ruimAlsNodig, beginRonde, verstuurNu, klaarzetten, nietVers, staat });
+  return Object.freeze({ ophaalRonde, verstuurRonde, herstelRonde, basisRonde, basisAlsNodig, ruimAlsNodig, beginRonde, verstuurNu, klaarzetten, nietVers, staat,
+    /* Hoeveel handelingen van anderen hier sinds de vorige vraag niet geldig waren en zijn overgeslagen. */
+    vervallen: () => { const n = s.vervallen; s.vervallen = 0; return n; } });
 }
 /* Het ritme (regeltabel AV): wanneer er een ronde komt. De rest van de app geeft alleen seintjes (gewijzigd, terug,
    verborgen, verbonden, aangemeld); het ritme beslist. keuze: { verkeer, nu, wekker, zichtbaar, online, mobiel,
@@ -9082,6 +9089,9 @@ function bronNet({ o, venster, records, gelezen }) {
   async function ophaalRonde() {
     const u = await verkeer.ophaalRonde();
     if (u.uitkomst === 'klaar') n.leest = false;
+    /* Iets van een ander apparaat was hier niet geldig en is overgeslagen: dat hoort de app (logboek en een melding). */
+    const over = verkeer.vervallen();
+    if (over) o.niet([{ soort: '', veld: String(over), reden: 'vervallen' }]);
     return u;
   }
   function ritmeMaken() {
@@ -10968,6 +10978,8 @@ function proefNiet(rij, hs) {
   logboek(rij.map((x) => 'Sync: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
   const lang = rij.map((x) => x.tekst).filter(Boolean).join('\n');
   if (lang) teLangMelden(lang);
+  /* Een wijziging van een ander apparaat die deze versie niet kent: overgeslagen. Bijwerken en dan Herstel haalt hem alsnog op. */
+  if (rij.some((x) => x.reden === 'vervallen')) melding(M.nieuwer, 'Een wijziging van een ander apparaat is hier niet te lezen.', [{ tekst: 'Werk de app bij', actie: appBijwerken }]);
   if (!hs) return;
   const tekst = hs.flatMap((h) => (h && h.velden ? [h.velden.naam, h.velden.notitie] : [h && h.nieuw])).filter(Boolean).join('\n');
   nietVerwerktMelden('Een wijziging is niet verwerkt.', tekst);

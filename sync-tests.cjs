@@ -240,6 +240,20 @@ controle('bytes in UTF-8: gelijk aan wat node telt, ook voor tekens buiten het b
   const ts = ['', 'abc', 'é', '€', '\u{1F600}', 'a\u{1F600}b€é', 'ÿ\u0800\uFFFF', '\u007f\u0080\u07ff\u0800\ud7ff\ue000\u{10000}\u{10FFFF}'];
   return gelijk(ts.map(utf8Bytes).join(), ts.map((t) => Buffer.byteLength(t, 'utf8')).join());
 });
+/* De regels voor wat geldig is (van de vaste waarden tot en met het lezen van handelingen) horen bij de regelversie. Een apparaat met
+   een oudere versie laat een handeling die het niet geldig vindt vervallen, en haalt hem later niet meer op; alleen met een hogere
+   regelversie wacht het hele bestand tot de app is bijgewerkt. Daarom faalt deze test zodra die regels veranderen. Dan eerst nagaan:
+   neemt een apparaat met de vorige versie alles aan wat de nieuwe kan schrijven? Zo niet: SYNC_REGELVERSIE ophogen. Daarna de
+   afdruk hieronder bijwerken (commentaar en witruimte tellen niet mee). */
+const REGELS_AFDRUK = '1:c21bb5b86703d0e1';
+controle('de regels voor geldige waarden zijn vastgepind aan de regelversie: wie ze wijzigt, moet beslissen of SYNC_REGELVERSIE omhoog moet', () => {
+  if (process.env.MUTATIE) return gelijk('', ''); // in de mutatieloop telt deze test niet: anders 'vangt' hij elke mutatie in de regels
+  const bron = html, van = bron.indexOf('\nconst SYNC_SOORTEN = '), tot = bron.indexOf('\nconst SYNC_FORMAAT = ');
+  if (van < 0 || tot < van) return gelijk('begin of eind van de regels niet gevonden', '');
+  const kaal = bron.slice(van, tot).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
+  const rv = /SYNC_REGELVERSIE = (\d+)/.exec(bron)[1];
+  return gelijk(rv + ':' + require('crypto').createHash('sha256').update(kaal).digest('hex').slice(0, 16), REGELS_AFDRUK);
+});
 controle('een naam of notitie met een samengestelde emoji (met het lijmteken U+200D) is geldig: ook een apparaat met een oudere versie neemt hem aan', () => gelijk([waardeGeldig('naam', '\u{1F468}\u200D\u{1F469}\u200D\u{1F467} thuis'), waardeGeldig('notitie', '\u{1F3F3}\uFE0F\u200D\u{1F308}\nregel')].join(), 'true,true'));
 controle('een los halfteken is nooit welgevormd: utf8Bytes geeft -1, en de waarde is in geen enkel veld geldig (twee verschillende geven dezelfde bytes)', () => {
   const los = ['\uD800', '\uDBFF', '\uDC00', 'x\uDC00y', 'a\uD83D', '\uD83Dx', '\uDE00\uD83D', '\uD83D\uE000', '\uD83D\uFFFF', '\uDC00\uDC00', '\uDE00\uDE00x', '\uD83D\uD83D\uDE00'];

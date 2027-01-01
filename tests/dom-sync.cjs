@@ -2176,6 +2176,9 @@ module.exports = async () => {
     { const v = d.getElementById('actieNotitie'); v.focus(); v.value = 'begin\nnet getypt'; v.dispatchEvent(new P.Event('input', { bubbles: true })); }
     controle('net getypt en meteen sluiten: het getypte wordt aangeboden en de browser vraagt of je weg wilt', vraagt() && it().notitie === 'begin\nnet getypt', String(it().notitie));
     await P.eval('proefBron.bewaard()'); await stil(30); controle('even later staat het op het toestel: sluiten vraagt niets meer', !vraagt());
+    /* De sync sloeg iets van een ander apparaat over omdat deze versie het niet kent: niet stil, maar een melding met Werk de app bij. */
+    P.eval("proefNiet([{ soort: '', veld: '1', reden: 'vervallen' }])"); await stil(30);
+    { const m = d.getElementById('m-nieuwer'); controle('iets van een ander apparaat is hier niet te lezen: een melding met de knop Werk de app bij, en een regel in het logboek', !!m && /ander apparaat is hier niet te lezen/.test(m.textContent) && [...m.querySelectorAll('button')].some((b) => b.textContent === 'Werk de app bij') && /vervallen/.test(JSON.stringify(await P.__doen.kvGet('logboek'))), m && m.textContent); }
     P.close(); vensters.length = 0;
   }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {

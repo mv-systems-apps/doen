@@ -398,6 +398,7 @@ M = [
     ('vensters: geen stand-bericht', "{ if (vensterKanaal) try { vensterKanaal.postMessage({ type: 'stand' }); }", "{ if (false) try { vensterKanaal.postMessage({ type: 'stand' }); }"),
     ('vensters: stand-bericht genegeerd', "if (e.data && e.data.type === 'stand' && !document.hidden)", 'if (false)'),
     ('sluiten: geen vraag', "  if (bewerkVraagt() || (PROEF && proefNietBewaard())) { e.preventDefault(); e.returnValue = ''; }", "  if (PROEF && proefNietBewaard()) { e.preventDefault(); e.returnValue = ''; }"),
+    ('vervallen van een ander: geen melding', "if (rij.some((x) => x.reden === 'vervallen')) melding(M.nieuwer,", "if (false) melding(M.nieuwer,", '5zHF'),
     ('tabblad sluiten: geen vraag zolang het wegschrijven loopt', "  if (bewerkVraagt() || (PROEF && proefNietBewaard())) { e.preventDefault(); e.returnValue = ''; }", "  if (bewerkVraagt()) { e.preventDefault(); e.returnValue = ''; }", '5zHF'),
     ('tabblad sluiten: het getypte wordt niet eerst aangeboden', "  if (PROEF && bewerkStand.id) bewaarNu();\n  if (bewerkVraagt()", "  if (bewerkVraagt()", '5zHF'),
     ('tabblad sluiten: de vraag blijft ook als alles bewaard is', "const klaar = () => { proefOnderweg--; };", "const klaar = () => {};", '5zHF'),

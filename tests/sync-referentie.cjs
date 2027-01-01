@@ -2428,6 +2428,7 @@ function toestelOpgehaald(toestel, binnen) {
     const s = toestel.staat, telt = p => profielGeldig(p) && p !== s.profiel;
     const plekBegin = arPlek(toestel); // BG8 (6.93)
     const gemeld = [], nieuw = new Map(); // nieuw: profiel -> { nr, tot, etag } zoals het wordt
+    let vervallen = 0;
     const van = p => { if (!nieuw.has(p)) { const g = toestel.gelezen.get(p); nieuw.set(p, g ? { nr: g.nr, tot: g.tot, etag: g.etag } : { nr: 0, tot: 0, etag: '' }); } return nieuw.get(p); };
     // de wijzers, in de gegeven volgorde (RAAD 281: een etag die geen tekst is: de wijzer klopt niet)
     // versie 6.41 (AR15), de eigen wijzer: klopt hij niet: gemeld met reden wijzer en verder niets; noemt hij een nr boven
@@ -2478,6 +2479,8 @@ function toestelOpgehaald(toestel, binnen) {
         }
         if (reden !== '') { gemeld.push({ profiel, nr, reden }); vastNu.set(profiel, true); break; }
         for (const x of l.geldig) geldigen.push(x);
+        // wat in een toegepast bestand niet geldig was vervalt alleen zelf, maar wordt geteld voor de app
+        vervallen += l.vervallen.length;
         g.nr = nr; if (g.tot < nr) g.tot = nr;
       }
     }
@@ -2496,7 +2499,7 @@ function toestelOpgehaald(toestel, binnen) {
     // stopte; anders blijft het zoals het was. Alleen in het geheugen (na laden vergeten).
     for (const [profiel, vast] of vastNu) { if (vast) toestel.vast.add(profiel); else if (nieuw.get(profiel).nr > nrVoor.get(profiel)) toestel.vast.delete(profiel); }
     gemeld.sort((a, b) => opTekst(a.profiel, b.profiel) || a.nr - b.nr);
-    return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), gemeld }); // BS1 (7.29): zonder gat
+    return diepVries({ vervallen, schrijf: arSchrijf(s.beurt, s.venster, zet, []), gemeld }); // BS1 (7.29): zonder gat
   });
 }
 // AR12: wat er deze ronde van OneDrive gelezen moet worden; verandert niets

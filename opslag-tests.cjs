@@ -925,6 +925,14 @@ controle('samenstellen met een klok die voorloopt op OneDrive (review 31, T20): 
 /* == Ophalen (AR8, AR12) == */
 const uur = (n) => KT + n * 3600000;
 const ander = (id, h) => [Object.assign(nieuw(id), { h })];
+controle('een handeling van een ander die hier niet geldig is (een waarde van een nieuwere versie zonder hogere regelversie): hij vervalt alleen zelf en het bestand telt als gelezen, maar het toestel zegt hoeveel er vervielen; met een hogere regelversie wacht het hele bestand op bijwerken en vervalt er niets', () => {
+  const KL = KT + 400 * 86400000, bestand = (rv, hs) => ({ f: 1, rv, p: P2, nr: 1, hs });
+  const hs = [{ a: 'nieuw', id: 'cxa', s: 'context', v: { naam: 'C' }, h: KL + 1 }, { a: 'nieuw', id: 'mpa', s: 'map', v: { naam: 'A', context: 'cxa' }, h: KL + 2 }, { a: 'nieuw', id: 'lsa', s: 'lijst', v: { naam: 'La', map: 'mpa' }, h: KL + 3 },
+    { a: 'nieuw', id: 'bbb', s: 'item', v: { naam: 'B', lijst: 'lsa' }, h: KL + 4 }, { a: 'zet', id: 'bbb', v: 'datum', w: '2027-W05-2', h: KL + 5 }, { a: 'zet', id: 'bbb', v: 'prio', w: 'midden', h: KL + 6 }];
+  return gelijk([1, 2].map((rv) => { const w = winkel(), u = ST.toestelLaad(w.inhoud(), { profiel: P1, venster: 'v1' }); w.voer(u.schrijf);
+    const x = ST.toestelOpgehaald(u.toestel, { wijzers: [{ profiel: P2, etag: 'e1', ruw: { nr: 1 } }], bestanden: [{ profiel: P2, nr: 1, bestand: bestand(rv, hs), hashKlopt: true, gemaakt: KL }] }); w.voer(x.schrijf);
+    return 'rv' + rv + ' vervallen ' + x.vervallen + ' gemeld ' + x.gemeld.map((g) => g.reden).join() + ' gelezen ' + w.gelezen.get(P2).nr; }).join(' | '), 'rv1 vervallen 2 gemeld  gelezen 1 | rv2 vervallen 0 gemeld bijwerken gelezen 0');
+});
 controle('ophalen in aaneengesloten volgorde (AR8, AR12): een toestel dat bij 0 staat haalt 1 tot en met het nr van de wijzer; ontbreekt bestand 3, dan worden 1 en 2 toegepast en geteld, 3 gemeld als `ontbreekt` en 4 niet toegepast; de volgende ronde leest de wijzer niet opnieuw (zelfde eTag) en vraagt alleen 3 weer (het profiel zit vast); na opnieuw laden vraagt het 3 en 4; is 3 er dan, dan gaan 3 en 4 erin; een ronde zonder nieuws vraagt niets en schrijft niets; na opnieuw laden gaat het verder waar het was', () => {
   const w = winkel(), v = venster(w), d = w.drive, log = []; v.open();
   for (let n = 1; n <= 4; n++) d.publiceer(P2, ander('p2' + n, uur(n)));
