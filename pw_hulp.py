@@ -54,7 +54,7 @@ def _stuk(begin, eind): a = _V.index(begin); return _V[a:_V.index(eind, a)]
 _NEP = ("let OP_NAAM = 0; const even = () => Promise.resolve(); " + _stuk('const NUMMER = ', 'const even = ') + _stuk('const tekstBytes', '/* Eén toestel: een eigen')).replace('/v2/1/', '/v2/proefnr1/')
 
 NIEUW = "async () => { const nepMaak = (KT) => { " + _NEP + "\nreturn drive(); };" + r"""
-  proefLos();
+  syncLos();
   const G = 'https://graph.microsoft.com/v1.0', nep = window.__nep = nepMaak(Date.now()), echt = window.fetch;
   const antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
   window.fetch = async (u, i) => {
@@ -67,21 +67,21 @@ NIEUW = "async () => { const nepMaak = (KT) => { " + _NEP + "\nreturn drive(); }
   toegang = async () => 'nep';
   const naam = 'doen-proefapp-browsertest', mis = window.__mis = [];
   await new Promise((ja) => { const q = indexedDB.deleteDatabase(naam); q.onsuccess = q.onerror = q.onblocked = ja; });
-  await kvSet('auth', { refresh: 'x', aangemeldOp: Date.now() }); proefNet.aan = true;
+  await kvSet('auth', { refresh: 'x', aangemeldOp: Date.now() }); syncNet.aan = true;
   const oud = Date.UTC(2020, 0, 1), veld = (w) => [w, oud, 'omzet'], begin = [Synckern.recordMaak({ id: 'zaad0', v: { lijst: veld('00000'), soort: veld('item') }, t: { naam: { o: [veld('Begin')], g: [] } } }).record];
-  const b = bronMaak({ schil: schilMaak(naam), profiel: proefProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, eerste: async () => begin,
-    zichtbaar: () => true, straks: (f, ms) => setTimeout(f, ms), veranderd: proefScherm(proefVanBuiten), meld: proefScherm(proefMeld), niet: (r) => { mis.push(...r); },
-    net: { haal: proefHaal, download: proefDownload, loop: () => performance.now(), map: async () => ({ map: 'proefnr1' }), wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); },
-      online: () => true, mobiel: () => false, sync: proefScherm(proefSync) } });
+  const b = bronMaak({ schil: schilMaak(naam), profiel: syncProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, eerste: async () => begin,
+    zichtbaar: () => true, straks: (f, ms) => setTimeout(f, ms), veranderd: syncScherm(syncVanBuiten), meld: syncScherm(syncMeld), niet: (r) => { mis.push(...r); },
+    net: { haal: syncHaal, download: syncDownload, loop: () => performance.now(), map: async () => ({ map: 'proefnr1' }), wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); },
+      online: () => true, mobiel: () => false, sync: syncScherm(syncSync) } });
   const reden = await b.open(); if (reden) throw new Error('bron: ' + reden);
-  proefBron = b;
+  syncBron = b;
   for (let i = 0; i < 400 && !b.sync().compleet; i++) await new Promise((r) => setTimeout(r, 25));
   if (!b.sync().compleet) throw new Error('niet compleet: ' + JSON.stringify(b.sync()));
-  gekoppeld = proefGekoppeld(); proefModel(); handelen([{ actie: 'weg', soort: 'item', b: '', id: 'zaad0' }]);
-  toonScherm('doen'); tekenAlles(); proefTekenen(); }"""
+  gekoppeld = syncGekoppeld(); syncModel(); handelen([{ actie: 'weg', soort: 'item', b: '', id: 'zaad0' }]);
+  toonScherm('doen'); tekenAlles(); syncTekenen(); }"""
 
-VERSTUURD = r"""async () => { for (let i = 0; i < 1200; i++) { const s = proefBron.sync(); if (!s.wacht) return true; if (!s.bezig) proefBron.nu(); await new Promise((r) => setTimeout(r, 25)); }
-  throw new Error('niet verstuurd: ' + JSON.stringify(proefBron.sync())); }"""
+VERSTUURD = r"""async () => { for (let i = 0; i < 1200; i++) { const s = syncBron.sync(); if (!s.wacht) return true; if (!s.bezig) syncBron.nu(); await new Promise((r) => setTimeout(r, 25)); }
+  throw new Error('niet verstuurd: ' + JSON.stringify(syncBron.sync())); }"""
 
 # Voor test-opmaak: een model dat de test zelf maakt en met modellen.set een map geeft, hoort daarna bij die map; pasToe erop is dan een
 # gewone handeling. De nieuwe app maakt zijn modellen zelf (alleen te lezen).

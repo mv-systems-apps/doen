@@ -1,7 +1,7 @@
 /* Alleen voor de tests: het begin op OneDrive uit de gegevens die de test in de vorm van de oude app klaarzette (hulp-dom.cjs zet ze in de
    opslag en plakt dit in de app). Geeft { centraal, mappen }, of null. */
-async function proefBegin() {
-  const alle = await proefGewoneOpslag(), kopie = alle && alle.get('kopie');
+async function syncBegin() {
+  const alle = await syncGewoneOpslag(), kopie = alle && alle.get('kopie');
   if (!kopie) return null;
   let rij = (alle.get('wachtrij') || []).map((h) => Object.assign({ hid: willekeurig(6) }, h));
   const doe = (model, b) => {
@@ -23,4 +23,4 @@ async function proefBegin() {
   if (![centraal, ...mappen.values()].some((m) => m.items.size + m.lijsten.size + m.archief.size) && !centraal.mappen.size) centraal.items.set('zaad0', { id: 'zaad0', naam: 'Begin' });
   return { centraal, mappen };
 }
-const proefEerste = async () => { const b = await proefBegin(); return b ? Overzet.overzet({ centraal: b.centraal, mappen: b.mappen, moment: Date.now() }).records : []; };
+const syncEerste = async () => { const b = await syncBegin(); return b ? Overzet.overzet({ centraal: b.centraal, mappen: b.mappen, moment: Date.now() }).records : []; };

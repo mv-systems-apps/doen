@@ -643,15 +643,15 @@ controle('modules: elk met een kop (Doet) en een einde, niet in elkaar, in de in
   if (los.length) fout.push('code buiten een module: ' + los.slice(0, 3).join(' / ').slice(0, 160));
   return gelijk(fout.join('; '), '');
 });
-/* De naad tussen de app en de sync (naad.md in het ontwerp): buiten de modules Stand en model en Proef gebruikt de app
+/* De naad tussen de app en de sync (naad.md in het ontwerp): buiten de modules Stand en model en Koppeling gebruikt de app
    alleen de afgesproken namen. LEKKEN zijn de plekken die er nu nog langs gaan; die lijst mag alleen korter worden. */
 const NAAD = ['gekozen', 'gekoppeld', 'centraalModel', 'modelVan', 'huidigModel', 'acties', 'notities', 'itemVan', 'zoekItem', 'allesEr',
-  'handelen', 'metDoel', 'nieuweId', 'proefStatus', 'PROEF_OPSLAG', 'proefOphalen', 'proefVerbinding', 'proefWachtMap', 'proefBron', 'proefNaarVoren', 'proefNietBewaard', 'proefOnbekend', 'tekenWolk', 'bewaar',
+  'handelen', 'metDoel', 'nieuweId', 'syncStatus', 'SYNC_OPSLAG', 'syncOphalen', 'syncVerbinding', 'syncWachtMap', 'syncBron', 'syncNaarVoren', 'syncNietBewaard', 'syncOnbekend', 'tekenWolk', 'bewaar',
   'verbindingSoort'];
 const LEKKEN = 'afgeleid afgeleidTeller dagNagaan gegevensLaden mappenMet modellen vreemdItem'.split(' ');
 function naadMeting(js) {
   const mods = [...js.matchAll(/\/\* == module (.+?) ==\n([\s\S]*?)\*\/\n([\s\S]*?)\/\* == einde module \1 == \*\//g)];
-  const SYNC = ['Stand en model', 'Proef'], namen = new Set(), buiten = new Set();
+  const SYNC = ['Stand en model', 'Koppeling'], namen = new Set(), buiten = new Set();
   const kaal = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'[^'\n]*'/g, "''");
   for (const m of mods) if (SYNC.includes(m[1])) for (const r of kaal(m[3]).split('\n')) {
     const f = /^(?:async )?function (\w+)/.exec(r); if (f) namen.add(f[1]);
@@ -669,15 +669,15 @@ controle('de naad (19 dec): buiten de modules van de sync alleen de afgesproken 
   return gelijk([namen.size >= 100 ? '' : 'te weinig namen gevonden: ' + namen.size, nieuw.length ? 'nieuw lek: ' + nieuw.join(', ') : '', dicht.length ? 'gedicht, haal uit LEKKEN: ' + dicht.join(', ') : '',
     weg.length ? 'staat in NAAD maar bestaat niet: ' + weg.join(', ') : '', dubbel.length ? 'in NAAD en LEKKEN: ' + dubbel.join(', ') : '', LEKKEN.length <= 7 ? '' : 'LEKKEN is gegroeid: ' + LEKKEN.length].filter(Boolean).join('; '), '');
 });
-/* Wat de schermen van de bron gebruiken; de rest (openen, sluiten, herstellen, handelen) is voor de module Proef. */
+/* Wat de schermen van de bron gebruiken; de rest (openen, sluiten, herstellen, handelen) is voor de module Koppeling. */
 const BRON_BUITEN = ['bewaard', 'modellen', 'records', 'rustig', 'sync', 'verborgen', 'weggegooid', 'weggegooidItem'];
-controle('de naad (31 dec): buiten de module Proef alleen de afgesproken functies van proefBron, en nooit een toewijzing', () => {
-  const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).pop().replace(/\/\* == module Proef ==[\s\S]*?\/\* == einde module Proef == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '');
-  const zet = /proefBron\s*=[^=]/.test(js) ? ' toewijzing' : '';
-  return gelijk([...new Set([...js.matchAll(/proefBron\.(\w+)/g)].map((m) => m[1]))].sort().join() + zet, BRON_BUITEN.join());
+controle('de naad (31 dec): buiten de module Koppeling alleen de afgesproken functies van syncBron, en nooit een toewijzing', () => {
+  const js = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).pop().replace(/\/\* == module Koppeling ==[\s\S]*?\/\* == einde module Koppeling == \*\//, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const zet = /syncBron\s*=[^=]/.test(js) ? ' toewijzing' : '';
+  return gelijk([...new Set([...js.matchAll(/syncBron\.(\w+)/g)].map((m) => m[1]))].sort().join() + zet, BRON_BUITEN.join());
 });
 controle('de naad: de meting ziet een nieuw gebruik buiten de sync, en telt commentaar, tekst en eigenschappen niet mee', () => {
-  const m = (buitenCode) => [...naadMeting('/* == module Proef ==\n Doet: x */\nfunction geheim() {}\nlet a = 1, teller = 2;\nconst VAST = 3; // let op: nep\n/* == einde module Proef == */\n/* == module Scherm ==\n Doet: y */\n' + buitenCode + '\n/* == einde module Scherm == */').buiten].sort().join();
+  const m = (buitenCode) => [...naadMeting('/* == module Koppeling ==\n Doet: x */\nfunction geheim() {}\nlet a = 1, teller = 2;\nconst VAST = 3; // let op: nep\n/* == einde module Koppeling == */\n/* == module Scherm ==\n Doet: y */\n' + buitenCode + '\n/* == einde module Scherm == */').buiten].sort().join();
   return gelijk([m('geheim();'), m('x = teller + VAST;'), m("/* geheim */ // teller\nconst s = 'geheim'; o.geheim = 1; nep = 2;")].join(' | '), 'geheim | VAST,teller | ');
 });
 controle('geen ongebruikte functies of constanten in het script (18 dec, review punt 18)', () => {

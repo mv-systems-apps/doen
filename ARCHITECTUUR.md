@@ -41,7 +41,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Instellingen per apparaat | KEUZES: elke instelling die per apparaat bewaard wordt, met lezen en bewaren, en de variabelen waarin de stand staat. |
 | Nieuwe versie | Een nieuwe versie ophalen en herladen, de service worker en het kanaal tussen vensters. |
 | Stand en model | De kopieën van de bestanden, de gekozen map, het model opbouwen, handelen (een wijziging uitvoeren en bewaren) en het laden bij de start. |
-| Proef | De schermen op de nieuwe sync: openen, handelen, het wolkje, terugzetten en afmelden. De naam is nog die van de proef. |
+| Koppeling | De schermen op de nieuwe sync: openen, handelen, het wolkje, terugzetten en afmelden. |
 | Logboek | Het logboek van wat de app stil rechtzette. |
 | Bouwstenen | Gedeelde schermdelen: klapkoppen, de bevestigvraag, de keuzelijst, de datumregel, Toon meer, focus onthouden, Ongedaan maken. |
 | Regels | Een actie- of notitieregel opbouwen: periodekleuren, de naam met link en tekens, punaise, vlag, uitgesteld, prioriteit, het geheugen van regels. |
@@ -73,16 +73,16 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 
 - De app draait op de nieuwe sync; de oude is eruit. De namen `proef…` zijn nog die van de proef. Tests zetten hun gegevens in de oude bestandsvorm klaar: `metOud` (test-hulp.cjs) plakt daarvoor `tests/oud-bestand.js` in de kern.
 - Schermen wijzigen gegevens alleen met `handelen`. Wat ze te zien krijgen (de modellen) is alleen te lezen: de records zijn bevroren.
-- Een fout in een scherm raakt de sync niet (`proefScherm`) en staat in het logboek.
+- Een fout in een scherm raakt de sync niet (`syncScherm`) en staat in het logboek.
 - Welke namen de schermen van de sync gebruiken ligt vast in `doen-tests.cjs` (NAAD, LEKKEN en BRON_BUITEN).
 - Iets nieuws bewaren (een nieuw veld) is werk aan de sync: het Synckern, Teruglezen en Vertalen, met eigen tests.
 - Wat een schermwijziging in de sync kan breken, en wat dat bewaakt:
   - Een veld of handeling die de sync niet kent wordt niet bewaard. Elke DOM-reeks eindigt met de controle dat geen scherm zoiets stuurde (testhaak `onbekend`).
   - Een nieuwe geldige waarde voor een bestaand veld laat een apparaat met een oudere versie vervallen. De regels zijn met een afdruk vastgepind aan `SYNC_REGELVERSIE` (`sync-tests.cjs`, `REGELS_AFDRUK`): faalt die test, ga dan na of de vorige versie de nieuwe waarde aanneemt, en hoog anders de regelversie op.
-  - Bij het starten zet `proefSchermKlaar` vaste schermdelen klaar; een ontbrekend deel wordt overgeslagen en een fout daar houdt het openen van de gegevens niet tegen.
-  - `proefTypt` bepaalt of het apparaat mag overstappen na een teruggezette backup: het bewerkscherm, het toevoegvak, een tekstveld met focus en elk open venster met invoervelden tellen.
+  - Bij het starten zet `syncSchermKlaar` vaste schermdelen klaar; een ontbrekend deel wordt overgeslagen en een fout daar houdt het openen van de gegevens niet tegen.
+  - `syncTypt` bepaalt of het apparaat mag overstappen na een teruggezette backup: het bewerkscherm, het toevoegvak, een tekstveld met focus en elk open venster met invoervelden tellen.
   - Versturen bij het verlaten van de app: de bron seint zelf wat stil klaarstond (`verborgen`), los van de volgorde waarin schermen opruimen.
-  - `proefSync` gaat na of er een backup is teruggezet en maakt de dagbackup, ook als het tekenen struikelt.
+  - `syncSync` gaat na of er een backup is teruggezet en maakt de dagbackup, ook als het tekenen struikelt.
   - Herladen voor een nieuwe versie en het sluiten van een tabblad bieden eerst aan wat getypt is (`bewaarNu`); wie het bewerkscherm ombouwt houdt dat in stand.
 
 ## Gegevens (oude app)

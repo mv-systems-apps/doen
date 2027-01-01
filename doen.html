@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-4+G2J22q4qmt9Lz4At31mt5tB/0BmRTGebKe+mSvbfk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-qh+MMAAlqwY7/ln5Nw3uqsQNTT1ZmxnVgj+DhdLP0Ts='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1014,7 +1014,7 @@
           <button class="knop tweede" id="btnSyncNu" type="button">Nu synchroniseren</button>
         </div>
         <div class="rij" id="alleenWifiVeld" hidden><span class="label" id="alleenWifiKeuzeLabel">Alleen op wifi</span><button class="schakel" id="alleenWifiKeuze" type="button" role="switch" aria-labelledby="alleenWifiKeuzeLabel"></button></div>
-        <button class="rij knoprij" id="proefGegevens" type="button" hidden><span class="label">Gegevens kopiëren</span></button>
+        <button class="rij knoprij" id="syncGegevens" type="button" hidden><span class="label">Gegevens kopiëren</span></button>
         <div class="rij" id="rijAppMap"><span class="label">OneDrive-map</span><span class="waarde" id="appMapNaam">—</span></div>
         <div class="knoppen vol">
           <button class="knop" id="btnAanmelden" type="button">Aanmelden bij Microsoft</button>
@@ -1074,7 +1074,7 @@
         <div class="rij" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Backupmap</span><button class="mveld" id="lokaalMap" type="button" aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button" aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
         <div class="rij" id="lokaalBewaarRij"><span class="label" id="lokaalBewLabel">Bewaren</span><button class="mveld" id="lokaalBewaar" type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-        <div class="rij" id="proefTerugRij" hidden><span class="label">Van vóór het terugzetten<span class="rijstatus" id="proefTerugTijd"></span></span><button class="knop tweede" id="proefTerug" type="button">Terugzetten</button></div>
+        <div class="rij" id="syncTerugRij" hidden><span class="label">Van vóór het terugzetten<span class="rijstatus" id="syncTerugTijd"></span></span><button class="knop tweede" id="syncTerug" type="button">Terugzetten</button></div>
         <div class="knoppen vol"><button class="knop" id="btnLokaal" type="button">Backup downloaden</button><button class="knop tweede" id="btnLokaalTerug" type="button">Uit bestand terugzetten</button></div>
         <input type="file" id="lokaalBestand" accept=".json,application/json" hidden>
       </div>
@@ -1086,8 +1086,8 @@
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
         <button class="rij knoprij" id="naarPrullenbak" type="button"><span class="label">Prullenbak</span><span class="waarde" id="prulAantal"></span>
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
-        <button class="rij knoprij" id="proefHerstel" type="button" hidden><span class="label">Herstel dit apparaat</span></button>
-        <div class="rij" id="proefVoorRij" hidden><span class="label">Van vóór het herstel<span class="rijstatus" id="proefVoorTijd"></span></span><button class="knop tweede" id="proefVoor" type="button">Kopiëren</button></div>
+        <button class="rij knoprij" id="syncHerstel" type="button" hidden><span class="label">Herstel dit apparaat</span></button>
+        <div class="rij" id="syncVoorRij" hidden><span class="label">Van vóór het herstel<span class="rijstatus" id="syncVoorTijd"></span></span><button class="knop tweede" id="syncVoor" type="button">Kopiëren</button></div>
         <button class="rij knoprij" id="naarLogboek" type="button"><span class="label">Logboek <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><span class="waarde" id="logboekAantal"></span>
           <svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
         <div class="rij"><span class="label" id="logboekLabel">Logboek bewaren <svg class="pertel klein kl-grijs" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op dit apparaat"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button" aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -1101,7 +1101,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-011</div>
   </section>
 </main>
 
@@ -1172,7 +1172,7 @@ document.documentElement.classList.add('klaar');
    * Instellingen per apparaat
    * Nieuwe versie
    * Stand en model
-   * Proef
+   * Koppeling
    * Logboek
    * Bouwstenen
    * Regels
@@ -6298,7 +6298,7 @@ function db() {
   return __db;
 }
 /* De aanmelding staat in een eigen opslag (doen), van vóór de nieuwe sync. */
-const PROEF_GEDEELD = ['auth', 'pkce'];
+const SYNC_GEDEELD = ['auth', 'pkce'];
 let __gewoneDb = null;
 function gewoneDb() {
   if (!__gewoneDb) __gewoneDb = new Promise((resolve) => {
@@ -6309,7 +6309,7 @@ function gewoneDb() {
   });
   return __gewoneDb;
 }
-const dbVan = (sleutel) => (PROEF_GEDEELD.indexOf(sleutel) !== -1 ? gewoneDb() : db());
+const dbVan = (sleutel) => (SYNC_GEDEELD.indexOf(sleutel) !== -1 ? gewoneDb() : db());
 /* Aanmelding en map staan ook in het geheugen: het wolkje en de status lezen ze
    vaak; schrijven gaat altijd door deze functies. */
 const KV_GEHEUGEN = new Map();
@@ -7874,7 +7874,7 @@ return Object.freeze({ verkeerMaak, verkeerRitme, verkeerVorm, verkeerOntleed, v
 
 /* == module Bron van de nieuwe sync ==
    Doet: de schermen van gegevens voorzien uit de nieuwe sync (stap-d3-1.md in het ontwerp): per map het model geven dat de schermen kennen, hun handelingen vertalen en bewaren, en (met net) alles met OneDrive
-   gelijk houden. Alleen de module Proef gebruikt dit.
+   gelijk houden. Alleen de module Koppeling gebruikt dit.
    - Een handeling is meteen in de modellen te zien en gaat daarna naar de opslag. Is een ander venster de baas, dan neemt dit
      venster eerst over; de handeling wacht daarop en gaat niet verloren.
    - Neemt een ander venster over terwijl hier nog iets geschreven moest worden, dan doet dit venster dat daarna opnieuw. Stond het er
@@ -8826,7 +8826,7 @@ async function aanmeldingOpTijd() {
     stilMag = false;
     /* Alleen als Microsoft echt bereikbaar is (wifi met inlogpagina, 4G zonder verbinding: dan niet weg uit
        de app), en hooguit eens per half uur (komt de omleiding nooit terug, dan niet bij elke start opnieuw). */
-    if (await microsoftBereikbaar()) { await kvSet('stilGeprobeerd', Date.now()); if (proefBron) await proefBron.bewaard(); await naarMicrosoft(true); return; }
+    if (await microsoftBereikbaar()) { await kvSet('stilGeprobeerd', Date.now()); if (syncBron) await syncBron.bewaard(); await naarMicrosoft(true); return; }
   }
   stilMag = false;
   const over = AANMELD_GRENS - (Date.now() - auth.aangemeldOp);
@@ -8838,7 +8838,7 @@ async function aanmeldingOpTijd() {
 }
 const APP_MAP = { naam: 'Apps/doen' };
 async function toonStatus() {
-  await proefStatus();
+  await syncStatus();
 }
 let statusGetekend = false;
 
@@ -9154,7 +9154,7 @@ async function herlaadVoorUpdate(e) {
   /* Een actie die net is gedaan (nog 1,5 s grijs): eerst doen. */
   for (const v of Array.from(lijstenStand.vertrekt.values())) v.verstuur();
   bezigKnop(e && e.currentTarget, 'Herladen…');
-  bewaarNu(); await Promise.race([proefBron ? proefBron.bewaard() : null, new Promise((klaar) => setTimeout(klaar, 5000))]);
+  bewaarNu(); await Promise.race([syncBron ? syncBron.bewaard() : null, new Promise((klaar) => setTimeout(klaar, 5000))]);
   herlaadMetWachtendeWorker();
 }
 
@@ -9283,11 +9283,11 @@ function afgeleid() {
 /* Dag waarvoor het model het laatst is uitgerekend. Verandert
    dat (na middernacht), dan opnieuw uitrekenen
    en tekenen, ook als het bestand niet veranderde. */
-const allesEr = () => !!proefBron && proefBron.sync().compleet; // staat alles van OneDrive hier?
+const allesEr = () => !!syncBron && syncBron.sync().compleet; // staat alles van OneDrive hier?
 let getekendDag = '';
 function dagNagaan() {
   if (!centraalModel || !allesEr() || datumTekst(new Date()) === getekendDag) return;
-  proefModel(); tekenAlles();
+  syncModel(); tekenAlles();
 }
 
 /* Bewaren op de telefoon. Mislukt het, dan een melding die blijft staan tot het
@@ -9312,7 +9312,7 @@ function bewaarOpnieuw() {
 }
 
 async function handelen(rij) {
-  proefHandelen(rij.map((h0) => {
+  syncHandelen(rij.map((h0) => {
     /* Zonder b: items en lijsten horen bij wat in beeld is (de gekozen map), de rest bij de gegevens zelf. */
     const h = h0.b === undefined && IN_MAP.indexOf(h0.soort) !== -1 && gekozen ? Object.assign({ b: gekozen }, h0) : h0;
     const m = modelVan(doelVan(h)), verz = m && verzameling(m, h.soort), rec = verz && typeof h.id === 'string' ? verz.get(h.id) : null;
@@ -9321,26 +9321,28 @@ async function handelen(rij) {
 }
 
 async function gegevensLaden() {
-  await proefOpenen();
+  await syncOpenen();
 }
 /* == einde module Stand en model == */
 
-/* == module Proef ==
+/* == module Koppeling ==
    Doet: de schermen op de nieuwe sync laten draaien (stap-d3-1.md en overstap.md in het ontwerp): de modellen van de bron doorgeven, en
    handelingen naar de bron.  De gegevens komen van OneDrive, uit een eigen map voor
    alle apparaten samen, en nooit uit de oude app: die zijn verouderd. Alleen de keuzes van het apparaat gaan één keer mee.
-   proefStand is de enige ingang voor wat het wolkje en Instellingen tonen (stap-d3-2.md).
-   Geeft: proefOpenen, proefModel, proefHandelen, proefKopie, proefStatus, proefTekenen, proefVerbinding, proefKnop, proefOphalen, proefWachtMap,
-     proefNaar.
-   Toestand: proefBron, proefNet, proefVroeg.
+   syncStand is de enige ingang voor wat het wolkje en Instellingen tonen (stap-d3-2.md).
+   Geeft: syncOpenen, syncModel, syncHandelen, syncKopie, syncStatus, syncTekenen, syncVerbinding, syncKnop, syncOphalen, syncWachtMap,
+     syncNaar.
+   Toestand: syncBron, syncNet, syncVroeg.
    Tests: DOM 5zGQ tot en met 5zH9; bron-tests.cjs voor de bron zelf. */
-const PROEF_OPSLAG = 'doen-proefapp-sync';
-const PROEF_NAAM = 'proefnr', PROEF_WORTEL = '/me/drive/special/approot:/v2'; // op OneDrive
+/* Namen waaronder iets bewaard staat (op het apparaat en op OneDrive) houden het woord proef: hernoemen zou bestaande gegevens
+   en de aanmelding onvindbaar maken. */
+const SYNC_OPSLAG = 'doen-proefapp-sync';
+const SYNC_NAAM = 'proefnr', SYNC_WORTEL = '/me/drive/special/approot:/v2'; // op OneDrive
 /* Opslag van de losse testpagina's van de sync en van de eerste versie van de proef: weg ermee. */
-const PROEF_OUD = ['doen-proef', 'doen-proef2', 'doen-proef2-kopie', 'doen-proef-sync'];
-let proefBron = null;
+const SYNC_OUD = ['doen-proef', 'doen-proef2', 'doen-proef2-kopie', 'doen-proef-sync'];
+let syncBron = null;
 /* Alles uit de opslag van de oude app, in één keer gelezen: sleutel naar waarde, of null als er geen oude app is. Schrijft nooit. */
-function proefGewoneOpslag() {
+function syncGewoneOpslag() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('doen');
     req.onupgradeneeded = () => req.transaction.abort(); // hij was er niet: ook niet maken
@@ -9353,18 +9355,18 @@ function proefGewoneOpslag() {
   });
 }
 /* Keuzes van de oude app die hier niets te zoeken hebben. */
-const PROEF_NIET = ['meelopen', 'lokaal', 'backupTal'];
+const SYNC_NIET = ['meelopen', 'lokaal', 'backupTal'];
 /* De keuzes van dit apparaat uit de oude app, één keer: bij de eerste keer openen. */
-async function proefKeuzes() {
+async function syncKeuzes() {
   if (await kvLees('proefKeuzes')) return;
-  const alle = await proefGewoneOpslag();
+  const alle = await syncGewoneOpslag();
   if (!alle) return;
-  for (const k of Object.keys(KEUZES)) if (PROEF_NIET.indexOf(k) === -1 && alle.has(k)) await kvSet(k, alle.get(k));
+  for (const k of Object.keys(KEUZES)) if (SYNC_NIET.indexOf(k) === -1 && alle.has(k)) await kvSet(k, alle.get(k));
   await kvSet('proefKeuzes', true);
 }
 /* Wat gedaan wordt terwijl de opslag van de nieuwe sync niet te lezen is, staat zolang in die van de keuzes. f: de nieuwe rij uit de oude, in
    één opdracht; zonder f alleen lezen. */
-async function proefOpzij(f) {
+async function syncOpzij(f) {
   if (!f) return (await kvLees('proefWacht')) || [];
   const tx = (await db()).transaction('kv', 'readwrite'), st = tx.objectStore('kv'), q = st.get('proefWacht');
   q.onsuccess = () => { const rij = f(q.result || []); if (rij.length) st.put(rij, 'proefWacht'); else st.delete('proefWacht'); };
@@ -9372,12 +9374,12 @@ async function proefOpzij(f) {
 }
 /* Wat een scherm stuurde dat de sync niet kent (een veld of handeling die niet in het schema staat): dat is altijd een fout van de
    app. Het staat in het logboek; de tests kijken hier na elke reeks of het leeg is (testhaak onbekend). */
-const proefOnbekend = [];
-const PROEF_REDEN = { staat: 'De gegevens op dit apparaat zijn niet te lezen.', opslag: 'De opslag van de app ging niet open.' };
+const syncOnbekend = [];
+const SYNC_REDEN = { staat: 'De gegevens op dit apparaat zijn niet te lezen.', opslag: 'De opslag van de app ging niet open.' };
 /* Wat niet of anders overkwam staat in het logboek. Ging een hele handeling verloren (hs), dan ook een melding, met wat er getypt was. */
-function proefNiet(rij, hs) {
+function syncNiet(rij, hs) {
   logboek(rij.map((x) => 'Sync: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
-  for (const x of rij) if (x.reden === 'onbekend' && proefOnbekend.length < 50) proefOnbekend.push([x.soort, x.veld].filter(Boolean).join(' '));
+  for (const x of rij) if (x.reden === 'onbekend' && syncOnbekend.length < 50) syncOnbekend.push([x.soort, x.veld].filter(Boolean).join(' '));
   const lang = rij.map((x) => x.tekst).filter(Boolean).join('\n');
   if (lang) teLangMelden(lang);
   /* Een wijziging van een ander apparaat die deze versie niet kent: overgeslagen. Bijwerken en dan Herstel haalt hem alsnog op. */
@@ -9388,34 +9390,34 @@ function proefNiet(rij, hs) {
 }
 /* Alles wat de sync aan de schermen laat weten gaat hierdoor: gaat er daar iets stuk, dan merkt de sync er niets van en staat het in het
    logboek. */
-const proefScherm = (f) => (...a) => { try { f(...a); } catch (e) { foutLoggen((e && e.message) || e); } };
+const syncScherm = (f) => (...a) => { try { f(...a); } catch (e) { foutLoggen((e && e.message) || e); } };
 /* De naam van dit apparaat in de sync: acht tekens, de eerste een letter. */
-const proefProfiel = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n, i) => (i ? n % 36 : 10 + n % 26).toString(36)).join('');
-async function proefOpenen() {
+const syncProfiel = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n, i) => (i ? n % 36 : 10 + n % 26).toString(36)).join('');
+async function syncOpenen() {
   /* Wat hier de schermen klaarzet mag het openen van de gegevens nooit tegenhouden: een fout daarin staat in het logboek. */
-  try { proefVoorTekenen(); } catch (e) { logboek(['Scherm klaarzetten: ' + bronFout(e).reden]); }
-  for (const naam of PROEF_OUD) indexedDB.deleteDatabase(naam);
-  await proefVers();
-  await proefKeuzes();
-  const bron = bronMaak({ schil: schilMaak(PROEF_OPSLAG), profiel: proefProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, eerste: async () => [],
-    zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: proefScherm(proefVanBuiten), meld: proefScherm(proefMeld),
-    niet: proefScherm(proefNiet), opzij: { lees: () => proefOpzij(), erbij: (x) => proefOpzij((rij) => rij.concat(x)), weg: (ids) => proefOpzij((rij) => rij.filter((x) => ids.indexOf(x.id) === -1)) },
-    net: { haal: proefHaal, download: proefDownload,
-      loop: () => performance.now(), map: proefMap,
-      wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); }, online: proefOnline,
-      mobiel: () => verbindingSoort() === 'cellular', sync: proefScherm(proefSync) } });
-  proefNet.aan = !!((await kvGet('auth')) || {}).refresh;
+  try { syncVoorTekenen(); } catch (e) { logboek(['Scherm klaarzetten: ' + bronFout(e).reden]); }
+  for (const naam of SYNC_OUD) indexedDB.deleteDatabase(naam);
+  await syncVers();
+  await syncKeuzes();
+  const bron = bronMaak({ schil: schilMaak(SYNC_OPSLAG), profiel: syncProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, eerste: async () => [],
+    zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: syncScherm(syncVanBuiten), meld: syncScherm(syncMeld),
+    niet: syncScherm(syncNiet), opzij: { lees: () => syncOpzij(), erbij: (x) => syncOpzij((rij) => rij.concat(x)), weg: (ids) => syncOpzij((rij) => rij.filter((x) => ids.indexOf(x.id) === -1)) },
+    net: { haal: syncHaal, download: syncDownload,
+      loop: () => performance.now(), map: syncMap,
+      wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); }, online: syncOnline,
+      mobiel: () => verbindingSoort() === 'cellular', sync: syncScherm(syncSync) } });
+  syncNet.aan = !!((await kvGet('auth')) || {}).refresh;
   const reden = await bron.open();
-  proefBron = reden ? null : bron;
-  if (reden) melding(M.start, PROEF_REDEN[reden], reden === 'opslag' ? [{ tekst: 'Opnieuw proberen', actie: proefHerladen }] : []);
-  gekoppeld = proefGekoppeld();
-  proefModel(); proefVroegDoen(); tekenLijsten();
+  syncBron = reden ? null : bron;
+  if (reden) melding(M.start, SYNC_REDEN[reden], reden === 'opslag' ? [{ tekst: 'Opnieuw proberen', actie: syncHerladen }] : []);
+  gekoppeld = syncGekoppeld();
+  syncModel(); syncVroegDoen(); tekenLijsten();
 }
 /* Een ander venster wijzigde iets. De gekozen map kan daar verwijderd zijn: dan Zonder map, met een melding. */
-function proefVanBuiten() {
+function syncVanBuiten() {
   const was = gekozen && centraalModel.mappen.get(gekozen);
-  proefModel();
-  if (proefBron && !proefBron.sync().compleet) proefLeest();
+  syncModel();
+  if (syncBron && !syncBron.sync().compleet) syncLeest();
   else if (was && !centraalModel.mappen.has(gekozen)) {
     sluitMelding(mid(M.mapweg, gekozen), [{ vet: was.naam }, ' is in een ander venster verwijderd.']);
     gekozen = ''; keuzeBewaren('gekozen');
@@ -9424,125 +9426,125 @@ function proefVanBuiten() {
   tekenAlles();
 }
 /* Niet bewaard: de bron probeert het zelf opnieuw. */
-function proefMeld(wat) {
+function syncMeld(wat) {
   if (wat === 'nietBewaard') melding(M.opslag, 'Opslaan niet gelukt', []);
   if (wat === 'bewaard') meldingWeg(M.opslag);
-  if (wat === 'versie') melding(M.opslag, 'Er is een nieuwere versie van de app.', [{ tekst: 'Herladen', actie: proefHerladen }]);
+  if (wat === 'versie') melding(M.opslag, 'Er is een nieuwere versie van de app.', [{ tekst: 'Herladen', actie: syncHerladen }]);
 }
 /* Dit venster wordt gebruikt: alvast de baas worden en lezen wat een ander venster deed, zodat een wijziging hierna meteen kan. */
-async function proefNaarVoren() { if (proefBron && !document.hidden) { await proefBron.naarVoren(); proefNagaan(PROEF_TERUG_MS); } }
-for (const wat of ['focus', 'pointerdown', 'keydown']) window.addEventListener(wat, () => { if (proefBron && !proefBron.staat().baas) proefNaarVoren(); }, { capture: true, passive: true });
-function proefHerladen() { location.reload(); }
+async function syncNaarVoren() { if (syncBron && !document.hidden) { await syncBron.naarVoren(); syncNagaan(SYNC_TERUG_MS); } }
+for (const wat of ['focus', 'pointerdown', 'keydown']) window.addEventListener(wat, () => { if (syncBron && !syncBron.staat().baas) syncNaarVoren(); }, { capture: true, passive: true });
+function syncHerladen() { location.reload(); }
 /* Een backup terugzetten geldt voor alle apparaten. Elke stand heeft een eigen genummerde map op OneDrive; terugzetten is het volgende
    nummer, met de records uit de backup. Eerst staat die map er helemaal, pas dan verandert er hier iets: lukt het niet, dan blijft alles
    zoals het was. Een apparaat dat nog bij een lager nummer is schrijft nooit in de nieuwe; het merkt het hogere nummer, bewaart wat het
-   had, en haalt de nieuwe op (proefNagaan). Bij het overstappen staat eerst in de opslag wat er moet gebeuren, dan herladen: valt het
+   had, en haalt de nieuwe op (syncNagaan). Bij het overstappen staat eerst in de opslag wat er moet gebeuren, dan herladen: valt het
    weg, dan gaat het bij het openen verder. Andere vensters laten de opslag eerst los en herladen een tel later: anders schreven ze hun
    oude stand er weer in. */
-const PROEF_LOS_MS = 1500;
-function proefLos() {
-  if (proefBron) proefBron.sluit();
-  proefBron = null;
+const SYNC_LOS_MS = 1500;
+function syncLos() {
+  if (syncBron) syncBron.sluit();
+  syncBron = null;
 }
-/* Naar een ander nummer. Wat hier stond, ook wat nog niet verstuurd was, blijft als backup op dit apparaat (proefTerug). De keuzes en
+/* Naar een ander nummer. Wat hier stond, ook wat nog niet verstuurd was, blijft als backup op dit apparaat (syncTerug). De keuzes en
    het logboek blijven; de rest hoort bij de oude stand. */
-const PROEF_HOUDEN = ['proefKeuzes', 'proefVoor', 'proefBak', 'proefWacht', 'lokaalMap', 'logboek'];
+const SYNC_HOUDEN = ['proefKeuzes', 'proefVoor', 'proefBak', 'proefWacht', 'lokaalMap', 'logboek'];
 /* Geeft [sleutel, waarde]. Is er geen backup te maken, dan de leesbare tekst (Van vóór het herstel); lukt ook die niet, dan gooit dit en
    gaat het overstappen niet door. */
-async function proefKopieMaken() {
+async function syncKopieMaken() {
   const t = Date.now();
-  try { return ['proefTerug', { t, tekst: await bronBackup(proefBron.records(), new Date(t).toISOString()) }]; } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
-  return ['proefVoor', await proefVoorErbij(t)];
+  try { return ['proefTerug', { t, tekst: await bronBackup(syncBron.records(), new Date(t).toISOString()) }]; } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
+  return ['proefVoor', await syncVoorErbij(t)];
 }
-const proefVoorErbij = async (t) => [{ t, tekst: proefTekst() }].concat((await kvLees('proefVoor')) || []).slice(0, 3);
-async function proefLeeg(nr, oud) {
-  const was = await proefKopieMaken();
+const syncVoorErbij = async (t) => [{ t, tekst: syncTekst() }].concat((await kvLees('proefVoor')) || []).slice(0, 3);
+async function syncLeeg(nr, oud) {
+  const was = await syncKopieMaken();
   if (vensterKanaal) vensterKanaal.postMessage({ type: 'proefOpnieuw' });
-  proefLos();
+  syncLos();
   try {
     const tx = (await db()).transaction('kv', 'readwrite'), st = tx.objectStore('kv'), alle = st.getAllKeys();
     alle.onsuccess = () => {
-      for (const k of alle.result) if (!KEUZES[k] && PROEF_HOUDEN.indexOf(k) === -1) st.delete(k);
+      for (const k of alle.result) if (!KEUZES[k] && SYNC_HOUDEN.indexOf(k) === -1) st.delete(k);
       st.put(was[1], was[0]);
       st.put({ leeg: true, nr, oud }, 'proefMap');
     };
     await new Promise((ja, nee) => { tx.oncomplete = ja; tx.onerror = tx.onabort = () => nee(tx.error); });
-  } finally { proefHerladen(); }
+  } finally { syncHerladen(); }
 }
 /* Terugzetten. Geeft '' (dan herlaadt de app) of waarom het niet lukte. */
-const PROEF_TERUG_VAST = ['baas', 'leeg', 'groot', 'toegang']; // nog een poging helpt niet
-async function proefTerugzetten(records) {
-  if (!proefBron || !await proefBron.naarVoren()) return 'baas';
-  const nrs = await proefNummers();
+const SYNC_TERUG_VAST = ['baas', 'leeg', 'groot', 'toegang']; // nog een poging helpt niet
+async function syncTerugzetten(records) {
+  if (!syncBron || !await syncBron.naarVoren()) return 'baas';
+  const nrs = await syncNummers();
   if (typeof nrs === 'string') return nrs;
   const nr = Math.max(((await kvLees('proefMap')) || {}).nr || 0, ...nrs) + 1;
-  let reden = await proefBron.elders(PROEF_NAAM + nr, records);
+  let reden = await syncBron.elders(SYNC_NAAM + nr, records);
   /* Zette een ander apparaat net ook een backup terug, dan geldt die: zijn map blijft, en dit apparaat gaat erin mee. */
-  if (reden === 'stond') { proefNet.nagegaan = 0; return reden; }
+  if (reden === 'stond') { syncNet.nagegaan = 0; return reden; }
   /* Een hapering: het antwoord op een schrijfactie kan zoekgeraakt zijn terwijl alles er staat. Nog één poging maakt het af, of
      ziet dat het er al staat ('stond': dan is dat de stand van dit terugzetten, want het nummer is nieuw). */
-  if (reden && PROEF_TERUG_VAST.indexOf(reden) === -1) { reden = await proefBron.elders(PROEF_NAAM + nr, records); if (reden === 'stond') reden = ''; }
+  if (reden && SYNC_TERUG_VAST.indexOf(reden) === -1) { reden = await syncBron.elders(SYNC_NAAM + nr, records); if (reden === 'stond') reden = ''; }
   if (reden) {
     /* Opruimen, en nakijken of dat lukte. Lukte het niet, dan kan de nieuwe stand er (deels) staan: dan meteen nagaan, zodat dit
        apparaat meegaat als hij af is, en eerlijk zeggen dat het niet zeker is. */
-    const weg = await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr, { method: 'DELETE' }).catch(() => null);
+    const weg = await syncHaal(SYNC_WORTEL + '/' + SYNC_NAAM + nr, { method: 'DELETE' }).catch(() => null);
     if (weg && (weg.ok || weg.status === 404)) return reden;
-    proefNet.nagegaan = 0; setTimeout(() => proefNagaan(0), PROEF_WEG_MS);
+    syncNet.nagegaan = 0; setTimeout(() => syncNagaan(0), SYNC_WEG_MS);
     return 'onzeker';
   }
-  await proefLeeg(nr, nrs);
+  await syncLeeg(nr, nrs);
   return '';
 }
-const PROEF_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de nieuwe app.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
+const SYNC_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de nieuwe app.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
   beschadigd: 'Deze backup is beschadigd.', stond: 'Op een ander apparaat is net ook een backup teruggezet. Die geldt nu.',
   onzeker: 'Niet zeker of het terugzetten gelukt is. De app kijkt het na; staat de backup er, dan gaan al je apparaten erin mee.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
 /* Een backup (de tekst): eerst van wanneer hij is en wat erin zit, dan bevestigen. */
-async function proefTerugVragen(tekst) {
-  const u = await bronBackupLees(tekst), niet = (reden) => sluitMelding(M.terug, PROEF_TERUG_NIET[reden] || 'Terugzetten lukte niet. Er is niets veranderd.');
+async function syncTerugVragen(tekst) {
+  const u = await bronBackupLees(tekst), niet = (reden) => sluitMelding(M.terug, SYNC_TERUG_NIET[reden] || 'Terugzetten lukte niet. Er is niets veranderd.');
   if (u.reden) { niet(u.reden); return; }
   const m = Terug.terugMaak().lees(Synckern.standNieuw(new Map(u.records.map((r) => [r.id, r])))), items = [m.centraal, ...m.mappen.values()].flatMap((x) => [...x.items.values()]);
   const gedaan = items.filter(isGedaan).length, wat = [telTekst(m.mappen.size, 'map', 'mappen'), (items.length - gedaan) + ' open', gedaan + ' gedaan'].join(', ');
-  bevestigPaneel({ titel: 'Backup terugzetten?', ja: 'Terugzetten', tekst: 'Van ' + proefMoment(Date.parse(u.gemaakt)) + ': ' + wat + '. Wat je daarna deed, vervalt op al je apparaten.',
+  bevestigPaneel({ titel: 'Backup terugzetten?', ja: 'Terugzetten', tekst: 'Van ' + syncMoment(Date.parse(u.gemaakt)) + ': ' + wat + '. Wat je daarna deed, vervalt op al je apparaten.',
     opJa: async () => {
-      if (proefNet.terug) return;
-      proefNet.terug = true;
+      if (syncNet.terug) return;
+      syncNet.terug = true;
       melding(M.terug, 'Backup terugzetten…', []);
       let reden = 'fout';
-      try { reden = await proefTerugzetten(u.records); } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
-      proefNet.terug = false;
+      try { reden = await syncTerugzetten(u.records); } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
+      syncNet.terug = false;
       if (reden) niet(reden); else meldingWeg(M.terug);
     } });
 }
 $('lokaalBestand').addEventListener('change', async () => {
   const f = $('lokaalBestand').files && $('lokaalBestand').files[0];
   /* Ook een ingepakte, zoals ze op OneDrive staan. */
-  if (f) proefTerugVragen(await f.arrayBuffer().then(Syncverkeer.verkeerOntleed).then((o) => o.tekst, () => ''));
+  if (f) syncTerugVragen(await f.arrayBuffer().then(Syncverkeer.verkeerOntleed).then((o) => o.tekst, () => ''));
 });
-$('proefTerug').addEventListener('click', async () => { const was = await kvLees('proefTerug'); if (was) proefTerugVragen(was.tekst); });
+$('syncTerug').addEventListener('click', async () => { const was = await kvLees('proefTerug'); if (was) syncTerugVragen(was.tekst); });
 /* Elke dag vanzelf een backup op OneDrive: het eerste apparaat dat die dag open is en alles heeft, maakt hem; hetzelfde bestand als bij
    Lokale backup, ingepakt. Lukt het niet, dan een uur later weer; lukt het een week niet, dan een melding. */
-const PROEF_BAK = PROEF_WORTEL + '/backups', PROEF_BAK_WEER_MS = 3600000, PROEF_BAK_LANG_MS = 7 * 864e5;
-const PROEF_BAK_WACHT_MS = 20000; // niet meteen bij het openen: dan is het toestel al druk
-const PROEF_BAK_VERS_MS = 600000; // de laatste ophaalronde mag hooguit zo oud zijn
-setTimeout(proefDagBackup, PROEF_BAK_WACHT_MS + 100);
-async function proefDagBackup() {
-  const dag = datumTekst(new Date()), b = proefNet.bak;
-  if (performance.now() < PROEF_BAK_WACHT_MS || b.dag === dag || b.bezig || Date.now() < b.na || !proefBron || !proefNet.compleet || !proefBron.staat().baas || !proefOnline() || proefBron.sync().bezig) return;
+const SYNC_BAK = SYNC_WORTEL + '/backups', SYNC_BAK_WEER_MS = 3600000, SYNC_BAK_LANG_MS = 7 * 864e5;
+const SYNC_BAK_WACHT_MS = 20000; // niet meteen bij het openen: dan is het toestel al druk
+const SYNC_BAK_VERS_MS = 600000; // de laatste ophaalronde mag hooguit zo oud zijn
+setTimeout(syncDagBackup, SYNC_BAK_WACHT_MS + 100);
+async function syncDagBackup() {
+  const dag = datumTekst(new Date()), b = syncNet.bak;
+  if (performance.now() < SYNC_BAK_WACHT_MS || b.dag === dag || b.bezig || Date.now() < b.na || !syncBron || !syncNet.compleet || !syncBron.staat().baas || !syncOnline() || syncBron.sync().bezig) return;
   /* Pas als er kort geleden is opgehaald: stond de app open zonder net (een nacht), dan zit wat een ander apparaat intussen deed er
-     nog niet in. Na de ronde komt deze functie vanzelf weer langs (proefSync). */
-  if (Date.now() - (proefBron.sync().laatst || 0) > PROEF_BAK_VERS_MS) return;
+     nog niet in. Na de ronde komt deze functie vanzelf weer langs (syncSync). */
+  if (Date.now() - (syncBron.sync().laatst || 0) > SYNC_BAK_VERS_MS) return;
   b.bezig = true;
   try {
     const was = (await kvLees('proefBak')) || { dag: '', t: Date.now() };
     if (was.dag !== dag) {
       try {
-        await proefBackupMaken(dag);
+        await syncBackupMaken(dag);
         await kvSet('proefBak', { dag, t: Date.now() });
       } catch (e) {
-        b.na = Date.now() + PROEF_BAK_WEER_MS;
+        b.na = Date.now() + SYNC_BAK_WEER_MS;
         logboek(['Backup op OneDrive niet gelukt: ' + e.message + '.']);
         await kvSet('proefBak', was);
-        if (Date.now() - was.t > PROEF_BAK_LANG_MS) melding(M.lokaal, 'Al een week geen backup op OneDrive.', [{ tekst: 'Downloaden', actie: lokaalMaken }, { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(M.lokaal) }]);
+        if (Date.now() - was.t > SYNC_BAK_LANG_MS) melding(M.lokaal, 'Al een week geen backup op OneDrive.', [{ tekst: 'Downloaden', actie: lokaalMaken }, { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(M.lokaal) }]);
         return;
       }
     }
@@ -9550,53 +9552,53 @@ async function proefDagBackup() {
   } finally { b.bezig = false; }
 }
 /* Staat die van vandaag er al, dan niets. Wie hem maakt ruimt ook op; lukt dat niet, dan is de backup er toch. */
-async function proefBackupMaken(dag) {
-  const pad = PROEF_BAK + '/' + allesNaam(dag), er = await proefHaal(pad + '?$select=id');
+async function syncBackupMaken(dag) {
+  const pad = SYNC_BAK + '/' + allesNaam(dag), er = await syncHaal(pad + '?$select=id');
   if (er.ok) return;
   if (er.status !== 404) throw new Error('OneDrive ' + er.status);
-  const records = proefBron.records();
+  const records = syncBron.records();
   if (!records.length) return;
   const body = await Syncverkeer.verkeerVorm(await bronBackup(records, new Date().toISOString()));
-  const res = await proefHaal(pad + ':/content?@microsoft.graph.conflictBehavior=fail', { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body });
+  const res = await syncHaal(pad + ':/content?@microsoft.graph.conflictBehavior=fail', { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body });
   if (res.status === 409) return;
   if (!res.ok) throw new Error('OneDrive ' + res.status);
   if ((await res.json()).size !== body.length) {
-    await proefHaal(pad, { method: 'DELETE' });
+    await syncHaal(pad, { method: 'DELETE' });
     throw new Error('niet heel aangekomen');
   }
-  const namen = await proefBackupLijst().catch(() => []), weg = allesWeg(namen, dag);
-  for (const naam of weg) await proefHaal(PROEF_BAK + '/' + naam, { method: 'DELETE' }).catch(() => null);
+  const namen = await syncBackupLijst().catch(() => []), weg = allesWeg(namen, dag);
+  for (const naam of weg) await syncHaal(SYNC_BAK + '/' + naam, { method: 'DELETE' }).catch(() => null);
   if (namen.length) backupTalZetten(namen.length - weg.length);
 }
-async function proefBackupLijst() {
-  const res = await proefHaal(PROEF_BAK + ':/children?$select=name&$top=200');
+async function syncBackupLijst() {
+  const res = await syncHaal(SYNC_BAK + ':/children?$select=name&$top=200');
   if (res.status === 404) return [];
   if (!res.ok) throw new Error('OneDrive ' + res.status);
   return (await res.json()).value.map((x) => x.name).filter(allesDag).sort().reverse();
 }
 /* De backups op OneDrive, nieuwste eerst; een tik haalt hem op en vraagt of hij terug moet. */
-async function proefBackups() {
+async function syncBackups() {
   const lukt = async (f) => { try { return await f(); } catch (e) { sluitMelding(M.terug, 'Ophalen lukte niet.'); return null; } };
-  const namen = await lukt(proefBackupLijst);
+  const namen = await lukt(syncBackupLijst);
   if (!namen) return;
   backupTalZetten(namen.length);
   keuzeLijst({ titel: 'Backups', secties: [{ opties: namen.map((id) => ({ id, naam: datumLabel(allesDag(id)) })) }], kies: async (naam) => {
     sluitKeuze();
     const tekst = await lukt(async () => {
-      const j = await (await proefHaal(PROEF_BAK + '/' + naam)).json(), res = await proefDownload(j['@microsoft.graph.downloadUrl'], j.size);
+      const j = await (await syncHaal(SYNC_BAK + '/' + naam)).json(), res = await syncDownload(j['@microsoft.graph.downloadUrl'], j.size);
       return (await Syncverkeer.verkeerOntleed(await res.arrayBuffer())).tekst;
     });
-    if (tekst !== null) proefTerugVragen(tekst);
+    if (tekst !== null) syncTerugVragen(tekst);
   } });
 }
-$('naarBackups').addEventListener('click', proefBackups);
+$('naarBackups').addEventListener('click', syncBackups);
 /* Bij het openen: moest de opslag leeg, dan nu. Eén venster tegelijk, anders haalt het ene weg wat het andere net begon. */
-async function proefVers() {
+async function syncVers() {
   const doe = async () => {
     const p = await kvLees('proefMap');
     if (!p || !p.leeg) return;
     await new Promise((klaar) => {
-      const req = indexedDB.deleteDatabase(PROEF_OPSLAG);
+      const req = indexedDB.deleteDatabase(SYNC_OPSLAG);
       req.onblocked = () => sluitMelding(M.db, 'Sluit de app in andere vensters of tabbladen; daarna gaat het verder.');
       req.onsuccess = req.onerror = () => { meldingWeg(M.db); klaar(); };
     });
@@ -9605,47 +9607,47 @@ async function proefVers() {
   await (navigator.locks && navigator.locks.request ? navigator.locks.request('doen-proef-leeg', doe) : doe());
 }
 if (vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'afgemeld') proefWeg();
+  if (e.data && e.data.type === 'afgemeld') syncWeg();
   if (!e.data || e.data.type !== 'proefOpnieuw') return;
-  proefLos();
-  setTimeout(proefHerladen, PROEF_LOS_MS);
+  syncLos();
+  setTimeout(syncHerladen, SYNC_LOS_MS);
 });
 /* -- afmelden -- */
 /* In een ander venster is er afgemeld: hier niets meer laten staan of bewaren, en opnieuw openen. */
-function proefNaar(adres) { location.replace(adres); }
-function proefWeg() {
-  proefLos();
+function syncNaar(adres) { location.replace(adres); }
+function syncWeg() {
+  syncLos();
   centraalModel = leegModel(); modellen.clear();
-  proefNaar(location.pathname);
+  syncNaar(location.pathname);
 }
-const PROEF_AF_MS = 5000; // zo lang mag het versturen bij het afmelden duren voor er iets gevraagd wordt
+const SYNC_AF_MS = 5000; // zo lang mag het versturen bij het afmelden duren voor er iets gevraagd wordt
 /* Hoeveel er alleen nog op dit apparaat staat, ook wat nog op overnemen van een ander venster wacht. */
-async function proefNietVerstuurd() {
-  if (!proefBron) return (await proefOpzij()).length;
-  const s = proefBron.staat();
-  return proefBron.sync().wacht + (s.klaar ? s.wacht : 0);
+async function syncNietVerstuurd() {
+  if (!syncBron) return (await syncOpzij()).length;
+  const s = syncBron.staat();
+  return syncBron.sync().wacht + (s.klaar ? s.wacht : 0);
 }
-const PROEF_AF_NIET = 'Afmelden lukte niet. Probeer het opnieuw.';
+const SYNC_AF_NIET = 'Afmelden lukte niet. Probeer het opnieuw.';
 /* Eerst nog versturen wat er wacht. Lukt dat niet meteen, dan vragen: wachten, of toch afmelden en het kwijt zijn. */
-async function proefAfmelden(e) {
+async function syncAfmelden(e) {
   const herstel = bezigKnop(e && e.currentTarget, 'Afmelden…');
   try {
     meldingWeg(M.afmelden);
-    if (proefBron && proefBron.staat().klaar && !await proefBron.naarVoren()) { sluitMelding(M.afmelden, PROEF_AF_NIET); return; }
-    if (proefBron && proefOnline() && await proefNietVerstuurd()) proefBron.nu();
-    for (const tot = Date.now() + PROEF_AF_MS; proefOnline() && await proefNietVerstuurd() && Date.now() < tot;) await new Promise((r) => setTimeout(r, 100));
-    const n = await proefNietVerstuurd();
-    if (!n) { await proefAlles(); return; }
+    if (syncBron && syncBron.staat().klaar && !await syncBron.naarVoren()) { sluitMelding(M.afmelden, SYNC_AF_NIET); return; }
+    if (syncBron && syncOnline() && await syncNietVerstuurd()) syncBron.nu();
+    for (const tot = Date.now() + SYNC_AF_MS; syncOnline() && await syncNietVerstuurd() && Date.now() < tot;) await new Promise((r) => setTimeout(r, 100));
+    const n = await syncNietVerstuurd();
+    if (!n) { await syncAlles(); return; }
     const wat = telTekst(n, 'wijziging is', 'wijzigingen zijn') + ' nog niet verstuurd en ' + (n === 1 ? 'gaat' : 'gaan') + ' verloren als je nu afmeldt.';
     melding(M.afmelden, wat, [
       { tekst: 'Wachten', actie: () => meldingWeg(M.afmelden) },
-      { tekst: 'Toch afmelden', tweede: true, actie: () => { meldingWeg(M.afmelden); return proefAlles(); } }]);
+      { tekst: 'Toch afmelden', tweede: true, actie: () => { meldingWeg(M.afmelden); return syncAlles(); } }]);
   } finally { herstel(); }
 }
 /* Alles van dit apparaat: beide opslagen leeg (ook de aanmelding), en de gegevens van de nieuwe sync weg. Dat
-   laatste staat eerst als opdracht in de opslag en gebeurt bij het openen (proefVers): valt het weg, dan gaat het daar verder. */
-async function proefAlles() {
-  proefLos();
+   laatste staat eerst als opdracht in de opslag en gebeurt bij het openen (syncVers): valt het weg, dan gaat het daar verder. */
+async function syncAlles() {
+  syncLos();
   try {
     for (const [d, na] of [[await db(), { leeg: true }], [await gewoneDb(), null]]) {
       if (!d) continue;
@@ -9656,13 +9658,13 @@ async function proefAlles() {
     }
     kvVergeet('auth');
     if (vensterKanaal) vensterKanaal.postMessage({ type: 'afgemeld' });
-  } catch (e) { sluitMelding(M.afmelden, PROEF_AF_NIET); return; }
-  proefWeg();
+  } catch (e) { sluitMelding(M.afmelden, SYNC_AF_NIET); return; }
+  syncWeg();
 }
-$('btnAfmelden').addEventListener('click', proefAfmelden);
+$('btnAfmelden').addEventListener('click', syncAfmelden);
 /* De modellen van de bron zijn die van de schermen. nu: de tijd van dit moment, zoals een gewoon model hem heeft. */
-function proefModel() {
-  const u = proefBron && proefBron.modellen();
+function syncModel() {
+  const u = syncBron && syncBron.modellen();
   centraalModel = u ? u.centraal : leegModel();
   modellen.clear();
   if (u) for (const [b, m] of u.mappen) modellen.set(b, m);
@@ -9671,79 +9673,79 @@ function proefModel() {
   getekendDag = datumTekst(new Date());
 }
 /* Zonder bron: tijdens het openen even onthouden; ging de opslag niet open of is hij al los (dit venster herlaadt zo), dan op de tweede
-   plek (proefOpzij), en het openen daarna doet het alsnog. */
-let proefVroeg = [];
-function proefZonderBron(hs) {
-  if (proefVroeg) { proefVroeg.push(hs); return; }
+   plek (syncOpzij), en het openen daarna doet het alsnog. */
+let syncVroeg = [];
+function syncZonderBron(hs) {
+  if (syncVroeg) { syncVroeg.push(hs); return; }
   const id = nieuweId();
-  proefOpzij((rij) => rij.concat({ id, hs })).catch((e) => { proefNiet([bronFout(e)], hs); });
+  syncOpzij((rij) => rij.concat({ id, hs })).catch((e) => { syncNiet([bronFout(e)], hs); });
 }
-function proefVroegDoen() {
-  const rij = proefVroeg || [];
-  proefVroeg = null;
-  rij.forEach(proefHandelen);
+function syncVroegDoen() {
+  const rij = syncVroeg || [];
+  syncVroeg = null;
+  rij.forEach(syncHandelen);
 }
 /* Wat nog onderweg is naar de opslag van het toestel: geteld van een handeling tot de bron zegt dat alles bewaard is. Sluit je
    het tabblad in die tussentijd, dan vraagt de browser of je de pagina wilt verlaten (Levenscyclus). */
-let proefOnderweg = 0;
-function proefNietBewaard() { return proefOnderweg > 0; }
-function proefHandelen(hs) {
-  if (!proefBron) { proefZonderBron(hs); return; }
-  const klaar = () => { proefOnderweg--; };
-  /* null: een ander venster was de baas; dan komt de wijziging zo, via proefVanBuiten. */
+let syncOnderweg = 0;
+function syncNietBewaard() { return syncOnderweg > 0; }
+function syncHandelen(hs) {
+  if (!syncBron) { syncZonderBron(hs); return; }
+  const klaar = () => { syncOnderweg--; };
+  /* null: een ander venster was de baas; dan komt de wijziging zo, via syncVanBuiten. */
   /* Pas na de handeling vragen of alles bewaard is: anders gaat het over wat er daarvoor al stond. */
-  const anders = proefBron.handelen(hs);
-  proefOnderweg++; proefBron.bewaard().then(klaar, klaar);
-  if (anders) proefModel();
+  const anders = syncBron.handelen(hs);
+  syncOnderweg++; syncBron.bewaard().then(klaar, klaar);
+  if (anders) syncModel();
   tekenAlles();
-  proefTekenen();
+  syncTekenen();
 }
 /* -- het net -- */
-const PROEF_NAGAAN_MS = 900000, PROEF_TERUG_MS = 60000, PROEF_WEG_MS = 5000;
-const PROEF_GETAL_MS = 30000, PROEF_LANG_MS = 86400000, PROEF_NU_MS = 60000, PROEF_VEEL = 2000;
-const PROEF_FOUT = { fout: 'Synchroniseren lukt niet', onleesbaar: 'Een bestand op OneDrive is niet te lezen' };
-const PROEF_LUKT = ['', 'wacht', 'klaar', 'verder', 'afgebroken', 'baas']; // geen fout: het gaat vanzelf verder
+const SYNC_NAGAAN_MS = 900000, SYNC_TERUG_MS = 60000, SYNC_WEG_MS = 5000;
+const SYNC_GETAL_MS = 30000, SYNC_LANG_MS = 86400000, SYNC_NU_MS = 60000, SYNC_VEEL = 2000;
+const SYNC_FOUT = { fout: 'Synchroniseren lukt niet', onleesbaar: 'Een bestand op OneDrive is niet te lezen' };
+const SYNC_LUKT = ['', 'wacht', 'klaar', 'verder', 'afgebroken', 'baas']; // geen fout: het gaat vanzelf verder
 /* aan: er is een aanmelding (op: van wanneer); nuTot: tot dan mag het ook op mobiel (Nu synchroniseren); compleet: zoals getekend; map: de
    gekozen map die pas komt als alles er is; klok: wanneer het getal verschijnt; terug: er wordt een backup teruggezet; bak: de dagbackup (dag: van welke dag hij er is, na: niet eerder proberen); nagegaan: wanneer naar de nummers gekeken is;
    herstelt: de gebruiker vroeg te herstellen; vol: OneDrive weigerde te schrijven omdat hij vol is. */
-const proefNet = { aan: false, op: 0, nuTot: 0, compleet: false, map: '', klok: 0, nagegaan: 0, herstelt: false, vol: false, terug: false,
+const syncNet = { aan: false, op: 0, nuTot: 0, compleet: false, map: '', klok: 0, nagegaan: 0, herstelt: false, vol: false, terug: false,
   bak: { dag: '', na: 0, bezig: false } };
-const proefDownload = (adres, grootte) => metGrens(adres, { cache: 'no-store' }, grootte);
+const syncDownload = (adres, grootte) => metGrens(adres, { cache: 'no-store' }, grootte);
 /* Een verzoek met de aanmelding van de app; pad binnen Graph, of een heel adres. */
-const proefVraag = (pad, init, bewijs) => metGrens(pad.startsWith('http') ? pad : GRAPH + pad,
+const syncVraag = (pad, init, bewijs) => metGrens(pad.startsWith('http') ? pad : GRAPH + pad,
   Object.assign({}, init, { headers: Object.assign({ Authorization: 'Bearer ' + bewijs }, init && init.headers) }));
-const proefOnline = () => navigator.onLine && proefNet.aan && (!wifiWacht() || Date.now() < proefNet.nuTot);
+const syncOnline = () => navigator.onLine && syncNet.aan && (!wifiWacht() || Date.now() < syncNet.nuTot);
 /* Een verzoek met de aanmelding van de app. Geldt het toegangsbewijs niet meer, dan één keer een nieuw; is de aanmelding zelf verlopen,
    dan het antwoord dat het verkeer als "toegang" kent. */
-const PROEF_GEEN_TOEGANG = Object.freeze({ ok: false, status: 401, headers: { get: () => null } });
-async function proefHaal(pad, init, tweede) {
+const SYNC_GEEN_TOEGANG = Object.freeze({ ok: false, status: 401, headers: { get: () => null } });
+async function syncHaal(pad, init, tweede) {
   let res, bewijs;
-  try { bewijs = await toegang(); res = await proefVraag(pad, init, bewijs); } catch (e) { if (e && (e.opnieuwAanmelden || !proefNet.aan)) return PROEF_GEEN_TOEGANG; throw e; }
+  try { bewijs = await toegang(); res = await syncVraag(pad, init, bewijs); } catch (e) { if (e && (e.opnieuwAanmelden || !syncNet.aan)) return SYNC_GEEN_TOEGANG; throw e; }
   /* Vol: schrijven gaat niet, lezen nog wel. Voorbij zodra er weer iets geschreven is. */
-  if (init && init.method === 'PUT' && (res.ok || res.status === 507)) proefNet.vol = !res.ok;
+  if (init && init.method === 'PUT' && (res.ok || res.status === 507)) syncNet.vol = !res.ok;
   /* De map van deze stand is weg: waarschijnlijk is er elders een backup teruggezet, dus nu kijken in plaats van over een kwartier. */
-  if (res.status === 404 && pad.indexOf('/wijzer:/children') !== -1) proefNagaan(PROEF_WEG_MS);
+  if (res.status === 404 && pad.indexOf('/wijzer:/children') !== -1) syncNagaan(SYNC_WEG_MS);
   if (res.status !== 401 || tweede === true) return res;
   await bewijsGeweigerd(bewijs);
-  return proefHaal(pad, init, true);
+  return syncHaal(pad, init, true);
 }
 /* De nummers van de standen die op OneDrive staan, of waarom dat niet te zeggen is ('toegang', 'storing' of 'netwerk'). */
-async function proefNummers() {
+async function syncNummers() {
   try {
-    const res = await proefHaal(PROEF_WORTEL + ':/children?$select=name&$top=200');
+    const res = await syncHaal(SYNC_WORTEL + ':/children?$select=name&$top=200');
     if (res.status === 404) return [];
     if (!res.ok) return res.status === 401 || res.status === 403 ? 'toegang' : 'storing';
     const j = await res.json();
     if (!j || !Array.isArray(j.value) || j['@odata.nextLink']) return 'storing';
-    return j.value.map((x) => new RegExp('^' + PROEF_NAAM + '([1-9]\\d{0,5})$').exec(String(x && x.name))).filter(Boolean).map((m) => +m[1]);
+    return j.value.map((x) => new RegExp('^' + SYNC_NAAM + '([1-9]\\d{0,5})$').exec(String(x && x.name))).filter(Boolean).map((m) => +m[1]);
   } catch (e) { return 'netwerk'; }
 }
 /* Het hoogste nummer dat af is: het begin staat er helemaal. Een map waar terugzetten halverwege bleef steken telt dus niet mee. Geeft 0
    als er geen is, of waarom het niet te zeggen is. Alleen nummers boven `vanaf`: meestal kost dit dus geen verzoek. */
-async function proefHoogste(nrs, vanaf) {
+async function syncHoogste(nrs, vanaf) {
   for (const nr of nrs.filter((x) => x > vanaf).sort((a, b) => b - a)) {
     try {
-      const res = await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr + '/wijzer/' + Syncverkeer.BEGINNER + '.json?$select=id,eTag');
+      const res = await syncHaal(SYNC_WORTEL + '/' + SYNC_NAAM + nr + '/wijzer/' + Syncverkeer.BEGINNER + '.json?$select=id,eTag');
       if (res.ok) return nr;
       if (res.status !== 404) return 'storing';
     } catch (e) { return 'netwerk'; }
@@ -9752,71 +9754,71 @@ async function proefHoogste(nrs, vanaf) {
 }
 /* De map van deze stand: het nummer dat dit apparaat al heeft; anders het hoogste dat af is, of het eerste. Het nummer wordt eerst
    bewaard: valt het begin halverwege weg, dan gaat het in dezelfde map verder. */
-async function proefMap() {
+async function syncMap() {
   const p = (await kvLees('proefMap')) || {};
-  if (p.nr) return { map: PROEF_NAAM + p.nr };
-  const nrs = await proefNummers();
+  if (p.nr) return { map: SYNC_NAAM + p.nr };
+  const nrs = await syncNummers();
   if (typeof nrs === 'string') return { reden: nrs };
-  const af = await proefHoogste(nrs, 0);
+  const af = await syncHoogste(nrs, 0);
   if (typeof af === 'string') return { reden: af };
   const nr = af || Math.max(1, ...nrs);
   await kvSet('proefMap', { nr, oud: [] });
-  return { map: PROEF_NAAM + nr };
+  return { map: SYNC_NAAM + nr };
 }
 /* Staat er getypte tekst open: in het bewerkscherm, in het vak om toe te voegen of waar de cursor staat. */
 /* Ook een open venster met invoervelden (een map, een lijst of een gedaan item bewerken) telt, met of zonder focus: zo hoeft een
    nieuw invoervenster hier niet apart genoemd te worden. */
-const proefInvoerOpen = () => { const k = $('keuze'); return !!k && !!k.querySelector('textarea, input[type="text"], input:not([type])'); };
-const proefTypt = () => !!((bewerkStand.id && bewerkGewijzigd()) || $('doenTekst').value.trim() || (tekstFocus() && document.activeElement.value) || proefInvoerOpen());
+const syncInvoerOpen = () => { const k = $('keuze'); return !!k && !!k.querySelector('textarea, input[type="text"], input:not([type])'); };
+const syncTypt = () => !!((bewerkStand.id && bewerkGewijzigd()) || $('doenTekst').value.trim() || (tekstFocus() && document.activeElement.value) || syncInvoerOpen());
 /* Is er op een ander apparaat een backup teruggezet, dan daarin mee; is dit de nieuwste, dan de mappen weg die er al waren toen dit nummer
    begon (oud): nooit een andere, want na een leeggehaalde OneDrive kan een lager nummer juist de verse zijn. Eén klein verzoek, hooguit
    eens per `na`. Niet terwijl er getypte tekst openstaat: dan de volgende keer. */
-async function proefNagaan(na) {
-  if (!proefBron || !proefBron.staat().baas || !proefNet.compleet || !proefOnline() || Date.now() - proefNet.nagegaan < na) return;
-  proefNet.nagegaan = Date.now();
-  const nrs = await proefNummers(), p = await kvLees('proefMap');
-  if (typeof nrs === 'string' || !p || !p.nr || !proefBron) return;
-  const nieuwste = await proefHoogste(nrs, p.nr);
-  if (typeof nieuwste === 'string' || !proefBron) return;
+async function syncNagaan(na) {
+  if (!syncBron || !syncBron.staat().baas || !syncNet.compleet || !syncOnline() || Date.now() - syncNet.nagegaan < na) return;
+  syncNet.nagegaan = Date.now();
+  const nrs = await syncNummers(), p = await kvLees('proefMap');
+  if (typeof nrs === 'string' || !p || !p.nr || !syncBron) return;
+  const nieuwste = await syncHoogste(nrs, p.nr);
+  if (typeof nieuwste === 'string' || !syncBron) return;
   if (nieuwste) {
-    if (proefTypt()) proefNet.nagegaan = 0;
-    else await proefLeeg(nieuwste, [p.nr]);
+    if (syncTypt()) syncNet.nagegaan = 0;
+    else await syncLeeg(nieuwste, [p.nr]);
     return;
   }
-  if (nrs.indexOf(p.nr) !== -1) for (const nr of nrs) if ((p.oud || []).indexOf(nr) !== -1) await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr, { method: 'DELETE' }).catch(() => null);
+  if (nrs.indexOf(p.nr) !== -1) for (const nr of nrs) if ((p.oud || []).indexOf(nr) !== -1) await syncHaal(SYNC_WORTEL + '/' + SYNC_NAAM + nr, { method: 'DELETE' }).catch(() => null);
 }
 /* Wat het wolkje en Instellingen tonen: teken ('vink', 'streep' of ''), getal (0: niet te zien), oranje, stip, woord, sub en knop ('nu',
    'aanmelden', 'herstel', 'terug' of ''). Een getal pas na een halve minuut, of meteen als het nu niet weg kan. */
-function proefStand() {
-  const s = proefBron && proefBron.sync(), nu = Date.now(), uit = { teken: '', getal: 0, oranje: false, stip: false, woord: '', sub: '', knop: '' };
+function syncStand() {
+  const s = syncBron && syncBron.sync(), nu = Date.now(), uit = { teken: '', getal: 0, oranje: false, stip: false, woord: '', sub: '', knop: '' };
   if (!s) return uit;
   const uur = (t) => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
   const wanneer = (t) => (datumTekst(new Date(t)) === datumTekst(new Date()) ? uur(t)
     : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }));
   const vast = (woord, knop, meer) => Object.assign(uit, { teken: 'streep', woord, knop, getal: s.wacht }, meer);
   if (s.wacht) uit.sub = telTekst(s.wacht, 'wijziging wacht', 'wijzigingen wachten') + (s.sinds ? ' sinds ' + wanneer(s.sinds) : '');
-  uit.oranje = s.wacht > 0 && s.sinds > 0 && nu - s.sinds > PROEF_LANG_MS;
-  if (!proefNet.aan) return vast('Niet aangemeld', 'aanmelden', { stip: true });
+  uit.oranje = s.wacht > 0 && s.sinds > 0 && nu - s.sinds > SYNC_LANG_MS;
+  if (!syncNet.aan) return vast('Niet aangemeld', 'aanmelden', { stip: true });
   if (s.gestopt === 'toegang') return vast('Opnieuw aanmelden', 'aanmelden', { stip: true });
   if (s.stil === 'rem') return vast('Herstellen lukte niet', 'herstel', { stip: true });
   if (s.stil === 'leeg' || s.stil === 'wijzer') return vast('Gegevens op OneDrive ontbreken', 'terug', { stip: true });
   if (s.anders && s.compleet) return vast('Niet gelijk aan ander apparaat', 'herstel', { stip: true });
   if (!navigator.onLine) return vast('Geen verbinding', '');
-  if (!proefOnline()) return vast('Wacht op wifi', 'nu');
-  if (proefNet.vol) return vast('OneDrive is vol', 'nu', { stip: true });
+  if (!syncOnline()) return vast('Wacht op wifi', 'nu');
+  if (syncNet.vol) return vast('OneDrive is vol', 'nu', { stip: true });
   /* Een storing gaat meestal vanzelf over: geen stip. Lukt het na een dag nog niet, of wacht er heel veel, dan wel. */
-  const lukt = s.bezig || PROEF_LUKT.indexOf(s.reden) !== -1, stip = uit.oranje || s.wacht >= PROEF_VEEL;
+  const lukt = s.bezig || SYNC_LUKT.indexOf(s.reden) !== -1, stip = uit.oranje || s.wacht >= SYNC_VEEL;
   if (s.reden === 'netwerk' && !s.bezig) return vast('Geen verbinding', 'nu', { stip });
   if (!s.compleet && s.reden === 'leeg') return Object.assign(uit, { woord: 'Nog geen gegevens', knop: 'nu' });
-  if (!lukt) return Object.assign(uit, { woord: PROEF_FOUT[s.reden] || 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
+  if (!lukt) return Object.assign(uit, { woord: SYNC_FOUT[s.reden] || 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
   if (!s.compleet) return Object.assign(uit, { woord: 'Ophalen…' });
-  const lang = s.wacht > 0 && nu - s.sinds >= PROEF_GETAL_MS && !bewerkStand.id; // tijdens het bewerken wacht het met opzet
+  const lang = s.wacht > 0 && nu - s.sinds >= SYNC_GETAL_MS && !bewerkStand.id; // tijdens het bewerken wacht het met opzet
   return Object.assign(uit, { teken: lang ? '' : 'vink', getal: lang ? s.wacht : 0,
     woord: s.laatst && !s.bezig ? 'Bijgewerkt ' + uur(s.laatst) : 'Bezig…', knop: 'nu' });
 }
-const PROEF_KNOP = { aanmelden: 'Aanmelden', herstel: 'Herstel dit apparaat', terug: 'Terugzetten' };
-function proefTekenen() {
-  const t = proefStand(), s = proefBron && proefBron.sync(), vorm = t.teken === 'streep' ? WOLK_STREEP : t.teken === 'vink' ? WOLK_VINK : '';
+const SYNC_KNOP = { aanmelden: 'Aanmelden', herstel: 'Herstel dit apparaat', terug: 'Terugzetten' };
+function syncTekenen() {
+  const t = syncStand(), s = syncBron && syncBron.sync(), vorm = t.teken === 'streep' ? WOLK_STREEP : t.teken === 'vink' ? WOLK_VINK : '';
   $('wolkTeken').setAttribute('d', vorm);
   $('wolkTekst').textContent = t.getal || '';
   $('wolkStip').hidden = !t.stip;
@@ -9830,132 +9832,132 @@ function proefTekenen() {
   metPuntjes($('syncWoord'), t.woord);
   $('syncSub').textContent = t.sub;
   $('btnSyncNu').hidden = !t.knop;
-  $('btnSyncNu').textContent = PROEF_KNOP[t.knop] || 'Nu synchroniseren';
-  $('proefGegevens').hidden = !(s && s.anders);
-  $('proefHerstel').hidden = !(s && s.compleet);
-  for (const e of document.querySelectorAll('.proefophalen')) e.textContent = proefWoorden(t);
+  $('btnSyncNu').textContent = SYNC_KNOP[t.knop] || 'Nu synchroniseren';
+  $('syncGegevens').hidden = !(s && s.anders);
+  $('syncHerstel').hidden = !(s && s.compleet);
+  for (const e of document.querySelectorAll('.syncophalen')) e.textContent = syncWoorden(t);
   /* Het getal verschijnt vanzelf, ook als er verder niets gebeurt. */
-  clearTimeout(proefNet.klok);
-  if (s && s.wacht && !t.getal) proefNet.klok = setTimeout(proefTekenen, Math.max(500, s.sinds + PROEF_GETAL_MS - Date.now()));
+  clearTimeout(syncNet.klok);
+  if (s && s.wacht && !t.getal) syncNet.klok = setTimeout(syncTekenen, Math.max(500, s.sinds + SYNC_GETAL_MS - Date.now()));
 }
 /* Er veranderde iets aan het synchroniseren. Is alles er voor het eerst, dan de map die dit apparaat gekozen had. */
-function proefSync() {
-  if (!proefBron) return;
-  const s = proefBron.sync();
+function syncSync() {
+  if (!syncBron) return;
+  const s = syncBron.sync();
   /* Nagaan of er een backup is teruggezet en de dagbackup gaan altijd door, ook als het tekenen van een scherm hieronder struikelt. */
   try {
-    if (s && s.stil) proefNet.herstelt = false;
-    if (s && !s.compleet && proefNet.compleet) { proefLeest(); tekenAlles(); }
-    if (s && s.compleet && !proefNet.compleet) {
-      proefNet.compleet = true;
-      proefMapNaam();
-      proefNet.herstelt = false;
-      proefModel();
-      if (!gekozen && proefNet.map && modellen.has(proefNet.map)) gekozen = proefNet.map;
-      proefNet.map = '';
+    if (s && s.stil) syncNet.herstelt = false;
+    if (s && !s.compleet && syncNet.compleet) { syncLeest(); tekenAlles(); }
+    if (s && s.compleet && !syncNet.compleet) {
+      syncNet.compleet = true;
+      syncMapNaam();
+      syncNet.herstelt = false;
+      syncModel();
+      if (!gekozen && syncNet.map && modellen.has(syncNet.map)) gekozen = syncNet.map;
+      syncNet.map = '';
       mapGewisseld();
     }
   } finally {
-    proefNagaan(PROEF_NAGAAN_MS);
-    proefDagBackup();
+    syncNagaan(SYNC_NAGAAN_MS);
+    syncDagBackup();
   }
-  proefTekenen();
+  syncTekenen();
 }
 /* Bij het openen of tijdens herstellen, als nog niet alles er is: de gekozen map bestaat hier dan misschien nog niet, en komt terug zodra
    alles er is. Wat je toevoegt komt zolang bij Map?. */
-function proefWachtMap() {
-  const s = proefBron && proefBron.sync();
-  proefNet.compleet = !!s && s.compleet;
-  if (proefNet.compleet || !gekozen || modellen.has(gekozen)) return;
-  proefNet.map = gekozen;
+function syncWachtMap() {
+  const s = syncBron && syncBron.sync();
+  syncNet.compleet = !!s && s.compleet;
+  if (syncNet.compleet || !gekozen || modellen.has(gekozen)) return;
+  syncNet.map = gekozen;
   gekozen = '';
 }
 /* Er wordt hersteld: nog niet alles is er weer. */
-function proefLeest() {
+function syncLeest() {
   const was = gekozen;
-  proefWachtMap();
+  syncWachtMap();
   if (gekozen !== was) mapGewisseld();
 }
 /* Boven de lijst en de mappen, zolang nog niet alles er is; geeft of dat zo is. */
-const proefWoorden = (t) => [t.woord, t.sub].filter(Boolean).join(' · ');
-function proefOphalen(doel) {
-  const s = proefBron && proefBron.sync();
+const syncWoorden = (t) => [t.woord, t.sub].filter(Boolean).join(' · ');
+function syncOphalen(doel) {
+  const s = syncBron && syncBron.sync();
   if (!s || s.compleet) return false;
   const p = document.createElement('div');
-  p.className = 'kaart leegregel proefophalen'; p.textContent = proefWoorden(proefStand());
+  p.className = 'kaart leegregel syncophalen'; p.textContent = syncWoorden(syncStand());
   doel.appendChild(p);
   return true;
 }
-function proefVerbinding() {
-  if (proefBron) proefBron.verbonden();
-  proefSync();
+function syncVerbinding() {
+  if (syncBron) syncBron.verbonden();
+  syncSync();
 }
 /* Alles wat er te zien is, als tekst: per map, leesbaar en compleet. */
-const proefTekst = () => [centraalModel].concat(Array.from(modellen.values())).map(schrijfBestand).join('\n');
+const syncTekst = () => [centraalModel].concat(Array.from(modellen.values())).map(schrijfBestand).join('\n');
 /* Herstellen: eerst bewaren wat er staat (ook wat nog niet verstuurd is), dan opnieuw vanaf OneDrive. Tot alles gelezen is staat er
    Ophalen…. Zonder verbinding begint het zodra die er weer is. */
-async function proefHerstellen() {
-  if (!proefBron || proefNet.herstelt) return;
-  proefNet.herstelt = true;
+async function syncHerstellen() {
+  if (!syncBron || syncNet.herstelt) return;
+  syncNet.herstelt = true;
   try {
     /* De laatste drie, nieuwste eerst: wie nog eens herstelt raakt de goede kopie niet kwijt. */
-    if (proefNet.compleet) await kvSet('proefVoor', await proefVoorErbij(Date.now()));
-    proefVoorTekenen();
-    if (!await proefBron.herstel()) throw new Error('niet overgenomen');
+    if (syncNet.compleet) await kvSet('proefVoor', await syncVoorErbij(Date.now()));
+    syncVoorTekenen();
+    if (!await syncBron.herstel()) throw new Error('niet overgenomen');
   } catch (e) {
-    proefNet.herstelt = false;
+    syncNet.herstelt = false;
     sluitMelding(M.opslag, 'Herstellen lukte niet.');
   }
-  proefTekenen();
+  syncTekenen();
 }
-const proefMoment = (t) => new Date(t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-async function proefVoorTekenen() {
+const syncMoment = (t) => new Date(t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+async function syncVoorTekenen() {
   const rij = (await kvLees('proefVoor')) || [];
-  $('proefVoorRij').hidden = !rij.length;
-  $('proefVoorTijd').textContent = rij.map((v) => proefMoment(v.t)).join(' · ');
+  $('syncVoorRij').hidden = !rij.length;
+  $('syncVoorTijd').textContent = rij.map((v) => syncMoment(v.t)).join(' · ');
   const was = await kvLees('proefTerug');
-  $('proefTerugRij').hidden = !was;
-  if (was) $('proefTerugTijd').textContent = proefMoment(was.t);
+  $('syncTerugRij').hidden = !was;
+  if (was) $('syncTerugTijd').textContent = syncMoment(was.t);
 }
-$('proefHerstel').addEventListener('click', proefHerstellen);
-$('proefVoor').addEventListener('click', async () => { const rij = await kvLees('proefVoor'); if (rij) naarKlembord(rij.map((v) => proefMoment(v.t) + '\n' + v.tekst).join('\n\n'), 'Gegevens'); });
-$('proefGegevens').addEventListener('click', () => naarKlembord(JSON.stringify(proefBron.sync()) + '\n' + proefTekst(), 'Gegevens'));
-function proefKnop(e) {
-  const knop = proefStand().knop;
+$('syncHerstel').addEventListener('click', syncHerstellen);
+$('syncVoor').addEventListener('click', async () => { const rij = await kvLees('proefVoor'); if (rij) naarKlembord(rij.map((v) => syncMoment(v.t) + '\n' + v.tekst).join('\n\n'), 'Gegevens'); });
+$('syncGegevens').addEventListener('click', () => naarKlembord(JSON.stringify(syncBron.sync()) + '\n' + syncTekst(), 'Gegevens'));
+function syncKnop(e) {
+  const knop = syncStand().knop;
   if (knop === 'aanmelden') { aanmelden(e); return; }
-  if (knop === 'herstel') { proefHerstellen(); return; }
+  if (knop === 'herstel') { syncHerstellen(); return; }
   /* De map op OneDrive is weg: wat er op dit apparaat staat wordt de nieuwe stand. */
-  if (knop === 'terug') { bronBackup(proefBron.records(), new Date().toISOString()).then(proefTerugVragen); return; }
-  proefNet.nuTot = Date.now() + PROEF_NU_MS;
-  if (proefBron) proefBron.nu();
-  proefNagaan(0);
-  proefSync();
+  if (knop === 'terug') { bronBackup(syncBron.records(), new Date().toISOString()).then(syncTerugVragen); return; }
+  syncNet.nuTot = Date.now() + SYNC_NU_MS;
+  if (syncBron) syncBron.nu();
+  syncNagaan(0);
+  syncSync();
 }
 /* De map op OneDrive, in Instellingen. Hoe Microsoft hem noemde wordt één keer gevraagd; tot dan de gewone naam. */
-async function proefMapNaam() {
+async function syncMapNaam() {
   let appMap = await kvGet('map');
-  if (!appMap && proefNet.compleet && proefOnline()) try {
-    const res = await proefHaal('/me/drive/special/approot?$select=name'), naam = res.ok && (await res.json()).name;
+  if (!appMap && syncNet.compleet && syncOnline()) try {
+    const res = await syncHaal('/me/drive/special/approot?$select=name'), naam = res.ok && (await res.json()).name;
     if (naam) { appMap = { naam: 'Apps/' + naam }; await kvSet('map', appMap); }
   } catch (e) { /* de volgende keer weer */ }
   $('appMapNaam').textContent = (appMap || APP_MAP).naam;
-  $('rijAppMap').hidden = !proefNet.aan;
+  $('rijAppMap').hidden = !syncNet.aan;
 }
 /* Zonder aanmelding en zonder gegevens staat er alleen de knop om aan te melden. */
-const proefGekoppeld = () => !!proefBron && (proefNet.aan || proefBron.sync().compleet);
+const syncGekoppeld = () => !!syncBron && (syncNet.aan || syncBron.sync().compleet);
 /* De aanmelding kan in een ander venster veranderd zijn: opnieuw lezen, niet die in het geheugen. Is hij vernieuwd, dan verder. */
-async function proefStatus() {
+async function syncStatus() {
   kvVergeet('auth');
-  const auth = await kvGet('auth'), was = proefNet.op;
-  if (proefNet.aan && !auth) { proefWeg(); return; }
-  proefNet.aan = !!(auth && auth.refresh); proefNet.op = (auth && auth.aangemeldOp) || 0;
+  const auth = await kvGet('auth'), was = syncNet.op;
+  if (syncNet.aan && !auth) { syncWeg(); return; }
+  syncNet.aan = !!(auth && auth.refresh); syncNet.op = (auth && auth.aangemeldOp) || 0;
   const had = gekoppeld;
-  gekoppeld = proefGekoppeld();
+  gekoppeld = syncGekoppeld();
   $('btnAanmelden').hidden = true; // die knop staat er al, naast de toestand
-  $('btnAfmelden').hidden = $('btnAfmelden').parentNode.hidden = !proefNet.aan;
-  proefMapNaam();
-  if (proefBron && proefNet.aan && proefNet.op !== was) proefBron.aangemeld();
-  proefTekenen();
+  $('btnAfmelden').hidden = $('btnAfmelden').parentNode.hidden = !syncNet.aan;
+  syncMapNaam();
+  if (syncBron && syncNet.aan && syncNet.op !== was) syncBron.aangemeld();
+  syncTekenen();
   if (had !== gekoppeld || !statusGetekend) { statusGetekend = true; tekenLijsten(); }
 }
 /* -- de verbinding en het wolkje -- */
@@ -9964,11 +9966,11 @@ async function proefStatus() {
    zien en wacht er niets. */
 function verbindingSoort() { const c = navigator.connection; return c && typeof c.type === 'string' ? c.type : ''; }
 function wifiWacht() { return alleenWifi && verbindingSoort() === 'cellular'; }
-if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => proefVerbinding());
-$('btnSyncNu').addEventListener('click', (e) => proefKnop(e));
+if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => syncVerbinding());
+$('btnSyncNu').addEventListener('click', (e) => syncKnop(e));
 const WOLK_VINK = 'M9.5 13.5l2 2 3.5-3.5', WOLK_STREEP = 'M4 4l16 16';
-function tekenWolk() { proefTekenen(); }
-/* == einde module Proef == */
+function tekenWolk() { syncTekenen(); }
+/* == einde module Koppeling == */
 
 /* == module Logboek ==
    Doet: het logboek van wat de app stil rechtzette.
@@ -13521,7 +13523,7 @@ function tekenMappen() {
   const doel = $('mapLijst');
   doel.innerHTML = '';
   if (!gekoppeld) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Niet aangemeld'; doel.appendChild(p); return; }
-  proefOphalen(doel);
+  syncOphalen(doel);
   /* * vooraan: alleen de favoriete mappen, met de zoektekst erachter als filter. */
   const tk = zoekTekens($('mapTekst').value), z = zoekVorm(tk.rest);
   /* ^ vooraan: alleen de mappen waar iets vastgezet in beeld staat (zoals de punaise in de lijst); te
@@ -15345,10 +15347,10 @@ function zoekMappen(zicht) {
 /* Wat er weg is, met de velden om op te zoeken; één keer gelezen per stand van de gegevens. */
 const prulGeheugen = { bij: null, rij: [] };
 function prulRegels() {
-  const bij = proefBron ? proefBron.modellen() : null;
+  const bij = syncBron ? syncBron.modellen() : null;
   if (bij !== prulGeheugen.bij) {
     prulGeheugen.bij = bij;
-    prulGeheugen.rij = (bij ? proefBron.weggegooid() : []).map(({ id }) => proefBron.weggegooidItem(id)).filter(Boolean).map(({ b, weg, item }) => (
+    prulGeheugen.rij = (bij ? syncBron.weggegooid() : []).map(({ id }) => syncBron.weggegooidItem(id)).filter(Boolean).map(({ b, weg, item }) => (
       { id: item.id, b, tijd: weg, lijst: item.lijst || '', naam: item.naam, notitie: item.notitie || '', herhaal: item.herhaal || item.herhaalde || '' }));
   }
   return prulGeheugen.rij;
@@ -15800,7 +15802,7 @@ function tekenLijstenKern() {
     const w = document.createElement('div'); w.className = 'knoppen vol'; w.appendChild(k);
     doel.appendChild(p); doel.appendChild(w); return;
   }
-  const leest = proefOphalen(doel); // dan is leeg nog niet echt leeg
+  const leest = syncOphalen(doel); // dan is leeg nog niet echt leeg
   const koppen = zoekKoppen($('doenTekst').value.trim());
   tekenLijstenInhoud(doel, leest);
   koppen.klaar();
@@ -17248,7 +17250,7 @@ function bewaarBegin() {
     versieWeg: new Map(), versieWas: new Map() });
   bewaarRust(true); terugTekenen();
 }
-function bewaarRust(aan) { if (proefBron) proefBron.rustig(aan); }
+function bewaarRust(aan) { if (syncBron) syncBron.rustig(aan); }
 /* Na een nieuwe stand: wat er nu staat is de nieuwe basis, behalve van een tekst waar je zelf nog aan bezig bent. */
 function bewerkBasis() {
   for (const [veld, , schoon] of BEWERK_TEKST) if (schoon(bewerkStand[veld]) === bewerkStand.oud[veld]) bewerkStand.basis[veld] = bewerkStand.oud[veld];
@@ -17581,7 +17583,7 @@ function versiesOpruimen() {
 }
 /* == einde Andere versie == */
 /* Android sluit een app op de achtergrond zonder te vragen: wat er in het bewerkscherm staat gaat dan meteen naar de opslag. */
-function bewerkVerborgen() { bewaarNu(); if (proefBron) proefBron.rustig(false); }
+function bewerkVerborgen() { bewaarNu(); if (syncBron) syncBron.rustig(false); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) bewerkVerborgen(); else if (bewerkStand.id) bewaarRust(true); });
 window.addEventListener('pagehide', bewerkVerborgen);
 /* == einde module Bewerkscherm == */
@@ -17674,7 +17676,7 @@ const LINKTEKEN = [['volgen', 'Volgen'], ['lezen', 'Leesvenster'], ['uit', 'Uit'
 const INST_KEUZES = [
   { id: 'gedaanOpentKeuze', soort: 'veld', titel: GEDAAN.titel + ' opent met', keuzes: () => [['alles', 'Alles'], ['volg', 'Volgen'], ['herhaal', 'Herhaal']], nu: () => gedaanOpent || 'alles',
     zet: (x) => { gedaanOpent = x === 'alles' ? '' : x; keuzeBewaren('gedaanVlag'); } },
-  { id: 'alleenWifiKeuze', soort: 'schakel', nu: () => alleenWifi, zet: (v) => { alleenWifi = v; keuzeBewaren('alleenWifi'); proefVerbinding(); } },
+  { id: 'alleenWifiKeuze', soort: 'schakel', nu: () => alleenWifi, zet: (v) => { alleenWifi = v; keuzeBewaren('alleenWifi'); syncVerbinding(); } },
   { id: 'muisknoppenKeuze', soort: 'schakel', nu: () => muisknoppen, zet: (v) => { muisknoppen = v; keuzeBewaren('muisknoppen'); if (!muisknoppen) balkWeg(); tekenMuisbalk(); } },
   { id: 'tagStandKeuze', soort: 'veld', titel: 'Taglijstje', keuzes: () => [['regel', 'Bij de regel'], ['strook', 'Onderaan']], nu: () => (tagStrook ? 'strook' : 'regel'),
     zet: (x) => { tagStrook = x === 'strook'; keuzeBewaren('tagStand'); } }];
@@ -17894,8 +17896,8 @@ const LOKAAL_LEEG = 'Er staat nog niets in: geen backup gemaakt.';
 /* Wat er in de backup komt: { soort, json, csv }, of { niet } met waarom er geen komt. Het bestand met alles, en een CSV met alleen wat nog speelt: open en gevolgde acties, en wat
    vastgezet is. Een gewone notitie niet, anders wordt de CSV te vol. */
 async function lokaalVanBron(nu) {
-  if (!proefBron || !proefBron.sync().compleet) return { niet: 'Nog niet alles is opgehaald: geen backup gemaakt.' };
-  const records = proefBron.records(), telt = (r) => r.vast === '1' || (r.soort !== 'notitie' && (!isGedaan(r) || r.volg === '1'));
+  if (!syncBron || !syncBron.sync().compleet) return { niet: 'Nog niet alles is opgehaald: geen backup gemaakt.' };
+  const records = syncBron.records(), telt = (r) => r.vast === '1' || (r.soort !== 'notitie' && (!isGedaan(r) || r.volg === '1'));
   if (!records.length) return { niet: LOKAAL_LEEG };
   const json = await bronBackup(records, nu.toISOString());
   const deel = (naam, m) => ({ naam, model: Object.assign({}, m, { items: new Map([...m.items].filter(([, r]) => telt(r))) }) });
@@ -17948,7 +17950,7 @@ async function lokaalMaken() {
   else { melding(id, backupMap ? ['Backup opgeslagen in ', { vet: backupMap.name }] : 'Backup opgeslagen in Downloads', [], 'info'); meldingTijdelijk(id); }
 }
 $('btnLokaal').addEventListener('click', lokaalMaken);
-/* Uit bestand terugzetten: het bestand kiezen; wat ermee gebeurt staat bij proefTerugVragen. */
+/* Uit bestand terugzetten: het bestand kiezen; wat ermee gebeurt staat bij syncTerugVragen. */
 $('btnLokaalTerug').addEventListener('click', () => { $('lokaalBestand').value = ''; $('lokaalBestand').click(); });
 /* Bij het starten: tijd voor een backup? Een oranje melding, 6 s (Downloaden of het kruisje). */
 function lokaalHerinneren() {
@@ -18019,7 +18021,7 @@ $('naarLogboek').addEventListener('click', logboekOpenen);
 const PRUL_DAGEN = 90, prulStand = { open: false, ouder: false, max: [perKeer, perKeer], bij: null, sleutel: '' };
 /* [de laatste 90 dagen, ouder], elk als { id, weg }. */
 function prulDelen() {
-  const rij = proefBron ? proefBron.weggegooid() : [], grens = verschuif(datumTekst(new Date()), -PRUL_DAGEN, 'dag');
+  const rij = syncBron ? syncBron.weggegooid() : [], grens = verschuif(datumTekst(new Date()), -PRUL_DAGEN, 'dag');
   return [rij.filter((x) => x.weg.slice(0, 10) >= grens), rij.filter((x) => x.weg.slice(0, 10) < grens)];
 }
 function prulTellen() { $('prulAantal').textContent = String(prulDelen()[0].length || ''); }
@@ -18030,7 +18032,7 @@ function prullenbakOpenen() {
   prulTekenen();
 }
 function prulTekenen() {
-  const bij = proefBron && proefBron.modellen(), sleutel = JSON.stringify([datumTekst(new Date()), prulStand.ouder, prulStand.max]);
+  const bij = syncBron && syncBron.modellen(), sleutel = JSON.stringify([datumTekst(new Date()), prulStand.ouder, prulStand.max]);
   if (bij === prulStand.bij && sleutel === prulStand.sleutel) return; // er is niets veranderd sinds de vorige keer
   Object.assign(prulStand, { bij, sleutel });
   const delen = prulDelen(), doel = $('backupScherm');
@@ -18051,7 +18053,7 @@ function prulDeel(doel, titel, rij, nr) {
   g.className = 'backupgroep'; kaart.className = 'wkaart';
   g.append(vasteKop({ titel, naamKlasse: '', tal: rij.length }), kaart);
   for (const { id } of rij.slice(0, max)) {
-    const x = proefBron.weggegooidItem(id), c = x.b ? centraalModel.mappen.get(x.b) : null, r = document.createElement('button');
+    const x = syncBron.weggegooidItem(id), c = x.b ? centraalModel.mappen.get(x.b) : null, r = document.createElement('button');
     r.type = 'button'; r.className = 'keuzerij backupbestand prulrij'; r.dataset.id = id;
     r.innerHTML = '<span class="bic" aria-hidden="true">' + (c ? MAP_IC(kleurVan(c)) : MAP_GEEN()) + '</span>' +
       '<span class="nm"><span class="prulnaam"></span><span class="sub"></span></span>';
@@ -18065,7 +18067,7 @@ function prulDeel(doel, titel, rij, nr) {
 }
 /* Het leesvenster: de naam voluit, de notitie en de link, waar het terugkomt, de datum van toen en wanneer het wegging. */
 function prulLezen(id) {
-  const y = proefBron.weggegooidItem(id);
+  const y = syncBron.weggegooidItem(id);
   if (!y) return;
   const x = y.item, link = veiligeLink(x.link) || '', k = document.createElement('div'), vol = document.createElement('div');
   sluitKeuze();
@@ -18091,7 +18093,7 @@ function prulLezen(id) {
 }
 /* Terug zoals het was. Kwam het intussen al terug (een ander apparaat), dan is er niets te doen. */
 function prulTerugzetten(id) {
-  const y = proefBron.weggegooidItem(id);
+  const y = syncBron.weggegooidItem(id);
   if (!y) { prulTekenen(); return; }
   handelen(metDoel([{ actie: 'terug', soort: 'item', id, record: recordNaarJson('item', y.item) }], y.b));
   ongedaanMelding([{ vet: y.item.naam }, ' teruggezet.'], metDoel([{ actie: 'weg', soort: 'item', id }], y.b));
@@ -18184,7 +18186,7 @@ async function opslagVastzetten() {
 setInterval(() => { if (!document.hidden) dagNagaan(); }, 3 * 60 * 1000); // na middernacht: een nieuwe dag op het scherm
 document.addEventListener('visibilitychange', () => {
   /* Naar de achtergrond: wat er wacht meteen versturen. */
-  if (document.hidden) { verborgenSinds = Date.now(); if (proefBron) proefBron.verborgen(); return; }
+  if (document.hidden) { verborgenSinds = Date.now(); if (syncBron) syncBron.verborgen(); return; }
   /* Minstens een uur weg: telt als starten (stil opnieuw aanmelden mag, als het nodig is en er niets openstaat). */
   if (verborgenSinds && Date.now() - verborgenSinds >= STIL_NA_WEG) stilMag = true;
   verborgenSinds = 0;
@@ -18192,16 +18194,16 @@ document.addEventListener('visibilitychange', () => {
   KV_GEHEUGEN.clear();
   /* Ook na terugkomen: verloopt de aanmelding binnenkort, dan nu melden, niet pas onderweg. */
   aanmeldingOpTijd().catch(() => {});
-  proefNaarVoren().then(dagNagaan);
+  syncNaarVoren().then(dagNagaan);
 });
 /* Een tabblad of venster sluiten terwijl er nog iets niet op het toestel staat: de vraag van de browser (de tekst kiest de
    browser). Wat in het bewerkscherm getypt is wordt eerst aangeboden (bewaarNu); de vraag komt alleen in de korte tijd dat het
    wegschrijven nog loopt. Staat alles er, dan sluit het gewoon. */
 window.addEventListener('beforeunload', (e) => {
   if (bewerkStand.id) bewaarNu();
-  if (proefNietBewaard()) { e.preventDefault(); e.returnValue = ''; }
+  if (syncNietBewaard()) { e.preventDefault(); e.returnValue = ''; }
 });
-window.addEventListener('online', proefVerbinding);
+window.addEventListener('online', syncVerbinding);
 window.addEventListener('offline', tekenWolk);
 
 /* Een onverwachte fout: een regel in het logboek (Instellingen), niet in beeld; op de telefoon zie je de
@@ -18219,7 +18221,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   get mapSchermStand() { return mapSchermStand; },
   get model() { return centraalModel; }, get acties() { return acties; }, get notities() { return notities; },
   get modellen() { return modellen; }, get lijstKeus() { return lijstKeus; },
-  get platLijst() { return platLijst; }, get onbekend() { return proefOnbekend; },
+  get platLijst() { return platLijst; }, get onbekend() { return syncOnbekend; },
   get lokaal() { return lokaal; }, get KEUZES() { return KEUZES; },
   /* functies: ook als getter, zodat een test die een functie vervangt (tekenLijsten) dezelfde ziet als de app */
   get handelen() { return handelen; }, get metDoel() { return metDoel; }, get actieOpenen() { return actieOpenen; },
@@ -18250,7 +18252,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
     smalNakijken(); // Smal venster: klopt de onthouden stand nog met het venster?
     weergaveToepassen();
     openMetToepassen();
-    proefWachtMap();
+    syncWachtMap();
     instKlapKlaarzetten(); instKlappen();
     mapGewisseld();
     /* Altijd op Lijsten: geen map gekozen = Zonder map. */

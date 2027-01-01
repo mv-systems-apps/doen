@@ -32,7 +32,7 @@ module.exports = async () => {
     const gisteren = wC.__doen.verschuif(wC.__doen.datumTekst(new Date()), -1, 'dag');
     controle('doen: gisteren is te laat (rood; A–Z gewoon op naam, 2 dec), met herhaalteken', laat('Vuilnis buiten zetten') && /wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
     await verstuurd(wC); // eerst weg wat er nog wachtte: hierna telt alleen het afvinken
-    const wacht = () => wC.eval('proefBron.sync().wacht'), w0 = wacht(), h0 = wC.__doen.model.archief.size;
+    const wacht = () => wC.eval('syncBron.sync().wacht'), w0 = wacht(), h0 = wC.__doen.model.archief.size;
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await stil(50);
     const volgende = wC.eval("volgendeKeer('" + gisteren + "', 'week', datumTekst(new Date()))");
     controle('doen: herhalend afvinken: eerst 1,5 s grijs op zijn plek, geen melding, nog niets verstuurd', rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && !dC.querySelector('#meldingen .melding') && wacht() === w0, groepen());
@@ -691,7 +691,7 @@ module.exports = async () => {
     vak.focus(); vak.value = 'bellen'; vak.dispatchEvent(new w.Event('input')); await stil(20);
     const boven = d.querySelector('#doenLijst .actierij .nm').textContent;
     enter(vak); await stil(40);
-    controle('Lijsten, Enter: het bovenste resultaat in het bewerkscherm, niets toegevoegd', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === boven && w.__doen.acties.length === 3 && w.eval('proefBron.sync().wacht') === 0, boven + ' ' + d.getElementById('actieNaam').value);
+    controle('Lijsten, Enter: het bovenste resultaat in het bewerkscherm, niets toegevoegd', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === boven && w.__doen.acties.length === 3 && w.eval('syncBron.sync().wacht') === 0, boven + ' ' + d.getElementById('actieNaam').value);
     w.__doen.actieDicht(); await stil(20);
     vak.value = 'xyz'; vak.dispatchEvent(new w.Event('input')); await stil(20); enter(vak); await stil(40);
     controle('niets gevonden: Enter voegt toe, alsof je op de plus tikt (6 dec)', d.getElementById('actieScherm').hidden && w.__doen.acties.length === 4 && w.__doen.acties.some((a) => a.naam === 'xyz'), w.__doen.acties.map((a) => a.naam).join());

@@ -123,7 +123,7 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(30);
     /* Punt 16: niets veranderd in Werk: zijn model wordt niet opnieuw ingelezen. */
     const voor = w.eval("(window.__m = modelVan('" + werk + "'), 1)");
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], huis)); w.eval('proefModel()');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], huis)); w.eval('syncModel()');
     controle('punt 16: een wijziging in Huis leest Werk niet opnieuw in (zelfde model)', voor === 1 && w.eval("window.__m === modelVan('" + werk + "')") && w.__doen.modelVan(huis).items.has('h2222'));
     await rust(2500);
     /* Punt 10: het afgevinkte rondje is leisteen. */

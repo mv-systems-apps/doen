@@ -80,14 +80,14 @@ function deel(naam) {
 }
 /* Alles van dit venster naar OneDrive, zonder de gewone pauzes. */
 async function verstuurd(w) {
-  for (let i = 0; i < 1200; i++) { if (w.eval("(() => { const s = proefBron.sync(); if (s.wacht && !s.bezig) proefBron.nu(); return !s.wacht && !s.bezig; })()")) return; await slaap(30); }
-  throw new Error('niet alles is verstuurd: ' + w.eval('JSON.stringify([proefBron.sync(), proefBron.staat()])'));
+  for (let i = 0; i < 1200; i++) { if (w.eval("(() => { const s = syncBron.sync(); if (s.wacht && !s.bezig) syncBron.nu(); return !s.wacht && !s.bezig; })()")) return; await slaap(30); }
+  throw new Error('niet alles is verstuurd: ' + w.eval('JSON.stringify([syncBron.sync(), syncBron.staat()])'));
 }
 async function rust(max) {
   const eind = Date.now() + max;
   await slaap(20);
   while (Date.now() < eind) {
-    if (vensters.every((w) => { try { const s = w.eval('proefBron ? proefBron.sync() : null'); return !s || (!s.bezig && !s.wacht); } catch (e) { return true; } })) return;
+    if (vensters.every((w) => { try { const s = w.eval('syncBron ? syncBron.sync() : null'); return !s || (!s.bezig && !s.wacht); } catch (e) { return true; } })) return;
     await slaap(20);
   }
 }
@@ -255,12 +255,12 @@ function kanaalVoor(idb) {
 /* De gegevens van een test staan in de vorm van de oude app (doen.json en doen_<map>.json in od). Bij de eerste keer openen op een opslag zet
    dit ze als begin klaar; de app haalt ze daarna van de nagebootste OneDrive. Met een adres opent alleen de app, zoals hij is. */
 async function start(od, vooraf, gedeeld, adres) {
-  if (!od.metNieuw) metProef(od, 'proefnr');
+  if (!od.metNieuw) metSync(od, 'proefnr');
   const idb = gedeeld || new (require('fake-indexeddb').IDBFactory)();
   if (adres || vooraf === 'geen') return startEcht(od, vooraf, idb, adres);
   const eerste = !(await idb.databases()).some((x) => x.name === 'doen-proefapp-sync');
   if (eerste) await gegevensKlaar(od, vooraf, idb);
-  const x = await startEcht(od, 'geen', idb); for (let i = 0; i < 100 && !x.eval('proefNet.compleet'); i++) await slaap(30);
+  const x = await startEcht(od, 'geen', idb); for (let i = 0; i < 100 && !x.eval('syncNet.compleet'); i++) await slaap(30);
   await slaap(150);
   if (x.eval("centraalModel.items.has('zaad0')")) { x.eval("handelen([{ actie: 'weg', soort: 'item', b: '', id: 'zaad0' }])"); await stil(40); }
   alsBestanden(od, x); return x;
@@ -314,8 +314,8 @@ const opslaanId = () => 'actieDicht';
 /* De app begint op OneDrive met niets. Voor de tests is dat wel de weg om een begin neer te zetten: hier komen de functies erbij (oud-begin.js,
    en in de kern oud-bestand.js). od.puur: de app zoals hij is. */
 const vervang = (t, a, b) => { if (t.split(a).length !== 2) throw new Error('niet gevonden: ' + a); return t.replace(a, () => b); };
-const htmlBegin = vervang(vervang(metOud(html), 'eerste: async () => [],', 'eerste: proefEerste,'), 'let proefBron = null;\n',
-  'let proefBron = null;\n' + fs.readFileSync(path.join(__dirname, 'oud-begin.js'), 'utf8'));
+const htmlBegin = vervang(vervang(metOud(html), 'eerste: async () => [],', 'eerste: syncEerste,'), 'let syncBron = null;\n',
+  'let syncBron = null;\n' + fs.readFileSync(path.join(__dirname, 'oud-begin.js'), 'utf8'));
 async function startEcht(od, vooraf, gedeeld, adres) {
   const idb = gedeeld;
   if (vooraf !== 'geen') await gegevensKlaar(od, vooraf, idb); // 'geen': de opslag blijft zoals hij is (bv. een tweede keer openen)
@@ -410,7 +410,7 @@ async function instOpties(w, id) {
    mee: die verzoeken; stand.weiger: een status waarmee ze geweigerd worden; venster(w): de hash die jsdom mist. */
 /* map: proef (het meelopen) of proefnr (de proef: een map per nummer, elk met een eigen nagebootste OneDrive in neps; nep is die van nummer 1).
    Bij de proef krijgt elk venster meteen een echte hash (subtle). */
-function metProef(od, map = 'proef') {
+function metSync(od, map = 'proef') {
   od.metNieuw = true; od.metSubtle = map !== 'proef';
   const G = 'https://graph.microsoft.com/v1.0', proefnr = map === 'proefnr', neps = new Map(), van = (naam) => { if (!neps.has(naam)) { const n = require('./nep-drive.cjs')(Date.now(), naam); n.teller = neps.size * 1e6; neps.set(naam, n); } return neps.get(naam); }, nep = van(proefnr ? 'proefnr1' : map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
   /* De map met dagbackups van de proef: naam naar bytes. */
@@ -473,5 +473,5 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return { wat, ok: false, heeft, n }; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
   return { wat, ok, heeft, n, id, terug };
 }
-module.exports = { onbekendGezien, bewerkKies, opslaanId, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, gegevensKlaar, verstuurd, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { onbekendGezien, bewerkKies, opslaanId, willekeurigeTik, metSync, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, gegevensKlaar, verstuurd, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };
