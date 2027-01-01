@@ -8,7 +8,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 - `doen.html` — de hele app: opmaak, schermen en script in één bestand, zonder code van anderen.
 - `sw-doen.js`, `manifest.json`, `index.html`, iconen — service worker en installatie.
 - Tests: `doen-tests.cjs` (kern), `doen-dom.cjs` met `tests/*.cjs` (schermen in jsdom), `test-*.py` (echte browser),
-  `mutaties*.py` (mutatietests), `test-kruis.cjs` (oude en nieuwe versie lezen elkaars bestand). Hoe je ze draait: README.
+  `mutaties*.py` (mutatietests), `tests/oud-bestand.js` (de oude bestandsvorm, alleen voor testgegevens). Hoe je ze draait: README.
 
 ## Indeling van het script
 
@@ -42,7 +42,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Nieuwe versie | Een nieuwe versie ophalen en herladen, de service worker en het kanaal tussen vensters. |
 | Stand en model | De kopieën van de bestanden, de gekozen map, het model opbouwen, handelen (een wijziging uitvoeren en bewaren) en het laden bij de start. |
 | Proef | De schermen op de nieuwe sync: openen, handelen, het wolkje, terugzetten en afmelden. De naam is nog die van de proef. |
-| Sync | De oude sync, alleen nog met `?oud`. Synchroniseren met OneDrive: wachttijden en planning, de opslaglaag (OPSLAG), de ronde, dagbackup, botsingen, meldingen en het wolkje. |
+| Logboek | Het logboek van wat de app stil rechtzette. |
 | Bouwstenen | Gedeelde schermdelen: klapkoppen, de bevestigvraag, de keuzelijst, de datumregel, Toon meer, focus onthouden, Ongedaan maken. |
 | Regels | Een actie- of notitieregel opbouwen: periodekleuren, de naam met link en tekens, punaise, vlag, uitgesteld, prioriteit, het geheugen van regels. |
 | Tabblad Gedaan | Gedaan en archief: de tijdlijn of per lijst, de filters, het Gedaan-venster, terugzetten, opnieuw en weggooien. |
@@ -71,7 +71,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 
 ## De schermen en de sync
 
-- De app draait op de nieuwe sync. Met `?oud` in het adres opent de oude nog; die gaat er later uit. `PROEF` is waar in de nieuwe.
+- De app draait op de nieuwe sync; de oude is eruit. De namen `proef…` zijn nog die van de proef. Tests zetten hun gegevens in de oude bestandsvorm klaar: `metOud` (test-hulp.cjs) plakt daarvoor `tests/oud-bestand.js` in de kern.
 - Schermen wijzigen gegevens alleen met `handelen`. Wat ze te zien krijgen (de modellen) is alleen te lezen: de records zijn bevroren.
 - Een fout in een scherm raakt de sync niet (`proefScherm`) en staat in het logboek.
 - Welke namen de schermen van de sync gebruiken ligt vast in `doen-tests.cjs` (NAAD, LEKKEN en BRON_BUITEN).

@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (1-1-2027): in gebruik, versie 1354C15-00E, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (1-1-2027): in gebruik, versie 1354C15-00F, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -692,7 +692,6 @@ het doosje van Gedaan.
   `VOORBEELD` staan ook in pw_hulp.py; test-toegankelijk doet alleen axe, de opmaakcontroles daarop staan in test-opmaak.
 - Per wijziging de bijbehorende tests, met een test die faalt op de oude code. GitHub Actions: tests per push,
   mutaties 's nachts.
-- **Kruistest (test-kruis.cjs):** deze versie en een eerdere lezen elkaars bestand, tegen de vorige push en tegen de laatste versie met een ander formaat; draait bij elke push.
 - `test-prestaties.py` meet ook met een groot archief (5000 regels) tegen eigen grenzen. De trage delen (twee vensters, 3000 regels opruimen, trage download) draaien in de schermreeks, maar bij de mutaties alleen voor hun eigen mutaties.
 - **Versiestempel:** het datumdeel is de datum in hex (JJJJMMDD), het volgnummer telt per dag vanaf 001; met de hand gezet in `doen.html` en de statusregel hierboven. `update_cache_version.py` rekent alleen de hash en de cacheversie uit.
 

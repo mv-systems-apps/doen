@@ -7,7 +7,7 @@
    en, vertaald, door de nieuwe; daarna moet teruglezen (Terug) veld voor veld de oude stand geven (Overzet.vergelijk). */
 'use strict';
 const fs = require('fs'), path = require('path');
-const APP = process.env.APP || path.join(__dirname, 'doen.html'), html = fs.readFileSync(APP, 'utf8'), ZAAD = +process.env.ZAAD || 20261228;
+const APP = process.env.APP || path.join(__dirname, 'doen.html'), html = require('./test-hulp.cjs').metOud(fs.readFileSync(APP, 'utf8')), ZAAD = +process.env.ZAAD || 20261228;
 const van = html.indexOf('/* == kern == */'), tot = html.indexOf('/* == einde kern == */');
 if (van < 0 || tot < 0) throw new Error('de kern is niet gevonden');
 const K = new Function("'use strict';" + html.slice(van, tot) + '; return { Synckern, Overzet, Terug, Vertaal, leesBestand, FORMAAT, pasAllesToe, HANDELINGEN, SCHEMA, bouwAfvinken, bouwTerugGedaan, actieVan, recordNaarJson, archiefId, archiefVelden };')();

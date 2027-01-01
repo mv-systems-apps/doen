@@ -12,29 +12,6 @@ module.exports = async () => {
     if (process.env.DATUM) controle('… en op de gekozen dag', dag === process.env.DATUM, dag);
     w.close();
   }
-  if (deel('5k Toestand bovenaan Instellingen en het logboek.')) {
-    const odA = onedrive('actie;Schilder bellen\n');
-    const wA = await start(odA);
-    await slaap(900);
-    const dA = wA.document;
-    dA.getElementById('tab-instellingen').click(); await stil(50);
-    controle('toestand: Bijgewerkt hh:mm (zonder om, 4 dec), knop Nu synchroniseren', dA.getElementById('syncWoord').textContent === 'Bijgewerkt' && /^\d{2}:\d{2}$/.test(dA.getElementById('syncSub').textContent) && dA.getElementById('btnSyncNu').textContent === 'Nu synchroniseren',
-      dA.getElementById('syncWoord').textContent + ' / ' + dA.getElementById('syncSub').textContent);
-    wA.eval("sync.offline = true; wachtrij.push({}, {}, {}); tekenWolk();"); await stil(50);
-    controle('toestand: Offline in oranje met wachtende wijzigingen', dA.getElementById('syncWoord').textContent === 'Offline' && /^3 wijzigingen wachten · laatst bijgewerkt \d{2}:\d{2}$/.test(dA.getElementById('syncSub').textContent) && dA.getElementById('syncToestand').classList.contains('warn'),
-      dA.getElementById('syncSub').textContent);
-    wA.eval("wachtrij.length = 0; sync.offline = false; sync.aanmelden = true; tekenWolk();"); await stil(50);
-    controle('toestand: opnieuw aanmelden wordt de knop', dA.getElementById('btnSyncNu').textContent === 'Opnieuw aanmelden');
-    wA.eval("sync.aanmelden = false; tekenWolk();");
-    await wA.eval("logboek(['Eerste regel', 'Tweede <b>regel</b>'])");
-    dA.getElementById('tab-doen').click(); dA.getElementById('tab-instellingen').click(); await stil(50);
-    controle('logboek: aantal bij de regel onder Gegevens', dA.getElementById('logboekAantal').textContent === '2');
-    dA.getElementById('naarLogboek').click(); await stil(50);
-    const regels = [...dA.querySelectorAll('#backupScherm .logregel')];
-    controle('logboek: nieuwste eerst, met "vandaag hh:mm", als tekst', regels.length === 2 && /Tweede <b>regel<\/b>$/.test(regels[0].textContent) && !regels[0].querySelector('b') && /^vandaag \d{2}:\d{2}/.test(regels[0].querySelector('.tijd').textContent),
-      regels.map((r) => r.textContent).join(' | '));
-    dA.querySelector('#backupScherm .terug').click(); await stil(50);
-  }
 
   /* 5z1e. Logboek: aantal regels (per telefoon) 25 (standaard), 50, 100; kop "Regels" met alleen het getal (review punt 8). */
   if (deel('5z1e logboek: aantal regels')) {
@@ -94,7 +71,7 @@ module.exports = async () => {
     controle('sync met de editor open: Doen eronder niet hertekend', wS.__doen.acties.some((a) => a.naam === 'Ramen lappen') && dS.getElementById('doenLijst').innerHTML === lijstVoor && !/Ramen lappen/.test(dS.getElementById('doenLijst').textContent));
     dS.getElementById('actieDicht').click(); await stil(30);
     controle('editor dicht: Doen bijgewerkt, zelfde scrollpositie, balk Doen terug', /Ramen lappen/.test(dS.getElementById('doenLijst').textContent) && midden.scrollTop === 150 &&
-      !midden.classList.contains('indeel') && dS.getElementById('deel').hidden && !dS.getElementById('balk-doen').hidden && dS.getElementById('balk-actie').hidden, midden.scrollTop);
+      !midden.classList.contains('indeel') && dS.getElementById('deel').hidden && !dS.getElementById('balk-doen').hidden, midden.scrollTop);
     /* Historie */
     midden.scrollTop = 120;
     dS.getElementById('tab-gedaan').click(); await stil(30); await archiefOpen(dS);
@@ -146,7 +123,7 @@ module.exports = async () => {
     d.getElementById('tab-doen').click(); await stil(30);
     /* Punt 16: niets veranderd in Werk: zijn model wordt niet opnieuw ingelezen. */
     const voor = w.eval("(window.__m = modelVan('" + werk + "'), 1)");
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], huis)); w.eval('bouwModel()');
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'h2222', velden: { naam: 'Lamp' } }], huis)); w.eval('proefModel()');
     controle('punt 16: een wijziging in Huis leest Werk niet opnieuw in (zelfde model)', voor === 1 && w.eval("window.__m === modelVan('" + werk + "')") && w.__doen.modelVan(huis).items.has('h2222'));
     await rust(2500);
     /* Punt 10: het afgevinkte rondje is leisteen. */

@@ -43,9 +43,18 @@ function jsonNaarRegels(tekst) {
   return uit.join('\n') + (uit.length ? '\n' : '');
 }
 
+/* De app met achter in de kern de leesfuncties van de oude bestanden en het omrekenen daarvan (tests/oud-bestand.js). Een versie die ze zelf
+   nog heeft blijft zoals hij is. */
+function metOud(html) {
+  const eind = '/* == einde kern == */';
+  if (/function leesBestand\(/.test(html.slice(0, html.indexOf(eind)))) return html;
+  return html.replace(eind, () => require('fs').readFileSync(require('path').join(__dirname, 'tests', 'oud-bestand.js'), 'utf8') + eind);
+}
+
 /* De kern van een doen.html los uitvoeren (kerntests en kruistest, één plek): de klok staat vast op 26 nov 2026 (jaartal
    alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. uitvoer: de namen die de test nodig heeft. */
 function kernLaden(html, uitvoer) {
+  html = metOud(html);
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((x) => x[1]).join('\n');
   const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);
   if (!m) throw new Error('kernblok ontbreekt');
@@ -54,4 +63,4 @@ function kernLaden(html, uitvoer) {
   require('vm').runInContext(m[1] + '\n;this.__k = { ' + uitvoer + ' };', ctx);
   return ctx.__k;
 }
-module.exports = { regelsNaarJson, jsonNaarRegels, FORMAAT, kernLaden };
+module.exports = { regelsNaarJson, jsonNaarRegels, FORMAAT, kernLaden, metOud };

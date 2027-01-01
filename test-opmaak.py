@@ -294,7 +294,7 @@ async def main():
         await pg.evaluate("() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }"); await pg.wait_for_timeout(100)
         check('lang indrukken met een echte vinger (standaard Menu, 7 dec): het menu van de regel; na loslaten blijft het open, geen bewerkscherm', menu_v.startswith('Vandaag,Morgen,Vastzetten,Belangrijk,Onbelangrijk,Afronden,Afronden en volgen,Leesvenster') and menu_na, [menu_v, menu_na])
         # 2 dec: in het lijstscherm vegen de regels zoals op Lijsten (echte aanraking): links lezen, rechts afvinken.
-        await pg.evaluate("async () => { const oud = gekozen; window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Veegmap' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Veegmap' }; window.__d.modellen.set('cm001', m); window.__d.kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Veeglijst' } }); window.__d.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Mapveeg', lijst: 'lm001', notitie: 'Inmap' } }); gekozen = 'cm001'; window.__d.afgeleid(); gekozen = oud; window.__d.afgeleid(); window.__d.toonScherm('mappen'); window.__d.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 80)); window.__d.lijstOpenen('lm001'); await new Promise((x) => setTimeout(x, 80)); }")
+        await pg.evaluate("async () => { const oud = gekozen; window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Veegmap' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Veegmap' }; window.__d.modellen.set('cm001', m); window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Veeglijst' } }); window.__d.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'vm001', velden: { naam: 'Mapveeg', lijst: 'lm001', notitie: 'Inmap' } }); gekozen = 'cm001'; window.__d.afgeleid(); gekozen = oud; window.__d.afgeleid(); window.__d.toonScherm('mappen'); window.__d.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 80)); window.__d.lijstOpenen('lm001'); await new Promise((x) => setTimeout(x, 80)); }")
         await veeg('#mapScherm .zoekrij[data-id="vm001"]', -220)
         mlinks = await pg.evaluate("() => { const k = document.getElementById('keuze'); const v = !!k && /Inmap/.test(k.textContent) && !document.getElementById('scherm-mappen').hidden; if (k) window.__d.sluitKeuze(); return v; }")
         await stil(pg, 100)
@@ -419,7 +419,7 @@ async def main():
         # puntjes zijn wit, niet de kleur van het vlak. En in Gedaan schuift een opengeklapte dag onder de vaste kop (68).
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250));
           const soort = Object.keys(VELDEN).find((k) => /map/.test(k)), al = new Set(centraalModel.mappen.keys());
-          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, recordUitJson(soort, id, { naam, fav: '1' }));
+          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, window.__kaart(id, { naam, fav: '1' }));
           donkerZetten({ stand: 'aan' }); await w(); window.__d.toonScherm('mappen'); tekenMappen(); await w(100);
           document.querySelector('.volgorde').click(); await w(100);
           const k = document.querySelector('.volgorde'), uit = getComputedStyle(k.querySelector('svg')).fill + '|' + (getComputedStyle(k).backgroundColor !== getComputedStyle(k.querySelector('svg')).fill);
@@ -431,7 +431,7 @@ async def main():
         # hoogte, en is in beide standen leesbaar.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250)), uit = [];
           const soort = Object.keys(VELDEN).find((k) => /map/.test(k));
-          for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.set(id, recordUitJson(soort, id, { naam: 'Proef ' + id, vast: '1' }));
+          for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.set(id, window.__kaart(id, { naam: 'Proef ' + id, vast: '1' }));
           const lum = (c) => { const [r, g, b] = c.match(/[0-9.]+/g).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
           for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); afgeleid(); toonScherm('doen'); tekenLijsten(); await w();
             const k = document.querySelector('.pinelders'); if (!k) { uit.push('geen seintje'); continue; }
@@ -880,13 +880,13 @@ async def main():
         # Volgorde-knop aan (29 nov): witte rondjes op het accent (Lijsten en Mappen).
         r = await pg.evaluate('''async () => {
           window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vereniging' } }]);
-          const m = window.__d.leegModel(); m.map = { naam: 'Huis' }; window.__d.modellen.set('cv001', m); window.__d.kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '' }); gekozen = 'cv001'; window.__d.afgeleid();
+          const m = window.__d.leegModel(); m.map = { naam: 'Huis' }; window.__d.modellen.set('cv001', m); gekozen = 'cv001'; window.__d.afgeleid();
           window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin', fav: '1' } }); window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv002', velden: { naam: 'Klussen', fav: '2' } }); // Volgorde alleen bij favorieten (1 dec)
           window.__d.toonScherm('mappen'); window.__d.mapOpenen('cv001'); if (!document.getElementById('lijstVolgorde')) return 'GEEN ' + [window.__d.mapSchermStand.id, document.getElementById('mapScherm').hidden, document.getElementById('mapScherm').textContent.slice(0, 200), deel.el && deel.el.id].join('/'); document.getElementById('lijstVolgorde').click();
           const k = document.getElementById('lijstVolgorde'), uit = [k.getAttribute('aria-pressed'), getComputedStyle(k).backgroundColor, getComputedStyle(k.querySelector('svg')).fill].join('|');
           window.__d.mapSluiten(); window.__d.toonScherm('mappen');
           const bk = document.querySelector('#mapLijst .maprij .mapknop').getBoundingClientRect();
-          gekozen = ''; window.__d.modellen.delete('cv001'); window.__d.kopieen.delete('cv001'); window.__d.afgeleid(); window.__d.toonScherm('doen');
+          gekozen = ''; window.__d.modellen.delete('cv001'); window.__d.afgeleid(); window.__d.toonScherm('doen');
           return uit + '|' + Math.round(bk.width) + 'x' + Math.round(bk.height); }''')
         check('volgorde-knop aan (mapscherm): witte rondjes op het accent; bolletje in Mappen 44 x 44', r == 'true|rgb(51, 78, 104)|rgb(255, 255, 255)|44x44', r)
         # Geen paarse restjes uit thuis (29 nov): het aftelbalkje van Ongedaan maken in leisteen.
@@ -907,7 +907,7 @@ async def main():
           return h.length + '|' + h.every((x) => x === 48); }''')
         check('Instellingen: grote knoppen 48 px', r.endswith('|true') and not r.startswith('0|'), r)
         # Vastgezet (1 dec, avond): de lijstnaam achter de datum, op de telefoon en in de laptopmodus.
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vast' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Vast' }; window.__d.modellen.set('cv001', m); window.__d.kopieen.set('cv001', { formaat: FORMAAT, tekst: '{}', eTag: '', fileId: '', tijd: Date.now(), serverDag: '', scheef: null });
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)); window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'cv001', velden: { naam: 'Vast' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Vast' }; window.__d.modellen.set('cv001', m); 
           window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lv001', velden: { naam: 'Tuin' } }); window.__d.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iv001', velden: { naam: 'Dakgoot', lijst: 'lv001', vast: '1', datum: window.__d.verschuif(window.__d.weekVan(window.__d.datumTekst(new Date())), 1, 'week') } });
           const oud = gekozen; gekozen = 'cv001'; window.__d.afgeleid(); window.__d.toonScherm('doen'); window.__d.lijstenStand.filter = 'alles'; window.__d.tekenLijsten(); await w();
           const meet = () => { const r = document.querySelector('#doenLijst .actierij[data-id="iv001"]'); const d = r.querySelector('.metlijst .wanneer').getBoundingClientRect(), l = r.querySelector('.metlijst .lijstlabel').getBoundingClientRect(); return (l.top >= d.bottom - 1 ? 'onder' : Math.abs(l.top - d.top) < 6 && l.left > d.right ? 'achter' : 'anders'); };
@@ -1132,7 +1132,6 @@ async def main():
         r = await pg.evaluate('''async () => { const wacht = () => new Promise((x) => setTimeout(x, 60));
           const lang = 'Verbouwing zolder en badkamer boven met een nieuwe dakkapel aan de achterkant';
           window.__d.handelen([{ actie: 'nieuw', soort: 'map', b: '', id: 'kop01', velden: { naam: lang } }]);
-          const m = window.__d.leegModel(); m.map = { id: 'kop01', naam: lang }; window.__d.kopieen.set('kop01', { formaat: FORMAAT, tekst: schrijfBestand(m), eTag: '', tijd: Date.now() }); window.__d.modellen.set('kop01', bouwMapModel('kop01'));
           window.__d.toonScherm('mappen'); window.__d.mapOpenen('kop01'); await wacht();
           const k = document.querySelector('#mapScherm .wdkop'), p = k.querySelector('.terug svg').getBoundingClientRect(), ic = k.querySelector('.kopicoon svg').getBoundingClientRect();
           const afstand = Math.round(ic.left - p.right), dicht = Math.round(k.getBoundingClientRect().height);
@@ -1207,10 +1206,10 @@ async def main():
           window.__d.toonScherm('doen'); await wacht(); const zb = h(document.querySelector('#balk-doen .invoerbalk')), ob = getComputedStyle($('balk-doen'));
           ongedaanMelding([{ vet: 'X' }, ' verwijderd.'], []); await wacht(); const mk = [...document.querySelectorAll('.melding .knoppen button')].map(h);
           for (const m of document.querySelectorAll('.melding')) m.remove();
-          window.__d.actieOpenen('ac1'); await wacht(); const bk = [h($('actieWeg')), h($('actieOpslaan'))]; window.__d.actieDicht();
+          window.__d.actieOpenen('ac1'); await wacht(); window.__d.actieDicht();
           bevestigPaneel({ titel: 'Test?', opJa: () => {} }); await wacht(); const pk = [...document.querySelectorAll('#keuze .bewerkknoppen button')].map(h); window.__d.sluitKeuze();
-          return [zb, ob.paddingTop, ob.paddingBottom, mk.every((x) => x <= zb) && mk.length > 0, bk.every((x) => x <= zb), pk.every((x) => x <= zb) && pk.length > 0].join(); }''')
-        check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true,true', r)
+          return [zb, ob.paddingTop, ob.paddingBottom, mk.every((x) => x <= zb) && mk.length > 0, pk.every((x) => x <= zb) && pk.length > 0].join(); }''')
+        check('knoppen onderin, in de melding en in panelen hooguit 48 px (de zoekbalk); onderbalk 8 px boven en onder', r == '48,8px,8px,true,true', r)
         # Melding boven een gescrolde lijst (10 dec): de lijst begint 8 px onder de melding, niet strak eronder (het leek alsof hij erover lag).
         r = await pg.evaluate('''async () => { const w = (ms) => new Promise((x) => setTimeout(x, ms || 80)); const D = window.__d; const hs = [];
           for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'mo' + String(100 + i), velden: { naam: 'Meldruimte ' + i } }); D.handelen(hs); D.toonScherm('doen'); D.lijstenStand.filter = 'alles'; D.tekenLijsten(); await w();
@@ -1223,7 +1222,7 @@ async def main():
         for z in [0.3333334, 0.9, 0.8]:
             zctx = await b.new_context(viewport={'width': 1280, 'height': 800}); zp = await zctx.new_page()
             await zp.add_init_script(KORT); await zp.goto(BASIS + 'doen.html'); await zp.wait_for_timeout(500); await zp.evaluate(NIEUW); await zp.evaluate(MAPHULP); await zp.evaluate(DATA); await stil(zp, 100)
-            zr.append(await zp.evaluate('''async (z) => { document.documentElement.style.zoom = z; const w = () => new Promise((x) => setTimeout(x, 80)); const D = window.__d; D.handelen([{ actie: 'nieuw', soort: 'map', id: 'cz001', velden: { naam: 'Zoom' } }]); const m = D.leegModel(); m.map = { naam: 'Zoom' }; D.modellen.set('cz001', m); D.kopieen.set('cz001', { formaat: FORMAAT, tekst: '{}', eTag: '', fileId: '', tijd: Date.now(), serverDag: '', scheef: null });
+            zr.append(await zp.evaluate('''async (z) => { document.documentElement.style.zoom = z; const w = () => new Promise((x) => setTimeout(x, 80)); const D = window.__d; D.handelen([{ actie: 'nieuw', soort: 'map', id: 'cz001', velden: { naam: 'Zoom' } }]); const m = D.leegModel(); m.map = { naam: 'Zoom' }; D.modellen.set('cz001', m); 
               D.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lz001', velden: { naam: 'Tuin' } }); const v = D.datumTekst(new Date());
               for (let i = 2; i < 40; i++) D.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'iz' + String(i).padStart(3, '0'), velden: { naam: 'Dag ' + i, lijst: 'lz001', vast: '1', datum: D.verschuif(v, i, 'dag') } });
               gekozen = 'cz001'; D.afgeleid(); D.toonScherm('doen'); D.lijstenStand.filter = 'alles'; D.tekenLijsten(); await w(); for (const b of document.querySelectorAll('.meerb')) b.click(); await w();
@@ -1239,12 +1238,12 @@ async def main():
           return zoek.join(); }''')
         await lctx3.close()
         check('laptop: zoekbalk zo breed als de lijsten (18 dec: altijd met tabbalk)', r == 'true', r)
-        r = await pg.evaluate('''() => { window.__d.toonScherm('doen'); const b = getComputedStyle($('balk-doen')), a = getComputedStyle($('balk-actie')); return [b.backgroundColor, b.borderTopWidth, b.boxShadow, a.backgroundColor, a.boxShadow].join('|'); }''')
-        check('telefoon: geen wit vlak achter de zoekbalk en de knoppen van het bewerkscherm (1 dec)', r == 'rgba(0, 0, 0, 0)|0px|none|rgba(0, 0, 0, 0)|none', r)
+        r = await pg.evaluate('''() => { window.__d.toonScherm('doen'); const b = getComputedStyle($('balk-doen')); return [b.backgroundColor, b.borderTopWidth, b.boxShadow].join('|'); }''')
+        check('telefoon: geen wit vlak achter de zoekbalk (1 dec)', r == 'rgba(0, 0, 0, 0)|0px|none', r)
         r = await pg.evaluate('''async () => { window.__d.toonScherm('doen'); window.__d.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const k = getComputedStyle(document.querySelector('#actieScherm .wdkop'));
           const res = [k.backgroundColor === getComputedStyle(document.body).backgroundColor, k.borderBottomWidth, k.position]; window.__d.actieDicht(); return res.join(); }''')
         check('bewerkscherm: knoppenbalk bovenin in de kleur van de app, zonder lijn, blijft staan bij scrollen (1 dec)', r == 'true,0px,sticky', r)
-        r = await pg.evaluate('''async () => { window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Ruim' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Ruim' }; window.__d.modellen.set('cm001', m); window.__d.kopieen.set('cm001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
+        r = await pg.evaluate('''async () => { window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'cm001', velden: { naam: 'Ruim' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Ruim' }; window.__d.modellen.set('cm001', m); 
           window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lm001', velden: { naam: 'Tuin' } }); window.__d.afgeleid(); window.__d.toonScherm('mappen'); window.__d.mapOpenen('cm001'); await new Promise((x) => setTimeout(x, 50));
           const k = document.querySelector('#mapScherm .wdkop').getBoundingClientRect(), e = document.querySelector('#mapScherm .mapinhoud > *').getBoundingClientRect(); const r = Math.round(e.top - k.bottom); window.__d.mapSluiten(); window.__d.toonScherm('doen'); return r; }''')
         check('mapscherm: 12 px tussen de kop en het eerste blok (1 dec)', r == 12, r)
@@ -1268,14 +1267,11 @@ async def main():
         check('mapscherm: zonder lijst alleen het gestippelde icoon, de naam voor de schermlezer (7 dec; was 8 px tot de tekst)', r == 'icoon', r)
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 50)), achter = getComputedStyle(document.body).backgroundColor, uit = [];
           const kop = (s) => { const k = getComputedStyle(document.querySelector(s + ' .wdkop')); return (k.backgroundColor === achter) + '/' + k.borderBottomWidth; };
-          window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'ck001', velden: { naam: 'Kop', notitie: 'Een notitie' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Kop' }; window.__d.modellen.set('ck001', m); window.__d.kopieen.set('ck001', { formaat: FORMAAT, tekst: '{}', eTag: '' });
+          window.__d.handelen([{ actie: 'nieuw', soort: 'map', id: 'ck001', velden: { naam: 'Kop', notitie: 'Een notitie' } }]); const m = window.__d.leegModel(); m.map = { naam: 'Kop' }; window.__d.modellen.set('ck001', m); 
           window.__d.pasToe(m, { actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Tuin' } }); window.__d.afgeleid(); window.__d.toonScherm('mappen'); window.__d.mapOpenen('ck001'); await w();
           uit.push(kop('#mapScherm')); window.__d.lijstOpenen('lk001'); await w(); uit.push(kop('#mapScherm')); window.__d.lijstSluiten(); window.__d.mapSluiten();
           window.__d.toonScherm('doen'); window.__d.gedaanOpenen(); await w(); await window.__alleDagenOpen(); uit.push(kop('#gedaanScherm')); window.__d.gedaanSluiten(); return uit.join(); }''')
         check('koppen van map, lijst en Archief in de kleur van de app, zonder lijn (1 dec)', r == 'true/0px,true/0px,true/0px', r)
-        r = await pg.evaluate('''async () => { window.__d.toonScherm('doen'); window.__d.actieOpenen('ac1'); await new Promise((x) => setTimeout(x, 50)); const p = $('actieWeg'), k = $('actieDicht');
-          const res = [getComputedStyle(p).backgroundColor !== getComputedStyle(k).backgroundColor, p.querySelector('svg').getAttribute('stroke')]; window.__d.actieDicht(); return res.join(); }''')
-        check('prullenbak: het icoon rood (1 dec); sinds 4 dec een eigen licht rood vlak (niet als de andere knoppen)', r == 'true,#B42318', r)
         # Het blaadje in een regel (2 dec): optisch 1 px rechts en 1,5 px lager dan het midden van het rondje erboven.
         r = await pg.evaluate("""async () => { const m = window.__d.modellen.get('cv001'); window.__d.pasToe(m, { actie: 'nieuw', soort: 'item', id: 'ib001', velden: { naam: 'Blad', lijst: 'lv001', soort: 'notitie' } });
           const oud = gekozen; gekozen = 'cv001'; window.__d.afgeleid(); window.__d.toonScherm('doen'); window.__d.lijstenStand.filter = 'alles'; window.__d.tekenLijsten(); await new Promise((x) => setTimeout(x, 60));
@@ -1471,7 +1467,7 @@ async def main():
           const meet = async () => { const id = 'vw001'; if (!window.__d.acties.some((a) => a.id === id)) { window.__d.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlakproef', datum: window.__d.datumTekst(new Date()) } }]); await w(); } window.__d.actieOpenen(id); await w();
             const k = document.getElementById('actieDicht'), nk = document.querySelectorAll('#actieScherm .notknop'), s = [...document.querySelectorAll('#wanneerSoort button')], g = s.find((x) => x.getAttribute('aria-checked') === 'true') || s[0], n = s.filter((x) => x !== g).map(bg).find((x) => x !== 'rgba(0, 0, 0, 0)') || 'rgba(0, 0, 0, 0)';
             const u = [bg(k), nk.length === 4 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
-            u.push(rand(document.getElementById('archiefBewaren'))); return u.join('|'); };
+            u.push(rand(document.getElementById('openMet'))); return u.join('|'); };
           return await meet(); }''')
         check('knoppen zonder vlak (ook de notitieknoppen), alleen de gekozen keuze met vlak; velden met rand', r == 'rgba(0, 0, 0, 0)|true|true|rgba(0, 0, 0, 0)|rgb(199, 208, 218)|rgb(199, 208, 218)', r)
         # Ook het kruisje en de merkknoppen in een paneel (zoals Archief bewerken en het leesvenster) volgen "Knoppen zonder vlak";
@@ -1508,7 +1504,7 @@ async def main():
           a.remove(); l.remove(); kop.remove(); return u.join('|'); }''')
         check('Nieuw-teken, link en ster: 10 px na de naam (zoals Thuis)', r == '10|10|10', r)
         # De schakelaars zijn weg (4 dec): velden in Instellingen wit met rand; het bewerkscherm licht grijs met witte velden.
-        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), c = (e) => getComputedStyle(e); window.__d.toonScherm('instellingen'); const v = document.getElementById('archiefBewaren');
+        r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), c = (e) => getComputedStyle(e); window.__d.toonScherm('instellingen'); const v = document.getElementById('openMet');
           const u = [c(v).backgroundColor, c(v).borderTopColor, typeof randloos, typeof vlakloos, typeof filterloos]; window.__d.toonScherm('doen'); const id = window.__d.acties.find((a) => !a.klaar).id; window.__d.actieOpenen(id); await w();
           u.push(c(document.body).backgroundColor, c(document.getElementById('actieNaam')).backgroundColor); document.getElementById('actieDicht').click(); await w(); return u.join('|'); }''')
         check('geen schakelaars meer: velden wit met rand, bewerkscherm grijs', r == 'rgb(255, 255, 255)|rgb(199, 208, 218)|undefined|undefined|undefined|rgb(243, 245, 248)|rgb(255, 255, 255)', r)
@@ -1832,7 +1828,7 @@ async def main():
           ('Instellingen', "document.querySelector('.gedaanvolg') && document.querySelector('.gedaanvolg').click(); document.getElementById('tab-instellingen').click(); document.querySelectorAll('#scherm-instellingen [aria-expanded=\"false\"]').forEach((k) => k.click())"),
         ]
         await pg.evaluate('''() => { const soort = Object.keys(VELDEN).find((k) => /map/.test(k));
-          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, recordUitJson(soort, id, { naam, fav: '1' }));
+          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, window.__kaart(id, { naam, fav: '1' }));
           handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ic0001', velden: { naam: 'Vast en belangrijk', vast: '1', prio: 'hoog' } }, { actie: 'nieuw', soort: 'item', id: 'ic0002', velden: { naam: 'Onbelangrijk in inbox', prio: 'laag', inbox: '1' } },
             { actie: 'nieuw', soort: 'item', id: 'ic0003', velden: { naam: 'Uitgesteld', uitgesteld: '1' } }, { actie: 'nieuw', soort: 'item', id: 'ic0004', velden: { naam: 'Gedaan en gevolgd', klaar: tijdstipTekst(new Date()), volg: '1' } }], gekozen)); afgeleid(); }''')
         icoonfout = []

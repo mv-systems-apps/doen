@@ -22,8 +22,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # de kruistest haalt eerdere versies uit de geschiedenis
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -37,16 +35,10 @@ jobs:
         run: node sync-tests.cjs
       - name: tests van de toestelopslag (nagebootste opslag, uitval, twee vensters)
         run: node opslag-tests.cjs
-      - name: tests van het overzetten (oude gegevens naar records van de nieuwe sync)
+      - name: tests van het teruglezen (records naar wat de schermen kennen)
         run: node overzet-tests.cjs
       - name: tests van het vertalen (handelingen van de schermen naar die van de nieuwe sync)
         run: node vertaal-tests.cjs
-      - name: tests van het vergelijken en gelijktrekken (meelopen)
-        run: node meeloop-tests.cjs
-      - name: kruistest (deze versie en de vorige lezen elkaars bestand)
-        env:
-          VORIGE_REF: ${{ github.event.before }}
-        run: node test-kruis.cjs
 
   dom:
     name: DOM-tests (jsdom)
@@ -61,16 +53,12 @@ jobs:
         run: npm install --no-save --prefix ../testenv jsdom@31 fake-indexeddb@6
       - name: tests van de schil om de toestelopslag (fake-indexeddb, twee vensters, uitval van het schrijven)
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node schil-tests.cjs
-      - name: tests van de bron (waar de schermen straks hun gegevens uit krijgen)
+      - name: tests van de bron (waar de schermen hun gegevens uit krijgen)
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node bron-tests.cjs
       - name: tests van de bron met OneDrive eronder (twee apparaten, dagen willekeurig gebruik)
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node bronnet-tests.cjs
       - name: tests van het verkeer met OneDrive (een nagebootste OneDrive, fake-indexeddb)
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node verkeer-tests.cjs
-      - name: tests van de meeloper (de nieuwe sync die meeloopt, op de nagebootste OneDrive)
-        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node meeloper-tests.cjs
-      - name: de grote toets van het meelopen (twee toestellen, dagen willekeurig gebruik)
-        run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" node samen-tests.cjs
       - name: DOM-tests
         run: NODE_PATH="$(cd ../testenv/node_modules && pwd)" ONDERWERP=alles TEGELIJK=4 node doen-dom.cjs  # vier kernen op GitHub (review 15 dec)
 

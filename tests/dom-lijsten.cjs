@@ -1,6 +1,6 @@
 'use strict';
 /* DOM-tests: de Lijsten-tab: toevoegen, blokken, filters, sorteren, zoeken, vegen. Draaien via doen-dom.cjs (DEEL=<nummer of woord> werkt zoals altijd). */
-const { bewerkKies, opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
+const { bewerkKies, opslaanId, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, verstuurd, datumTekstT, sorteerKies, kopMenu, druk: vinger, veeg: veegRij, kiesMapNaam, J, R, FORMAAT, archiveer, archiefOpen, zetKeuze , titelbalkVink } = require('./hulp-dom.cjs');
 
 module.exports = async () => {
 
@@ -31,12 +31,13 @@ module.exports = async () => {
     dC.getElementById(opslaanId()).click(); await stil(50);
     const gisteren = wC.__doen.verschuif(wC.__doen.datumTekst(new Date()), -1, 'dag');
     controle('doen: gisteren is te laat (rood; A–Z gewoon op naam, 2 dec), met herhaalteken', laat('Vuilnis buiten zetten') && /wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
-    const w0 = wC.__doen.wachtrij.length, h0 = wC.__doen.model.archief.size;
+    await verstuurd(wC); // eerst weg wat er nog wachtte: hierna telt alleen het afvinken
+    const wacht = () => wC.eval('proefBron.sync().wacht'), w0 = wacht(), h0 = wC.__doen.model.archief.size;
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await stil(50);
     const volgende = wC.eval("volgendeKeer('" + gisteren + "', 'week', datumTekst(new Date()))");
-    controle('doen: herhalend afvinken: eerst 1,5 s grijs op zijn plek, geen melding, nog niets verstuurd', rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && !dC.querySelector('#meldingen .melding') && wC.__doen.wachtrij.length === w0, groepen());
+    controle('doen: herhalend afvinken: eerst 1,5 s grijs op zijn plek, geen melding, nog niets verstuurd', rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && !dC.querySelector('#meldingen .melding') && wacht() === w0, groepen());
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await stil(30);
-    controle('doen: terugtikken binnen 1,5 s: niets gebeurd (geen Archief-regel, niets in de wachtrij)', !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && wC.__doen.wachtrij.length === w0 && wC.__doen.model.archief.size === h0);
+    controle('doen: terugtikken binnen 1,5 s: niets gebeurd (geen Archief-regel, niets in de wachtrij)', !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && wacht() === w0 && wC.__doen.model.archief.size === h0);
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(1700);
     controle('doen: na 1,5 s schuift hij door naar de volgende keer; geen melding (30 nov avond: terughalen kan in Gedaan)', !!rijC('Vuilnis buiten zetten') && !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && !laat('Vuilnis buiten zetten') && !/gedaan\./.test(dC.getElementById('meldingen').textContent), groepen());
     await rust(2500);
@@ -324,7 +325,7 @@ module.exports = async () => {
     controle('kalender: een dag kiezen zet de week van die dag', wW.__doen.bewerkStand.datum === wW.__doen.weekVan(verder) && /^\+3w · \d.* · wk\d+$/.test(label()), wW.__doen.bewerkStand.datum + ' ' + label());
     dW.getElementById('wanneerNu').click(); await stil(10);
     controle('tik op het kalendericoon: terug naar deze week', wW.__doen.bewerkStand.datum === nu);
-    dW.getElementById('actieOpslaan') ? dW.getElementById(opslaanId()).click() : dW.querySelector('#actieScherm .opslaan').click(); await stil(40);
+    dW.getElementById(opslaanId()).click(); await stil(40);
     controle('opgeslagen als ISO-week', wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').datum === nu, wW.__doen.acties.find((a) => a.naam === 'Ramen lappen').datum);
     const wanneer = () => { const r = [...dW.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === 'Ramen lappen'); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
     controle('in de lijst: deze week alleen de dagen ("30 nov – 6 dec"; 10 dec: geen "nu", geen weeknummer) met het icoon van Week', /^\d+(–| [a-z]{3} – )\d+ [a-z]{3}$/.test(wanneer()) && !/[()]|nu|wk/.test(wanneer()) && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
@@ -690,7 +691,7 @@ module.exports = async () => {
     vak.focus(); vak.value = 'bellen'; vak.dispatchEvent(new w.Event('input')); await stil(20);
     const boven = d.querySelector('#doenLijst .actierij .nm').textContent;
     enter(vak); await stil(40);
-    controle('Lijsten, Enter: het bovenste resultaat in het bewerkscherm, niets toegevoegd', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === boven && w.__doen.acties.length === 3 && w.__doen.wachtrij.length === 0, boven + ' ' + d.getElementById('actieNaam').value);
+    controle('Lijsten, Enter: het bovenste resultaat in het bewerkscherm, niets toegevoegd', !d.getElementById('actieScherm').hidden && d.getElementById('actieNaam').value === boven && w.__doen.acties.length === 3 && w.eval('proefBron.sync().wacht') === 0, boven + ' ' + d.getElementById('actieNaam').value);
     w.__doen.actieDicht(); await stil(20);
     vak.value = 'xyz'; vak.dispatchEvent(new w.Event('input')); await stil(20); enter(vak); await stil(40);
     controle('niets gevonden: Enter voegt toe, alsof je op de plus tikt (6 dec)', d.getElementById('actieScherm').hidden && w.__doen.acties.length === 4 && w.__doen.acties.some((a) => a.naam === 'xyz'), w.__doen.acties.map((a) => a.naam).join());

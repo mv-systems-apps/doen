@@ -4645,3 +4645,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 
 ## 18p2 — bewerkscherm: lijntje onder Vastzetten, de punaise boven de prioriteit (1 jan, versie 1354C15-00E)
 - Gevraagd: in het menu van het bewerkscherm een lijntje onder Vastzetten, en in het naamveld de punaise boven het teken voor belangrijk of onbelangrijk (zoals in de lijst) in plaats van ernaast. DOM 5zH7 en test-opmaak.
+
+## 18p3 — de oude sync eruit (1 jan, versie 1354C15-00F)
+- Gevraagd: zo snel mogelijk opschonen. Weg uit de app: de oude sync (de ronde, de wachtrij, botsingen, de dagbackup), Meelopen, het lezen en schrijven van de oude bestanden, het omrekenen naar records, het klad, de oude backups, het Opslaan-scherm van het bewerkscherm en de schakelaar tussen oude en nieuwe app. De app is daarmee ruim 4.600 regels korter.
+- Wat de app vandaag doet is gelijk gebleven: alles van 18oq tot en met 18p2 zit erin. Waar de app vroeg "oude of nieuwe app?" staat nu alleen nog wat de nieuwe deed (dezelfde naam mag vaker, verplaatsen laat de naam staan).
+- Tests: de oude leescode staat alleen nog in `tests/oud-bestand.js` (voor de vergelijking met de oude kern). Weg zijn meeloop-tests, meeloper-tests, samen-tests, test-kruis, test-sw-bijwerken en de testdelen en mutaties van wat er niet meer is.
+- Nog niet gedaan: de namen met "proef" hernoemen, de gegevens in OneDrive uit de submap halen en de knop OneDrive opruimen.

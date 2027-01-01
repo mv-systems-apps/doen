@@ -2,15 +2,15 @@
      NODE_PATH=<map met fake-indexeddb> node bronnet-tests.cjs
    Omgeving: APP (een andere doen.html), ALLEEN (een deel van de naam), ZAAD (ander toeval), REEKSEN (meer reeksen).
    Twee apparaten (telefoon t en laptop l) met de echte kern, toestelopslag en het echte verkeer op de nagebootste OneDrive, met een klok
-   die de test vooruit zet (tests/meeloper-hulp.cjs). */
+   die de test vooruit zet (tests/toestel-hulp.cjs). */
 'use strict';
-const { nepFout, controle, gelijk, klaar, wereld, toestel, vooruit, rust, zet, nieuwH, wereldVan, MIN, UUR, DAG, ZAAD, K0 } = require('./tests/meeloper-hulp.cjs');
+const { nepFout, controle, gelijk, klaar, wereld, toestel, vooruit, rust, zet, nieuwH, wereldVan, MIN, UUR, DAG, ZAAD, K0 } = require('./tests/toestel-hulp.cjs');
 const REEKSEN = +process.env.REEKSEN || 6;
 /* Een venster van een apparaat met een bron. eigen: de gewone gegevens van dit apparaat (null: geen). */
 function venster(W, x, meer) {
   const o = x.omgeving, v = { x, zichtbaar: true, online: true, vers: 0, seintjes: 0, anders: [], meld: [], niet: [] };
   v.bron = x.K.bronMaak(Object.assign({ schil: Object.assign({}, o.schil, { schilVenster: (k) => { const u = o.schil.schilVenster(k); return Object.assign({}, u, { doe: (f) => { const g = v.voor; v.voor = null; if (g) g(); return u.doe(f); } }); } }), profiel: o.profiel, nu: o.nu, tijdstip: o.tijdstip, nieuwId: o.nieuwId, zichtbaar: () => v.zichtbaar, straks: (f, ms) => { x.wekker(f, ms); },
-    vers: async () => { v.vers++; return x.eigen === undefined ? wereldVan(x.tekst || beginTekst()) : x.eigen; }, veranderd: (a) => v.anders.push(a.size), meld: (w) => v.meld.push(w), niet: (r) => v.niet.push(...r.map((d) => [d.soort, d.veld, d.reden].join('/'))),
+    eerste: async () => { v.vers++; const w = x.eigen === undefined ? wereldVan(x.tekst || beginTekst()) : x.eigen; return w ? x.K.Overzet.overzet(Object.assign({ moment: o.nu() }, w)).records : []; }, veranderd: (a) => v.anders.push(a.size), meld: (w) => v.meld.push(w), niet: (r) => v.niet.push(...r.map((d) => [d.soort, d.veld, d.reden].join('/'))),
     net: { haal: (p, i) => { v.vraagt = (v.vraagt || 0) + 1; if (v.stilNa && v.stilNa()) return new Promise(() => {}); return (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.haal(p, i)); }, download: (a, g) => (x.uitval ? Promise.reject(new TypeError('netwerk')) : o.download(a, g)), loop: o.loop, wekker: x.wekker, online: () => v.online, mobiel: () => false, map: async () => { v.mapVraag = (v.mapVraag || 0) + 1; return v.geenMap ? { reden: v.geenMap } : { map: 'proef' }; }, sync: () => { v.seintjes++; const s = v.bron && v.bron.sync(); if (s && !s.compleet) v.half = true; } } }, meer));
   return v;
 }

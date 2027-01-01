@@ -5,22 +5,6 @@ const { bewerkKies, opslaanId, maakMap, html, slaap, stil, rust, deel, controle,
 module.exports = async () => {
 
 
-  /* 5zBY. Een eigen melding per oorzaak (review 5 dec, punt 11): lege naam, te lange zoekwoorden, adres zonder https. */
-  if (deel('5zBY bewerkscherm: melding bij lege naam en te lange zoekwoorden (5 dec)')) {
-    const od = onedrive('actie;Fiets kopen\n');
-    const w = await start(od); await rust(800); const d = w.document;
-    w.__doen.actieOpenen(w.__doen.acties[0].id); await stil(30);
-    const typ = (id, t) => { const el = d.getElementById(id); el.value = t; el.dispatchEvent(new w.Event('input')); };
-    const tekst = () => [...d.querySelectorAll('.melding')].map((m) => m.textContent).join(' / ');
-    typ('actieNaam', '   '); d.getElementById(opslaanId()).click(); await stil(30);
-    controle('lege naam: melding "Geef een naam." en de cursor in het naamveld; niet opgeslagen', /Geef een naam\./.test(tekst()) && d.activeElement === d.getElementById('actieNaam') && !d.getElementById('actieScherm').hidden);
-    typ('actieNaam', 'Fiets kopen'); typ('actieLink', 'woord '.repeat(40)); d.getElementById(opslaanId()).click(); await stil(30);
-    controle('zoekwoorden langer dan 200 tekens: "Zoekwoorden hooguit 200 tekens.", niet de https-melding', /Zoekwoorden hooguit 200 tekens\./.test(tekst()) && !/zijn toegestaan/.test(tekst()) && !d.getElementById('actieScherm').hidden, [...d.querySelectorAll('.melding')].map((m) => m.textContent).join(' / ') + ' | ' + d.getElementById('actieLink').value.length);
-    typ('actieLink', 'http://www.voorbeeld.nl/fiets'); d.getElementById(opslaanId()).click(); await stil(30);
-    controle('adres zonder https: de https-melding', /Alleen links met https:\/\/ zijn toegestaan\./.test(tekst()) && !d.getElementById('actieScherm').hidden);
-    controle('linkFout: ook voor map en lijst (zelfde regel)', w.eval("linkFout('x'.repeat(201))") === 'Zoekwoorden hooguit 200 tekens.' && Array.isArray(w.eval("linkFout('http://a.nl')")));
-    w.close();
-  }
   if (deel('5zAF linkteken opent het leesvenster (6 dec; was de link)')) {
     const od = onedrive('actie;Fiets kopen;link=https://www.voorbeeld.nl/fiets\nactie;Bank\n');
     const w = await start(od); await rust(800); const d = w.document;
@@ -123,17 +107,6 @@ module.exports = async () => {
     wK.eval("actieAfvinken(actieLijst(centraalModel).find((a) => a.naam === 'Huur'))"); await stil(30);
     const huur = wK.eval("JSON.stringify((({ datum, maanddag }) => ({ datum, maanddag }))(actieLijst(centraalModel).find((a) => a.naam === 'Huur')))");
     controle('maandelijks afvinken: datum verschuift, dag 31 onthouden waar de maand korter is (K5)', /"maanddag":(0|31)/.test(huur) && (/"maanddag":31/.test(huur) ? !/-31"/.test(huur) : /-31"/.test(huur)), huur);
-  }
-  /* 5w. 024: hernoemen naar een naam met # vooraan wordt geweigerd (net als toevoegen). */
-  if (deel('5w 024: hernoemen naar een naam met # vooraan wordt geweigerd (net als toevoegen).')) {
-    const odH = onedrive('actie;Kaars kopen\n');
-    const wH = await start(odH);
-    await rust(800);
-    const dH = wH.document;
-    wH.__doen.actieOpenen(wH.__doen.acties[0].id); await stil(30);
-    dH.getElementById('actieNaam').value = '#kerst'; dH.getElementById('actieNaam').dispatchEvent(new wH.Event('input'));
-    dH.getElementById(opslaanId()).click(); await stil(30);
-    controle('hernoemen naar #… geweigerd: melding, editor blijft open', !dH.getElementById('actieScherm').hidden && /niet met # beginnen/.test((dH.getElementById('m-fout') || {}).textContent || '') && wH.__doen.acties[0].naam === 'Kaars kopen');
   }
 
   /* 5z82. Notitie: regel bovenaan en onderaan (als thuis 5z77), plus de datum bovenaan (29 nov). */
@@ -291,7 +264,6 @@ module.exports = async () => {
     w.__doen.actieOpenen(id('Jaar')); await stil(30);
     await aan(); const jr = knoppen(); const jh = w.__doen.bewerkStand.herhaal; await aan(); d.getElementById('actieDicht').click(); await stil(20);
     controle('week en jaar: alleen Wk of Jr te kiezen, de rest grijs; jaar aan = elk jaar', wk === 'Wk,Mnd-,Kw.-,½ jr-,Jr-,Na afr.' && jr === 'Wk-,Mnd-,Kw.-,½ jr-,Jr,Na afr.' && jh === 'jaar', wk + ' / ' + jr);
-    controle('botsingsmelding: "elk kwartaal", "elk half jaar"', w.eval("waardeTekst('herhaal', 'kwartaal') + '|' + waardeTekst('herhaal', 'halfjaar')") === 'elk kwartaal|elk half jaar');
     w.close();
   }
   if (deel('5z9c bewerkscherm: kop, datumveld, iconen in de velden; compacte modus alleen voor de onderschriften (1 dec)')) {
@@ -332,56 +304,6 @@ module.exports = async () => {
     (w.__doen.bewerkStand.oud = null, w.__doen.actieDicht()); await stil(20);
     w.close();
   }
-  /* 5zBT. Klad (review 5 dec, punt 1): Android sluit een app op de achtergrond zonder beforeunload. Een niet-opgeslagen
-     wijziging gaat bij naar-de-achtergrond naar de opslag en het bewerkscherm gaat er bij de volgende start weer mee open. */
-  if (deel('5zBT klad: niet-opgeslagen wijziging overleeft het afsluiten op de achtergrond (5 dec)')) {
-    const fakeIdb = require('fake-indexeddb'); const idb = new fakeIdb.IDBFactory();
-    const od = onedrive('actie;Fiets kopen;link=https://www.voorbeeld.nl/fiets\nactie;Bank\n');
-    const naarAchter = async (w) => { Object.defineProperty(w.document, 'hidden', { configurable: true, get: () => true }); w.document.dispatchEvent(new w.Event('visibilitychange')); await stil(80); };
-    const klad = (w) => w.__doen.kvGet('klad');
-    const id = (w, n) => w.__doen.acties.find((a) => a.naam === n).id;
-    const w = await start(od, undefined, idb); await rust(1500); const d = w.document;
-    w.__doen.actieOpenen(id(w, 'Bank')); await stil(30);
-    await naarAchter(w);
-    controle('klad: zonder wijziging naar de achtergrond: niets bewaard', (await klad(w)) == null);
-    Object.defineProperty(w.document, 'hidden', { configurable: true, get: () => false });
-    d.getElementById('actieDicht').click(); await stil(30);
-    w.__doen.actieOpenen(id(w, 'Fiets kopen')); await stil(30);
-    const typ = (el, t) => { el.value = t; el.dispatchEvent(new w.Event('input')); };
-    typ(d.getElementById('actieNaam'), 'Fiets kopen bij de buurman'); typ(d.getElementById('actieNotitie'), 'Eerst bellen\ntweede regel');
-    await naarAchter(w);
-    const k = await klad(w);
-    controle('klad: met wijziging naar de achtergrond: bewaard', !!k && k.velden.naam === 'Fiets kopen bij de buurman' && k.velden.notitie === 'Eerst bellen\ntweede regel', JSON.stringify(k));
-    /* Alleen wat je veranderde gaat terug: een veld dat je niet aanraakte (hier link) volgt de stand van het item. */
-    await w.eval("(async () => { const k = await kvGet('klad'); k.basis.link = k.velden.link = 'https://www.voorbeeld.nl/oud'; await kvSet('klad', k); })()");
-    w.close();
-    const w2 = await start(od, undefined, idb); await rust(1500); const d2 = w2.document;
-    controle('klad: volgende start: het bewerkscherm staat open met de wijziging, als niet opgeslagen',
-      !d2.getElementById('actieScherm').hidden && d2.getElementById('actieNaam').value === 'Fiets kopen bij de buurman' && d2.getElementById('actieNotitie').value === 'Eerst bellen\ntweede regel' && w2.__doen.bewerkGewijzigd(),
-      d2.getElementById('actieNaam').value);
-    controle('klad: een veld dat je niet veranderde volgt het item', d2.getElementById('actieLink').value === 'https://www.voorbeeld.nl/fiets', d2.getElementById('actieLink').value);
-    d2.getElementById(opslaanId()).click(); await stil(60);
-    controle('klad: Opslaan legt het vast en wist de klad', w2.__doen.acties.some((a) => a.naam === 'Fiets kopen bij de buurman') && d2.getElementById('actieScherm').hidden && (await klad(w2)) == null);
-    /* Het item is er niet meer: niet stil kwijt, maar in het logboek. */
-    await w2.__doen.kvSet('klad', { id: 'weg01', b: '', basis: { naam: 'Oud', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', map: '', nieuweLijst: null }, velden: { naam: 'Verdwenen ding', notitie: 'met tekst', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', map: '', nieuweLijst: null } });
-    w2.close();
-    const w3 = await start(od, undefined, idb); await rust(1500);
-    const log = (await w3.__doen.kvGet('logboek')) || [];
-    controle('klad: item niet meer gevonden: bewerkscherm dicht, klad weg, tekst in het logboek',
-      w3.document.getElementById('actieScherm').hidden && (await klad(w3)) == null && log.some((r) => /vervallen.*Verdwenen ding — met tekst/.test(JSON.stringify(r))), JSON.stringify(log).slice(0, 300));
-    w3.close();
-  }
-  if (deel('5zBA sluiten met een niet-opgeslagen wijziging: de browser vraagt het eerst (3 dec)')) {
-    const od = onedrive('actie;Bellen\n');
-    const w = await start(od); await rust(1500); const d = w.document;
-    const vraag = () => { const e = new w.Event('beforeunload', { cancelable: true }); w.dispatchEvent(e); return e.defaultPrevented; };
-    controle('zonder bewerkscherm: geen vraag', !vraag());
-    w.__doen.actieOpenen(w.__doen.acties[0].id); await stil(30);
-    controle('bewerkscherm zonder wijziging: geen vraag', !vraag());
-    d.getElementById('actieNaam').value = 'Bellen!'; d.getElementById('actieNaam').dispatchEvent(new w.Event('input')); await stil(10);
-    controle('bewerkscherm met een wijziging: de browser vraagt het', vraag());
-    w.close();
-  }
 
 
   /* 5zGI. Herhalen: Vast schema of Na afronden (bij een dag en bij een periode); opgeslagen in herhaalNa; afvinken telt
@@ -415,26 +337,6 @@ module.exports = async () => {
     w.__doen.actieOpenen(a('Week').id); await stil(30); na().click(); await stil(20); d.getElementById(opslaanId()).click(); await stil(60); controle('een vast schema: het gewone herhaalicoon', !rec('Week').herhaalNa && !/ stip$/.test(regel('Week')), regel('Week'));
     /* Terwijl het openstaat zet een ander apparaat het aan. */
     w.__doen.actieOpenen(a('Week').id); await stil(30); w.eval("handelen([{ actie: 'zet', soort: 'item', b: '', id: bewerkStand.id, veld: 'herhaalNa', oud: '', nieuw: '1' }]); afgeleid(); actieBijwerken()"); await stil(40); controle('van een ander apparaat: het scherm volgt', aan() && !w.eval('bewerkGewijzigd()')); w.eval('actieDicht()'); await stil(30);
-    w.close();
-  }
-  /* 5zCE. Knoppen bovenin (6 dec): rechts in het leesvenster en het bewerkscherm dezelfde volgorde (punaise, belangrijk,
-     onbelangrijk, kruisje); links het eigen icoon met Nieuw (leesvenster) of Lezen (bewerkscherm) ernaast. */
-  if (deel('5zCE knoppen bovenin: zelfde volgorde in leesvenster en bewerkscherm (6 dec)')) {
-    const od = onedrive('actie;Melk\n');
-    const w = await start(od); await rust(1500); const d = w.document;
-    const id = w.__doen.acties.find((a) => a.naam === 'Melk').id;
-    const soort = (el) => el.classList.contains('kruis') || el.id === 'actieDicht' ? 'x' : el.id === 'actieLees' ? 'oog' : el.id === 'actieOmzetten' ? 'omzet'
-      : el.classList.contains('leesplek') ? 'oogicoon' : (/merk-(\w+)/.exec(el.className) || [])[1] || (el.classList.contains('notknoppen') ? 'not' : el.tagName.toLowerCase());
-    w.eval('actieLezen(zoekItem(' + JSON.stringify(id) + '))'); await stil(60);
-    const kopL = d.querySelector('#keuze .kop');
-    const lees = [...kopL.children].filter((x) => !x.hidden).map(soort).join(), inLinks = !!kopL.querySelector('.leesplek .merk-nieuw');
-    w.__doen.sluitKeuze(); await stil(30);
-    w.eval('actieOpenen(' + JSON.stringify(id) + ')'); await stil(80);
-    /* Met de (verborgen) notitieknoppen: die horen links, ná lezen (bij het notitieveld staan ze daar). */
-    const bew = [...d.querySelectorAll('#actieScherm .wdkop > :not(h2)')].filter((x) => !x.hidden).map(soort).join();
-    const staart = (t) => t.split(',').slice(-2).join();
-    controle('leesvenster: links alleen het oog; rechts Bewaren als tekst, het potlood en het kruisje; geen Nieuw, geen punaise of prioriteit', lees === 'oogicoon,button,button,x' && !inLinks, lees + ' nieuw links: ' + inLinks);
-    controle('bewerkscherm: omzetten links, dan de merkknoppen, kruisje rechts (zelfde staart als het leesvenster); geen oog meer (8 dec); het rondje voor de punaise (11 dec)', /^omzet,not,klaar,volg,vast/.test(bew) && bew.split(',').pop() === 'x' && !/(^|,)oog/.test(bew), bew);
     w.close();
   }
   /* 5zD5. Ctrl+Enter (Cmd+Enter) = Opslaan (7 dec): in het bewerkscherm (ook vanuit de notitie), het Gedaan-venster en
@@ -523,115 +425,7 @@ module.exports = async () => {
     w.close();
   }
 
-  /* 5zDT. In de inbox is een eigen status (11 dec): erin zetten laat datum en herhalen staan; de knop in het bewerkscherm
-     slaat op zonder vraag, zet om, sluit en springt; Opslaan haalt hem er alleen uit bij een andere lijst, datum of map. */
-  if (deel('5zDT inbox als eigen status: datum blijft, de knop slaat op zonder vraag (11 dec)')) {
-    const od = onedrive('');
-    const w = await start(od); await rust(1200); const d = w.document;
-    await maakMap(w, d, 'Huis');
-    const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), later = w.__doen.verschuif(vandaag, 9, 'dag');
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Klussen' } },
-      { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Vuilnis', datum: vandaag, herhaal: 'week', lijst: 'lt001' } },
-      { actie: 'nieuw', soort: 'item', id: 'it002', velden: { naam: 'Bellen', inbox: '1' } },
-      { actie: 'nieuw', soort: 'item', id: 'it003', velden: { naam: 'Schilderen', inbox: '1' } },
-      { actie: 'nieuw', soort: 'item', id: 'it004', velden: { naam: 'Dakgoot', inbox: '1', datum: later } }], huis)); await stil(80);
-    d.getElementById('tab-doen').click(); await stil(40);
-    const rec = (id) => w.__doen.modelVan(huis).items.get(id), kn = () => d.getElementById('actieNieuw');
-    const blokVan = (id) => { const r = d.querySelector('#doenLijst .actierij[data-id="' + id + '"]'); const b = r && r.closest('[data-blok]'); return b ? b.dataset.blok : ''; };
-    const naam = (t) => { const nv = d.getElementById('actieNaam'); nv.value = t; nv.dispatchEvent(new w.Event('input')); };
-    controle('een item met een datum kan in de inbox staan: in het blok Nieuw, met zijn datum in de regel', blokVan('it004') === 'nieuw' && !!d.querySelector('#doenLijst .actierij[data-id="it004"] .wanneer'), blokVan('it004'));
-    w.__doen.actieOpenen('it001'); await stil(60);
-    controle('knop bij een item buiten de inbox: Naar inbox, uit', kn().getAttribute('aria-label') === 'Naar inbox' && kn().getAttribute('aria-pressed') === 'false', kn().getAttribute('aria-label'));
-    naam('Vuilnis buiten'); w.eval("lijstenStand.filter = 'nu'");
-    kn().click(); await stil(60);
-    const vraag1 = !!d.getElementById('keuze') && /Wijzigingen opslaan/.test(d.getElementById('keuze').textContent) && !rec('it001').inbox && rec('it001').naam === 'Vuilnis';
-    [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(120);
-    const r1 = rec('it001');
-    controle('en je springt naar het item: vanuit het filter Nu naar Alles, waar Nieuw staat', w.eval('lijstenStand.filter') === 'alles', w.eval('lijstenStand.filter'));
-    controle('Naar inbox met een wijziging in het scherm: eerst de vraag; Opslaan: opgeslagen, scherm dicht, in de inbox, geen melding Ongedaan maken; datum, herhalen en lijst blijven', vraag1 && d.getElementById('actieScherm').hidden && !d.getElementById('keuze') && !d.querySelector('#meldingen button') && r1.naam === 'Vuilnis buiten' && r1.inbox === '1' && r1.datum === vandaag && r1.herhaal === 'week' && r1.lijst === 'lt001', JSON.stringify(r1));
-    controle('en hij staat in het blok Nieuw', blokVan('it001') === 'nieuw', blokVan('it001'));
-    w.__doen.actieOpenen('it001'); await stil(60);
-    controle('knop bij een item in de inbox: Uit inbox, aan', kn().getAttribute('aria-label') === 'Uit inbox' && kn().getAttribute('aria-pressed') === 'true');
-    kn().click(); await stil(120);
-    controle('Uit inbox: één tik, terug in zijn lijst met alles zoals het was', !rec('it001').inbox && rec('it001').datum === vandaag && rec('it001').herhaal === 'week' && blokVan('it001') === 'lijst:lt001', blokVan('it001'));
-    w.__doen.actieOpenen('it002'); await stil(60);
-    kn().click(); await stil(120);
-    controle('Uit inbox zonder lijst: direct, zonder tussenvraag, in Lijst?', !rec('it002').inbox && d.getElementById('actieScherm').hidden && blokVan('it002') === 'lijst:', blokVan('it002'));
-    w.__doen.actieOpenen('it003'); await stil(60);
-    naam('Schilderen kozijn'); d.getElementById(opslaanId()).click(); await stil(120);
-    controle('Opslaan met alleen een andere naam: blijft in de inbox', rec('it003').naam === 'Schilderen kozijn' && rec('it003').inbox === '1', JSON.stringify(rec('it003')));
-    w.__doen.actieOpenen('it003'); await stil(60);
-    w.eval("bewerkStand.datum = '" + later + "'"); d.getElementById(opslaanId()).click(); await stil(120);
-    controle('Opslaan met een andere datum: uit de inbox', rec('it003').datum === later && !rec('it003').inbox, JSON.stringify(rec('it003')));
-    w.__doen.actieOpenen('it004'); await stil(60);
-    w.eval("bewerkStand.lijst = 'lt001'"); d.getElementById(opslaanId()).click(); await stil(120);
-    controle('Opslaan met een andere lijst: uit de inbox, de datum blijft', rec('it004').lijst === 'lt001' && !rec('it004').inbox && rec('it004').datum === later, JSON.stringify(rec('it004')));
-    w.__doen.actieOpenen('it004'); await stil(60);
-    naam(''); kn().click(); await stil(60); [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Opslaan').click(); await stil(120);
-    controle('een fout in het scherm (lege naam), na Opslaan in de vraag: niets gedaan en het scherm blijft open', !d.getElementById('actieScherm').hidden && !rec('it004').inbox && rec('it004').naam === 'Dakgoot');
-    naam('Dakgoot'); d.getElementById(opslaanId()).click(); await stil(120);
-    controle('daarna gewoon Opslaan: niet alsnog in de inbox', !rec('it004').inbox, JSON.stringify(rec('it004')));
-    w.__doen.actieOpenen('it004'); await stil(60);
-    naam('Dakgoot schoon'); kn().click(); await stil(60);
-    [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(120);
-    controle('met een wijziging en Weggooien: de naam niet bewaard, wel in de inbox, het scherm dicht en de regel in Nieuw', rec('it004').naam === 'Dakgoot' && rec('it004').inbox === '1' && d.getElementById('actieScherm').hidden && blokVan('it004') === 'nieuw', JSON.stringify(rec('it004')));
-    w.close();
-  }
 
-  /* 5zDY. De kop van het bewerkscherm (11 dec): rondje, vlag (afronden en volgen), de punaise en één knop met een menu
-     voor de prioriteit (Belangrijk, Neutraal, Onbelangrijk), in plaats van ! en ↓ los. De vlag zet het rondje mee aan.
-     In het bewerkvenster van een gedaan item: de vlagknop Volgen. */
-  if (deel('5zDY kop bewerkscherm: vlag naast het rondje, punaise los, prioriteit met een menu (11 dec)')) {
-    const od = onedrive('');
-    const w = await start(od); await rust(1200); const d = w.document;
-    await maakMap(w, d, 'Huis');
-    const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date());
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iy001', velden: { naam: 'Offerte' } }, { actie: 'nieuw', soort: 'item', id: 'iy002', velden: { naam: 'Bellen' } },
-      { actie: 'nieuw', soort: 'item', id: 'iy003', velden: { naam: 'Af', klaar: nu } }], huis)); await stil(80);
-    d.getElementById('tab-doen').click(); await stil(40);
-    const rec = (id) => w.__doen.modelVan(huis).items.get(id), g = (id) => d.getElementById(id), aan = (id) => g(id).getAttribute('aria-pressed');
-    w.__doen.actieOpenen('iy001'); await stil(60);
-    const kop = [...d.querySelectorAll('#actieScherm .wdkop .merkknop')].map((k) => k.id || k.getAttribute('aria-label')).join();
-    controle('kop: rondje, vlag, punaise en de prioriteitsknop (in die volgorde); geen losse ! en ↓ meer', kop === 'actieAfronden,actieVolg,Vastzetten,actiePrio' && !d.querySelector('#actieScherm .wdkop .merk-hoog, #actieScherm .wdkop .merk-laag'), kop);
-    controle('de vlag heet Afronden en volgen en staat uit; de prioriteitsknop heeft een menu en toont neutraal (grijs)', g('actieVolg').getAttribute('aria-label') === 'Afronden en volgen' && aan('actieVolg') === 'false' && g('actiePrio').getAttribute('aria-haspopup') === 'menu' && g('actiePrio').dataset.aan === '' && !!g('actiePrio').querySelector('.merkuit'));
-    g('actieVolg').click(); await stil(20);
-    controle('de vlag aan zet het rondje mee aan (een wijziging, nog niets bewaard)', aan('actieVolg') === 'true' && aan('actieAfronden') === 'true' && w.__doen.bewerkGewijzigd() && !rec('iy001').klaar);
-    g('actieAfronden').click(); await stil(20);
-    controle('het rondje uit zet de vlag ook uit', aan('actieVolg') === 'false' && aan('actieAfronden') === 'false' && !w.__doen.bewerkGewijzigd());
-    g('actieAfronden').click(); await stil(20);
-    controle('alleen het rondje aan: de vlag blijft uit', aan('actieAfronden') === 'true' && aan('actieVolg') === 'false');
-    g('actieVolg').click(); await stil(20); g('actieVolg').click(); await stil(20);
-    controle('de vlag weer uit laat het rondje aan', aan('actieAfronden') === 'true' && aan('actieVolg') === 'false');
-    g('actieVolg').click(); d.getElementById(opslaanId()).click(); await slaap(1700);
-    controle('Opslaan met de vlag aan: afgerond en gevolgd', !!rec('iy001').klaar && rec('iy001').volg === '1', JSON.stringify(rec('iy001')));
-    w.__doen.actieOpenen('iy002'); await stil(60);
-    controle('een volgend item: rondje en vlag staan weer uit', aan('actieAfronden') === 'false' && aan('actieVolg') === 'false');
-    const menu = () => d.querySelector('.rijmenu'), items = () => [...menu().querySelectorAll('button')].map((b) => b.textContent.trim() + (b.getAttribute('aria-checked') === 'true' ? '*' : '') + (b.querySelector('.menuvink') ? 'v' : '')).join();
-    d.querySelector('#actieScherm .wdkop .merk-vast').click(); await stil(40);
-    controle('de punaise: één tik, direct bewaard, geen menu', rec('iy002').vast === '1' && !menu() && d.querySelector('#actieScherm .wdkop .merk-vast').getAttribute('aria-pressed') === 'true');
-    g('actiePrio').click(); await stil(40);
-    controle('de prioriteitsknop opent een menu met drie vaste regels; Neutraal staat aan (vinkje)', !!menu() && items() === 'Belangrijk,Neutraal*v,Onbelangrijk' && menu().querySelector('button').getAttribute('role') === 'menuitemradio', menu() && items());
-    menu().querySelector('button').click(); await stil(60);
-    controle('Belangrijk: direct bewaard, het menu sluit, de knop toont het', rec('iy002').prio === 'hoog' && !menu() && g('actiePrio').dataset.aan === 'hoog' && !g('actiePrio').querySelector('.merkuit') && !d.getElementById('actieScherm').hidden, g('actiePrio').dataset.aan);
-    g('actiePrio').click(); await stil(40);
-    const na1 = items();
-    menu().querySelectorAll('button')[2].click(); await stil(60);
-    controle('opnieuw open: het vinkje bij Belangrijk; Onbelangrijk vervangt het', na1 === 'Belangrijk*v,Neutraal,Onbelangrijk' && rec('iy002').prio === 'laag' && g('actiePrio').dataset.aan === 'laag', na1);
-    g('actiePrio').click(); await stil(40); menu().querySelectorAll('button')[2].click(); await stil(60);
-    controle('de regel die al aan staat: er verandert niets', rec('iy002').prio === 'laag' && g('actiePrio').dataset.aan === 'laag');
-    g('actiePrio').click(); await stil(40); menu().querySelectorAll('button')[1].click(); await stil(60);
-    controle('Neutraal: de prioriteit weg, de knop weer grijs; de punaise staat er nog', !rec('iy002').prio && g('actiePrio').dataset.aan === '' && !!g('actiePrio').querySelector('.merkuit') && rec('iy002').vast === '1');
-    g('actiePrio').click(); await stil(40);
-    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(40);
-    controle('Escape sluit het menu; het bewerkscherm blijft open en er is niets te bewaren', !menu() && !d.getElementById('actieScherm').hidden && !w.__doen.bewerkGewijzigd());
-    w.__doen.actieDicht(); await stil(40);
-    w.eval("gedaanBewerken('iy003', 'item')"); await stil(60);
-    const vk = d.querySelector('#keuze .kop .lsvolg');
-    controle('bewerkvenster van een gedaan item: de vlagknop Volgen in de kop, uit', !!vk && vk.getAttribute('aria-pressed') === 'false' && vk.getAttribute('aria-label') === 'Volgen');
-    vk.click(); await stil(60);
-    controle('een tik: gevolgd, het venster blijft open', rec('iy003').volg === '1' && vk.getAttribute('aria-pressed') === 'true' && !!d.querySelector('#keuze #lzNaam'));
-    w.close();
-  }
 
   /* 5zDQ. Rechtermuisknop op een filterknop (10 dec): een menu met de acties van vasthouden en dubbeltik (Instellingen ›
      Vegen › Filterknoppen), vasthouden eerst; alleen met een muis. */

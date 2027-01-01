@@ -17,6 +17,7 @@ const KLOK_VOOR = (() => {
   D.__vast = voor; global.Date = D;
   return voor;
 })();
+const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT, metOud } = require('../test-hulp.cjs');
 const APP = process.env.APP || path.join(__dirname, '..', 'doen.html');
 const html = fs.readFileSync(APP, 'utf8');
 /* Een nieuwe map kiezen na + (29 nov: + blijft in Mappen): tik op het mapicoon van de regel met die naam. */
@@ -69,26 +70,26 @@ for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e)
    draait als zijn nummer precies klopt (5z1 niet 5z10) of als een woord in zijn titel staat
    (hoofdletters maken niet uit). Zonder DEEL: alles. Het begin (1–5e) hoort bij "basis". */
 const DELEN = (process.env.DEEL || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
-/* Welke app een deel gebruikt: de nieuwe, behalve de delen in oude-delen.cjs (die gaan over de oude sync, of zijn nog niet omgezet).
-   APPMODUS=nieuw of oud dwingt één van beide af. */
-const OUDE_DELEN = new Set(require('./oude-delen.cjs'));
-let nieuweApp = false;
 function deel(naam) {
   /* Een nummer (5z1) telt alleen als het precies klopt; een woord zoekt in de titel. */
   const nummer = naam.split(' ')[0].toLowerCase(), titel = naam.toLowerCase();
   const ja = !DELEN.length || DELEN.some((x) => (/^\d[0-9a-z]*$/.test(x) ? x === nummer : titel.includes(x)));
-  if (ja) { vensters.length = 0; nieuweApp = process.env.APPMODUS ? process.env.APPMODUS === 'nieuw' : !OUDE_DELEN.has(nummer); }
+  if (ja) vensters.length = 0;
   if (ja && process.env.VOLG) console.log('DEEL ' + naam); // VOLG=1: laat zien welk deel draait (bij vastlopen)
   return ja;
+}
+/* Alles van dit venster naar OneDrive, zonder de gewone pauzes. */
+async function verstuurd(w) {
+  for (let i = 0; i < 1200; i++) { if (w.eval("(() => { const s = proefBron.sync(); if (s.wacht && !s.bezig) proefBron.nu(); return !s.wacht && !s.bezig; })()")) return; await slaap(30); }
+  throw new Error('niet alles is verstuurd: ' + w.eval('JSON.stringify([proefBron.sync(), proefBron.staat()])'));
 }
 async function rust(max) {
   const eind = Date.now() + max;
   await slaap(20);
   while (Date.now() < eind) {
-    if (vensters.every((w) => { try { const h = w.__doen; return !h.rondeGepland && !h.rondeLoopt && !h.sync.bezig; } catch (e) { return true; } })) return;
+    if (vensters.every((w) => { try { const s = w.eval('proefBron ? proefBron.sync() : null'); return !s || (!s.bezig && !s.wacht); } catch (e) { return true; } })) return;
     await slaap(20);
   }
-  if (process.env.RUSTLOG) console.log('rust: max', max, vensters.map((w) => { try { return (w.__doen.rondeGepland ? 'G' : '-') + (w.__doen.sync.bezig ? 'B' : '-'); } catch (e) { return 'x'; } }).join(' '));
 }
 
 let goed = 0, fout = 0;
@@ -251,19 +252,35 @@ function kanaalVoor(idb) {
 }
 
 /* ---------- app starten ---------- */
-/* Een deel dat de nieuwe app gebruikt: eerst haalt de oude app het begin op (zo staan de gegevens van de test op OneDrive), dan opent de
-   nieuwe op dezelfde opslag. Een deel dat zelf een adres geeft regelt dat zelf. */
+/* De gegevens van een test staan in de vorm van de oude app (doen.json en doen_<map>.json in od). Bij de eerste keer openen op een opslag zet
+   dit ze als begin klaar; de app haalt ze daarna van de nagebootste OneDrive. Met een adres opent alleen de app, zoals hij is. */
 async function start(od, vooraf, gedeeld, adres) {
-  if (adres || !nieuweApp) return startEcht(od, vooraf, gedeeld, adres);
-  if (!od.metNieuw) { od.metNieuw = metProef(od, 'proefnr'); }
+  if (!od.metNieuw) metProef(od, 'proefnr');
   const idb = gedeeld || new (require('fake-indexeddb').IDBFactory)();
-  if (!(await idb.databases()).some((x) => x.name === 'doen-proefapp-sync')) {
-    const w = await startEcht(od, vooraf, idb); await rust(3000); await slaap(120); w.close(); vensters.splice(vensters.indexOf(w), 1);
-  }
-  const x = await startEcht(od, 'geen', idb, ADRES_NIEUW); for (let i = 0; i < 100 && !x.eval('proefNet.compleet'); i++) await slaap(30);
+  if (adres || vooraf === 'geen') return startEcht(od, vooraf, idb, adres);
+  const eerste = !(await idb.databases()).some((x) => x.name === 'doen-proefapp-sync');
+  if (eerste) await gegevensKlaar(od, vooraf, idb);
+  const x = await startEcht(od, 'geen', idb); for (let i = 0; i < 100 && !x.eval('proefNet.compleet'); i++) await slaap(30);
   await slaap(150);
   if (x.eval("centraalModel.items.has('zaad0')")) { x.eval("handelen([{ actie: 'weg', soort: 'item', b: '', id: 'zaad0' }])"); await stil(40); }
   alsBestanden(od, x); return x;
+}
+/* Zonder de app te openen (de eerste keer openen gaat dan met een adres), in de opslag van vóór de nieuwe sync: aangemeld, de keuzes uit vooraf, en de bestanden van od. */
+function gegevensKlaar(od, vooraf, idb) {
+  return new Promise((resolve, reject) => {
+    const req = idb.open('doen', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const t = req.result.transaction('kv', 'readwrite'), st = t.objectStore('kv');
+      /* Aangemeld op de klok van het apparaat (ook met od.klokVoor), anders telt een klok ver vooruit als verlopen en meldt de app opnieuw aan. */
+      const nu = Date.now() + ((od && od.klokVoor) || 0), kv = { auth: { access: 'a', accessTot: nu + 3600e3, refresh: 'r', aangemeldOp: nu }, map: { naam: 'Apps/doen' }, kopie: { tekst: JSON.stringify({ versie: FORMAAT }) } };
+      for (const n of Object.keys(od.bestanden || {})) { const m = /^doen(?:_([a-z0-9]{3,12}))?\.json$/.exec(n); if (m) kv[m[1] ? 'kopie_' + m[1] : 'kopie'] = { tekst: od.bestanden[n].tekst }; }
+      for (const [k, v] of Object.entries(Object.assign(kv, vooraf))) if (v !== undefined) st.put(v, k);
+      t.oncomplete = () => { req.result.close(); resolve(); };
+      t.onerror = () => reject(t.error);
+    };
+  });
 }
 const ADRES_NIEUW = 'https://mv-systems-apps.github.io/doen/doen.html';
 /* In de nieuwe app staan de gegevens niet meer als doen.json en doen_<map>.json op OneDrive. Tests die daarin kijken, krijgen onder die
@@ -293,32 +310,17 @@ async function bewerkKies(w, naam) {
   if (k) k.click(); else w.eval('rijMenuDicht()');
   await stil(40); return namen;
 }
-const opslaanId = () => (nieuweApp ? 'actieDicht' : 'actieOpslaan');
-/* De app begint nooit met de gegevens van de oude app. Voor de tests is dat wel de weg om een begin op OneDrive te zetten: hier komt die
-   functie erbij (oud-begin.js). od.puur: de app zoals hij is. */
-const htmlBegin = html.replace('nieuwId: nieuweId, vers: async () => null,', 'nieuwId: nieuweId, vers: proefBegin,').replace('let proefBron = null;\n', () => 'let proefBron = null;\n' + fs.readFileSync(path.join(__dirname, 'oud-begin.js'), 'utf8'));
+const opslaanId = () => 'actieDicht';
+/* De app begint op OneDrive met niets. Voor de tests is dat wel de weg om een begin neer te zetten: hier komen de functies erbij (oud-begin.js,
+   en in de kern oud-bestand.js). od.puur: de app zoals hij is. */
+const vervang = (t, a, b) => { if (t.split(a).length !== 2) throw new Error('niet gevonden: ' + a); return t.replace(a, () => b); };
+const htmlBegin = vervang(vervang(metOud(html), 'eerste: async () => [],', 'eerste: proefEerste,'), 'let proefBron = null;\n',
+  'let proefBron = null;\n' + fs.readFileSync(path.join(__dirname, 'oud-begin.js'), 'utf8'));
 async function startEcht(od, vooraf, gedeeld, adres) {
-  const fakeIdb = require('fake-indexeddb');
-  const idb = gedeeld || new fakeIdb.IDBFactory();
-  // vooraf: aangemeld en een gekoppelde map; 'geen': de opslag blijft zoals hij is (bv. een tweede keer openen)
-  if (vooraf !== 'geen') await new Promise((resolve, reject) => {
-    const req = idb.open('doen', 1);
-    req.onupgradeneeded = () => req.result.createObjectStore('kv');
-    req.onsuccess = () => {
-      const t = req.result.transaction('kv', 'readwrite');
-      /* Aangemeld op de klok van het apparaat (ook met od.klokVoor), anders telt een klok ver vooruit als verlopen en meldt de app opnieuw aan. */
-      const nu = Date.now() + ((od && od.klokVoor) || 0);
-      t.objectStore('kv').put({ access: 'a', accessTot: nu + 3600e3, refresh: 'r', aangemeldOp: nu }, 'auth');
-      t.objectStore('kv').put({ naam: 'Apps/doen' }, 'map');
-      const kv = vooraf || {};
-      for (const [k, v] of Object.entries(kv)) if (v !== undefined) t.objectStore('kv').put(v, k);
-      t.oncomplete = () => { req.result.close(); resolve(); };
-      t.onerror = () => reject(t.error);
-    };
-    req.onerror = () => reject(req.error);
-  });
+  const idb = gedeeld;
+  if (vooraf !== 'geen') await gegevensKlaar(od, vooraf, idb); // 'geen': de opslag blijft zoals hij is (bv. een tweede keer openen)
   const dom = new JSDOM(od && od.puur ? html : htmlBegin, {
-    url: adres || 'https://mv-systems-apps.github.io/doen/doen.html?oud',
+    url: adres || ADRES_NIEUW,
     runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
       /* Korte timers en animatieframes van de app bijhouden (voor stil()): wat de app binnen 60 ms nog wil doen
@@ -361,7 +363,6 @@ async function startEcht(od, vooraf, gedeeld, adres) {
 }
 function datumTekstT(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
-const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT } = require('../test-hulp.cjs');
 
 /* Gedaan opent met alleen de nieuwste dagen open (de tijdlijn); tests die regels tellen klappen eerst alle koppen open
    (dag, week, maand en jaar; een jaar toont daarna zijn maanden, die ook dicht staan). */
@@ -410,7 +411,7 @@ async function instOpties(w, id) {
 /* map: proef (het meelopen) of proefnr (de proef: een map per nummer, elk met een eigen nagebootste OneDrive in neps; nep is die van nummer 1).
    Bij de proef krijgt elk venster meteen een echte hash (subtle). */
 function metProef(od, map = 'proef') {
-  od.metSubtle = map !== 'proef';
+  od.metNieuw = true; od.metSubtle = map !== 'proef';
   const G = 'https://graph.microsoft.com/v1.0', proefnr = map === 'proefnr', neps = new Map(), van = (naam) => { if (!neps.has(naam)) { const n = require('./nep-drive.cjs')(Date.now(), naam); n.teller = neps.size * 1e6; neps.set(naam, n); } return neps.get(naam); }, nep = van(proefnr ? 'proefnr1' : map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
   /* De map met dagbackups van de proef: naam naar bytes. */
   const bak = new Map(), bakFetch = (u, i, antw) => {
@@ -439,10 +440,7 @@ function metProef(od, map = 'proef') {
     return u.startsWith('https://download/') ? n.download(u) : n.haal(u.slice(G.length), i);
   };
   const venster = (w) => Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle, configurable: true });
-  /* Wat er verschilt tussen de app (wat er op OneDrive staat) en de nieuwe sync: de tekst van elk verschil, bedoelde met hun soort. */
-  const verschil = async (w) => { await w.eval(`(async () => { const oud = await meeVers(); if (typeof oud === 'string') { window.__v = oud; return; } const t = Synctoestel.toestelLaad(await schilMaak(MEE_OPSLAG).schilLees(), { profiel: 'aaaaaaaa', lezen: true }).toestel, b = Synctoestel.toestelBeeld(t);
-    const u = Meeloop.vergelijk({ oud, stand: b.stand, laag: b.laag, moment: tijdstipTekst(new Date()), tijd: Date.now(), alles: true }); window.__v = u.aantal + ' ' + u.verschil.map((d) => d.soort + '/' + d.id + '/' + d.veld).join() + ' ' + JSON.stringify(u.bedoeld); })()`); return w.eval('window.__v'); };
-  return { nep, neps, mee, stand, bak, venster, verschil };
+  return { nep, neps, mee, stand, bak, venster };
 }
 /* Eén willekeurige tik, met de functies die de schermen gebruiken. o: { r, kies, tot, nr }: het toeval, wachten tot iets waar is, en een volgnummer voor de
    namen; met proef ook wat alleen daar kan: uit het Archief en uit de prullenbak. Geeft { wat, ok, heeft, n, id, terug }; heeft: er was een open item
@@ -475,5 +473,5 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return { wat, ok: false, heeft, n }; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
   return { wat, ok, heeft, n, id, terug };
 }
-module.exports = { onbekendGezien, controle, bewerkKies, opslaanId, isNieuw: () => nieuweApp, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { onbekendGezien, bewerkKies, opslaanId, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, gegevensKlaar, verstuurd, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

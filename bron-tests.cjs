@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { IDBFactory } = require('fake-indexeddb');
-const APP = process.env.APP || path.join(__dirname, 'doen.html'), html = fs.readFileSync(APP, 'utf8'), ZAAD = +process.env.ZAAD || 20261229;
+const APP = process.env.APP || path.join(__dirname, 'doen.html'), html = require('./test-hulp.cjs').metOud(fs.readFileSync(APP, 'utf8')), ZAAD = +process.env.ZAAD || 20261229;
 const stuk = (begin, eind) => { const a = html.indexOf(begin), b = html.indexOf(eind, a); if (a < 0 || b < 0) throw new Error('niet gevonden: ' + begin); return html.slice(a, b + eind.length); };
 const CODE = stuk('/* == kern == */', '/* == einde kern == */') + stuk('/* == module Toestelopslag van de nieuwe sync ==', '/* == einde module Toestelopslag van de nieuwe sync == */') +
   stuk('/* == module Bron van de nieuwe sync ==', '/* == einde module Bron van de nieuwe sync == */');
@@ -22,7 +22,7 @@ const KLOK = Date.UTC(2026, 11, 29, 10, 0);
 
 /* Een apparaat: een eigen opslag en kanaal. stuk: elk schrijven mislukt; leeg: er zijn geen gewone gegevens. */
 function apparaat(gegevens) {
-  const p = { fabriek: new IDBFactory(), kanalen: new Set(), stuk: false, nr: 0, klok: KLOK, vers: 0, gegevens, bijVers: null };
+  const p = { fabriek: new IDBFactory(), kanalen: new Set(), stuk: false, nr: 0, klok: KLOK, gegevens };
   class Kanaal {
     constructor() { p.kanalen.add(this); this.onmessage = null; }
     postMessage(data) { for (const k of p.kanalen) if (k !== this) setImmediate(() => { if (k.onmessage && p.kanalen.has(k)) k.onmessage({ data }); }); }
@@ -40,12 +40,20 @@ function apparaat(gegevens) {
     x.oud = () => ({ centraal: lees(p.gegevens.centraal), mappen: new Map(Object.entries(p.gegevens.mappen).map(([b, m]) => [b, lees(Object.assign({ map: { id: b, naam: p.gegevens.centraal.mappen[b].naam } }, m))])) });
     let n = 0;
     x.bron = K.bronMaak(Object.assign({ schil: K.schilMaak('proef'), profiel: () => 'aaaaaaa' + nr, nu: () => (p.klok += 1000), tijdstip: () => '2026-12-29T11:00', nieuwId: () => 'nw' + nr + '0' + (++n), zichtbaar: () => x.zichtbaar,
-      straks: (f, ms) => { x.wekkers.push(Object.assign(f, { ms })); }, vers: async () => { p.vers++; if (p.bijVers) await p.bijVers(); return p.gegevens ? x.oud() : null; }, veranderd: (a) => x.anders.push(Array.from(a).sort().join('+')),
+      straks: (f, ms) => { x.wekkers.push(Object.assign(f, { ms })); }, veranderd: (a) => x.anders.push(Array.from(a).sort().join('+')),
       meld: (wat, aantal) => x.meld.push(wat + (aantal === undefined ? '' : ':' + aantal)), niet: (rij) => x.niet.push(...rij.map((d) => [d.soort, d.veld, d.reden].join('/'))) }, typeof meer === 'function' ? meer(K) : meer));
+    /* Bij de eerste keer openen staan de gegevens van de test als wachtende wijzigingen op het apparaat. */
+    const echt = x.bron;
+    x.bron = Object.assign({}, echt, { open: async () => { if (!p.begonnen) { p.begonnen = true; await begin(K, x.oud()); } return echt.open(); } });
     x.wek = async () => { await rust(); while (x.wekkers.length) { x.wekkers.shift()(); await rust(); } };
     return x;
   };
   return p;
+}
+async function begin(K, oud) {
+  const v = K.schilMaak('proef').schilVenster({ profiel: 'bbbbbbb1', zichtbaar: () => true, vooraan: () => true, straks: () => {}, meld: () => {} }); await v.naarVoren();
+  const SK = K.Synckern, handelingen = K.Overzet.overzet(Object.assign({ moment: KLOK }, oud)).records.map((e) => ({ a: 'nieuw', id: e.id, s: SK.veldWaarde(e, 'soort'), v: Object.fromEntries(SK.veldNamen(e).filter((veld) => veld !== 'soort').map((veld) => [veld, SK.veldWaarde(e, veld)])) }));
+  v.doe((t) => K.Synctoestel.toestelTik(t, { handelingen, klok: KLOK })); await v.bewaard(); v.sluit();
 }
 const GEGEVENS = () => ({ centraal: { mappen: { map01: { naam: 'Huis', kleur: 'groen' }, map02: { naam: 'Werk' } }, items: { los01: { naam: 'los' } } },
   mappen: { map01: { lijsten: [{ id: 'lst01', naam: 'Tuin' }], items: { itm01: { naam: 'melk', lijst: 'lst01', notitie: '[ ] een\n[x] twee' }, wek01: { naam: 'vuilnis', datum: '2026-12-29', herhaal: 'week' }, af001: { naam: 'af', klaar: '2026-12-01T10:00' } }, archief: { goud1: { naam: 'heel oud', tijd: '2025-01-01T10:00' } } },
@@ -56,10 +64,10 @@ const ALLES = ': los | map01: af*, heel oud*, melk@lst01, vuilnis 2026-12-29 | m
 const zet = (b, id, veld, oud, nieuw) => ({ actie: 'zet', soort: 'item', b, id, veld, oud, nieuw });
 const nieuw = (b, id, naam) => ({ actie: 'nieuw', soort: 'item', b, id, velden: { naam } });
 
-controle('beginnen: alles van de gewone gegevens, veld voor veld; opnieuw openen geeft hetzelfde en kopieert niet nog eens', async () => {
+controle('openen: alle gegevens, veld voor veld; opnieuw openen geeft hetzelfde', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(), uit = [await a.bron.open(), zicht(a)], v = a.K.Overzet.vergelijk(a.oud(), a.bron.modellen(), { hernoemd: [] }).verschil.filter((d) => d.soort !== 'archief' && d.veld !== 'extra');
-  uit.push('verschil ' + JSON.stringify(v), 'niet ' + a.niet.length); a.bron.sluit(); const b = p.venster(); uit.push(await b.bron.open(), zicht(b) === zicht(a) ? 'gelijk' : zicht(b), 'gelezen ' + p.vers);
-  return gelijk(uit.join('\n'), '\n' + ALLES + '\nverschil []\nniet 0\n\ngelijk\ngelezen 1');
+  uit.push('verschil ' + JSON.stringify(v), 'niet ' + a.niet.length); a.bron.sluit(); const b = p.venster(); uit.push(await b.bron.open(), zicht(b) === zicht(a) ? 'gelijk' : zicht(b));
+  return gelijk(uit.join('\n'), '\n' + ALLES + '\nverschil []\nniet 0\n\ngelijk');
 });
 controle('wijzigen: meteen te zien, alleen die map anders, en na opnieuw openen staat het er nog', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); const voor = a.bron.modellen(), uit = [], doe = (hs) => { uit.push(Array.from(a.bron.handelen(hs)).sort().join('+') || '-'); };
@@ -74,23 +82,10 @@ controle('afvinken van een herhalende met het kenmerk van het scherm: ongedaan m
   a.bron.handelen(af('kid02')); a.bron.handelen([zet('map01', 'kid02', 'naam', 'vuilnis', 'glasbak')]); uit.push(toon()); a.bron.handelen([{ actie: 'weg', soort: 'item', b: 'map01', id: 'kid02' }]); uit.push(toon(), 'niet ' + a.niet.join());
   return gelijk(uit.join('\n'), 'wek01 vuilnis* 2027-01-05, wek01.2026-12-29 vuilnis* 2026-12-29\nwek01 vuilnis 2026-12-29\nwek01 vuilnis* 2027-01-05, wek01.2026-12-29 glasbak* 2026-12-29\nwek01 vuilnis* 2027-01-05\nniet ');
 });
-controle('beginnen dat afbreekt: nooit een halve kopie; de volgende keer alles', async () => {
-  const uit = [];
-  for (const bij of [1, 2, 3]) {
-    const p = apparaat(GEGEVENS()), a = p.venster(); p.stuk = bij; a.bron.open(); await rust(); await rust(); p.stuk = false; const ruw = await a.K.schilMaak('proef').schilLees(), n = ((ruw && ruw.wachtrij) || []).length; a.bron.sluit(); const b = p.venster(), reden = await b.bron.open(); uit.push(bij + ': stond er ' + (n === 0 || n > 5 ? 'niets of alles' : n) + ', daarna ' + (reden || (zicht(b) === ALLES ? 'alles' : zicht(b))));
-  }
-  return gelijk(uit.join('\n'), '1: stond er niets of alles, daarna alles\n2: stond er niets of alles, daarna alles\n3: stond er niets of alles, daarna alles');
-});
-controle('beginnen kan niet: zonder gewone gegevens staat er niets en lukt het later wel; komt een ander venster ertussen, dan verder met wat dat neerzette; blijft dat gebeuren, dan houdt hij op', async () => {
-  const p = apparaat(null), a = p.venster(), uit = [await a.bron.open(), a.bron.staat().klaar, 'vensters open ' + p.kanalen.size + ' gelezen ' + p.vers]; let fout = ''; try { a.bron.handelen([nieuw('', 'x0001', 'x')]); } catch (e) { fout = e.message; } uit.push(fout); p.gegevens = GEGEVENS(); uit.push(await a.bron.open() || zicht(a) === ALLES); a.bron.sluit();
-  const q = apparaat(GEGEVENS()), b = q.venster(), c = q.venster(); let eerst = true; q.bijVers = async () => { if (!eerst) return; eerst = false; await c.bron.open(); }; uit.push('ertussen: ' + (await b.bron.open() || zicht(b) === ALLES), zicht(c) === ALLES, 'gelezen ' + q.vers);
-  const r = apparaat(GEGEVENS()), e = r.venster(); r.bijVers = async () => { const x = r.venster({}); const v = x.K.schilMaak('proef').schilVenster({ profiel: 'bbbbbbb1' }); await v.naarVoren(); v.sluit(); }; uit.push('telkens: ' + await e.bron.open(), 'gelezen ' + r.vers);
-  return gelijk(uit.join('\n'), 'begin\nfalse\nvensters open 0 gelezen 1\nbron: nog niet open\ntrue\nertussen: true\ntrue\ngelezen 2\ntelkens: ander\ngelezen 4');
-});
 controle('een toestel dat niet te lezen is: niet beginnen en niets overschrijven', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); await a.bron.bewaard(); a.bron.sluit();
   const ruw = () => new Promise((r) => { const q = p.fabriek.open('proef'); q.onsuccess = () => { const t = q.result.transaction('staat', 'readwrite'), s = t.objectStore('staat'); s.put('kapot', 'profiel'); t.oncomplete = () => { q.result.close(); r(); }; }; }); await ruw();
-  const b = p.venster(), reden = await b.bron.open(), n = (await b.K.schilMaak('proef').schilLees()).wachtrij.length; return gelijk([reden, n > 5, p.vers].join(), 'staat,true,1');
+  const b = p.venster(), reden = await b.bron.open(), n = (await b.K.schilMaak('proef').schilLees()).wachtrij.length; return gelijk([reden, n > 5].join(), 'staat,true');
 });
 controle('het schrijven mislukt even: het scherm klopt meteen, er komt een melding, en later staat alles er alsnog, in volgorde', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); await a.bron.bewaard(); p.stuk = true; a.bron.handelen([zet('', 'los01', 'naam', 'los', 'een')]); a.bron.handelen([zet('', 'los01', 'naam', 'een', 'twee')]); await rust();
