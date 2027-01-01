@@ -4577,3 +4577,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De opmaaktest van de afgekapte lijstnaam gebruikte een lijst die er al was, en slaagde alleen bij een lange datum; hij heeft nu een eigen lijst.
 - Van Lijsten naar het Archief en terug gaat de zoekterm mee (DOM 5zHA).
 - Archief: bij zoeken wisselt de tweede tik op het doosje de indeling niet meer (er was niets van te zien) (DOM 5zHA).
+- Notitie: `[` en een spatie aan het begin van een regel wordt een open hokje; backspace zet terug (DOM 5zFF, test-opmaak met echte toetsen).

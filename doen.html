@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IEfYa8QSFa3GRh+UWcma8P0CAvEoeEpKXdpFheAtLa8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-FaqyKIkzdOuKiKXN1S0Ig3fCA58m3oeFPE3PMNQQjb8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1245,6 +1245,7 @@ document.documentElement.classList.add('klaar');
    - Vertalen: de handelingen van de schermen in de vorm van de nieuwe sync (in de kern).
    - Meelopen, het rekenwerk: vergelijken en gelijktrekken (in de kern; alleen voor de oude app).
    - Gelijke namen: open items met dezelfde naam, met een teken in de regel.
+   - Vinkje starten: [ en een spatie aan het begin van een regel in de notitie wordt een open hokje.
    - Zoeken: zoeken in beeld, in alle mappen, geel markeren en het zoekmenu.
    - Zoekresultaat: de koppen bij zoeken, op Lijsten en in het Archief gelijk (in de module Tabblad Lijsten).
    - Vanzelf bewaren: het bewerkscherm in de nieuwe app bewaart zelf, met Ongedaan maken (in de module Bewerkscherm).
@@ -15805,6 +15806,7 @@ function notitieKnoppen(vak, na) {
     if (w.length > 3) vak.setSelectionRange(w[3], w[3]);
     cursorInBeeld(vak);
   });
+  vinkSnel(vak);
   const { lees, leesBij } = notitieLeesstand(vak);
   const { potBij } = notitieBewerken(vak, lees);
   setTimeout(() => { leesBij(); potBij(); }, 0); // de waarde wordt na het opbouwen ingevuld
@@ -15819,6 +15821,32 @@ function notitieKnoppen(vak, na) {
   bijFormaatBij(rij, stand); // telefoon gedraaid
   stand();
 }
+/* == blok Vinkje starten ==
+   Doet: in een notitieveld aan het begin van een regel [ en een spatie typen geeft meteen een open hokje ("[ ] "), ook na inspringen.
+   Eén keer backspace direct daarna zet terug wat je typte ("[ "). Midden in een regel gebeurt er niets.
+   Geeft: vinkSnel (uit notitieKnoppen).
+   Toestand: per vak, in de functie zelf: de plek achter het hokje dat net is aangevuld (terug), of -1.
+   Tests: DOM 5zFF (bewerken). */
+function vinkSnel(vak) {
+  let terug = -1;
+  /* Na het typen (input): zo werkt het ook met een schermtoetsenbord, dat de spatie niet altijd vooraf meldt. */
+  vak.addEventListener('input', (e) => {
+    const pos = vak.selectionStart, eigen = terug === pos;
+    if (!eigen) terug = -1;
+    if (eigen || !/^insert(Text|CompositionText)$/.test(e.inputType || '') || !(e.data || '').endsWith(' ') || pos !== vak.selectionEnd) return;
+    if (!/^ *\[ $/.test(vak.value.slice(vak.value.lastIndexOf('\n', pos - 1) + 1, pos))) return;
+    terug = pos + 2; // vóór het invoegen: dat meldt zichzelf ook (input)
+    vakVervang(vak, pos, pos, '] ');
+  });
+  vak.addEventListener('beforeinput', (e) => {
+    if (e.inputType !== 'deleteContentBackward' || !e.cancelable || terug < 0) return;
+    const pos = vak.selectionStart;
+    if (pos !== terug || pos !== vak.selectionEnd || vak.value.slice(pos - 4, pos) !== '[ ] ') { terug = -1; return; }
+    e.preventDefault(); terug = -1;
+    vakVervang(vak, pos - 2, pos, '');
+  });
+}
+/* == einde Vinkje starten == */
 /* De leesstand van een notitieveld (uit notitieKnoppen). */
 function notitieLeesstand(vak) {
   /* Leesstand (altijd): staat de focus niet in de notitie en is

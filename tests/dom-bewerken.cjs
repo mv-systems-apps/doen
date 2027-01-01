@@ -1163,6 +1163,17 @@ module.exports = async () => {
     controle('Vinklijst: de regel met de cursor krijgt een open hokje', nt.value === '[ ] melk', JSON.stringify(nt.value));
     knop().click(); await stil(30);
     controle('nog eens: weer gewone tekst', nt.value === 'melk', JSON.stringify(nt.value));
+    /* [ en een spatie aan het begin van een regel: meteen een open hokje. */
+    { const typ = (voor, data, soort) => { nt.value = voor; nt.setSelectionRange(voor.length, voor.length); nt.dispatchEvent(new w.InputEvent('input', { inputType: soort || 'insertText', data, bubbles: true })); return nt.value + '|' + nt.selectionStart; };
+      const wis = () => { const e = new w.InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true }); nt.dispatchEvent(e); return e.defaultPrevented + '|' + nt.value + '|' + nt.selectionStart; };
+      controle('[ en een spatie aan het begin: een open hokje, de cursor erachter', typ('[ ', ' ') === '[ ] |4', JSON.stringify(nt.value));
+      controle('één keer backspace: terug naar wat je typte', wis() === 'true|[ |2', JSON.stringify(nt.value)); controle('nog een keer backspace is een gewone', wis().startsWith('false|'));
+      controle('na inspringen en op een volgende regel ook', typ('melk\n  [ ', ' ') === 'melk\n  [ ] |11', JSON.stringify(nt.value));
+      controle('midden in een regel niet', typ('zie [ ', ' ') === 'zie [ |6' && typ('[ ] a [ ', ' ') === '[ ] a [ |8', JSON.stringify(nt.value));
+      controle('alleen bij een getypte spatie (niet bij plakken of een ander teken)', typ('[ ', null, 'insertFromPaste') === '[ |2' && typ('[a', 'a') === '[a|2');
+      controle('ook als het schermtoetsenbord de spatie in een woord meelevert', typ('[ ', ' ', 'insertCompositionText') === '[ ] |4');
+      typ('[ ', ' '); nt.value = '[ ] x'; nt.setSelectionRange(5, 5); nt.dispatchEvent(new w.InputEvent('input', { inputType: 'insertText', data: 'x', bubbles: true })); nt.setSelectionRange(4, 4); controle('na verder typen is backspace weer gewoon', wis().startsWith('false|'));
+      nt.value = 'melk'; nt.setSelectionRange(4, 4); nt.dispatchEvent(new w.Event('input')); nt.setSelectionRange(2, 2); knop().click(); await stil(30); knop().click(); await stil(30); }
     nt.value = '- melk'; nt.setSelectionRange(6, 6); nt.dispatchEvent(new w.Event('input')); knop().click(); await stil(30);
     controle('een opsommingsregel wordt een vinkregel (het streepje vervangen)', nt.value === '[ ] melk', JSON.stringify(nt.value));
     w.eval('actieDicht()'); await stil(40); { const k = d.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(40); }

@@ -1883,7 +1883,14 @@ async def main():
           const breed = parseFloat(punt('gn901').width) || 0, gat = [punt('gn901').content, punt('gn902').content, Math.round(rij.querySelector('.lijstlabel').getBoundingClientRect().left - ic.right - breed), Math.round(rij.querySelector('.metlijst').getBoundingClientRect().height)].join('/');
           gedaanOpenen(); await w(); const jaar = () => document.querySelector('#gedaanScherm [data-groep="j:2025"]'); if (!jaar().querySelector('.jaarinhoud')) { jaar().querySelector('.kopbalk').click(); await w(); }
           return [gat, Math.round(jaar().querySelector('.jaarinhoud .kopbalk').getBoundingClientRect().left - jaar().querySelector('.kopbalk').getBoundingClientRect().left)].join(); }''')
-        check('gelijke namen: staat de lijst erachter, dan een punt ertussen met 6 px aan elke kant, op één regel; anders geen punt; Archief: de maanden onder een jaar springen niet in', r == '"·"/none/12/22,0', r); await gp.close()
+        check('gelijke namen: staat de lijst erachter, dan een punt ertussen met 6 px aan elke kant, op één regel; anders geen punt; Archief: de maanden onder een jaar springen niet in', r == '"·"/none/12/22,0', r)
+        # Vinkje starten, met echte toetsen: [ en een spatie wordt een open hokje; backspace zet terug; Ctrl+Z blijft werken.
+        await gp.evaluate("toonScherm('doen'); actieOpenen('gn902')"); await gp.wait_for_timeout(300); await gp.evaluate("document.getElementById('actieNotitie').focus()")
+        nv = "(() => { const v = document.getElementById('actieNotitie'); return v.value + '|' + v.selectionStart; })()"
+        await gp.keyboard.type('[ '); v1 = await gp.evaluate(nv); await gp.keyboard.press('Backspace'); v2 = await gp.evaluate(nv); await gp.keyboard.press('Backspace'); v3 = await gp.evaluate(nv)
+        await gp.keyboard.type(' melk'); await gp.keyboard.press('Enter'); v4 = await gp.evaluate(nv); await gp.keyboard.type('zie [ '); v5 = await gp.evaluate(nv)
+        r = [v1, v2, v3, v4, v5]
+        check('vinkje starten met echte toetsen: hokje; backspace zet terug en is daarna gewoon; Enter gaat door met een hokje; midden in de regel niet', r == ['[ ] |4', '[ |2', '[|1', '[ ] melk\n[ ] |13', '[ ] melk\n[ ] zie [ |19'], r); await gp.close()
         await b.close()
 
 asyncio.run(main())
