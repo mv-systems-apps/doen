@@ -58,6 +58,11 @@ async function stil(min = 20, max = 2000) {
 /* Wachten tot elk geopend venster rustig is (geen geplande of lopende ronde), met een
    maximum: sneller dan een vaste tijd, en even betrouwbaar. */
 const vensters = [];
+/* Wat een scherm naar de sync stuurde dat de sync niet kent (een veld of handeling buiten het schema): verzameld over alle vensters
+   van de reeks (testhaak onbekend). Een deel dat het expres doet, maakt de lijst van zijn venster zelf leeg. */
+const alleVensters = [], onbekend = [];
+function onbekendVan(w) { try { const rij = w.__doen.onbekend; onbekend.push(...rij); rij.length = 0; } catch (e) { void e; } }
+function onbekendGezien() { for (const w of alleVensters.splice(0)) onbekendVan(w); return onbekend.splice(0); }
 /* Een fout in een klik- of timerafhandeling van de app (buiten de test om) telt als fout, niet als stil einde (review 30 nov). */
 for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e) => { console.log('FOUT  onverwachte fout in de app — ' + (e && e.message || e)); process.exit(1); });
 /* Alleen een deel draaien: DEEL=doen node doen-dom.cjs (of DEEL=5z3,backup). Een deel
@@ -349,8 +354,8 @@ async function startEcht(od, vooraf, gedeeld, adres) {
   const w = dom.window;
   /* Of er een ronde gepland staat of loopt (rust()): de app houdt dat zelf bij (testhaak rondeGepland, rondeLoopt). */
   /* Een gesloten venster telt niet meer mee voor stil(). */
-  { const sluit = w.close.bind(w); w.close = () => { w.__kortOpen = () => 0; sluit(); }; }
-  vensters.push(w);
+  { const sluit = w.close.bind(w); w.close = () => { w.__kortOpen = () => 0; onbekendVan(w); sluit(); }; }
+  vensters.push(w); alleVensters.push(w);
   await slaap(600);
   return w;
 }
@@ -470,5 +475,5 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return { wat, ok: false, heeft, n }; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
   return { wat, ok, heeft, n, id, terug };
 }
-module.exports = { bewerkKies, opslaanId, isNieuw: () => nieuweApp, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { onbekendGezien, controle, bewerkKies, opslaanId, isNieuw: () => nieuweApp, willekeurigeTik, metProef, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
   telling: () => ({ goed, fout }) };

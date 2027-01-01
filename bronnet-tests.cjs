@@ -162,6 +162,12 @@ controle('twee vensters: valt een overname net in het wegschrijven van een ophaa
 controle('een tweede venster dat de verbinding niet had: na meelezen zegt het hetzelfde als de baas', async () => {
   const W = wereld(), x = toestel(W, 't'), a = venster(W, x); let stuk = true; W.d.regels = [() => (stuk ? 'gooi' : null)]; await a.bron.open(); await vooruit(W, 1000); const toen = a.bron.sync().reden, b = venster(W, toestel(W, 't', null, { fabriek: x.fabriek, schijf: x.schijf })); await b.bron.open(); await vooruit(W, 1000); stuk = false; b.bron.nu(); await vooruit(W, 2 * MIN); return gelijk([toen, a.bron.staat().baas, staat(a), staat(b)].join(' / '), 'netwerk / false / compleet wacht 0 / compleet wacht 0');
 });
+controle('naar de achtergrond terwijl het bewerkscherm open is (rustig aan): wat stil klaarstond wordt toch verstuurd, ook als het scherm rustig niet eerst uitzet (de sync hangt niet aan de volgorde waarin schermen opruimen)', async () => {
+  const W = wereld(), [t, l] = await twee(W); await vooruit(W, 4 * MIN); W.d.verzoeken.length = 0;
+  t.bron.rustig(true); t.bron.handelen([zet('map01', 'itm01', 'naam', 'melk', 'getypt')]); await t.bron.bewaard();
+  t.zichtbaar = false; t.bron.verborgen(); await vooruit(W, 30 * MIN);
+  return gelijk((W.d.verzoeken.filter((p) => p.startsWith('PUT')).length > 0) + ' ' + zicht(l).includes('getypt'), 'true true');
+});
 controle('wegklikken vlak na een wijziging: die gaat meteen weg; niet in beeld komt er verder niets; terug in beeld haalt meteen op', async () => {
   const W = wereld(), [t, l] = await twee(W), uit = []; await vooruit(W, MIN); t.bron.handelen([zet('', 'los01', 'naam', 'los', 'snel')]); t.zichtbaar = false; t.bron.verborgen(); await vooruit(W, 500); uit.push(staat(t)); W.d.verzoeken.length = 0; l.zichtbaar = false; l.bron.verborgen(); await vooruit(W, UUR); uit.push('verzoeken ' + W.d.verzoeken.length); l.zichtbaar = true; await l.bron.naarVoren(); await vooruit(W, 3000); uit.push(/snel/.test(zicht(l)));
   return gelijk(uit.join('\n'), 'compleet wacht 0\nverzoeken 0\ntrue');

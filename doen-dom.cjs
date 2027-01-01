@@ -46,7 +46,7 @@ if (GEVRAAGD.length === 1 && GEVRAAGD[0] === 'alles') {
 } else {
 const onbekend = GEVRAAGD.filter((o) => !ONDERWERPEN.includes(o));
 if (onbekend.length) { console.log('FOUT: onbekend onderwerp ' + onbekend.join(',') + ' (kies uit ' + ONDERWERPEN.join(', ') + ' of alles)'); process.exit(1); }
-const { APP, DELEN, telling } = require('./tests/hulp-dom.cjs');
+const { APP, DELEN, telling, onbekendGezien, controle } = require('./tests/hulp-dom.cjs');
 
 /* Komt een belofte nooit terug, dan loopt node leeg zonder uitslag: dat is een fout, geen stil goed. */
 let afgemaakt = false;
@@ -55,6 +55,8 @@ process.on('exit', () => { if (!afgemaakt) { console.log('FOUT  de reeks is niet
   const regels = []; let vg = 0, vf = 0;
   for (const o of (GEVRAAGD.length ? GEVRAAGD : ONDERWERPEN)) {
     await require('./tests/dom-' + o + '.cjs')();
+    /* Geen scherm mag iets naar de sync sturen wat de sync niet kent (het zou stil niet bewaard worden). */
+    { const rij = onbekendGezien(); controle('geen scherm stuurde de sync iets wat hij niet kent (' + o + ')', !rij.length, [...new Set(rij)].join(', ')); }
     const { goed, fout } = telling();
     regels.push([o, goed - vg, fout - vf]); vg = goed; vf = fout;
   }

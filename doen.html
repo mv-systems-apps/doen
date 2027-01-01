@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-a6kol+xiLb1N5TCj1MkI1hGy6N2c2kjU8GiN/1Pa9UU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-5jiPxaPLcD/mB6fWkkgO1I/AS6yK0IHh53FpZNYEL9w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-00C</div>
   </section>
 </main>
 
@@ -9347,7 +9347,7 @@ function bronMaak(omgeving) {
   const records = () => { const b = beeld(); return Array.from(SK.momentopname(b.stand, b.laag).values()); };
   return Object.freeze({ open: () => open(), handelen, rustig, herstel, records, elders: (map, eerste) => q.net.elders(map, eerste), modellen: () => q.modellen,
     weggegooid: () => q.lezer.weggegooid(), weggegooidItem: (id) => { const b = beeld(); return q.lezer.weggegooidItem(id, b.stand, b.laag); }, sluit: () => { stop(''); }, bewaard: () => q.venster.bewaard(), naarVoren,
-    sync: () => { const u = q.net ? q.net.staat() : null; return u && !q.klaar && q.wacht.length ? Object.freeze(Object.assign({}, u, { wacht: u.wacht + q.wacht.length })) : u; }, verborgen: () => { if (q.net) q.net.verborgen(); },
+    sync: () => { const u = q.net ? q.net.staat() : null; return u && !q.klaar && q.wacht.length ? Object.freeze(Object.assign({}, u, { wacht: u.wacht + q.wacht.length })) : u; }, verborgen: () => { if (q.stil) sein(); if (q.net) q.net.verborgen(); }, // wat tijdens bewerken stil klaarstond gaat nu mee, wie rustig ook uitzet
     verbonden: () => { if (q.net) q.net.verbonden(); }, nu: () => { if (q.net) q.net.nu(); },
     aangemeld: () => { if (q.net) q.net.aangemeld(); },
     staat: () => Object.freeze({ klaar: q.klaar, baas: baas(), wacht: q.wacht.length, gestoord: !!q.venster && q.venster.staat().gestoord }) });
@@ -10972,10 +10972,14 @@ async function proefOpzij(f) {
   q.onsuccess = () => { const rij = f(q.result || []); if (rij.length) st.put(rij, 'proefWacht'); else st.delete('proefWacht'); };
   return new Promise((ja, nee) => { tx.oncomplete = () => ja(); tx.onerror = tx.onabort = () => nee(tx.error); });
 }
+/* Wat een scherm stuurde dat de sync niet kent (een veld of handeling die niet in het schema staat): dat is altijd een fout van de
+   app. Het staat in het logboek; de tests kijken hier na elke reeks of het leeg is (testhaak onbekend). */
+const proefOnbekend = [];
 const PROEF_REDEN = { staat: 'De gegevens op dit apparaat zijn niet te lezen.', opslag: 'De opslag van de app ging niet open.' };
 /* Wat niet of anders overkwam staat in het logboek. Ging een hele handeling verloren (hs), dan ook een melding, met wat er getypt was. */
 function proefNiet(rij, hs) {
   logboek(rij.map((x) => 'Sync: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
+  for (const x of rij) if (x.reden === 'onbekend' && proefOnbekend.length < 50) proefOnbekend.push([x.soort, x.veld].filter(Boolean).join(' '));
   const lang = rij.map((x) => x.tekst).filter(Boolean).join('\n');
   if (lang) teLangMelden(lang);
   /* Een wijziging van een ander apparaat die deze versie niet kent: overgeslagen. Bijwerken en dan Herstel haalt hem alsnog op. */
@@ -10987,17 +10991,22 @@ function proefNiet(rij, hs) {
 /* Alles wat de sync aan de schermen laat weten gaat hierdoor: gaat er daar iets stuk, dan merkt de sync er niets van en staat het in het
    logboek. */
 const proefScherm = (f) => (...a) => { try { f(...a); } catch (e) { foutLoggen((e && e.message) || e); } };
-async function proefOpenen() {
-  document.documentElement.classList.add('proef');
-  for (const id of ['archiefBewaren', 'gedaanBewaren', 'appToken']) $(id).closest('.rij').hidden = true;
-  $('meelopen').closest('.rij').hidden = true; $('proefWissel').hidden = true;
-  $('naarPrullenbak').hidden = false; $('actieOpslaan').hidden = true;
+/* De vaste schermdelen voor de nieuwe app: wat alleen bij de oude hoort verborgen, en Gedaan heet Archief. Een onderdeel dat er
+   niet (meer) is wordt overgeslagen: een schermwijziging mag dit niet laten struikelen. */
+function proefSchermKlaar() {
+  const zet = (id, verborgen, rij) => { const e = $(id), d = e && (rij ? e.closest('.rij') : e); if (d) d.hidden = verborgen; };
+  for (const id of ['archiefBewaren', 'gedaanBewaren', 'appToken', 'meelopen']) zet(id, true, true);
+  zet('proefWissel', true); zet('naarPrullenbak', false); zet('actieOpslaan', true);
   /* Gedaan heet hier Archief; de vaste teksten van de pagina. */
   for (const e of document.querySelectorAll('[data-archief]')) {
     if (e.hasAttribute('aria-label')) e.setAttribute('aria-label', e.getAttribute('aria-label').replace('Gedaan', GEDAAN.titel));
     else e.textContent = e.textContent.replace('Gedaan', GEDAAN.titel);
   }
-  proefVoorTekenen();
+}
+async function proefOpenen() {
+  document.documentElement.classList.add('proef');
+  /* Wat hierna de schermen klaarzet mag het openen van de gegevens nooit tegenhouden: een fout daarin staat in het logboek. */
+  try { proefSchermKlaar(); proefVoorTekenen(); } catch (e) { logboek(['Scherm klaarzetten: ' + bronFout(e).reden]); }
   for (const naam of PROEF_OUD) indexedDB.deleteDatabase(naam);
   await proefVers();
   await proefKeuzes();
@@ -11370,7 +11379,10 @@ async function proefMap() {
   return { map: PROEF_NAAM + nr };
 }
 /* Staat er getypte tekst open: in het bewerkscherm, in het vak om toe te voegen of waar de cursor staat. */
-const proefTypt = () => !!((bewerkStand.id && bewerkGewijzigd()) || $('doenTekst').value.trim() || (tekstFocus() && document.activeElement.value));
+/* Ook een open venster met invoervelden (een map, een lijst of een gedaan item bewerken) telt, met of zonder focus: zo hoeft een
+   nieuw invoervenster hier niet apart genoemd te worden. */
+const proefInvoerOpen = () => { const k = $('keuze'); return !!k && !!k.querySelector('textarea, input[type="text"], input:not([type])'); };
+const proefTypt = () => !!((bewerkStand.id && bewerkGewijzigd()) || $('doenTekst').value.trim() || (tekstFocus() && document.activeElement.value) || proefInvoerOpen());
 /* Is er op een ander apparaat een backup teruggezet, dan daarin mee; is dit de nieuwste, dan de mappen weg die er al waren toen dit nummer
    begon (oud): nooit een andere, want na een leeggehaalde OneDrive kan een lager nummer juist de verse zijn. Eén klein verzoek, hooguit
    eens per `na`. Niet terwijl er getypte tekst openstaat: dan de volgende keer. */
@@ -11445,19 +11457,23 @@ function proefTekenen() {
 function proefSync() {
   if (!proefBron) return;
   const s = proefBron.sync();
-  if (s && s.stil) proefNet.herstelt = false;
-  if (s && !s.compleet && proefNet.compleet) { proefLeest(); tekenAlles(); }
-  if (s && s.compleet && !proefNet.compleet) {
-    proefNet.compleet = true;
-    proefMapNaam();
-    proefNet.herstelt = false;
-    proefModel();
-    if (!gekozen && proefNet.map && modellen.has(proefNet.map)) gekozen = proefNet.map;
-    proefNet.map = '';
-    mapGewisseld();
+  /* Nagaan of er een backup is teruggezet en de dagbackup gaan altijd door, ook als het tekenen van een scherm hieronder struikelt. */
+  try {
+    if (s && s.stil) proefNet.herstelt = false;
+    if (s && !s.compleet && proefNet.compleet) { proefLeest(); tekenAlles(); }
+    if (s && s.compleet && !proefNet.compleet) {
+      proefNet.compleet = true;
+      proefMapNaam();
+      proefNet.herstelt = false;
+      proefModel();
+      if (!gekozen && proefNet.map && modellen.has(proefNet.map)) gekozen = proefNet.map;
+      proefNet.map = '';
+      mapGewisseld();
+    }
+  } finally {
+    proefNagaan(PROEF_NAGAAN_MS);
+    proefDagBackup();
   }
-  proefNagaan(PROEF_NAGAAN_MS);
-  proefDagBackup();
   proefTekenen();
 }
 /* Bij het openen of tijdens herstellen, als nog niet alles er is: de gekozen map bestaat hier dan misschien nog niet, en komt terug zodra
@@ -22288,7 +22304,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   get mapSchermStand() { return mapSchermStand; }, get sync() { return sync; }, get wachtrij() { return wachtrij; },
   get model() { return centraalModel; }, get acties() { return acties; }, get notities() { return notities; },
   get kopieen() { return kopieen; }, get modellen() { return modellen; }, get lijstKeus() { return lijstKeus; },
-  get platLijst() { return platLijst; },
+  get platLijst() { return platLijst; }, get onbekend() { return proefOnbekend; },
   get lokaal() { return lokaal; }, get KEUZES() { return KEUZES; },
   /* functies: ook als getter, zodat een test die een functie vervangt (planSync, tekenLijsten) dezelfde ziet als de app */
   get handelen() { return handelen; }, get metDoel() { return metDoel; }, get actieOpenen() { return actieOpenen; },

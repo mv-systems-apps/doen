@@ -2073,6 +2073,7 @@ MUTATIES = [
     ('synctoestel: opgehaald: na een bestand dat niet kan gaat het volgende toch', '      if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); break; }', '      if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); nr++; continue; }'),
     ('synctoestel: opgehaald: een bestand dat niet kan wordt niet gemeld', '      if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); break; }', '      if (reden) { break; }'),
     ('synctoestel: opgehaald: een bestand dat niet kan wordt toch geteld', '      if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); break; }', '      if (reden) { gemeld.push({ profiel, nr: nr + 1, reden }); nr++; break; }'),
+    ('bron: naar de achtergrond gaat wat stil klaarstond niet mee', "verborgen: () => { if (q.stil) sein(); if (q.net) q.net.verborgen(); },", "verborgen: () => { if (q.net) q.net.verborgen(); },"),
     ('synctoestel: opgehaald: wat vervalt wordt niet geteld', "      vervallen += l.vervallen.length;", "      vervallen += 0;"),
     ('synctoestel: opgehaald: de handelingen worden niet toegepast', '      for (const h of l.hs) hs.push(h);\n      nr++;', '      nr++;'),
     ('synctoestel: opgehaald: een toegepast bestand wordt niet geteld', '      for (const h of l.hs) hs.push(h);\n      nr++;', '      for (const h of l.hs) hs.push(h);\n      nr += 0; hoogste--;'),

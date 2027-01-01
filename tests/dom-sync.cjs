@@ -2181,6 +2181,29 @@ module.exports = async () => {
     { const m = d.getElementById('m-nieuwer'); controle('iets van een ander apparaat is hier niet te lezen: een melding met de knop Werk de app bij, en een regel in het logboek', !!m && /ander apparaat is hier niet te lezen/.test(m.textContent) && [...m.querySelectorAll('button')].some((b) => b.textContent === 'Werk de app bij') && /vervallen/.test(JSON.stringify(await P.__doen.kvGet('logboek'))), m && m.textContent); }
     P.close(); vensters.length = 0;
   }
+  /* 5zHG. De sync beschermd tegen schermwijzigingen: starten met een ontbrekend schermdeel, een open invoervenster telt als typen,
+     een fout in een scherm houdt nagaan en de dagbackup niet tegen, en wat de sync niet kent wordt onthouden voor de tests. */
+  if (deel('5zHG de sync beschermd tegen schermwijzigingen')) {
+    const od = onedrive(null); metProef(od, 'proefnr'); const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const idb = new (require('fake-indexeddb').IDBFactory)(); (await start(od, null, idb)).close(); const P = await start(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html?proef'); await tot(() => P.eval('proefNet.compleet')); const d = P.document;
+    const huis = 'mh001', stap = (b, hs) => P.__doen.handelen(P.__doen.metDoel(hs, b));
+    stap('', [{ actie: 'nieuw', soort: 'map', id: huis, velden: { naam: 'Huis' } }]); stap(huis, [{ actie: 'nieuw', soort: 'item', id: 'bs001', velden: { naam: 'Gras' } }]); P.__doen.kiesMap(huis); await stil(60);
+    /* Een schermdeel dat er niet meer is: de rest wordt gewoon klaargezet. */
+    d.getElementById('meelopen').closest('.rij').remove(); d.getElementById('appToken').remove(); d.getElementById('naarPrullenbak').hidden = true; d.getElementById('actieOpslaan').hidden = false;
+    { let fout = ''; try { P.eval('proefSchermKlaar()'); } catch (e) { fout = e.message; } controle('een schermdeel ontbreekt: klaarzetten struikelt niet en doet de rest', !fout && !d.getElementById('naarPrullenbak').hidden && d.getElementById('actieOpslaan').hidden, fout); }
+    /* Een open invoervenster telt als typen, ook zonder focus: dan stapt het apparaat niet midden in het werk over. */
+    P.__doen.toonScherm('mappen'); await stil(40); controle('niets open: er wordt niet getypt', !P.eval('proefTypt()'));
+    P.eval("mapBewerken('" + huis + "')"); await stil(60); if (d.activeElement && d.activeElement.blur) d.activeElement.blur();
+    controle('een venster met invoervelden open, zonder focus: telt als typen', P.eval('proefTypt()') === true); P.eval('sluitKeuze()'); await stil(40); controle('venster dicht: weer niet', !P.eval('proefTypt()'));
+    /* Een fout in het tekenen: nagaan en de dagbackup gaan toch door. */
+    P.eval("window.__t = { n: 0, b: 0 }; window.__oud = [proefNagaan, proefDagBackup, proefModel]; proefNagaan = () => { __t.n++; }; proefDagBackup = () => { __t.b++; }; proefModel = () => { throw new Error('scherm stuk'); }; proefNet.compleet = false;");
+    { let gooit = false; try { P.eval('proefSync()'); } catch (e) { gooit = true; } controle('het tekenen struikelt: nagaan en de dagbackup zijn toch aangeroepen', gooit && P.__t.n === 1 && P.__t.b === 1, JSON.stringify(P.__t)); }
+    P.eval('[proefNagaan, proefDagBackup, proefModel] = __oud; proefNet.compleet = false; proefSync()'); await stil(40);
+    /* Een veld dat de sync niet kent: onthouden, zodat de testreeks het ziet (en hier weer leeg, want dit is expres). */
+    stap(huis, [{ actie: 'zet', soort: 'item', id: 'bs001', veld: 'bestaatniet', oud: '', nieuw: 'x' }]); await stil(40);
+    controle('een veld dat de sync niet kent: onthouden voor de tests en in het logboek', P.__doen.onbekend.join() === 'item bestaatniet' && /bestaatniet onbekend/.test(JSON.stringify(await P.__doen.kvGet('logboek'))), P.__doen.onbekend.join()); P.__doen.onbekend.length = 0;
+    P.close(); vensters.length = 0;
+  }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);
     const compleet = (w) => tot(() => w.eval('proefNet.compleet')), namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join(), meld = (w) => $(w, 'meldingen').textContent, naar = (w) => w.eval("window.__naar = ''; proefNaar = (a) => { window.__naar = a; }"), voeg = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), net = (w, aan) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => aan });

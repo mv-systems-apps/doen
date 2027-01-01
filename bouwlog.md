@@ -4629,3 +4629,12 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18oz — de dagbackup op OneDrive wacht op een verse ophaalronde (1 jan, versie 1354C15-00B)
 - Vermoeden uit de diepe review: stond de app een nacht open zonder net, dan maakte hij bij terugkomst van het net meteen de backup van de dag, voor hij had opgehaald wat een ander apparaat intussen deed. Er komt één backup per dag, dus die dag miste de backup dat werk.
 - Nu alleen als de laatste ophaalronde hooguit tien minuten oud is; na de ronde komt de backup vanzelf (proefSync roept hem aan). DOM 5zH4.
+
+## 18p0 — de sync beschermd tegen schermwijzigingen (1 jan, versie 1354C15-00C)
+- Uit de diepe review: vijf plekken waar een schermwijziging de sync kon breken. Er komen veel schermwijzigingen aan, dus elk krijgt een slot met een test.
+- Naar de achtergrond terwijl het bewerkscherm open is: de bron seint nu zelf wat stil klaarstond. Eerst hing dat aan de volgorde van twee luisteraars (bronnet-test).
+- Een veld of handeling die de sync niet kent: onthouden in een lijst (testhaak onbekend); elke DOM-reeks eindigt met de controle dat die leeg is.
+- Starten: de vaste schermdelen klaarzetten staat in proefSchermKlaar, slaat over wat ontbreekt, en een fout daar houdt het openen van de gegevens niet tegen (dat laatste is niet getest: het openen is in de testopzet niet los te herhalen).
+- Typen: ook een open venster met invoervelden telt (een map, lijst of gedaan item bewerken), zodat het apparaat dan niet overstapt na een teruggezette backup.
+- Een fout in het tekenen laat nagaan en de dagbackup niet meer wegvallen.
+- DOM 5zHG. Het overzicht staat in ARCHITECTUUR.md onder De schermen en de sync.
