@@ -997,6 +997,8 @@ M = [
     ('terugzetten: zonder kopie toch overstappen, en niets bewaard', "  return ['proefVoor', await proefVoorErbij(t)];", "  return ['proefVoor', []];", '5zH8'),
     ('terugzetten: tegelijk, de verliezer gooit de map weg', "  if (reden === 'stond') { proefNet.nagegaan = 0; return reden; }\n", "", '5zH8'),
     ('te lang: geen fout onder de notitie', "veldFout('actieNotitie', kapot.notitie ? TE_LANG : '');", "", '5zH8'),
+    ('sluiten met een naam of link die niet kan: niets gezegd', "  if (kapot.length) nietVerwerktMelden(", "  if (false) nietVerwerktMelden(", '5zH8'),
+    ('sluiten met een lege naam: toch een melding', ".map(([veld]) => schoonTekst(st[veld])).filter((t) => t && over.indexOf(t) === -1);", ".map(([veld]) => schoonTekst(st[veld]) || 'leeg').filter((t) => t && over.indexOf(t) === -1);", '5zH8'),
     ('te lang: bij het sluiten niets gezegd', "bewaarNu(); teLangOver(); versiesOpruimen();", "bewaarNu(); versiesOpruimen();", '5zH8'),
     ('te lang: tijdens het typen al een melding', "teLang('notitie', tekst) ? v.notitie || '' : tekst", "tekst", '5zH8'),
     ('te lang: de tekst gaat niet mee', "reden: n.reden, tekst: n.tekst }", "reden: n.reden }", '5zH8'),

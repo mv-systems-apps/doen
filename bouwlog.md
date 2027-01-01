@@ -4596,3 +4596,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gevonden in de diepe review, met proef: het venster van een gedaan item staat open, op een ander apparaat wordt de notitie aangevuld, hier alleen de naam gewijzigd en Opslaan: de aanvulling was weg, zonder melding. Bij het bewerken van een map zat hetzelfde.
 - Oorzaak: Opslaan vergeleek alle velden van het venster met de stand van nu en stuurde elk verschil, dus ook velden die je niet aanraakte.
 - Nu onthoudt het venster wat er bij het openen stond en stuurt Opslaan alleen wat daarna veranderd is, met die oude waarde erbij (eigenZets in Bouwstenen). Raakten beide kanten hetzelfde veld, dan blijft de tekst van elders als andere versie. Een lijst bewerken deed het al goed; daar staat nu ook een test bij. DOM 5zHD.
+
+## 18ot — sluiten met een naam of link die niet kan (1 jan, versie 1354C15-005)
+- Gevonden in de diepe review, met proef: een link zonder https plakken (of een naam die met # begint) en binnen 0,8 seconde sluiten: de fout onder het veld was er nog niet, en het getypte was weg zonder melding.
+- Nu komt bij het sluiten dezelfde melding als bij een te lange tekst, met Kopiëren ("Een naam of link kan zo niet en is niet bewaard."). Een lege naam zegt niets: de vorige blijft. DOM 5zH8.

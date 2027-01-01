@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-2fw/fbYj2elFy5Av0lbhvb7bGAyTaUw+G75Cc0WIRNs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-gVTl60B6hiLnQvy2NRU132q0Fv8FEETzWwoiKqEXfKM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-005</div>
   </section>
 </main>
 
@@ -20218,7 +20218,12 @@ function teLangOver() {
   const st = bewerkStand;
   if (!PROEF || !st.id || !st.oud || !itemVan(st.oud)) return;
   const over = [['naam', schoonTekst(st.naam)], ['notitie', schoonNotitie(st.notitie)]].filter(([veld, t]) => teLang(veld, t)).map(([, t]) => t);
-  if (over.length) teLangMelden(over.join('\n'));
+  /* Ook een naam of link die om een andere reden niet kan (een naam met #, een link zonder https): wie meteen sluit heeft de
+     fout onder het veld niet gezien. Een lege naam zegt niets: dan blijft de vorige gewoon staan. */
+  const kapot = BEWERK_TEKST.filter(([veld, , schoon]) => veld !== 'notitie' && schoon(st[veld]) === null)
+    .map(([veld]) => schoonTekst(st[veld])).filter((t) => t && over.indexOf(t) === -1);
+  if (kapot.length) nietVerwerktMelden('Een naam of link kan zo niet en is niet bewaard.', over.concat(kapot).join('\n'));
+  else if (over.length) teLangMelden(over.join('\n'));
 }
 function bewaarStraks(ms) {
   if (!PROEF || !bewerkStand.id) return;
