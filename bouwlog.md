@@ -4586,3 +4586,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De prestatietest liet zien dat meten direct na het tekenen het typen trager maakte (zoeken "bel" van 29 naar ruim 80 ms): het meten wacht nu tot vlak voor het tonen, als de browser de lijst toch opmaakt.
 - Herhalen na afronden: de twee pijlen van herhalen als vierkant met afgeronde hoeken, in plaats van de rechte pijl met het vinkje (DOM 5zGI).
 - De test van terugzetten uit een bestand verwachtte een datum zonder jaar en faalde sinds de jaarwisseling; hij is goed met en zonder jaar.
+
+## 18or — een vinkje in een notitie met een tag vinkte de verkeerde regel af (1 jan, versie 1354C15-003)
+- Gevonden in de diepe review (twee onafhankelijke lezers, elk met proefscripts): notitie "[ ] melk / [x] brood / [ ] kaas / #winkel". In het leesvenster en in de lijst hadden melk en kaas geen hokje, en een tik op het hokje van brood vinkte melk af.
+- Oorzaak: bij het weghalen van de tags uit de getoonde tekst gingen ook lege haakjes weg, dus ook het lege hokje "[ ]". Het hokje telde daarna in de getoonde tekst, het wisselen in de echte notitie.
+- Nu gaan alleen haakjes en aanhalingstekens weg die om een tag stonden. En een tik geeft de tekst van zijn regel mee: gewisseld wordt de regel waar die tekst nog staat (de dichtstbijzijnde als er regels bij kwamen), anders niets. Kerntest en DOM 5zFF.

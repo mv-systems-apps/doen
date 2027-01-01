@@ -1197,6 +1197,19 @@ module.exports = async () => {
     { const v = d.getElementById('actieNotitie'); v.focus(); v.value = '[ ] melk'; v.setSelectionRange(8, 8); v.dispatchEvent(new w.Event('input'));
       const e = new w.InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }); v.dispatchEvent(e); await stil(30);
       controle('Enter na een vinkregel: een nieuwe regel met een open hokje', v.value === '[ ] melk\n[ ] ', JSON.stringify(v.value)); }
+    /* Een notitie met een tag: alle hokjes staan er, en een tik raakt de regel waar hij op staat (de tags gaan uit de getoonde tekst). */
+    w.eval('actieDicht()'); await stil(80);
+    { const zet = (n) => { w.eval('handelen(metDoel([{ actie: "zet", soort: "item", id: "vf002", veld: "notitie", oud: ' + JSON.stringify(rec('vf002').notitie) + ', nieuw: ' + JSON.stringify(n) + ' }], gekozen))'); };
+      zet('[ ] melk\n[x] brood\n[ ] kaas\n#winkel'); await stil(60); w.eval("actieLezen(acties.find((x) => x.id === 'vf002'))"); await stil(60);
+      controle('leesvenster, notitie met een tag: drie hokjes, alleen brood afgevinkt', lh().map((h) => h.getAttribute('aria-label') + ':' + h.getAttribute('aria-checked')).join() === 'melk:false,brood:true,kaas:false', d.getElementById('keuze').textContent);
+      lh()[1].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(60);
+      controle('een tik op het hokje van brood wisselt brood, niet melk', rec('vf002').notitie === '[ ] melk\n[ ] brood\n[ ] kaas\n#winkel', JSON.stringify(rec('vf002').notitie));
+      /* Intussen kwam er van elders een regel bovenaan bij: de tik raakt nog steeds de regel met die tekst. */
+      zet('[ ] eieren\n[ ] melk\n[ ] brood\n[ ] kaas\n#winkel'); await stil(20);
+      lh()[2].dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await stil(60);
+      controle('er kwam een regel bij terwijl het venster open stond: de tik op kaas vinkt kaas af', rec('vf002').notitie === '[ ] eieren\n[ ] melk\n[ ] brood\n[x] kaas\n#winkel', JSON.stringify(rec('vf002').notitie));
+      w.eval('sluitKeuze()'); await stil(30);
+      controle('in de regel van de lijst staan de open hokjes er ook', /☐\u2002eieren/.test(d.querySelector('#doenLijst [data-id="vf002"]').textContent), d.querySelector('#doenLijst [data-id="vf002"]').textContent); }
     w.close();
   }
 

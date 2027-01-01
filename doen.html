@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-4u/4KViskZGa224w2jbCVvVyu8npMGRjRT8KfX0RX4w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-gJM5ZxozGJpM82HHOYG4VmSmKO+Li+/mDs0am7lGbiU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-003</div>
   </section>
 </main>
 
@@ -1794,10 +1794,21 @@ function lijstNiveau(r) { const m = /^( *)(?:- |\d{1,3}\. |\[[ xX]\] )/.exec(r);
 /* Vinkregel: "[ ] tekst" (open) of "[x] tekst" (afgevinkt), vooraan de regel (na de inspringing). Geeft [af, tekst] of null. */
 function vinkRegel(r) { const m = /^ *\[( |x|X)\] +(\S.*)$/.exec(r); return m ? [m[1] !== ' ', m[2]] : null; }
 const VINK_TEKEN = ['\u2610\u2002', '\u2611\u2002']; // ☐ en ☑: in de lijst (kaal)
-/* De n-de vinkregel (0 = de eerste) omzetten: open wordt afgevinkt en andersom. */
-function vinkWissel(tekst, n) {
-  let i = -1;
-  return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (!v || ++i !== n) return r; return r.replace(/\[( |x|X)\]/, v[0] ? '[ ]' : '[x]'); }).join('\n');
+/* De n-de vinkregel (0 = de eerste) omzetten: open wordt afgevinkt en andersom. Met label (de tekst naast het hokje waar
+   op getikt is; toon maakt van een regel wat er in beeld stond): alleen als die tekst daar nog staat. Staat er iets anders (er
+   kwamen regels bij, of een regel stond niet als hokje in beeld), dan de dichtstbijzijnde vinkregel met die tekst; is die er
+   niet, dan verandert er niets. Zo vinkt een tik nooit een andere regel af dan waar hij op stond. */
+function vinkWissel(tekst, n, label, toon) {
+  const regels = tekst.split('\n'), vinks = [];
+  regels.forEach((r, i) => { const v = vinkRegel(r); if (v) vinks.push([i, v[0], vinks.length]); });
+  let doel = vinks[n];
+  if (label !== undefined) {
+    const staat = (x) => { const v = x && vinkRegel(toon ? toon(regels[x[0]]) : regels[x[0]]); return !!v && v[1] === label; };
+    if (!staat(doel)) doel = vinks.filter(staat).sort((a, b) => Math.abs(a[2] - n) - Math.abs(b[2] - n))[0];
+  }
+  if (!doel) return tekst;
+  regels[doel[0]] = regels[doel[0]].replace(/\[( |x|X)\]/, doel[1] ? '[ ]' : '[x]');
+  return regels.join('\n');
 }
 function hokjeSvg(af) { return icoon(af ? 'HOKJE_AF' : 'HOKJE', { kleur: 'currentColor', maat: 18 }); }
 function bolTekst(tekst) { return tekst.split('\n').map((r) => { const v = vinkRegel(r); if (v) return VINK_TEKEN[+v[0]] + v[1]; const b = bolRegel(r); return b === null ? r : BOLLEN[lijstNiveau(r) - 1] + b; }).join('\n'); }
@@ -13328,15 +13339,19 @@ function nregel(doel, icoon, inhoud, soort) {
 }
 /* "Opent buiten de app": pijl uit een vierkantje, rechte hoeken zoals de andere iconen. */
 const EXTERN = icoon('EXTERN');
+const TAG_PLEK = '\u0001';
+const TAG_OMHULD = /\([ \t\u0001]*\u0001[ \t\u0001]*\)|\[[ \t\u0001]*\u0001[ \t\u0001]*\]|\{[ \t\u0001]*\u0001[ \t\u0001]*\}|"[ \t\u0001]*\u0001[ \t\u0001]*"|'[ \t\u0001]*\u0001[ \t\u0001]*'/g;
 /* De tekst van een notitie zonder de tags, om te tonen; wat er leeg omheen bleef staan ("", '""') gaat ook weg.
    Meer regels blijven regels (getoond met white-space:pre-line); spaties per regel opgeschoond. */
 function notitieZonderTags(n) {
   let tekst = n;
   TAG.lastIndex = 0;
   if (TAG.test(n)) {
-    tekst = n.replace(TAG, '$1');
-    /* Herhalen tot er niets meer verandert: "[ "" ]" wordt eerst "[ ]" en dan leeg. */
-    for (let vorige = ''; vorige !== tekst;) { vorige = tekst; tekst = tekst.replace(/\(\s*\)|\[\s*\]|\{\s*\}|"\s*"|'\s*'/g, ''); }
+    /* Op de plek van een tag blijft even een merkteken staan: alleen haakjes en aanhalingstekens die om een tag stonden
+       gaan weg. Een leeg hokje "[ ]" van een vinkregel blijft dus staan. Herhalen tot er niets meer verandert: "[ "#a" ]". */
+    tekst = n.replace(TAG, '$1' + TAG_PLEK);
+    for (let vorige = ''; vorige !== tekst;) { vorige = tekst; tekst = tekst.replace(TAG_OMHULD, TAG_PLEK); }
+    tekst = tekst.split(TAG_PLEK).join('');
   }
   TAG.lastIndex = 0;
   /* Getal en eenheid blijven bij elkaar op een regel ("500 g", "2 kg", "10 %"): een vaste spatie (alleen in beeld). */
@@ -13398,14 +13413,14 @@ document.addEventListener('click', (e) => {
     const vak = lees.parentNode.querySelector('textarea');
     if (!vak) return;
     e.preventDefault(); e.stopPropagation();
-    vak.value = vinkWissel(vak.value, n); vak.dispatchEvent(new Event('input', { bubbles: true })); // ook voor het vanzelf bewaren
+    vak.value = vinkWissel(vak.value, n, h.getAttribute('aria-label')); vak.dispatchEvent(new Event('input', { bubbles: true })); // ook voor het vanzelf bewaren
     return;
   }
   if (!k || !k.dataset.item) return;
   const b = k.dataset.b || '', a = (b === gekozen ? zoekItem(k.dataset.item) : null) || (modelVan(b) ? itemIn(b, k.dataset.item) : null), r = a && itemVan(a);
   if (!r || (r.klaar && !PROEF) || !r.notitie) return;
   e.preventDefault(); e.stopPropagation();
-  const nieuw = vinkWissel(r.notitie, n);
+  const nieuw = vinkWissel(r.notitie, n, h.getAttribute('aria-label'), notitieZonderTags);
   if (nieuw === r.notitie) return;
   handelen(metDoel([{ actie: 'zet', soort: 'item', id: r.id, veld: 'notitie', oud: r.notitie, nieuw }], b));
   const af = h.getAttribute('aria-checked') !== 'true', blok = h.closest('.nvink');

@@ -107,6 +107,8 @@ MUTATIES = [
   ("vet: niet het woord bij de cursor", "    while (tot < t.length && w.test(t[tot])) tot++;", ""),
   ("zoeken: alleen op naam", "vormVan(naam).indexOf(z) !== -1 || (!!notitie && vormVan(notitie).indexOf(z) !== -1)", "vormVan(naam).indexOf(z) !== -1"),
   ("zoeken: stukje zonder lijstteken", "const m = /^\\s*(?:[-*•]|\\d+[.)]|\\[[ xX]\\])\\s+/.exec(regel)", "const m = null"),
+  ("vinklijst: de tik kijkt niet naar de tekst van het hokje", "if (!staat(doel)) doel = vinks.filter(staat)", "if (false) doel = vinks.filter(staat)"),
+  ("vinklijst: niet de dichtstbijzijnde regel met die tekst", ".sort((a, b) => Math.abs(a[2] - n) - Math.abs(b[2] - n))[0];", "[0];"),
   ("zoeken: geen stukje bij een treffer in de notitie", "(q && notitie && vormVan(naam).indexOf(zoekVorm(q)) === -1 ? notitieStukje(notitie, q) : '')", "''"),
   ("zoeken: het stukje begint altijd vooraan de regel", "const van = i > STUKJE_VOOR ? stukjeBegin(rest, i) : 0, tot", "const van = 0, tot"),
   ("zoeken: het stukje begint ook bij een treffer vooraan ingekort", "if (rest.length <= 80 && i <= STUKJE_VOOR) return voor + rest;", "if (false) return voor + rest;"),
