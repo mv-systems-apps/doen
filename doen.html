@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-otZpFe+azoDYaVJ3A6NbpIlPpibGryDVzeTPOxgbMGs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-SwCf//zrEYBTEdEz7jCnobdx+W7YBts/0JMMn5oNkLk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-009</div>
   </section>
 </main>
 
@@ -11065,22 +11065,32 @@ async function proefLeeg(nr, oud) {
   } finally { proefHerladen(); }
 }
 /* Terugzetten. Geeft '' (dan herlaadt de app) of waarom het niet lukte. */
+const PROEF_TERUG_VAST = ['baas', 'leeg', 'groot', 'toegang']; // nog een poging helpt niet
 async function proefTerugzetten(records) {
   if (!proefBron || !await proefBron.naarVoren()) return 'baas';
   const nrs = await proefNummers();
   if (typeof nrs === 'string') return nrs;
-  const nr = Math.max(((await kvLees('proefMap')) || {}).nr || 0, ...nrs) + 1, reden = await proefBron.elders(PROEF_NAAM + nr, records);
+  const nr = Math.max(((await kvLees('proefMap')) || {}).nr || 0, ...nrs) + 1;
+  let reden = await proefBron.elders(PROEF_NAAM + nr, records);
   /* Zette een ander apparaat net ook een backup terug, dan geldt die: zijn map blijft, en dit apparaat gaat erin mee. */
   if (reden === 'stond') { proefNet.nagegaan = 0; return reden; }
+  /* Een hapering: het antwoord op een schrijfactie kan zoekgeraakt zijn terwijl alles er staat. Nog één poging maakt het af, of
+     ziet dat het er al staat ('stond': dan is dat de stand van dit terugzetten, want het nummer is nieuw). */
+  if (reden && PROEF_TERUG_VAST.indexOf(reden) === -1) { reden = await proefBron.elders(PROEF_NAAM + nr, records); if (reden === 'stond') reden = ''; }
   if (reden) {
-    await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr, { method: 'DELETE' }).catch(() => null);
-    return reden;
+    /* Opruimen, en nakijken of dat lukte. Lukte het niet, dan kan de nieuwe stand er (deels) staan: dan meteen nagaan, zodat dit
+       apparaat meegaat als hij af is, en eerlijk zeggen dat het niet zeker is. */
+    const weg = await proefHaal(PROEF_WORTEL + '/' + PROEF_NAAM + nr, { method: 'DELETE' }).catch(() => null);
+    if (weg && (weg.ok || weg.status === 404)) return reden;
+    proefNet.nagegaan = 0; setTimeout(() => proefNagaan(0), PROEF_WEG_MS);
+    return 'onzeker';
   }
   await proefLeeg(nr, nrs);
   return '';
 }
 const PROEF_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de nieuwe app.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
-  beschadigd: 'Deze backup is beschadigd.', stond: 'Op een ander apparaat is net ook een backup teruggezet. Die geldt nu.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
+  beschadigd: 'Deze backup is beschadigd.', stond: 'Op een ander apparaat is net ook een backup teruggezet. Die geldt nu.',
+  onzeker: 'Niet zeker of het terugzetten gelukt is. De app kijkt het na; staat de backup er, dan gaan al je apparaten erin mee.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
 /* Een backup (de tekst): eerst van wanneer hij is en wat erin zit, dan bevestigen. */
 async function proefTerugVragen(tekst) {
   const u = await bronBackupLees(tekst), niet = (reden) => sluitMelding(M.terug, PROEF_TERUG_NIET[reden] || 'Terugzetten lukte niet. Er is niets veranderd.');
