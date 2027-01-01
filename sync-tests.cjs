@@ -2452,12 +2452,12 @@ controle('de kern is één afgesloten ruimte (besluit 24-5): het blok geeft éé
   vm.runInContext("'use strict'; var isItem = function () { return true; }, SYNC_LEEG = 5; function syncFout() { return 0; }", ruimte);
   vm.runInContext("'use strict';" + blokHeel, ruimte);
   vm.runInContext("function handelingLees() { throw new Error('van buiten'); } var veldWaarde = 7, keerNa = null; STANDEN = null; inhoud = null; this.isLevend = function () { return false; };", ruimte);
-  const proef = vm.runInContext(`(function () { const S = Synckern, st = S.standNieuw(), lees = (x) => S.handelingLees(x, 'aaaaaaa1').h;
+  const probeer = vm.runInContext(`(function () { const S = Synckern, st = S.standNieuw(), lees = (x) => S.handelingLees(x, 'aaaaaaa1').h;
     S.standBijwerken(st, S.rondeVan(st, [lees({ a: 'nieuw', id: 'lsa', s: 'lijst', v: {}, h: 1 }), lees({ a: 'nieuw', id: 'abc', s: 'item', v: { lijst: 'lsa', prio: 'hoog', herhaal: 'week', datum: '2027-01-07' }, h: 2 })]));
     let fout = ''; try { S.standNieuw(5); } catch (e) { fout = e.soort; }
     return [S.veldWaarde(S.recordVan(st, null, 'abc'), 'prio'), S.herhaalt(S.recordVan(st, null, 'abc')), S.herhaalUit(st, null, 'abc').length, S.herhaalUit(st, null, 'lsa').length, S.boomKinderen(S.boomVan(st), 'lsa').overige.join(), fout, Object.isFrozen(S), Object.keys(S).sort().join()].join(' '); })()`, ruimte);
   const lek = vm.runInContext("['GELEZEN', 'SYNC_HLC_MAX', 'speelIn', 'begrens', 'boomIn', 'herhaalUitkomst', 'standNieuw'].filter(function (n) { try { return eval('typeof ' + n) !== 'undefined'; } catch (e) { return true; } }).join()", ruimte);
-  return gelijk(proef + ' | ' + lek, 'hoog true 2 0 abc gebruik true ' + GEEFT.slice().sort().join() + ' | ');
+  return gelijk(probeer + ' | ' + lek, 'hoog true 2 0 abc gebruik true ' + GEEFT.slice().sort().join() + ' | ');
 });
 controle('de boom vraagt niets opnieuw als er niets veranderd is (review 24, k6): een tweede vraag door dezelfde wachtlaag van 200 records werkt geen enkel record bij', () => {
   const TK = kernMetTellers(['boomBij']), idv = (i) => 'it' + i.toString(36).padStart(3, '0'), ruw = [nieuw('lsa', 'lijst', {}, 1)], wacht = [];
@@ -2779,7 +2779,7 @@ controle('lezen weigert zonder uitzondering (review 25, K3): de voort bij openen
 });
 /* ===== Na review 26 ===== */
 controle('een ronde of wachtlaag die berekend wordt terwijl de stand tussendoor wordt bijgewerkt, is verouderd (review 26, B1): een rij die bij het doorlopen een andere ronde laat verwerken, geeft een ronde en een wachtlaag die geweigerd worden; de stand houdt wat de andere ronde bracht', () => {
-  const proef = (maak) => {
+  const probeer = (maak) => {
     const st = standVan([nieuw('lsa', 'lijst', {}, 1), nieuw('abc', 'item', { lijst: 'lsa' }, 5)]), rondeB = rondeVan(st, gelezen([tz('abc', 'naam', 'Blijft staan', 9, [])]));
     const hs = gelezen([zet('abc', 'fav', '1', 8)]), gewoon = hs[Symbol.iterator].bind(hs); let keer = 0;
     hs[Symbol.iterator] = function () { if (!keer++) standBijwerken(st, rondeB); return gewoon(); };
@@ -2787,7 +2787,7 @@ controle('een ronde of wachtlaag die berekend wordt terwijl de stand tussendoor 
     const fout = maak === 'ronde' ? gooit(() => standBijwerken(st, ding)) : gooit(() => recordVan(st, ding, 'abc'));
     return [keer, fout.slice(0, 22), veldWaarde(recordVan(st, null, 'abc'), 'naam'), standTelling(st)].join('/');
   };
-  return gelijk([proef('ronde'), proef('laag'), proef('erbij')].join(' | '), '1/de ronde is verouderd:/Blijft staan/2 | 1/de wachtlaag is veroud/Blijft staan/2 | 1/de wachtlaag is veroud/Blijft staan/2');
+  return gelijk([probeer('ronde'), probeer('laag'), probeer('erbij')].join(' | '), '1/de ronde is verouderd:/Blijft staan/2 | 1/de wachtlaag is veroud/Blijft staan/2 | 1/de wachtlaag is veroud/Blijft staan/2');
 });
 controle('standNieuw neemt alleen een echte Map (review 26, K1): een object met het etiket Map en een eigen manier van doorlopen is een fout van de aanroeper; van een onderklasse van Map telt wat er echt in zit, niet wat zijn eigen doorloop opgeeft', () => {
   const echt = speel([nieuw('abd', 'item', { naam: 'x' }, 5)]).get('abd'), nep = { [Symbol.toStringTag]: 'Map', size: 1, [Symbol.iterator]: function* () { yield ['abd', echt]; }, forEach(f) { f(echt, 'abd'); } };
@@ -2825,9 +2825,9 @@ controle('waar de afsluiting van de kern op rekent (review 26, B2, besluit 26-1)
   const script = (/<script>\n([\s\S]*?)<\/script>/.exec(html) || ['', ''])[1], IN = '(?:Map|WeakMap|Set|WeakSet|Array|Object|String|Number|Boolean|JSON|Reflect|Symbol|Function|Promise|Math|Date|RegExp|Error)';
   const zoek = (code) => [new RegExp('\\b(?:(?:window|self|globalThis)\\.)?' + IN + '(?:\\.prototype)?(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]+\\])\\s*(?:[-+*/%&|^]|\\|\\||&&|\\?\\?)?=(?![=>])', 'g'), new RegExp('\\b(?:window|self|globalThis)\\.' + IN + '\\s*=(?![=>])', 'g'),
     new RegExp('\\b(?:defineProperty|defineProperties|assign|setPrototypeOf)\\(\\s*' + IN + '(?:\\.prototype)?\\s*[,)]', 'g'), /\b__proto__\s*=(?![=>])/g, new RegExp('\\bdelete\\s+' + IN + '\\b', 'g')].reduce((n, re) => n.concat(code.match(re) || []), []);
-  const proef = ['Array.prototype.sort = f;', 'Map.prototype["get"] = f;', 'Object.freeze = (x) => x;', 'window.JSON = {};', 'Object.defineProperty(Array.prototype, "slice", {});', 'Object.assign(Map.prototype, {});', 'x.__proto__ = y;', 'JSON.parse ||= f;', 'delete Map.prototype.get;'].filter((c) => zoek(c).length !== 1);
+  const probeer = ['Array.prototype.sort = f;', 'Map.prototype["get"] = f;', 'Object.freeze = (x) => x;', 'window.JSON = {};', 'Object.defineProperty(Array.prototype, "slice", {});', 'Object.assign(Map.prototype, {});', 'x.__proto__ = y;', 'JSON.parse ||= f;', 'delete Map.prototype.get;'].filter((c) => zoek(c).length !== 1);
   const goed = ['if (Object.prototype.hasOwnProperty.call(o, k)) Object.defineProperty(o, k, {});', "if (id === '__proto__') throw e;", 'const a = Array.prototype.slice.call(x); if (Math.max === y) z = Object.keys(q);'].filter((c) => zoek(c).length);
-  return gelijk([script.slice(0, 14) === "'use strict';\n", zoek(script).join(), proef.join(), goed.join(), script.length > 100000].join(' | '), 'true |  |  |  | true');
+  return gelijk([script.slice(0, 14) === "'use strict';\n", zoek(script).join(), probeer.join(), goed.join(), script.length > 100000].join(' | '), 'true |  |  |  | true');
 });
 /* ===== Opslag deel 2a: de wachtrij (regeltabel AH) ===== */
 const KT = 1767225600000 + 86400000, KS = Object.freeze({ correctie: 0, laatsteEigen: 100 });

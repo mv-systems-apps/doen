@@ -419,11 +419,11 @@ async def main():
         # puntjes zijn wit, niet de kleur van het vlak. En in Gedaan schuift een opengeklapte dag onder de vaste kop (68).
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250));
           const soort = Object.keys(VELDEN).find((k) => /map/.test(k)), al = new Set(centraalModel.mappen.keys());
-          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, window.__kaart(id, { naam, fav: '1' }));
+          for (const [id, naam] of [['mtest01', 'Test een'], ['mtest02', 'Test twee']]) centraalModel.mappen.set(id, window.__kaart(id, { naam, fav: '1' }));
           donkerZetten({ stand: 'aan' }); await w(); window.__d.toonScherm('mappen'); tekenMappen(); await w(100);
           document.querySelector('.volgorde').click(); await w(100);
           const k = document.querySelector('.volgorde'), uit = getComputedStyle(k.querySelector('svg')).fill + '|' + (getComputedStyle(k).backgroundColor !== getComputedStyle(k.querySelector('svg')).fill);
-          k.click(); for (const id of ['mproef01', 'mproef02']) if (!al.has(id)) centraalModel.mappen.delete(id);
+          k.click(); for (const id of ['mtest01', 'mtest02']) if (!al.has(id)) centraalModel.mappen.delete(id);
           donkerZetten({ stand: 'uit' }); tekenMappen(); window.__d.toonScherm('doen'); await w();
           return uit; }''')
         check('volgordeknop ingedrukt, donker: witte puntjes op het vlak', r == 'rgb(255, 255, 255)|true', r)
@@ -431,7 +431,7 @@ async def main():
         # hoogte, en is in beide standen leesbaar.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250)), uit = [];
           const soort = Object.keys(VELDEN).find((k) => /map/.test(k));
-          for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.set(id, window.__kaart(id, { naam: 'Proef ' + id, vast: '1' }));
+          for (const id of ['mtest01', 'mtest02']) centraalModel.mappen.set(id, window.__kaart(id, { naam: 'Test ' + id, vast: '1' }));
           const lum = (c) => { const [r, g, b] = c.match(/[0-9.]+/g).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
           for (const stand of ['uit', 'aan']) { donkerZetten({ stand }); afgeleid(); toonScherm('doen'); tekenLijsten(); await w();
             const k = document.querySelector('.pinelders'); if (!k) { uit.push('geen seintje'); continue; }
@@ -439,14 +439,14 @@ async def main():
             const a = lum(st.color), o = lum(st.backgroundColor), c = (Math.max(a, o) + 0.05) / (Math.min(a, o) + 0.05);
             const gat = b.left - pin.right, mid = Math.abs((b.top + b.bottom) / 2 - (pin.top + pin.bottom) / 2);
             uit.push([k.textContent, gat >= 4 && gat <= 16, mid <= 1.5, c >= 4.5, b.height >= 24].join('/')); }
-          donkerZetten({ stand: 'uit' }); for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.delete(id); afgeleid(); tekenLijsten(); await w(); return uit.join(); }''')
+          donkerZetten({ stand: 'uit' }); for (const id of ['mtest01', 'mtest02']) centraalModel.mappen.delete(id); afgeleid(); tekenLijsten(); await w(); return uit.join(); }''')
         check('universal pin: "+2" direct rechts van de punaise, op dezelfde hoogte, leesbaar in licht en donker', r == '+2/true/true/true/true,+2/true/true/true/true', r)
         # Openklappen in Gedaan (11 dec, gemeten): rijen buiten beeld hebben een geschatte hoogte, waardoor de dagkop na het
         # schuiven achter de vaste kop of uit beeld kwam (oude code: 14 px erachter of 37 px boven de rand). Nu: de dagkop
         # staat direct onder de vaste kop, ook als de dag vanaf de onderrand wordt opengeklapt.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250)), ids = [], hs = [];
           const dag = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return datumTekst(d); };
-          for (let n = 1; n <= 8; n++) for (let i = 0; i < 7; i++) { const id = 'sg' + n + i + '0'; ids.push(id); hs.push({ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Schuifproef ' + n + i, notitie: i % 2 ? 'Notitie erbij' : '', klaar: dag(n) + 'T10:0' + i } }); }
+          for (let n = 1; n <= 8; n++) for (let i = 0; i < 7; i++) { const id = 'sg' + n + i + '0'; ids.push(id); hs.push({ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Schuifsync ' + n + i, notitie: i % 2 ? 'Notitie erbij' : '', klaar: dag(n) + 'T10:0' + i } }); }
           handelen(metDoel(hs, gekozen)); afgeleid();
           window.__d.toonScherm('gedaan'); await w(400);
           const m = document.getElementById('midden'), ks = () => [...document.querySelectorAll('#gedaanScherm .gedaanlijst [data-klapkop]')], uit = [], n = ks().length;
@@ -464,8 +464,8 @@ async def main():
         # en op dezelfde hoogte als het inbox-teken ernaast.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 80)); window.__d.toonScherm('doen');
           const v = window.__d.datumTekst(new Date());
-          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ut901', velden: { naam: 'Uitsteltekenproef', uitgesteld: v, inbox: '1' } }], gekozen)); afgeleid();
-          const z = document.getElementById('doenTekst'); z.value = 'Uitsteltekenproef'; z.dispatchEvent(new Event('input')); await w();
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ut901', velden: { naam: 'Uitsteltekentest', uitgesteld: v, inbox: '1' } }], gekozen)); afgeleid();
+          const z = document.getElementById('doenTekst'); z.value = 'Uitsteltekentest'; z.dispatchEvent(new Event('input')); await w();
           const rij = document.querySelector('.actierij[data-id="ut901"]'), a = rij.querySelector('.innieuw svg').getBoundingClientRect(), b = rij.querySelector('.uitgesteldteken svg').getBoundingClientRect();
           const uit = [Math.round(b.height), Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) <= 1, Math.abs(b.width - a.width) <= 2];
           z.value = ''; z.dispatchEvent(new Event('input')); handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'ut901' }], gekozen)); afgeleid(); await w(); return uit.join(); }''')
@@ -635,7 +635,7 @@ async def main():
         # vlak, en het veld even hoog (er schuift niets). Ook bij een notitie van meer regels: geen tweede icoon, het
         # veld niet opgehoogd.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), uit = [];
-          for (const [id, n] of [['kn001', 'een regel'], ['kn002', '- een\\n- twee']]) if (!window.__d.acties.some((a) => a.id === id)) window.__d.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Proef ' + id, notitie: n } }]);
+          for (const [id, n] of [['kn001', 'een regel'], ['kn002', '- een\\n- twee']]) if (!window.__d.acties.some((a) => a.id === id)) window.__d.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Test ' + id, notitie: n } }]);
           await w();
           for (const id of ['kn001', 'kn002']) {
             window.__d.actieOpenen(id); await w();
@@ -670,7 +670,7 @@ async def main():
         # onder de filters 12 px, gelijk aan tussen de blokken.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 250)); window.__d.toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); document.getElementById('midden').scrollTop = 0; await w();
           const rr = (e) => e.getBoundingClientRect(), meet = () => { const f = rr(document.querySelector('.doenfilters')), b = rr(document.querySelector('#doenLijst > *')), md = rr(document.getElementById('midden')), ml = [...document.getElementById('meldingen').children].filter((x) => x.offsetParent).map(rr).pop(); return [Math.round(f.top - (ml ? ml.bottom : md.top)), Math.round(b.top - f.bottom)]; };
-          const zonder = meet(); melding('m_proef', 'Proef.', []); await w(); const met = meet(); meldingWeg('m_proef'); await w(); const na = meet();
+          const zonder = meet(); melding('m_test', 'Test.', []); await w(); const met = meet(); meldingWeg('m_test'); await w(); const na = meet();
           return [zonder, met, na].map((x) => x.join()).join('/'); }''')
         check('ruimtes rond de filterbalk: boven 12 px, ook onder een melding; onder de filters 12 px zoals tussen de blokken', r == '12,12/12,12/12,12', r)
         # Boven 12 px op elk tabblad, opzij 14 (14 dec): overal dezelfde rand.
@@ -689,7 +689,7 @@ async def main():
         check('geen tabblad en geen bewerkscherm is breder dan het beeld (het datumveld van Uitstellen stak 28 px uit)', r == 'goed', r)
         # Een tik in een gewone notitie (14 dec, review): de cursor komt op de plek van de tik, niet aan het eind. En Tab
         # uit de notitie gaat naar het volgende veld, niet naar het potlood (dat verdwijnt).
-        await pg.evaluate('''async () => { if (!window.__d.acties.some((a) => a.id === 'kn003')) window.__d.handelen([{ actie: 'nieuw', soort: 'item', id: 'kn003', velden: { naam: 'Proef gewoon', notitie: 'gewone tekst zonder opmaak' } }]); await new Promise((x) => setTimeout(x, 150)); window.__d.actieOpenen('kn003'); await new Promise((x) => setTimeout(x, 250)); document.getElementById('actieNotitie').blur(); await new Promise((x) => setTimeout(x, 150)); }''')
+        await pg.evaluate('''async () => { if (!window.__d.acties.some((a) => a.id === 'kn003')) window.__d.handelen([{ actie: 'nieuw', soort: 'item', id: 'kn003', velden: { naam: 'Test gewoon', notitie: 'gewone tekst zonder opmaak' } }]); await new Promise((x) => setTimeout(x, 150)); window.__d.actieOpenen('kn003'); await new Promise((x) => setTimeout(x, 250)); document.getElementById('actieNotitie').blur(); await new Promise((x) => setTimeout(x, 150)); }''')
         vak = await pg.evaluate("() => { const rg = document.createRange(); rg.selectNodeContents(document.querySelector('#actieScherm .notlees')); const r = rg.getBoundingClientRect(); return [r.left, r.top]; }")
         await pg.mouse.click(vak[0] + 40, vak[1] + 10); await pg.wait_for_timeout(250)  # in de eerste regel, een paar letters van het begin
         r = await pg.evaluate("() => { const v = document.getElementById('actieNotitie'); return [document.activeElement === v, v.selectionStart > 0 && v.selectionStart < 12 && v.selectionStart === v.selectionEnd].join('/') + ' ' + v.selectionStart; }")
@@ -752,7 +752,7 @@ async def main():
         # opsommingsregel en een lange genummerde regel in onder zijn eigen tekst.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 150)), id = 'ls001';
           const lang = 'een lange regel die zeker over de rand van het scherm heen loopt en dus afbreekt naar een volgende regel';
-          if (!window.__d.acties.some((a) => a.id === id)) { window.__d.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Leesproef', notitie: 'Eerste *vet* woord\\n- ' + lang + '\\n1. ' + lang } }]); await w(); }
+          if (!window.__d.acties.some((a) => a.id === id)) { window.__d.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Leessync', notitie: 'Eerste *vet* woord\\n- ' + lang + '\\n1. ' + lang } }]); await w(); }
           window.__d.actieOpenen(id); await w();
           const v = document.getElementById('actieNotitie'), l = v.parentNode.querySelector('.notlees'), leest = v.parentNode.classList.contains('leest');
           const lr = l.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(l.querySelector('.nrun')); const t1 = rg.getClientRects()[0];
@@ -774,7 +774,7 @@ async def main():
         # De datumregel (13 dec): de datum grijs, het eerste woord vet; vandaag groen (woord en icoon) met een lijntje van
         # 2 px links van de regel; te laat het woord rood; morgen vet in de kleur van Later, met zijn eigen icoon.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 200)), v = datumTekst(new Date()), dag = (n) => verschuif(v, n, 'dag');
-          handelen(metDoel([['dr1', 'Datumproef laat', dag(-2)], ['dr2', 'Datumproef vandaag', v], ['dr3', 'Datumproef morgen', dag(1)], ['dr4', 'Datumproef later', dag(4)]].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam, datum } })), gekozen)); afgeleid();
+          handelen(metDoel([['dr1', 'Datumtest laat', dag(-2)], ['dr2', 'Datumtest vandaag', v], ['dr3', 'Datumtest morgen', dag(1)], ['dr4', 'Datumtest later', dag(4)]].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam, datum } })), gekozen)); afgeleid();
           window.__d.toonScherm('doen'); lijstenStand.filter = 'alles'; lijstenStand.tweede = false; tekenLijsten(); await w();
           const rij = (id) => document.querySelector('.actierij[data-id="' + id + '"]'), cs = (el) => getComputedStyle(el), grijs = cs(rij('dr4').querySelector('.pasblok')).color;
           const dw = (id) => rij(id).querySelector('.wanneer .dw'), groen = cs(dw('dr2')).color;
@@ -1048,18 +1048,18 @@ async def main():
         check('menu van de titelbalk (7 dec, rechtsklik of lang indrukken): keuzes (ook Acties en Notities, en Weergave; 18 dec: geen sorteren meer), 4 px onder de titelbalk, onder de muis, binnen het scherm (aan de rand 8 px ervan), regels 48 px; zes met Selecteren…', r == 'true,6,true,true,true,true,true', r)
         # Een melding staat boven het schuivende deel en duwt het omlaag, ook als de lijst verschoven is (8 dec).
         r = await pg.evaluate("""async () => { const wasG = gekoppeld; gekoppeld = true; const hs = [];
-          for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ml' + String(100 + i), velden: { naam: 'Meldingproef ' + i } });
+          for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'ml' + String(100 + i), velden: { naam: 'Meldingsync ' + i } });
           window.__d.handelen(hs); window.__d.afgeleid(); window.__d.toonScherm('doen'); window.__d.tekenLijsten(); await new Promise((x) => setTimeout(x, 150));
           const m = document.getElementById('midden'); m.scrollTop = 300; await new Promise((x) => setTimeout(x, 50));
           const top0 = m.getBoundingClientRect().top, verschoven = m.scrollTop > 100;
-          sluitMelding('m-proef', 'Proefmelding'); await new Promise((x) => setTimeout(x, 80));
-          const ml = document.getElementById('m-proef').getBoundingClientRect(), top1 = m.getBoundingClientRect().top;
+          sluitMelding('m-test', 'Syncmelding'); await new Promise((x) => setTimeout(x, 80));
+          const ml = document.getElementById('m-test').getBoundingClientRect(), top1 = m.getBoundingClientRect().top;
           const uit = [verschoven, ml.bottom <= top1 + 1, top1 > top0 + 20, m.scrollTop > 100, !m.contains(document.getElementById('meldingen'))];
-          meldingWeg('m-proef'); window.__d.handelen(hs.map((h) => ({ actie: 'weg', soort: 'item', id: h.id }))); gekoppeld = wasG; window.__d.afgeleid(); window.__d.tekenLijsten(); return uit.join(); }""")
+          meldingWeg('m-test'); window.__d.handelen(hs.map((h) => ({ actie: 'weg', soort: 'item', id: h.id }))); gekoppeld = wasG; window.__d.afgeleid(); window.__d.tekenLijsten(); return uit.join(); }""")
         check('melding met de lijst verschoven: boven de lijst (niet eroverheen), de lijst schuift omlaag en blijft op zijn plek (8 dec)', r == 'true,true,true,true,true', r)
         # Notitieknop in een lange notitie (8 dec): de regel met de cursor schuift in beeld, ook naar boven.
         r = await pg.evaluate("""async () => { const wasG = gekoppeld; gekoppeld = true; const w = (n) => new Promise((x) => setTimeout(x, n));
-          window.__d.handelen([{ actie: 'nieuw', soort: 'item', id: 'ci001', velden: { naam: 'Cursorproef', notitie: Array.from({ length: 60 }, (_, i) => 'regel ' + i).join('\\n') } }]);
+          window.__d.handelen([{ actie: 'nieuw', soort: 'item', id: 'ci001', velden: { naam: 'Cursorsync', notitie: Array.from({ length: 60 }, (_, i) => 'regel ' + i).join('\\n') } }]);
           window.__d.afgeleid(); window.__d.toonScherm('doen'); window.__d.actieOpenen('ci001'); await w(200);
           const v = document.getElementById('actieNotitie'), s = scrollOuder(v) || document.getElementById('midden');
           v.focus(); v.setSelectionRange(v.value.length, v.value.length); s.scrollTop = s.scrollHeight; await w(80);
@@ -1213,7 +1213,7 @@ async def main():
         # Melding boven een gescrolde lijst (10 dec): de lijst begint 8 px onder de melding, niet strak eronder (het leek alsof hij erover lag).
         r = await pg.evaluate('''async () => { const w = (ms) => new Promise((x) => setTimeout(x, ms || 80)); const D = window.__d; const hs = [];
           for (let i = 0; i < 40; i++) hs.push({ actie: 'nieuw', soort: 'item', id: 'mo' + String(100 + i), velden: { naam: 'Meldruimte ' + i } }); D.handelen(hs); D.toonScherm('doen'); D.lijstenStand.filter = 'alles'; D.tekenLijsten(); await w();
-          const m = document.getElementById('midden'); m.scrollTop = 300; await w(); const id = ongedaanMelding([{ vet: 'Proef' }, ' verwijderd.'], []); await w(150);
+          const m = document.getElementById('midden'); m.scrollTop = 300; await w(); const id = ongedaanMelding([{ vet: 'Test' }, ' verwijderd.'], []); await w(150);
           const r = document.getElementById(id).getBoundingClientRect(), mr = m.getBoundingClientRect(), uit = Math.round(mr.top - r.bottom) + '|' + (m.scrollTop >= 300);
           meldingWeg(id); D.handelen(hs.map((h) => ({ actie: 'weg', soort: 'item', id: h.id }))); await w(); m.scrollTop = 0; return uit; }''')
         check('ongedaan-melding boven een gescrolde lijst: 8 px ruimte eronder, de lijst blijft waar hij was (10 dec)', r == '8|true', r)
@@ -1464,7 +1464,7 @@ async def main():
         # Knoppen zonder vlak, velden met rand (vast sinds 4 dec, de schakelaars zijn weg): icoonknoppen en notitieknoppen zonder vlak,
         # keuzeknoppen alleen de gekozen; velden in het bewerkscherm en in Instellingen met rand.
         r = await pg.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), bg = (e) => e ? getComputedStyle(e).backgroundColor : 'geen', rand = (e) => e ? getComputedStyle(e).borderTopColor : 'geen';
-          const meet = async () => { const id = 'vw001'; if (!window.__d.acties.some((a) => a.id === id)) { window.__d.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlakproef', datum: window.__d.datumTekst(new Date()) } }]); await w(); } window.__d.actieOpenen(id); await w();
+          const meet = async () => { const id = 'vw001'; if (!window.__d.acties.some((a) => a.id === id)) { window.__d.handelen([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Vlaksync', datum: window.__d.datumTekst(new Date()) } }]); await w(); } window.__d.actieOpenen(id); await w();
             const k = document.getElementById('actieDicht'), nk = document.querySelectorAll('#actieScherm .notknop'), s = [...document.querySelectorAll('#wanneerSoort button')], g = s.find((x) => x.getAttribute('aria-checked') === 'true') || s[0], n = s.filter((x) => x !== g).map(bg).find((x) => x !== 'rgba(0, 0, 0, 0)') || 'rgba(0, 0, 0, 0)';
             const u = [bg(k), nk.length === 4 && [...nk].every((x) => bg(x) === 'rgba(0, 0, 0, 0)'), bg(g) !== 'rgba(0, 0, 0, 0)', n, rand(document.getElementById('actieNaam'))]; document.getElementById('actieDicht').click(); await w();
             u.push(rand(document.getElementById('openMet'))); return u.join('|'); };
@@ -1497,9 +1497,9 @@ async def main():
         r = await pg.evaluate('''() => { window.__d.toonScherm('doen'); const box = document.getElementById('doenLijst'), vandaag = window.__d.datumTekst(new Date());
           const eind = (nm) => { const g = document.createRange(); g.selectNodeContents(nm); return [...g.getClientRects()].pop().right; };
           const links = (el) => Math.min(...[...el.querySelectorAll('path, polygon')].map((x) => x.getBoundingClientRect().left));
-          const a = actieRij({ id: 'zz1', naam: 'Proef', open: true, inbox: true, datum: '', notitie: '', rec: {} }, vandaag, '', false);
-          const l = actieRij({ id: 'zz2', naam: 'Proef', open: true, link: 'https://example.org', datum: '', notitie: '', rec: {} }, vandaag, '', false);
-          const kop = document.createElement('div'); const sp = document.createElement('span'); sp.textContent = 'Proef'; kop.appendChild(sp); blokMerk(kop, 'fav'); box.prepend(a, l, kop);
+          const a = actieRij({ id: 'zz1', naam: 'Test', open: true, inbox: true, datum: '', notitie: '', rec: {} }, vandaag, '', false);
+          const l = actieRij({ id: 'zz2', naam: 'Test', open: true, link: 'https://example.org', datum: '', notitie: '', rec: {} }, vandaag, '', false);
+          const kop = document.createElement('div'); const sp = document.createElement('span'); sp.textContent = 'Test'; kop.appendChild(sp); blokMerk(kop, 'fav'); box.prepend(a, l, kop);
           const u = [links(a.querySelector('.innieuw')) - eind(a.querySelector('.nm')), links(l.querySelector('.heeftlink')) - eind(l.querySelector('.nm')), links(kop.querySelector('.blokmerk')) - eind(sp)].map(Math.round);
           a.remove(); l.remove(); kop.remove(); return u.join('|'); }''')
         check('Nieuw-teken, link en ster: 10 px na de naam (zoals Thuis)', r == '10|10|10', r)
@@ -1692,7 +1692,7 @@ async def main():
         lv = await pg.evaluate("() => { const g = document.querySelector('#keuze .greepje'), p = document.querySelector('#keuze .paneel'); return !!g && !g.getAttribute('role') && Math.round(p.getBoundingClientRect().height) === innerHeight - Math.round(document.querySelector('header').getBoundingClientRect().bottom) - 8; }")
         check('greepje: ook in het leesvenster; met een lange notitie al tot onder de titelbalk, dus geen Groter', lv, lv)
         # Een lange keuzelijst: afgekapt op 80%, daar kan het groter.
-        await pg.evaluate("() => { sluitKeuze(); keuzeLijst({ titel: 'Proef', secties: [{ opties: Array.from({ length: 40 }, (_, i) => ({ id: String(i), naam: 'Keuze ' + i })) }], kies: () => {} }); }"); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => { sluitKeuze(); keuzeLijst({ titel: 'Test', secties: [{ opties: Array.from({ length: 40 }, (_, i) => ({ id: String(i), naam: 'Keuze ' + i })) }], kies: () => {} }); }"); await pg.wait_for_timeout(300)
         async def greep():
             return await pg.evaluate("() => { const g = document.querySelector('#keuze .greepje'), p = document.querySelector('#keuze .paneel'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, h: Math.round(p.getBoundingClientRect().height), vol: p.classList.contains('vol'), label: g.getAttribute('aria-label') || '', rol: g.getAttribute('role') || '', kop: Math.round(document.querySelector('header').getBoundingClientRect().bottom), scherm: innerHeight }; }")
         async def sleep(dy, stappen=8):
@@ -1828,7 +1828,7 @@ async def main():
           ('Instellingen', "document.querySelector('.gedaanvolg') && document.querySelector('.gedaanvolg').click(); document.getElementById('tab-instellingen').click(); document.querySelectorAll('#scherm-instellingen [aria-expanded=\"false\"]').forEach((k) => k.click())"),
         ]
         await pg.evaluate('''() => { const soort = Object.keys(VELDEN).find((k) => /map/.test(k));
-          for (const [id, naam] of [['mproef01', 'Proef een'], ['mproef02', 'Proef twee']]) centraalModel.mappen.set(id, window.__kaart(id, { naam, fav: '1' }));
+          for (const [id, naam] of [['mtest01', 'Test een'], ['mtest02', 'Test twee']]) centraalModel.mappen.set(id, window.__kaart(id, { naam, fav: '1' }));
           handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ic0001', velden: { naam: 'Vast en belangrijk', vast: '1', prio: 'hoog' } }, { actie: 'nieuw', soort: 'item', id: 'ic0002', velden: { naam: 'Onbelangrijk in inbox', prio: 'laag', inbox: '1' } },
             { actie: 'nieuw', soort: 'item', id: 'ic0003', velden: { naam: 'Uitgesteld', uitgesteld: '1' } }, { actie: 'nieuw', soort: 'item', id: 'ic0004', velden: { naam: 'Gedaan en gevolgd', klaar: tijdstipTekst(new Date()), volg: '1' } }], gekozen)); afgeleid(); }''')
         icoonfout = []
@@ -1838,13 +1838,13 @@ async def main():
                 await pg.evaluate('() => { ' + js + ' }'); await pg.wait_for_timeout(350)
                 for f in await pg.evaluate(ICOON_JS): icoonfout.append(('donker' if stand == 'aan' else 'licht') + ' · ' + naam + ' · ' + f)
             await pg.evaluate("() => { document.getElementById('tab-doen').click(); }")
-        await pg.evaluate("() => { donkerZetten({ stand: 'uit' }); for (const id of ['mproef01', 'mproef02']) centraalModel.mappen.delete(id); handelen(metDoel(['ic0001', 'ic0002', 'ic0003', 'ic0004'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); }")
+        await pg.evaluate("() => { donkerZetten({ stand: 'uit' }); for (const id of ['mtest01', 'mtest02']) centraalModel.mappen.delete(id); handelen(metDoel(['ic0001', 'ic0002', 'ic0003', 'ic0004'].map((id) => ({ actie: 'weg', soort: 'item', id })), gekozen)); afgeleid(); }")
         check('elk icoon op een knop steekt af tegen zijn achtergrond, in licht en donker', not icoonfout, icoonfout[:12])
         # Te laat in de donkere stand (12 dec): de rode tekst van de datumregel mocht meer contrast hebben (was 4,3 op het
         # oppervlak); nu ten minste 5,5. Het icoon blijft zoals het was.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250));
           const gisteren = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return datumTekst(d); })();
-          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'tl0001', velden: { naam: 'Te laat proef', datum: gisteren } }], gekozen)); afgeleid();
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'tl0001', velden: { naam: 'Te laat sync', datum: gisteren } }], gekozen)); afgeleid();
           donkerZetten({ stand: 'aan' }); lijstenStand.filter = 'alles'; window.__d.toonScherm('doen'); window.__d.tekenLijsten(); await w(350);
           const el = document.querySelector('.actierij[data-id="tl0001"] .wanneer.laat .dw'); let uit = 'geen regel';
           if (el) { const rgb = (t) => /rgba?\\(([^)]+)\\)/.exec(t)[1].split(',').map(parseFloat), lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
@@ -1857,12 +1857,12 @@ async def main():
         # tot-regel op een eigen regel onder de datumregel.
         r = await pg.evaluate('''async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 250));
           const dag = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return datumTekst(d); };
-          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ut0001', velden: { naam: 'Uitgesteld proef', datum: dag(2), uitgesteld: dag(9) } }], gekozen)); afgeleid();
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id: 'ut0001', velden: { naam: 'Uitgesteld sync', datum: dag(2), uitgesteld: dag(9) } }], gekozen)); afgeleid();
           lijstenStand.filter = 'alles'; window.__d.toonScherm('doen'); window.__d.tekenLijsten(); await w(200);
           const kop = document.querySelector('#doenLijst [data-blok="uitgesteld"] [data-klapkop]'); if (kop && !document.querySelector('.actierij[data-id="ut0001"]')) { kop.click(); await w(300); }
           const rij = document.querySelector('.actierij[data-id="ut0001"]'); let uit = 'geen regel';
           if (rij) { const wa = rij.querySelector('.wanneer'), tot = rij.querySelector('.uitgesteldtot'), tw = tot && tot.querySelector('.totwoord');
-            const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); const proef = document.createElement('span'); proef.style.color = acc; document.body.appendChild(proef); const accRgb = getComputedStyle(proef).color; proef.remove();
+            const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); const probeer = document.createElement('span'); probeer.style.color = acc; document.body.appendChild(probeer); const accRgb = getComputedStyle(probeer).color; probeer.remove();
             const ia = wa && wa.querySelector('.wicoon'), ib = tot && tot.querySelector('.wicoon');
             actieOpenen('ut0001'); await w(300); const bt = document.getElementById('uitgesteldTekst'), pl = document.getElementById('uitstelPijlen'), vd = bt && bt.closest('.datumveld');
             const r1 = bt.getBoundingClientRect(), r2 = pl.getBoundingClientRect(), r3 = vd.getBoundingClientRect(), mid = (x) => (x.top + x.bottom) / 2;
@@ -1876,7 +1876,7 @@ async def main():
         gp = await ctx.new_page(); await gp.add_init_script(KORT); await gp.goto(BASIS + 'doen.html'); await gp.wait_for_timeout(600); await gp.evaluate(NIEUW)
         r = await gp.evaluate('''async () => { const w = () => new Promise((x) => setTimeout(x, 120)), b = 'mg901'; gekoppeld = true;
           handelen(metDoel([{ actie: 'nieuw', soort: 'map', id: b, velden: { naam: 'Gelijk' } }], '')); handelen(metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'lg901', velden: { naam: 'Lijst' } }], b));
-          handelen(metDoel(['gn901', 'gn902'].map((id) => ({ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam: 'Gelijke naam proef', lijst: 'lg901' }, id === 'gn901' ? { vast: '1' } : {}) })).concat([{ actie: 'nieuw', soort: 'item', id: 'gn903', velden: { naam: 'Jaarproef', klaar: '2025-03-02T10:00' } }]), b));
+          handelen(metDoel(['gn901', 'gn902'].map((id) => ({ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam: 'Gelijke naam sync', lijst: 'lg901' }, id === 'gn901' ? { vast: '1' } : {}) })).concat([{ actie: 'nieuw', soort: 'item', id: 'gn903', velden: { naam: 'Jaarsync', klaar: '2025-03-02T10:00' } }]), b));
           kiesMap(b); toonScherm('doen'); lijstenStand.filter = 'alles'; tekenLijsten(); await w();
           const rij = document.querySelector('.actierij[data-id="gn901"]'), ic = rij.querySelector('.naamdag svg').getBoundingClientRect(), punt = (id) => getComputedStyle(document.querySelector('.actierij[data-id="' + id + '"] .naamdag'), '::after');
           const breed = parseFloat(punt('gn901').width) || 0, gat = [punt('gn901').content, punt('gn902').content, Math.round(rij.querySelector('.lijstlabel').getBoundingClientRect().left - ic.right - breed), Math.round(rij.querySelector('.metlijst').getBoundingClientRect().height)].join('/');

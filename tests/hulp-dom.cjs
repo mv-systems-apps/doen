@@ -408,12 +408,12 @@ async function instOpties(w, id) {
 }
 /* Meelopen in de echte app: alles in de map van de nieuwe sync gaat naar de nagebootste OneDrive daarvan (nep-drive.cjs), de rest naar od.
    mee: die verzoeken; stand.weiger: een status waarmee ze geweigerd worden; venster(w): de hash die jsdom mist. */
-/* map: proef (het meelopen) of stand (de proef: een map per nummer, elk met een eigen nagebootste OneDrive in neps; nep is die van nummer 1).
-   Bij de proef krijgt elk venster meteen een echte hash (subtle). */
-function metSync(od, map = 'proef') {
-  od.metNieuw = true; od.metSubtle = map !== 'proef';
+/* map: probeer (het meelopen) of stand (de sync: een map per nummer, elk met een eigen nagebootste OneDrive in neps; nep is die van nummer 1).
+   Bij de sync krijgt elk venster meteen een echte hash (subtle). */
+function metSync(od, map = 'sync') {
+  od.metNieuw = true; od.metSubtle = map !== 'sync';
   const G = 'https://graph.microsoft.com/v1.0', perStand = map === 'stand', neps = new Map(), van = (naam) => { if (!neps.has(naam)) { const n = require('./nep-drive.cjs')(Date.now(), naam); n.teller = neps.size * 1e6; neps.set(naam, n); } return neps.get(naam); }, nep = van(perStand ? 'stand1' : map), mee = [], stand = { weiger: 0, vang: null }, echt = od.fetch;
-  /* De map met dagbackups van de proef: naam naar bytes. */
+  /* De map met dagbackups van de sync: naam naar bytes. */
   const bak = new Map(), bakFetch = (u, i, antw) => {
     const naam = (/\/gegevens\/backups\/([^:?]+)/.exec(u) || [])[1], er = naam && bak.get(naam), wat = (i && i.method) || 'GET';
     if (!naam) return bak.size ? antw(200, { value: [...bak.keys()].map((name) => ({ name })) }) : antw(404, {});
@@ -443,11 +443,11 @@ function metSync(od, map = 'proef') {
   return { nep, neps, mee, stand, bak, venster };
 }
 /* Eén willekeurige tik, met de functies die de schermen gebruiken. o: { r, kies, tot, nr }: het toeval, wachten tot iets waar is, en een volgnummer voor de
-   namen; met proef ook wat alleen daar kan: uit het Archief en uit de prullenbak. Geeft { wat, ok, heeft, n, id, terug }; heeft: er was een open item
+   namen; met sync ook wat alleen daar kan: uit het Archief en uit de prullenbak. Geeft { wat, ok, heeft, n, id, terug }; heeft: er was een open item
    (window.__q); id: het item uit Archief of prullenbak; terug: het is teruggezet en dat is niet ongedaan gemaakt. */
 async function willekeurigeTik(w, d, o) {
   const { r, kies, tot } = o;
-  const e = (c) => w.eval(c), n = o.nr(), wat = kies(['nieuw', 'nieuw', 'af', 'af', 'af', 'open', 'naam', 'vink', 'prio', 'weg', 'wegterug', 'mee', 'map', 'mapwegterug', 'kies', 'lijst'].concat(o.proef ? ['archief', 'archief', 'archiefweg', 'prul', 'prul', 'prul'] : [])); let ok = true, id = '', terug = false;
+  const e = (c) => w.eval(c), n = o.nr(), wat = kies(['nieuw', 'nieuw', 'af', 'af', 'af', 'open', 'naam', 'vink', 'prio', 'weg', 'wegterug', 'mee', 'map', 'mapwegterug', 'kies', 'lijst'].concat(o.probeer ? ['archief', 'archief', 'archiefweg', 'prul', 'prul', 'prul'] : [])); let ok = true, id = '', terug = false;
   e(`window.__r = [${Array.from({ length: 4 }, r).join()}]; window.__kies = (l, i) => l[Math.floor(__r[i || 0] * l.length)]; window.__alle = () => { const u = []; for (const b of ['', gekozen]) { const m = modelVan(b); if (m) for (const x of m.items.values()) if (x.id !== 'typ01') u.push({ b, x }); } return u; }; window.__open = __alle().filter((q) => !isGedaan(q.x)); window.__q = __kies(__open, 1);`);
   const zet = (veld, nieuw) => e(`handelen([{ actie: 'zet', soort: 'item', b: __q.b, id: __q.x.id, veld: '${veld}', oud: __q.x.${veld} || '', nieuw: ${nieuw} }])`), heeft = e('!!__q');
   if (wat === 'nieuw') e(`handelen([{ actie: 'nieuw', soort: 'item', b: __kies(['', gekozen], 0), id: nieuweId(), velden: { naam: 'item ${n}'${r() < 0.4 ? ", datum: datumTekst(new Date()), herhaal: 'week'" : ''} } }])`);

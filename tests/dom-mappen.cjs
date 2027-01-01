@@ -535,7 +535,7 @@ module.exports = async () => {
     const vensters = [
       ['leesvenster', () => w.__doen.actieLezen(w.__doen.acties.find((a) => a.naam === 'Melk'))],
       ['keuzelijst', () => { w.__doen.toonScherm('instellingen'); d.getElementById('linkTeken').click(); }],
-      ['bevestigvraag', () => w.eval("bevestigPaneel({ titel: 'Proef?', opJa: () => {} })")],
+      ['bevestigvraag', () => w.eval("bevestigPaneel({ titel: 'Test?', opJa: () => {} })")],
     ];
     for (const [naam, open] of vensters) {
       open(); await stil(40);

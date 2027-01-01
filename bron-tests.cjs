@@ -39,7 +39,7 @@ function apparaat(gegevens) {
     const lees = (o) => { const g = K.leesBestand(JSON.stringify(Object.assign({ versie: K.FORMAAT }, o))); if (!g.ok) throw new Error(g.reden + ' ' + g.detail); return g.model; };
     x.oud = () => ({ centraal: lees(p.gegevens.centraal), mappen: new Map(Object.entries(p.gegevens.mappen).map(([b, m]) => [b, lees(Object.assign({ map: { id: b, naam: p.gegevens.centraal.mappen[b].naam } }, m))])) });
     let n = 0;
-    x.bron = K.bronMaak(Object.assign({ schil: K.schilMaak('proef'), profiel: () => 'aaaaaaa' + nr, nu: () => (p.klok += 1000), tijdstip: () => '2026-12-29T11:00', nieuwId: () => 'nw' + nr + '0' + (++n), zichtbaar: () => x.zichtbaar,
+    x.bron = K.bronMaak(Object.assign({ schil: K.schilMaak('sync'), profiel: () => 'aaaaaaa' + nr, nu: () => (p.klok += 1000), tijdstip: () => '2026-12-29T11:00', nieuwId: () => 'nw' + nr + '0' + (++n), zichtbaar: () => x.zichtbaar,
       straks: (f, ms) => { x.wekkers.push(Object.assign(f, { ms })); }, veranderd: (a) => x.anders.push(Array.from(a).sort().join('+')),
       meld: (wat, aantal) => x.meld.push(wat + (aantal === undefined ? '' : ':' + aantal)), niet: (rij) => x.niet.push(...rij.map((d) => [d.soort, d.veld, d.reden].join('/'))) }, typeof meer === 'function' ? meer(K) : meer));
     /* Bij de eerste keer openen staan de gegevens van de test als wachtende wijzigingen op het apparaat. */
@@ -51,7 +51,7 @@ function apparaat(gegevens) {
   return p;
 }
 async function begin(K, oud) {
-  const v = K.schilMaak('proef').schilVenster({ profiel: 'bbbbbbb1', zichtbaar: () => true, vooraan: () => true, straks: () => {}, meld: () => {} }); await v.naarVoren();
+  const v = K.schilMaak('sync').schilVenster({ profiel: 'bbbbbbb1', zichtbaar: () => true, vooraan: () => true, straks: () => {}, meld: () => {} }); await v.naarVoren();
   const SK = K.Synckern, handelingen = K.Overzet.overzet(Object.assign({ moment: KLOK }, oud)).records.map((e) => ({ a: 'nieuw', id: e.id, s: SK.veldWaarde(e, 'soort'), v: Object.fromEntries(SK.veldNamen(e).filter((veld) => veld !== 'soort').map((veld) => [veld, SK.veldWaarde(e, veld)])) }));
   v.doe((t) => K.Synctoestel.toestelTik(t, { handelingen, klok: KLOK })); await v.bewaard(); v.sluit();
 }
@@ -84,8 +84,8 @@ controle('afvinken van een herhalende met het kenmerk van het scherm: ongedaan m
 });
 controle('een toestel dat niet te lezen is: niet beginnen en niets overschrijven', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); await a.bron.bewaard(); a.bron.sluit();
-  const ruw = () => new Promise((r) => { const q = p.fabriek.open('proef'); q.onsuccess = () => { const t = q.result.transaction('staat', 'readwrite'), s = t.objectStore('staat'); s.put('kapot', 'profiel'); t.oncomplete = () => { q.result.close(); r(); }; }; }); await ruw();
-  const b = p.venster(), reden = await b.bron.open(), n = (await b.K.schilMaak('proef').schilLees()).wachtrij.length; return gelijk([reden, n > 5].join(), 'staat,true');
+  const ruw = () => new Promise((r) => { const q = p.fabriek.open('sync'); q.onsuccess = () => { const t = q.result.transaction('staat', 'readwrite'), s = t.objectStore('staat'); s.put('kapot', 'profiel'); t.oncomplete = () => { q.result.close(); r(); }; }; }); await ruw();
+  const b = p.venster(), reden = await b.bron.open(), n = (await b.K.schilMaak('sync').schilLees()).wachtrij.length; return gelijk([reden, n > 5].join(), 'staat,true');
 });
 controle('het schrijven mislukt even: het scherm klopt meteen, er komt een melding, en later staat alles er alsnog, in volgorde', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); await a.bron.bewaard(); p.stuk = true; a.bron.handelen([zet('', 'los01', 'naam', 'los', 'een')]); a.bron.handelen([zet('', 'los01', 'naam', 'een', 'twee')]); await rust();
@@ -116,7 +116,7 @@ controle('een ander venster neemt over terwijl hier nog geschreven moet worden: 
 });
 controle('na het uitvoeren wordt nagekeken of het er echt staat; zo niet, dan wordt dat genoemd', async () => {
   const p = apparaat(GEGEVENS()); let doof = false;
-  const b = p.venster((K) => ({ schil: { schilVenster: (k) => { const v = K.schilMaak('proef').schilVenster(k); return Object.assign({}, v, { doe: (f) => (doof ? {} : v.doe(f)) }); } } })); await b.bron.open(); b.bron.handelen([zet('', 'los01', 'naam', 'los', 'een')]); doof = true; b.bron.handelen([zet('', 'los01', 'naam', 'een', 'twee')]);
+  const b = p.venster((K) => ({ schil: { schilVenster: (k) => { const v = K.schilMaak('sync').schilVenster(k); return Object.assign({}, v, { doe: (f) => (doof ? {} : v.doe(f)) }); } } })); await b.bron.open(); b.bron.handelen([zet('', 'los01', 'naam', 'los', 'een')]); doof = true; b.bron.handelen([zet('', 'los01', 'naam', 'een', 'twee')]);
   return gelijk(b.niet.join(), 'item/naam/anders');
 });
 controle('wat niet kan, wordt genoemd en houdt de rest niet tegen: een onbekende handeling, een record dat er niet is, en een fout in het rekenen', async () => {

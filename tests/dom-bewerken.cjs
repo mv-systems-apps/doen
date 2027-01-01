@@ -369,7 +369,7 @@ module.exports = async () => {
     w.__doen.mapBewerken(huis); await stil(30);
     const mn = d.querySelector('#keuze #mapNaam'); mn.value = 'Thuis'; mn.dispatchEvent(new w.Event('input')); toets(mn, { ctrlKey: true }); await stil(40);
     controle('map bewerken: Ctrl+Enter slaat op', !d.getElementById('keuze') && w.__doen.model.mappen.get(huis).naam === 'Thuis');
-    w.eval("bevestigPaneel({ titel: 'Proef verwijderen?', opJa: () => { window.__ja = 1; } })"); await stil(20);
+    w.eval("bevestigPaneel({ titel: 'Test verwijderen?', opJa: () => { window.__ja = 1; } })"); await stil(20);
     const vraag = toets(d.getElementById('keuze'), { ctrlKey: true }); await stil(20);
     controle('in een vraag doet Ctrl+Enter niets', !vraag && !w.__ja && !!d.getElementById('keuze'));
     w.close();
@@ -931,11 +931,11 @@ module.exports = async () => {
     controle('nog eens kopiëren: dezelfde melding, nog steeds zwevend (één)', d.querySelectorAll('#zwevend .melding').length === 1 && d.getElementById(w.eval('M.klembord')).parentNode.id === 'zwevend');
     w.eval('sluitKeuze()');
     /* Met een knop of een fout: in de rij bovenaan. */
-    w.eval("melding('m_proefknop', 'Iets gedaan.', [{ tekst: 'Ongedaan maken', actie: () => {} }], 'info'); meldingTijdelijk('m_proefknop')");
-    w.eval("melding('m_prooffout', 'Mis.', null, 'fout'); meldingTijdelijk('m_prooffout')");
-    controle('een tijdelijke melding met een knop (Ongedaan maken) en een fout blijven in de rij bovenaan', d.getElementById('m_proefknop').parentNode.id === 'meldingen' && d.getElementById('m_prooffout').parentNode.id === 'meldingen');
+    w.eval("melding('m_testknop', 'Iets gedaan.', [{ tekst: 'Ongedaan maken', actie: () => {} }], 'info'); meldingTijdelijk('m_testknop')");
+    w.eval("melding('m_testfout', 'Mis.', null, 'fout'); meldingTijdelijk('m_testfout')");
+    controle('een tijdelijke melding met een knop (Ongedaan maken) en een fout blijven in de rij bovenaan', d.getElementById('m_testknop').parentNode.id === 'meldingen' && d.getElementById('m_testfout').parentNode.id === 'meldingen');
     await slaap(6300);
-    controle('na 6 s weg, ook de zwevende', !d.getElementById(w.eval('M.klembord')) && !d.getElementById('m_proefknop') && d.getElementById('zwevend').children.length === 0);
+    controle('na 6 s weg, ook de zwevende', !d.getElementById(w.eval('M.klembord')) && !d.getElementById('m_testknop') && d.getElementById('zwevend').children.length === 0);
     w.close();
   }
 

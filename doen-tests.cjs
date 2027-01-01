@@ -91,10 +91,10 @@ controle('regel: ook de laatste losse tekeningen in ICOON (8 dec, review punt 5)
 controle('niet in een frame van een andere site: dan is de pagina verborgen; als eigen venster niet (13 dec)', () => {
   const m = /try\{if\(window\.top!==window\.self\)document\.documentElement\.hidden=true\}catch\(e\)\{document\.documentElement\.hidden=true\}/.exec(html);
   if (!m) return 'de regel staat er niet';
-  const proef = (maak) => { const doc = { documentElement: { hidden: false } }, c = vm.createContext({ document: doc }); maak(c); vm.runInContext(m[0], c); return doc.documentElement.hidden; };
-  const eigen = proef((c) => { c.window = c; c.self = c; c.top = c; c.window.self = c; c.window.top = c; });
-  const inFrame = proef((c) => { c.window = { top: {}, self: null }; c.window.self = c.window; });
-  const dicht = proef((c) => { c.window = { get top() { throw new Error('geen toegang'); }, self: {} }; });
+  const probeer = (maak) => { const doc = { documentElement: { hidden: false } }, c = vm.createContext({ document: doc }); maak(c); vm.runInContext(m[0], c); return doc.documentElement.hidden; };
+  const eigen = probeer((c) => { c.window = c; c.self = c; c.top = c; c.window.self = c; c.window.top = c; });
+  const inFrame = probeer((c) => { c.window = { top: {}, self: null }; c.window.self = c.window; });
+  const dicht = probeer((c) => { c.window = { get top() { throw new Error('geen toegang'); }, self: {} }; });
   return (eigen === false && inFrame === true && dicht === true && html.indexOf(m[0]) < html.indexOf('const KLEUR')) || [eigen, inFrame, dicht].join();
 });
 controle('icoon(): het herhaalicoon neemt de gevraagde kleur over, zonder kleur de tekstkleur (13 dec)', () => {
@@ -315,8 +315,8 @@ controle('kopscript: zelfde uitkomst als donkerNu voor alle standen, elke 10 min
     }
   }
   delete c.window.matchMedia;
-  /* De proef moet echt beide zien (anders bewijst hij niets). */
-  if (donkerGezien < 500 || lichtGezien < 500) uit.push('proef ziet te weinig: donker ' + donkerGezien + ', licht ' + lichtGezien);
+  /* De sync moet echt beide zien (anders bewijst hij niets). */
+  if (donkerGezien < 500 || lichtGezien < 500) uit.push('sync ziet te weinig: donker ' + donkerGezien + ', licht ' + lichtGezien);
   const nacht = new Date(2026, 11, 6, 23, 0);
   for (const kapot of [undefined, '', '{', 'null', '[]', '"aan"', '{"s":"tijd","v":"21:00"}', '{"s":"zon"}', '{"s":"zon","z":{"2026-12-06":[1,"x"]}}', '{"s":"zon","z":{"2026-12-05":[0,1]}}', '{"s":"tijd","v":"25:00","t":"07:00"}']) {
     if (kopDonker(kapot === undefined ? {} : { 'doen.donker': kapot }, nacht, true)) uit.push('kapot gaf donker: ' + kapot);
@@ -349,7 +349,7 @@ controle('regel: localStorage alleen voor de kopie van Donker (doen.donker), aan
   const sleutel = (/const DONKER_KOPIE = '([^']+)';/.exec(scripts) || [])[1];
   if (sleutel !== 'doen.donker') return 'DONKER_KOPIE is ' + sleutel;
   const gebruik = [...scripts.matchAll(/localStorage\.(\w+)\(([^,)]*)/g)].map((m) => m[1] + '(' + m[2]);
-  /* removeItem: alleen de resten van de proef (doen-proef-…) opruimen. */
+  /* removeItem: alleen de resten van de probeer (doen-probeer-…) opruimen. */
   return gelijk(gebruik.join(' '), "getItem('doen.donker' setItem(DONKER_KOPIE");
 });
 controle('regel: versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));

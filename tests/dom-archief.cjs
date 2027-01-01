@@ -515,10 +515,10 @@ module.exports = async () => {
   /* 5zE1. Gedaan opent met (18 dec: geen instelling meer): altijd vandaag en gisteren open; oude bewaarde standen tellen niet. */
   if (deel('5zE1 Gedaan opent met: geen instelling meer (18 dec)')) {
     const od = onedrive('');
-    const w = await start(od, { gedaanOpen: 'vorige', gedaanStandaard: 'w' }); await rust(1200); const d = w.document;
+    const w = await start(od, { gedaanOpen: 'vorige', gedaanStandaard: 'w', opslag: 1 }); await rust(1200); const d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(80);
     controle('geen instelling meer voor welke koppen open staan (de oude Gedaan open en Gedaan openen met); Gedaan opent met gaat sinds 20 dec over het filter', !d.getElementById('gedaanOpen') && !('gedaanOpen' in w.eval('KEUZES')) && !w.__doen.KEUZES.gedaanStandaard && !d.getElementById('gedaanStandaard'));
-    { const oud = await w.__doen.kvGet('gedaanStandaard'); controle('de oude instelling Gedaan openen met is uit de opslag gehaald', oud == null, String(oud)); }
+    { const oud = await w.__doen.kvGet('gedaanStandaard'); controle('de oude instelling Gedaan openen met is uit de opslag gehaald', oud == null, String(oud)); controle('en het teken van de overstap ook', (await w.__doen.kvGet('opslag')) == null); }
     controle('Archief opruimen staat niet meer in Instellingen (opruimen: selecteren in Gedaan)', !d.getElementById('archiefOpruimen') && !/Archief opruimen/.test(d.getElementById('scherm-instellingen').textContent));
     w.close();
   }

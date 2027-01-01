@@ -58,7 +58,6 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Titelbalk | De knoppen in de titelbalk (inklappen, indeling, licht en donker, smal venster) en het menu van de titelbalk. |
 | Zoeken (blok) | Zoeken in beeld en in alle mappen, geel markeren en het zoekmenu. |
 | Vinkje starten (blok) | `[` en een spatie aan het begin van een regel in de notitie wordt een open hokje. |
-| Opslag verhuizen (blok) | Eén keer per apparaat de keuzes, het logboek en de aanmelding uit de opslag van de vorige versie; de gegevens beginnen schoon. Kan weg als elk apparaat over is. |
 | OneDrive opruimen (blok) | De regel onder Gegevens die weghaalt wat er van eerdere versies naast de map `gegevens` staat. |
 | Gelijke namen (blok) | Open items met dezelfde naam, met een teken in de regel. |
 | Zoekresultaat (blok) | De koppen bij zoeken, op Lijsten en in het Archief gelijk. |

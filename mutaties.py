@@ -1254,10 +1254,10 @@ MUTATIES = [
     ('synckern: wachtrij: een zet mag een k dragen', "zet: ['a', 'id', 'v', 'w', 'vt'], noem:", "zet: ['a', 'id', 'v', 'w', 'vt', 'k'], noem:"),
     ('synckern: wachtrij: een noem mag een w dragen', "noem: ['a', 'id', 'v', 'vt'], vink:", "noem: ['a', 'id', 'v', 'vt', 'w'], vink:"),
     ('synckern: wachtrij: een volgorde mag een id dragen', "  volgorde: ['a', 'o', 'ids'] };", "  volgorde: ['a', 'o', 'ids', 'id'] };"),
-    ('synckern: wachtrij: nagekeken met een lage hlc', '  const proef = { h: SYNC_HLC_MAX }, delen = [], genoemd = [];', '  const proef = { h: 1000 }, delen = [], genoemd = [];'),
+    ('synckern: wachtrij: nagekeken met een lage hlc', '  const toets = { h: SYNC_HLC_MAX }, delen = [], genoemd = [];', '  const toets = { h: 1000 }, delen = [], genoemd = [];'),
     ('synckern: wachtrij: een verwijzing telt niet als sleutel bij het nakijken', "    return d.n.length ? d.rest.concat(['1.' + profiel]) : d.rest;", '    return d.rest;'),
-    ('synckern: wachtrij: de voort van een zet wordt niet gesplitst', "    if (a !== 'nieuw') proef.vt = neem(proef.v, proef.vt);\n    else if", "    if (a === 'raar') proef.vt = neem(proef.v, proef.vt);\n    else if"),
-    ('synckern: wachtrij: de voort van een nieuw wordt niet gesplitst', '    else if (gewoonObject(proef.vt)) {\n      const bron = proef.vt; proef.vt = {};', '    else if (false) {\n      const bron = proef.vt; proef.vt = {};'),
+    ('synckern: wachtrij: de voort van een zet wordt niet gesplitst', "    if (a !== 'nieuw') toets.vt = neem(toets.v, toets.vt);\n    else if", "    if (a === 'raar') toets.vt = neem(toets.v, toets.vt);\n    else if"),
+    ('synckern: wachtrij: de voort van een nieuw wordt niet gesplitst', '    else if (gewoonObject(toets.vt)) {\n      const bron = toets.vt; toets.vt = {};', '    else if (false) {\n      const bron = toets.vt; toets.vt = {};'),
     ('synckern: wachtrij: een handeling die vervalt mag', "  if (!u.h || u.vervallen.length || u.overgeslagen) return 'handeling';", "  if (u.vervallen.length || u.overgeslagen) return 'handeling';"),
     ('synckern: wachtrij: een veld dat vervalt mag', "  if (!u.h || u.vervallen.length || u.overgeslagen) return 'handeling';", "  if (!u.h || u.overgeslagen) return 'handeling';"),
     ('synckern: wachtrij: een overgeslagen verwijzing mag', "  if (!u.h || u.vervallen.length || u.overgeslagen) return 'handeling';", "  if (!u.h || u.vervallen.length) return 'handeling';"),
@@ -1339,7 +1339,7 @@ MUTATIES = [
     ('synckern: wachtrij: volgend loopt maar een op bij een blok', 'const kaart = wachtrijKaart(w.profiel, w.volgend + aantal, u.regels),', 'const kaart = wachtrijKaart(w.profiel, w.volgend + 1, u.regels),'),
     ('synckern: wachtrij: opnieuw kijkt alleen naar de eerste regel', '  for (let i = 0; i < oud.length && !opnieuw; i++) opnieuw = sleutels[i]', '  for (let i = 0; i < Math.min(1, oud.length) && !opnieuw; i++) opnieuw = sleutels[i]'),
     ('synckern: wachtrij: de uitkomst van erbij is niet bevroren', '  return Object.freeze({ wachtrij: kaart, erbij, opnieuw });', '  return ({ wachtrij: kaart, erbij, opnieuw });'),
-    ('synckern: wachtrij: de actie van een handeling wordt twee keer gelezen', "proef[naam] = naam === 'a' ? a : ruw[naam];", 'proef[naam] = ruw[naam];'),
+    ('synckern: wachtrij: de actie van een handeling wordt twee keer gelezen', "toets[naam] = naam === 'a' ? a : ruw[naam];", 'toets[naam] = ruw[naam];'),
     ('synckern: wachtrij: een gezien op de noodrem mag', "  if (!Number.isSafeInteger(r.klok) || !Number.isSafeInteger(r.gezien) || r.gezien < 0 || r.gezien >= SYNC_HLC_MAX || r.klok >= SYNC_HLC_MAX) return 'klok';", "  if (!Number.isSafeInteger(r.klok) || !Number.isSafeInteger(r.gezien) || r.gezien < 0 || r.klok >= SYNC_HLC_MAX) return 'klok';"),
     ('synckern: wachtrij: een klok op de noodrem mag', "  if (!Number.isSafeInteger(r.klok) || !Number.isSafeInteger(r.gezien) || r.gezien < 0 || r.gezien >= SYNC_HLC_MAX || r.klok >= SYNC_HLC_MAX) return 'klok';", "  if (!Number.isSafeInteger(r.klok) || !Number.isSafeInteger(r.gezien) || r.gezien < 0 || r.gezien >= SYNC_HLC_MAX) return 'klok';"),
     ('synckern: wachtrij: een gezien net onder de noodrem mag niet', "  if (!Number.isSafeInteger(r.klok) || !Number.isSafeInteger(r.gezien) || r.gezien < 0 || r.gezien >= SYNC_HLC_MAX || r.klok >= SYNC_HLC_MAX) return 'klok';", "  if (!Number.isSafeInteger(r.klok) || !Number.isSafeInteger(r.gezien) || r.gezien < 0 || r.gezien >= SYNC_HLC_MAX - 1 || r.klok >= SYNC_HLC_MAX) return 'klok';"),
@@ -2227,8 +2227,8 @@ MUTATIES = [
     ('synctoestel: meting: alleen de klok wordt nagekeken', '  let meting = tijd(a.tijdOneDrive) && tijd(a.klok), wachtrij = t.wachtrij, terug = [];', '  let meting = tijd(a.klok), wachtrij = t.wachtrij, terug = [];'),
     ('synctoestel: meting: het beeld blijft staan na een nieuwe correctie', "    if (zetStaat('correctie', a.tijdOneDrive - a.klok)) beeld = true;", "    zetStaat('correctie', a.tijdOneDrive - a.klok);"),
     ('synctoestel: meting: een antwoord zonder meting zet toch de correctie', '  const meet = () => {\n    if (!meting) return;\n', '  const meet = () => {\n'),
-    ('synctoestel: meting: de proef op de sleutels wordt overgeslagen', '    try { SK.wachtrijHandelingen(wachtrij, { correctie: a.tijdOneDrive - a.klok, laatsteEigen: t.staat.laatsteEigen }); } catch (e) { return; }\n', ''),
-    ('synctoestel: meting: de proef op de sleutels gebruikt de oude correctie', '    try { SK.wachtrijHandelingen(wachtrij, { correctie: a.tijdOneDrive - a.klok, laatsteEigen: t.staat.laatsteEigen }); } catch (e) { return; }\n', '    try { SK.wachtrijHandelingen(wachtrij, { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }); } catch (e) { return; }\n'),
+    ('synctoestel: meting: de controle op de sleutels wordt overgeslagen', '    try { SK.wachtrijHandelingen(wachtrij, { correctie: a.tijdOneDrive - a.klok, laatsteEigen: t.staat.laatsteEigen }); } catch (e) { return; }\n', ''),
+    ('synctoestel: meting: de controle op de sleutels gebruikt de oude correctie', '    try { SK.wachtrijHandelingen(wachtrij, { correctie: a.tijdOneDrive - a.klok, laatsteEigen: t.staat.laatsteEigen }); } catch (e) { return; }\n', '    try { SK.wachtrijHandelingen(wachtrij, { correctie: t.staat.correctie, laatsteEigen: t.staat.laatsteEigen }); } catch (e) { return; }\n'),
     ('synctoestel: herstel: een correctie die niet kan gaat mee', '  try { SK.wachtrijHandelingen(wachtrij, { correctie, laatsteEigen: eigen }); } catch (e) { correctie = 0; correctieOm = true; }\n', ''),
     ('synctoestel: tik: een correctie die niet kan houdt de tik tegen', "    if (e.soort !== 'noodrem' || t.staat.correctie === 0) throw e;\n", '    throw e;\n'),
     ('synctoestel: tik: na de reparatie blijft de oude correctie in het geheugen en de opslag', "  if (om) toestelZetStaat(t, zet, 'correctie', 0);\n", ''),
@@ -3716,7 +3716,7 @@ if os.environ.get('SCHIJF'):
     _i, _n = (int(x) for x in os.environ['SCHIJF'].split('/'))
     MUTATIES = MUTATIES[_i - 1::_n]
     print('schijf %d/%d: %d mutaties' % (_i, _n, len(MUTATIES)), flush=True)
-def proef(m):
+def probeer(m):
     naam, van, naar = m
     if t.count(van) != 1:  # precies één keer: anders verandert de mutatie misschien een andere plek (3 dec)
         return naam, None, f'grijpt niet aan (tekst {t.count(van)} keer gevonden)'
@@ -3741,7 +3741,7 @@ def proef(m):
 from concurrent.futures import ThreadPoolExecutor
 slecht = 0
 with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '1'))) as ex:
-    for naam, rood, waarom in ex.map(proef, MUTATIES):
+    for naam, rood, waarom in ex.map(probeer, MUTATIES):
         if rood is None: print(f'{naam}: {waarom}', flush=True); slecht += 1; continue
         print(f"{naam}: {len(rood)} rood" + (' — ' + '; '.join(rood[:2]) if rood else ''), flush=True)
         if not rood: slecht += 1; print('NIET GEVANGEN: ' + naam, flush=True)

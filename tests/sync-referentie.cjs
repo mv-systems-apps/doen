@@ -1654,11 +1654,11 @@ function handelingOntleed(h, profiel) {
   // lager is dan de sleutel waarmee gelezen wordt (de noodrem met het profiel van de wachtrij)
   const stand_in = '1.' + profiel;
   const metStandIn = rij => Array.isArray(rij) ? rij.map(e => verwijzingNr(e) === null ? e : stand_in) : rij;
-  const proef = Object.assign({}, k);
-  if (a === 'zet' || a === 'noem') proef.vt = metStandIn(k.vt);
-  if (a === 'nieuw' && isGewoonObject(k.vt)) { proef.vt = {}; for (const n of Object.keys(k.vt)) proef.vt[n] = metStandIn(k.vt[n]); }
-  proef.h = HLC_MAX; proef.p = profiel;
-  const r = leesElement(proef, profiel);
+  const probeer = Object.assign({}, k);
+  if (a === 'zet' || a === 'noem') probeer.vt = metStandIn(k.vt);
+  if (a === 'nieuw' && isGewoonObject(k.vt)) { probeer.vt = {}; for (const n of Object.keys(k.vt)) probeer.vt[n] = metStandIn(k.vt[n]); }
+  probeer.h = HLC_MAX; probeer.p = profiel;
+  const r = leesElement(probeer, profiel);
   // in zijn geheel gelden: de handeling vervalt niet, geen veld, vakje of id vervalt, geen verwijzing overgeslagen
   if (r.t !== 'geldt' || r.overgeslagen !== 0 || r.veldVervallen.length !== 0) return null;
   if (a === 'vink') return r.vakVervallen.length === 0 ? { a, id: r.id, k: r.vakjes.map(x => x.slice()) } : null;
@@ -2612,7 +2612,7 @@ function toestelVerstuurd(toestel, antwoord) {
     // wachtrijLees); daarna wordt de meting geprobeerd op die wachtrij. Telt de meting, dan worden de veranderde regels
     // gezet in dezelfde opdracht; anders verandert er niets aan de regels. RAAD 300: lezen de regels met de lagere klok
     // niet, dan wordt de meting geprobeerd op de wachtrij zoals hij was.
-    // Lezen de regels met de lagere klok niet, dan telt de meting niet en verandert er niets. De proef "kan de kern de
+    // Lezen de regels met de lagere klok niet, dan telt de meting niet en verandert er niets. De sync "kan de kern de
     // sleutels maken" is vervallen (na AR18 komt geen sleutel boven de tijd van OneDrive uit).
     let wachtrijNa = toestel.wachtrij; const regelZet = [];
     if (meting !== null && toestel.wachtrij.regels.some(r => r.klok > antwoord.klok)) {
@@ -2730,8 +2730,8 @@ function toestelNieuweId(toestel, keuze) {
     if (!lees.goed || lees.apart !== null || lees.regels.length !== regels.length) throw fout('gebruik', 'toestelNieuweId: de wachtrij leest niet zonder iets apart onder de nieuwe id');
     const nieuweStaat = Object.assign({}, s, { profiel: naar, bestandNr: verzegeld !== null ? 1 : 0, wijzerNr: 0, wijzerEtag: '', gestopt: 0, gestoptReden: '', gezien: Math.max(s.gezien, s.laatsteEigen), wijzerB: 0, wijzerC: 0, eigenOud: boErbij(true, s.eigenOud, oud) }); // BF9: wijzerB en wijzerC op 0; BO2 (7.15): de oude id in eigenOud
     const gelezen = new Map(toestel.gelezen); gelezen.set(oud, gelezenOud);
-    const proef = { baas: true, staat: nieuweStaat, stand: toestel.stand, wachtrij: { volgend: lees.volgend, regels: lees.regels }, verzegeld, gelezen };
-    try { arBeeld(proef); } catch (e) { throw fout('gebruik', 'toestelNieuweId: het beeld is onder de nieuwe id niet te maken', e); }
+    const probeer = { baas: true, staat: nieuweStaat, stand: toestel.stand, wachtrij: { volgend: lees.volgend, regels: lees.regels }, verzegeld, gelezen };
+    try { arBeeld(probeer); } catch (e) { throw fout('gebruik', 'toestelNieuweId: het beeld is onder de nieuwe id niet te maken', e); }
     // tot hier is het toestel niet veranderd
     const zet = [];
     for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden', 'wijzerB', 'wijzerC', 'eigenOud']) if (s[n] !== nieuweStaat[n]) zet.push(['staat', n, nieuweStaat[n]]);
@@ -2740,7 +2740,7 @@ function toestelNieuweId(toestel, keuze) {
     const was = new Map(toestel.wachtrij.regels.map(r => [r.nr, JSON.stringify(r)]));
     for (const r of lees.regels) if (was.get(r.nr) !== JSON.stringify(r)) zet.push(['wachtrij', r.nr, r]);
     for (const n of ['profiel', 'gezien', 'bestandNr', 'wijzerNr', 'wijzerEtag', 'gestopt', 'gestoptReden', 'wijzerB', 'wijzerC', 'eigenOud']) s[n] = nieuweStaat[n];
-    toestel.gelezen = gelezen; toestel.verzegeld = verzegeld; toestel.wachtrij = proef.wachtrij; toestel.vast.delete(oud);
+    toestel.gelezen = gelezen; toestel.verzegeld = verzegeld; toestel.wachtrij = probeer.wachtrij; toestel.vast.delete(oud);
     // versie 6.44: verhuisd = { van, naar, hlcs }: de oude id, de nieuwe, en de hlc's van het hernoemde bestand (leeg zonder bestand)
     return diepVries({ schrijf: arSchrijf(s.beurt, s.venster, zet, []), verhuisd: { van: oud, naar, hlcs: verhuisdHlcs } });
   });

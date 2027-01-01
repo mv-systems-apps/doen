@@ -65,7 +65,7 @@ NIEUW = "async () => { const nepMaak = (KT) => { " + _NEP + "\nreturn drive(); }
     return /\/gegevens\/stand1\/|\/items\//.test(u) ? nep.haal(u.slice(G.length), i) : antw(404, {});
   };
   toegang = async () => 'nep';
-  const naam = 'doen-proefapp-browsertest', mis = window.__mis = [];
+  const naam = 'doen-syncapp-browsertest', mis = window.__mis = [];
   await new Promise((ja) => { const q = indexedDB.deleteDatabase(naam); q.onsuccess = q.onerror = q.onblocked = ja; });
   await kvSet('auth', { refresh: 'x', aangemeldOp: Date.now() }); syncNet.aan = true;
   const oud = Date.UTC(2020, 0, 1), veld = (w) => [w, oud, 'omzet'], begin = [Synckern.recordMaak({ id: 'zaad0', v: { lijst: veld('00000'), soort: veld('item') }, t: { naam: { o: [veld('Begin')], g: [] } } }).record];

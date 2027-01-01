@@ -1477,7 +1477,7 @@ controle('verkeerd gebruik (AR4, AR7): iets dat geen toestel is, een tik zonder 
 });
 /* == Beginnen vanaf de basis bij een grote achterstand (BM1) == */
 controle('het plan zegt hoe ver het toestel achterloopt en of beginnen vanaf de basis loont (BM1): achter is wat er in totaal nog komt (de wijzer van deze ronde telt, anders wat onthouden is), los van de grens per ronde en de tussenstop; start alleen als er een vergelijking openstaat waar het toestel naartoe leest, achter boven de 300 is en er na de basis 300 of minder overblijft; een profiel buiten de snede telt heel mee in wat overblijft', () => {
-  const uit = [], proef = (naam, weten, snede, metWijzer) => {
+  const uit = [], probeer = (naam, weten, snede, metWijzer) => {
     const x = tweeOpEenDrive(), a = x.a, b = x.b, d = x.wa.drive; a.tik([nieuw('aca')]); stuurAlles(a); a.indeel(); const k1 = SK.basisKopLees(basisVan(a, null).kop).kop;
     const c = derde(x, P3); c.tik([nieuw('cca')]); stuurAlles(c);
     for (const [profiel, nr, tot] of weten) x.wb.gelezen.set(profiel, { nr, tot, etag: 'oud' });
@@ -1486,20 +1486,20 @@ controle('het plan zegt hoe ver het toestel achterloopt en of beginnen vanaf de 
     const wijzers = metWijzer ? [Object.assign(d.wijzer(P1), { ruw: Object.assign(d.wijzer(P1).ruw, { nr: metWijzer }) })] : [];
     const p = beide('het ophaalplan', () => toestelOphaalPlan(b.t, d.lijst(), wijzers), () => REF.toestelOphaalPlan(b.r, kopie(d.lijst()), kopie(wijzers)), () => null, () => null);
     uit.push(naam + ': ' + (u.stand.stand || u.stand) + ' achter ' + p.achter + ' start ' + p.start + ' haalt ' + p.bestanden.length + (Object.isFrozen(p) ? '' : ' LOS')); };
-  proef('geen basis', [[P1, 0, 500]], null);
-  proef('301 achter, 300 over', [[P1, 0, 301]], [[P1, 1]]);
-  proef('300 achter', [[P1, 0, 300]], [[P1, 1]]);
-  proef('301 over', [[P1, 0, 602]], [[P1, 301]]);
-  proef('300 over', [[P1, 0, 602]], [[P1, 302]]);
-  proef('al een eind gelezen', [[P1, 250, 602]], [[P1, 302]]);
-  proef('derde buiten de snede, 301', [[P1, 0, 301], [P3, 0, 301]], [[P1, 301]]);
-  proef('derde buiten de snede, 300', [[P1, 0, 301], [P3, 0, 300]], [[P1, 301]]);
-  proef('derde in de snede', [[P1, 0, 301], [P3, 0, 301]], [[P1, 301], [P3, 200]]);
-  proef('de snede belooft meer dan de wijzer', [[P1, 0, 700], [P3, 0, 0]], [[P1, 100], [P3, 400]]);
-  proef('op de snede', [[P1, 5, 500]], [[P1, 5]]);
-  proef('voorbij de snede', [[P1, 9, 500]], [[P1, 5]]);
-  proef('de wijzer van deze ronde telt', [[P1, 0, 10]], [[P1, 150]], 400);
-  proef('de wijzer van deze ronde, lager', [[P1, 0, 400]], [[P1, 5]], 200);
+  probeer('geen basis', [[P1, 0, 500]], null);
+  probeer('301 achter, 300 over', [[P1, 0, 301]], [[P1, 1]]);
+  probeer('300 achter', [[P1, 0, 300]], [[P1, 1]]);
+  probeer('301 over', [[P1, 0, 602]], [[P1, 301]]);
+  probeer('300 over', [[P1, 0, 602]], [[P1, 302]]);
+  probeer('al een eind gelezen', [[P1, 250, 602]], [[P1, 302]]);
+  probeer('derde buiten de snede, 301', [[P1, 0, 301], [P3, 0, 301]], [[P1, 301]]);
+  probeer('derde buiten de snede, 300', [[P1, 0, 301], [P3, 0, 300]], [[P1, 301]]);
+  probeer('derde in de snede', [[P1, 0, 301], [P3, 0, 301]], [[P1, 301], [P3, 200]]);
+  probeer('de snede belooft meer dan de wijzer', [[P1, 0, 700], [P3, 0, 0]], [[P1, 100], [P3, 400]]);
+  probeer('op de snede', [[P1, 5, 500]], [[P1, 5]]);
+  probeer('voorbij de snede', [[P1, 9, 500]], [[P1, 5]]);
+  probeer('de wijzer van deze ronde telt', [[P1, 0, 10]], [[P1, 150]], 400);
+  probeer('de wijzer van deze ronde, lager', [[P1, 0, 400]], [[P1, 5]], 200);
   return gelijk(uit.join(' | '), 'geen basis: - achter 500 start false haalt 200 | 301 achter, 300 over: lezen achter 301 start true haalt 1 | 300 achter: lezen achter 300 start false haalt 1 | 301 over: lezen achter 602 start false haalt 200 | 300 over: lezen achter 602 start true haalt 200 | al een eind gelezen: lezen achter 352 start true haalt 52 | derde buiten de snede, 301: lezen achter 602 start false haalt 200 | derde buiten de snede, 300: lezen achter 601 start true haalt 200 | derde in de snede: lezen achter 602 start true haalt 200 | de snede belooft meer dan de wijzer: lezen achter 700 start false haalt 100 | op de snede: hier achter 495 start false haalt 200 | voorbij de snede: voorbij achter 491 start false haalt 200 | de wijzer van deze ronde telt: lezen achter 400 start true haalt 150 | de wijzer van deze ronde, lager: lezen achter 200 start false haalt 5');
 });
 

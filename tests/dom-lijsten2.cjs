@@ -1460,7 +1460,7 @@ module.exports = async () => {
     { const E = w.Date, voor = ((3 - new Date().getDay() + 7) % 7) * 864e5; if (voor) { class D extends E { constructor(...a) { if (a.length) super(...a); else super(E.now() + voor); } static now() { return E.now() + voor; } } w.Date = D; } }
     const huis = w.__doen.gekozen, vandaag = w.eval('datumTekst(new Date())'), dag = (n) => w.eval('verschuif(' + JSON.stringify(vandaag) + ', ' + n + ', "dag")');
     const zondag = w.eval('zondagVan(' + JSON.stringify(vandaag) + ')'), inWeek = zondag !== vandaag;
-    controle('de proef draait op een woensdag (zondag is niet vandaag)', inWeek && w.eval('new Date().getDay()') === 3, vandaag); // morgen valt alleen nog in deze week als het vandaag geen zondag is
+    controle('de sync draait op een woensdag (zondag is niet vandaag)', inWeek && w.eval('new Date().getDay()') === 3, vandaag); // morgen valt alleen nog in deze week als het vandaag geen zondag is
     w.__doen.handelen(w.__doen.metDoel([['iv1', 'Telaat', dag(-3)], ['iv2', 'Vandaag', vandaag], ['iv3', 'Zondag', zondag], ['iv4', 'Volgendeweek', dag(8)], ['iv5', 'Zonder', '']].map(([id, naam, datum]) => ({ actie: 'nieuw', soort: 'item', id, velden: datum ? { naam, datum } : { naam } })), huis)); await stil(80);
     w.eval('filterGebaar.d = "niets"'); // de dubbeltik (sorteren) staat hier uit: het gaat om de enkele tik
     d.getElementById('tab-doen').click(); await stil(60);

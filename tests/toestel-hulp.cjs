@@ -14,7 +14,7 @@ const nepFout = { inpak: false };
 const inpak = stroom((b) => { if (nepFout.inpak) throw new Error('inpakken kan niet'); return zlib.gzipSync(b); }), uitpak = stroom((b) => zlib.gunzipSync(b));
 const laadMet = new Function('CompressionStream', 'DecompressionStream', 'indexedDB', 'BroadcastChannel', 'crypto', 'setTimeout', "'use strict';" + CODE + '; return { Synckern, Synctoestel, schilMaak, bronMaak, bronBackup, bronBackupLees, Terug, Overzet, leesBestand, FORMAAT, bouwAfvinken, actieVan };');
 const laad = (...a) => laadMet(inpak, uitpak, ...a);
-const drive = () => require('./nep-drive.cjs')(Date.UTC(2026, 11, 28, 9, 0), 'proef');
+const drive = () => require('./nep-drive.cjs')(Date.UTC(2026, 11, 28, 9, 0), 'sync');
 const controles = [];
 function controle(naam, fn) { if (!process.env.ALLEEN || naam.indexOf(process.env.ALLEEN) !== -1) controles.push([naam, fn]); }
 function gelijk(a, b) { return a === b ? true : 'verwacht ' + JSON.stringify(b) + ', kreeg ' + JSON.stringify(a); }
@@ -56,7 +56,7 @@ function toestel(W, naam, meer, deel) {
   const fabriek = deel ? deel.fabriek : new IDBFactory(), schijf = deel ? deel.schijf : { kanalen: new Set() }, x = { fabriek, schijf, naam, p: 0, n: 0, wekker: wekkerVan(W) };
   let nr = 0;
   const K = laad({ open: (a, b) => fabriek.open(a, b), deleteDatabase: (a) => fabriek.deleteDatabase(a) }, kanaalVan(schijf), { randomUUID: () => naam + '-' + (++nr), subtle: { digest }, getRandomValues: W.lot }, (f, ms) => (ms ? x.wekker(f, ms) : setImmediate(f))); x.K = K;
-  x.omgeving = Object.assign({ schil: K.schilMaak('doen-sync-proef'), haal: telt(W.d.haal), download: telt(W.d.download), nu: () => W.d.nu, loop: () => W.d.nu, wekker: x.wekker,
+  x.omgeving = Object.assign({ schil: K.schilMaak('doen-sync-eigen'), haal: telt(W.d.haal), download: telt(W.d.download), nu: () => W.d.nu, loop: () => W.d.nu, wekker: x.wekker,
     profiel: () => (naam + 'aaaaaaaa').slice(0, 7) + (++x.p % 9), nieuwId: () => naam + 'n' + (1000 + ++x.n), tijdstip: () => new Date(W.d.nu).toISOString().slice(0, 16) }, meer);
   return x;
 }

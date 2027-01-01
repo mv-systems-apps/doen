@@ -4666,3 +4666,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Nieuw: de regel OneDrive opruimen onder Gegevens, alleen zichtbaar als er iets naast `gegevens` staat; na de vraag gaat dat weg.
 - Bug gevonden bij het testen: een apparaat dat leeg stond te wachten ("Nog geen gegevens") ging nooit mee als er elders een backup werd teruggezet. Hersteld: ook een wachtend apparaat kijkt nu of er een nieuwere stand is.
 - De overgangscode (blok Opslag verhuizen, met de vorige namen erin) kan weg als elk apparaat over is. DOM 5zHH.
+
+## 18p7 — de overgang eruit: het woord proef nergens meer (1 jan, versie 1354C15-013)
+- Beide apparaten zijn over (012) en OneDrive is opgeruimd, dus het overgangsblok Opslag verhuizen is weg, met de vorige namen erin. De sleutel die bijhield dat de overstap gedaan was wordt bij het openen weggehaald.
+- Het woord staat ook niet meer in de tests en de mutaties (namen, teksten en hulpfuncties hernoemd). Alleen dit bouwlog en de oude ontwerpnotities noemen het nog: dat is geschiedenis.

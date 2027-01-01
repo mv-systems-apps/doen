@@ -655,13 +655,13 @@ module.exports = async () => {
     controle('Alt+L op Instellingen (geen indeling te kiezen): doet niets', !al && w.eval('platLijst') !== p0);
     w.close();
   }
-  /* 5zDM. Proef toetsenbord (8 dec) is weer weg (10 dec: het hielp niet tegen het witte vlak): geen schakelaar, de
+  /* 5zDM. Test toetsenbord (8 dec) is weer weg (10 dec: het hielp niet tegen het witte vlak): geen schakelaar, de
      pagina krimpt weer gewoon mee met het toetsenbord. */
-  if (deel('5zDM proef toetsenbord is weg: geen schakelaar, resizes-content (10 dec)')) {
+  if (deel('5zDM sync toetsenbord is weg: geen schakelaar, resizes-content (10 dec)')) {
     const od = onedrive('actie;Melk\n');
     const w = await start(od); await rust(1200); const d = w.document;
     d.getElementById('tab-instellingen').click(); await stil(40);
-    controle('geen schakelaar Proef toetsenbord, geen klasse; de pagina krimpt mee (resizes-content)', !d.getElementById('swProefTb') && !/Proef toetsenbord/.test(d.getElementById('scherm-instellingen').textContent) && !d.documentElement.classList.contains('proeftb') && /interactive-widget=resizes-content/.test(d.querySelector('meta[name="viewport"]').getAttribute('content')));
+    controle('geen schakelaar Test toetsenbord, geen klasse; de pagina krimpt mee (resizes-content)', !d.getElementById('swTestTb') && !/Test toetsenbord/.test(d.getElementById('scherm-instellingen').textContent) && !d.documentElement.classList.contains('testtb') && /interactive-widget=resizes-content/.test(d.querySelector('meta[name="viewport"]').getAttribute('content')));
     w.close();
   }
   /* 5zDN. Sorteren (18 dec): altijd op datum; geen sorteerknop, geen schakelaar, niet in het menu van de titelbalk. */
@@ -1085,7 +1085,7 @@ module.exports = async () => {
       controle('hoger met de focus in het veld: de volle hoogte groeit mee', w.eval('zicht.vol') === vol && !d.body.classList.contains('typen'));
       d.getElementById('doenTekst').blur(); }
     /* Taken voor even ruimen zichzelf op. */
-    { const n0 = w.eval('formaatTaken.length'); let liep = 0; w.__proef = () => { liep++; }; w.eval('bijFormaatEven(() => __proef(), 60)');
+    { const n0 = w.eval('formaatTaken.length'); let liep = 0; w.__sync = () => { liep++; }; w.eval('bijFormaatEven(() => __sync(), 60)');
       const n1 = w.eval('formaatTaken.length'); w.dispatchEvent(new w.Event('resize')); await stil(40); const liep1 = liep; await stil(120);
       w.dispatchEvent(new w.Event('resize')); await stil(40);
       controle('een taak voor even loopt bij een ander formaat en ruimt zichzelf daarna op, ook zonder nieuwe wissel', n1 === n0 + 1 && liep1 === 1 && liep === 1 && w.eval('formaatTaken.length') === n0, n0 + ' ' + n1 + ' ' + liep1 + ' ' + liep + ' ' + w.eval('formaatTaken.length'));
