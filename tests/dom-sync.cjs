@@ -2159,6 +2159,21 @@ module.exports = async () => {
     { const t = (d.querySelector('#keuze') || d.body).textContent; controle('map verwijderen: de vraag telt open items en wat uit het Archief meegaat', /3 open items en 2 uit het Archief gaan naar Map\?/.test(t), t.slice(0, 200)); }
     P.close(); vensters.length = 0;
   }
+  /* 5zHF. Het tabblad sluiten vlak na typen of een tik: zolang het wegschrijven naar het toestel loopt, vraagt de browser of je
+     de pagina wilt verlaten; staat alles er, dan niet. */
+  if (deel('5zHF tabblad sluiten terwijl er nog iets naar het toestel onderweg is: de vraag van de browser')) {
+    const od = onedrive(null); metProef(od, 'proefnr'); const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const idb = new (require('fake-indexeddb').IDBFactory)(); (await start(od, null, idb)).close(); const P = await start(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html?proef'); await tot(() => P.eval('proefNet.compleet')); const d = P.document;
+    const huis = 'mh001', stap = (b, hs) => P.__doen.handelen(P.__doen.metDoel(hs, b));
+    stap('', [{ actie: 'nieuw', soort: 'map', id: huis, velden: { naam: 'Huis' } }]); stap(huis, [{ actie: 'nieuw', soort: 'item', id: 'ts001', velden: { naam: 'Notulen', notitie: 'begin' } }]); P.__doen.kiesMap(huis); await stil(60);
+    const vraagt = () => { const e = new P.Event('beforeunload', { cancelable: true }); P.dispatchEvent(e); return e.defaultPrevented; }, it = () => P.eval('modelVan')(huis).items.get('ts001');
+    await P.eval('proefBron.bewaard()'); await stil(30); controle('alles staat op het toestel: sluiten vraagt niets', !vraagt());
+    P.eval("actieOpenen('ts001', '')"); await stil(60); await P.eval('proefBron.bewaard()'); await stil(30);
+    { const v = d.getElementById('actieNotitie'); v.focus(); v.value = 'begin\nnet getypt'; v.dispatchEvent(new P.Event('input', { bubbles: true })); }
+    controle('net getypt en meteen sluiten: het getypte wordt aangeboden en de browser vraagt of je weg wilt', vraagt() && it().notitie === 'begin\nnet getypt', String(it().notitie));
+    await P.eval('proefBron.bewaard()'); await stil(30); controle('even later staat het op het toestel: sluiten vraagt niets meer', !vraagt());
+    P.close(); vensters.length = 0;
+  }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);
     const compleet = (w) => tot(() => w.eval('proefNet.compleet')), namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join(), meld = (w) => $(w, 'meldingen').textContent, naar = (w) => w.eval("window.__naar = ''; proefNaar = (a) => { window.__naar = a; }"), voeg = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), net = (w, aan) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => aan });

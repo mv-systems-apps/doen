@@ -4612,3 +4612,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18ov — samengestelde emoji blijven heel (1 jan, versie 1354C15-007)
 - Gevonden in de diepe review: een gezin, de regenboogvlag of een beroep viel na bewaren uit elkaar in losse emoji, doordat het lijmteken (U+200D) als onzichtbaar teken werd weggehaald.
 - Het lijmteken blijft nu staan tussen twee emoji; overal elders gaat het nog weg. De sync nam zo'n naam al aan (kerntest erbij), dus een apparaat met een oudere versie leest hem gewoon.
+
+## 18ow — het tabblad sluiten vlak na typen (1 jan, versie 1354C15-008)
+- Vermoeden uit de diepe review (niet na te bootsen: een nagemaakte browser sluit niet echt): sluit je op de laptop het tabblad binnen een paar seconden na typen, dan kan het wegschrijven naar het toestel te laat komen.
+- Nu biedt de app bij het sluiten eerst aan wat er getypt is, en vraagt de browser "Pagina verlaten?" zolang er nog iets naar het toestel onderweg is (geteld van een handeling tot de bron zegt dat alles bewaard is). Dat geldt voor elke wijziging, niet alleen het bewerkscherm. Staat alles er, dan sluit het gewoon. DOM 5zHF (getest tot "de vraag komt", niet tot "de tekst is gered").

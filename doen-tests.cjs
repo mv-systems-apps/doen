@@ -680,7 +680,7 @@ controle('modules: elk met een kop (Doet) en een einde, niet in elkaar, in de in
    alleen de afgesproken namen. LEKKEN zijn de plekken die er nu nog langs gaan; die lijst mag alleen korter worden en
    wordt leeg als de oude sync eruit gaat. `mid` staat erbij omdat andere modules die naam lokaal gebruiken. */
 const NAAD = ['gekozen', 'gekoppeld', 'centraalModel', 'modelVan', 'huidigModel', 'acties', 'notities', 'itemVan', 'zoekItem',
-  'handelen', 'metDoel', 'nieuweId', 'kopieVan', 'proefStatus', 'PROEF_OPSLAG', 'proefOphalen', 'proefVerbinding', 'proefWachtMap', 'proefBron', 'proefNaar', 'planSync', 'tekenWolk', 'logboek', 'bewaar'];
+  'handelen', 'metDoel', 'nieuweId', 'kopieVan', 'proefStatus', 'PROEF_OPSLAG', 'proefOphalen', 'proefVerbinding', 'proefWachtMap', 'proefBron', 'proefNaar', 'proefNietBewaard', 'planSync', 'tekenWolk', 'logboek', 'bewaar'];
 const LEKKEN = ('NIEUWER_TEKST OPSLAG SYNC_PAUZE SYNC_PAUZES SYNC_PAUZE_MOBIEL TERUG_RUST VERVERS_GEWOON aantalBekend aantalNuTeVersturen afgeleid '
   + 'afgeleidTeller bestandOphalen bewaarKopie botsingenTerug bouwMapModel bouwModel centraalKopie dagNagaan dagbackup eigenTeller gegevensLaden '
   + 'inpakkenTekst itemsVan klokInfo kopieen mapDoelen mapNietWegMelden mappenMet mappenVangnet metKenmerk mid modellen naarOneDrive nieuweKopie '
