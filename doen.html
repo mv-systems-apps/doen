@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-rO9/MgaoOq1Z/ABbup2EuN9YNy5cOny9mKPSED7NCNU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-2fw/fbYj2elFy5Av0lbhvb7bGAyTaUw+G75Cc0WIRNs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1131,7 +1131,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-004</div>
   </section>
 </main>
 
@@ -12666,6 +12666,16 @@ function tekenWolk() {
 
 /* == module Bouwstenen ==
    Doet: Gedeelde schermdelen: klapkoppen, de bevestigvraag, de keuzelijst, de datumregel, Toon meer, focus onthouden, Ongedaan maken. */
+/* Opslaan in een venster met een knop Opslaan: alleen wat je zelf veranderde sinds het openen (was), met als oude waarde wat
+   je toen zag. Kwam er intussen van een ander apparaat iets binnen op een veld dat je niet aanraakte, dan blijft dat staan; op
+   een veld dat je wel aanraakte bewaart de sync de andere tekst als andere versie. nu: wat er nu staat (al gelijk: niets). */
+function eigenZets(basis, was, nieuw, nu) {
+  const hs = [];
+  for (const veld of Object.keys(nieuw)) {
+    if (nieuw[veld] !== was[veld] && nieuw[veld] !== nu[veld]) hs.push(Object.assign({ actie: 'zet' }, basis, { veld, oud: was[veld], nieuw: nieuw[veld] }));
+  }
+  return hs;
+}
 /* Een vraag in een paneel met twee knoppen: links grijs (nee, standaard Annuleren),
    rechts rood (ja, standaard Verwijderen; rood: false = accent). Beide sluiten eerst
    het paneel. tekst: een regel uitleg onder de titel. toon: false = nog niet tonen
@@ -14238,6 +14248,8 @@ function gedaanBewerken(id, bron, verder, b) {
   if (!x) return;
   /* verder: de stand van dit venster, na een keuze in Welke lijst? of Welke map? (die vensters komen ervoor in de plaats). */
   const st = verder || { naam: x.naam, notitie: x.notitie || '', link: linkTekst(veiligeLink(x.link) || ''), datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), lijst: x.lijst || '', map: bron ? x.a.b || '' : gedaanB(b), nieuweLijst: null };
+  /* Wat er bij het openen stond: Opslaan stuurt alleen wat daarna in dit venster veranderd is (eigenZets). */
+  if (!st.was) st.was = { naam: x.naam, notitie: x.notitie || '', link: x.link || '', linkTekst: st.link, klaar: x.tijd, lijst: x.lijst || '', map: st.map };
   /* Lijst en Map te kiezen: bij een gedaan item, en bij een gearchiveerde regel waarvan het item niet meer in
      Gedaan staat (anders verplaats je het item; zijn regel gaat mee). thuis: de map waar het nu staat. */
   const metPlek = !!bron || !regelMetItem(id, b), thuis = bron ? x.a.b || '' : gedaanB(b);
@@ -14373,18 +14385,16 @@ function gedaanOpslaan(id, st, bron, b) {
   /* Niet in de toekomst. */
   if (tijd > tijdstipTekst(new Date())) { sluitMelding(M.fout, 'Een datum en tijd in de toekomst kan niet.', 'fout'); return false; }
   /* De link: zoals in het bewerkscherm (zoekwoorden worden een zoeklink); alleen als hij anders is dan wat er staat. */
-  const oudLink = veiligeLink(x.link) || '', linkAnders = st.link !== undefined && (st.link || '').trim() !== linkTekst(oudLink);
-  const link = linkAnders ? linkVanInvoer(st.link) : oudLink;
+  const was = st.was || { naam: x.naam, notitie: x.notitie || '', link: x.link || '', linkTekst: linkTekst(veiligeLink(x.link) || ''), klaar: x.tijd, lijst: x.lijst || '', map: st.map };
+  const linkAnders = st.link !== undefined && (st.link || '').trim() !== was.linkTekst;
+  const link = linkAnders ? linkVanInvoer(st.link) : was.link;
   if (link === null) { foutMelding(linkFout(st.link)); return false; }
   if (x.bron) {
-    const hs = [];
-    if (linkAnders && link !== oudLink) hs.push({ actie: 'zet', soort: 'item', id, veld: 'link', oud: x.link || '', nieuw: link });
-    if (naam !== x.naam) hs.push({ actie: 'zet', soort: 'item', id, veld: 'naam', oud: x.naam, nieuw: naam });
-    if (notitie !== (x.notitie || '')) hs.push({ actie: 'zet', soort: 'item', id, veld: 'notitie', oud: x.notitie || '', nieuw: notitie });
-    if (tijd !== x.tijd) hs.push({ actie: 'zet', soort: 'item', id, veld: 'klaar', oud: x.tijd, nieuw: tijd });
+    /* Alleen wat in dit venster veranderd is; de rest blijft zoals het nu is, ook als het intussen van elders kwam. */
+    const hs = eigenZets({ soort: 'item', id }, was, { link: link || '', naam, notitie, klaar: tijd }, { link: x.link || '', naam: x.naam, notitie: x.notitie || '', klaar: x.tijd });
     /* Lijst en map: een nieuwe lijst ontstaat nu pas; een andere map = verplaatsen (§4.5), het item blijft gedaan. */
-    const doel = st.map === undefined ? x.a.b || '' : st.map, dm = modelVan(doel), voor = [];
-    let lijst = st.lijst === undefined ? x.lijst || '' : st.lijst;
+    const doel = st.map === undefined || st.map === was.map ? x.a.b || '' : st.map, dm = modelVan(doel), voor = [];
+    let lijst = st.lijst === undefined || (st.lijst === was.lijst && doel === (x.a.b || '')) ? x.lijst || '' : st.lijst;
     const nl = st.nieuweLijst;
     if (nl && nl.id === lijst && dm && !dm.lijsten.has(lijst)) {
       const al = Array.from(dm.lijsten.values()).find((y) => normNaam(y.naam) === normNaam(nl.naam));
@@ -16662,6 +16672,7 @@ function mapBewerken(id) {
   const c = centraalModel.mappen.get(id);
   if (!c) return;
   const st = { naam: c.naam, kleur: c.kleur || 'leisteen', notitie: c.notitie || '', link: linkTekst(c.link || ''), tags: tagsToon(c.tags) };
+  st.was = mapVelden(c);
   sluitKeuze();
   const k = keuzePaneel('Map');
   /* De titel is het mapicoon (geen knop), in de gekozen kleur; "Map" voor de schermlezer. */
@@ -16782,6 +16793,7 @@ function mapWegUitvoeren(id, c, mee) {
     mapGewisseld();
   });
 }
+const mapVelden = (c) => ({ naam: c.naam, kleur: c.kleur || '', notitie: c.notitie || '', link: c.link || '', tags: c.tags || '' });
 function mapOpslaan(id, st) {
   const c = centraalModel.mappen.get(id);
   if (!c) { sluitMelding(M.fout, 'Deze map is intussen verwijderd.', 'fout'); return true; }
@@ -16795,8 +16807,7 @@ function mapOpslaan(id, st) {
   if (link === null) { foutMelding(linkFout(st.link), true); return false; }
   foutWeg();
   const nieuw = { naam, kleur: st.kleur === 'leisteen' ? '' : st.kleur, notitie: schoonNotitie(st.notitie), link: link || '', tags: schoonTags(st.tags) };
-  const hs = [];
-  for (const veld of ['naam', 'kleur', 'notitie', 'link', 'tags']) if ((c[veld] || '') !== nieuw[veld]) hs.push({ actie: 'zet', soort: 'map', b: '', id, veld, oud: c[veld] || '', nieuw: nieuw[veld] });
+  const hs = eigenZets({ soort: 'map', b: '', id }, st.was || mapVelden(c), nieuw, mapVelden(c));
   if (hs.length) handelen(hs);
   return true;
 }

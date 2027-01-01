@@ -4591,3 +4591,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gevonden in de diepe review (twee onafhankelijke lezers, elk met proefscripts): notitie "[ ] melk / [x] brood / [ ] kaas / #winkel". In het leesvenster en in de lijst hadden melk en kaas geen hokje, en een tik op het hokje van brood vinkte melk af.
 - Oorzaak: bij het weghalen van de tags uit de getoonde tekst gingen ook lege haakjes weg, dus ook het lege hokje "[ ]". Het hokje telde daarna in de getoonde tekst, het wisselen in de echte notitie.
 - Nu gaan alleen haakjes en aanhalingstekens weg die om een tag stonden. En een tik geeft de tekst van zijn regel mee: gewisseld wordt de zoveelste vinkregel met die tekst, zoals de sync een vakje ook kent (de regel en de hoeveelste); staat de tekst er niet meer, dan niets. Kerntest en DOM 5zFF.
+
+## 18os — Opslaan in een venster overschreef wat intussen van elders kwam (1 jan, versie 1354C15-004)
+- Gevonden in de diepe review, met proef: het venster van een gedaan item staat open, op een ander apparaat wordt de notitie aangevuld, hier alleen de naam gewijzigd en Opslaan: de aanvulling was weg, zonder melding. Bij het bewerken van een map zat hetzelfde.
+- Oorzaak: Opslaan vergeleek alle velden van het venster met de stand van nu en stuurde elk verschil, dus ook velden die je niet aanraakte.
+- Nu onthoudt het venster wat er bij het openen stond en stuurt Opslaan alleen wat daarna veranderd is, met die oude waarde erbij (eigenZets in Bouwstenen). Raakten beide kanten hetzelfde veld, dan blijft de tekst van elders als andere versie. Een lijst bewerken deed het al goed; daar staat nu ook een test bij. DOM 5zHD.

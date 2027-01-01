@@ -2102,6 +2102,35 @@ module.exports = async () => {
     await typ('! Overleg'); await enter(); controle('ook met een teken ervoor: nog een, belangrijk', met('Overleg').length === 4 && met('Overleg').some((r) => r.prio === 'hoog'), met('Overleg').length);
     P.close(); vensters.length = 0;
   }
+  /* 5zHD. Een venster met een knop Opslaan (gedaan item, map, lijst) stuurt alleen wat je daar zelf veranderde: wat intussen van
+     een ander apparaat binnenkwam op een veld dat je niet aanraakte, blijft staan. */
+  if (deel('5zHD Opslaan in een venster: alleen wat je zelf veranderde, de rest blijft zoals het intussen werd')) {
+    const od = onedrive(null); metProef(od, 'proefnr'); const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const idb = new (require('fake-indexeddb').IDBFactory)(); (await start(od, null, idb)).close(); const P = await start(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html?proef'); await tot(() => P.eval('proefNet.compleet')); const d = P.document;
+    const huis = 'mh001', stap = (b, hs) => P.__doen.handelen(P.__doen.metDoel(hs, b)), zet = (soort, id, veld, oud, nieuw, b) => stap(b, [{ actie: 'zet', soort, id, veld, oud, nieuw }]);
+    stap('', [{ actie: 'nieuw', soort: 'map', id: huis, velden: { naam: 'Huis', notitie: 'sleutel bij de buren' } }]);
+    stap(huis, [{ actie: 'nieuw', soort: 'lijst', id: 'ls001', velden: { naam: 'Klussen', notitie: 'eerst de schuur' } }, { actie: 'nieuw', soort: 'item', id: 'gd001', velden: { naam: 'Offerte dak', klaar: '2026-12-30T10:00', notitie: 'gebeld op 30-12' } }]); P.__doen.kiesMap(huis); await stil(60);
+    const it = () => P.eval('modelVan')(huis).items.get('gd001'), typ = (id, t) => { const v = d.getElementById(id); v.value = t; v.dispatchEvent(new P.Event('input', { bubbles: true })); };
+    P.__doen.toonScherm('gedaan'); await stil(60); P.eval("gedaanBewerken('gd001', 'item')"); await stil(60);
+    zet('item', 'gd001', 'notitie', 'gebeld op 30-12', 'gebeld op 30-12\nofferte binnen', huis); await stil(60);
+    typ('lzNaam', 'Offerte dak (akkoord)'); d.getElementById('lzOpslaan').click(); await stil(80);
+    controle('gedaan item: alleen de naam veranderd; de notitie die intussen van elders kwam, blijft', it().naam === 'Offerte dak (akkoord)' && it().notitie === 'gebeld op 30-12\nofferte binnen', JSON.stringify([it().naam, it().notitie]));
+    /* Hetzelfde veld aan beide kanten: de eigen tekst wint en die van elders blijft als andere versie. */
+    P.eval("gedaanBewerken('gd001', 'item')"); await stil(60); zet('item', 'gd001', 'naam', 'Offerte dak (akkoord)', 'Offerte dak, van elders', huis); await stil(60);
+    typ('lzNaam', 'Offerte dak, van hier'); d.getElementById('lzOpslaan').click(); await stil(80);
+    { const vs = JSON.stringify((it().versies || []).map((v) => v.tekst)); controle('hetzelfde veld aan beide kanten: de eigen naam staat er, die van elders is een andere versie', it().naam === 'Offerte dak, van hier' && /van elders/.test(vs), it().naam + ' ' + vs); }
+    /* Een map: de notitie komt van elders, hier alleen de naam. */
+    const map = () => P.eval('centraalModel').mappen.get(huis);
+    P.__doen.toonScherm('mappen'); await stil(40); P.eval("mapBewerken('" + huis + "')"); await stil(60); zet('map', huis, 'notitie', 'sleutel bij de buren', 'sleutel onder de mat', ''); await stil(60);
+    typ('mapNaam', 'Thuis'); d.getElementById('mapOpslaan').click(); await stil(80);
+    controle('map: alleen de naam veranderd; de notitie van elders blijft', map().naam === 'Thuis' && map().notitie === 'sleutel onder de mat', JSON.stringify([map().naam, map().notitie]));
+    /* Een lijst. */
+    const lijst = () => P.eval('modelVan')(huis).lijsten.get('ls001');
+    P.eval("lijstBewerken('ls001', '" + huis + "')"); await stil(60); zet('lijst', 'ls001', 'notitie', 'eerst de schuur', 'eerst het dak', huis); await stil(60);
+    typ('lijstNaam', 'Klussen buiten'); d.getElementById('lijstOpslaan').click(); await stil(80);
+    controle('lijst: alleen de naam veranderd; de notitie van elders blijft', lijst().naam === 'Klussen buiten' && lijst().notitie === 'eerst het dak', JSON.stringify([lijst().naam, lijst().notitie]));
+    P.close(); vensters.length = 0;
+  }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);
     const compleet = (w) => tot(() => w.eval('proefNet.compleet')), namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join(), meld = (w) => $(w, 'meldingen').textContent, naar = (w) => w.eval("window.__naar = ''; proefNaar = (a) => { window.__naar = a; }"), voeg = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), net = (w, aan) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => aan });
