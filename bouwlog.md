@@ -4651,3 +4651,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Wat de app vandaag doet is gelijk gebleven: alles van 18oq tot en met 18p2 zit erin. Waar de app vroeg "oude of nieuwe app?" staat nu alleen nog wat de nieuwe deed (dezelfde naam mag vaker, verplaatsen laat de naam staan).
 - Tests: de oude leescode staat alleen nog in `tests/oud-bestand.js` (voor de vergelijking met de oude kern). Weg zijn meeloop-tests, meeloper-tests, samen-tests, test-kruis, test-sw-bijwerken en de testdelen en mutaties van wat er niet meer is.
 - Nog niet gedaan: de namen met "proef" hernoemen, de gegevens in OneDrive uit de submap halen en de knop OneDrive opruimen.
+
+## 18p4 — Instellingen: het blok Bewaren weg (1 jan, versie 1354C15-010)
+- Gevraagd: waarom heeft de kop Bewaren geen telefoontje? Het blok had vroeger ook instellingen voor alle apparaten; sinds de oude sync weg is stond er alleen nog het logboek in. Het blok is weg; de keuze staat nu als "Logboek bewaren" onder Gegevens, direct onder Logboek, met het telefoontje. DOM 5zCO.

@@ -64,7 +64,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Tags en keuzegroepen | Het taglijstje bij # in een tekstvak (plaatsen, toetsen, bronnen) en keuzegroepen als één Tab-stop met pijltjes. |
 | Zoekvak, toevoegen en toetsen | De knoppen 📥 en + in een zoekvak, het taglijstje aan de zoekvakken koppelen, en Enter, Ctrl+Enter en de zoektekens in het zoekvak van Lijsten. |
 | Bewerkscherm | Het bewerkscherm van een actie of notitie, met de gedeelde controles, de knoppen in de kop, verplaatsen en het klad. |
-| Tabblad Instellingen | Het tabblad Instellingen tekenen en bedienen: weergave, bewaren, donker, vegen, logboek, adviezen. |
+| Tabblad Instellingen | Het tabblad Instellingen tekenen en bedienen: weergave, donker, vegen, logboek, adviezen. |
 | Lokale backup en terugzetten | De lokale backup, de backups in OneDrive bekijken, het logboek en terugzetten. |
 | Vegen tussen tabbladen | Vegen over het scherm, de tabbalk, de titelbalk en de zoekbalk: naar een ander tabblad of filter. |
 | Levenscyclus, testhaak en start | Terugkomen in de app, online en offline, fouten loggen; wat de tests van buiten mogen aanroepen; het opstarten. |
