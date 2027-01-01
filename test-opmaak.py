@@ -1760,11 +1760,14 @@ async def main():
             uit.push(!q());
             bewerkMerk('vast', '1'); await w(); const r = q().getBoundingClientRect(), n = nm.getBoundingClientRect();
             uit.push(cs(q()).fill === v('--accent') && r.right <= n.right - 8 && r.top >= n.top && parseFloat(cs(nm).paddingRight) >= n.right - r.left && (!dk || cs(document.querySelector('#actieMeer svg')).fill === v('--accent')));
+            bewerkMerk('prio', 'hoog'); await w(); { const ss = [...document.querySelectorAll('#actieScherm .naamprio svg')].map((x) => x.getBoundingClientRect()), n2 = nm.getBoundingClientRect();
+              uit.push(ss.length === 2 && ss[0].bottom <= ss[1].top + 1 && Math.abs(ss[0].left - ss[1].left) < 2 && ss[0].top >= n2.top && ss[1].bottom <= n2.bottom && parseFloat(cs(nm).paddingRight) >= n2.right - ss[1].left); }
+            bewerkMerk('prio', 'hoog'); await w();
             bewerkMerk('vast', '1'); await w(); window.__d.actieDicht(); await w();
           }
           handelen(metDoel([{ actie: 'weg', soort: 'item', id: 'mk901' }], gekozen)); afgeleid();
           donkerZetten({ stand: 'uit' }); await w(); return uit; }""")
-        check('vastgezet: de punaise in het naamveld, in de accentkleur (licht en donker), binnen het veld en naast de tekst; de puntjes van het menu in donker ook in de accentkleur', mk == [True, True, True, True], mk)
+        check('vastgezet: de punaise in het naamveld, in de accentkleur (licht en donker), binnen het veld en naast de tekst; met een prioriteit erbij staat de punaise erboven, allebei binnen het veld; de puntjes van het menu in donker ook in de accentkleur', mk == [True, True, True, True, True, True], mk)
         await opmaak_voorbeeld(b, pagefout)
         # Lijsten en Archief (6 dec): de filterbalk en het eerste blok op dezelfde hoogte, dan springt het scherm niet bij wisselen.
         sctx = await b.new_context(viewport={'width': 360, 'height': 760}); sp = await sctx.new_page()

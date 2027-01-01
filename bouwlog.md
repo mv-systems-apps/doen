@@ -4642,3 +4642,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18p1 — tabblad sluiten: de telling ging over de vorige wijziging (1 jan, versie 1354C15-00D)
 - Eigen fout in 18ow: de app vroeg de bron of alles bewaard was vóór hij de handeling aanbood. Het antwoord ging dus over wat er daarvoor al stond, en de vraag "Pagina verlaten?" kon verdwijnen voor de laatste wijziging op het toestel stond. Nu wordt het na de handeling gevraagd. DOM 5zHF.
 - De test met dagen willekeurig gebruik (5zGW) faalde op GitHub met "getypte woorden kwijt" en was lokaal in achttien runs niet na te bootsen. Hij zet bij een fout nu de tekst, de andere versies en de laatste 250 stappen in de uitvoer.
+
+## 18p2 — bewerkscherm: lijntje onder Vastzetten, de punaise boven de prioriteit (1 jan, versie 1354C15-00E)
+- Gevraagd: in het menu van het bewerkscherm een lijntje onder Vastzetten, en in het naamveld de punaise boven het teken voor belangrijk of onbelangrijk (zoals in de lijst) in plaats van ernaast. DOM 5zH7 en test-opmaak.

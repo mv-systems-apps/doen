@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-0KzGoFi84vhFLG30n8XW2MtUc63L6uQ7CQyOvY1URRU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-AQlAmXSiAY4n6WrzrFZ3e1P8fdbc/MvKY4GiV3vyOhA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -597,7 +597,8 @@
   .naamprio{position:absolute;right:12px;top:14px;display:flex;gap:4px;pointer-events:none;z-index:2}
   .naamprio svg{width:20px;height:20px}
   #actieScherm .naamprio ~ textarea{padding-right:42px}
-  #actieScherm .naamprio.twee ~ textarea{padding-right:66px}
+  .naamprio.twee{flex-direction:column;gap:2px;top:4px} /* vastgezet en een prioriteit: de punaise boven, zoals in de lijst */
+  #actieScherm .naamprio.twee ~ textarea{min-height:50px}
   .zoeklaag{position:absolute;margin:0;border-style:solid;border-color:transparent;color:transparent;overflow:hidden;pointer-events:none}
   .zoeklaag mark{color:transparent;padding:0;border-radius:0;background:var(--zoekmark-vak)} /* geen opvulling: dan schuift de tekst niet t.o.v. het vak */
   #actieScherm .veld textarea.opzoeklaag,.veld textarea.opzoeklaag{position:relative;z-index:1;background:transparent}
@@ -1131,7 +1132,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-00E</div>
   </section>
 </main>
 
@@ -20495,7 +20496,7 @@ function bewerkMenu() {
   if (!isGedaan(r)) {
     const prio = (p, naam) => [PRIO(p, true), naam, () => bewerkMerk('prio', p), 'prio' + p, r.prio === p];
     uit.push([PIN(r.vast === '1'), 'Vastzetten', () => bewerkMerk('vast', '1'), 'vast', r.vast === '1']);
-    uit.push(prio('hoog', 'Belangrijk'), prio('laag', 'Onbelangrijk'));
+    uit.push('-', prio('hoog', 'Belangrijk'), prio('laag', 'Onbelangrijk'));
     uit.push('-', [MENU_IC.inb(), r.inbox ? 'Uit inbox' : 'Naar inbox', () => bewerkInbox(!r.inbox), 'inbox']);
   }
   const om = icoon(notitie ? 'GEDAANRONDJE' : 'NOTITIE_ICOON', { kleur: ACCENT, maat: 22 });
