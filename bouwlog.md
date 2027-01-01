@@ -4576,3 +4576,4 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Zoekresultaat: de vlag staat ook in de regels onder de kop Volgen (DOM 5zHA).
 - De opmaaktest van de afgekapte lijstnaam gebruikte een lijst die er al was, en slaagde alleen bij een lange datum; hij heeft nu een eigen lijst.
 - Van Lijsten naar het Archief en terug gaat de zoekterm mee (DOM 5zHA).
+- Archief: bij zoeken wisselt de tweede tik op het doosje de indeling niet meer (er was niets van te zien) (DOM 5zHA).

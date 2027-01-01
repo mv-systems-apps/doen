@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-BKtsWxhPHGd+kNjHtOaTBBfZ8ZcaEhb7uBm9MOCmWSA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IEfYa8QSFa3GRh+UWcma8P0CAvEoeEpKXdpFheAtLa8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -13966,6 +13966,8 @@ const GEDAAN_FILTERS = [
   { f: 'volg', lang: 'Alleen wat je volgt', toets: 'Alt+V' },
   { f: 'herhaal', lang: 'Alleen herhalend', toets: 'Alt+H' }
 ];
+/* Zoeken in het Archief geeft de koppen van het zoekresultaat (blok Zoekresultaat), niet de indeling per periode of per lijst. */
+const gedaanZoekt = (zicht) => (!!zicht.z || !!zicht.alle) && (!zicht.plek || !!zicht.plek.heel);
 /* Het hokje om te selecteren, rechts in de filterbalk. */
 function gedaanKiesKnop() {
   const k = document.createElement('button'); k.type = 'button'; k.className = 'gedaankiesknop'; k.setAttribute('aria-label', 'Selecteren'); k.dataset.uitleg = 'Selecteren';
@@ -14007,8 +14009,9 @@ function gedaanTonen() {
       if (t.f === 'alles') { b.dataset.indeling = gedaanPerLijst ? 'lijst' : 'periode'; b.setAttribute('aria-label', t.lang + ', ' + tal[t.f] + (gedaanPerLijst ? ', per lijst' : ', per periode')); }
       b.innerHTML = filterKleuren(b, aan, kleur, pad, 20) + '<span class="n">' + tal[t.f] + '</span>';
       /* Al gekozen: nog een tik wisselt de indeling, per periode of per lijst (onthouden op dit apparaat); terug naar
-         Alles is een tik op het doosje. */
+         Alles is een tik op het doosje. Bij zoeken is er geen indeling: dan doet die tik niets. */
       b.addEventListener('click', () => {
+        if (gedaanStand.filter === t.f && gedaanZoekt(gedaanZoekStand())) return;
         if (gedaanStand.filter === t.f) { gedaanPerLijst = !gedaanPerLijst; keuzeBewaren('gedaanLijst'); gedaanStand.anders = new Set(); }
         else gedaanFilterZet(t.f);
         tekenFilters('.gedaantijd [data-filter="' + gedaanStand.filter + '"]'); tekenLog();
@@ -14088,7 +14091,7 @@ function tekenLog(regels) {
   lijstEl.classList.toggle('kiesstand', !!gedaanStand.kies);
   lijstEl.innerHTML = '';
   gedaanStand.groepen = new Map();
-  const waar = plek ? plek.m : m, zoekt = (!!zicht.z || !!zicht.alle) && (!plek || plek.heel);
+  const waar = plek ? plek.m : m, zoekt = gedaanZoekt(zicht);
   /* Zoeken: dezelfde koppen als op Lijsten (blok Zoekresultaat); bij selecteren alleen wat te selecteren is. */
   const bij = { b: gekozen || '', map: !!zicht.alle, geen: !!(plek && plek.geen) };
   const groepen = !zoekt ? (gedaanPerLijst ? gedaanPerLijstIndeling(alle, waar) : gedaanIndeling(alle, datumTekst(new Date())))
