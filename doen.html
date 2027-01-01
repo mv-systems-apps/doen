@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-vQR5LsblNoqxLhmxad7/HIWR/qbS9Jk1gJhHafxO5hI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-4u/4KViskZGa224w2jbCVvVyu8npMGRjRT8KfX0RX4w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -14109,7 +14109,7 @@ function tekenLog(regels) {
   if (!alle.length && !(zoekt && groepen.length)) { gedaanKiesBij(); if (!plek || plek.heel) leegRegel(lijstEl, plek || zicht.z || zicht.alle || filterAan(zicht.tk) ? 'Niets gevonden' : GEDAAN.leeg); } // nog geen map of lijst: de keuze boven de balk
   else lijstEl.appendChild(gedaanGroepenTekenen(groepen, zicht.allesOpen));
   if (samen) nietDoorzocht(lijstEl, samen.niet);
-  if (zoekt) trefferInBeeld(lijstEl);
+  if (zoekt) trefferStraks(lijstEl);
   gedaanKiesBij();
 }
 /* De filterbalk bijwerken als de aantallen of het oplichten (teken in het zoekvak) anders zijn. */
@@ -17578,7 +17578,7 @@ document.addEventListener('keydown', (e) => {
    Doet: zoeken in beeld. Zoeken in alle (favoriete) mappen op Lijsten en in Gedaan, @ map en lijst, = lijst, * favoriete
    mappen; het gevonden stuk geel (markeerIn, en zoekLaag in het naamveld); het
    aantal open vinkvakjes in een regel (vakjesIn); het zoekmenu achter het vergrootglas (zoekMenu).
-   Geeft: alleZoekStart, alleZoekKlaar, tekenAlleZoeken, tekenAtZoeken, zoekRij, markeerIn, stukjeIn, trefferInBeeld, zoekQNu, zoekLaag,
+   Geeft: alleZoekStart, alleZoekKlaar, tekenAlleZoeken, tekenAtZoeken, zoekRij, markeerIn, stukjeIn, trefferStraks, trefferInBeeld, zoekQNu, zoekLaag,
    vakjesIn, gedaanPast, archiefPlek, archiefPlekRegels, gedaanZoekStand, gedaanZoekOpen, gedaanAlleRegels, zoekMenu, zoekMenuDicht.
    Schermdelen: #tagLijst als zoekmenu (de knoppen #doenLinks, #gedaanLinks, #mapLinks koppelt linksKnop elders).
    Toestand: alleZoek, atHalen, zoekMenuOpen.
@@ -17914,6 +17914,14 @@ function stukjeIn(rij, st) {
   if (oud) oud.replaceWith(n); else rij.insertBefore(n, rij.querySelector(':scope > .vh'));
   rij.classList.add('metnotitie');
   return rij;
+}
+/* Het meten wacht tot de browser de lijst toch gaat opmaken (vlak voor het tonen): zo kost het tijdens het typen geen extra
+   opmaakronde, en een paar keer tekenen achter elkaar meet maar één keer. */
+const trefferWacht = new Set();
+function trefferStraks(doel) {
+  const meet = () => { const ds = [...trefferWacht]; trefferWacht.clear(); for (const d of ds) if (d.isConnected) trefferInBeeld(d); };
+  if (!trefferWacht.size) requestAnimationFrame(meet);
+  trefferWacht.add(doel);
 }
 /* Zoeken: valt de treffer in een lange naam achter de "…", dan begint de naam met "…" en een paar woorden ervoor; past het dan
    nog niet (smal scherm, lang woord), dan zonder die woorden. Eerst alle namen meten, dan pas wijzigen (de opmaak hooguit
@@ -18594,7 +18602,7 @@ function nieuwVolgorde(gelijk) {
   for (const b of new Set(gelijk.map((x) => x.b))) { const m = modelVan(b); if (m) for (const id of m.items.keys()) if (ids.has(id)) volg.set(id, i++); }
   return volg;
 }
-function tekenLijsten() { tekenLijstenKern(); if (lijstenStand.zoekQ) trefferInBeeld($('doenLijst')); lijstenKiesBij(); if (!deel.el) rijFocusNaTekenen(); }
+function tekenLijsten() { tekenLijstenKern(); if (lijstenStand.zoekQ) trefferStraks($('doenLijst')); lijstenKiesBij(); if (!deel.el) rijFocusNaTekenen(); }
 function tekenLijstenKern() {
   /* Met een deelscherm open (editor, Archief) niet: dat tekent bij sluiten. */
   if (!centraalModel || $('scherm-doen').hidden || deel.el) return;

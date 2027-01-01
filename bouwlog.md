@@ -4583,5 +4583,6 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gevraagd: bij zoeken het stuk tekst laten zien waar de zoekterm staat; dat gebeurde niet bij regels uit het Archief en niet als de term achterin een lange naam stond.
 - Een regel uit het Archief of de prullenbak toont nu ook het stukje notitie met de treffer (DOM 5zHA). Staat de treffer verder dan 24 tekens in de regel, dan begint het stukje kort ervoor (kerntest).
 - Een lange naam: na het tekenen wordt gemeten of de treffer achter de "…" valt; dan begint de naam met "…" en een paar woorden ervoor, of zonder die woorden als het dan nog niet past (test-opmaak). Gemeten met 50 regels die allemaal ingekort worden: ruim 4 ms per keer tekenen erbij; zonder inkorten alleen het meten.
+- De prestatietest liet zien dat meten direct na het tekenen het typen trager maakte (zoeken "bel" van 29 naar ruim 80 ms): het meten wacht nu tot vlak voor het tonen, als de browser de lijst toch opmaakt.
 - Herhalen na afronden: de twee pijlen van herhalen als vierkant met afgeronde hoeken, in plaats van de rechte pijl met het vinkje (DOM 5zGI).
 - De test van terugzetten uit een bestand verwachtte een datum zonder jaar en faalde sinds de jaarwisseling; hij is goed met en zonder jaar.
