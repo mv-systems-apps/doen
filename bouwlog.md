@@ -4729,3 +4729,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18pi — de test over Herstellen legt vast waarom hij omvalt (2 jan, geen nieuwe versie)
 - dom-sync 5zGU ("hersteld, met de map die je open had") viel één keer om in een volledige reeks en was daarna niet na te spelen (vijftien keer groen, twaalf daarvan onder zware belasting; herstellen duurt in de test een kwart seconde, de test wacht 20 seconden). De melding paste op twee verklaringen: het herstellen was nog bezig, of de map kwam niet terug.
 - De test geeft bij omvallen nu een spoor: of het op tijd klaar was, na hoeveel tijd, welke map gekozen en onthouden is, en hoe de sync erbij staat. Alleen de test is gewijzigd.
+
+## 18pj — opruimwerk dat met een latere stap meegaat, bewaakt door een test (2 jan, geen nieuwe versie)
+- Twee dingen ruim ik niet nu op maar bij de stap die ze toch raakt: de uitzonderingen op de naad (LEKKEN) bij de contexten, en het kader Nog bij te werken in ontwerp.md §5 per stap. Dat mag niet vergeten worden, dus een test dwingt het af.
+- doen-tests: OPRUIMEN_BIJ legt de namen van de stappen vast (blok of module Notitieformaat, Contexten, Brede weergave). Staat zo'n blok in doen.html, dan moet het werk van die stap gedaan zijn: de regels uit het kader weg, bij Contexten LEKKEN leeg, bij Brede weergave het hele kader weg. Een tweede test speelt dat na met een nagemaakt blok, zodat de bewaking zelf bewaakt is.
+- Uit de nachtreview vervalt "dode opmaak .alleskl": die klasse is van de knop alles in- of uitklappen en is in gebruik.

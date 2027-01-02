@@ -133,7 +133,10 @@ Sinds formaat 135295C-276 heten de velden en de code zoals het scherm.
 
 ## 5. Schermen
 
-> **Nog bij te werken.** In §5 staan nog beschrijvingen van vóór de nieuwe sync. Waar die hiervan afwijken, geldt dit:
+> **Nog bij te werken.** In §5 staan nog beschrijvingen van vóór de nieuwe sync. Waar die hiervan afwijken, geldt dit.
+> Dit kader verdwijnt in stappen, en een test bewaakt dat (doen-tests.cjs, OPRUIMEN_BIJ): met het nieuwe notitieformaat
+> gaan Bewerkscherm en Toevoegen eruit, met de contexten Sorteren, De oude app en Dezelfde naam, en met de brede weergave
+> is §5 helemaal bijgewerkt en het kader weg.
 > - **Archief:** er wordt niets meer "gearchiveerd" na een bewaartijd; het Archief toont de gedane items, en Terugzetten
 >   kan altijd. Er is geen Gedaan bijhouden, geen bewaartijd, geen Opnieuw voor gearchiveerde regels en geen blok
 >   Bewaren in Instellingen (hoe lang het logboek bewaart staat onder Gegevens als "Logboek bewaren").

@@ -673,6 +673,32 @@ controle('de naad (19 dec): buiten de modules van de sync alleen de afgesproken 
   return gelijk([namen.size >= 100 ? '' : 'te weinig namen gevonden: ' + namen.size, nieuw.length ? 'nieuw lek: ' + nieuw.join(', ') : '', dicht.length ? 'gedicht, haal uit LEKKEN: ' + dicht.join(', ') : '',
     weg.length ? 'staat in NAAD maar bestaat niet: ' + weg.join(', ') : '', dubbel.length ? 'in NAAD en LEKKEN: ' + dubbel.join(', ') : '', LEKKEN.length <= 7 ? '' : 'LEKKEN is gegroeid: ' + LEKKEN.length].filter(Boolean).join('; '), '');
 });
+/* Opruimwerk dat met een latere stap meegaat, en dan ook moet: zodra het blok of de module van die stap in doen.html staat, valt dit om tot
+   het is opgeruimd. De namen van de stappen liggen hiermee vast. Het kader staat bovenaan ontwerp.md §5 (Nog bij te werken). */
+const OPRUIMEN_BIJ = [
+  { stap: 'Notitieformaat', kader: ['Bewerkscherm:', 'Toevoegen:'] },
+  { stap: 'Contexten', kader: ['Sorteren', 'De oude app', 'Dezelfde naam'], lekkenLeeg: true },
+  { stap: 'Brede weergave', kaderWeg: true }];
+function opruimPlicht(app, ontwerp, lekken) {
+  const fout = [], regel = (kop) => ontwerp.includes('\n> - **' + kop);
+  for (const o of OPRUIMEN_BIJ) {
+    if (!new RegExp('== (?:module|blok) ' + o.stap + ' ==').test(app)) continue;
+    for (const kop of o.kader || []) if (regel(kop)) fout.push(o.stap + ' staat erin: werk ontwerp.md §5 bij en haal "' + kop + '" uit het kader');
+    if (o.lekkenLeeg && lekken.length) fout.push(o.stap + ' staat erin: LEKKEN moet leeg zijn, nog ' + lekken.join(', '));
+    if (o.kaderWeg && ontwerp.includes('**Nog bij te werken.**')) fout.push(o.stap + ' staat erin: §5 is bijgewerkt en het kader is weg');
+  }
+  return fout.join('; ');
+}
+controle('opruimwerk dat met een latere stap meegaat is gedaan zodra die stap erin zit (nu nog geen)', () =>
+  gelijk(opruimPlicht(html, fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8'), LEKKEN), ''));
+controle('die bewaking werkt: met de stap erin en het werk niet gedaan valt hij om, per stap op zijn eigen werk; met het werk gedaan niet', () => {
+  const o = fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8'), met = (naam) => html + '\n/* == blok ' + naam + ' == */';
+  const kader = OPRUIMEN_BIJ.flatMap((x) => x.kader || []), zonder = (koppen) => o.split('\n').filter((r) => !koppen.some((k) => r.startsWith('> - **' + k))).join('\n');
+  return gelijk([kader.every((k) => o.includes('\n> - **' + k)), o.includes('**Nog bij te werken.**'),
+    opruimPlicht(met('Notitieformaat'), o, LEKKEN).split('; ').length, /LEKKEN moet leeg/.test(opruimPlicht(met('Contexten'), o, LEKKEN)),
+    opruimPlicht(met('Contexten'), zonder(['Sorteren', 'De oude app', 'Dezelfde naam']), []), /het kader is weg/.test(opruimPlicht(met('Brede weergave'), o, LEKKEN)),
+    opruimPlicht(met('Brede weergave'), o.replace('**Nog bij te werken.**', ''), LEKKEN)].join('|'), 'true|true|2|true||true|');
+});
 /* Wat de schermen van de bron gebruiken; de rest (openen, sluiten, herstellen, handelen) is voor de module Koppeling. */
 const BRON_BUITEN = ['bewaard', 'modellen', 'records', 'rustig', 'sync', 'verborgen', 'weggegooid', 'weggegooidItem'];
 controle('de naad (31 dec): buiten de module Koppeling alleen de afgesproken functies van syncBron, en nooit een toewijzing', () => {
