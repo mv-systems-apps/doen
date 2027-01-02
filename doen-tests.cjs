@@ -554,17 +554,17 @@ const VB = {
 const VB_CSV = () => lees(Object.assign({}, VB, {
   items: { act01: { naam: 'Schilder bellen', notitie: 'na 17 uur; "dringend"\nanders morgen', datum: '2026-11-24', herhaal: 'week' }, act02: { naam: '=SOM(A1)', notitie: '-5 graden' },
     ken01: { naam: 'Kentekenbewijs', datum: '2026-12', klaar: '2026-11-20T09:00' } } }));
-controle('CSV: BOM, puntkomma\'s, kop en een regel per actie en per regel in Archief', () => {
+controle('CSV: BOM, puntkomma\'s, kop en een regel per actie', () => {
   const t = K.backupCsv(VB_CSV()), r = t.slice(1).split('\r\n');
   const soorten = r.slice(1).filter(Boolean).map((x) => x.split(';')[2]);
   const tel = (s) => soorten.filter((x) => x === s).length;
-  return gelijk([t.charCodeAt(0) === 0xFEFF, r[0], tel('Actie'), tel('Archief'), t.endsWith('\r\n')].join('|'), 'true|map;lijst;soort;naam;type;notitie;link;datum;status|3|1|true');
+  return gelijk([t.charCodeAt(0) === 0xFEFF, r[0], tel('Actie'), soorten.length, t.endsWith('\r\n')].join('|'), 'true|map;lijst;soort;naam;type;notitie;link;datum;status|3|3|true');
 });
-controle('CSV: periodes leesbaar, gedaan met datum en tijd, Archief met datum; geen id\'s', () => {
+controle('CSV: periodes leesbaar, gedaan met datum en tijd; geen id\'s, geen losse regel Archief', () => {
   const t = K.backupCsv(VB_CSV());
-  const ok = [/\nMap\?;;Actie;Kentekenbewijs;;;;december 2026;gedaan 20-11-2026 09:00\r/, /\nMap\?;;Archief;Ramen lappen;;;;20-11-2026 15:30;\r/, /\nMap\?;;Actie;Schilder bellen;elke week;/];
+  const ok = [/\nMap\?;;Actie;Kentekenbewijs;;;;december 2026;gedaan 20-11-2026 09:00\r/, /\nMap\?;;Actie;Schilder bellen;elke week;/];
   const mist = ok.filter((x) => !x.test(t)).map(String);
-  return !mist.length && !/act01|h0001/.test(t) || mist.join(' ');
+  return !mist.length && !/act01|h0001|;Archief;/.test(t) || mist.join(' ');
 });
 controle('CSV: notitie met ; " en een regeleinde in één cel; formules onschadelijk (=, -5)', () => {
   const t = K.backupCsv(VB_CSV());

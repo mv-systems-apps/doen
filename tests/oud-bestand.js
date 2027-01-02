@@ -1,5 +1,38 @@
 /* Alleen voor de tests: hoe de bestanden van de oude app gelezen werden en hoe daar records van gemaakt zijn. De gegevens van de tests staan in
    die vorm; metOud (test-hulp.cjs) plakt dit achter in de kern. */
+/* De instellingen die in het oude bestand stonden (bewaartijden); de app zelf leest ze niet meer. */
+/* Archief: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
+const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|[1-4]\d{3}|5000)$/;
+const LOG_STANDAARD = 500;
+/* Bewaartijden (gedane acties), in dagen. */
+/* Terugzetten kan (Gedaan bewaren): weken (w) of maanden (m), van kort naar lang (die volgorde telt bij korter of langer). */
+const BEWAREN = { '1w': { w: 1 }, '1m': { m: 1 }, '3m': { m: 3 }, '6m': { m: 6 }, '1j': { m: 12 } };
+const IN_BEWAREN = (v) => Object.prototype.hasOwnProperty.call(BEWAREN, v);
+/* De gedeelde instellingen (in het bestand, op alle apparaten gelijk): per instelling de velden
+   met hun controle, of ze met een handeling mogen veranderen (zet) en de standaard.
+   Lezen, wijzigen en de schermen gebruiken deze tabel; een nieuwe instelling = één
+   regel hier. Laatste wint. */
+const INSTELLINGEN = {
+  /* Archief (het logboek): hoeveel regels blijven (0 = uit). */
+  archief: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN.test(v), zet: true, standaard: String(LOG_STANDAARD) } } },
+  /* Gedaan: gedane acties (niet herhalend) ouder dan de ingestelde tijd gaan weg. Archief zelf wordt alleen op
+     aantal begrensd (instelling archief). */
+  gedaan: { velden: { bewaren: { geldig: IN_BEWAREN, zet: true, standaard: '3m' } } },
+  /* Na het terugzetten van een backup: tot en met die dag niet opruimen. */
+  opruimen: { velden: { tot: { geldig: (v) => DATUM.test(v) } } }
+};
+/* De waarde van een instelling, of de standaard als hij ontbreekt of niet klopt. */
+function instelling(model, naam, veld) {
+  const spec = INSTELLINGEN[naam].velden[veld];
+  /* Een mapbestand heeft geen eigen instellingen: dan gelden die van doen.json (centraal). */
+  const bron = model.centraal || model.instellingen;
+  const v = bron[naam] && bron[naam][veld];
+  return isTekst(v) && spec.geldig(v) ? v : (spec.standaard || '');
+}
+/* Alleen de nieuwste regels van Archief bewaren (instelling, standaard 500). */
+function archiefBewaren(model) {
+  return +instelling(model, 'archief', 'bewaren');
+}
 const GEW_DAGEN = 30;
 /* In de oude app was een naam uniek binnen een deel, behalve voor gedane acties. */
 function zoekOpNaam(verz, naam, behalve) {

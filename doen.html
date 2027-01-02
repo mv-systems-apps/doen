@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-An83p1wD6rKhQRA01/+viw0FduoLS59L0wLksIIeozU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IhgilZfJk6pK75uy2024grQKSBrNcIrdhNpDk0exDWk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1100,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-007</div>
   </section>
 </main>
 
@@ -1573,9 +1573,6 @@ const TIJDSTIP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const GEW_PATROON = /^[a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}( [a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2})*$/;
 /* gew lezen en bijwerken (zie SCHEMA.item.gew). Alleen later dan wat er staat. */
 function gewLees(r) { const m = new Map(); if (r && r.gew) for (const d of String(r.gew).split(' ')) { const i = d.indexOf('='); if (i > 0) m.set(d.slice(0, i), d.slice(i + 1)); } return m; }
-/* Archief: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
-const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|[1-4]\d{3}|5000)$/;
-const LOG_STANDAARD = 500;
 
 /* Vergelijkingsvorm van een naam: NFC, spaties samengevoegd, zonder hoofdletters. */
 function normNaam(s) {
@@ -1944,43 +1941,11 @@ function archiefVelden(model, r) {
   return v;
 }
 
-/* ---------- kern: gedeelde instellingen (INSTELLINGEN) ---------- */
-/* Bewaartijden (gedane acties), in dagen. */
-/* Terugzetten kan (Gedaan bewaren): weken (w) of maanden (m), van kort naar lang (die volgorde telt bij korter of langer). */
-const BEWAREN = { '1w': { w: 1 }, '1m': { m: 1 }, '3m': { m: 3 }, '6m': { m: 6 }, '1j': { m: 12 } };
-const IN_BEWAREN = (v) => Object.prototype.hasOwnProperty.call(BEWAREN, v);
-/* De gedeelde instellingen (in het bestand, op alle apparaten gelijk): per instelling de velden
-   met hun controle, of ze met een handeling mogen veranderen (zet) en de standaard.
-   Lezen, wijzigen en de schermen gebruiken deze tabel; een nieuwe instelling = één
-   regel hier. Laatste wint. */
-const INSTELLINGEN = {
-  /* Archief (het logboek): hoeveel regels blijven (0 = uit). */
-  archief: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN.test(v), zet: true, standaard: String(LOG_STANDAARD) } } },
-  /* Gedaan: gedane acties (niet herhalend) ouder dan de ingestelde tijd gaan weg. Archief zelf wordt alleen op
-     aantal begrensd (instelling archief). */
-  gedaan: { velden: { bewaren: { geldig: IN_BEWAREN, zet: true, standaard: '3m' } } },
-  /* Na het terugzetten van een backup: tot en met die dag niet opruimen. */
-  opruimen: { velden: { tot: { geldig: (v) => DATUM.test(v) } } }
-};
-/* De waarde van een instelling, of de standaard als hij ontbreekt of niet klopt. */
-function instelling(model, naam, veld) {
-  const spec = INSTELLINGEN[naam].velden[veld];
-  /* Een mapbestand heeft geen eigen instellingen: dan gelden die van doen.json (centraal). */
-  const bron = model.centraal || model.instellingen;
-  const v = bron[naam] && bron[naam][veld];
-  return isTekst(v) && spec.geldig(v) ? v : (spec.standaard || '');
-}
-
 /* Het klokvangnet (ook voor backupsWeg en wezenWeg): ligt vandaag meer dan 31 dagen na de
    nieuwste datum die we kennen, dan klopt de klok vermoedelijk niet. */
 function klokVerdacht(nieuwste, nu) {
   if (!nieuwste) return false;
   return datumTekst(nu) > datumTekst(new Date(+nieuwste.slice(0, 4), +nieuwste.slice(5, 7) - 1, +nieuwste.slice(8, 10) + 31));
-}
-
-/* Alleen de nieuwste regels van Archief bewaren (instelling, standaard 500). */
-function archiefBewaren(model) {
-  return +instelling(model, 'archief', 'bewaren');
 }
 
 /* ---------- kern: synchroniseren ---------- */
@@ -2440,7 +2405,6 @@ function backupCsvDeel(regels, mapNaam, model) {
   for (const a of [...model.items.values()].sort((x, y) => begin(x).localeCompare(begin(y)) || opNaam(x, y)))
     rij({ lijst: lijstNaam(a), soort: a.soort === 'notitie' ? 'Notitie' : 'Actie', naam: a.naam, type: a.herhaal ? herhaalWoord(a.herhaal) : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
       status: [a.klaar ? 'gedaan ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.prio === 'hoog' ? 'belangrijk' : a.prio === 'laag' ? 'onbelangrijk' : ''].filter(Boolean).join(', ') });
-  for (const h of [...model.archief.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Archief', naam: h.naam, datum: csvDatum(h.tijd) });
 }
 /* Bestandsnaam met datum en tijd: doen_lokaal_JJJJMMDD_HHMM (.json en.csv horen bij elkaar; een andere naam dan de
    dagbackups op OneDrive, doen_backup_JJJJMMDD.json, zodat die nooit door elkaar lopen). */
@@ -18118,7 +18082,7 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   get lijstOpenen() { return lijstOpenen; }, get lijstSluiten() { return lijstSluiten; },
   get sluitKeuze() { return sluitKeuze; }, get toonScherm() { return toonScherm; },
   get tekenLijsten() { return tekenLijsten; }, get afgeleid() { return afgeleid; }, get gedaanOpenen() { return gedaanOpenen; },
-  get archiefBewaren() { return archiefBewaren; }, get kvGet() { return kvGet; }, get kvSet() { return kvSet; },
+  get kvGet() { return kvGet; }, get kvSet() { return kvSet; },
   get kvLees() { return kvLees; }, get datumTekst() { return datumTekst; },
   get tijdstipTekst() { return tijdstipTekst; }, get weekVan() { return weekVan; },
   get leegModel() { return leegModel; }, get weergaveToepassen() { return weergaveToepassen; },

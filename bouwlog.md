@@ -4708,3 +4708,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Gemeten over de hele schermreeks: geen van deze takken werd ooit geraakt.
 - Tests: drie kerntests die alleen over het weghalen van zo'n regel gingen zijn weg; zes tests over de samenloop bij een herhalende blijven en kijken nu naar de kopie en het doorschuiven. Negen mutaties op de weggehaalde code zijn weg.
 - Nog niet gedaan: de soort archief in het bestandsformaat van de oude kern, de regel Archief in de CSV, archiefBewaren, en de resten in Vertalen.
+
+## 18pf — opruimen: de CSV en de oude instellingen (2 jan, versie 1354C16-007)
+- De CSV-export liep nog een lijst losse archiefregels af; die is in de app altijd leeg. De regel is weg; twee kerntests kijken nu dat er geen regel Archief in de CSV komt.
+- De tabel met de instellingen uit het oude bestand (bewaartijden, niet opruimen tot) en de functies eromheen las de app nergens meer. Ze staan nu in tests/oud-bestand.js, bij de rest van het oude formaat waarmee de tests hun gegevens klaarzetten. Vijf mutaties op die code zijn weg.
