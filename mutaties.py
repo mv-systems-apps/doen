@@ -148,7 +148,7 @@ MUTATIES = [
   ('archief-id: gewone actie zonder id', "  if (!a.herhaal && (archiefRegelId || record.archief) && (record.archief || '') !== (archiefRegelId || '')) hs.push(", '  if (false) hs.push('),
   ('archief-id: terugtikken zoekt op naam', "  if (record.archief) return archief.has(record.archief) ? [{ actie: 'weg', soort: 'archief', id: record.archief }] : [];\n", ''),
   ('archief-id: blijft na terugtikken', "  if (record.archief) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief, nieuw: '' });\n", ''),
-  ('meldingen: dubbele waarde in M', "bestand: 'm-bestand',\n  bijwerken", "bestand: 'm-botsing',\n  bijwerken"),
+  ('meldingen: dubbele waarde in M', "afmelden: 'm-afmelden',\n  bijwerken", "afmelden: 'm-aanmelden',\n  bijwerken"),
   ('meldingen: losse naam buiten M', "melding(M.versie, 'Nieuwe", "melding('m-versie', 'Nieuwe"),
   ('dubbel afvinken: doorschuiven zonder keer', "hs.push(Object.assign({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende }, keer));", "hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'datum', oud: a.datum, nieuw: volgende });"),
   ('dubbel afvinken: klaar zonder keer', '    hs.push(Object.assign(klaarZet, keer));', '    hs.push(klaarZet);'),

@@ -1218,7 +1218,6 @@ module.exports = async () => {
     controle('tijdens zoeken (niets in te klappen): de knop blijft staan, grijs; een tik doet niets', !boven() && !k.hidden && k.disabled && k.getAttribute('aria-label') === zl, [!!boven(), k.hidden, k.disabled].join());
     d.getElementById('doenTekst').value = ''; d.getElementById('doenTekst').dispatchEvent(new w.Event('input')); await stil(200);
     controle('zoeken leeg: de knop is weer te bedienen', !!boven() && !k.hidden && !k.disabled, [!!boven(), k.hidden, k.disabled].join());
-    controle('… en de knop in de kop daar blijft te zien als hij ook in de titelbalk staat', !ms.querySelector('.alleskl') || zien(ms.querySelector('.alleskl')));
     w.eval('deelDicht()'); await stil(30); d.getElementById('tab-instellingen').click(); await stil(30); await titelbalkVink(w, 'klap'); await stil(30);
     d.getElementById('tab-doen').click(); await stil(60);
     controle('Inklappen weer uit de titelbalk: de knop in de eerste kop is terug', k.hidden && zien(boven()), [k.hidden, boven() && boven().className].join());

@@ -840,7 +840,7 @@ module.exports = async () => {
       { actie: 'archief', soort: 'archief', id: 'sh001', naam: 'Fiets', tijd: gisteren }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);
     const alt = (code) => { const e = new w.KeyboardEvent('keydown', { key: code.slice(-1).toLowerCase(), code, altKey: true, bubbles: true, cancelable: true }); (d.activeElement || d.body).dispatchEvent(e); return e.defaultPrevented; };
-    const indeling0 = w.eval('platLijst'), sort0 = w.eval('JSON.stringify(lijstenStand.sorteer || null)');
+    const indeling0 = w.eval('platLijst');
     w.__doen.actieOpenen('sn001'); await stil(80);
     const nt = d.getElementById('actieNotitie'), naam = d.getElementById('actieNaam');
     naam.focus(); await stil(20);
@@ -857,7 +857,7 @@ module.exports = async () => {
     controle('Alt+D in het bewerkscherm: niet licht/donker', !d.documentElement.classList.contains('donker'));
     { nt.value = 'gebeld'; nt.setSelectionRange(0, 0); nt.dispatchEvent(new w.Event('input')); alt('KeyT'); await stil(40); const n = new Date(), t = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + ' ';
       controle('Alt+T: de tijd (uu:mm en een spatie) op de plek van de cursor', nt.value === t + 'gebeld' && !nt.value.includes('#'), JSON.stringify(nt.value)); }
-    controle('de weergave van Lijsten (Alt+L, Alt+O) is niet veranderd', w.eval('platLijst') === indeling0 && w.eval('JSON.stringify(lijstenStand.sorteer || null)') === sort0);
+    controle('de weergave van Lijsten (Alt+L) is niet veranderd', w.eval('platLijst') === indeling0);
     w.eval('actieDicht()'); await stil(60);
     { const v = d.getElementById('keuze'); if (v) [...v.querySelectorAll('.knop')].find((b) => b.textContent === 'Weggooien').click(); await stil(60); }
     controle('op Lijsten (geen bewerkscherm): de toetsen zijn niet van de notitie', w.eval('notitieVanNu()') === null && d.getElementById('actieScherm').hidden);

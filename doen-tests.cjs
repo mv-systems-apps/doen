@@ -380,7 +380,7 @@ controle('regel: alle meldingsnamen in één tabel M (geen dubbele waarden), ner
   const waarden = paren.map((x) => x[2]), dubbel = waarden.filter((v, i) => waarden.indexOf(v) !== i);
   const buiten = scripts.slice(0, m.index) + scripts.slice(m.index + m[0].length);
   const los = buiten.match(/['"`]m-[a-z0-9-]*['"`]/g) || [];
-  return (paren.length >= 30 && !dubbel.length && !los.length) || ('dubbel: ' + dubbel.join() + '; los: ' + los.join());
+  return (paren.length >= 20 && !dubbel.length && !los.length) || ('dubbel: ' + dubbel.join() + '; los: ' + los.join());
 });
 controle('regel: geen datums in het commentaar, ook niet in de CSS (review 15 dec): de geschiedenis staat in bouwlog.md; alleen voorbeelden tussen aanhalingstekens ("vr 18 dec")', () => {
   const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => (m[1].match(/\/\*[\s\S]*?\*\//g) || []).join('\n')).join('\n');
@@ -655,10 +655,12 @@ function naadMeting(js) {
   const kaal = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'[^'\n]*'/g, "''");
   for (const m of mods) if (SYNC.includes(m[1])) for (const r of kaal(m[3]).split('\n')) {
     const f = /^(?:async )?function (\w+)/.exec(r); if (f) namen.add(f[1]);
-    const c = /^const (\w+)/.exec(r); if (c) namen.add(c[1]);
+    if (/^const /.test(r)) for (const x of r.matchAll(/(?:^const |, )([A-Za-z_$][\w$]*) = /g)) namen.add(x[1]); // elke naam van de rij
     if (/^let /.test(r)) for (const x of r.matchAll(/(?:^let |, )(\w+)(?= = |,|;)/g)) namen.add(x[1]);
   }
-  for (const m of mods) if (!SYNC.includes(m[1])) for (const x of kaal(m[3]).matchAll(/(?<![.\w$])[A-Za-z_$][\w$]*/g)) if (namen.has(x[0])) buiten.add(x[0]);
+  /* Buiten: alles wat niet in die twee modules staat, ook de code die in geen enkele module staat (blokken tussen de modules). */
+  let rest = js; for (const m of mods) if (SYNC.includes(m[1])) rest = rest.replace(m[3], '');
+  for (const x of kaal(rest).matchAll(/(?<![.\w$])[A-Za-z_$][\w$]*/g)) if (namen.has(x[0])) buiten.add(x[0]);
   return { namen, buiten };
 }
 controle('de naad (19 dec): buiten de modules van de sync alleen de afgesproken namen; de lijst met lekken klopt en groeit niet', () => {

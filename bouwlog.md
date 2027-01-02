@@ -4690,3 +4690,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Een apparaat dat leeg stond te wachten en meeging in een nieuwe stand, overschreef de kopie "van vóór het terugzetten" met een lege. Staat er niets, dan wordt er geen kopie gemaakt en blijft de eerdere staan. Tijdens het eigen terugzetten kijkt de app niet tussendoor naar nieuwere standen.
 - Tests erbij voor wat de review ongedekt vond: een mislukt tweede blad van de maplijst (geen halve lijst), wat bij het overstappen op het apparaat blijft, opruimen zonder verbinding.
 - Schermlezer: het zoekvak met het keuzelijstje heeft de rol van keuzelijst; de filters in het Archief zijn tijdens zoeken knoppen die aan of uit staan. Een https-adres dat niet klopt krijgt "Dit adres klopt niet." DOM 5zHI.
+
+## 18pc — uit de nachtreview: opruimronde (2 jan, versie 1354C16-004)
+- Weg uit de app: 19 meldingsnamen die niets meer gebruikte, het kenmerk van de browser dat wel gemaakt maar nergens gelezen werd (de sleutel gaat bij het openen uit de opslag), resten in het verwijderen van een map (een teller die altijd 0 was, een lijst die niemand las, het wijzigen van de modellen van de sync vanuit het scherm), een stukje opmaak zonder element.
+- Commentaar dat nog de oude app, het sorteren of het bewerkscherm met Opslaan beschreef is bijgewerkt (een dertigtal plekken). De melding bij een bestand dat geen backup is zegt nu "van Doen".
+- Tests: vier controles die niet konden falen zijn echt gemaakt of weggehaald (voorrang van ||, een veld dat niet meer bestond, twee die ook slaagden als het onderdeel ontbrak); een dubbele controle in 5zH9 is enkel. De bewaking van de grens tussen schermen en sync kijkt nu ook in de code buiten de modules (het blok Zoeken) en naar elke naam van een rij; nagegaan met een opzettelijk lek.
+- ARCHITECTUUR.md en ontwerp.md: de hoofdstukken over gegevens, synchroniseren en backups beschrijven nu de sync zoals hij is; bovenaan §5 staat wat daar nog verouderd is.
+- Bewust niet gedaan: de onbereikbare code rond losse archiefregels (in de schermen, de kern en Vertalen) met zijn tests en mutaties. Dat is een eigen, grotere stap.

@@ -2,8 +2,8 @@
      NODE_PATH=<map met jsdom en fake-indexeddb> node doen-dom.cjs
    (npm i jsdom fake-indexeddb). Met APP=<pad> een andere versie controleren.
    Dit is géén echte browser: geen opmaak, geen service worker, geen aanmelden bij
-   Microsoft. Het test de samenwerking van scherm, lokale kopie, wachtrij en de
-   synchronisatie met OneDrive (lezen, If-Match, 412, dagbackup). Exitcode 1 bij een fout.
+   Microsoft. Het test de samenwerking van de schermen, de opslag op het apparaat en de
+   sync met OneDrive (ophalen, versturen, terugzetten, de dagbackup). Exitcode 1 bij een fout.
    De tests staan per onderwerp in tests/dom-*.cjs, de gedeelde hulp in tests/hulp-dom.cjs. Een deel draaien:
    DEEL=5zB3 (nummer) of DEEL=archief (woord uit de titel); meerdere met komma's.
    Per onderwerp: ONDERWERP=sync (of sync,mappen) draait alleen die onderwerpen;

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-6hBm7TPjVntMlTaOJx4v5qZLIdSiEMRcqdzppQ3h27s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-t8uygLQ92lQj7hABmkcbz+cmzopuPQk1rvz8f3dX1nk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -411,9 +411,6 @@
   .actierij .metlijst > .naamdag{display:inline-flex;align-items:center}
   .actierij .metlijst > .naamdag::after{content:"·";margin:0 -4px 0 6px} /* staat er iets achter (de lijst), dan een punt ertussen: 6 px aan elke kant */
   .actierij .nmrij .uitgesteldteken{flex-shrink:0;display:inline-flex;align-self:center} /* zo groot en zo hoog als het inbox-teken ernaast */
-  #actiePrio{gap:0}
-  #actiePrio svg{flex-shrink:0}
-  #actiePrio > svg:last-child{width:12px;height:12px;margin-left:-2px}
   /* De lijstknop van de notitie: zoals de prioriteitsknop het icoon met een klein pijltje. */
   .notknop.notlijst{gap:0} .notknop.notlijst svg{flex-shrink:0}
   #actieScherm .notknop.notlijst > svg:last-child,#keuze .kop .notknop.notlijst > svg:last-child{width:12px;height:12px;margin-left:-2px}
@@ -1103,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-004</div>
   </section>
 </main>
 
@@ -1334,47 +1331,28 @@ function icoon(naam, o = {}) {
 const M = Object.freeze({
   aanmelden: 'm-aanmelden',
   afmelden: 'm-afmelden',
-  bestand: 'm-bestand',
   bijwerken: 'm-bijwerken',
-  botsing: 'm-botsing',
   db: 'm-db',
-  door: 'm-door',
   fout: 'm-fout',
   klembord: 'm-klembord',
   nietVerwerkt: 'm-nietverwerkt',
-  herladen: 'm-herladen',
-  kapot: 'm-kapot',
-  klok: 'm-klok',
-  kopie: 'm-kopie',
-  later: 'm-later',
-  leeg: 'm-leeg',
   lokaal: 'm-lokaal',
   lokaalKlaar: 'm-lokaal-klaar',
-  lokaalOntbreekt: 'm-lokaal-ontbreekt',
   map: 'm-map',
-  mapterug: 'm-mapterug',
   mapweg: 'm-mapweg',
-  nergens: 'm-nergens',
-  nietweg: 'm-nietweg',
   nieuwer: 'm-nieuwer',
-  opnieuw: 'm-opnieuw',
   alOpen: 'm-alopen',
   opslag: 'm-opslag',
   paneelfout: 'm-paneelfout',
   start: 'm-start',
   terug: 'm-terug',
-  terugKlaar: 'm-terug-klaar',
-  terugWacht: 'm-terug-wacht',
   tekst: 'm-tekst',
-  toegang: 'm-toegang',
-  verplaats: 'm-verplaats',
   versie: 'm-versie',
-  vervallen: 'm-vervallen',
   weg: 'm-weg',
   wegVoor: 'm-weg-'
 });
-/* doen — acties en notities voor één persoon, in de eigen OneDrive (ontwerp.md): mappen (elk een eigen bestand), lijsten
-   en Map? (doen.json). De opbouw van het script staat in de inhoudsopgave bovenin.
+/* doen — acties en notities voor één persoon, in de eigen OneDrive (ontwerp.md): mappen, lijsten
+   en Map? (wat in geen map staat). De opbouw van het script staat in de inhoudsopgave bovenin.
    Veiligheid: geen code van anderen; gegevens alleen via textContent in de
    pagina, nooit als HTML; het CSP-meta bovenin bepaalt met wie de app praat. */
 
@@ -2006,7 +1984,6 @@ function archiefBewaren(model) {
 }
 
 /* ---------- kern: synchroniseren ---------- */
-const APPARAAT = /^[A-Za-z0-9_-]{8}$/;
 
 function doelVan(h) { return h && isTekst(h.b) && h.b ? h.b : ''; }
 
@@ -8866,7 +8843,6 @@ const KEUZES = {
   smal: { lees: (v) => { const o = v && typeof v === 'object' ? v : {}, g = o.v && ['b', 'h', 'x', 'y'].every((k) => Number.isFinite(o.v[k])) && o.v.b > 0 && o.v.h > 0;
       smalStand = (o.s === 'rechts' || o.s === 'links') && g ? o.s : ''; smalVorig = smalStand ? { b: o.v.b, h: o.v.h, x: o.v.x, y: o.v.y } : null; },
     waarde: () => (smalStand && smalVorig ? { s: smalStand, v: smalVorig } : ''), leeg: () => { smalStand = ''; smalVorig = null; } },
-  /* Meelopen: '1' aan, '' uit, of het tijdstip waarop de meeloper zichzelf uitzette. */
   alleenWifi: { lees: (v) => { alleenWifi = v === '1'; }, waarde: () => (alleenWifi ? '1' : ''), leeg: () => { alleenWifi = false; } },
   muisknoppen: { lees: (v) => { muisknoppen = v !== '0'; }, waarde: () => (muisknoppen ? '' : '0'), leeg: () => { muisknoppen = true; } },
   menuLijsten: { lees: (v) => { menuKeuze.lijsten = menuLees('lijsten', v); }, waarde: () => { const t = muisbalkTekst(menuKeuze.lijsten); return t === menuStd.lijsten ? '' : t; }, leeg: () => { menuKeuze.lijsten = menuLees('lijsten', ''); } },
@@ -8876,7 +8852,7 @@ const KEUZES = {
   /* Gedaan opent met: bewaard onder de oude naam gedaanVlag ('1' = Volgen, zo blijft een eerdere keuze staan). */
   gedaanVlag: { lees: (v) => { gedaanOpent = v === '1' ? 'volg' : v === 'herhaal' ? 'herhaal' : ''; }, waarde: () => (gedaanOpent === 'volg' ? '1' : gedaanOpent), leeg: () => { gedaanOpent = ''; } },
   gedaanLijst: { lees: (v) => { gedaanPerLijst = v === '1'; }, waarde: () => (gedaanPerLijst ? '1' : ''), leeg: () => { gedaanPerLijst = false; } },
-  /* Sorteermenu (per apparaat): op datum of A–Z, Per lijst of Eén lijst, Acties en Notities tonen.
+  /* Het menu van de titelbalk (per apparaat): Per lijst of Eén lijst, Acties en Notities tonen.
      Bewaard wordt de standaard uit Instellingen: daarmee opent de app. Wisselen in het menu geldt tot je
      de app opnieuw opent (zoals het filter en Standaard tonen). */
   /* Per lijst of Eén lijst: de laatste keuze (per apparaat). */
@@ -8944,17 +8920,10 @@ function backupTalZetten(n) { if (backupTal.n === n) return; backupTal.n = n; ke
 /* Het aantal naast Backups: het laatst bekende, zonder netwerk. */
 function backupTalTekenen() { $('backupAantal').textContent = gekoppeld && backupTal.n !== null ? backupTal.n : ''; }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
-/* Het eigen kenmerk van deze browser (voor het deel "verwerkt" in de bestanden); bij de eerste start gemaakt. */
-let apparaat = '';
-async function apparaatLaden() {
-  /* Twee vensters die tegelijk voor het eerst starten: één tegelijk (Web Locks), zodat ze hetzelfde kenmerk krijgen. */
-  const doe = async () => { const v = await kvGet('apparaat'); if (isTekst(v) && APPARAAT.test(v)) apparaat = v; else { apparaat = willekeurig(6); await bewaar('apparaat', apparaat); } };
-  return navigator.locks && navigator.locks.request ? navigator.locks.request('doen-apparaat', doe) : doe();
-}
 /* Keuzes van eerdere versies die niet meer bestaan: bij het starten weg (later in één keer op te ruimen, als elk
    apparaat daarna gestart is). */
 /* Sleutels van instellingen die niet meer bestaan: bij het laden weg, zodat ze niet blijven hangen. */
-const OUDE_KEUZES = ['gedaanStandaard', 'opslag'];
+const OUDE_KEUZES = ['gedaanStandaard', 'opslag', 'apparaat'];
 async function keuzesLaden() {
   for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k));
   for (const k of OUDE_KEUZES) if ((await kvGet(k)) != null) await kvDel(k); // alleen als hij er nog is
@@ -9131,8 +9100,8 @@ async function herlaadMetWachtendeWorker() {
   wachtend.postMessage({ type: 'nuOverstappen' });
 }
 
-/* Herladen pas als er niets meer wordt weggeschreven: de wachtrij staat dan
-   veilig in IndexedDB. Hooguit 5 s wachten. */
+/* Herladen pas als er niets meer wordt weggeschreven: wat gedaan is staat dan
+   veilig op het apparaat. Hooguit 5 s wachten. */
 async function herlaadVoorUpdate(e) {
   const ander = !!(e && e.anderVenster);
   /* Andere vensters van deze app herladen mee.
@@ -9216,7 +9185,7 @@ async function appBijwerken(e) {
    Doet: De kopieën van de bestanden, de gekozen map, het model opbouwen, handelen (een wijziging uitvoeren en bewaren) en het laden bij de start. */
 let centraalModel = null;          // de mappen, de instellingen en wat zonder map is, voor de weergave
 const modellen = new Map(); // b → het model van een map
-let gekozen = '';          // de gekozen map; een ronde behandelt die altijd
+let gekozen = '';          // de gekozen map
 let acties = [];           // actieLijst van de gekozen map (en Zonder map), één keer per wijziging; elk met b
 let notities = [];         // notitieLijst, idem
 let gekoppeld = false;
@@ -9231,8 +9200,8 @@ function nieuweId() {
 function modelVan(b) { return b ? modellen.get(b) || null : centraalModel; }
 /* De mappen waarin een item met deze id staat. */
 function mappenMet(id) { return Array.from(modellen.keys()).filter((b) => modellen.get(b).items.has(id)); }
-/* Het model van wat in beeld is: de gekozen map, of doen.json zonder gekozen map. Nog geen kopie van de
-   gekozen map (laden): een leeg model. */
+/* Het model van wat in beeld is: de gekozen map, of Map? zonder gekozen map. Is de gekozen map er (nog) niet:
+   een leeg model. */
 const LEEG_MODEL = leegModel();
 function huidigModel() { return gekozen ? modelVan(gekozen) || LEEG_MODEL : centraalModel; }
 /* Een item uit acties of notities, het record in zijn eigen bestand, en handelingen met dat bestand als doel. */
@@ -9243,7 +9212,7 @@ const vreemd = { r: null, sig: '', b: '', x: null };
 function vreemdItem(b, id) {
   const m = modelVan(b), r = m && m.items.get(id);
   if (!r) return null;
-  /* Het record wordt ter plekke gewijzigd (pasToe): vergelijk ook de inhoud, anders toonde het bewerkscherm na
+  /* Vergelijk ook de inhoud, anders toonde het bewerkscherm na
      opslaan in een andere map de oude naam. */
   const sig = JSON.stringify(r);
   if (vreemd.r !== r || vreemd.sig !== sig || vreemd.b !== b) { vreemd.r = r; vreemd.sig = sig; vreemd.b = b; vreemd.x = Object.assign(r.soort === 'notitie' ? notitieVan(r, m) : actieVan(r, m), { b }); }
@@ -9259,8 +9228,7 @@ const IN_MAP = ['item', 'archief', 'lijst'];
 let afgeleidTeller = 0;
 function afgeleid() {
   afgeleidTeller++;
-  /* In beeld: de gekozen map; Zonder map (doen.json) alleen als die gekozen is (Zonder map is een gewone
-     keuze, zonder lijsten). b = het bestand. */
+  /* In beeld: de gekozen map; Map? alleen als die gekozen is (een gewone keuze, zonder lijsten). b = de map. */
   const metB = (l, b) => l.map((x) => { x.b = b; return x; });
   const hier = huidigModel();
   acties = metB(actieLijst(hier), gekozen);
@@ -9313,11 +9281,10 @@ async function gegevensLaden() {
 /* == einde module Stand en model == */
 
 /* == module Koppeling ==
-   Doet: de schermen op de nieuwe sync laten draaien (stap-d3-1.md en overstap.md in het ontwerp): de modellen van de bron doorgeven, en
-   handelingen naar de bron.  De gegevens komen van OneDrive, uit een eigen map voor
-   alle apparaten samen, en nooit uit de oude app: die zijn verouderd. Alleen de keuzes van het apparaat gaan één keer mee.
+   Doet: de schermen op de sync laten draaien: de modellen van de bron doorgeven, en handelingen naar de bron. De gegevens komen van
+   OneDrive, uit één map voor alle apparaten samen.
    syncStand is de enige ingang voor wat het wolkje en Instellingen tonen (stap-d3-2.md).
-   Geeft: syncOpenen, syncModel, syncHandelen, syncKopie, syncStatus, syncTekenen, syncVerbinding, syncKnop, syncOphalen, syncWachtMap,
+   Geeft: syncOpenen, syncModel, syncHandelen, syncStatus, syncTekenen, syncVerbinding, syncKnop, syncOphalen, syncWachtMap,
      syncNaar.
    Toestand: syncBron, syncNet, syncVroeg.
    Tests: DOM 5zGQ tot en met 5zH9; bron-tests.cjs voor de bron zelf. */
@@ -9456,7 +9423,7 @@ async function syncTerugzetten(records) {
   await syncLeeg(nr, nrs);
   return '';
 }
-const SYNC_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de nieuwe app.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
+const SYNC_TERUG_NIET = { vorm: 'Dit bestand is geen backup van Doen.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
   beschadigd: 'Deze backup is beschadigd.', stond: 'Op een ander apparaat is net ook een backup teruggezet. Die geldt nu.',
   onzeker: 'Niet zeker of het terugzetten gelukt is. De app kijkt het na; staat de backup er, dan gaan al je apparaten erin mee.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
 /* Op OneDrive staat nog niets (Nog geen gegevens) en er komt ook niets van een ander apparaat: dan kan dit apparaat het begin maken,
@@ -11076,7 +11043,7 @@ function uitgesteldRegel(x, vandaag) {
 }
 function naamMetTeken(rij, teken) { let nr = rij.querySelector('.nmrij'); if (!nr) { nr = document.createElement('span'); nr.className = 'nmrij'; const nm = rij.querySelector('.nm'); nm.replaceWith(nr); nr.append(nm); } nr.append(teken); }
 /* == blok Gelijke namen ==
-   Doet: in de nieuwe app mogen open items dezelfde naam hebben (elke week hetzelfde overleg). Staan er in een map meer open met dezelfde naam,
+   Doet: open items mogen dezelfde naam hebben (elke week hetzelfde overleg). Staan er in een map meer open met dezelfde naam,
    dan staat onder de naam het teken van de twee blaadjes, in oranje; heeft een item een eigen datum, dan niet (die onderscheidt
    het al). Eén keer geteld per map, en opnieuw als er iets verandert.
    Geeft: naamVaker, naamDag.
@@ -11269,8 +11236,6 @@ function rijVoor(x, vandaag, groep, metLijst, inVast) {
   actieGeheugen.set(x.id, { sleutel, rij, pas: null });
   return rij;
 }
-/* Volgorde binnen een blok: op datum (te laat vanzelf eerst) of A–Z (ook te laat gewoon op naam, de rode datum
-   zegt genoeg); belangrijk bovenaan, onbelangrijk onderaan; notities erna (op naam, ook zo). */
 /* Belangrijk bovenaan, onbelangrijk onderaan; binnen elke groep de volgorde zoals hij was. */
 const opPrio = (l) => l.filter((a) => a.prio === 'hoog').concat(l.filter((a) => a.prio !== 'hoog' && a.prio !== 'laag'), l.filter((a) => a.prio === 'laag'));
 /* == einde module Regels == */
@@ -12495,7 +12460,7 @@ function allesKlappenVanaf(kop) {
   const sluiten = koppen().some(kopOpen);
   for (let i = 0; i < 60; i++) { const k = koppen().find((x) => kopOpen(x) === sluiten); if (!k) break; k.click(); }
 }
-/* Wisselen tussen op datum en A–Z, en tussen Per lijst en Eén lijst (sorteerknop, filtergebaren, titelbalk). */
+/* Wisselen tussen Per lijst en Eén lijst (filtergebaren, titelbalk). */
 function indelingWisselen() { if (indelingKiesbaar()) titelKeuze(platLijst ? 'lijst' : 'plat'); }
 /* Filterknoppen (Instellingen › Vegen; per apparaat): wat dubbeltikken op het gekozen filter (d) en vasthouden
    op een filterknop (h) doen; standaard zoals het was. */
@@ -13423,8 +13388,8 @@ function cursorInBeeld(v) {
 
 /* == module Tabblad Mappen ==
    Doet: Het mappenscherm, het mapscherm en het lijstscherm, een map bewerken en favorieten. */
-/* Favorieten (eigen volgorde, fav in doen.json) en Overige (alfabetisch), de gekozen map bovenaan onder Huidig;
-   Zonder map (doen.json) bovenaan met het aantal. Het icoon kiest, de naam opent het mapscherm. Onderaan "Map":
+/* Favorieten (eigen volgorde, het veld fav) en Overige (alfabetisch), de gekozen map bovenaan onder Huidig;
+   Map? bovenaan met het aantal. Het icoon kiest, de naam opent het mapscherm. Onderaan "Map":
    typen filtert, + maakt aan (of springt naar de bestaande). ontwerp §5.1. */
 /* leisteen rustig, de andere levendig: zo licht en verzadigd als kan met witte tekst erop (contrast ongeveer 4,8;
    de norm is 4,5). */
@@ -13494,8 +13459,7 @@ function mapGewisseld() {
   actieGeheugen.clear();
   tekenTab(); // tekent ook de kop
 }
-/* Kiezen (ontwerp §4.4): met een kopie meteen, daarna ververst de ronde; zonder kopie eerst ophalen ("Laden…"),
-   offline kan dat niet. */
+/* Kiezen (ontwerp §4.4): de map is er meteen; wat er nog niet is, haalt de sync op. */
 function kiesMap(id) {
   const c = id ? centraalModel && centraalModel.mappen.get(id) : { naam: 'Map?' };
   if (!c) return;
@@ -13623,7 +13587,7 @@ function tekenMappen() {
   if (!alle.length) { const p = document.createElement('div'); p.className = 'kaart leegregel'; p.textContent = 'Geen mappen'; doel.appendChild(p); }
   if (gekozen && zonderMapZichtbaar()) zonderBlok('Zonder map');
 }
-/* Map? is er alleen als er iets zonder map is: een open of gedaan item of een archiefregel in doen.json; ook zolang er
+/* Map? is er alleen als er iets zonder map is (een open of gedaan item); ook zolang er
    nog geen enkele map is (anders kun je nergens iets kwijt). Gekozen staat hij er altijd (onder Huidig). */
 function zonderMapZichtbaar() {
   return !!centraalModel && (!centraalModel.mappen.size || centraalModel.items.size > 0 || (!!centraalModel.archief && centraalModel.archief.size > 0));
@@ -13754,7 +13718,7 @@ function tekenLijstScherm(c) {
     if (r.soort === 'notitie') not.push(r); else if (actieGroep(r.datum, vandaag) === 'laat') laat.push(r); else act.push(r);
   }
   /* Acties en Notities apart, inklapbaar (per apparaat, voor alle lijsten), tijdens zoeken open. Acties:
-     volgens de sorteerknop (op datum: te laat eerst; A–Z: alles op naam), belangrijk boven en onbelangrijk onder;
+     op datum (te laat eerst), belangrijk boven en onbelangrijk onder;
      notities op naam, ook op prioriteit. Een leeg blok staat er niet. */
   const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
   const acties = actiesOpVolgorde(laat, act);
@@ -13830,7 +13794,7 @@ function mapLosBlok(doel, b, alles) {
   if (mapSchermStand.losOpen) {
     const naam = (x, y) => SORTEER.compare(x.naam, y.naam);
     const vandaag = datumTekst(new Date());
-    /* Zoals een geopende lijst: de sorteerknop, dan prioriteit; notities op naam en prioriteit. */
+    /* Zoals een geopende lijst: op datum, dan prioriteit; notities op naam en prioriteit. */
     const act = [], laat = [];
     for (const r of los) if (r.soort !== 'notitie') (actieGroep(r.datum, vandaag) === 'laat' ? laat : act).push(r);
     const rijen = actiesOpVolgorde(laat, act).concat(opPrio(los.filter((r) => r.soort === 'notitie').sort(naam)));
@@ -13916,7 +13880,7 @@ plusKeuze('mapTekst', 'mapPlus', () => (mapSchermStand.id && modelVan(mapSchermS
   const m = modelVan(mapSchermStand.id);
   return k === 'lijst' ? Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn) : false; // een item met dezelfde naam mag (blok Gelijke namen)
 }, (k) => mapHier(k), /^[#/]/, mapPlusDoen);
-/* Aanmaken (§4.6): eerst het bestand in OneDrive, dan de regel in doen.json. Hier alvast een kopie met de map bovenaan, zodat de nieuwe map ook offline meteen werkt. */
+/* Aanmaken (§4.6): de map is er meteen, ook offline; de sync verstuurt hem. */
 function mapToevoegen() {
   const vak = $('mapTekst');
   const naam = schoonTekst(vak.value);
@@ -13928,8 +13892,6 @@ function mapToevoegen() {
   if (naam[0] === '#') { $('mapTekst').blur(); return; } // # zoekt op tag
   if (naam[0] === '/') { foutMelding('Een naam kan niet met / beginnen.'); return; }
   const id = nieuweId();
-  const start = leegModel();
-  start.map = { id, naam };
   handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam } }]);
   mapAanwijzen(id);
 }
@@ -14011,9 +13973,8 @@ function mapBewerken(id) {
   k.querySelector('#mapWeg').addEventListener('click', () => { sluitKeuze(); mapVerwijderen(id); });
   keuzeTonen(k);
 }
-/* Een map verwijderen (§4.6). Open acties en notities gaan naar Zonder map (zonder lijst; een naam die
-   daar al bestaat krijgt "[Huis]" erbij); Gedaan en Archief gaan met het bestand naar de prullenbak van OneDrive.
-   Met items eerst een vraag. Ongedaan maken (6 s): de app verstuurt pas daarna, dus er is dan nog niets veranderd. */
+/* Een map verwijderen (§4.6). De items gaan naar Map? (zonder lijst), ook wat gedaan is; met items eerst een vraag.
+   Ongedaan maken (6 s) zet de map terug. */
 function mapVerwijderen(id) {
   const c = centraalModel && centraalModel.mappen.get(id);
   if (!c) return;
@@ -14033,14 +13994,10 @@ function mapKopRecord(kop) {
 }
 function mapWegUitvoeren(id, c, mee) {
   const paar = willekeurig(8), groep = willekeurig(6), wacht = Date.now() + ONGEDAAN + 1000;
-  const verz = new Map(centraalModel.items);
   const hs = [];
-  let hernoemd = 0;
   for (const r of mee) {
     const record = recordNaarJson('item', r);
-    if (record.naam !== r.naam) hernoemd++;
     delete record.lijst; delete record.ontv;
-    verz.set(r.id, { id: r.id, naam: record.naam, klaar: record.klaar, herhaal: record.herhaal });
     hs.push({ actie: 'ontvang', soort: 'item', b: '', id: r.id, record, paar, groep, wacht });
   }
   hs.push({ actie: 'weg', soort: 'map', b: '', id, groep, wacht });
@@ -14048,11 +14005,9 @@ function mapWegUitvoeren(id, c, mee) {
   const wasGekozen = gekozen === id;
   if (wasGekozen) { gekozen = ''; keuzeBewaren('gekozen'); }
   handelen(hs);
-  modellen.delete(id);
   mapGewisseld();
-  ongedaanMelding([{ vet: c.naam }, ' verwijderd' + (mee.length ? '; ' + telTekst(mee.length, 'item staat', 'items staan') + ' nu in Map?' +
-      (hernoemd ? ' (' + telTekst(hernoemd, 'naam', 'namen') + ' met [' + c.naam + '] erbij)' : '') + '.' : '.')], () => {
-    /* Nog niets verstuurd (de wachttijd loopt nog): de handelingen gewoon weer uit de wachtrij. */
+  ongedaanMelding([{ vet: c.naam }, ' verwijderd' + (mee.length ? '; ' + telTekst(mee.length, 'item staat', 'items staan') + ' nu in Map?.' : '.')], () => {
+    /* Ongedaan maken: de map komt terug, met wat erin stond. */
     const weer = [{ actie: 'terug', soort: 'map', b: '', id, record: mapKopRecord(c) }];
     handelen(weer); if (wasGekozen) { gekozen = id; keuzeBewaren('gekozen'); } mapGewisseld(); return;
 });
@@ -14543,7 +14498,7 @@ function sneltoetsenTonen() {
 /* Hints: op een apparaat met een muis krijgt een knop zonder zichtbare tekst de hint van de browser: zijn
    naam, met de sneltoets erachter (data-toets). Pas gezet als de muis erop komt (niets extra bij het tekenen); altijd aan. */
 const HINT_TOETS = { 'tab-mappen': 'Alt+1', 'tab-doen': 'Alt+2', 'tab-gedaan': 'Alt+3', 'tab-instellingen': 'Alt+4', kopIndeling: 'Alt+L', kopDonker: 'Alt+D', kopSmal: 'Alt+S', doenLinks: 'Alt+/', mapLinks: 'Alt+/', gedaanLinks: 'Alt+/', actieDicht: 'Escape' };
-/* Knoppen zonder eigen id (hints nagelopen): sluiten en bewerken stoppen met Escape, het rondje in de lijst met de spatie. */
+/* Knoppen zonder eigen id (hints nagelopen): sluiten en bewerken stoppen met Escape, het rondje in de lijst. */
 const hintToetsKlasse = (el) => (el.classList.contains('kruis') || el.classList.contains('notbewerk') ? 'Escape' : '');
 function hintVan(el) {
   let zicht = false;
@@ -14579,10 +14534,7 @@ function kopPassen() {
   if (n.scrollWidth > n.clientWidth && n.clientWidth < KOP_MIN) { n.classList.add('vh'); w.classList.add('krap'); }
 }
 bijFormaat(kopPassen);
-/* De sorteerknop in de kop: op Lijsten en in een lijstscherm (de acties daar), niet met een ander
-   deelscherm (editor, Archief) erover. */
-/* De sorteerknop: opent een menu. In Lijsten met een gekozen map: Per lijst / Eén lijst en Op datum / A–Z;
-   in het lijstscherm en bij Zonder map alleen de volgorde (daar zijn geen lijstkoppen). Het icoon toont de volgorde. */
+/* Per lijst of Eén lijst is te kiezen op Lijsten met een gekozen map, zonder deelscherm erover. */
 function indelingKiesbaar() { return !!gekozen && !$('scherm-doen').hidden && !deel.el; }
 /* Per lijst / Eén lijst in de titelbalk (per apparaat; handig op de laptop): het icoon van de huidige stand (zoals in
    het sorteermenu), een tik wisselt; waar je niet kunt kiezen (buiten Lijsten, of zonder map) is hij grijs. */
@@ -14786,7 +14738,7 @@ function weergaveRij(naam, groep) {
   }
   return r;
 }
-/* De sorteerknop: een tik wisselt A–Z en op datum. */
+/* De menuknop van de titelbalk. */
 $('kopMenuKnop').addEventListener('click', (e) => titelMenu(true, e.detail === 0 ? null : e.clientX));
 /* Rechtsklikken op de titelbalk (of de menutoets): het menu. Lang indrukken met de vinger loopt via kopLang. */
 document.querySelector('header').addEventListener('contextmenu', (e) => {
@@ -15799,7 +15751,7 @@ function lijstenBlokken(st) {
     blokken.push(['nieuw', 'Nieuw', nieuwRijen.slice().sort(vgl).map((x) => [x, 'nieuw']), { inbox: true, metLijst: true }]);
   }
   const rest = openF.filter((a) => !a.vast && !inNieuw.has(a.id)).concat(notF.filter((n) => !n.vast && !inNieuw.has(n.id)));
-  /* Zoeken: geen lijstkoppen; alles in één blok, vastgezet eerst, dan volgens de sorteerknop; in elke
+  /* Zoeken: geen lijstkoppen; alles in één blok, vastgezet eerst, dan op datum; in elke
      regel de lijst achter de datum. Gedaan blijft eronder. */
   if (z || plat) { const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest)); if (rijen.length) blokken.push([z ? 'zoek' : 'plat', '', rijen, { metLijst: true }]); }
   else if (gekozen) {
@@ -15815,7 +15767,7 @@ function lijstenBlokken(st) {
       /* In een filter verdwijnt een leeg blok; bij Alles blijft een lege lijst staan (anders kun je hem niet zien). */
       if (erin.length || (!z && !filterAan && !herhaal && (!actief || actief === 'alles'))) blokken.push(['lijst:' + l.id, l.naam, volgorde(erin), { lijstId: l.id }]);
     }
-  /* Zonder map gekozen: de items van doen.json, zonder kop (de kop van de app zegt het al). */
+  /* Zonder map gekozen: de items van Map?, zonder kop (de kop van de app zegt het al). */
   } else if (rest.length) blokken.push(['zonder', '', volgorde(rest)]);
   /* Wacht (niet bij Morgen): eerst wat een dag heeft (de eerste bovenaan), dan de rest op naam. */
   if (!actief || actief === 'alles' || (actief === 'later' && !morgen)) {
@@ -15956,7 +15908,7 @@ function tekenLijstenFilters(open, vandaag, zoekend, actief, notTal, notOoit) {
     b.addEventListener('click', () => {
       if (!b.isConnected || b.getAttribute('aria-disabled') === 'true') return; // de klik na lang indrukken op een knop die intussen opnieuw getekend is; of het zoekvak bepaalt het (. of :)
       if (zoekend) { lijstenStand.zoekIn = lijstenStand.zoekIn === k ? '' : k; tekenLijsten(); return; }
-      /* Dubbeltik op het filter dat al actief was: het gebaar (standaard op datum / A–Z). Een tik op een ander
+      /* Dubbeltik op het filter dat al actief was: het gebaar (in te stellen). Een tik op een ander
          filter kiest alleen dat filter, ook bij een snelle tweede tik. */
       const t = performance.now();
       /* Al gekozen: de tweede tik (tweedeTik). Een dubbeltik (het gebaar) zet die wissel van de eerste tik terug. */
@@ -16112,7 +16064,7 @@ $('doenTekst').addEventListener('blur', () => {
   document.addEventListener('click', () => setTimeout(weg, 0), { once: true, capture: true });
   setTimeout(weg, 500);
 });
-/* Waar iets nieuws terechtkomt: in de gekozen map (Zonder lijst), anders in doen.json. Een open item (of
+/* Waar iets nieuws terechtkomt: in de gekozen map (Zonder lijst), anders in Map?. Een open item (of
    herhalende) met dezelfde naam daar telt als bestaand; een gedane niet (die blijft in Gedaan staan). */
 function openOpNaam(nn) { const b = gekozen; return acties.concat(notities).find((x) => x.b === b && !isGedaan(x.rec) && normNaam(x.naam) === nn) || null; }
 function lijstOpNaam(nn) { const m = huidigModel(); return !!m && Array.from(m.lijsten.values()).some((l) => normNaam(l.naam) === nn); }
@@ -16681,13 +16633,13 @@ function linkFout(ruw) {
   if (/^https:\/\//i.test(t)) return 'Dit adres klopt niet.';
   return !/^[a-z][a-z0-9+.-]*:/i.test(t) && t.length > 200 ? 'Zoekwoorden hooguit 200 tekens.' : LINK_FOUT;
 }
-/* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */
+/* Actie bewerken: het scherm bewaart zelf (blok Vanzelf bewaren). */
 const bewerkStand = { id: '', b: undefined, onder: null, oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '', soort: 'actie', lijst: '', nieuweLijst: null, map: '',
   laden: false, laag: null, lijstGekozen: false, afronden: false, volg: false, uitgesteld: '', herhaalNa: false,
   versieWeg: new Map(), versieWas: new Map(), // het blok Andere versie: wat bij het sluiten weg mag (sleutel naar veld), en dat van vóór Ongedaan maken
   basis: {}, eigen: new Map(), gedraaid: null, straks: null, sinds: 0, bezig: false }; // de laatste regel: het blok Vanzelf bewaren. laden: plekvelden halen een map op; laag: het venster; lijstGekozen: in Welke lijst? gekozen; afronden: het rondje in de kop staat aan (bij Opslaan naar Gedaan)
 const soortVan = (x) => (x && x.soort === 'notitie' ? 'notitie' : 'actie');
-/* Moet er bij het sluiten gevraagd worden of de wijzigingen bewaard moeten? In de nieuwe app nooit: daar is alles al bewaard. */
+/* Is er in het bewerkscherm iets anders dan bij het openen? */
 function bewerkGewijzigd() {
   const o = bewerkStand.oud;
   return !!o && (schoonTekst(bewerkStand.naam) !== o.naam || schoonNotitie(bewerkStand.notitie) !== o.notitie || bewerkStand.link.trim() !== linkTekst(o.link) || bewerkStand.soort !== soortVan(o) || bewerkStand.lijst !== (o.lijst || '') || (bewerkStand.lijstGekozen && !!o.inbox) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') || (!!o.open && bewerkStand.uitgesteld !== (o.uitgesteld || '')) ||
@@ -17643,7 +17595,7 @@ window.addEventListener('pagehide', bewerkVerborgen);
 /* == einde module Bewerkscherm == */
 
 /* == module Tabblad Instellingen ==
-   Doet: Het tabblad Instellingen tekenen en bedienen: weergave, bewaren, donker, vegen, logboek, adviezen. */
+   Doet: Het tabblad Instellingen tekenen en bedienen: weergave, donker, vegen, lokale backup, gegevens, logboek. */
 /* Instellingen: elk blok klapt in en uit (een tik op de kop of het pijltje), per apparaat onthouden (instOpen),
    standaard dicht. In de kop van Synchroniseren alles in- of uitklappen. */
 const instBlokken = () => [...document.querySelectorAll('#scherm-instellingen .blok[data-klap]')];
@@ -17870,7 +17822,7 @@ function tekenVegenInstelling() {
     const id = 'filtergebaar-' + x, r = document.createElement('div'); r.className = 'rij';
     r.innerHTML = '<span class="label"></span><button class="mveld" type="button" aria-haspopup="dialog"><span></span>' + KEUZEPIJL + '</button>';
     const l = r.firstChild, b = r.lastChild; l.id = id + 'Label'; l.textContent = naam; b.id = id; b.setAttribute('aria-labelledby', id + 'Label ' + id);
-    /* Twee standen ("Op datum / A–Z"): het deel na / op een eigen regel. */
+    /* Een naam met twee standen (met / ertussen): het deel na / op een eigen regel. */
     { const delen = FILTERGEBAAR_NAAM[filterGebaar[x]].split(' / ');
       if (delen.length === 2) { b.classList.add('twee'); for (const [i, t] of delen.entries()) { const sp = document.createElement('span'); sp.textContent = i ? t : t + ' /'; b.firstChild.appendChild(sp); } }
       else b.firstChild.textContent = delen[0]; }
@@ -18225,7 +18177,7 @@ for (const b of document.querySelectorAll('.onderbalk')) { b.addEventListener('t
 /* == module Levenscyclus, testhaak en start ==
    Doet: Terugkomen in de app, online en offline, fouten loggen; wat de tests van buiten mogen aanroepen; het opstarten. */
 /* De browser mag opslag bij ruimtegebrek wissen; vastzetten voorkomt dat, zodat
-   een wachtrij die nog niet in OneDrive staat niet verloren gaat. Lukt het niet,
+   wat nog niet in OneDrive staat niet verloren gaat. Lukt het niet,
    dan is dat geen fout: alleen het woord "nee", in oranje (gedeelde conventie). */
 async function opslagVastzetten() {
   let vast = false;
@@ -18302,7 +18254,6 @@ Object.defineProperty(window, '__doen', { value: Object.freeze({
   try {
     await gegevensLaden();
     await keuzesLaden();
-    await apparaatLaden();
     smalNakijken(); // Smal venster: klopt de onthouden stand nog met het venster?
     weergaveToepassen();
     openMetToepassen();

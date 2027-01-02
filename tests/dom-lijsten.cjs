@@ -555,7 +555,7 @@ module.exports = async () => {
     kop('l1111').querySelector('.lijstnaam').click(); await stil(20);
     vak.value = 'Gras maaien'; vak.dispatchEvent(new w.Event('input')); d.defaultView.__doen.actieToevoegen(); await stil(40);
     const gras = w.__doen.acties.find((a) => a.naam === 'Gras maaien').id;
-    controle('+ voegt altijd toe in Lijst? (te zien in Nieuw, 2 dec laat)', w.__doen.huidigModel().items.get(gras).lijst || '' === '' && !!d.querySelector('[data-blok="nieuw"] .actierij[data-id="' + gras + '"]'));
+    controle('+ voegt altijd toe in Lijst? (te zien in Nieuw, 2 dec laat)', (w.__doen.huidigModel().items.get(gras).lijst || '') === '' && !!d.querySelector('[data-blok="nieuw"] .actierij[data-id="' + gras + '"]'));
     /* Favorieten: de ster in de kop van het lijstscherm. */
     w.__doen.mapOpenen(huis); await stil(30);
     const msNamen = (sel) => [...d.querySelectorAll('#mapScherm ' + sel + ' .maprij .nm')].map((x) => x.textContent).join();
@@ -1139,7 +1139,7 @@ module.exports = async () => {
     const huis = await maak('Huis');
     d.getElementById('tab-mappen').click(); await stil(30);
     const mz = [...d.querySelectorAll('#mapLijst .maprij')].find((r) => /Map\?/.test(r.textContent));
-    controle('Map?: de teller telt een gedane notitie niet mee', !mz || !/\b3\b/.test(mz.textContent), mz && mz.textContent);
+    controle('Map?: de teller telt een gedane notitie niet mee', !!mz && !/\b3\b/.test(mz.textContent), mz && mz.textContent);
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gras', lijst: 'l1111' } }, { actie: 'nieuw', soort: 'item', id: 'q0002', velden: { naam: 'Recept', soort: 'notitie', klaar: k } }, { actie: 'nieuw', soort: 'item', id: 'q0003', velden: { naam: 'Kast', klaar: k } }, { actie: 'nieuw', soort: 'item', id: 'q0004', velden: { naam: 'Recept' } }], huis)); await rust(2500);
     d.getElementById('tab-doen').click(); await stil(30); w.eval("lijstenStand.filter = 'alles'; tekenLijsten()"); await stil(20);
     const h2 = d.querySelector('[data-blok="lijst:l1111"] h2');

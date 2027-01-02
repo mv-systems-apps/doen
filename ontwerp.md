@@ -3,7 +3,7 @@
 Vijfde app naast golf-score, trends, events en thuis. Acties en notities voor één persoon, op meerdere
 apparaten (telefoon, laptop) en in meerdere vensters tegelijk. Gegevens in de eigen OneDrive.
 
-Status (2-1-2027): in gebruik, versie 1354C16-003, formaat 135295D-225. Dit document beschrijft de app **zoals hij
+Status (2-1-2027): in gebruik, versie 1354C16-004, formaat 135295D-225. Dit document beschrijft de app **zoals hij
 nu is**. Hoe het zo gekomen is, met de reden van elke keuze en de versie, staat in `bouwlog.md` (bouwplan en log
 12a–14w en verder); bij twijfel over een regel daar zoeken op het onderwerp. Gekloond van thuis (1352906-007);
 volgt `apps-basis/conventies.md`, behalve waar §9 een bewuste afwijking noemt.
@@ -17,9 +17,9 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 - Eén persoon. Geen "wie", geen samenvoegen tussen personen.
 - Veilig met meerdere apparaten en vensters: niets gaat verloren, ook niet offline, ook niet als Android de app op
   de achtergrond afsluit.
-- Nooit een onleesbaar, ongeldig of leeg bestand overschrijven; nooit stil iets kwijtraken.
+- Nooit stil iets kwijtraken; wat niet te lezen is wordt overgeslagen en gemeld, niet overschreven.
 - Werken in één gekozen **map**; wisselen via Mappen.
-- Eén bestand per map: alleen de gekozen map (en wat in de wachtrij staat) wordt ververst, dus weinig dataverkeer.
+- Weinig dataverkeer: alleen wat veranderd is gaat over de lijn, ingepakt.
 - Snel: één keer inlezen per bestand en alleen wat nodig is, één keer verwerken, alleen tekenen wat zichtbaar is,
   lange lijsten per 50.
 - Zelfde uiterlijk en bediening als thuis. Bijna geen uitlegteksten.
@@ -29,15 +29,14 @@ Voorbeelden en testdata gebruiken verzonnen namen (de repo is openbaar).
 | begrip | betekenis |
 |---|---|
 | **Item** | Eén ding. Soort `actie` (rondje, kan datum en herhalen hebben) of `notitie` (blaadje, geen datum). Omzetten kan altijd. |
-| **Map** | Een werkgebied ("Huis", "Werk"). Eigen bestand, eigen kleur. Favoriet (ster, eigen volgorde) of Overig (↓). |
+| **Map** | Een werkgebied ("Huis", "Werk"). Eigen kleur. Favoriet (ster, eigen volgorde) of Overig (↓). |
 | **Lijst** | Een blok binnen één map. Favoriet (ster, volgnummer) of Overig (↓); de andere op naam. |
 | **Lijst?** | Items in een map zonder (bestaande) lijst. Grijs en schuin. |
-| **Map?** | Items zonder map, in `doen.json`. In Mappen onderaan onder de kop "Zonder map", alleen als er iets in staat; zonder lijsten. Grijs en schuin. |
+| **Map?** | Items zonder map. In Mappen onderaan onder de kop "Zonder map", alleen als er iets in staat; zonder lijsten. Grijs en schuin. |
 | **Nieuw** | Een actie die via de invoerbalk is toegevoegd en nog niet bekeken (`nieuw=1`, nooit een datum). |
 | **Vastgezet** | Een item met de punaise: in elk filter bovenaan. |
 | **Belangrijk / Onbelangrijk** | Prioriteit van een item (`prio` hoog: rood uitroepteken, bovenaan in zijn blok; laag: blauwe pijl omlaag, onderaan). |
-| **Gedaan** | Afgevinkte acties en gedane notities van een map, in het mapbestand (op alle apparaten gelijk). |
-| **Archief** | Wat na de bewaartijd uit Gedaan is gearchiveerd, per map, in het mapbestand; in beeld samen met Gedaan (tabblad Gedaan). |
+| **Archief** | Het tabblad met afgevinkte acties en gedane notities van een map (op alle apparaten gelijk). Terugzetten kan altijd. |
 
 ### Woordenlijst: scherm, code, bestand
 Sinds formaat 135295C-276 heten de velden en de code zoals het scherm.
@@ -50,152 +49,105 @@ Sinds formaat 135295C-276 heten de velden en de code zoals het scherm.
 | Vastgezet, punaise | `vast`, `pin…` | veld `vast` van een item; veld `vast` van een map (universal pin) | |
 | Volgen | `volg…` | veld `volg` van een item | |
 
-Bewust niet hernoemd: de handeling `logZet` (staat in wachtrijen), `LOG_SOORTEN` (het archief als logboek in de kern),
-alles van het logboek zelf, en `wacht` waar het de Ongedaan-tijd van een handeling of `mapDoel.wacht` is.
+## 3. Gegevens en opslag
 
-## 3. Bestanden
+- **Records.** Alles is een record van één van vier soorten: context, map, lijst of item. De velden en wat er in een
+  veld mag staan liggen vast in de kern van de sync (`SYNC_SOORTEN` en de veldtabellen in de module Synckern); daar
+  staat de enige veldtabel. Een nieuw veld of een nieuwe geldige waarde is werk aan de sync, met eigen tests
+  (zie ARCHITECTUUR.md, "De schermen en de sync").
+- **Op OneDrive**, in de app-map (de app heeft alleen daar toegang): de map `gegevens`, met daarin
+  - een map per stand: `stand1`, `stand2`, … Het nummer gaat één omhoog bij terugzetten en bij Hier beginnen; elk
+    apparaat werkt in de hoogste stand die af is. In een stand staan de **wijzer** (welke basis en welke logboeken
+    gelden), de **basis** (een kop en de gegevens in stukken: per map wat open staat, per maand wat gedaan is) en per
+    apparaat een **logboek** met zijn handelingen;
+  - de map `backups`: per dag één backup van alles.
+  Een bestand van meer dan 4 kB gaat ingepakt (gzip) de lijn over.
+- **Op het apparaat**, in IndexedDB: `doen` (sleutel en waarde: de keuzes per apparaat, de aanmelding, het logboek van
+  de app) en `doen-gegevens` (de records, wat nog verstuurd moet worden en tot waar elk logboek gelezen is). In
+  localStorage staat alleen de donkere stand (`doen.donker`), om flitsen bij het openen te voorkomen.
+- **OneDrive opruimen** (Instellingen › Gegevens): de regel staat er alleen als er in de app-map iets naast
+  `gegevens` staat (bestanden van eerdere versies), met het aantal. Na de vraag gaat dat weg; de map `gegevens`
+  blijft altijd, hoe hij ook gespeld is.
 
-De app-map in de eigen OneDrive, `Apps/Doen`. Daarin:
+### Woordenlijst: scherm en code
 
-| bestand | inhoud |
-|---|---|
-| `doen.json` | centraal: `versie`, `instellingen`, `mappen` (id → record), `items` van Map? |
-| `doen_<mapid>.json` | per map: `versie`, `map` (id en naam, als vangnet), `lijsten`, `items`, `archief` |
-| `backups/doen_backup_JJJJMMDD.json`, `backups/doen_<mapid>_backup_JJJJMMDD.json` | dagbackups, per bestand, in de submap `backups` (de app maakt hem) |
-| `doen-klok.json` | klokmeting (niemand haalt het op) |
-| `doen_voor_terugzetten.json`, `doen_<mapid>_voor_terugzetten.json` | stand van vóór terugzetten |
-
-- De bestandsnaam bevat de **id** van de map, niet de naam: hernoemen raakt geen bestand. Het mapbestand bevat zelf
-  ook id en naam.
-- `SCHEMA` in de code is de enige veldtabel (lezen, schrijven, wijzigen); vaste id's van vijf tekens, platte records,
-  onbekende velden blijven bewaard, één record per regel. `lijsten` staat als reeks, de andere delen als
-  `{ id: record }`; lege delen blijven weg (behalve `items`). Een nieuw optioneel veld is geen formaatwijziging; een
-  formaatwijziging krijgt een omzetting en wordt na het lezen meteen in het nieuwe formaat geschreven (elk apparaat loopt
-  daarvoor één keer alle mappen langs, `formaatNagekeken`). De app leest alleen nog 51E; een ouder bestand geeft een
-  melding en blijft staan.
-- Optioneel deel `verwerkt` per bestand: per apparaat de kenmerken (`hid`) van recent verwerkte handelingen, zodat een
-  upload waarvan het antwoord verloren ging niet nog eens wordt toegepast (14 dagen, hooguit 300 per dag).
-
-| soort | velden |
-|---|---|
-| `map` (centraal) | `naam`, `notitie`, `link`, `kleur` (sleutel uit de vaste reeks), `fav` (volgnummer), `prio` (`laag` = Overig) |
-| `lijst` (in map) | `id`, `naam`, `notitie`, `link`, `fav`, `prio` (`laag`) |
-| `item` | `naam`; `soort` (`notitie`, zonder = actie); `lijst`; `notitie`; `link` (alleen https); `datum`, `herhaal`, `maanddag`, `herhaalNa` (`1`: de volgende keer telt vanaf de dag van afronden; alleen bij een datum op een dag); `klaar` (gedaan, tijdstip); `vast` (`1`); `prio` (`hoog`/`laag`); `nieuw` (`1`); `van` (gedane kopie: id van de herhalende); `archief` (id van zijn regel in Archief); `op`/`opu` (aangemaakt, lokaal/wereldtijd); `ontv` (aangekomen door verplaatsen, wereldtijd); `gew` (per veld de wereldtijd van de laatste wijziging, `naam=… notitie=…`, §4.2) |
-| `archief` | `naam`, `tijd`, `gewijzigd`, `datum`, `herhaal`, `notitie`, `lijst`, `link` (te wijzigen met logZet), `wat` (`notitie`) |
-| `instellingen` (centraal) | `archief.bewaren` (aantal regels, 0 = uit), `gedaan.bewaren` (bewaartijd, standaard 3 maanden), `opruimen.tot` (na terugzetten) |
-
-**Oudere gegevens** (blijft, want het kan nog in bestanden of in een ander venster staan):
-- Archief-regels van vóór formaat 51C: zonder lijst, notitie en herhaling; tellen alleen bij Alles. Het oude veld
-  `volledig` vervalt bij het lezen en verdwijnt bij de volgende keer schrijven.
-- Gedane kopieën zonder `maanddag`: bij terugzetten blijft de maanddag van de herhalende ongemoeid.
-- **Herhalen: vast schema of na afronden.** In het bewerkscherm is de zesde knop van de herhaalrij, onder
-  Herh., de schakelaar Na afr. (bij een datum op een dag en bij een periode); in de lijst heeft het herhaalicoon dan een
-  stip. Uit is een vast schema (zoals altijd: de volgende keer volgens het schema, na te laat de eerstvolgende in de
-  toekomst), aan is na afronden (één stap na de dag van afvinken; de gewenste dag van de maand vervalt). Bij een periode
-  (week, maand, kwartaal, jaar) is de volgende keer de periode van dezelfde soort waarin die dag valt: "december"
-  met elk kwartaal, afgevinkt op 20 januari, wordt april; op tijd afgevinkt blijft het maart. Een oudere versie kent
-  `herhaalNa` niet en houdt het vaste schema aan.
-- **Morgen** in de datumregel van de lijst en in het bewerkscherm: het eigen icoon (de ring met de pijl) en de kleur
-  van Later, zoals vandaag zijn groene icoon heeft.
-- Een eerder ingestelde waarde voor Gedaan bijhouden die niet meer in de keuzelijst staat: staat erbij zolang hij geldt.
-- Handelingen zonder wereldtijd (`tu`, uit een venster met een oudere versie): bij een botsing wint die wijziging, met melding.
-- Notities met een klaar-moment van vóór `NOTITIE_GEDAAN_VANAF`: worden open gezet; elk apparaat loopt daarvoor één keer
-  alle mappen langs (`NAGEKEKEN`).
-- Bestanden in een formaat ouder dan `OUDSTE_FORMAAT`: worden niet gelezen (melding).
-
-Formaat **135295D-225** (Gedaan bijhouden tot 5000; alleen het nummer, niets om te zetten): een oudere versie leest zo'n bestand niet en schrijft niets ("App bijwerken").
-
-### Formaat 135295C-276: omzetting
-- De velden `wacht` en `nieuw` van een item heten `uitgesteld` en `inbox` (ook in `gew`). De app leest het vorige
-  formaat (1352909-51E) nog en zet het bij het lezen om (`MIGRATIES`, `veldenHernoemen`); dat geldt ook voor backups.
-- Eén keer per apparaat gaat de app alle mappen langs en schrijft ze in het nieuwe formaat terug (`formaatNagekeken`):
-  eenmalig één ophaalronde per map. De dagbackup van vóór het schrijven blijft zoals altijd staan.
-- Een wijziging die nog van vóór de update in de wachtrij staat, krijgt bij het laden de nieuwe veldnaam
-  (`handelingNaarNu`).
-- Een apparaat dat nog niet is bijgewerkt, leest een omgezet bestand niet ("gemaakt door een nieuwere versie van de app.
-  Werk de app bij."). Telefoon en laptop dus kort na elkaar bijwerken.
+| Op het scherm | In de code | Veld |
+|---|---|---|
+| Uitgesteld, Uitstellen, Hervatten | `uitgesteld…` | `uitgesteld` van een item |
+| Inbox (het blok heet Nieuw) | `inbox`; het blok heeft de sleutel `nieuw` | `inbox` van een item |
+| Archief (het tabblad) | `gedaan…` (gedaanStand, .gedaanrij) | `klaar` op een item |
+| Vastgezet, punaise | `vast`, `pin…` | `vast` van een item of een map |
+| Volgen | `volg…` | `volg` van een item |
 
 ## 4. Synchroniseren
 
-### 4.1 Basis (als thuis)
-- Lokaal eerst: kopie per bestand in IndexedDB, elke wijziging een **handeling** in één wachtrij, meteen lokaal
-  toegepast. De opgeslagen wachtrij is de waarheid; vensters voegen hun wachtrij samen (`wegHids`).
-- Schrijven met `If-Match`; bij 412 opnieuw lezen, de wachtrij opnieuw toepassen, opnieuw schrijven (hooguit 4 keer
-  412 per bestand, harde grens 8).
-- Handelingen op de oude waarde (oud → nieuw; al nieuw → niets; anders botsing, §4.2). Elke handeling heeft `hid`,
-  `t` (lokaal), `tu` (wereldtijd, gecorrigeerd met het gemeten klokverschil) en `fv` (formaat).
-- Versturen: meteen na een eigen wijziging, bij openen, bij terugkomen, bij weer online, naar de achtergrond met iets
-  in de wachtrij; elke paar minuten zolang in beeld; binnen 30 s na een geslaagde ronde zonder iets klaar niet
-  opnieuw. Na een mislukte ronde 10 s, 30 s, 1 min, hooguit 5 min.
-  Microsoft te druk (429/503 met `Retry-After`): geen ronde voor die tijd om (ook niet direct na een eigen wijziging),
-  wolkje "even wachten", daarna vanzelf één ronde; hooguit 10 minuten; zonder `Retry-After` zoals een gewone fout.
-  Een mapbestand dat weg is (melding): daarna niet elke ronde opnieuw zoeken, wel na "Nu synchroniseren", terugkomen in
-  de app, een andere doen.json of iets te versturen voor die map; het wolkje blijft "niet gelukt".
-  Geen toegang meer halverwege een ronde: wat al geschreven was, eerst op het apparaat bewaren (kopie en wachtrij).
-- Meerdere vensters: `navigator.locks` (één ronde tegelijk, token één tegelijk, apparaatkenmerk), `stand`-kenmerk en
-  het venster-kanaal (een opslag in het ene venster leest het andere meteen in).
-- Klokcontrole tegen de nieuwste servertijd die het apparaat kent; bij een verdachte klok niet opruimen en geen
-  dagbackup. Meten (klokverschil, of een verdachte klok): één keer per ronde een klein eigen bestand `doen-klok.json`
-  schrijven (met een streepje: nooit een mapbestand); de gegevensbestanden krijgen daardoor geen nieuwe versie. Onleesbaar, leeg, nieuwer of verdwenen bestand: niets schrijven, melding.
-- `navigator.storage.persist()`: de browser mag de opslag dan niet zelf opruimen (Instellingen toont ja/nee).
-- **Ondergrens van de browser:** Chromium of Edge 94, Safari 16.4, Firefox 93 (uit de documentatie, niet op een toestel geprobeerd). De kern van de nieuwe sync gebruikt eigen velden van een klasse (`#veld`, `#veld in x`) en een `static { }`-blok; een oudere browser kan het hele script niet lezen en toont dan een leeg scherm, ook voor de rest van de app. Het verkeer met OneDrive van de nieuwe sync pakt logbestanden in en uit met `CompressionStream` en `DecompressionStream`; die zijn er in Firefox pas vanaf 113 (Chromium 80, Safari 16.4). De app gebruikt dat verkeer nog niet.
-- **Alleen op wifi** (Instellingen › Synchroniseren; per apparaat; standaard uit; alleen te zien als de browser het soort verbinding meldt, dus op Android): op mobiel netwerk wacht de vaste ronde (niets ophalen, niets versturen); het wolkje zegt "wacht op wifi · n". "Nu synchroniseren" gaat één keer toch (een tik op het wolkje opent Instellingen, zoals altijd). Terug op wifi of de instelling uit: vanzelf verder. Een map die nog niet op het apparaat staat wordt niet vanzelf opgehaald: in de lijst staat "Wacht op wifi" met de knop Nu ophalen (alleen die map, één keer).
-- **Trage verbinding:** bij downloaden geldt de tijdsgrens per stuk (10 s zonder nieuwe bytes = afbreken); een trage maar levende download komt binnen. Een verzoek dat door de grens is afgebroken heet "trage verbinding" (wolkje en Instellingen), niet offline (het is het een of het ander, nooit allebei), en de app probeert het na de wachttijd vanzelf opnieuw.
-- **Maximale bestandsgrootte:** een bestand groter dan 20 MB wordt niet opgehaald; ophalen meldt dat zelf (te groot) en elke plek die de inhoud leest toont het als bij een onleesbaar bestand ("is te groot"), ook bij Backups.
-- **Afmelden met meer vensters:** afmelden stuurt een bericht naar de andere vensters; die maken hun geheugen leeg en tonen het aanmeldscherm. Elke ronde leest aanmelding en map vers van het apparaat, en een ronde die onderweg was zet na het afmelden niets terug.
+### 4.1 Basis
 
-- **Versturen na · wifi** en **Versturen na · mobiel** (Instellingen › Synchroniseren; per apparaat; 1,5 s, 10 s, 30 s, 1 min, 2 min; standaard wifi 1,5 s, mobiel 10 s): hoe lang na de laatste wijziging de app wacht met versturen. Op het mobiele netwerk geldt mobiel, op wifi of als de browser het soort verbinding niet meldt (laptop) wifi; het veld voor mobiel staat er alleen als de browser het meldt. Langer is minder vaak het hele mapbestand uploaden. Onder elk een grijze statusregel met de grootte van wat er voor de gekozen map verstuurd wordt en een advies ("Huis: 340 kB · advies 30 s"): tot 100 kB 1,5 s; tot 500 kB 10 s (wifi 1,5 s); tot 1 MB 30 s (wifi 1,5 s); daarboven 1 min (wifi 10 s). De vaste ronde (elke 3 minuten), het verlaten van de app en Nu synchroniseren versturen altijd meteen wat er wacht; daarom gaat de keuze niet verder dan 2 minuten. Ophalen verandert niet. Per apparaat omdat de afweging per apparaat verschilt (telefoon op mobiel netwerk, laptop op wifi), zoals Alleen op wifi; een keuze voor alle apparaten zou in het bestand moeten staan en dat is een formaatwissel.
-- **Comprimeren** (altijd; geen instelling): de app schrijft de bestanden van Doen ingepakt (gzip) naar OneDrive, onder dezelfde naam. Lezen kan altijd beide: een ingepakt bestand herkent de app aan de eerste twee bytes. Uitpakken hooguit 50 MB; beschadigd (het controlegetal klopt niet) of te groot: niet te lezen, melden en niets schrijven. Backups en de stand van vóór het terugzetten blijven gewone tekst. Aanzetten pas als alle apparaten bijgewerkt zijn (een oude versie kan een ingepakt bestand niet lezen). In Windows opent de Verkenner een .gz-bestand zelf.
+- **Eerst op het apparaat.** Elke wijziging is een handeling die meteen geldt en op het apparaat wordt bewaard;
+  daarna gaat hij naar het eigen logboek op OneDrive. Offline werkt alles; wat wacht gaat mee zodra het kan.
+- **Ophalen en versturen** gaan vanzelf: na een wijziging, bij terugkomen in de app en op een vast ritme. Op Android
+  kan dat beperkt worden tot wifi (Alleen op wifi). De sync mag niet te merken zijn.
+- **Het wolkje** in de titelbalk en de regel onder Synchroniseren zeggen hoe het staat: een vinkje (alles is weg),
+  een getal (zoveel wijzigingen wachten al even), een streep (het kan nu niet: niet aangemeld, geen verbinding, wacht
+  op wifi, OneDrive is vol, gegevens ontbreken). Een stip betekent: hier moet je iets mee. De knop eronder doet wat
+  er dan te doen is: Nu synchroniseren, Aanmelden, Herstel dit apparaat, Terugzetten of Hier beginnen.
+- **Nog geen gegevens.** Op een lege OneDrive staat er niets om op te halen. Met **Hier beginnen** wordt, na een
+  vraag, wat op dit apparaat staat de eerste stand. Een apparaat dat leeg staat te wachten gaat vanzelf mee zodra
+  er elders een stand komt.
+- **De basis** wordt af en toe ververst, zodat de logboeken kort blijven en een nieuw apparaat niet alles vanaf het
+  begin hoeft na te lezen.
 
-- **De ronde rekent met het hoofdbestand van nu.** In een ronde gaat het hoofdbestand vóór de mappen (alleen een map die hier net is aangemaakt gaat ervoor: eerst zijn bestand, dan de regel). De instellingen voor een mapbestand (bewaartijden) komen uit het hoofdbestand zoals het in die ronde is gelezen of geschreven; is het niet gelezen, dan ruimt de ronde niets op en kort hij het archief niet in. Een map telt pas als verdwenen als het verse hoofdbestand dat zegt; zonder gelezen hoofdbestand wachten de wijzigingen. Breekt een ronde af, dan is wat al geschreven was wel als kopie op het apparaat bewaard.
-- **Een afgebroken bewaring op het apparaat** (de browser breekt het vastleggen af, bijvoorbeeld bij volle opslag) is een fout: de melding "Opslaan niet gelukt" en het synchroniseren loopt door.
-- **Versturen na 2 minuten en het apparaat dichtklappen:** de wijziging blijft in de wachtrij op dat apparaat en gaat mee zodra de app daar weer opent. Bij het verlaten van de app plant de app wel een ronde, maar een sluitend venster maakt die niet altijd af. Bewust zo.
-- **Terugzetten:** ook zonder verbinding ruimt de app tot en met de dag van terugzetten niets op. Heeft een backup van het hoofdbestand lagere bewaarinstellingen dan nu, dan staat dat erbij vóór je bevestigt.
-- **Een waarde die deze versie niet kent** in prioriteit of afvinkdatum: op het scherm als leeg, in het bestand ongewijzigd.
+### 4.2 Twee apparaten tegelijk
 
-### 4.2 Botsingen tussen eigen apparaten
-- De wijziging die echt het laatst is gedaan wint, niet wie het laatst synchroniseert: `tu` van de handeling tegen de
-  tijd van dat veld in `gew` van het item. Alleen velden met een botsingsregel krijgen een tijd (niet `klaar`,
-  `archief`, `maanddag`, `van`). Tijden ouder dan 30 dagen ruimt de app op. Zonder tijd (oud item, tijd opgeruimd):
-  de laatste die binnenkomt.
-- Alleen bij tekst (naam, notitie, link) een melding (ook als jouw versie wint). Jouw versie won: "… was
-  intussen ook gewijzigd" met **Andere terugzetten**. Jouw oudere tekst verloor: "… is later op een ander apparaat
-  gewijzigd" met **Toch mijn versie**. Bij alle andere velden (datum, lijst, herhalen, punaise, prioriteit, inbox,
-  uitstellen, volgen, het veld `vast` van een map) stil. Eén melding per item en veld, bewaard (`botsingen`) tot je
-  tikt, ook na afsluiten. Altijd een regel in het logboek, met regeleindes.
-- Technische velden: `klaar` de nieuwste wint stil; `maanddag`, `van`, `archief`, `fav` de laatste stil.
-- Afvinken van een herhalende draagt `voorKlaar`: is hij intussen elders verder afgevinkt, dan vervalt het hele
-  afvinken stil (geen dubbele regel, geen terugschuivende datum).
+- Per veld wint de laatste wijziging; wat het ene apparaat in de naam doet en het andere in de notitie, blijft
+  allebei. De hokjes van een vinklijst zijn elk een eigen veld, herkend aan de tekst van hun regel: afvinken op twee
+  apparaten gaat samen.
+- Schermen met **Opslaan** (map, lijst, een gedaan item) sturen alleen wat je zelf veranderde, met de waarde van bij
+  het openen erbij; wat intussen elders veranderde blijft staan.
+- Kan een apparaat met een oudere versie een wijziging niet lezen, dan slaat het die over en zegt het dat: "Een
+  wijziging van een ander apparaat is hier niet te lezen", met Werk de app bij.
+- Lopen twee apparaten toch uiteen (een vingerafdruk van de gegevens verschilt), dan staat er "Niet gelijk aan ander
+  apparaat" met **Herstel dit apparaat**: dit apparaat haalt alles opnieuw op.
 
-### 4.3 Meerdere bestanden
-- Elke handeling heeft een doel `b`: `""` = `doen.json`, anders de map-id.
-- **Een ronde** behandelt `doen.json`, de gekozen map en elk bestand waarvoor nog handelingen wachten (die eerst);
-  tijdens zoeken met `/` (alleen zolang Lijsten in beeld is) en bij de lokale backup ook de andere. Per bestand het item opvragen met `$select` (id, eTag, size,
-  lastModifiedDateTime en expliciet de downloadlink); komt de link toch niet mee, dan één keer zonder `$select` en de rest van de
-  sessie zonder. De inhoud alleen bij een andere eTag, via de downloadlink.
-- Mislukt één bestand, dan gaan de andere door.
+### 4.3 Standen
+
+- Terugzetten (uit een backup of een bestand) en Hier beginnen maken een nieuwe stand naast de oude; pas als die
+  af is stapt elk apparaat over. Mislukt het halverwege, dan blijft de oude stand gelden.
+- Een apparaat kijkt geregeld of er een hogere stand is. Stapt het over, dan bewaart het eerst een kopie van wat er
+  stond (Instellingen › Gegevens, "Van vóór het terugzetten"); stond er niets, dan blijft een eerdere kopie staan.
+  Tijdens typen of met een open venster wacht het overstappen.
 
 ### 4.4 Wisselen van map
-- Kiezen in Mappen; de gekozen map geldt per apparaat (Instellingen › Openen met; Laatste of een vaste map; Map? alleen zolang er nog geen mappen zijn; daarna vervalt die keuze naar Laatste).
-- Met een kopie meteen tonen, daarna de eTag controleren. Zonder kopie: ophalen; offline niet, met melding.
-- Kopieën van eerder geopende mappen blijven op het apparaat, zodat offline wisselen meestal werkt.
+
+- De gekozen map is er meteen: alle mappen staan op het apparaat.
 
 ### 4.5 Verplaatsen naar een andere map
-- Twee handelingen met dezelfde item-id: `ontvang` (doel, het hele item) en daarna `vertrek` (bron, met `basis`:
-  wat intussen in de bron veranderde gaat als `zet` mee naar het doel). Halverwege mis: hooguit even in beide
-  bestanden, nooit in geen van beide; dezelfde id in twee bestanden ruimt de app op (de nieuwste `ontv` wint, regel in
-  het logboek).
-- Naam bezet in het doel: "Bellen [Huis]". Doel zonder kopie: online eerst ophalen, offline niet.
-- Een wijziging aan een item dat elders verhuisde, gaat naar waar het nu staat; nergens: melding met de waarde.
+
+- Een item of een lijst verhuist met alles wat erbij hoort; de naam blijft zoals hij is (dezelfde naam mag vaker).
 
 ### 4.6 Map aanmaken en verwijderen
-- Aanmaken: eerst het bestand (`conflictBehavior=fail`), dan de regel in `doen.json`. Bestaande naam: "Werk 2".
-- Verwijderen: vraag met het aantal items; open items naar Map? (lijst vervalt), Gedaan en Archief gaan met het
-  bestand naar de prullenbak van OneDrive. Pas na de Ongedaan-tijd verstuurd; vlak ervoor vers opgehaald (offline met
-  een kopie ouder dan een dag kan het niet); een onleesbare regel: niet weg. Elders verwijderd terwijl hier nog iets
-  wacht: "Terugzetten met mijn wijzigingen".
+
+- Aanmaken: de map is er meteen, ook offline.
+- Verwijderen: de items gaan naar Map? (zonder lijst), ook wat gedaan is; met items eerst een vraag. Ongedaan maken
+  (6 s) zet de map terug met wat erin stond.
 
 ## 5. Schermen
+
+> **Nog bij te werken.** In §5 staan nog beschrijvingen van vóór de nieuwe sync. Waar die hiervan afwijken, geldt dit:
+> - **Archief:** er wordt niets meer "gearchiveerd" na een bewaartijd; het Archief toont de gedane items, en Terugzetten
+>   kan altijd. Er is geen Gedaan bijhouden, geen bewaartijd, geen Opnieuw voor gearchiveerde regels en geen blok
+>   Bewaren in Instellingen (hoe lang het logboek bewaart staat onder Gegevens als "Logboek bewaren").
+> - **Archief, zoeken:** je zoekt in alles en geen filter staat aan; een tik op een filter zoekt alleen daarbinnen,
+>   nog een tik weer in alles. Het gekozen filter zelf blijft wat het was.
+> - **Bewerkscherm:** er is geen Opslaan en geen vraag bij sluiten; het scherm bewaart zelf, met Ongedaan maken en
+>   Opnieuw. Inspringen in een lijstje (Tab, tot drie niveaus) blijft bewaard. Vensters van een map, een lijst en een
+>   gedaan item hebben nog wel Opslaan.
+> - **Toevoegen:** Enter voegt toe, Ctrl+Enter voegt toe en opent het bewerkscherm, Alt+Enter doet dat met een notitie.
+> - **Sorteren** is niet te kiezen (altijd op datum); er is geen Alt+O.
+> - **De oude app** bestaat niet meer: geen bestandsnaam of bestandsgrootte in het leesvenster van een map, geen
+>   Meelopen, geen "map laden".
+> - **Dezelfde naam** mag vaker voorkomen; staan er in een map meer open items met dezelfde naam, dan staat er een
+>   teken onder de naam.
 
 Vaste titelbalk, scrollend midden, onderbalk met invoer, tabbalk (instelbaar), vegen tussen tabbladen (op Lijsten
 eerst langs de filters; niet op koppen; op de zoekbalk met de tabbalk in beeld alleen de filters, rondom: Lijsten en
@@ -263,7 +215,7 @@ het doosje van Gedaan.
   (favoriet) of ↓ achter de naam (na het linkteken); geen extra koppen, de volgorde blijft.
   Kop van Vastgezet: alleen de punaise (het woord voor de schermlezer); in dat blok geen punaise in de regel, elders wel.
 - Menu van de titelbalk: met het toetsenbord of een schermlezer via de knop **Menu** (pas zichtbaar met focus,
-  links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Op datum / A–Z, Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd **Weergave**: één regel met rechts drie knopjes (Licht, Donker, Volg instelling; zonder zichtbare naam, 4 px rondom), de gekozen met een kader; een keuze laat het menu open. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
+  links in de titelbalk). Verder **lang indrukken** (telefoon, met een tril) of **rechtsklikken** (laptop) ergens op de titelbalk; de klik erna doet niets. Wat er op dat scherm kan: Per lijst / Eén lijst, Acties / Notities (vinkjes; per apparaat), en altijd **Weergave**: één regel met rechts drie knopjes (Licht, Donker, Volg instelling; zonder zichtbare naam, 4 px rondom), de gekozen met een kader; een keuze laat het menu open. Opent onder je vinger of de muis, binnen het scherm; met de menutoets rechts, met de focus erin.
 - **Het toetsenbord in de lijst, stap 3**. Een stop is een regel of een klapbare kop van het scherm in beeld. **Erin:** pijl omlaag in het zoekvak of Alt+J gaat naar de eerste regel. **Lopen:** pijl omlaag en omhoog langs de stops, Home en End naar de eerste en laatste. Pijl omhoog op de bovenste stop gaat naar het zoekvak. **Op een kop:** pijl links klapt het blok dicht, pijl rechts open. **Op een regel:** alleen navigeren: Enter opent (zoals een tik), de menutoets of Shift+F10 opent het menu van de regel (een keuze daar met Enter). Verder doen toetsen niets met de regel: geen afronden met spatie, geen verwijderen met Delete, geen letters (gekozen nadat doortypen na een notitie ongemerkt een actie verwijderde). Een letter of teken gaat naar het zoekvak. **Escape** op een stop gaat naar het zoekvak. **Typen:** staat de focus niet in de lijst en niet in een tekstvak, dan gaat wat je typt naar het zoekvak (niet in Instellingen, niet met een venster of menu open). Het overzicht (Alt+?) heeft de groep "In de lijst".
   Haal je de focus zelf van de lijst, dan zet de app hem
   er niet meer op; alleen als de regel met de focus verdwijnt (verwijderd, afgerond) gaat hij naar de volgende. Een knop
@@ -625,32 +577,23 @@ het doosje van Gedaan.
 - Aanmelden: eigen PKCE-flow, eigen app-registratie, scope `Files.ReadWrite.AppFolder offline_access` (alleen de
   app-map). Ouder dan 20 uur: stil opnieuw (prompt=none), bij het starten en bij terugkomen na minstens een uur weg
   (zoals Thuis), alleen als er niets openstaat en Microsoft bereikbaar is. Het token staat in IndexedDB op het domein dat de apps delen; de kleine scope beperkt de schade.
-- Dagbackup per bestand dat die dag voor het eerst wordt geschreven (ná het schrijven, met de tekst van ervoor; zoals Thuis); 14 dagen plus de eerste van elke maand
-  (12 maanden); niet bij een verdachte klok. Bij de dagbackup van doen.json ook de bestanden van verwijderde mappen
-  (`wezenWeg`: niet in doen.json en geen mapbestand meer): hun backups volgens dezelfde regel, `_voor_terugzetten` als er
-  geen backup meer over is; vangnet op de backups van doen.json. Mislukt hij, dan per bestand een uur niet opnieuw, daarna met de tekst van
-  de eerste poging van die dag. In de submap `backups` (zoals Thuis): de app maakt hem bij een 404 (POST;
-  409 = bestond al). Opruimen, het aantal en Backups kijken alleen daar en alleen naar het backuppatroon; een lange
-  lijst komt in pagina's (`@odata.nextLink`: alleen naar `https://graph.microsoft.com/`, hooguit 20 pagina's;
-  mislukt een vervolgpagina of is hij te lang, dan mislukt de hele lijst). Oudere backups in de app-map (van een oudere opzet) ziet en ruimt de app niet;
-  die ruimt de gebruiker met de hand op. `_voor_terugzetten` blijft in de app-map.
-- Terugzetten per bestand (eerst `_voor_terugzetten`, dan Ongedaan maken); offline met een oranje bevestiging en een
-  `vervang`-handeling vooraan.
-- Lokale backup per apparaat: één JSON (elk bestand zoals in OneDrive) en één CSV; eerst alles ophalen; offline wat er
-  is, met de ontbrekende mappen erbij.
-- Lokale backup terugzetten zonder OneDrive (offline, geen map gekoppeld, of OneDrive niet bereikbaar: 5xx, 429, netwerk,
-  aanmelden lukt niet): de backup komt meteen op dit apparaat in beeld, met alle mappen uit de backup (ook op een nieuw
-  apparaat), en gaat naar OneDrive zodra dat weer werkt. Bij een storing alleen een melding; geen toegang (403/404) blijft
-  de gewone foutmelding.
+- **Backup op OneDrive:** elke dag één, van alles, ingepakt, in `gegevens/backups`. Het eerste apparaat dat die dag
+  open is en alles heeft maakt hem (eerst kijken of hij er al is); oude ruimt het daarbij op. Lukt het niet, dan een
+  uur later weer; lukt het een week niet, dan een melding. Instellingen › Gegevens › Backups toont ze, nieuwste
+  eerst; een tik haalt er een op en vraagt of hij terug moet.
+- **Lokale backup** per apparaat (Instellingen › Lokale backup): één leesbaar JSON-bestand van alles en één CSV, in
+  een eigen map of als download; alleen als alles is opgehaald. **Uit bestand terugzetten** leest zo'n bestand (ook
+  een ingepakte van OneDrive).
+- **Terugzetten** (uit een backup, een bestand of de kopie van vóór het terugzetten): eerst de vraag, met van
+  wanneer de backup is en wat erin zit. Daarna komt er een nieuwe stand (§4.3) en gaat elk apparaat daarin mee; wat
+  je daarna deed, vervalt. Kan het niet (geen verbinding, niet aangemeld, een beschadigd bestand, een backup van een
+  nieuwere versie), dan zegt de app dat en verandert er niets; is het niet zeker of het lukte, dan zegt hij dat ook
+  en kijkt hij het na.
 - Een bestand dat er was en nu weg is, wordt nooit stil opnieuw gemaakt. Opslaan op het apparaat mislukt: melding die
   blijft staan. Onverwachte fouten: een regel in het logboek. Foutcodes van OneDrive in gewone woorden met het nummer
   erachter (507 vol, 429/503 even wachten, 423 in gebruik, 5xx niet bereikbaar, 401/403 geen toegang); onbekend: "code n".
-- Terugzetten in stappen (review 12): `terugLezen` (backup klaarmaken, geen netwerk), `terugControle` (nieuwer
-  formaat, wachtende wijzigingen, klok), `terugMappenHouden`, `terugBewaren` (dagbackup, stand van ervoor),
-  `terugSchrijven` (If-Match); een verwijderde map: `terugMapOpnieuw`. `terugzetten` houdt alleen sync.bezig en de melding.
 - **Niet in een frame:** in een frame van een andere site toont de app niets (frame-ancestors werkt niet in een meta-CSP).
 - **Namen bij het lezen:** opgeschoond zoals bij typen (onzichtbare tekens, richtingstekens); een schone naam blijft gelijk.
-- **Dagbackup zuinig:** eerst kijken of de backup van vandaag er al is (een verzoek zonder inhoud); dan niets uploaden.
 - **Lokale backup:** de toestemming voor de eigen map wordt direct na de tik gevraagd (vóór het ophalen van de mappen). Per bestand wordt bijgehouden of het in de map staat; wat daar niet lukt gaat naar Downloads. De melding zegt waar de backup staat (in de map, deels in de map, of in Downloads); de reden staat in het logboek.
 - **Hoofdtak op GitHub:** beschermd tegen geforceerd pushen en verwijderen (instelling op GitHub, per repo).
 - De repo is openbaar: geen persoonlijke gegevens in code, tests, ontwerp of bouwlog (ook geen voornaam); vastleggen onder de naam mv-systems.
@@ -697,7 +640,7 @@ het doosje van Gedaan.
 
 ## 9. Bewuste afwijkingen van conventies.md
 
-- Als thuis: eigen OneDrive, lokaal eerst met wachtrij, ISO-datums, gedane hoeken, Ongedaan maken na 6 s.
+- Als thuis: eigen OneDrive, eerst op het apparaat, ISO-datums, gedane hoeken, Ongedaan maken na 6 s.
 - Anders dan thuis: meerdere bestanden (één per map), geen samenvoegen tussen personen, eigen scope (app-map).
 
 ## 10. Ontwerpvragen en hoe ze nu staan

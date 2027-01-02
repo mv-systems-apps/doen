@@ -32,7 +32,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 |---|---|
 | Basis | Kleuren, iconen, meldingsnamen, vaste waarden en kleine hulpfuncties die overal gebruikt worden. |
 | Kern | Code zonder DOM: formaat en velden (SCHEMA), lezen en schrijven, handelingen, gedeelde instellingen, samenvoegen, datums en acties; met het blok Zoektekens. |
-| Opslag op het apparaat | IndexedDB: sleutel en waarde, de wachtrij op het apparaat, de stand tussen vensters. |
+| Opslag op het apparaat | IndexedDB: sleutel en waarde (de keuzes, de aanmelding, het logboek). |
 | Toestelopslag van de nieuwe sync | De eigen IndexedDB van de sync: laden, wegschrijven en overnemen tussen vensters. |
 | OneDrive van de nieuwe sync | De verzoeken naar OneDrive en het ritme: ophalen, versturen, herstellen, samenvatten en opruimen. |
 | Bron van de nieuwe sync | Eén ingang voor de app: handelingen erin, modellen eruit; en de backup. |
@@ -64,7 +64,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Tabblad Lijsten | De filters, de blokken per lijst, lijsten beheren, tekenen, afvinken, de gekozen lijst, toevoegen en de knop links in een zoekvak. |
 | Tags en keuzegroepen | Het taglijstje bij # in een tekstvak (plaatsen, toetsen, bronnen) en keuzegroepen als één Tab-stop met pijltjes. |
 | Zoekvak, toevoegen en toetsen | De knoppen 📥 en + in een zoekvak, het taglijstje aan de zoekvakken koppelen, en Enter, Ctrl+Enter en de zoektekens in het zoekvak van Lijsten. |
-| Bewerkscherm | Het bewerkscherm van een actie of notitie, met de gedeelde controles, de knoppen in de kop, verplaatsen en het klad. |
+| Bewerkscherm | Het bewerkscherm van een actie of notitie, met de gedeelde controles, de knoppen in de kop, verplaatsen en vanzelf bewaren. |
 | Tabblad Instellingen | Het tabblad Instellingen tekenen en bedienen: weergave, donker, vegen, logboek, adviezen. |
 | Lokale backup en terugzetten | De lokale backup, de backups in OneDrive bekijken, het logboek en terugzetten. |
 | Vegen tussen tabbladen | Vegen over het scherm, de tabbalk, de titelbalk en de zoekbalk: naar een ander tabblad of filter. |
@@ -72,7 +72,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 
 ## De schermen en de sync
 
-- De app draait op de nieuwe sync; de oude is eruit. Op OneDrive staat alles in de map `gegevens` van de app-map: een map per stand (`stand1`, `stand2`: een hoger nummer na terugzetten) en `backups`. Op het apparaat: de opslag `doen` (keuzes, aanmelding, logboek) en `doen-gegevens` (de sync). Tests zetten hun gegevens in de oude bestandsvorm klaar: `metOud` (test-hulp.cjs) plakt daarvoor `tests/oud-bestand.js` in de kern.
+- Op OneDrive staat alles in de map `gegevens` van de app-map: een map per stand (`stand1`, `stand2`: een hoger nummer na terugzetten) en `backups`. Op het apparaat: de opslag `doen` (keuzes, aanmelding, logboek) en `doen-gegevens` (de sync). Tests zetten hun gegevens in de oude bestandsvorm klaar: `metOud` (test-hulp.cjs) plakt daarvoor `tests/oud-bestand.js` in de kern.
 - Schermen wijzigen gegevens alleen met `handelen`. Wat ze te zien krijgen (de modellen) is alleen te lezen: de records zijn bevroren.
 - Een fout in een scherm raakt de sync niet (`syncScherm`) en staat in het logboek.
 - Welke namen de schermen van de sync gebruiken ligt vast in `doen-tests.cjs` (NAAD, LEKKEN en BRON_BUITEN).
@@ -80,18 +80,18 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 - Wat een schermwijziging in de sync kan breken, en wat dat bewaakt:
   - Een veld of handeling die de sync niet kent wordt niet bewaard. Elke DOM-reeks eindigt met de controle dat geen scherm zoiets stuurde (testhaak `onbekend`).
   - Een nieuwe geldige waarde voor een bestaand veld laat een apparaat met een oudere versie vervallen. De regels zijn met een afdruk vastgepind aan `SYNC_REGELVERSIE` (`sync-tests.cjs`, `REGELS_AFDRUK`): faalt die test, ga dan na of de vorige versie de nieuwe waarde aanneemt, en hoog anders de regelversie op.
-  - Bij het starten zet `syncSchermKlaar` vaste schermdelen klaar; een ontbrekend deel wordt overgeslagen en een fout daar houdt het openen van de gegevens niet tegen.
   - `syncTypt` bepaalt of het apparaat mag overstappen na een teruggezette backup: het bewerkscherm, het toevoegvak, een tekstveld met focus en elk open venster met invoervelden tellen.
   - Versturen bij het verlaten van de app: de bron seint zelf wat stil klaarstond (`verborgen`), los van de volgorde waarin schermen opruimen.
   - `syncSync` gaat na of er een backup is teruggezet en maakt de dagbackup, ook als het tekenen struikelt.
   - Herladen voor een nieuwe versie en het sluiten van een tabblad bieden eerst aan wat getypt is (`bewaarNu`); wie het bewerkscherm ombouwt houdt dat in stand.
 
-## Gegevens (oude app)
+## Gegevens
 
-- Eén centraal bestand (`doen.json`: instellingen, mappen, items zonder map) en één bestand per map (lijsten, items,
-  archief) in de app-map van de eigen OneDrive. Elke wijziging is een handeling (zet, nieuw, weg) die lokaal meteen
-  geldt en in een wachtrij naar OneDrive gaat; botsingen tussen apparaten worden per veld samengevoegd.
-- `SCHEMA` in de code is de enige veldtabel. Details: `ontwerp.md`, hoofdstuk Bestanden en Synchroniseren.
+- Records van vier soorten (context, map, lijst, item) met vaste velden: `SYNC_SOORTEN` en de veldtabellen in de Synckern zijn de
+  enige bron. Elke wijziging is een handeling die op het apparaat meteen geldt en in een logboek per apparaat naar OneDrive gaat;
+  af en toe komt er een basis (de hele stand, in stukken) zodat de logboeken kort blijven.
+- Wat de schermen "Archief" noemen zijn gewoon gedane items. Losse archiefregels bestaan niet meer; de code die ze nog
+  kent (in de schermen, de kern en Vertalen) is onbereikbaar en wordt in een eigen stap weggehaald.
 
 ## Vaste regels
 
