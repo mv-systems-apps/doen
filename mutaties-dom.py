@@ -743,9 +743,9 @@ M = [
     ('terugzetten: staat het er bij de tweede poging al, dan toch niet gelukt', "if (reden === 'stond') reden = ''; }", "}", '5zGT'),
     ('terugzetten: opruimen lukte niet en toch "er is niets veranderd"', "    if (weg && (weg.ok || weg.status === 404)) return reden;", "    if (true) return reden;", '5zGT'),
     ('syncnr: een half begin blijft liggen', "    const weg = await syncHaal(SYNC_WORTEL + '/' + SYNC_NAAM + nr, { method: 'DELETE' }).catch(() => null);\n", "    const weg = { ok: true };\n", '5zGT'),
-    ('syncnr: wat er stond niet bewaard', "      st.put(was[1], was[0]);\n      st.put({ leeg: true,", "      st.put({ leeg: true,", '5zGT'),
+    ('syncnr: wat er stond niet bewaard', "      if (was) st.put(was[1], was[0]);\n      st.put({ leeg: true,", "      st.put({ leeg: true,", '5zGT'),
     ('syncnr: de keuzes gaan weg bij terugzetten', "if (!KEUZES[k] && SYNC_HOUDEN.indexOf(k) === -1) st.delete(k);", "st.delete(k);", '5zGT'),
-    ('syncnr: terugzetten zonder vraag', "    opJa: async () => {\n      if (syncNet.terug) return;", "    opNee: async () => {\n      if (syncNet.terug) return;", '5zGT'),
+    ('syncnr: terugzetten zonder vraag', "    opJa: async () => {\n      if (syncNet.terug) return;\n      syncNet.terug = true;\n      melding(M.terug", "    opNee: async () => {\n      if (syncNet.terug) return;\n      syncNet.terug = true;\n      melding(M.terug", '5zGT'),
     ('syncnr: een kapotte backup toch terugzetten', "  if (u.reden) { niet(u.reden); return; }\n", "", '5zGT'),
     ('syncnr: niets te zien van vóór het terugzetten', "  $('syncTerugRij').hidden = !was;\n", "", '5zGT'),
     ('syncnr: de map is weg en de knop doet niets', "  if (knop === 'terug') { bronBackup(", "  if (knop === 'terug') return; if (!knop) { bronBackup(", '5zGU'),
@@ -791,6 +791,19 @@ M = [
     ('archief: selecteren tijdens zoeken volgt het filter van daarvoor', "(gedaanStand.zocht ? gedaanStand.zoekIn : gedaanStand.filter) === 'volg';", "gedaanStand.filter === 'volg';", '5zHI'),
     ('inklapkop: na Enter is de focus weg', 'if (hier && nu && !nu.contains(document.activeElement)) {', 'if (false) {', '5zHI'),
     ('inklapkop: de focus gaat naar de kop in plaats van zijn knop', 'const doel = knop ? nu.querySelector(knop) : nu; if (doel) doel.focus', 'const doel = nu; if (doel) doel.focus', '5zHI'),
+    ('hier beginnen: de knop ontbreekt bij Nog geen gegevens', "woord: 'Nog geen gegevens', knop: 'begin' });", "woord: 'Nog geen gegevens', knop: 'nu' });", '5zHJ'),
+    ('hier beginnen: de knop doet niets', "  if (knop === 'begin') { syncBeginVragen(); return; }\n", "  if (knop === 'begin') return;\n", '5zHJ'),
+    ('hier beginnen: zonder vraag', "titel: 'Hier beginnen?', ja: 'Beginnen', tekst: 'Wat op dit apparaat staat wordt het begin, ook voor je andere apparaten.',\n    opJa: async", "titel: 'Hier beginnen?', ja: 'Beginnen', tekst: 'Wat op dit apparaat staat wordt het begin, ook voor je andere apparaten.',\n    opNee: async", '5zHJ'),
+    ('terugzetten: een lege kopie overschrijft de eerdere', '  if (!syncBron.records().length) return null;', '  void 0;', '5zHJ'),
+    ('terugzetten: de eerdere kopie gaat weg bij het overstappen', "'opgeruimd', 'syncTerug', 'syncVoor',", "'opgeruimd', 'syncVoor',", '5zHJ'),
+    ('terugzetten: de map van de lokale backup gaat weg', "'syncWacht', 'lokaalMap', 'logboek'];", "'syncWacht', 'logboek'];", '5zHJ'),
+    ('terugzetten: het teken dat OneDrive is opgeruimd gaat weg', "['auth', 'pkce', 'opgeruimd', 'syncTerug',", "['auth', 'pkce', 'syncTerug',", '5zHJ'),
+    ('terugzetten: de dag van de backup gaat weg', "'syncVoor', 'syncBak', 'syncWacht',", "'syncVoor', 'syncWacht',", '5zHJ'),
+    ('mappen lezen: een mislukt blad telt als het einde', "    if (!res.ok) return res.status === 401 || res.status === 403 ? 'toegang' : 'storing';\n    const j = await res.json();\n    if (!j || !Array.isArray(j.value)) return 'storing';\n    for (const x of j.value) namen.push", "    if (!res.ok) break;\n    const j = await res.json();\n    if (!j || !Array.isArray(j.value)) return 'storing';\n    for (const x of j.value) namen.push", '5zHH'),
+    ('opruimen: ook zonder verbinding', "  if (!syncOnline()) { opruimZeg('Opruimen kan alleen met verbinding.', true); return; }\n", '', '5zHH'),
+    ('zoekvak: het lijstje zonder de rol van keuzelijst', "vak.setAttribute('role', 'combobox'); vak.setAttribute('aria-controls', 'tagLijst');", "vak.setAttribute('aria-controls', 'tagLijst');", '5zHI'),
+    ('archief: de filters blijven keuzerondjes tijdens zoeken', "if (zoekt) b.setAttribute('aria-pressed', String(aan)); else {", "if (false) b.setAttribute('aria-pressed', String(aan)); else {", '5zHI'),
+    ('link: een adres met https dat niet klopt krijgt de melding over https', "  if (/^https:\\/\\//i.test(t)) return 'Dit adres klopt niet.';\n", '', '5zHI'),
     ('prullenbak: geen getal', '  prulTellen(); opruimTekenen();\n', '  opruimTekenen();\n', '5zH1'),
     ('prullenbak: ouder staat er meteen bij', "rij.filter((x) => x.weg.slice(0, 10) >= grens), rij.filter(", "rij.slice(), rij.filter(", '5zH1'),
     ('prullenbak: loopt niet mee', "  if (prulStand.open) prulTekenen();\n", "", '5zH1'),
@@ -1644,7 +1657,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zER', '5zGW']  # wachten echt (een trage download; twee keer de echte app, dagenlang): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zI1,5zHI,5zHH,5zHA,5zHB,5zHC,5zHD,5zHE,5zHF,5zHG,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z88,5z91,5z92,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zAB,5z49,5m,5zAJ,5zAK,5zAL,5zAM,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB5,5zB6,5zB7,5zB8,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBN,5zBP,5zBS,5zBX,5zC0,5zC1,5zC2,5zC3,5zC5,5zC6,5zC7,5zC8,5zCF,5zCL,5zCM,5zCN,5zCO,5zCQ,5zCR,5zCS,5zCV,5zCW,5zCY,5zCZ,5zD0,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5z1e,5z35,5z75,5z1f,5s,5z82,5z18,5t,5z48,5z73,5z89,5z8,5v,5z66,5zDB,5zDC,5zDD,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDU,5zDV,5zDW,5zDX,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE5,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEO,5zES,5zEU,5zEX,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFK,5zFL,5zFM,5zFO,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
+DELEN = '5zI1,5zHJ,5zHI,5zHH,5zHA,5zHB,5zHC,5zHD,5zHE,5zHF,5zHG,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z88,5z91,5z92,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zAB,5z49,5m,5zAJ,5zAK,5zAL,5zAM,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB5,5zB6,5zB7,5zB8,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBN,5zBP,5zBS,5zBX,5zC0,5zC1,5zC2,5zC3,5zC5,5zC6,5zC7,5zC8,5zCF,5zCL,5zCM,5zCN,5zCO,5zCQ,5zCR,5zCS,5zCV,5zCW,5zCY,5zCZ,5zD0,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5z1e,5z35,5z75,5z1f,5s,5z82,5z18,5t,5z48,5z73,5z89,5z8,5v,5z66,5zDB,5zDC,5zDD,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDU,5zDV,5zDW,5zDX,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE5,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEO,5zES,5zEU,5zEX,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFK,5zFL,5zFM,5zFO,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)

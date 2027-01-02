@@ -729,10 +729,11 @@ module.exports = async () => {
     /* Een aangemeld apparaat met zijn keuzes, en nog niets op de plek van de gegevens. */
     await gegevensKlaar(od, { logboekRegels: 50 }, tel);
     /* In de map van de app op OneDrive staat nog de vorige map en een bestand van de oude app; de nieuwe plek is leeg. */
-    let wortel = ['v2', 'doen.json', 'doen_ab123.json'], bladen = 0, weiger = ''; const weg = [], antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
+    let wortel = ['v2', 'doen.json', 'doen_ab123.json'], bladen = 0, weiger = '', blad2Stuk = false; const weg = [], antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
     stand.vang = (u, i) => {
       const alle = wortel.concat(neps.get('stand1').bestanden.size || neps.has('stand2') ? ['Gegevens'] : []); // met een hoofdletter: OneDrive let daar niet op, de app dus ook niet
       if (/approot\/children\?\$select=name&\$top=200$/.test(u)) { bladen++; return antw(200, { value: alle.slice(0, 2).map((name) => ({ name })), '@odata.nextLink': alle.length > 2 ? 'https://graph.microsoft.com/v1.0/blad2' : undefined }); }
+      if (/\/v1\.0\/blad2$/.test(u) && blad2Stuk) return antw(500, {});
       if (/\/v1\.0\/blad2$/.test(u)) { bladen++; return antw(200, { value: alle.slice(2).map((name) => ({ name })) }); }
       const m = i && i.method === 'DELETE' && /approot:\/([^/]+)$/.exec(u);
       if (m) { const naam = decodeURIComponent(m[1]); if (naam === weiger) return antw(500, {}); weg.push(naam); wortel = wortel.filter((x) => x !== naam); return antw(204, {}); }
@@ -756,6 +757,12 @@ module.exports = async () => {
     /* OneDrive opruimen. */
     P.eval('syncNet.nagegaan = 0; syncNagaan(0)'); await tot(() => !$(P, 'naarOpruimen').hidden);
     controle('de regel OneDrive opruimen met het aantal (ook wat op het tweede blad stond)', !$(P, 'naarOpruimen').hidden && $(P, 'opruimAantal').textContent === '3' && $(P, 'naarOpruimen').closest('.blok').dataset.klap === 'gegevens', $(P, 'opruimAantal').textContent);
+    { Object.defineProperty(P.navigator, 'onLine', { configurable: true, get: () => false }); $(P, 'naarOpruimen').click(); await slaap(150);
+      controle('zonder verbinding: opruimen kan niet, en dat staat er', /Opruimen kan alleen met verbinding/.test($(P, 'meldingen').textContent) && !$(P, 'keuze') && !weg.length, $(P, 'meldingen').textContent);
+      Object.defineProperty(P.navigator, 'onLine', { configurable: true, get: () => true }); P.eval("meldingWeg('m-tekst')"); }
+    { blad2Stuk = true; P.eval('syncNet.rest = []; opruimTekenen(); opruimKijken()'); await slaap(300);
+      controle('het tweede blad van de lijst mislukt: dan geen halve lijst (de regel blijft weg tot het wel lukt)', $(P, 'naarOpruimen').hidden && !(await P.__doen.kvLees('opgeruimd')), $(P, 'opruimAantal').textContent);
+      blad2Stuk = false; P.eval('opruimKijken()'); await tot(() => !$(P, 'naarOpruimen').hidden); }
     weiger = 'doen.json'; $(P, 'naarOpruimen').click(); await tot(() => /OneDrive opruimen\?/.test(($(P, 'keuze') || {}).textContent || ''));
     controle('eerst de vraag, met het aantal', /3 oude bestanden en mappen gaan weg van OneDrive\. Je gegevens en backups blijven\./.test($(P, 'keuze').textContent) && !weg.length, $(P, 'keuze').textContent);
     [...$(P, 'keuze').querySelectorAll('button')].find((b) => b.textContent === 'Opruimen').click(); const zei = await tot(() => /lukte niet helemaal/.test($(P, 'meldingen').textContent));
@@ -779,11 +786,13 @@ module.exports = async () => {
     P.__doen.kiesMap(huis); await stil(60);
     /* Archief. */
     d.getElementById('tab-gedaan').click(); await stil(80);
-    const knoppen = () => [...d.querySelectorAll('.gedaanfilter')], stand = () => knoppen().map((b) => b.dataset.filter + ':' + b.getAttribute('aria-checked') + (b.classList.contains('aan') ? '!' : '') + ':' + b.querySelector('.n').textContent).join(' ');
+    const knoppen = () => [...d.querySelectorAll('.gedaanfilter')], stand = () => knoppen().map((b) => b.dataset.filter + ':' + (b.getAttribute('aria-checked') || b.getAttribute('aria-pressed')) + (b.classList.contains('aan') ? '!' : '') + ':' + b.querySelector('.n').textContent).join(' ');
     const zoek = async (t) => { const v = d.getElementById('gedaanZoek'); v.focus(); v.value = t; v.dispatchEvent(new P.Event('input')); await stil(120); };
     controle('vooraf: Alles staat aan, met de aantallen', stand() === 'alles:true!:2 volg:false:1 herhaal:false:0', stand());
     await zoek('kraan');
     controle('tijdens zoeken: geen filter aan, de aantallen blijven staan', /^alles:false:\d+ volg:false:\d+ herhaal:false:\d+$/.test(stand()), stand());
+    const rol = () => knoppen().map((b) => (b.getAttribute('role') || 'knop') + (b.hasAttribute('aria-pressed') ? '+aan/uit' : '')).join() + ' in ' + d.querySelector('#gedaanScherm [aria-owns^="gedaanF-"]').getAttribute('role');
+    controle('voor de schermlezer zijn het tijdens zoeken knoppen die aan of uit staan, geen keuzerondjes', rol() === 'knop+aan/uit,knop+aan/uit,knop+aan/uit in group', rol());
     const gevonden = () => [...d.querySelectorAll('#gedaanScherm .gedaanlijst .gedaanrij')].map((r) => r.dataset.id).sort().join();
     await zoek('a'); controle('zoeken op een letter vindt de gedane items, gevlagd of niet', gevonden() === 'kr001,la001', gevonden());
     knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(100);
@@ -794,6 +803,7 @@ module.exports = async () => {
     controle('zoekvak leeg: het gekozen filter Alles staat weer aan, het filter van het zoeken is vergeten', /^alles:true!:2 volg:false:1 /.test(stand()), stand());
     await zoek('a'); controle('opnieuw zoeken begint weer zonder filter', gevonden() === 'kr001,la001' && !/true/.test(stand()), gevonden() + ' ' + stand()); await zoek('');
     knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(80);
+    controle('zonder zoeken zijn het weer keuzerondjes', rol() === 'radio,radio,radio in radiogroup', rol());
     controle('en zonder zoeken werkt het vlagfilter gewoon', P.eval('gedaanStand.filter') === 'volg' && /volg:true!:1/.test(stand()), stand());
     /* Selecteren tijdens zoeken: wat te kiezen is en wat Meer biedt volgt wat er dan geldt, niet het filter van daarvoor (hier: Volgen). */
     { const rij = (id) => d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]'), meer = async () => { d.querySelector('#gedaanScherm .selmeer').click(); await stil(60); const t = [...d.querySelectorAll('.rijmenu [role^="menuitem"]')].map((b) => b.textContent.trim()).join(); P.eval('rijMenuDicht()'); return t; };
@@ -830,10 +840,42 @@ module.exports = async () => {
     P.__doen.toonScherm('doen'); await stil(60);
     const keuzes = () => [...d.querySelectorAll('#tagLijst .atoptie')].map((k) => k.querySelector('.nm').firstChild.textContent + (k.querySelector('.blokmerk') ? '*' : '')).join(), vh = () => [...d.querySelectorAll('#tagLijst .atoptie .vh')].map((x) => x.textContent).join();
     await typ(d.getElementById('doenTekst'), '@');
+    controle('het zoekvak met het lijstje erbij heeft de rol van keuzelijst (anders mag uitgeklapt er niet op staan)', d.getElementById('doenTekst').getAttribute('role') === 'combobox' && d.getElementById('doenTekst').getAttribute('aria-expanded') === 'true', d.getElementById('doenTekst').getAttribute('role'));
     controle('bij @: de favoriete map met een ster, de andere zonder (voor de schermlezer in woorden)', keuzes().split(',').sort().join() === 'Auto,Huis*,Map?' && vh() === ', favoriet', keuzes() + ' ' + vh());
     await typ(d.getElementById('doenTekst'), '=');
     controle('bij =: de favoriete lijst met een ster', /Tuin\*/.test(keuzes()) && /Klussen(,|$)/.test(keuzes()) && !/Klussen\*/.test(keuzes()), keuzes());
-    await typ(d.getElementById('doenTekst'), ''); P.close(); vensters.length = 0;
+    await typ(d.getElementById('doenTekst'), '');
+    const lf = (t) => JSON.stringify(P.eval('linkFout')(t)); controle('een https-adres dat niet klopt krijgt zijn eigen melding; zonder https de gewone', lf('HTTPS://Voorbeeld.NL/a b') === '"Dit adres klopt niet."' && /https:\/\//.test(lf('ftp://x')) && !/klopt niet/.test(lf('ftp://x')), lf('HTTPS://Voorbeeld.NL/a b') + ' ' + lf('ftp://x'));
+    P.close(); vensters.length = 0;
+  }
+  /* 5zHJ. Op OneDrive staat nog niets en er is geen backup: met Hier beginnen wordt wat op dit apparaat staat het begin. En bij het
+     overstappen naar een nieuwe stand blijft op het apparaat wat moet blijven. */
+  if (deel('5zHJ Hier beginnen op een lege OneDrive; wat bij het overstappen op het apparaat blijft')) {
+    const IDB = require('fake-indexeddb').IDBFactory, ADRES = 'https://mv-systems-apps.github.io/doen/doen.html', $ = (w, id) => w.document.getElementById(id);
+    const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join();
+    const od = onedrive(null), { neps } = metSync(od, 'stand'), tel = new IDB(), lap = new IDB(); od.puur = true;
+    await gegevensKlaar(od, null, tel); await gegevensKlaar(od, null, lap);
+    let P = await start(od, 'geen', tel, ADRES); P.eval('window.__her = 0; syncHerladen = () => { window.__her++; }'); await tot(() => $(P, 'syncWoord').textContent === 'Nog geen gegevens');
+    let L = await start(od, 'geen', lap, ADRES); L.eval('window.__her = 0; syncHerladen = () => { window.__her++; }'); await tot(() => $(L, 'syncWoord').textContent === 'Nog geen gegevens');
+    controle('Nog geen gegevens: de knop heet Hier beginnen', $(P, 'btnSyncNu').textContent.trim() === 'Hier beginnen' && !$(P, 'btnSyncNu').hidden, $(P, 'btnSyncNu').textContent);
+    P.__doen.handelen(P.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'ee001', velden: { naam: 'Eerste item' } }], P.__doen.gekozen)); await stil(80);
+    /* Wat op het apparaat moet blijven als het overstapt naar de nieuwe stand; op het andere apparaat een kopie van een eerdere keer. */
+    for (const [k, v] of [['lokaalMap', { naam: 'Backups' }], ['syncBak', { dag: '2026-12-31', t: 1 }], ['opgeruimd', 1], ['pkce', { v: 'x' }]]) await P.__doen.kvSet(k, v);
+    await L.__doen.kvSet('syncTerug', { t: 1, tekst: 'van een eerdere keer' });
+    $(P, 'btnSyncNu').click(); await tot(() => /Hier beginnen\?/.test(($(P, 'keuze') || {}).textContent || ''));
+    controle('eerst de vraag; er is dan nog niets op OneDrive gezet', /Wat op dit apparaat staat wordt het begin, ook voor je andere apparaten\./.test($(P, 'keuze').textContent) && ![...neps.values()].some((n) => n.bestanden.size), $(P, 'keuze').textContent);
+    [...$(P, 'keuze').querySelectorAll('button')].find((b) => b.textContent === 'Beginnen').click();
+    controle('Beginnen: wat hier staat is de eerste stand op OneDrive', await tot(() => P.__her === 1, 15000) && [...neps.values()].some((n) => n.bestanden.size > 0), $(P, 'meldingen').textContent + ' ' + [...neps.keys()].join());
+    const houdt = (await Promise.all(['lokaalMap', 'syncBak', 'opgeruimd', 'pkce', 'auth'].map(async (k) => (await P.__doen.kvLees(k)) ? k : ''))).filter(Boolean).join();
+    controle('bij het overstappen blijft op het apparaat: de map van de lokale backup, de dag van de backup, opgeruimd en de aanmelding', houdt === 'lokaalMap,syncBak,opgeruimd,pkce,auth', houdt);
+    P.close(); P = await start(od, 'geen', tel, ADRES);
+    controle('na het beginnen: alles is er, het item staat er en de wolk komt tot rust', await tot(() => P.eval('syncNet.compleet')) && namen(P) === 'Eerste item' && await tot(() => /Bijgewerkt/.test($(P, 'syncWoord').textContent)), namen(P) + ' ' + $(P, 'syncWoord').textContent);
+    const mee = await tot(() => L.__her >= 1, 30000); const kopie = await L.__doen.kvLees('syncTerug');
+    controle('het andere apparaat, dat leeg wachtte, gaat mee; zijn kopie van een eerdere keer blijft (er stond hier niets om te bewaren)', mee && !!kopie && kopie.tekst === 'van een eerdere keer', mee + ' ' + JSON.stringify(kopie));
+    L.close(); L = await start(od, 'geen', lap, ADRES);
+    controle('en heeft daarna hetzelfde', await tot(() => L.eval('syncNet.compleet')) && namen(L) === 'Eerste item', namen(L));
+    P.close(); L.close(); vensters.length = 0;
   }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);

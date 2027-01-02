@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-r/rJPpT7UVo+i3/d6FJXWkXhoU6INjr+Ap4S4gbVDPU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-6hBm7TPjVntMlTaOJx4v5qZLIdSiEMRcqdzppQ3h27s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1103,7 +1103,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-003</div>
   </section>
 </main>
 
@@ -9408,11 +9408,12 @@ function syncLos() {
 }
 /* Naar een ander nummer. Wat hier stond, ook wat nog niet verstuurd was, blijft als backup op dit apparaat (syncTerug). De keuzes en
    het logboek blijven; de rest hoort bij de oude stand. */
-const SYNC_HOUDEN = ['auth', 'pkce', 'opgeruimd', 'syncVoor', 'syncBak', 'syncWacht', 'lokaalMap', 'logboek'];
+const SYNC_HOUDEN = ['auth', 'pkce', 'opgeruimd', 'syncTerug', 'syncVoor', 'syncBak', 'syncWacht', 'lokaalMap', 'logboek'];
 /* Geeft [sleutel, waarde]. Is er geen backup te maken, dan de leesbare tekst (Van vóór het herstel); lukt ook die niet, dan gooit dit en
    gaat het overstappen niet door. */
 async function syncKopieMaken() {
   const t = Date.now();
+  if (!syncBron.records().length) return null; // er staat hier niets: dan blijft een eerdere kopie staan
   try { return ['syncTerug', { t, tekst: await bronBackup(syncBron.records(), new Date(t).toISOString()) }]; } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
   return ['syncVoor', await syncVoorErbij(t)];
 }
@@ -9425,7 +9426,7 @@ async function syncLeeg(nr, oud) {
     const tx = (await db()).transaction('kv', 'readwrite'), st = tx.objectStore('kv'), alle = st.getAllKeys();
     alle.onsuccess = () => {
       for (const k of alle.result) if (!KEUZES[k] && SYNC_HOUDEN.indexOf(k) === -1) st.delete(k);
-      st.put(was[1], was[0]);
+      if (was) st.put(was[1], was[0]);
       st.put({ leeg: true, nr, oud }, 'syncMap');
     };
     await new Promise((ja, nee) => { tx.oncomplete = ja; tx.onerror = tx.onabort = () => nee(tx.error); });
@@ -9458,6 +9459,19 @@ async function syncTerugzetten(records) {
 const SYNC_TERUG_NIET = { vorm: 'Dit bestand is geen backup van de nieuwe app.', nieuwer: 'Deze backup is van een nieuwere versie van de app. Werk de app eerst bij.',
   beschadigd: 'Deze backup is beschadigd.', stond: 'Op een ander apparaat is net ook een backup teruggezet. Die geldt nu.',
   onzeker: 'Niet zeker of het terugzetten gelukt is. De app kijkt het na; staat de backup er, dan gaan al je apparaten erin mee.', netwerk: 'Terugzetten kan alleen met verbinding.', toegang: 'Eerst opnieuw aanmelden.' };
+/* Op OneDrive staat nog niets (Nog geen gegevens) en er komt ook niets van een ander apparaat: dan kan dit apparaat het begin maken,
+   met wat er hier staat (ook als dat niets is). Dezelfde weg als terugzetten: een nieuwe stand, waar elk apparaat in meegaat. */
+function syncBeginVragen() {
+  bevestigPaneel({ titel: 'Hier beginnen?', ja: 'Beginnen', tekst: 'Wat op dit apparaat staat wordt het begin, ook voor je andere apparaten.',
+    opJa: async () => {
+      if (syncNet.terug) return;
+      syncNet.terug = true;
+      let reden = 'fout';
+      try { reden = await syncTerugzetten(syncBron.records()); } catch (e) { logboek(['Sync: ' + bronFout(e).reden]); }
+      syncNet.terug = false;
+      if (reden) sluitMelding(M.terug, SYNC_TERUG_NIET[reden] || 'Beginnen lukte niet. Er is niets veranderd.');
+    } });
+}
 /* Een backup (de tekst): eerst van wanneer hij is en wat erin zit, dan bevestigen. */
 async function syncTerugVragen(tekst) {
   const u = await bronBackupLees(tekst), niet = (reden) => sluitMelding(M.terug, SYNC_TERUG_NIET[reden] || 'Terugzetten lukte niet. Er is niets veranderd.');
@@ -9793,7 +9807,7 @@ const syncWachtLeeg = () => { const st = syncBron.sync(); return !st.compleet &&
    begon (oud): nooit een andere, want na een leeggehaalde OneDrive kan een lager nummer juist de verse zijn. Eén klein verzoek, hooguit
    eens per `na`. Niet terwijl er getypte tekst openstaat: dan de volgende keer. */
 async function syncNagaan(na) {
-  if (!syncBron || !syncBron.staat().baas || !(syncNet.compleet || syncWachtLeeg()) || !syncOnline() || Date.now() - syncNet.nagegaan < na) return;
+  if (!syncBron || syncNet.terug || !syncBron.staat().baas || !(syncNet.compleet || syncWachtLeeg()) || !syncOnline() || Date.now() - syncNet.nagegaan < na) return;
   syncNet.nagegaan = Date.now();
   const nrs = await syncNummers(), p = await kvLees('syncMap');
   if (typeof nrs === 'string' || !p || !p.nr || !syncBron) return;
@@ -9828,14 +9842,14 @@ function syncStand() {
   /* Een storing gaat meestal vanzelf over: geen stip. Lukt het na een dag nog niet, of wacht er heel veel, dan wel. */
   const lukt = s.bezig || SYNC_LUKT.indexOf(s.reden) !== -1, stip = uit.oranje || s.wacht >= SYNC_VEEL;
   if (s.reden === 'netwerk' && !s.bezig) return vast('Geen verbinding', 'nu', { stip });
-  if (!s.compleet && s.reden === 'leeg') return Object.assign(uit, { woord: 'Nog geen gegevens', knop: 'nu' });
+  if (!s.compleet && s.reden === 'leeg') return Object.assign(uit, { woord: 'Nog geen gegevens', knop: 'begin' });
   if (!lukt) return Object.assign(uit, { woord: SYNC_FOUT[s.reden] || 'OneDrive geeft een fout', knop: 'nu', getal: s.wacht, stip });
   if (!s.compleet) return Object.assign(uit, { woord: 'Ophalen…' });
   const lang = s.wacht > 0 && nu - s.sinds >= SYNC_GETAL_MS && !bewerkStand.id; // tijdens het bewerken wacht het met opzet
   return Object.assign(uit, { teken: lang ? '' : 'vink', getal: lang ? s.wacht : 0,
     woord: s.laatst && !s.bezig ? 'Bijgewerkt ' + uur(s.laatst) : 'Bezig…', knop: 'nu' });
 }
-const SYNC_KNOP = { aanmelden: 'Aanmelden', herstel: 'Herstel dit apparaat', terug: 'Terugzetten' };
+const SYNC_KNOP = { aanmelden: 'Aanmelden', herstel: 'Herstel dit apparaat', terug: 'Terugzetten', begin: 'Hier beginnen' };
 function syncTekenen() {
   const t = syncStand(), s = syncBron && syncBron.sync(), vorm = t.teken === 'streep' ? WOLK_STREEP : t.teken === 'vink' ? WOLK_VINK : '';
   $('wolkTeken').setAttribute('d', vorm);
@@ -9946,7 +9960,8 @@ function syncKnop(e) {
   if (knop === 'aanmelden') { aanmelden(e); return; }
   if (knop === 'herstel') { syncHerstellen(); return; }
   /* De map op OneDrive is weg: wat er op dit apparaat staat wordt de nieuwe stand. */
-  if (knop === 'terug') { bronBackup(syncBron.records(), new Date().toISOString()).then(syncTerugVragen); return; }
+  if (knop === 'terug') { bronBackup(syncBron.records(), new Date().toISOString()).then(syncTerugVragen, (f) => logboek(['Sync: ' + bronFout(f).reden])); return; }
+  if (knop === 'begin') { syncBeginVragen(); return; }
   syncNet.nuTot = Date.now() + SYNC_NU_MS;
   if (syncBron) syncBron.nu();
   syncNagaan(0);
@@ -11359,7 +11374,9 @@ function gedaanTonen() {
       const aan = (zoekt ? gedaanStand.zoekIn : gedaanStand.filter) === t.f, b = document.createElement('button');
       b.type = 'button'; b.id = 'gedaanF-' + t.f; b.className = 'gedaanfilter' + (t.f === 'volg' ? ' gedaanvolg' : t.f === 'herhaal' ? ' gedaanherhaal' : ' gedaanalles') + (aan ? ' aan' : ''); b.dataset.filter = t.f; b.dataset.toets = t.toets;
       if ((t.f === 'volg' && licht.includes('>')) || (t.f === 'herhaal' && licht.includes('&'))) b.classList.add('licht'); // oplichten zolang het teken in het zoekvak staat
-      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang + ', ' + tal[t.f]);
+      /* Tijdens zoeken zijn het knoppen die aan of uit staan; anders een keuze uit drie. */
+      if (zoekt) b.setAttribute('aria-pressed', String(aan)); else { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); }
+      b.setAttribute('aria-label', t.lang + ', ' + tal[t.f]);
       const kleur = t.f === 'volg' ? KLEUR.filterNu : t.f === 'herhaal' ? FILTER_KLEUR.herhaal : FILTER_KLEUR.alles;
       /* Het doosje toont de indeling: de kalender (per periode) of de lijst (per lijst); ook als een ander filter gekozen is. */
       const pad = t.f === 'volg' ? (k) => VLAG_PAD(k) : t.f === 'herhaal' ? FILTER_PAD.herhaal : gedaanPerLijst ? FILTER_PAD.alles : () => KAL;
@@ -11378,7 +11395,7 @@ function gedaanTonen() {
     { const sp = document.createElement('span'); sp.className = 'gedaanruimte';
       rg.append(sp, gedaanKiesKnop()); } // rechts het lege hokje (Selecteren)
     /* De groep voor de schermlezer: alleen de drie filters (aria-owns), zonder het hokje dat er zichtbaar tussen staat. */
-    const groep = document.createElement('div'); groep.setAttribute('role', 'radiogroup'); groep.setAttribute('aria-label', GEDAAN.titel); groep.setAttribute('aria-owns', GEDAAN_FILTERS.map((t) => 'gedaanF-' + t.f).join(' '));
+    const groep = document.createElement('div'); groep.setAttribute('role', zoekt ? 'group' : 'radiogroup'); groep.setAttribute('aria-label', GEDAAN.titel); groep.setAttribute('aria-owns', GEDAAN_FILTERS.map((t) => 'gedaanF-' + t.f).join(' '));
     fw.append(groep, rg);
     gedaanStand.filters = tekenFilters;
     if (focus) { const f = kop.querySelector(focus); if (f) f.focus(); }
@@ -16353,7 +16370,7 @@ function tagLijstTonen(vak, opVak) {
   tagLijstPlaats(true);
   tagLijst.hidden = false;
   /* Voor een schermlezer (15c): het vak wijst naar het lijstje. */
-  vak.setAttribute('aria-controls', 'tagLijst'); vak.setAttribute('aria-expanded', 'true'); vak.setAttribute('aria-autocomplete', 'list');
+  vak.setAttribute('role', 'combobox'); vak.setAttribute('aria-controls', 'tagLijst'); vak.setAttribute('aria-expanded', 'true'); vak.setAttribute('aria-autocomplete', 'list');
   tagLijstVakAria = vak;
 }
 let tagLijstVakAria = null;
@@ -16661,6 +16678,7 @@ const LINK_FOUT = ['Alleen links met ', { vet: 'https://' }, ' zijn toegestaan.'
 function linkFout(ruw) {
   const t = String(ruw || '').replace(/\s+/g, ' ').trim();
   if (/^https:/i.test(t) && linkVanInvoer(t.slice(0, 200)) !== null) return TE_LANG;
+  if (/^https:\/\//i.test(t)) return 'Dit adres klopt niet.';
   return !/^[a-z][a-z0-9+.-]*:/i.test(t) && t.length > 200 ? 'Zoekwoorden hooguit 200 tekens.' : LINK_FOUT;
 }
 /* Actie bewerken (kladversie, Opslaan, vraag bij sluiten). */

@@ -4684,3 +4684,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Inspringen in een notitie ging verloren bij bewaren (sinds 17 dec): het opschonen haalde de spaties vóór het lijstteken weg. Die blijven nu, op hele niveaus en niet dieper dan drie. De test keek alleen naar het tekstvak; hij kijkt nu ook naar wat bewaard is en naar het scherm na opnieuw openen. DOM 5zFV.
 - Enter of spatie op een inklapkop (Lijsten, Archief): de focus was daarna weg. Hij blijft nu op de kop. DOM 5zHI.
 - Het overzicht van de toetsen noemde Alt+O (sorteren); die toets bestaat niet meer. Weg uit het overzicht.
+
+## 18pb — uit de nachtreview: Hier beginnen, de kopie blijft, schermlezer (2 jan, versie 1354C16-003)
+- Een apparaat dat aangemeld is op een lege OneDrive kwam zonder backupbestand nooit op gang (Nog geen gegevens, de wijzigingen bleven wachten). De knop heet in die toestand nu Hier beginnen: na de vraag wordt wat op dit apparaat staat de eerste stand, langs dezelfde weg als terugzetten. DOM 5zHJ.
+- Een apparaat dat leeg stond te wachten en meeging in een nieuwe stand, overschreef de kopie "van vóór het terugzetten" met een lege. Staat er niets, dan wordt er geen kopie gemaakt en blijft de eerdere staan. Tijdens het eigen terugzetten kijkt de app niet tussendoor naar nieuwere standen.
+- Tests erbij voor wat de review ongedekt vond: een mislukt tweede blad van de maplijst (geen halve lijst), wat bij het overstappen op het apparaat blijft, opruimen zonder verbinding.
+- Schermlezer: het zoekvak met het keuzelijstje heeft de rol van keuzelijst; de filters in het Archief zijn tijdens zoeken knoppen die aan of uit staan. Een https-adres dat niet klopt krijgt "Dit adres klopt niet." DOM 5zHI.
