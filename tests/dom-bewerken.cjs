@@ -1103,6 +1103,10 @@ module.exports = async () => {
     v.value = 'kop\n- a\n  - b\n    - c\n  1. d\n  [ ] e'; v.dispatchEvent(new w.Event('input')); v.blur(); await stil(60);
     const lees = d.querySelector('#actieScherm .notlees'), blk = [...lees.querySelectorAll('.nbol, .nnum, .nvink')].map((k) => (k.dataset.niveau || '1') + ':' + k.querySelector('.nr').textContent.trim().slice(0, 2));
     controle('leesstand: niveau per blok en het bolletje per niveau (• ◦ ▪)', blk.join() === '1:\u2022,2:\u25E6,3:\u25AA,2:1.,2:' , blk.join());
+    await rust(3600); const bewaard = () => (w.__doen.modelVan(w.__doen.gekozen).items.get('nv001') || {}).notitie;
+    controle('bewaard: de niveaus blijven (de spaties vóór het lijstteken gaan niet verloren)', bewaard() === 'kop\n- a\n  - b\n    - c\n  1. d\n  [ ] e', JSON.stringify(bewaard()));
+    w.__doen.actieDicht(); await stil(80); w.__doen.actieOpenen('nv001'); await stil(80);
+    controle('na sluiten en weer openen staat het lijstje er met zijn niveaus', d.getElementById('actieNotitie').value === 'kop\n- a\n  - b\n    - c\n  1. d\n  [ ] e', JSON.stringify(d.getElementById('actieNotitie').value));
     w.close();
   }
 };

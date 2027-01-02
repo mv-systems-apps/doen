@@ -789,6 +789,8 @@ M = [
     ('archief: een tik tijdens zoeken verzet het gekozen filter', "gedaanStand.zoekIn = t.f === 'alles' || gedaanStand.zoekIn === t.f ? '' : t.f;", 'gedaanStand.filter = t.f;', '5zHI'),
     ('opruimen: de map gegevens met een hoofdletter telt als oud', 'String(naam).trim().toLowerCase() === SYNC_MAP;', 'String(naam) === SYNC_MAP;', '5zHH'),
     ('archief: selecteren tijdens zoeken volgt het filter van daarvoor', "(gedaanStand.zocht ? gedaanStand.zoekIn : gedaanStand.filter) === 'volg';", "gedaanStand.filter === 'volg';", '5zHI'),
+    ('inklapkop: na Enter is de focus weg', 'if (hier && nu && !nu.contains(document.activeElement)) {', 'if (false) {', '5zHI'),
+    ('inklapkop: de focus gaat naar de kop in plaats van zijn knop', 'const doel = knop ? nu.querySelector(knop) : nu; if (doel) doel.focus', 'const doel = nu; if (doel) doel.focus', '5zHI'),
     ('prullenbak: geen getal', '  prulTellen(); opruimTekenen();\n', '  opruimTekenen();\n', '5zH1'),
     ('prullenbak: ouder staat er meteen bij', "rij.filter((x) => x.weg.slice(0, 10) >= grens), rij.filter(", "rij.slice(), rij.filter(", '5zH1'),
     ('prullenbak: loopt niet mee', "  if (prulStand.open) prulTekenen();\n", "", '5zH1'),

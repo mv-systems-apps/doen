@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-EqUuEUeJaC+0oMLn7KMdIU6fgy9eLRzKSdyZkyR94hg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-r/rJPpT7UVo+i3/d6FJXWkXhoU6INjr+Ap4S4gbVDPU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1103,7 +1103,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-002</div>
   </section>
 </main>
 
@@ -1728,9 +1728,14 @@ function schoonTekst(s) {
     .replace(/\s+/g, ' ').trim();
 }
 /* Een notitie mag meer regels hebben: elke regel opgeschoond als invoer, zonder lege regels aan begin
-   en eind en hooguit één lege regel achter elkaar. */
+   en eind en hooguit één lege regel achter elkaar. De spaties vóór een lijstteken blijven (het niveau van de regel, zie lijstNiveau):
+   op hele niveaus, niet dieper dan het diepste. */
+function schoonRegel(r) {
+  const niveau = lijstNiveau(r.replace(/\t/g, ' '));
+  return (niveau > 1 ? ' '.repeat((niveau - 1) * LIJST_INSPRING) : '') + schoonTekst(r);
+}
 function schoonNotitie(s) {
-  const regels = String(s).replace(/\r\n?/g, '\n').split('\n').map(schoonTekst);
+  const regels = String(s).replace(/\r\n?/g, '\n').split('\n').map(schoonRegel);
   const uit = [];
   for (const r of regels) if (r || (uit.length && uit[uit.length - 1])) uit.push(r);
   /* Onderaan vallen lege regels weg, en ook regels met alleen een # (zoals in Thuis): de knop Tag zet zo'n
@@ -10086,9 +10091,12 @@ function klapKlik(kop, open, klik) {
   kop.dataset.klapkop = '';
   return () => {
     const i = [...document.querySelectorAll('[data-klapkop]')].indexOf(kop), y = kop.getBoundingClientRect().top;
+    /* Stond de focus op deze kop (Enter of spatie erop), dan staat hij er na het tekenen weer: op de kop zelf of op zijn knop. */
+    const a = document.activeElement, hier = !!a && kop.contains(a), knop = hier && a !== kop && a.classList[0] ? '.' + a.classList[0] : '';
     klik();
     const nu = kop.isConnected ? kop : document.querySelectorAll('[data-klapkop]')[i];
     if (nu) opPlekHouden(nu, y);
+    if (hier && nu && !nu.contains(document.activeElement)) { const doel = knop ? nu.querySelector(knop) : nu; if (doel) doel.focus({ preventScroll: true }); }
   };
 }
 function opPlekHouden(el, y) {
@@ -14491,7 +14499,7 @@ const TOETSEN = [
   ['Periodes en schakelaars', [['Alt+5 … Alt+8', 'De vier periodes, van links naar rechts (' + GEDAAN.titel + ': Alt+5 alles)'], ['Alt+,  Alt+.', 'Vorige en volgende periode'], ['Alt+H', 'Herhaal aan of uit'], ['Alt+V', 'Vlag aan of uit (' + GEDAAN.titel + ')']]],
   ['In de lijst', [['Alt+J', 'Naar de eerste regel (ook: pijl omlaag in het zoekvak)'], ['↓  ↑  Home  End', 'Door de regels en koppen'], ['Enter', 'Openen'],
     ['←  →', 'Op een kop: blok dicht of open'], ['Menutoets  Shift+F10', 'Het menu van de regel'], ['Escape', 'Terug naar het zoekvak'], ['Typen', 'Gaat naar het zoekvak']]],
-  ['Weergave', [['Alt+O', 'Sorteren: op datum of A–Z'], ['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht, donker of volg instelling'], ['Alt+S', 'Smal venster']]],
+  ['Weergave', [['Alt+L', 'Per lijst of één lijst'], ['Alt+A  Alt+N', 'Acties en notities tonen'], ['Alt+D', 'Licht, donker of volg instelling'], ['Alt+S', 'Smal venster']]],
   ['Bewerkscherm', [['Alt+N', 'Naar de notitie'], ['Alt+L', 'Datum bovenaan (log)'], ['Alt+D  Alt+T', 'Datum, tijd op de plek van de cursor'],
     ['Enter', 'Op de notitie: bewerken'], ['#  Tab  ↓ ↑ Enter', 'In de notitie: tag aanvullen of kiezen'], ['Escape', 'In de notitie: bewerken stoppen (nog eens: sluiten)']]],
   ['Selecteren in ' + GEDAAN.titel, [['Shift+klik', 'Alles tussen de laatst aangevinkte en deze regel'], ['Ctrl+A', 'Alles kiezen'], ['Escape', 'Stoppen']]],

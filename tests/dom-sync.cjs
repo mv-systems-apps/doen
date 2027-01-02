@@ -802,6 +802,15 @@ module.exports = async () => {
       d.querySelector('#gedaanScherm .selstop').click(); await stil(60); knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(100); d.querySelector('.gedaankiesknop').click(); await stil(80); rij('kr001').click(); await stil(40);
       const m2 = await meer(); controle('tijdens zoeken op de vlag getikt: de gevolgde zijn te kiezen, zonder Verwijderen', rij('kr001').getAttribute('aria-disabled') !== 'true' && !/Verwijderen/.test(m2) && /Terugzetten/.test(m2), m2);
       d.querySelector('#gedaanScherm .selstop').click(); await stil(60); await zoek(''); }
+    /* Enter of spatie op een inklapkop (een klik terwijl de focus erop staat): de focus blijft op die kop; en het overzicht van de
+       toetsen noemt alleen toetsen die er zijn. */
+    { const stops = (wortel) => [...d.querySelectorAll(wortel + ' button[aria-expanded]')].filter((b) => b.closest('.kopbalk'));
+      const klap = async (wortel) => { const k = stops(wortel)[0]; if (!k) return 'geen kop'; const was = k.getAttribute('aria-expanded'); k.focus(); k.click(); await stil(120); const nu = stops(wortel)[0];
+        return (nu && nu.getAttribute('aria-expanded') !== was ? 'geklapt' : 'niet geklapt') + ' ' + (d.activeElement === nu ? 'focus op de kop' : 'focus weg: ' + d.activeElement.tagName); };
+      const arch = await klap('#gedaanScherm .gedaanlijst'); controle('Archief: na Enter op een inklapkop staat de focus er nog', arch === 'geklapt focus op de kop', arch);
+      P.__doen.toonScherm('doen'); await stil(100);
+      const lijst = await klap('#doenLijst'); controle('Lijsten: na Enter op een inklapkop staat de focus er nog', lijst === 'geklapt focus op de kop', lijst);
+      const toetsen = P.eval('JSON.stringify(TOETSEN)'); controle('het overzicht van de toetsen noemt geen Alt+O (sorteren is er niet meer)', !/Alt\+O\b/.test(toetsen) && /Alt\+L/.test(toetsen), toetsen.slice(0, 200)); }
     /* Alt+Enter op Lijsten. */
     P.__doen.toonScherm('doen'); await stil(60);
     const toets = (vak, o) => { vak.dispatchEvent(new P.KeyboardEvent('keydown', Object.assign({ key: 'Enter', bubbles: true, cancelable: true }, o))); }, typ = async (vak, t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new P.Event('input')); await stil(60); };

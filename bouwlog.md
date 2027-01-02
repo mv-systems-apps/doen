@@ -4679,3 +4679,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18p9 — uit de nachtreview: OneDrive opruimen veilig, selecteren tijdens zoeken (2 jan, versie 1354C16-001)
 - De nachtreview (twee onafhankelijke reviewers, bevindingen in de ontwerpnotities) vond dat OneDrive opruimen de map met de gegevens als oud bestand zou zien als hij anders gespeld is (bijvoorbeeld met een hoofdletter); OneDrive let bij namen niet op hoofdletters. De app vergelijkt nu zonder hoofdletters, en het weggooien slaat die map hoe dan ook over. DOM 5zHH.
 - Archief, fout uit 18p8 (niet live geweest): selecteren tijdens zoeken keek naar het filter van vóór het zoeken. Met Volgen gekozen ontbraken Verwijderen en Ouder dan. Nu volgt het wat er tijdens het zoeken geldt. DOM 5zHI.
+
+## 18pa — uit de nachtreview: inspringen bewaard, focus op de inklapkop, Alt+O weg (2 jan, versie 1354C16-002)
+- Inspringen in een notitie ging verloren bij bewaren (sinds 17 dec): het opschonen haalde de spaties vóór het lijstteken weg. Die blijven nu, op hele niveaus en niet dieper dan drie. De test keek alleen naar het tekstvak; hij kijkt nu ook naar wat bewaard is en naar het scherm na opnieuw openen. DOM 5zFV.
+- Enter of spatie op een inklapkop (Lijsten, Archief): de focus was daarna weg. Hij blijft nu op de kop. DOM 5zHI.
+- Het overzicht van de toetsen noemde Alt+O (sorteren); die toets bestaat niet meer. Weg uit het overzicht.

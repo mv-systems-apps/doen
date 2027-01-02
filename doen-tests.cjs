@@ -841,6 +841,8 @@ controle('id: uniek over alle delen (ook mappen en lijsten)', () => {
 
 /* ---------- samenvoegen ---------- */
 /* Review 5 dec, punt 2: per veld onthouden wanneer het laatst gewijzigd is (gew); de wijziging die echt het laatst is gedaan wint. */
+controle('notitie: de spaties vóór een lijstteken blijven, op hele niveaus en niet dieper dan drie; vóór gewone tekst gaan ze weg', () =>
+  gelijk(JSON.stringify(K.schoonNotitie('- a\n  - b\n     [ ] c\n          1. d\n   gewoon\n \t- e\n  -geen')), JSON.stringify('- a\n  - b\n    [ ] c\n    1. d\ngewoon\n  - e\n-geen')));
 controle('samengestelde emoji blijven heel (het lijmteken tussen twee emoji blijft); een los lijmteken in of na gewone tekst gaat weg', () => gelijk(JSON.stringify([K.schoonTekst('\u{1F468}\u200D\u{1F469}\u200D\u{1F467} thuis') === '\u{1F468}\u200D\u{1F469}\u200D\u{1F467} thuis', K.schoonTekst('\u{1F3F3}\uFE0F\u200D\u{1F308}') === '\u{1F3F3}\uFE0F\u200D\u{1F308}', K.schoonTekst('\u{1F469}\u{1F3FD}\u200D\u{1F4BB}') === '\u{1F469}\u{1F3FD}\u200D\u{1F4BB}', K.schoonTekst('Me\u200Dlk'), K.schoonTekst('melk\u200D\u{1F468}') === 'melk\u{1F468}', K.schoonTekst('\u{1F468}\u200Dmelk') === '\u{1F468}melk', K.schoonNotitie('\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\nregel') === '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\nregel']), JSON.stringify([true, true, true, 'Melk', true, true, true])));
 controle('platte tekst: HTML-tags gaan eruit, losse < > blijven (B9); onzichtbare en richting-tekens weg (K20)', () => gelijk([
   K.schoonTekst(' Kaas <img src=x onerror=1> en <b>brood</b> 3 > 2 '), K.schoonTekst('kip < 500 g en > 2 stuks'), K.schoonTekst('<3 <!-- x --> ok </div>'),
