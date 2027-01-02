@@ -149,8 +149,6 @@ MUTATIES = [
   ('lijstenBlokken: Alleen morgen blijft binnen de week', "(morgen ? opMorgen(a.datum, vandaag) :", "(morgen ? opMorgen(a.datum, vandaag) && inFilter(a.datum, actief, vandaag) :"),
   ('opMorgen: ook vandaag', "periodeGrenzen(d).eind === verschuif(vandaag, 1, 'dag'); }", "periodeGrenzen(d).eind <= verschuif(vandaag, 1, 'dag'); }"),
   ('onbekende prioriteit komt op het scherm', "const prioVan = (r) => (r.prio === 'hoog' || r.prio === 'laag' ? r.prio : '');", "const prioVan = (r) => r.prio || '';"),
-  ('lezen: een dag die niet bestaat toegestaan', "|| periodeSoort(v.slice(0, 10)) !== 'dag' ||", "||"),
-  ('lezen: een uur dat niet bestaat toegestaan', "|| +v.slice(11, 13) > 23 ||", "||"),
   ('onbekende afvinkdatum telt als afgevinkt', "const klaarVan = (r) => (TIJDSTIP.test(r.klaar || '') ? r.klaar : '');", "const klaarVan = (r) => r.klaar || '';"),
   ('lijstenBlokken: lege lijst ook met Herhaal aan', "(!z && !filterAan && !herhaal && (!actief || actief === 'alles'))", "(!z && !filterAan && (!actief || actief === 'alles'))"),
   ('lijstenBlokken: Eén lijst zonder vastgezet eerst', "const rijen = vastRijen.concat(volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest));", "const rijen = volgorde(gekozen ? rest.filter((x) => x.b === gekozen) : rest);"),

@@ -554,6 +554,10 @@ const VB = {
 const VB_CSV = () => lees(Object.assign({}, VB, {
   items: { act01: { naam: 'Schilder bellen', notitie: 'na 17 uur; "dringend"\nanders morgen', datum: '2026-11-24', herhaal: 'week' }, act02: { naam: '=SOM(A1)', notitie: '-5 graden' },
     ken01: { naam: 'Kentekenbewijs', datum: '2026-12', klaar: '2026-11-20T09:00' } } }));
+controle('de app kent de losse archiefregel niet meer: geen soort, geen deel van een bestand, geen veld op een item', () => {
+  const deel = /const DEEL = \{[^}]*\}/.exec(html)[0], schema = html.slice(html.indexOf('const SCHEMA = {'), html.indexOf('const VELDEN = {}'));
+  return gelijk([/archief/.test(deel), /\n {2}archief: \{/.test(schema), /\n {4}archief: \{/.test(schema)].join('|'), 'false|false|false');
+});
 controle('CSV: BOM, puntkomma\'s, kop en een regel per actie', () => {
   const t = K.backupCsv(VB_CSV()), r = t.slice(1).split('\r\n');
   const soorten = r.slice(1).filter(Boolean).map((x) => x.split(';')[2]);
@@ -596,13 +600,11 @@ controle('lokale backup opruimen: deze maand 2 per week, daarvoor 2 per maand, o
 controle('bestand: lezen en terugschrijven verliest niets', () => {
   const o = uit(K, lees(VB));
   const opSleutel = (x) => Object.keys(x).sort().map((k) => k + JSON.stringify(x[k])).join();
-  return gelijk(['items', 'archief', 'instellingen'].map((d) => opSleutel(o[d])).join('|'), ['items', 'archief', 'instellingen'].map((d) => opSleutel(VB[d])).join('|'));
+  return gelijk(['items', 'instellingen'].map((d) => opSleutel(o[d])).join('|'), ['items', 'instellingen'].map((d) => opSleutel(VB[d])).join('|'));
 });
-controle('bestand: precies deze opmaak (versie, één record per regel op naam, lege delen kort, Archief nieuwste eerst)', () => gelijk(
-  K.schrijfBestand(lees({ items: { a2222: { naam: 'Zolder', datum: '2026-12' }, a1111: { naam: 'Bellen', notitie: 'x', vast: '1' } },
-    archief: { h1111: { naam: 'Oud', tijd: '2026-11-01T10:00' }, h2222: { naam: 'Nieuw', tijd: '2026-11-20T10:00' } } })),
-  '{\n"versie": "' + K.FORMAAT + '",\n"instellingen": {},\n"items": {\n "a1111": {"naam":"Bellen","notitie":"x","vast":"1"},\n "a2222": {"naam":"Zolder","datum":"2026-12"}\n},\n' +
-  '"archief": {\n "h2222": {"naam":"Nieuw","tijd":"2026-11-20T10:00"},\n "h1111": {"naam":"Oud","tijd":"2026-11-01T10:00"}\n}\n}\n'));
+controle('bestand: precies deze opmaak (versie, één record per regel op naam, lege delen kort)', () => gelijk(
+  K.schrijfBestand(lees({ items: { a2222: { naam: 'Zolder', datum: '2026-12' }, a1111: { naam: 'Bellen', notitie: 'x', vast: '1' } } })),
+  '{\n"versie": "' + K.FORMAAT + '",\n"instellingen": {},\n"items": {\n "a1111": {"naam":"Bellen","notitie":"x","vast":"1"},\n "a2222": {"naam":"Zolder","datum":"2026-12"}\n}\n}\n'));
 controle('zoekTekens: : is morgen, [ is open vinkvakjes (17 dec), te combineren met de andere tekens en /', () => {
   const a = K.zoekTekens(':'), b = K.zoekTekens('/[ offerte'), c = K.zoekTekens('.:&');
   return gelijk([a.morgen, a.vandaag, b.alle, b.vakjes, b.rest, b.teken, c.vandaag, c.morgen, c.herhaal, c.teken].join(), 'true,false,true,true,offerte,/[,true,true,true,&.:');
@@ -738,11 +740,11 @@ controle('bestand: onbekende delen en velden blijven staan', () => {
   const o = uit(K, lees({ items: { a1111: { naam: 'Bellen', kleur: 'groen', maat: { l: 2 } } }, toekomst: [1, 2], mappen: { k1111: { naam: 'Huis' } } }));
   return gelijk(JSON.stringify([o.items.a1111, o.toekomst, o.mappen]), '[{"naam":"Bellen","kleur":"groen","maat":{"l":2}},[1,2],{"k1111":{"naam":"Huis"}}]');
 });
-controle('id: vijf tekens zonder 0 o 1 l i, uniek binnen het model (ook tegenover Archief en kapotte records)', () => {
-  const m = lees({ items: { aaaaa: { naam: 'X' }, bcdef: 'kapot' }, archief: { cdefg: { naam: 'Y', tijd: '2026-11-20T10:00' } } });
-  let i = 0; const reeks = [[0, 0, 0, 0, 0], [1, 2, 3, 4, 5], [2, 3, 4, 5, 6], [3, 4, 5, 6, 7]];
+controle('id: vijf tekens zonder 0 o 1 l i, uniek binnen het model (ook tegenover kapotte records)', () => {
+  const m = lees({ items: { aaaaa: { naam: 'X' }, bcdef: 'kapot' } });
+  let i = 0; const reeks = [[0, 0, 0, 0, 0], [1, 2, 3, 4, 5], [2, 3, 4, 5, 6]];
   const id = K.maakId(m, () => reeks[i++]);
-  return gelijk(id + '|' + /^[a-hj-km-np-z2-9]{5}$/.test(id), 'defgh|true');
+  return gelijk(id + '|' + /^[a-hj-km-np-z2-9]{5}$/.test(id), 'cdefg|true');
 });
 controle('notitie: meer regels blijven; per regel opgeschoond, geen lege regels aan begin/eind, hooguit één lege regel', () =>
   gelijk(JSON.stringify(K.schoonNotitie('\n\n  Halfvol  \r\nNiet  de grote\n\n\n\nVraag <b>Sanne</b>\n\n')), JSON.stringify('Halfvol\nNiet de grote\n\nVraag Sanne')));

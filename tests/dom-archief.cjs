@@ -81,9 +81,8 @@ module.exports = async () => {
     const w = await startOud(od); await rust(1500); const d = w.document;
     const rij = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
     for (const n of ['Bellen', 'Mailen']) { rij(n).querySelector('.rondje').click(); await slaap(1700); }
-    controle('twee keer afgevinkt: nog niets in Archief (pas bij archiveren, 1 dec)', w.__doen.model.archief.size === 0);
     w.eval("gedaanTerug(acties.find((a) => a.naam === 'Bellen').id, 'item')"); await stil(30);
-    controle('Terugzetten in Gedaan: Bellen weer open; Archief leeg', w.__doen.acties.find((a) => a.naam === 'Bellen').open && w.__doen.model.archief.size === 0);
+    controle('Terugzetten in Gedaan: Bellen weer open', w.__doen.acties.find((a) => a.naam === 'Bellen').open);
     const v = d.getElementById('doenTekst'); v.value = 'Mailen'; v.dispatchEvent(new w.Event('input')); d.defaultView.__doen.actieToevoegen(); await stil(30);
     controle('opnieuw intypen: een open Mailen', w.__doen.acties.some((a) => a.naam === 'Mailen' && a.open));
     w.close();
@@ -92,7 +91,7 @@ module.exports = async () => {
     const od2 = onedrive('actie;Schuur;klaar=' + t + '\narchief;Schuur;tijd=' + t + '\n');
     const w2 = await startOud(od2); await rust(1500); const d2 = w2.document;
     w2.eval("gedaanTerug(acties.find((a) => a.naam === 'Schuur').id, 'item')"); await stil(30);
-    controle('oude Archief-regel (van vóór 1 dec): terugzetten uit Gedaan haalt hem weg', w2.__doen.acties.find((a) => a.naam === 'Schuur').open && w2.__doen.model.archief.size === 0, w2.__doen.model.archief.size + '');
+    controle('een gedaan item uit oude gegevens met een Archief-regel: terugzetten zet het weer open', w2.__doen.acties.find((a) => a.naam === 'Schuur').open);
     w2.close();
   }
   /* 5zAJ. De tijdlijn: deze week per dag, daarvoor per week binnen de maand, eerder dit jaar per maand, vorige jaren per

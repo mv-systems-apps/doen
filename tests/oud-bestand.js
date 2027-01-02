@@ -1,5 +1,27 @@
 /* Alleen voor de tests: hoe de bestanden van de oude app gelezen werden en hoe daar records van gemaakt zijn. De gegevens van de tests staan in
    die vorm; metOud (test-hulp.cjs) plakt dit achter in de kern. */
+/* De losse regel in Archief van het oude formaat (een eigen soort, met een eigen deel in het bestand) en het veld waarmee een
+   gedaan item naar zijn regel wees. De app kent ze niet meer; de oude gegevens van de tests wel. */
+VELDTYPEN.tijdstip = {
+  lees: (v, k, fout) => { if (!isTekst(v) || !TIJDSTIP.test(v) || periodeSoort(v.slice(0, 10)) !== 'dag' || +v.slice(11, 13) > 23 || +v.slice(14) > 59) fout('ongeldige tijd'); return v; }, // ook een dag en tijd die bestaan
+  schrijf: (v) => v
+};
+SCHEMA.archief = { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD },
+  ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD },
+  datum: { type: 'tekst', geldig: OOK_LEEG((v) => !!periodeSoort(v)) },
+  herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
+  notitie: { type: 'tekst' },
+  lijst: { type: 'tekst', streng: true, geldig: ALS_ID },
+  link: { type: 'tekst', geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
+  wat: { type: 'tekst', streng: true, geldig: OOK_LEEG((v) => v === 'notitie') } };
+/* Het veld archief staat in het bestand vóór op: de volgorde van de velden is de volgorde bij het schrijven. */
+SCHEMA.item = Object.fromEntries(Object.entries(SCHEMA.item).flatMap((e) => (e[0] === 'op' ? [['archief', { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' }], e] : [e])));
+for (const soort of ['item', 'archief']) VELDEN[soort] = ['naam'].concat(Object.keys(SCHEMA[soort]));
+/* De delen van een oud bestand: die van de app en het archief. De tabellen van de app zelf blijven zoals ze zijn, want de app loopt ze
+   ook af voor modellen die geen archief hebben. */
+const OUD_DEEL = Object.assign({}, DEEL, { archief: 'archief' });
+const verzOud = (model, soort) => (soort === 'archief' ? model.archief || null : verzameling(model, soort));
+const leegOud = () => Object.assign(leegModel(), { archief: new Map() });
 /* De instellingen die in het oude bestand stonden (bewaartijden); de app zelf leest ze niet meer. */
 /* Archief: logboek (wat, wanneer). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
 const LOG_BEWAREN = /^(0|[1-9]\d{0,2}|[1-4]\d{3}|5000)$/;
@@ -114,7 +136,7 @@ function leesBestand(invoer) {
     try { tekst = new TextDecoder('utf-8', { fatal: true }).decode(invoer); }
     catch (e) { return { ok: false, reden: 'geen-utf8' }; }
   }
-  const model = leegModel();
+  const model = leegOud();
   /* Een BOM wordt genegeerd (RFC 8259) en nooit geschreven; hij verdwijnt bij de
      volgende wijziging, net als in de andere apps. */
   if (tekst.charCodeAt(0) === 0xFEFF) tekst = tekst.slice(1);
@@ -153,9 +175,9 @@ function leesDelen(data, model) {
       model.map = kloon(deel);
       continue;
     }
-    const soort = eigen(DEEL, k);
+    const soort = eigen(OUD_DEEL, k);
     if (!soort) { model.extra[k] = kloon(deel); continue; }
-    const verz = verzameling(model, soort);
+    const verz = verzOud(model, soort);
     if (REEKS.indexOf(k) !== -1) { leesReeks(model, k, soort, deel, verz); continue; }
     if (!isObject(deel)) throw new Error(k + ' is geen object');
     for (const id of Object.keys(deel)) {
@@ -265,7 +287,7 @@ function pasToe(model, h) {
      afvinken): is hij intussen ergens anders afgevinkt (klaar veranderd), dan niet nog eens. Een met de hand
      verschoven datum telt niet als gedaan. */
   if (h.bij && typeof h.voorKlaar === 'string') { const r = model.items.get(h.bij); if (r && r.herhaal && (r.klaar || '') !== h.voorKlaar) return { status: 'al', reden: 'al-gedaan' }; }
-  return pasToeIn(model, h, regel, verzameling(model, h.soort));
+  return pasToeIn(model, h, regel, verzOud(model, h.soort));
 }
 function pasToeIn(model, h, regel, verz) {
   if (!regel.bestaand) return regel.doe(model, h, verz);
@@ -655,7 +677,7 @@ function overzet(keuze) {
   }
   /* Wat de app zelf al niet kon lezen, en onbekende delen van een bestand. Het deel verwerkt is boekhouding van de oude sync: vervalt. */
   for (const [b, model] of delen) {
-    for (const x of model.kapot || []) niet(b, DEEL[x.deel], x.id, '', 'kapot');
+    for (const x of model.kapot || []) niet(b, OUD_DEEL[x.deel], x.id, '', 'kapot');
     for (const deel of Object.keys(model.extra || {})) if (deel !== 'verwerkt') niet(b, '', '', deel, 'onbekend');
   }
   return { records: records.sort((x, y) => (x.id < y.id ? -1 : 1)), verslag };
@@ -695,7 +717,7 @@ function vergelijk(oud, nieuw, verslag) {
   }
   for (const [b, model] of [['', nieuw.centraal]].concat(Array.from(nieuw.mappen))) {
     for (const deel of ['mappen', 'lijsten', 'items']) {
-      for (const id of model[deel].keys()) if (!gezien.has(id)) verschil.push({ b, soort: DEEL[deel], id, veld: 'extra' });
+      for (const id of model[deel].keys()) if (!gezien.has(id)) verschil.push({ b, soort: OUD_DEEL[deel], id, veld: 'extra' });
     }
   }
   return { verschil, aantal: gezien.size };

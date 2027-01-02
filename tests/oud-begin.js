@@ -25,7 +25,7 @@ async function syncBegin() {
   const hoofd = lees(kopie), mappen = new Map();
   if (!hoofd) return null;
   const centraal = doe(hoofd, '');
-  for (const [b, c] of centraal.mappen) mappen.set(b, doe(lees(alle.get('kopie_' + b)) || Object.assign(leegModel(), { map: { id: b, naam: c.naam } }), b));
+  for (const [b, c] of centraal.mappen) mappen.set(b, doe(lees(alle.get('kopie_' + b)) || Object.assign(leegOud(), { map: { id: b, naam: c.naam } }), b));
   /* Niets is geen begin (dan wacht de app op een ander apparaat): één item, dat start() meteen weer weggooit. */
   if (![centraal, ...mappen.values()].some((m) => m.items.size + m.lijsten.size + m.archief.size) && !centraal.mappen.size) centraal.items.set('zaad0', { id: 'zaad0', naam: 'Begin' });
   return { centraal, mappen };

@@ -4719,3 +4719,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - vertaal-tests: de test over regels (BZ9) is weg; de test over elke soort handeling verwacht nu de weigering; de willekeurige vergelijking met de oude kern loopt zonder regels. 23 mutaties op de weggehaalde code zijn weg. De hulpfunctie archiveer van de schermtests was ongebruikt en is weg.
 - Nog niet gedaan: de soort archief en het veld archief in het formaat van de oude kern.
 - Ook de browsertests (opmaak, prestaties) zetten gedane items nu zo klaar; de eerste volledige reeks viel daarop om en liet het zien.
+
+## 18ph — opruimen: de app kent de losse archiefregel niet meer (2 jan, versie 1354C16-009)
+- Uit de rekenregels is weg: de soort archief in het formaat (met het veldtype tijdstip dat alleen hij gebruikte), het deel archief van een bestand, het veld archief op een item, het archief in een leeg model en het sorteren op tijd bij het schrijven. Vertalen slaat het veld archief niet meer over: het bestaat niet meer.
+- De oude gegevens van de tests hebben die stukken nog nodig. Ze staan nu bovenaan tests/oud-bestand.js, dat ze bij het laden aan het formaat toevoegt; het veld archief komt weer op zijn oude plek vóór op, zodat de volgorde bij het schrijven gelijk blijft.
+- Tests: een kerntest kijkt dat de app zelf de soort, het deel en het veld niet meer heeft. In vertaal-tests slaat de test over elk veld het veld archief over (dat bestaat alleen in de oude testgegevens). Twee mutaties op het verhuisde veldtype zijn weg.
+- Vijf schermtests keken of het archief van een model leeg bleef; dat deel van de controle is weg (één controle bestond alleen daaruit en is vervallen). Drie kerntests over het schrijven van een bestand en over unieke kenmerken lopen zonder archiefregel.

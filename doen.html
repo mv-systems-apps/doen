@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Xw64TIaDVhBdhDtteAfNRLtDtPQ1UZLueoX+cvdMJj4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7199OqTtaoGNstcwJCjpgd8gd/td3835230juzxXips='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1100,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-009</div>
   </section>
 </main>
 
@@ -1503,8 +1503,6 @@ const SCHEMA = {
     /* volg: "1" = een gedaan item dat je nog volgt (filter in Gedaan); blijft staan tot je het uitzet. */
     volg: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     van: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
-    /* archief: de id van de regel in Archief bij dit afvinken (gewone actie, of de gedane kopie); terugtikken haalt die weg. */
-    archief: { type: 'tekst', streng: true, zet: true, geldig: ALS_ID, samen: 'stil' },
     op: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     opu: { type: 'tekst', streng: true, geldig: ALS_TIJD },
     /* ontv: wanneer het item in dit bestand kwam door verplaatsen (wereldtijd van de handeling). Staat
@@ -1515,21 +1513,6 @@ const SCHEMA = {
        GEW_DAGEN: weg bij het opruimen. Een optioneel veld, geen nieuw formaat. */
     gew: { type: 'tekst', streng: true, geldig: OOK_LEEG((v) => GEW_PATROON.test(v)) }
   },
-  /* Archief: logboek van wat gedaan is (wat, wanneer). Een actie komt hier pas bij archiveren (de knop bij
-     Gedaan, of na de bewaartijd), met zijn datum, herhaling (van de herhalende), notitie en lijst (een oudere regel heeft
-     die gegevens niet en telt alleen bij Alles). Het oude kenmerk volledig vervalt bij het lezen (VELDEN_WEG). */
-  archief: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: ALS_TIJD },
-    /* ontv: wanneer de regel door verplaatsen in dit archief kwam, zoals bij een item. */
-    ontv: { type: 'tekst', streng: true, geldig: ALS_TIJD },
-    datum: { type: 'tekst', geldig: OOK_LEEG((v) => !!periodeSoort(v)) },
-    herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) },
-    notitie: { type: 'tekst' },
-    lijst: { type: 'tekst', streng: true, geldig: ALS_ID },
-    /* de link gaat mee naar Archief (en met Opnieuw terug); een optioneel veld, geen nieuw formaat. */
-    link: { type: 'tekst', geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
-    /* een gearchiveerde notitie (Opnieuw maakt weer een notitie). Niet "soort": dat is in een handeling al de
-       soort van het record (archief). */
-    wat: { type: 'tekst', streng: true, geldig: OOK_LEEG((v) => v === 'notitie') } },
   /* Een map (centraal, in doen.json). fav: volgnummer bij een favoriet (zonder = Overige). */
   map: {
     notitie: { type: 'tekst', zet: true },
@@ -1560,15 +1543,13 @@ const SCHEMA = {
 const VELDEN = {};
 for (const soort of Object.keys(SCHEMA)) VELDEN[soort] = ['naam'].concat(Object.keys(SCHEMA[soort]));
 /* De delen van een bestand en hun soort. Een bestand heeft alleen de delen die het nodig heeft (doen.json: mappen,
-   items zonder map; een mapbestand: map, lijsten, items, archief); de regels zijn overal gelijk. */
-const DEEL = { mappen: 'map', lijsten: 'lijst', items: 'item', archief: 'archief' };
-const SOORT_DEEL = { map: 'mappen', lijst: 'lijsten', item: 'items', archief: 'archief' };
+   items zonder map; een mapbestand: map, lijsten, items); de regels zijn overal gelijk. */
+const DEEL = { mappen: 'map', lijsten: 'lijst', items: 'item' };
+const SOORT_DEEL = { map: 'mappen', lijst: 'lijsten', item: 'items' };
 /* lijsten staat als reeks in het bestand ([{ id, naam }], de volgorde telt); de andere delen als { id: record }. */
 const REEKS = ['lijsten'];
 /* Delen die bij leeg wegblijven (items staat er altijd). */
-const WEG_ALS_LEEG = ['mappen', 'lijsten', 'archief'];
-/* Logboek met naam en tijd, nieuwste eerst: Archief. */
-const LOG_SOORTEN = ['archief'];
+const WEG_ALS_LEEG = ['mappen', 'lijsten'];
 const TIJDSTIP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const GEW_PATROON = /^[a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}( [a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2})*$/;
 /* gew lezen en bijwerken (zie SCHEMA.item.gew). Alleen later dan wat er staat. */
@@ -1818,7 +1799,7 @@ function datumTekst(d) { return d.getFullYear() + '-' + tweeCijfers(d.getMonth()
 function tijdstipTekst(d) { return datumTekst(d) + 'T' + tweeCijfers(d.getHours()) + ':' + tweeCijfers(d.getMinutes()); }
 
 function leegModel() {
-  return { instellingen: Object.create(null), map: null, mappen: new Map(), lijsten: new Map(), items: new Map(), archief: new Map(),
+  return { instellingen: Object.create(null), map: null, mappen: new Map(), lijsten: new Map(), items: new Map(),
     extra: Object.create(null), opgelost: [], kapot: [] };
 }
 function verzameling(model, soort) {
@@ -1857,10 +1838,6 @@ const VELDTYPEN = {
     schrijf: (v) => v || undefined
   },
   vervallen: { lees: () => '', schrijf: () => undefined },
-  tijdstip: {
-    lees: (v, k, fout) => { if (!isTekst(v) || !TIJDSTIP.test(v) || periodeSoort(v.slice(0, 10)) !== 'dag' || +v.slice(11, 13) > 23 || +v.slice(14) > 59) fout('ongeldige tijd'); return v; }, // ook een dag en tijd die bestaan
-    schrijf: (v) => v
-  },
 
 };
 
@@ -1884,10 +1861,6 @@ function recordSleutel(soort, r) {
   return uit.join('\u0001');
 }
 
-/* Archief: nieuwste eerst. */
-function opTijd(verz) {
-  return Array.from(verz.values()).sort((a, b) => (a.tijd < b.tijd ? 1 : a.tijd > b.tijd ? -1 : a.id < b.id ? -1 : 1));
-}
 function opNaam(verz) {
   return Array.from(verz.values()).sort((a, b) => SORTEER.compare(a.naam, b.naam) || (a.id < b.id ? -1 : 1));
 }
@@ -1901,7 +1874,6 @@ function schrijfBestand(model) {
   if (!(model.map && !inst.length)) delen.push('"instellingen": ' + (inst.length ? '{\n' + inst.map((n) => ' ' + JSON.stringify(n) + ': ' + JSON.stringify(model.instellingen[n])).join(',\n') + '\n}' : '{}'));
   for (const deel of Object.keys(DEEL)) {
     const soort = DEEL[deel];
-    const log = LOG_SOORTEN.indexOf(soort) !== -1;
     const verz = verzameling(model, soort), reeks = REEKS.indexOf(deel) !== -1;
     /* Een los record met een id die nu wel te lezen is, vervalt; in een reeks blijft een kapot element altijd (ook een dubbele id). */
     const kapot = model.kapot ? model.kapot.filter((x) => x.deel === deel && (reeks || !verz.has(x.id))) : [];
@@ -1913,8 +1885,7 @@ function schrijfBestand(model) {
       delen.push(JSON.stringify(deel) + ': ' + (regels.length ? '[\n' + regels.join(',\n') + '\n]' : '[]'));
       continue;
     }
-    const volgorde = log ? opTijd(verz) : opNaam(verz);
-    const regels = volgorde.map((r) => ' ' + JSON.stringify(r.id) + ': ' + JSON.stringify(recordNaarJson(soort, r)));
+    const regels = opNaam(verz).map((r) => ' ' + JSON.stringify(r.id) + ': ' + JSON.stringify(recordNaarJson(soort, r)));
     /* Niet te lezen records gaan ongewijzigd mee terug. */
     for (const x of kapot) regels.push(' ' + JSON.stringify(x.id) + ': ' + JSON.stringify(x.raw));
     delen.push(JSON.stringify(deel) + ': ' + (regels.length ? '{\n' + regels.join(',\n') + '\n}' : '{}'));
@@ -5813,7 +5784,7 @@ const VERT_SK = Synckern, VERT_VINKEN = 999, VERT_LINK = 'link.oud1';
 /* De velden van de schermen die in de sync anders heten; de andere heten hetzelfde. */
 const VERT_NAAM = { soort: 'aard', op: 'gemaakt' };
 /* Handelingen en velden waarvoor de nieuwe sync niets hoeft te doen (BY8). */
-const VERT_NIETS = ['volgorde', 'instelling', 'bestandWeg'], VERT_VERVALLEN = ['archief', 'ontv', 'gew', 'opu'];
+const VERT_NIETS = ['volgorde', 'instelling', 'bestandWeg'], VERT_VERVALLEN = ['ontv', 'gew', 'opu'];
 /* Twee keer hetzelfde veld wordt één keer, en een zet na een nieuw gaat in die nieuw op (BY2). */
 function vertSamen(hs) {
   const uit = [], eerder = new Map();

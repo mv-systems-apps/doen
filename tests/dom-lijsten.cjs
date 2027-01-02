@@ -32,12 +32,12 @@ module.exports = async () => {
     const gisteren = wC.__doen.verschuif(wC.__doen.datumTekst(new Date()), -1, 'dag');
     controle('doen: gisteren is te laat (rood; A–Z gewoon op naam, 2 dec), met herhaalteken', laat('Vuilnis buiten zetten') && /wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
     await verstuurd(wC); // eerst weg wat er nog wachtte: hierna telt alleen het afvinken
-    const wacht = () => wC.eval('syncBron.sync().wacht'), w0 = wacht(), h0 = wC.__doen.model.archief.size;
+    const wacht = () => wC.eval('syncBron.sync().wacht'), w0 = wacht();
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await stil(50);
     const volgende = wC.eval("volgendeKeer('" + gisteren + "', 'week', datumTekst(new Date()))");
     controle('doen: herhalend afvinken: eerst 1,5 s grijs op zijn plek, geen melding, nog niets verstuurd', rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && !dC.querySelector('#meldingen .melding') && wacht() === w0, groepen());
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await stil(30);
-    controle('doen: terugtikken binnen 1,5 s: niets gebeurd (geen Archief-regel, niets in de wachtrij)', !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && wacht() === w0 && wC.__doen.model.archief.size === h0);
+    controle('doen: terugtikken binnen 1,5 s: niets gebeurd (niets in de wachtrij)', !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && laat('Vuilnis buiten zetten') && wacht() === w0);
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(1700);
     controle('doen: na 1,5 s schuift hij door naar de volgende keer; geen melding (30 nov avond: terughalen kan in Gedaan)', !!rijC('Vuilnis buiten zetten') && !rijC('Vuilnis buiten zetten').classList.contains('vertrekt') && !laat('Vuilnis buiten zetten') && !/gedaan\./.test(dC.getElementById('meldingen').textContent), groepen());
     await rust(2500);

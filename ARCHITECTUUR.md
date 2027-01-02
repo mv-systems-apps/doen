@@ -45,7 +45,7 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 | Logboek | Het logboek van wat de app stil rechtzette. |
 | Bouwstenen | Gedeelde schermdelen: klapkoppen, de bevestigvraag, de keuzelijst, de datumregel, Toon meer, focus onthouden, Ongedaan maken. |
 | Regels | Een actie- of notitieregel opbouwen: periodekleuren, de naam met link en tekens, punaise, vlag, uitgesteld, prioriteit, het geheugen van regels. |
-| Tabblad Gedaan | Gedaan en archief: de tijdlijn of per lijst, de filters, het Gedaan-venster, terugzetten, opnieuw en weggooien. |
+| Tabblad Gedaan | Het Archief: de tijdlijn of per lijst, de filters, het venster van een gedaan item, terugzetten en weggooien. |
 | Selecteren | Meer regels tegelijk kiezen en behandelen, in Gedaan en in Lijsten. |
 | Leesvenster en bewaren als tekst | Het leesvenster van een item, map of lijst, een notitie kopiëren (met de zwevende melding), en notities bewaren als tekstbestand of zip. |
 | Vegen en menu's op een regel | Vegen, lang indrukken, dubbeltikken, gebaren op koppen en filters, en het menu van een regel. |
@@ -90,8 +90,8 @@ geschiedenis per versie: `bouwlog.md`. De afspraken voor alle apps: `conventies.
 - Records van vier soorten (context, map, lijst, item) met vaste velden: `SYNC_SOORTEN` en de veldtabellen in de Synckern zijn de
   enige bron. Elke wijziging is een handeling die op het apparaat meteen geldt en in een logboek per apparaat naar OneDrive gaat;
   af en toe komt er een basis (de hele stand, in stukken) zodat de logboeken kort blijven.
-- Wat de schermen "Archief" noemen zijn gewoon gedane items. Losse archiefregels bestaan niet meer; de code die ze nog
-  kent (in de schermen, de kern en Vertalen) is onbereikbaar en wordt in een eigen stap weggehaald.
+- Wat de schermen "Archief" noemen zijn gewoon gedane items. Losse archiefregels bestaan niet meer, ook niet in de code van de
+  app. Alleen de oude gegevens van de tests kennen ze nog (tests/oud-bestand.js zet ze om naar gedane items).
 
 ## Vaste regels
 
