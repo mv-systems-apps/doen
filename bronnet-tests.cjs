@@ -105,7 +105,7 @@ controle('waar het begin of het meedoen ook afbreekt, en dan opnieuw geopend zon
 });
 controle('wat wacht wordt goed geteld: per item, een afgevinkte herhalende is één, en ook wat al in een bestand zit dat niet weg kan', async () => {
   const W = wereld(), [t] = await twee(W), uit = [], m = () => t.bron.modellen().mappen.get('map01'); t.online = false; t.bron.handelen([zet('map01', 'itm01', 'naam', 'melk', 'a'), zet('map01', 'itm01', 'prio', '', 'hoog')]); uit.push(t.bron.sync().wacht);
-  const rec = m().items.get('wek01'); t.bron.handelen(K0.bouwAfvinken(K0.actieVan(rec, m()), rec, '2026-12-28T10:00', '2026-12-28', '', 'kid01', false).map((h) => Object.assign({ b: 'map01' }, h))); uit.push(t.bron.sync().wacht); const sinds = t.bron.sync().sinds; uit.push(sinds > 0 && sinds <= W.d.nu);
+  const rec = m().items.get('wek01'); t.bron.handelen(K0.bouwAfvinken(K0.actieVan(rec, m()), rec, '2026-12-28T10:00', '2026-12-28', 'kid01', false).map((h) => Object.assign({ b: 'map01' }, h))); uit.push(t.bron.sync().wacht); const sinds = t.bron.sync().sinds; uit.push(sinds > 0 && sinds <= W.d.nu);
   let dicht = true; W.d.regels = [(p) => (dicht && p.startsWith('PUT') ? 'gooi' : null)]; t.online = true; t.bron.verbonden(); await vooruit(W, 2 * MIN); uit.push(t.bron.sync().wacht); dicht = false; await vooruit(W, 10 * MIN); uit.push(t.bron.sync().wacht, t.bron.sync().sinds); return gelijk(uit.join(), '1,2,true,2,0,0');
 });
 controle('geen gewone gegevens en nog niemand begonnen: niet compleet; begint een ander, dan doet dit apparaat vanzelf mee', async () => {

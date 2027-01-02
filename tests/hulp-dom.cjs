@@ -454,7 +454,7 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'lijst' && e('!!gekozen')) e(`handelen([{ actie: 'nieuw', soort: 'lijst', b: gekozen, id: nieuweId(), velden: { naam: 'lijst ${n}' } }])`);
   else if (wat === 'kies') e(`kiesMap(__kies(['', ...centraalModel.mappen.keys()], 0))`);
   else if (wat === 'map') e(`centraalModel.mappen.size < 4 && handelen([{ actie: 'nieuw', soort: 'map', b: '', id: nieuweId(), velden: { naam: 'map ${n}' } }])`);
-  else if (wat === 'open') ok = e(`(() => { const q = __kies(__alle().filter((y) => isGedaan(y.x)), 2); if (!q) return false; actieHeropenen(Object.assign({}, q.x, { b: q.b }), true); return true; })()`);
+  else if (wat === 'open') ok = e(`(() => { const q = __kies(__alle().filter((y) => isGedaan(y.x)), 2); if (!q) return false; actieHeropenen(Object.assign({}, q.x, { b: q.b })); return true; })()`);
   else if (wat === 'archief' || wat === 'archiefweg') {
     /* Een gedaan item: in het leesvenster Terugzetten (soms nog eens: toch niet), of weggooien. */
     id = e(`(() => { window.__g = __kies(__alle().filter((y) => isGedaan(y.x)), 2); return __g ? __g.x.id : ''; })()`); if (!id) return { wat, ok: false, heeft, n };

@@ -702,7 +702,7 @@ module.exports = async () => {
     lk().click(); await stil(80);
     controle('en weer uit', !rec('ix004').volg && lk().getAttribute('aria-pressed') === 'false');
     w.eval('sluitKeuze()'); await stil(30);
-    w.eval("actieHeropenen(zoekItem('ix001'), true)"); await stil(120);
+    w.eval("actieHeropenen(zoekItem('ix001'))"); await stil(120);
     controle('een gevolgd item terugzetten: weer open en niet meer gevolgd', !rec('ix001').klaar && !rec('ix001').volg, JSON.stringify(rec('ix001')));
     w.close();
   }

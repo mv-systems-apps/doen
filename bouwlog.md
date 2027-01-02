@@ -4702,3 +4702,9 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Het Archief toont alleen gedane items; losse archiefregels bestaan sinds de nieuwe sync niet meer. Uit de schermen is weg wat alleen voor zo'n regel gold: Opnieuw (in het venster, het menu, bij vegen en bij selecteren), het bewerken en verplaatsen van een regel, het weggooien ervan, en de regel die met een verplaatst item meeging. Ruim 130 regels code, met 26 controles die alleen die code raakten.
 - Gedrag is gelijk gebleven: de reeksen van het Archief en de lijsten waren groen vóór er één test was aangepast.
 - Nog niet gedaan: dezelfde resten in de oude kern (archiveren na een bewaartijd, met zijn eigen tests) en in Vertalen.
+
+## 18pe — opruimen: afvinken en terugzetten maken geen archiefregel meer (2 jan, versie 1354C16-006)
+- Uit de rekenregels: bij afvinken kon een id voor een losse archiefregel mee; de app gaf daar altijd niets. Dat argument is weg, met de vier takken erachter. Bij terugzetten is het opzoeken en weghalen van zo'n regel weg (uitArchief), en het argument waarmee de schermen het archief meegaven.
+- Gemeten over de hele schermreeks: geen van deze takken werd ooit geraakt.
+- Tests: drie kerntests die alleen over het weghalen van zo'n regel gingen zijn weg; zes tests over de samenloop bij een herhalende blijven en kijken nu naar de kopie en het doorschuiven. Negen mutaties op de weggehaalde code zijn weg.
+- Nog niet gedaan: de soort archief in het bestandsformaat van de oude kern, de regel Archief in de CSV, archiefBewaren, en de resten in Vertalen.

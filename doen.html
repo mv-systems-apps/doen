@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-BQE60kIMsi8KW6dec99doCZB9iXJBj9pPgKGBI1vs9c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-An83p1wD6rKhQRA01/+viw0FduoLS59L0wLksIIeozU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1100,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-006</div>
   </section>
 </main>
 
@@ -2339,21 +2339,15 @@ function notitieVan(r, model) {
     lijst: r.lijst && model.lijsten.has(r.lijst) ? r.lijst : '', vast: r.vast === '1', prio: prioVan(r), klaar: klaarVan(r), open: !klaarVan(r), datum: '', herhaal: '', inbox: r.inbox === '1', uitgesteld: uitgesteldWaarde(r.uitgesteld), rec: r }; // nieuw: ook een notitie kan in Nieuw staan
 }
 
-/* Een actie afvinken (a: uit actieLijst; record: het record in het model). archiefRegelId: id voor Archief, of '' (uit).
-   De app geeft nu altijd '' (een regel in Archief komt pas bij archiveren); de tak blijft bewust: de kerntests gaan er
-   de samenloop van een regel in Archief bij een herhalende mee na (bij, voorKlaar), en die afhandeling zit in de kern. */
+/* Een actie afvinken (a: uit actieLijst; record: het record in het model). */
 /* Een herhalende actie: in Gedaan komt een losse gedane kopie (kopieId) met de keer die nu af is (datum),
    de lijst en de notitie, en van = de herhalende. */
-function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId, volg) {
+function bouwAfvinken(a, record, t, vandaag, kopieId, volg) {
   const klaarZet = { actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: t };
-  /* Bij een herhalende: Archief en de kopie onthouden bij welke keer ze horen (bij, voorKlaar = het afvinkmoment ervoor)
-     en komen vóór het zetten van klaar (anders slaat de kern ze zelf over) en vóór het doorschuiven. */
+  /* Bij een herhalende: de kopie onthoudt bij welke keer hij hoort (bij, voorKlaar = het afvinkmoment ervoor)
+     en komt vóór het zetten van klaar (anders slaat de kern hem zelf over) en vóór het doorschuiven. */
   const keer = a.herhaal ? { bij: a.id, voorKlaar: record.klaar || '' } : {};
   const hs = a.herhaal ? [] : [klaarZet];
-  if (archiefRegelId) hs.push(Object.assign({ actie: 'archief', soort: 'archief', id: archiefRegelId, naam: a.naam, tijd: t }, keer));
-  /* De actie (of bij een herhalende de kopie) onthoudt de id van zijn regel in Archief: terugtikken haalt precies die weg,
-     ook na hernoemen. Zonder regel: een oude id eraf. */
-  if (!a.herhaal && (archiefRegelId || record.archief) && (record.archief || '') !== (archiefRegelId || '')) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief || '', nieuw: archiefRegelId || '' });
   /* Per maand/kwartaal/jaar op een dag: de gewenste dag van de maand (maanddag, anders de dag van de datum). */
   const opDag = a.herhaal && periodeSoort(a.datum) === 'dag' && a.herhaal !== 'week';
   const wens = opDag ? (a.maanddag || +a.datum.slice(8, 10)) : 0;
@@ -2361,7 +2355,6 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId, volg) {
     const v = { naam: a.naam, datum: a.datum, klaar: t, van: a.id };
     /* De kopie onthoudt de gewenste dag, zodat terugtikken de maanddag van de herhalende kan herstellen. */
     if (wens) v.maanddag = String(wens);
-    if (archiefRegelId) v.archief = archiefRegelId;
     if (record.lijst) v.lijst = record.lijst;
     if (record.notitie) v.notitie = record.notitie;
     if (record.link) v.link = record.link;
@@ -2392,18 +2385,9 @@ function bouwAfvinken(a, record, t, vandaag, archiefRegelId, kopieId, volg) {
 /* Een gedane actie terugzetten (tik in Gedaan). Een kopie van een herhalende: is de herhalende sindsdien
    niet opnieuw gedaan (zijn klaar is nog die van de kopie), dan gaat hij terug naar die keer en verdwijnt de kopie;
    anders (of als hij weg is) wordt de kopie een gewone open actie. Een gewone: weer open. */
-/* archief (terugzetten uit Gedaan): de regel in Archief van dat afvinken (zelfde naam en moment) gaat
-   ook weg, want hij was dus niet gedaan. Niet meegegeven (opnieuw intypen): Archief blijft. */
-function uitArchief(record, archief) {
-  if (!archief || !record.klaar) return [];
-  /* Met de id van zijn regel: precies die (staat hij er niet meer, dan niets); zonder: op naam en tijd. */
-  if (record.archief) return archief.has(record.archief) ? [{ actie: 'weg', soort: 'archief', id: record.archief }] : [];
-  for (const [id, g] of archief) if (g.tijd === record.klaar && g.naam === record.naam) return [{ actie: 'weg', soort: 'archief', id }];
-  return [];
-}
-function bouwTerugGedaan(a, record, herhalend, archief) {
+function bouwTerugGedaan(a, record, herhalend) {
   if (a.van && herhalend && herhalend.klaar === record.klaar) {
-    const hs = uitArchief(record, archief);
+    const hs = [];
     if (herhalend.datum !== record.datum) hs.push({ actie: 'zet', soort: 'item', id: herhalend.id, veld: 'datum', oud: herhalend.datum || '', nieuw: record.datum || '' });
     /* De maanddag terug zoals vóór het afronden: leeg als de datum op de gewenste dag valt, anders die dag (bv. "30 nov" bij 31).
        Een kopie zonder maanddag (van een oudere versie, of per week/periode): de maanddag blijft ongemoeid. */
@@ -2415,9 +2399,8 @@ function bouwTerugGedaan(a, record, herhalend, archief) {
     hs.push({ actie: 'weg', soort: 'item', id: a.id });
     return hs;
   }
-  const hs = uitArchief(record, archief).concat([{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }]);
+  const hs = [{ actie: 'zet', soort: 'item', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }];
   if (record.van) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'van', oud: record.van, nieuw: '' });
-  if (record.archief) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld: 'archief', oud: record.archief, nieuw: '' });
   /* Weer open: niet meer volgen, en niet uitgesteld (elders uitgesteld terwijl het hier is afgevinkt). */
   for (const veld of ['volg', 'uitgesteld']) if (record[veld]) hs.push({ actie: 'zet', soort: 'item', id: a.id, veld, oud: record[veld], nieuw: '' });
   return hs;
@@ -11759,7 +11742,7 @@ function gedaanLezen(id, bron, b) {
 function gedaanTerug(id, bron, b) {
   const x = gedaanRegel(id, bron, b);
   if (!x) return;
-  const los = losNaTerug(x.a, () => actieHeropenen(x.a, true));
+  const los = losNaTerug(x.a, () => actieHeropenen(x.a));
   /* Geen melding: je springt naar het item op Lijsten; bij een gedane kopie van een herhalende naar de losse actie die het nu is. */
   naarItem(x.a.b || '', los || x.a.van || x.a.id);
 }
@@ -11775,7 +11758,7 @@ function losNaTerug(a, doe) {
 function gedaanTerugStil(a) {
   const rec = itemVan(a), m = modelVan(a.b || '');
   if (!rec || !m || !rec.klaar) return null;
-  const hs = bouwTerugGedaan(a, rec, a.van ? m.items.get(a.van) || null : null, m.archief);
+  const hs = bouwTerugGedaan(a, rec, a.van ? m.items.get(a.van) || null : null);
   const terug = hs.map((h) => (h.actie === 'zet' ? Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud })
     : { actie: 'terug', soort: 'item', id: h.id, record: recordNaarJson('item', m.items.get(h.id)) })).reverse();
   const los = losNaTerug(a, () => handelen(metDoel(hs, a.b)));
@@ -12031,7 +12014,7 @@ const keerTekst = (n) => (n === 1 ? '1 item' : n + ' items');
 function lijstenKiesAfronden() {
   const xs = lijstenKiesItems(); if (!xs.length) return;
   const t = tijdstipTekst(new Date()), v = datumTekst(new Date()), hs = [];
-  for (const a of xs) hs.push(...metDoel(bouwAfvinken(a, itemVan(a), t, v, '', a.herhaal ? nieuweId() : '', false), a.b));
+  for (const a of xs) hs.push(...metDoel(bouwAfvinken(a, itemVan(a), t, v, a.herhaal ? nieuweId() : '', false), a.b));
   lijstenKiesStop(); handelen(hs);
   /* Precies terug naar hoe het was: elke stap omgekeerd, en de gedane keer van een herhalende weg. Staat een item niet meer op dit afronden, dan blijft het zoals het is. */
   ongedaanMelding([{ vet: keerTekst(xs.length) }, ' afgerond.'], () => {
@@ -12461,8 +12444,8 @@ function veegActies(r) {
      Gedaan. Welke lijst? zonder map: het leesvenster. */
   const lijst = a.b && modelVan(a.b), gedaan = !a.open && !weg, g = vegen[gedaan ? 'gedaan' : 'open'];
   const doe = {
-    vink: () => { if (a.open && !weg) actieAfvinken(a); else actieHeropenen(a, true); if (inMap) tekenMapScherm(); },
-    terug: () => { actieHeropenen(a, true); if (inMap) tekenMapScherm(); },
+    vink: () => { if (a.open && !weg) actieAfvinken(a); else actieHeropenen(a); if (inMap) tekenMapScherm(); },
+    terug: () => { actieHeropenen(a); if (inMap) tekenMapScherm(); },
     weg: () => { itemWegMetOngedaan(a); if (inMap) tekenMapScherm(); },
     lezen: () => actieLezen(a),
     lijst: lijst ? () => lijstWisselen(a) : () => actieLezen(a),
@@ -13557,9 +13540,9 @@ function bewerkHier(e, b) {
   if (!rij) return;
   const a = itemIn(b, rij.dataset.id);
   if (!a) return;
-  if (e.target.closest('.blaadje')) { if (!a.open || lijstenStand.vertrekt.has(a.id)) { actieHeropenen(a, true); tekenMapScherm(); } else actieLezen(a); return; }
+  if (e.target.closest('.blaadje')) { if (!a.open || lijstenStand.vertrekt.has(a.id)) { actieHeropenen(a); tekenMapScherm(); } else actieLezen(a); return; }
   if (e.target.closest('button.rondje')) {
-    if (a.open && !lijstenStand.vertrekt.has(a.id)) actieAfvinken(a); else actieHeropenen(a, true);
+    if (a.open && !lijstenStand.vertrekt.has(a.id)) actieAfvinken(a); else actieHeropenen(a);
     tekenMapScherm();
     return;
   }
@@ -15286,8 +15269,8 @@ function zoekRegelTik(e, rij) {
   const z = itemIn(rij.dataset.b, rij.dataset.id), teken = () => { tekenLijsten(); tekenLog(); };
   if (!z) return;
   const heropen = !z.open || lijstenStand.vertrekt.has(z.id);
-  if (e.target.closest('.blaadje')) { if (heropen) { actieHeropenen(z, true); teken(); } else actieLezen(z); }
-  else if (e.target.closest('button.rondje')) { if (heropen) actieHeropenen(z, true); else actieAfvinken(z); teken(); }
+  if (e.target.closest('.blaadje')) { if (heropen) { actieHeropenen(z); teken(); } else actieLezen(z); }
+  else if (e.target.closest('button.rondje')) { if (heropen) actieHeropenen(z); else actieAfvinken(z); teken(); }
   else actieOpenen(z.id, rij.dataset.b);
 }
 /* == einde Zoekresultaat == */
@@ -15845,7 +15828,7 @@ function actieAfvinken(a, volg) {
   /* Geen regel in Archief meer bij afvinken: die komt pas bij archiveren. */
   if (!itemVan(a)) return; // intussen elders weggegooid of verplaatst
   const kid = a.herhaal ? nieuweId() : '';
-  const hs = metDoel(bouwAfvinken(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), '', kid, !!volg), a.b);
+  const hs = metDoel(bouwAfvinken(a, itemVan(a), tijdstipTekst(new Date()), datumTekst(new Date()), kid, !!volg), a.b);
   const verstuur = () => {
     if (!lijstenStand.vertrekt.has(a.id)) return;
     clearTimeout(lijstenStand.vertrekt.get(a.id).timer); lijstenStand.vertrekt.delete(a.id);
@@ -15857,14 +15840,14 @@ function actieAfvinken(a, volg) {
   lijstenStand.vertrekt.set(a.id, { timer: setTimeout(verstuur, VERTRAGING), verstuur });
   tekenLijsten();
 }
-/* Terugtikken binnen 1,5 s: niets versturen. Later (onder Gedaan) heropenen: weer open, Archief blijft. */
-function actieHeropenen(a, uitGedaan) {
+/* Terugtikken binnen 1,5 s: niets versturen. Later (onder Gedaan) heropenen: weer open. */
+function actieHeropenen(a) {
   const v = lijstenStand.vertrekt.get(a.id);
   if (v) { clearTimeout(v.timer); lijstenStand.vertrekt.delete(a.id); tekenLijsten(); return; }
   const rec = itemVan(a);
   if (!rec) return;
   const m = modelVan(a.b || '');
-  handelen(metDoel(bouwTerugGedaan(a, rec, a.van && m ? m.items.get(a.van) || null : null, uitGedaan && m ? m.archief : null), a.b));
+  handelen(metDoel(bouwTerugGedaan(a, rec, a.van && m ? m.items.get(a.van) || null : null), a.b));
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) for (const v of Array.from(lijstenStand.vertrekt.values())) v.verstuur(); });
 $('doenLijst').addEventListener('click', (e) => {
@@ -15878,8 +15861,8 @@ $('doenLijst').addEventListener('click', (e) => {
   }
   const a = zoekItem(rij.dataset.id);
   if (!a) return;
-  if (e.target.closest('.blaadje')) { if (!a.open || lijstenStand.vertrekt.has(a.id)) actieHeropenen(a, true); else actieLezen(a); }
-  else if (e.target.closest('.rondje')) { if (a.open && !lijstenStand.vertrekt.has(a.id)) actieAfvinken(a); else actieHeropenen(a, true); }
+  if (e.target.closest('.blaadje')) { if (!a.open || lijstenStand.vertrekt.has(a.id)) actieHeropenen(a); else actieLezen(a); }
+  else if (e.target.closest('.rondje')) { if (a.open && !lijstenStand.vertrekt.has(a.id)) actieAfvinken(a); else actieHeropenen(a); }
   /* Een tik: meteen bewerken (31; lezen met vegen of lang indrukken). */
   else if (e.target.closest('.tekst')) actieOpenen(a.id);
 });
@@ -17288,13 +17271,13 @@ function bewerkVolg() {
   if (!r) return;
   if (r.herhaal) { bewerkAf(true); return; }
   if (isGedaan(r)) { bewerkDoe([{ actie: 'zet', soort: 'item', id: o.id, veld: 'volg', oud: r.volg || '', nieuw: r.volg ? '' : '1' }]); return; }
-  bewerkDoe(bouwAfvinken(o, r, tijdstipTekst(new Date()), datumTekst(new Date()), '', '', true));
+  bewerkDoe(bouwAfvinken(o, r, tijdstipTekst(new Date()), datumTekst(new Date()), '', true));
 }
 /* Het rondje: afronden en terug naar de lijst; is het al gedaan, dan weer open en blijven. */
 function bewerkRondje() {
   bewaarNu();
   const o = bewerkStand.oud, r = itemVan(o);
-  if (r && isGedaan(r)) bewerkDoe(bouwTerugGedaan(o, r, null, null)); else bewerkAf(false);
+  if (r && isGedaan(r)) bewerkDoe(bouwTerugGedaan(o, r, null)); else bewerkAf(false);
 }
 function bewerkInbox(wil) {
   bewaarNu();

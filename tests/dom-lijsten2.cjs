@@ -40,7 +40,7 @@ module.exports = async () => {
     const id2 = JSON.parse(rec('Dakgoot')).id;
     w.__doen.actieAfvinken(w.__doen.zoekItem(id2)); await slaap(1700);
     controle('afgevinkt: onder Gedaan, niet in Nieuw', !/Dakgoot/.test(blok('nieuw')) && !w.__doen.zoekItem(id2).open);
-    w.eval("actieHeropenen(zoekItem('" + id2 + "'), true)"); await stil(60);
+    w.eval("actieHeropenen(zoekItem('" + id2 + "'))"); await stil(60);
     controle('teruggehaald zonder bekeken: weer in Nieuw', /^Dakgoot,/.test(blok('nieuw')), blok('nieuw'));
     /* + vanuit Nu (2 dec laat): meteen een actie, geen keuze; naar Alles, Nieuw open, hij licht op. */
     w.eval("lijstenStand.filter = 'nu'; blokZet('nieuw', true); tekenLijsten()"); await stil(20);
@@ -1262,7 +1262,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'it003', velden: { naam: 'Drie', notitie: '#budget2027' } }], huis));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'pw001', velden: { naam: 'Begroting', vast: '1' } }], werk)); await rust(2500);
     d.getElementById('tab-doen').click(); await stil(60);
-    w.eval("actieHeropenen(zoekItem('iw001'), true)"); await stil(120);
+    w.eval("actieHeropenen(zoekItem('iw001'))"); await stil(120);
     controle('heropenen van iets dat elders is uitgesteld: weer open en niet meer uitgesteld', !rec('iw001').klaar && !rec('iw001').uitgesteld, JSON.stringify(rec('iw001')));
     { const vak = d.getElementById('doenTekst'); vak.focus(); vak.value = '#bud'; vak.dispatchEvent(new w.Event('input')); await stil(40);
       const namen = () => [...d.querySelectorAll('#tagLijst .tagoptie .nm')].map((x) => x.textContent).join();
