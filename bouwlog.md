@@ -4675,3 +4675,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Archief: tijdens zoeken doet de filterbalk niet mee, zoals op Lijsten: geen knop aan, de aantallen blijven. Zonder zoekterm werken de filters gewoon. Het werkt nu precies zoals op Lijsten: je zoekt in alles, en een tik op een filter zoekt alleen daarbinnen (nog een tik: weer alles); het gekozen filter zelf verandert daar niet van. Eerder deed het gekozen filter stil mee met het zoeken. De tekens & en > in het zoekvak blijven werken.
 - Alt+Enter in het zoekvak van Lijsten en in een map: zoals Ctrl+Enter (toevoegen en meteen het bewerkscherm), maar een notitie. Staat in het overzicht van de toetsen.
 - In de keuzes bij @ en = staat een ster achter een favoriete map of lijst. DOM 5zHI.
+
+## 18p9 — uit de nachtreview: OneDrive opruimen veilig, selecteren tijdens zoeken (2 jan, versie 1354C16-001)
+- De nachtreview (twee onafhankelijke reviewers, bevindingen in de ontwerpnotities) vond dat OneDrive opruimen de map met de gegevens als oud bestand zou zien als hij anders gespeld is (bijvoorbeeld met een hoofdletter); OneDrive let bij namen niet op hoofdletters. De app vergelijkt nu zonder hoofdletters, en het weggooien slaat die map hoe dan ook over. DOM 5zHH.
+- Archief, fout uit 18p8 (niet live geweest): selecteren tijdens zoeken keek naar het filter van vóór het zoeken. Met Volgen gekozen ontbraken Verwijderen en Ouder dan. Nu volgt het wat er tijdens het zoeken geldt. DOM 5zHI.

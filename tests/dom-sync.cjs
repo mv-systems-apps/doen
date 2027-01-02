@@ -731,7 +731,7 @@ module.exports = async () => {
     /* In de map van de app op OneDrive staat nog de vorige map en een bestand van de oude app; de nieuwe plek is leeg. */
     let wortel = ['v2', 'doen.json', 'doen_ab123.json'], bladen = 0, weiger = ''; const weg = [], antw = (status, j) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => j, text: async () => '' });
     stand.vang = (u, i) => {
-      const alle = wortel.concat(neps.get('stand1').bestanden.size || neps.has('stand2') ? ['gegevens'] : []);
+      const alle = wortel.concat(neps.get('stand1').bestanden.size || neps.has('stand2') ? ['Gegevens'] : []); // met een hoofdletter: OneDrive let daar niet op, de app dus ook niet
       if (/approot\/children\?\$select=name&\$top=200$/.test(u)) { bladen++; return antw(200, { value: alle.slice(0, 2).map((name) => ({ name })), '@odata.nextLink': alle.length > 2 ? 'https://graph.microsoft.com/v1.0/blad2' : undefined }); }
       if (/\/v1\.0\/blad2$/.test(u)) { bladen++; return antw(200, { value: alle.slice(2).map((name) => ({ name })) }); }
       const m = i && i.method === 'DELETE' && /approot:\/([^/]+)$/.exec(u);
@@ -761,7 +761,7 @@ module.exports = async () => {
     [...$(P, 'keuze').querySelectorAll('button')].find((b) => b.textContent === 'Opruimen').click(); const zei = await tot(() => /lukte niet helemaal/.test($(P, 'meldingen').textContent));
     controle('één lukt niet: dat staat er, de rest is weg en de regel blijft met wat er nog staat', zei && weg.sort().join() === 'doen_ab123.json,v2' && $(P, 'opruimAantal').textContent === '1' && !$(P, 'naarOpruimen').hidden && !(await P.__doen.kvLees('opgeruimd')), weg.join() + ' ' + $(P, 'opruimAantal').textContent);
     weiger = ''; P.eval("meldingWeg('m-tekst')"); $(P, 'naarOpruimen').click(); await tot(() => !!$(P, 'keuze')); [...$(P, 'keuze').querySelectorAll('button')].find((b) => b.textContent === 'Opruimen').click(); await tot(() => /OneDrive is opgeruimd\./.test($(P, 'meldingen').textContent));
-    controle('nog eens: alles weg, de regel verdwijnt, en de map gegevens is nooit aangeraakt', weg.sort().join() === 'doen.json,doen_ab123.json,v2' && $(P, 'naarOpruimen').hidden && neps.get('stand2').bestanden.size > 0 && (await P.__doen.kvLees('opgeruimd')) === 1, weg.join());
+    controle('nog eens: alles weg, de regel verdwijnt, en de map gegevens is nooit aangeraakt (ook anders gespeld niet)', !weg.some((n) => /gegevens/i.test(n)) && weg.sort().join() === 'doen.json,doen_ab123.json,v2' && $(P, 'naarOpruimen').hidden && neps.get('stand2').bestanden.size > 0 && (await P.__doen.kvLees('opgeruimd')) === 1, weg.join());
     const voor = bladen; P.eval('syncNet.nagegaan = 0; syncNagaan(0)'); await slaap(400);
     controle('daarna wordt de map van de app niet meer nagekeken', bladen === voor, bladen - voor);
     controle('geen onverwachte fouten', !/Sync:|Onverwachte fout|Opslag verhuizen/.test(JSON.stringify(await P.__doen.kvGet('logboek'))), JSON.stringify(await P.__doen.kvGet('logboek')));
@@ -795,6 +795,13 @@ module.exports = async () => {
     await zoek('a'); controle('opnieuw zoeken begint weer zonder filter', gevonden() === 'kr001,la001' && !/true/.test(stand()), gevonden() + ' ' + stand()); await zoek('');
     knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(80);
     controle('en zonder zoeken werkt het vlagfilter gewoon', P.eval('gedaanStand.filter') === 'volg' && /volg:true!:1/.test(stand()), stand());
+    /* Selecteren tijdens zoeken: wat te kiezen is en wat Meer biedt volgt wat er dan geldt, niet het filter van daarvoor (hier: Volgen). */
+    { const rij = (id) => d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]'), meer = async () => { d.querySelector('#gedaanScherm .selmeer').click(); await stil(60); const t = [...d.querySelectorAll('.rijmenu [role^="menuitem"]')].map((b) => b.textContent.trim()).join(); P.eval('rijMenuDicht()'); return t; };
+      await zoek('a'); d.querySelector('.gedaankiesknop').click(); await stil(80); rij('la001').click(); await stil(40);
+      const m1 = await meer(); controle('filter Volgen, dan zoeken in alles en selecteren: Verwijderen en Ouder dan staan in Meer, een gevolgd item is niet te kiezen', /Verwijderen/.test(m1) && /Ouder dan/.test(m1) && rij('kr001').getAttribute('aria-disabled') === 'true', m1 + ' ' + rij('kr001').getAttribute('aria-disabled'));
+      d.querySelector('#gedaanScherm .selstop').click(); await stil(60); knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(100); d.querySelector('.gedaankiesknop').click(); await stil(80); rij('kr001').click(); await stil(40);
+      const m2 = await meer(); controle('tijdens zoeken op de vlag getikt: de gevolgde zijn te kiezen, zonder Verwijderen', rij('kr001').getAttribute('aria-disabled') !== 'true' && !/Verwijderen/.test(m2) && /Terugzetten/.test(m2), m2);
+      d.querySelector('#gedaanScherm .selstop').click(); await stil(60); await zoek(''); }
     /* Alt+Enter op Lijsten. */
     P.__doen.toonScherm('doen'); await stil(60);
     const toets = (vak, o) => { vak.dispatchEvent(new P.KeyboardEvent('keydown', Object.assign({ key: 'Enter', bubbles: true, cancelable: true }, o))); }, typ = async (vak, t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new P.Event('input')); await stil(60); };

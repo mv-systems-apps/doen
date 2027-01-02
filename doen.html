@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-pG6Y02txmmtcxs2/aoO7x/ViEMB6MyGARAX9BO+YJCU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-EqUuEUeJaC+0oMLn7KMdIU6fgy9eLRzKSdyZkyR94hg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1103,7 +1103,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-014</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-001</div>
   </section>
 </main>
 
@@ -9554,14 +9554,16 @@ $('naarBackups').addEventListener('click', syncBackups);
    Toestand: syncNet.rest; opruimStand.bezig; de sleutel opgeruimd in de opslag.
    Tests: DOM 5zHH. */
 const opruimStand = { bezig: false };
+/* De map met de gegevens, hoe hij ook gespeld is: OneDrive let bij namen niet op hoofdletters. Die gaat nooit weg. */
+const opruimEigen = (naam) => String(naam).trim().toLowerCase() === SYNC_MAP;
 const opruimZeg = (t, mis) => { melding(M.tekst, t, null, mis ? 'fout' : 'info'); meldingTijdelijk(M.tekst); };
 /* Wat er naast de map gegevens in de map van de app staat. Eén verzoek, en niet meer zodra er eens niets stond (de sleutel opgeruimd). */
 async function opruimKijken() {
   if (opruimStand.bezig || await kvLees('opgeruimd')) return;
   const namen = await syncNamen(SYNC_APPMAP + '/children?$select=name&$top=200').catch(() => 'netwerk');
   if (typeof namen === 'string') return;
-  syncNet.rest = namen.filter((n) => n !== SYNC_MAP);
-  if (!syncNet.rest.length && namen.length) await kvSet('opgeruimd', 1);
+  syncNet.rest = namen.filter((n) => !opruimEigen(n));
+  if (!syncNet.rest.length && namen.some(opruimEigen)) await kvSet('opgeruimd', 1);
   opruimTekenen();
 }
 function opruimTekenen() {
@@ -9574,6 +9576,7 @@ async function opruimDoen() {
   let mis = 0;
   try {
     for (const naam of syncNet.rest.slice()) {
+      if (opruimEigen(naam)) continue;
       const res = await syncHaal(SYNC_APPMAP + ':/' + encodeURIComponent(naam), { method: 'DELETE' }).catch(() => null);
       if (res && (res.ok || res.status === 404)) syncNet.rest = syncNet.rest.filter((x) => x !== naam); else mis++;
     }
@@ -11917,7 +11920,7 @@ const OUDER_DAN = [[3, '3 maanden'], [6, '6 maanden'], [12, '1 jaar'], [24, '2 j
 const gedaanSleutel = (x) => (x.b === undefined ? '' : x.b + '|') + (x.bron || '') + ':' + x.id;
 const rijSleutel = (rij) => (rij.dataset.b === undefined ? '' : rij.dataset.b + '|') + (rij.dataset.bron || '') + ':' + rij.dataset.id;
 /* Met het vlagfilter (alleen wat je volgt) mag je selecteren om als tekst te bewaren, maar niet verwijderen. */
-const gedaanAlleenTekst = () => gedaanStand.filter === 'volg';
+const gedaanAlleenTekst = () => (gedaanStand.zocht ? gedaanStand.zoekIn : gedaanStand.filter) === 'volg'; // tijdens zoeken: wat dan geldt
 /* Mag een kop, Ouder dan of Ctrl+A deze regel meenemen? Alles behalve een gevolgd item; met het vlagfilter alles. */
 const gedaanKiesbaar = (x) => !x.volg || gedaanAlleenTekst();
 const rijNietKiesbaar = (rij) => !!rij.dataset.volg && !gedaanAlleenTekst();
