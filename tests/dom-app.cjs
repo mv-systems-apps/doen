@@ -44,6 +44,12 @@ module.exports = async () => {
     await w.eval("Promise.all([logboek(['Regel een']), logboek(['Regel twee'])])"); await stil(50);
     const r = await w.__doen.kvGet('logboek').then((x) => (x || []).join('|'));
     controle('logboek: twee aanroepen tegelijk, beide regels staan erin', /Regel een/.test(r) && /Regel twee/.test(r), r);
+    /* Een regel die terugkomt: één regel, met de teller erachter en weer bij het nieuwste; een andere regel blijft zoals hij is. */
+    await w.eval("logboek(['Regel een'])"); await w.eval("logboek(['Regel een', 'Regel drie'])"); await stil(50);
+    const r2 = ((await w.__doen.kvGet('logboek')) || []).map((x) => x.slice(x.indexOf(' · ') + 3));
+    controle('logboek: een regel die terugkomt staat er één keer, met hoe vaak, en schuift naar het nieuwste', r2.join('|') === 'Regel twee|Regel een (3×)|Regel drie', r2.join('|'));
+    await w.eval("logboek(['Regel twee'])"); await stil(50); const r3 = (await w.__doen.kvGet('logboek')) || [];
+    controle('logboek: de tweede keer heet (2×), met een tijd ervoor', /^\d{4}-\d\d-\d\d \d\d:\d\d · Regel twee \(2×\)$/.test(r3[r3.length - 1]) && r3.length === 3, r3.join('|'));
     /* Archief-venster: de naam is een tekstvak dat meegroeit, zonder regeleinden. */
     await w.eval("handelen([{ actie: 'nieuw', soort: 'item', id: 'q0001', velden: { naam: 'Gieter', klaar: '2026-11-30T10:00' } }])"); await stil(50);
     w.__doen.gedaanOpenen('archief'); await stil(50); await archiefOpen(w.document);

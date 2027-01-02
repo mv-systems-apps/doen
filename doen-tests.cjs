@@ -675,22 +675,37 @@ controle('de naad (19 dec): buiten de modules van de sync alleen de afgesproken 
 });
 /* Opruimwerk dat met een latere stap meegaat, en dan ook moet: zodra het blok of de module van die stap in doen.html staat, valt dit om tot
    het is opgeruimd. De namen van de stappen liggen hiermee vast. Het kader staat bovenaan ontwerp.md §5 (Nog bij te werken). */
+/* De bekende overlevers van de mutatierun: per mutatie de stap waarbij hij opgeruimd wordt. Mag alleen korter worden. */
+const BEKEND = JSON.parse(fs.readFileSync(path.join(__dirname, 'mutaties-bekend.json'), 'utf8')), BEKEND_MAX = 36;
 const OPRUIMEN_BIJ = [
   { stap: 'Notitieformaat', kader: ['Bewerkscherm:', 'Toevoegen:'] },
   { stap: 'Contexten', kader: ['Sorteren', 'De oude app', 'Dezelfde naam'], lekkenLeeg: true },
   { stap: 'Brede weergave', kaderWeg: true }];
-function opruimPlicht(app, ontwerp, lekken) {
+function opruimPlicht(app, ontwerp, lekken, bekend) {
   const fout = [], regel = (kop) => ontwerp.includes('\n> - **' + kop);
   for (const o of OPRUIMEN_BIJ) {
     if (!new RegExp('== (?:module|blok) ' + o.stap + ' ==').test(app)) continue;
     for (const kop of o.kader || []) if (regel(kop)) fout.push(o.stap + ' staat erin: werk ontwerp.md §5 bij en haal "' + kop + '" uit het kader');
     if (o.lekkenLeeg && lekken.length) fout.push(o.stap + ' staat erin: LEKKEN moet leeg zijn, nog ' + lekken.join(', '));
     if (o.kaderWeg && ontwerp.includes('**Nog bij te werken.**')) fout.push(o.stap + ' staat erin: §5 is bijgewerkt en het kader is weg');
+    /* De bekende overlevers van de mutatierun die bij deze stap horen zijn opgeruimd; bij de laatste stap alle. */
+    const open = Object.keys(bekend || {}).filter((n) => o.kaderWeg || bekend[n] === o.stap);
+    if (open.length) fout.push(o.stap + ' staat erin: nog ' + open.length + ' bekende overlevers op te ruimen (mutaties-bekend.json), bv. ' + open[0]);
   }
   return fout.join('; ');
 }
 controle('opruimwerk dat met een latere stap meegaat is gedaan zodra die stap erin zit (nu nog geen)', () =>
-  gelijk(opruimPlicht(html, fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8'), LEKKEN), ''));
+  gelijk(opruimPlicht(html, fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8'), LEKKEN, BEKEND), ''));
+controle('de bekende overlevers van de mutatierun: niet meer dan er waren, elk een bestaande mutatie en bij een bestaande stap', () => {
+  const dom = fs.readFileSync(path.join(__dirname, 'mutaties-dom.py'), 'utf8'), stappen = OPRUIMEN_BIJ.map((o) => o.stap), namen = Object.keys(BEKEND);
+  const weg = namen.filter((n) => !dom.includes("('" + n + "',") && !dom.includes('("' + n + '",')), vreemd = namen.filter((n) => !stappen.includes(BEKEND[n]));
+  return gelijk([namen.length <= BEKEND_MAX ? '' : 'de lijst is gegroeid: ' + namen.length, weg.length ? 'bestaat niet meer, haal uit de lijst: ' + weg.join(', ') : '', vreemd.length ? 'onbekende stap bij: ' + vreemd.join(', ') : ''].filter(Boolean).join('; '), '');
+});
+controle('de bewaking van de bekende overlevers werkt: met een stap erin vallen zijn overlevers op, met de laatste stap alle', () => {
+  const o = fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8'), met = (naam) => html + '\n/* == blok ' + naam + ' == */', b = { een: 'Notitieformaat', twee: 'Contexten', drie: 'Brede weergave' };
+  const telt = (naam, lijst) => (/nog (\d+) bekende overlevers/.exec(opruimPlicht(met(naam), o, [], lijst)) || [0, 0])[1];
+  return gelijk([telt('Notitieformaat', b), telt('Contexten', b), telt('Brede weergave', b), telt('Brede weergave', {}), telt('Contexten', { een: 'Notitieformaat' })].join(), '1,1,3,0,0');
+});
 controle('die bewaking werkt: met de stap erin en het werk niet gedaan valt hij om, per stap op zijn eigen werk; met het werk gedaan niet', () => {
   const o = fs.readFileSync(path.join(__dirname, 'ontwerp.md'), 'utf8'), met = (naam) => html + '\n/* == blok ' + naam + ' == */';
   const kader = OPRUIMEN_BIJ.flatMap((x) => x.kader || []), zonder = (koppen) => o.split('\n').filter((r) => !koppen.some((k) => r.startsWith('> - **' + k))).join('\n');

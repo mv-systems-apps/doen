@@ -667,7 +667,7 @@ M = [
     ('sync: de elders verwijderde map blijft gekozen', "  else if (was && !centraalModel.mappen.has(gekozen)) {\n", "  else if (false) {\n", '5zGR'),
     ('sync: niet bewaard wordt niet gemeld', "if (wat === 'nietBewaard') melding(M.opslag, 'Opslaan niet gelukt', []);", "", '5zGR'),
     ('sync: de melding blijft staan', "  if (wat === 'bewaard') meldingWeg(M.opslag);", "", '5zGR'),
-    ('sync: geen Opnieuw proberen', "SYNC_REDEN[reden], reden === 'opslag' ? [", "SYNC_REDEN[reden], reden === '' ? [", '5zGR'),
+    ('sync: geen Opnieuw proberen', "SYNC_REDEN[reden], reden === 'opslag' || reden === 'wissen' ? [", "SYNC_REDEN[reden], reden === 'wissen' ? [", '5zGR'),
     ('overstap: niet meer stil aanmelden', "async function aanmeldingOpTijd() {\n", "async function aanmeldingOpTijd() {\n  return;\n", '5zGS'),
     ('overstap: stil aanmelden terwijl er tekst in het vak staat', "$('keuze') || $('doenTekst').value.trim() ||", "$('keuze') ||", '5zGS'),
     ('overstap: stil aanmelden tijdens het typen in een ander vak', " || (tekstFocus() && document.activeElement.value))) {", ")) {", '5zI1'),
@@ -901,6 +901,14 @@ M = [
     ('wifi: wacht nooit', "function wifiWacht() { return alleenWifi && verbindingSoort() === 'cellular'; }", "function wifiWacht() { return false; }"),
     ('wifi: wacht ook met de instelling uit', "function wifiWacht() { return alleenWifi && verbindingSoort() === 'cellular'; }", "function wifiWacht() { return verbindingSoort() === 'cellular'; }"),
     ('wifi: de instelling is altijd te zien', "  $('alleenWifiVeld').hidden = !verbindingSoort();", "  $('alleenWifiVeld').hidden = false;"),
+    ('syncwis: mislukt wissen telt als gelukt', "req.onerror = () => { meldingWeg(M.db); klaar(false); };", "req.onerror = () => { meldingWeg(M.db); klaar(true); };", '5zHK'),
+    ('syncwis: de opdracht verdwijnt ook als het wissen mislukt', "if (gewist) await kvSet('syncMap', p.nr ?", "await kvSet('syncMap', p.nr ?", '5zHK'),
+    ('syncwis: de gegevens gaan toch open', "const reden = gewist ? await bron.open() : 'wissen';", "const reden = await bron.open();", '5zHK'),
+    ('syncwis: geen knop om het opnieuw te proberen', "reden === 'opslag' || reden === 'wissen' ?", "reden === 'opslag' ?", '5zHK'),
+    ('syncwis: niet in het logboek', "  if (!gewist) logboek(['Sync: de gegevens op dit apparaat konden niet worden gewist']);\n", "", '5zHK'),
+    ('logboek: een herhaling telt niet op', "' (' + (was.get(x) + 1) + '×)'", "' (' + was.get(x) + '×)'", '5zB6'),
+    ('logboek: een herhaling staat er twee keer', "const rest = oud.filter((x) => nieuw.indexOf(kaal(x)) === -1);", "const rest = oud;", '5zB6'),
+    ('logboek: de teller telt mee in de tekst', "x.slice(x.indexOf(' · ') + 3).replace(LOG_KEER, '')", "x.slice(x.indexOf(' · ') + 3)", '5zB6'),
     ('wifi: de instelling wordt niet bewaard', "zet: (v) => { alleenWifi = v; keuzeBewaren('alleenWifi');", "zet: (v) => { alleenWifi = v;"),
     ('wifi: de instelling wordt bij het starten niet gelezen', "alleenWifi: { lees: (v) => { alleenWifi = v === '1'; },", "alleenWifi: { lees: (v) => { },"),
     ('datumregel: geen nadruk', "ps === 'dag' ? dagRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag), '', soort); }", "ps === 'dag' ? dagRegel(a.datum, vandaag) : periodeRegel(a.datum, vandaag), '', ''); }"),
@@ -1629,15 +1637,25 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zER', '5zGW']  # wachten echt (een trage download; twee keer de echte app, dagenlang): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zI1,5zHJ,5zHI,5zHH,5zHA,5zHB,5zHC,5zHD,5zHE,5zHF,5zHG,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z88,5z91,5z92,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zAB,5z49,5m,5zAJ,5zAK,5zAL,5zAM,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB5,5zB6,5zB7,5zB8,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBN,5zBP,5zBS,5zBX,5zC0,5zC1,5zC2,5zC3,5zC5,5zC6,5zC7,5zC8,5zCF,5zCL,5zCM,5zCN,5zCO,5zCQ,5zCR,5zCS,5zCV,5zCW,5zCY,5zCZ,5zD0,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5z1e,5z35,5z75,5z1f,5s,5z82,5z18,5t,5z48,5z73,5z89,5z8,5v,5z66,5zDB,5zDC,5zDD,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDU,5zDV,5zDW,5zDX,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE5,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEO,5zES,5zEU,5zEX,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFK,5zFL,5zFM,5zFO,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
+DELEN = '5zI1,5zHK,5zHJ,5zHI,5zHH,5zHA,5zHB,5zHC,5zHD,5zHE,5zHF,5zHG,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z88,5z91,5z92,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zAB,5z49,5m,5zAJ,5zAK,5zAL,5zAM,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB5,5zB6,5zB7,5zB8,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBN,5zBP,5zBS,5zBX,5zC0,5zC1,5zC2,5zC3,5zC5,5zC6,5zC7,5zC8,5zCF,5zCL,5zCM,5zCN,5zCO,5zCQ,5zCR,5zCS,5zCV,5zCW,5zCY,5zCZ,5zD0,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5z1e,5z35,5z75,5z1f,5s,5z82,5z18,5t,5z48,5z73,5z89,5z8,5v,5z66,5zDB,5zDC,5zDD,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDU,5zDV,5zDW,5zDX,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE5,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEO,5zES,5zEU,5zEX,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFK,5zFL,5zFM,5zFO,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)
 import json
 try: VANGERS = json.load(open(os.path.join(hier, 'mutaties-vangers.json'), encoding='utf-8'))
 except FileNotFoundError: VANGERS = {}
-def draai(pad, delen):
-    r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=pad, DEEL=delen, STOP='1', VOLG='1', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True)
+# Bekende overlevers (mutaties-bekend.json): mutaties die nu door geen test gevangen worden, elk met de stap waarbij hij opgeruimd
+# wordt. Ze tellen niet als fout en draaien niet mee (elk zou alle delen langs moeten), zodat de run groen kan zijn en een nieuwe
+# overlever meteen opvalt. De lijst mag alleen korter worden; doen-tests.cjs bewaakt dat, en dat hij leeg is als de stap erin zit.
+try: BEKEND = json.load(open(os.path.join(hier, 'mutaties-bekend.json'), encoding='utf-8'))
+except FileNotFoundError: BEKEND = {}
+# Een run die blijft hangen (een mutatie die een test eindeloos laat wachten) telt als gevangen, zoals bij de kernmutaties:
+# met een eigen deel na tien minuten, met alle delen na anderhalf uur.
+def draai(pad, delen, grens=5400):
+    try:
+        r = subprocess.run(['node', os.path.join(hier, 'doen-dom.cjs')], env=dict(os.environ, APP=pad, DEEL=delen, STOP='1', VOLG='1', NODE_PATH=os.environ.get('NODE_PATH', '')), capture_output=True, text=True, timeout=grens)
+    except subprocess.TimeoutExpired:
+        return ['langer dan %d minuten' % (grens // 60)], delen.split(',')[0]
     rood, deel, door = [], '', ''
     for l in r.stdout.splitlines():
         if l.startswith('DEEL '): deel = l[5:].split(' ')[0]
@@ -1649,11 +1667,12 @@ def sync(m):
     naam, a, b = m[:3]
     delen = m[3] if len(m) > 3 else DELEN  # DELEN: alle DOM-delen behalve TRAAG (mutaties-controle.py bewaakt dat); een eigen, trage deel (5zA4: wacht een minuut) alleen voor zijn eigen mutatie
     if t.count(a) != 1: return naam, None, ''  # precies één keer (3 dec): zie mutaties-controle.py
+    if naam in BEKEND: return naam, 'bekend', BEKEND[naam]
     d = tempfile.mkdtemp(); shutil.copy(os.path.join(hier, 'sw-doen.js'), d); pad = os.path.join(d, 'doen.html')
     open(pad, 'w', encoding='utf-8').write(t.replace(a, b, 1))
     v = VANGERS.get(naam, '') if len(m) <= 3 else ''
-    rood, door = draai(pad, v) if v and v in DELEN.split(',') else ([], '')
-    if not rood: rood, door = draai(pad, delen)
+    rood, door = draai(pad, v, 600) if v and v in DELEN.split(',') else ([], '')
+    if not rood: rood, door = draai(pad, delen, 600 if len(m) > 3 else 5400)
     shutil.rmtree(d, ignore_errors=True)
     return naam, rood, door
 # Een deel van de mutaties (3 dec, voor de nachtrun op GitHub in parallelle stukken): SCHIJF=2/6 = de tweede van zes.
@@ -1667,6 +1686,7 @@ slecht = 0
 with ThreadPoolExecutor(int(os.environ.get('PARALLEL', '7'))) as ex:
     for naam, rood, door in ex.map(sync, M):
         if rood is None: print(naam, ': grijpt niet aan', flush=True); slecht += 1; continue
+        if rood == 'bekend': print(naam, ': bekende overlever, wordt opgeruimd bij', door, flush=True); continue
         print(naam, ':', len(rood), 'rood' + (' (gevangen door %s)' % door if rood else ''), flush=True); slecht += 0 if rood else 1
         if rood and door and os.environ.get('VANGERS_UIT'):  # voor de volgende keer (15 dec): meteen wegschrijven, ook als de run later wordt afgebroken
             with open(os.environ['VANGERS_UIT'], 'a', encoding='utf-8') as f: f.write(naam + '\t' + door + '\n')

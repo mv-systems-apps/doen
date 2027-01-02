@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-BgYKcU9XNQpMmYl0kJ+sGgac9dMr/CcASNxNSySBvlA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-i8Ar0935lK6y7ea/VrbGCN77xIRdkiIF92rtpmJ/was='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1100,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-00C</div>
   </section>
 </main>
 
@@ -9169,7 +9169,8 @@ async function syncOpzij(f) {
 /* Wat een scherm stuurde dat de sync niet kent (een veld of handeling die niet in het schema staat): dat is altijd een fout van de
    app. Het staat in het logboek; de tests kijken hier na elke reeks of het leeg is (testhaak onbekend). */
 const syncOnbekend = [];
-const SYNC_REDEN = { staat: 'De gegevens op dit apparaat zijn niet te lezen.', opslag: 'De opslag van de app ging niet open.' };
+const SYNC_REDEN = { staat: 'De gegevens op dit apparaat zijn niet te lezen.', opslag: 'De opslag van de app ging niet open.',
+  wissen: 'De gegevens op dit apparaat konden niet worden gewist.' };
 /* Wat niet of anders overkwam staat in het logboek. Ging een hele handeling verloren (hs), dan ook een melding, met wat er getypt was. */
 function syncNiet(rij, hs) {
   logboek(rij.map((x) => 'Sync: ' + [x.soort, x.veld, x.reden].filter(Boolean).join(' ')));
@@ -9190,7 +9191,8 @@ const syncProfiel = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), 
 async function syncOpenen() {
   /* Wat hier de schermen klaarzet mag het openen van de gegevens nooit tegenhouden: een fout daarin staat in het logboek. */
   try { syncVoorTekenen(); } catch (e) { logboek(['Scherm klaarzetten: ' + bronFout(e).reden]); }
-  await syncVers();
+  const gewist = await syncVers();
+  if (!gewist) logboek(['Sync: de gegevens op dit apparaat konden niet worden gewist']);
   const bron = bronMaak({ schil: schilMaak(SYNC_OPSLAG), profiel: syncProfiel, nu: () => Date.now(), tijdstip: () => tijdstipTekst(new Date()), nieuwId: nieuweId, eerste: async () => [],
     zichtbaar: () => document.visibilityState === 'visible', straks: (f, ms) => setTimeout(f, ms), veranderd: syncScherm(syncVanBuiten), meld: syncScherm(syncMeld),
     niet: syncScherm(syncNiet), opzij: { lees: () => syncOpzij(), erbij: (x) => syncOpzij((rij) => rij.concat(x)), weg: (ids) => syncOpzij((rij) => rij.filter((x) => ids.indexOf(x.id) === -1)) },
@@ -9199,9 +9201,9 @@ async function syncOpenen() {
       wekker: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); }, online: syncOnline,
       mobiel: () => verbindingSoort() === 'cellular', sync: syncScherm(syncSync) } });
   syncNet.aan = !!((await kvGet('auth')) || {}).refresh;
-  const reden = await bron.open();
+  const reden = gewist ? await bron.open() : 'wissen';
   syncBron = reden ? null : bron;
-  if (reden) melding(M.start, SYNC_REDEN[reden], reden === 'opslag' ? [{ tekst: 'Opnieuw proberen', actie: syncHerladen }] : []);
+  if (reden) melding(M.start, SYNC_REDEN[reden], reden === 'opslag' || reden === 'wissen' ? [{ tekst: 'Opnieuw proberen', actie: syncHerladen }] : []);
   gekoppeld = syncGekoppeld();
   syncModel(); syncVroegDoen(); tekenLijsten();
 }
@@ -9448,15 +9450,18 @@ $('naarOpruimen').addEventListener('click', () => {
 async function syncVers() {
   const doe = async () => {
     const p = await kvLees('syncMap');
-    if (!p || !p.leeg) return;
-    await new Promise((klaar) => {
+    if (!p || !p.leeg) return true;
+    const gewist = await new Promise((klaar) => {
       const req = indexedDB.deleteDatabase(SYNC_OPSLAG);
       req.onblocked = () => sluitMelding(M.db, 'Sluit de app in andere vensters of tabbladen; daarna gaat het verder.');
-      req.onsuccess = req.onerror = () => { meldingWeg(M.db); klaar(); };
+      req.onsuccess = () => { meldingWeg(M.db); klaar(true); };
+      req.onerror = () => { meldingWeg(M.db); klaar(false); };
     });
-    await kvSet('syncMap', p.nr ? { nr: p.nr, oud: p.oud || [] } : {});
+    /* Niet gewist: de opdracht blijft staan, en de gegevens gaan niet open (syncOpenen). De volgende keer opnieuw. */
+    if (gewist) await kvSet('syncMap', p.nr ? { nr: p.nr, oud: p.oud || [] } : {});
+    return gewist;
   };
-  await (navigator.locks && navigator.locks.request ? navigator.locks.request('doen-leeg', doe) : doe());
+  return navigator.locks && navigator.locks.request ? navigator.locks.request('doen-leeg', doe) : doe();
 }
 if (vensterKanaal) vensterKanaal.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'afgemeld') syncWeg();
@@ -9844,6 +9849,7 @@ function tekenWolk() { syncTekenen(); }
 /* Logboek van wat de app stil rechtzette (te zien onder Instellingen → Logboek). */
 /* Na elkaar: twee aanroepen tegelijk lazen hetzelfde oude logboek en de tweede schreef de regels van de
    eerste weg. */
+const LOG_KEER = / \((\d+)×\)$/; // de teller achter een regel die vaker voorkwam
 function logboek(regels) {
   if (!regels.length) return Promise.resolve();
   const na = (logboek.rij || Promise.resolve()).then(() => logboekDoe(regels)).catch(() => {});
@@ -9853,11 +9859,12 @@ function logboek(regels) {
 async function logboekDoe(regels) {
   const tijd = tijdstipTekst(new Date()).replace('T', ' ');
   const oud = (await kvGet('logboek')) || [];
-  /* Een regel die er al staat, niet nog eens (anders loopt het logboek vol met herhalingen). */
-  const al = new Set(oud.map((x) => x.slice(x.indexOf(' · ') + 3)));
-  const nieuw = Array.from(new Set(regels)).filter((x) => !al.has(x));
-  if (!nieuw.length) return;
-  await bewaar('logboek', oud.concat(nieuw.map((x) => tijd + ' · ' + x)).slice(-logboekMax));
+  /* Een regel die er al staat komt er niet nog eens bij (anders loopt het logboek vol met herhalingen): hij krijgt de tijd van nu en telt
+     hoe vaak, en staat daarmee weer bij het nieuwste. */
+  const kaal = (x) => x.slice(x.indexOf(' · ') + 3).replace(LOG_KEER, ''), keer = (x) => { const m = LOG_KEER.exec(x); return m ? +m[1] : 1; };
+  const nieuw = Array.from(new Set(regels)), was = new Map(oud.map((x) => [kaal(x), keer(x)]));
+  const rest = oud.filter((x) => nieuw.indexOf(kaal(x)) === -1);
+  await bewaar('logboek', rest.concat(nieuw.map((x) => tijd + ' · ' + x + (was.has(x) ? ' (' + (was.get(x) + 1) + '×)' : ''))).slice(-logboekMax));
 }
 /* Melding-id per map: gewoon, of met de id van de map erachter. */
 function mid(basis, b) { return b ? basis + '-' + b : basis; }

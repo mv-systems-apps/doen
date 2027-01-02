@@ -880,6 +880,24 @@ module.exports = async () => {
     controle('en heeft daarna hetzelfde', await tot(() => L.eval('syncNet.compleet')) && namen(L) === 'Eerste item', namen(L));
     P.close(); L.close(); vensters.length = 0;
   }
+  if (deel('5zHK het wissen van de gegevens op het apparaat mislukt: niet doorgaan, en later opnieuw')) {
+    const IDB = require('fake-indexeddb').IDBFactory, ADRES = 'https://mv-systems-apps.github.io/doen/doen.html', $ = (w, id) => w.document.getElementById(id);
+    const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join();
+    const od = onedrive('actie;Blijft\n'), tel = new IDB(); metSync(od, 'stand'); await gegevensKlaar(od, null, tel);
+    let P = await start(od, 'geen', tel, ADRES); await tot(() => P.eval('syncNet.compleet')); const voor = namen(P);
+    /* De opdracht om de gegevens weg te halen staat klaar (zoals na terugzetten op een ander apparaat), en het wissen mislukt. */
+    await P.__doen.kvSet('syncMap', Object.assign({}, await P.__doen.kvGet('syncMap'), { leeg: true })); P.close(); vensters.length = 0;
+    const echt = tel.deleteDatabase.bind(tel); let stuk = true, gevraagd = 0;
+    tel.deleteDatabase = (naam) => { gevraagd++; if (!stuk) return echt(naam); const r = {}; setTimeout(() => { if (r.onerror) r.onerror({}); }, 5); return r; };
+    P = await start(od, 'geen', tel, ADRES); await tot(() => /gewist/.test($(P, 'meldingen').textContent), 4000);
+    const knop = [...$(P, 'meldingen').querySelectorAll('button')].find((b) => /Opnieuw proberen/.test(b.textContent));
+    controle('wissen mislukt: de gegevens gaan niet open en er staat een melding met Opnieuw proberen', gevraagd === 1 && P.eval('syncBron') === null && /De gegevens op dit apparaat konden niet worden gewist\./.test($(P, 'meldingen').textContent) && !!knop, gevraagd + ' ' + $(P, 'meldingen').textContent);
+    controle('de opdracht blijft staan, en het staat in het logboek', ((await P.__doen.kvGet('syncMap')) || {}).leeg === true && /konden niet worden gewist/.test(JSON.stringify(await P.__doen.kvGet('logboek'))), JSON.stringify([await P.__doen.kvGet('syncMap'), await P.__doen.kvGet('logboek')]));
+    P.close(); vensters.length = 0; stuk = false; P = await start(od, 'geen', tel, ADRES);
+    controle('lukt het wissen daarna wel: de opdracht is weg en alles komt opnieuw van OneDrive', await tot(() => P.eval('!!syncBron && syncNet.compleet'), 15000) && !((await P.__doen.kvGet('syncMap')) || {}).leeg && namen(P) === voor && /Blijft/.test(voor), namen(P) + ' ' + JSON.stringify(await P.__doen.kvGet('syncMap')));
+    P.close(); vensters.length = 0;
+  }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);
     const compleet = (w) => tot(() => w.eval('syncNet.compleet')), namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join(), meld = (w) => $(w, 'meldingen').textContent, naar = (w) => w.eval("window.__naar = ''; syncNaar = (a) => { window.__naar = a; }"), voeg = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), net = (w, aan) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => aan });
