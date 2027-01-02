@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-IhgilZfJk6pK75uy2024grQKSBrNcIrdhNpDk0exDWk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-Xw64TIaDVhBdhDtteAfNRLtDtPQ1UZLueoX+cvdMJj4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1100,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-008</div>
   </section>
 </main>
 
@@ -5814,8 +5814,6 @@ const VERT_SK = Synckern, VERT_VINKEN = 999, VERT_LINK = 'link.oud1';
 const VERT_NAAM = { soort: 'aard', op: 'gemaakt' };
 /* Handelingen en velden waarvoor de nieuwe sync niets hoeft te doen (BY8). */
 const VERT_NIETS = ['volgorde', 'instelling', 'bestandWeg'], VERT_VERVALLEN = ['archief', 'ontv', 'gew', 'opu'];
-/* Een regel uit Archief met de namen van een item (BZ9). */
-const VERT_REGEL = { naam: 'naam', notitie: 'notitie', link: 'link', lijst: 'lijst', datum: 'datum', klaar: 'tijd', soort: 'wat' };
 /* Twee keer hetzelfde veld wordt één keer, en een zet na een nieuw gaat in die nieuw op (BY2). */
 function vertSamen(hs) {
   const uit = [], eerder = new Map();
@@ -5836,11 +5834,6 @@ function vertBasis(tekst) {
 }
 /* Het kenmerk van de losse actie van een teruggetikte keer, als het oude kenmerk hier al in gebruik is: vast, dus altijd terug te vinden. */
 const vertLos = (id) => id + 'l';
-function vertRegelVelden(r) {
-  const uit = {};
-  for (const veld of Object.keys(VERT_REGEL)) uit[veld] = r[VERT_REGEL[veld]] || '';
-  return uit;
-}
 /* Wat bij elkaar hoort in één rij (BZ3, BZ4, BZ7, BZ8). Geeft { keren, terug, mee, rest }: keren zijn de afgeronde keren van herhalende
    acties, terug de keren die weer open gaan, mee de verplaatsingen, rest wat los staat. oudItem(b, id) geeft het oude record. */
 function vertGroep(hs, oudItem) {
@@ -5889,14 +5882,14 @@ const vertOudRecord = (oud) => (soort, b, id) => {
 };
 /* Per soort de velden die blijven zoals ze zijn; de andere staan bij recordVelden. */
 const VERT_GELIJK = { map: ['naam', 'notitie', 'kleur', 'prio', 'tags'], lijst: ['naam', 'notitie', 'prio', 'tags'],
-  item: ['naam', 'notitie', 'datum', 'herhaalNa', 'maanddag', 'vast', 'prio', 'inbox', 'uitgesteld', 'volg'], archief: ['naam', 'notitie', 'datum'] };
+  item: ['naam', 'notitie', 'datum', 'herhaalNa', 'maanddag', 'vast', 'prio', 'inbox', 'uitgesteld', 'volg'] };
 /* Een tijd als getal; een plaatselijke tijd telt als wereldtijd (BW5). 0: er is er geen. */
 function vertTijd(t) { const n = typeof t === 'string' && t.length === 16 ? Date.parse(t + ':00Z') : NaN; return Number.isFinite(n) && n > 0 ? n : 0; }
 /* De velden van één record van de schermen als [veld, waarde, tijd]. t(veld) is de tijd van dat veld (0: die van het record). */
 function recordVelden(soort, r, w) {
   const uit = [], t = soort === 'item' ? vertGew(r) : () => 0;
   const zet = (veld, waarde, tijd) => { if (waarde) uit.push([veld, waarde, tijd]); };
-  zet('soort', soort === 'archief' ? 'item' : soort, 0);
+  zet('soort', soort, 0);
   for (const veld of VERT_GELIJK[soort]) zet(veld, r[veld], t(veld));
   zet(VERT_LINK, r.link, t('link'));
   if (soort === 'map') zet('context', '000', 0);
@@ -5906,10 +5899,6 @@ function recordVelden(soort, r, w) {
     return uit;
   }
   zet('lijst', w.lijst, t('lijst'));
-  if (soort === 'archief') {
-    zet('aard', r.wat, 0); zet('klaar', r.tijd, vertTijd(r.tijd)); zet('herhaalde', r.herhaal, 0);
-    return uit;
-  }
   zet('aard', r.soort, t('soort'));
   zet('gemaakt', r.op, 0);
   zet('van', w.van, t('van'));
@@ -5935,10 +5924,8 @@ function vertWijzer({ stand, laag, naar, oud }) {
       for (const [id, r] of VERT_SK.momentopname(stand, laag)) {
         if (!VERT_SK.isAfgerond(r)) continue;
         const w = (v) => VERT_SK.veldWaarde(r, v);
-        for (const s of [['van', w('van')], ['naam', w('naam')], ['keer', w('naam') + '\n' + w('datum')]].map((k) => JSON.stringify(k.concat(w('klaar'))))) {
-          const was = lijst.get(s);
-          if (was === undefined || id < was) lijst.set(s, id);
-        }
+        const s = JSON.stringify(['van', w('van'), w('klaar')]), was = lijst.get(s);
+        if (was === undefined || id < was) lijst.set(s, id);
       }
     }
     return lijst.get(JSON.stringify([veld, waarde, klaar])) || '';
@@ -5950,16 +5937,8 @@ function vertWijzer({ stand, laag, naar, oud }) {
     const van = eigenNaam('item', b, o.van), id = van + '.' + (o.datum || '');
     return record(id) ? id : zoek('van', van, o.klaar);
   };
-  /* Het afgeronde item van een regel uit Archief, of '' : een open item met hetzelfde kenmerk is het nooit. */
-  const regelVan = (b, id, n) => {
-    for (const x of [n, id.slice(1)]) if (VERT_SK.isAfgerond(record(x))) return x;
-    const o = oudRecord('archief', b, id);
-    /* Twee keren in dezelfde minuut afgerond verschillen alleen in de datum. */
-    return o ? zoek('keer', o.naam + '\n' + (o.datum || ''), o.tijd || '') || zoek('naam', o.naam, o.tijd || '') : '';
-  };
   const kenmerk = (soort, b, id) => {
     const n = eigenNaam(soort, b, id);
-    if (soort === 'archief') return regelVan(b, id, n);
     /* Een weggegooid record met het oude kenmerk is niet wat het scherm toont: dat is de losse actie van een teruggetikte keer (BZ4), of
        die keer weer (ongedaan gemaakt). */
     if (soort !== 'item' || VERT_SK.isLevend(record(n))) return n;
@@ -6014,7 +5993,7 @@ function vertaal(keuze) {
   const { hs, stand, laag, moment, naar, oud, nieuwId } = keuze || {};
   if (!Array.isArray(hs) || !moment || !VERT_SK.waardeGeldig('weg', moment)) throw new Error('vertaal: vraagt { hs, stand, laag, moment }');
   const uit = [], niet = [], verwacht = new Set(), record = (id) => VERT_SK.recordVan(stand, laag, id);
-  const oudModel = (b) => (oud ? (b ? oud.mappen.get(b) : oud.centraal) : null), oudRecord = vertOudRecord(oud);
+  const oudRecord = vertOudRecord(oud);
   const meld = (h, reden, veld) => { niet.push({ actie: h.actie, soort: h.soort || '', veld: veld || h.veld || '', reden }); };
   /* De kern neemt de waarde niet aan (te lang): dan gaat de tekst mee, zodat het scherm hem kan teruggeven. */
   const meldWaarde = (h, veld, tekst) => { meld(h, 'waarde', veld); niet[niet.length - 1].tekst = tekst; };
@@ -6067,7 +6046,7 @@ function vertaal(keuze) {
     }
     zetVeld(h, r, vertVeld(r, h.veld), waarde, null, toch);
   };
-  /* Een nieuw record uit de velden van de schermen (BY3); soort archief wordt een afgerond item (BZ9). */
+  /* Een nieuw record uit de velden van de schermen (BY3). */
   const nieuw = (h, id, velden) => {
     if (!VERT_SK.idGeldig(id)) { meld(h, 'kenmerk'); return; }
     const b = h.b || '', v = {}, r = velden || {};
@@ -6077,7 +6056,7 @@ function vertaal(keuze) {
       if (VERT_SK.waardeGeldig(veld, waarde)) v[veld] = waarde; else meldWaarde(h, veld, waarde);
     }
     if (r.naam && !v.naam) return; // de naam is te lang: geen item zonder naam, de tekst gaat terug naar het scherm
-    uit.push({ a: 'nieuw', id, s: h.soort === 'archief' ? 'item' : h.soort, v });
+    uit.push({ a: 'nieuw', id, s: h.soort, v });
   };
   /* Een afgeronde keer weer open (BZ4): een losse actie, met wat het scherm er verder op zette er meteen in. */
   const losMaken = (h, r, zets) => {
@@ -6105,27 +6084,13 @@ function vertaal(keuze) {
     if (vertHerhaalt(na)) return;
     if (!uit.slice(van).some((x) => x.v === 'klaar')) uit.push({ a: 'zet', id: r.id, v: 'klaar', w: '' });
   };
-  /* Hoort deze regel uit Archief bij een afgerond item dat er nog staat (BZ9)? Dan is dat item het record. */
-  const gekoppeldIn = new Map(), hierGekoppeld = new Set();
-  for (const h of hs) if (h.soort === 'item') {
-    if (h.veld === 'archief') hierGekoppeld.add(h.nieuw);
-    if (h.record && h.record.archief) hierGekoppeld.add(h.record.archief);
-  }
-  const gekoppeld = (b, id) => {
-    if (!gekoppeldIn.has(b)) {
-      const m = oudModel(b), rij = m ? Array.from(m.items.values()) : [];
-      gekoppeldIn.set(b, new Set(rij.filter((r) => r.archief && isGedaan(r)).map((r) => r.archief)));
-    }
-    return hierGekoppeld.has(id) || gekoppeldIn.get(b).has(id);
-  };
   const plekBij = (h) => lijstVan(h.blijft, (oudRecord('item', h.blijft, h.id) || {}).lijst);
   /* Verplaatsen (BZ7): de nieuwe plek, en wat er anders is dan het scherm toonde. */
   const verplaats = ({ ontvang: h, vertrek }) => {
-    const regel = h.soort === 'archief', b = vertrek.b || '';
-    if (regel && gekoppeld(b, h.id)) return;
+    const b = vertrek.b || '';
     const r = record(kenmerk(h.soort, b, h.id)), was = vertrek.basis || oudRecord(h.soort, b, h.id);
     if (!VERT_SK.isVolledig(r)) { meld(h, 'geen-record'); return; }
-    const nu = regel ? vertRegelVelden(h.record) : h.record, toen = was && (regel ? vertRegelVelden(was) : was), zets = [];
+    const nu = h.record, toen = was, zets = [];
     if (!toen) meld(h, 'geen-basis');
     for (const veld of VELDEN.item) {
       const a = (toen && toen[veld]) || '', z = nu[veld] || '';
@@ -6139,18 +6104,6 @@ function vertaal(keuze) {
     if (!VERT_SK.isVolledig(r)) { meld(h, 'geen-record'); return; }
     const v = vertVeld(r, h.veld);
     if (VERT_SK.andereVersies(r, v).some((e) => e[1] + '.' + e[2] === h.sleutel)) uit.push({ a: 'noem', id: r.id, v, vt: [h.sleutel] });
-  };
-  /* Een regel uit Archief (BZ9). */
-  const archief = (h) => {
-    const b = h.b || '';
-    if (h.bij || gekoppeld(b, h.id)) return;
-    const r = record(kenmerk('archief', b, h.id)), er = VERT_SK.isVolledig(r), o = oudRecord('archief', b, h.id) || {};
-    if (h.actie === 'archief') { if (er) zetVeld(h, r, 'weg', ''); else nieuw(h, eigenNaam('archief', b, h.id), h); return; }
-    if (!er) { meld(h, 'geen-record'); return; }
-    if (h.actie === 'weg') { if (VERT_SK.isLevend(r)) zetVeld(h, r, 'weg', moment); return; }
-    /* Het soort wijzigt nooit; wat op een handeling is de naam van de regel, voor meldingen. */
-    bewerk(r, Object.keys(VERT_REGEL).filter((veld) => veld !== 'soort' && h[VERT_REGEL[veld]] !== undefined)
-      .map((veld) => ({ actie: 'zet', soort: 'item', b, id: h.id, veld, oud: o[VERT_REGEL[veld]] || '', nieuw: h[VERT_REGEL[veld]] })));
   };
   /* Een record terug (BY7, BZ5), met wat er in het bewerkscherm al aan veranderd was: zelf geeft per veld wat er eerst stond (BY13). */
   const recordTerug = (h) => {
@@ -6189,7 +6142,6 @@ function vertaal(keuze) {
     if (VERT_NIETS.indexOf(h.actie) !== -1) continue;
     if (h.actie === 'vervang') { meld(h, 'backup'); continue; }
     if (h.actie === 'ontvang' || h.actie === 'vertrek') { meld(h, 'half-paar'); continue; }
-    if (h.soort === 'archief' && ['archief', 'logZet', 'weg'].indexOf(h.actie) !== -1) { archief(h); continue; }
     if (h.actie === 'versie') { versieWeg(h); continue; }
     if (['nieuw', 'zet', 'weg', 'terug'].indexOf(h.actie) === -1 || ['map', 'lijst', 'item'].indexOf(h.soort) === -1) { meld(h, 'onbekend'); continue; }
     if (h.actie === 'terug') { recordTerug(h); continue; }

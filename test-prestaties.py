@@ -19,7 +19,7 @@ DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs 
     if (d) { velden.datum = d; if (H[i % 4] && d.length === 10) velden.herhaal = H[i % 4]; }
     hs.push({ actie: 'nieuw', soort: 'item', id, velden });
     if (i % 4 === 1 && !velden.herhaal) hs.push({ actie: 'zet', soort: 'item', id, veld: 'klaar', oud: '', nieuw: verschuif(v, -(i % 30), 'dag') + 'T10:00' }); }
-  for (let k = 0; k < 500; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'hi' + String(k).padStart(4, '0'), naam: 'Actie ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0') });
+  for (let k = 0; k < 500; k++) hs.push({ actie: 'nieuw', soort: 'item', id: 'hi' + String(k).padStart(4, '0'), velden: { naam: 'Actie ' + (k * 7 % N), klaar: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0') } });
   const t0 = performance.now(); handelen(hs); return performance.now() - t0; }"""
 MEET = """async () => {
   const uit = {}; const m = (naam, f, voor) => { const ts = []; for (let i = 0; i < 3; i++) { if (voor && i) voor(); const t0 = performance.now(); f(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); uit[naam] = Math.round(ts[1]); };
@@ -52,7 +52,7 @@ MEET = """async () => {
 GROOT = """async () => {
   const uit = {}; const m = (naam, f, voor) => { const ts = []; for (let i = 0; i < 3; i++) { if (voor && i) voor(); const t0 = performance.now(); f(); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); uit[naam] = Math.round(ts[1]); };
   const lay = () => document.body.offsetHeight, v = datumTekst(new Date()), hs = [];
-  for (let k = 0; k < 4500; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'hg' + String(k).padStart(4, '0'), naam: 'Gedaan ding ' + k, tijd: verschuif(v, -50 - Math.floor(k / 12), 'dag') + 'T11:' + String(k % 60).padStart(2, '0'), notitie: k % 3 ? '' : 'een notitie van gewone lengte #tag' + (k % 20) });
+  for (let k = 0; k < 4500; k++) hs.push({ actie: 'nieuw', soort: 'item', id: 'hg' + String(k).padStart(4, '0'), velden: { naam: 'Gedaan ding ' + k, klaar: verschuif(v, -50 - Math.floor(k / 12), 'dag') + 'T11:' + String(k % 60).padStart(2, '0'), notitie: k % 3 ? '' : 'een notitie van gewone lengte #tag' + (k % 20) } });
   handelen(hs); await (VERSTUURD)();
   uit['regels'] = gedaanRegels().length;
   m('groot archief: Gedaan openen', () => { gedaanOpenen('archief'); lay(); }, () => { gedaanSluiten(); lay(); });
@@ -75,7 +75,7 @@ MAPPEN = """async () => {
     const id = 'pm00' + j; ids.push(id);
     await handelen([{ actie: 'nieuw', soort: 'map', b: '', id, velden: { naam: 'Map ' + j } }]);
     const hs = [];
-    for (let k = 0; k < 5000; k++) hs.push({ actie: 'archief', soort: 'archief', id: 'p' + j + String(k).padStart(4, '0'), naam: 'Gedaan ding ' + k, tijd: verschuif(v, -50 - Math.floor(k / 12), 'dag') + 'T11:' + String(k % 60).padStart(2, '0'), notitie: k % 3 ? '' : '[ ] vak ' + k });
+    for (let k = 0; k < 5000; k++) hs.push({ actie: 'nieuw', soort: 'item', id: 'p' + j + String(k).padStart(4, '0'), velden: { naam: 'Gedaan ding ' + k, klaar: verschuif(v, -50 - Math.floor(k / 12), 'dag') + 'T11:' + String(k % 60).padStart(2, '0'), notitie: k % 3 ? '' : '[ ] vak ' + k } });
     handelen(metDoel(hs, id));
   }
   await (VERSTUURD)();

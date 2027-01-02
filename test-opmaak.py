@@ -1316,10 +1316,10 @@ async def main():
         # nooit over de datum, ook niet in de selectiestand.
         r = await pg.evaluate("""async () => { const w = (n) => new Promise((x) => setTimeout(x, n || 120)); const d = new Date(); d.setDate(d.getDate() - 40);
           const tijd = datumTekst(d) + 'T09:00', id = 'hlg01';
-          handelen(metDoel([{ actie: 'archief', soort: 'archief', id, naam: 'Een heel lange naam die nooit op één regel past bij de datum', tijd }], gekozen)); window.__d.toonScherm('doen'); window.__d.gedaanOpenen(); await w(); await window.__alleDagenOpen(); await w();
+          handelen(metDoel([{ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Een heel lange naam die nooit op één regel past bij de datum', klaar: tijd } }], gekozen)); window.__d.toonScherm('doen'); window.__d.gedaanOpenen(); await w(); await window.__alleDagenOpen(); await w();
           const meet = () => { const r = document.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]'); if (!r) return 'geen regel'; const n = r.querySelector('.nm').getBoundingClientRect(), t = r.querySelector('.wdat').getBoundingClientRect(), b = r.getBoundingClientRect(); return [n.right <= t.left, Math.abs(t.right - (b.right - 14)) <= 2, Math.abs(n.bottom - t.bottom) <= 4].join('/'); };
           const a = meet(); gedaanKiesStart(); await w(); const k = meet(); gedaanKiesStop(); window.__d.gedaanSluiten();
-          handelen(metDoel([{ actie: 'weg', soort: 'archief', id }], gekozen)); return a + ',' + k; }""")
+          handelen(metDoel([{ actie: 'weg', soort: 'item', id }], gekozen)); return a + ',' + k; }""")
         check('Gedaan: in een week, maand of jaar de dag naast de naam; een lange naam kapt af en loopt niet over de datum; de datum op de rand, met de naam op één regel (zelfde onderkant), ook bij selecteren', r == 'true/true/true,true/true/true', r)
         # Drie niveaus in lijstjes (17 dec): het bolletje van niveau 2 staat onder de tekst van niveau 1, niveau 3 onder die van 2.
         r = await pg.evaluate("""() => { const d = document.createElement('div'); d.className = 'notitie'; d.style.cssText = 'position:absolute;left:0;top:0;width:320px'; const e = document.createElement('span'); e.className = 'ntekst'; d.appendChild(e); document.body.appendChild(d);

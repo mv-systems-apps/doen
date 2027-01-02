@@ -271,7 +271,7 @@ module.exports = async () => {
     const w = await startOud(od); await rust(800); const d = w.document;
     d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const huis = w.__doen.gekozen;
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'archief', soort: 'archief', id: 'i0001', naam: 'Heg knippen', tijd: w.__doen.tijdstipTekst(new Date()), lijst: 'l1111', datum: w.__doen.weekVan(w.__doen.datumTekst(new Date())), herhaal: 'week', notitie: 'Schaar uit de schuur', link: 'https://example.org/heg' }, { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Maten hek', soort: 'notitie', notitie: 'Breedte 3,20 m', klaar: w.__doen.tijdstipTekst(new Date()) } }], huis)); await rust(2500);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l1111', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'i0009', velden: { naam: 'Heg knippen', lijst: 'l1111', datum: w.__doen.weekVan(w.__doen.verschuif(w.__doen.datumTekst(new Date()), 7, 'dag')), herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'i0001', velden: { naam: 'Heg knippen', klaar: w.__doen.tijdstipTekst(new Date()), van: 'i0009', lijst: 'l1111', datum: w.__doen.weekVan(w.__doen.datumTekst(new Date())), notitie: 'Schaar uit de schuur', link: 'https://example.org/heg' } }, { actie: 'nieuw', soort: 'item', id: 'i0002', velden: { naam: 'Maten hek', soort: 'notitie', notitie: 'Breedte 3,20 m', klaar: w.__doen.tijdstipTekst(new Date()) } }], huis)); await rust(2500);
     w.__doen.gedaanOpenen(); await stil(50); await archiefOpen(w.document);
     const h2 = d.querySelector('#gedaanScherm h2.gedaantitel');
     controle('Gedaan-scherm (tabblad, 4 dec): geen terug-pijl; de filterbalk met links het doosje; de titel voor de schermlezer', !!h2 && h2.classList.contains('vh') && h2.textContent === 'Archief' && !d.querySelector('#gedaanScherm .terug') && d.querySelector('#gedaanScherm .wdkop').lastElementChild.classList.contains('gedaanfilters') && d.querySelector('#gedaanScherm .gedaantijd').firstElementChild.classList.contains('gedaanalles'));
@@ -282,7 +282,7 @@ module.exports = async () => {
     controle('Gedaan-venster: titel het doosje; de notitie in zijn eigen veld (7 dec); de link in een eigen veld om te bewerken; wanneer en herhaling (alleen lezen); lijst en map als keuzevelden', !!info && !!k.querySelector('.kop h3 .paneelic svg') && /Archief/.test(k.querySelector('.kop h3 .vh').textContent) && /Schaar uit de schuur/.test(k.querySelector('#lzNotitie').value) && !info.querySelector('.link') && k.querySelector('#lzLink').value === 'https://example.org/heg' && /Tuin/.test(k.querySelector('#lzLijst').textContent) && /Huis/.test(k.querySelector('#lzMap').textContent) && /deze week|week/.test(info.textContent) && /Elke week/.test(info.textContent) && !info.querySelector('input, textarea'), info ? info.textContent : 'geen info');
     controle('Archief-venster: het naamveld heet Actie', k.querySelector('label[for=lzNaam]').textContent === 'Actie');
     k.querySelector('.opnknop').click(); await stil(80);
-    const terug = JSON.parse(JSON.stringify(w.__doen.acties.filter((a) => a.naam === 'Heg knippen' && a.open).map((a) => a.link)));
+    const terug = JSON.parse(JSON.stringify(w.__doen.acties.filter((a) => a.naam === 'Heg knippen' && a.open && !a.herhaal).map((a) => a.link)));
     controle('Terugzetten: de link komt terug', terug.join() === 'https://example.org/heg', JSON.stringify(terug));
     w.__doen.gedaanOpenen(); await stil(50); await archiefOpen(w.document);
     [...d.querySelectorAll('#gedaanScherm .gedaanrij')].find((x) => /Maten hek/.test(x.textContent)).click(); await stil(50);
@@ -297,7 +297,7 @@ module.exports = async () => {
     const od = onedrive('actie;Los\n');
     const w = await startOud(od); await rust(800); const d = w.document;
     const dag = datumTekstT(-1);
-    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'ht001', naam: 'Fiets ophalen', tijd: dag + 'T08:00' }]); await stil(30);
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'ht001', velden: { naam: 'Fiets ophalen', klaar: dag + 'T08:00' } }]); await stil(30);
     w.eval("gedaanBewerken('ht001', 'item')"); await stil(30);
     const t = d.getElementById('lzTijd'), veld = t && t.closest('.datumveld'), tekst = () => veld.querySelector('span').textContent;
     controle('Archief: de tijd als 08:00; het tijdveld van de browser onzichtbaar erover; een klokje', !!veld && t.type === 'time' && tekst() === '08:00' && w.getComputedStyle(t).opacity === '0' && !!veld.querySelector('svg circle'), veld && [t.type, tekst()]);
@@ -311,7 +311,7 @@ module.exports = async () => {
   if (deel('5zCN datum altijd dd-mm-jjjj (6 dec)')) {
     const od = onedrive('actie;Los\n');
     const w = await startOud(od); await rust(800); const d = w.document;
-    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'hd001', naam: 'Fiets ophalen', tijd: '2026-12-05T08:00' }]); await stil(30);
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'hd001', velden: { naam: 'Fiets ophalen', klaar: '2026-12-05T08:00' } }]); await stil(30);
     w.eval("gedaanBewerken('hd001', 'item')"); await stil(30);
     const inp = d.getElementById('lzDatum'), veld = inp && inp.closest('.datumveld'), tekst = () => veld.querySelector('span').textContent;
     controle('Archief: de datum als 05-12-2026; het datumveld van de browser onzichtbaar erover', !!veld && tekst() === '05-12-2026' && inp.type === 'date' && w.getComputedStyle(inp).opacity === '0' && !!veld.querySelector('svg'), veld && [tekst(), w.getComputedStyle(inp).opacity]);
@@ -335,7 +335,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'it001', velden: { naam: 'Snoeien', lijst: 'lt001', notitie: 'heg #buiten' } },
       { actie: 'nieuw', soort: 'item', id: 'it002', velden: { naam: 'Zolder opruimen', notitie: '#zolder #buiten', klaar: nu } },
       { actie: 'nieuw', soort: 'item', id: 'it003', velden: { naam: 'Los', notitie: 'nog #bellen' } },
-      { actie: 'archief', soort: 'archief', id: 'ht001', naam: 'Dakgoot', notitie: 'klaar #ladder', tijd: datumTekstT(-3) + 'T11:20' }], huis)); await rust(1200);
+      { actie: 'nieuw', soort: 'item', id: 'ht001', velden: { naam: 'Dakgoot', notitie: 'klaar #ladder', klaar: datumTekstT(-3) + 'T11:20' } }], huis)); await rust(1200);
     /* het veld Tags van de map */
     w.eval('mapBewerken(' + JSON.stringify(huis) + ')'); await stil(60);
     const mt = d.getElementById('mapTags');
@@ -433,7 +433,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'ig002', velden: { naam: 'Lamp vervangen' } },
       { actie: 'nieuw', soort: 'item', id: 'ig003', velden: { naam: 'Tegels kopen', notitie: 'Bij de Gamma', klaar: nu } },
       { actie: 'nieuw', soort: 'item', id: 'ig004', velden: { naam: 'Kraan maken', klaar: nu } },
-      { actie: 'archief', soort: 'archief', id: 'hg001', naam: 'Paspoort verlengen', tijd: datumTekstT(-3) + 'T11:20' }], huis)); await rust(1500);
+      { actie: 'nieuw', soort: 'item', id: 'hg001', velden: { naam: 'Paspoort verlengen', klaar: datumTekstT(-3) + 'T11:20' } }], huis)); await rust(1500);
     d.getElementById('tab-doen').click(); await stil(40);
     controle('tabblad heet Archief; Lijsten heeft geen blok Gedaan en toont geen gedane', d.getElementById('tab-gedaan').getAttribute('aria-label') === 'Archief' && !d.getElementById('gedaan') && ![...d.querySelectorAll('#doenLijst .actierij')].some((r) => /Band oppompen/.test(r.textContent)));
     w.__doen.toonScherm('mappen'); w.__doen.mapOpenen(huis); await stil(60);
@@ -561,7 +561,7 @@ module.exports = async () => {
     const huis = w.__doen.gekozen, vandaag = w.__doen.datumTekst(new Date()), dagTerug = (n) => w.__doen.verschuif(vandaag, -n, 'dag') + 'T10:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'iy001', velden: { naam: 'Gewoon af', klaar: dagTerug(0) } },
       { actie: 'nieuw', soort: 'item', id: 'iy003', velden: { naam: 'Gevolgd lang geleden', klaar: dagTerug(30), volg: '1' } }], huis));
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'archief', soort: 'archief', id: 'hy002', naam: 'Herhaalt af', tijd: dagTerug(0), herhaal: 'week' }, { actie: 'archief', soort: 'archief', id: 'hy004', naam: 'Herhaalt lang geleden', tijd: dagTerug(31), herhaal: 'maand' }], huis)); await stil(80);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'hy008', velden: { naam: 'Herhaalt af', datum: w.__doen.verschuif(vandaag, 7, 'dag'), herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'hy009', velden: { naam: 'Herhaalt lang geleden', datum: w.__doen.verschuif(vandaag, 20, 'dag'), herhaal: 'maand' } }, { actie: 'nieuw', soort: 'item', id: 'hy002', velden: { naam: 'Herhaalt af', klaar: dagTerug(0), van: 'hy008' } }, { actie: 'nieuw', soort: 'item', id: 'hy004', velden: { naam: 'Herhaalt lang geleden', klaar: dagTerug(31), van: 'hy009' } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(120);
     const z = d.getElementById('gedaanZoek'), typ = async (x) => { z.value = x; z.dispatchEvent(new w.Event('input')); await stil(80); };
     const namen = () => [...d.querySelectorAll('#scherm-gedaan .gedaanrij .nmt, #scherm-gedaan .gedaanrij .nm:not(.metvlag)')].map((n) => n.textContent).join();
@@ -617,7 +617,7 @@ module.exports = async () => {
     controle('Herhaal gekozen en bewaard', w.eval('gedaanOpent') === 'herhaal' && (await w.__doen.kvGet('gedaanVlag')) === 'herhaal', String(await w.__doen.kvGet('gedaanVlag')));
     await gedaan();
     controle('Herhaal gekozen maar er herhaalt niets: op Alles', filter() === 'alles', filter());
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'archief', soort: 'archief', id: 'hx004', naam: 'Elke week', tijd: dagTerug(1), herhaal: 'week' }], huis)); await stil(60);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'hx009', velden: { naam: 'Elke week', datum: w.__doen.verschuif(vandaag, 6, 'dag'), herhaal: 'week' } }, { actie: 'nieuw', soort: 'item', id: 'hx004', velden: { naam: 'Elke week', klaar: dagTerug(1), van: 'hx009' } }], huis)); await stil(60);
     await gedaan();
     controle('er herhaalt iets: Gedaan opent op Herhaal', w.eval('gedaanStand.filter') === 'herhaal' && w.eval('gedaanStand.tal.herhaal') > 0, w.eval('gedaanStand.filter') + ' ' + w.eval('gedaanStand.tal.herhaal'));
     d.getElementById('tab-instellingen').click(); await stil(80);
@@ -714,7 +714,7 @@ module.exports = async () => {
     const od = onedrive('');
     const w = await startOud(od); await rust(1200); const d = w.document;
     const werk = await maakMap(w, d, 'Werk'), huis = await maakMap(w, d, 'Huis');
-    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'la001', velden: { naam: 'Klussen' } }, { actie: 'archief', soort: 'archief', id: 'gr004', naam: 'Heel oud', tijd: '2025-01-05T10:00', notitie: 'met #tag', lijst: 'la001' }], huis)); await rust(500);
+    w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'la001', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'item', id: 'gr004', velden: { naam: 'Heel oud', klaar: '2025-01-05T10:00', notitie: 'met #tag', lijst: 'la001' } }], huis)); await rust(500);
     const it = (b) => [...w.__doen.modelVan(b).items.values()].find((x) => x.naam === 'Heel oud'), ongedaan = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent));
     w.eval("gedaanBewerken('gr004', 'item')"); await stil(60);
     controle('het venster heeft de velden Lijst en Map', !!d.querySelector('#keuze #lzLijst') && /Klussen/.test(d.querySelector('#keuze #lzLijst').textContent) && /Huis/.test(d.querySelector('#keuze #lzMap').textContent));
@@ -790,9 +790,9 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'ks001', velden: { naam: 'Een', klaar: '2026-12-15T11:10' } }, { actie: 'nieuw', soort: 'item', id: 'ks002', velden: { naam: 'Twee', klaar: '2026-12-15T10:10' } },
       { actie: 'nieuw', soort: 'item', id: 'ks003', velden: { naam: 'Drie', klaar: '2026-12-15T09:10' } }, { actie: 'nieuw', soort: 'item', id: 'ks004', velden: { naam: 'Vier', klaar: '2026-12-14T09:10' } },
       { actie: 'nieuw', soort: 'item', id: 'ks005', velden: { naam: 'Vijf', klaar: '2026-12-14T08:10' } }, { actie: 'nieuw', soort: 'item', id: 'ks006', velden: { naam: 'Zes', klaar: '2026-12-14T07:10', volg: '1' } }, { actie: 'nieuw', soort: 'item', id: 'ks007', velden: { naam: 'Oud gedaan', klaar: '2026-02-01T07:10' } },
-      { actie: 'archief', soort: 'archief', id: 'kr004', naam: 'Gisteren archief', tijd: '2026-12-14T06:10' },
-      { actie: 'archief', soort: 'archief', id: 'kr001', naam: 'Oud een', tijd: '2026-03-05T10:00' }, { actie: 'archief', soort: 'archief', id: 'kr002', naam: 'Oud twee', tijd: '2026-03-04T10:00' },
-      { actie: 'archief', soort: 'archief', id: 'kr003', naam: 'Heel oud', tijd: '2025-06-01T10:00' }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'kr004', velden: { naam: 'Gisteren archief', klaar: '2026-12-14T06:10' } },
+      { actie: 'nieuw', soort: 'item', id: 'kr001', velden: { naam: 'Oud een', klaar: '2026-03-05T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'kr002', velden: { naam: 'Oud twee', klaar: '2026-03-04T10:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'kr003', velden: { naam: 'Heel oud', klaar: '2025-06-01T10:00' } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(60);
     const rij = (id) => d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]'), kop = () => d.querySelector('#gedaanScherm .wdkop'), sb = () => d.querySelector('#gedaanScherm .selbalk');
     const tal = () => sb().querySelector('.seltal').textContent, kies = () => [...(w.eval('gedaanStand.kies') || [])].map((k) => k.split(':')[1]).sort().join();
@@ -850,7 +850,7 @@ module.exports = async () => {
       await start2(); w.eval("gedaanStand.kiesB = 'anders'; tekenLog()"); await stil(20);
       controle('stoppen: een ander tabblad (ook de stap voor de terugknop is weg), en een andere map', tab && !w.eval('gedaanStand.kies') && sb().hidden && !kop().classList.contains('kiest'), String(tab)); }
     { /* Ctrl+A, en verwijderen via Meer (Delete doet niets meer); vanaf 25 tegelijk blijft de melding staan (geen aftellen) tot een tik of toets elders. */
-      w.__doen.handelen(Array.from({ length: 26 }, (_, i) => ({ actie: 'archief', soort: 'archief', id: 'kv' + String(i).padStart(3, '0'), naam: 'Veel ' + i, tijd: '2026-02-10T10:00' }))); await stil(60);
+      w.__doen.handelen(Array.from({ length: 26 }, (_, i) => ({ actie: 'nieuw', soort: 'item', id: 'kv' + String(i).padStart(3, '0'), velden: { naam: 'Veel ' + i, klaar: '2026-02-10T10:00' } }))); await stil(60);
       await start2();
       const toets = (key, o) => d.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o || {})));
       toets('a', { ctrlKey: true }); await stil(10); const n = w.eval('gedaanStand.kies.size');
@@ -880,9 +880,9 @@ module.exports = async () => {
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([
       { actie: 'nieuw', soort: 'item', id: 'ki001', velden: { naam: 'Een', klaar: '2026-12-15T11:10' } }, { actie: 'nieuw', soort: 'item', id: 'ki002', velden: { naam: 'Twee', klaar: '2026-12-15T10:10' } }, { actie: 'nieuw', soort: 'item', id: 'ki003', velden: { naam: 'Drie', klaar: '2026-12-15T09:10' } },
-      { actie: 'archief', soort: 'archief', id: 'kj001', naam: 'Vorige', tijd: '2026-12-09T10:00' },
-      { actie: 'archief', soort: 'archief', id: 'kj002', naam: 'Begin', tijd: '2026-12-03T10:00' }, { actie: 'archief', soort: 'archief', id: 'kj003', naam: 'Begin twee', tijd: '2026-12-02T10:00' }, { actie: 'archief', soort: 'archief', id: 'kj005', naam: 'Begin drie', tijd: '2026-12-01T10:00' },
-      { actie: 'archief', soort: 'archief', id: 'kj004', naam: 'Gisteren', tijd: '2026-12-14T10:00' }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'kj001', velden: { naam: 'Vorige', klaar: '2026-12-09T10:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'kj002', velden: { naam: 'Begin', klaar: '2026-12-03T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'kj003', velden: { naam: 'Begin twee', klaar: '2026-12-02T10:00' } }, { actie: 'nieuw', soort: 'item', id: 'kj005', velden: { naam: 'Begin drie', klaar: '2026-12-01T10:00' } },
+      { actie: 'nieuw', soort: 'item', id: 'kj004', velden: { naam: 'Gisteren', klaar: '2026-12-14T10:00' } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(60);
     const hs = d.getElementById('gedaanScherm'), rij = (id) => hs.querySelector('.gedaanrij[data-id="' + id + '"]'), kies = () => [...(w.eval('gedaanStand.kies') || [])].map((k) => k.split(':')[1]).sort().join();
     const filter = () => hs.querySelector('.gedaantijd .gedaanfilter[aria-checked="true"]').dataset.filter;
@@ -935,7 +935,7 @@ module.exports = async () => {
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'kt001', velden: { naam: 'Cloud beleid: RvB / ETZ?', notitie: '- punt een\n[ ] nog doen\n*vet*', op: '2026-11-03T09:00' } },
       { actie: 'nieuw', soort: 'item', id: 'kt002', velden: { naam: 'Zonder notitie', op: '2026-11-04T09:00' } },
-      { actie: 'archief', soort: 'archief', id: 'kt003', naam: 'Oud verslag', tijd: '2026-10-01T10:00', notitie: 'Tekst' }], huis)); await stil(60);
+      { actie: 'nieuw', soort: 'item', id: 'kt003', velden: { naam: 'Oud verslag', klaar: '2026-10-01T10:00', notitie: 'Tekst' } }], huis)); await stil(60);
     const naam = w.eval("tekstBestandNaam('  Wat nu?  a/b:c  ', '2026-11-03')");
     controle('de bestandsnaam: de dag zonder streepjes, verboden tekens een spatie, één spatie, niets aan het eind', naam === '20261103 Wat nu a b c.txt' && w.eval("tekstBestandNaam('x'.repeat(200), '2026-01-02')").length === 9 + 80 + 4 && w.eval("tekstBestandNaam('...', '2026-01-02')") === '20260102 Notitie.txt', naam);
     let gedeeld = null, gedownload = null;
@@ -1001,7 +1001,7 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([
       { actie: 'nieuw', soort: 'item', id: 'tz001', velden: { naam: 'Gedaan een', klaar: v + 'T09:00' } },
       { actie: 'nieuw', soort: 'item', id: 'tz002', velden: { naam: 'Gedaan twee', klaar: v + 'T08:00' } },
-      { actie: 'archief', soort: 'archief', id: 'tr001', naam: 'Uit het archief', tijd: v + 'T07:00' }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'tr001', velden: { naam: 'Uit het archief', klaar: v + 'T07:00' } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(60);
     const sb = () => d.querySelector('#gedaanScherm .selbalk'), rij = (id) => d.querySelector('#gedaanScherm .gedaanrij[data-id="' + id + '"]');
     const it = (id) => w.__doen.modelVan(huis).items.get(id);
@@ -1041,7 +1041,7 @@ module.exports = async () => {
     w.__doen.handelen(w.__doen.metDoel([
       { actie: 'nieuw', soort: 'item', id: 'gv001', velden: { naam: 'Zoek nieuw', klaar: v + 'T09:00' } },
       { actie: 'nieuw', soort: 'item', id: 'gv002', velden: { naam: 'Zoek gevolgd', klaar: v + 'T08:00', volg: '1' } },
-      { actie: 'archief', soort: 'archief', id: 'gr001', naam: 'Zoek archief', tijd: v + 'T10:00' }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'gr001', velden: { naam: 'Zoek archief', klaar: v + 'T10:00' } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);
     const vak = d.getElementById('doenTekst'); vak.value = 'zoek'; vak.dispatchEvent(new w.Event('input')); await stil(80);
     const ids = [...d.querySelectorAll('#doenLijst [data-blok^="zoekgedaan"] .gedaanrij')].map((r) => r.dataset.id).join();
@@ -1061,7 +1061,7 @@ module.exports = async () => {
     const v = w.eval('datumTekst(new Date())');
     w.__doen.handelen(w.__doen.metDoel([
       { actie: 'nieuw', soort: 'item', id: 'gl001', velden: { naam: 'Gedaan zonder link', klaar: v + 'T09:00' } },
-      { actie: 'archief', soort: 'archief', id: 'gk001', naam: 'Archief met link', tijd: v + 'T08:00', link: 'https://voorbeeld.nl/oud' }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'gk001', velden: { naam: 'Archief met link', klaar: v + 'T08:00', link: 'https://voorbeeld.nl/oud' } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(60);
     const m = () => w.__doen.modelVan(huis), veld = () => d.querySelector('#keuze #lzLink'), opslaan = async () => { d.querySelector('#keuze #lzOpslaan').click(); await stil(60); };
     const zet = (t) => { veld().value = t; veld().dispatchEvent(new w.Event('input')); };
@@ -1094,7 +1094,7 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'pg001', velden: { naam: 'Melk', lijst: 'pl002', klaar: v + 'T09:00' } },
       { actie: 'nieuw', soort: 'item', id: 'pg002', velden: { naam: 'Garage', lijst: 'pl001', klaar: v + 'T08:00' } },
       { actie: 'nieuw', soort: 'item', id: 'pg003', velden: { naam: 'Los', klaar: gist + 'T08:00' } },
-      { actie: 'archief', soort: 'archief', id: 'pr001', naam: 'Kaas', tijd: '2026-10-03T08:00', lijst: 'pl002' }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'pr001', velden: { naam: 'Kaas', klaar: '2026-10-03T08:00', lijst: 'pl002' } }], huis)); await stil(80);
     d.getElementById('tab-gedaan').click(); await stil(60);
     const alles = () => d.querySelector('#gedaanScherm .gedaanalles'), kies = d.querySelector('#gedaanScherm .gedaankiesknop');
     controle('per periode: geen aparte wisselknop meer (19 dec); het doosje toont de kalender en zegt per periode; geen regel met het weektotaal', !d.querySelector('#gedaanScherm .gedaanindeling') && kies.previousElementSibling.classList.contains('gedaanruimte')

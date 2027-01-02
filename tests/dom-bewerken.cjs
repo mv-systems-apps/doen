@@ -347,7 +347,7 @@ module.exports = async () => {
     d.getElementById('kopMap').click(); await stil(30); const v = d.getElementById('mapTekst'); v.value = 'Huis'; v.dispatchEvent(new w.Event('input')); d.getElementById('mapPlus').click(); await rust(2500); await kiesMapNaam(w, d, 'Huis');
     const huis = w.__doen.gekozen;
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'lijst', id: 'l5555', velden: { naam: 'Tuin' } }, { actie: 'nieuw', soort: 'item', id: 'c0001', velden: { naam: 'Gras' } },
-      { actie: 'archief', soort: 'archief', id: 'hc001', naam: 'Fiets', tijd: datumTekstT(-1) + 'T08:00' }], huis)); await rust(1500);
+      { actie: 'nieuw', soort: 'item', id: 'hc001', velden: { naam: 'Fiets', klaar: datumTekstT(-1) + 'T08:00' } }], huis)); await rust(1500);
     const toets = (el, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key: 'Enter', bubbles: true, cancelable: true }, o)); el.dispatchEvent(e); return e.defaultPrevented; };
     const item = () => w.__doen.huidigModel().items.get('c0001');
     w.__doen.actieOpenen('c0001'); await stil(40);
@@ -791,7 +791,7 @@ module.exports = async () => {
     await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, nu = w.__doen.tijdstipTekst(new Date(Date.now() - 3600000)), gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag') + 'T08:00';
     w.__doen.handelen(w.__doen.metDoel(['gz001', 'gz002', 'gz003', 'gz004', 'gz005', 'gz006', 'gz007'].map((id, i) => ({ actie: 'nieuw', soort: 'item', id, velden: { naam: 'Klaar ' + (i + 1), klaar: nu } }))
-      .concat([{ actie: 'archief', soort: 'archief', id: 'hz001', naam: 'Fiets', tijd: gisteren }]), huis)); await stil(80);
+      .concat([{ actie: 'nieuw', soort: 'item', id: 'hz001', velden: { naam: 'Fiets', klaar: gisteren } }]), huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);
     const rec = (id) => w.__doen.modelVan(huis).items.get(id), keuze = () => d.getElementById('keuze');
     const isVraag = () => !!keuze() && /Wijzigingen opslaan/.test(keuze().textContent), knop = (t) => [...d.querySelectorAll('#keuze .knop')].find((b) => b.textContent === t);
@@ -837,7 +837,7 @@ module.exports = async () => {
     await maakMap(w, d, 'Huis');
     const huis = w.__doen.gekozen, gisteren = w.__doen.verschuif(w.__doen.datumTekst(new Date()), -1, 'dag') + 'T08:00';
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'sn001', velden: { naam: 'Verven', notitie: 'eerst schuren\nwit' } },
-      { actie: 'archief', soort: 'archief', id: 'sh001', naam: 'Fiets', tijd: gisteren }], huis)); await stil(80);
+      { actie: 'nieuw', soort: 'item', id: 'sh001', velden: { naam: 'Fiets', klaar: gisteren } }], huis)); await stil(80);
     d.getElementById('tab-doen').click(); await stil(40);
     const alt = (code) => { const e = new w.KeyboardEvent('keydown', { key: code.slice(-1).toLowerCase(), code, altKey: true, bubbles: true, cancelable: true }); (d.activeElement || d.body).dispatchEvent(e); return e.defaultPrevented; };
     const indeling0 = w.eval('platLijst');

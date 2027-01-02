@@ -4712,3 +4712,10 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18pf — opruimen: de CSV en de oude instellingen (2 jan, versie 1354C16-007)
 - De CSV-export liep nog een lijst losse archiefregels af; die is in de app altijd leeg. De regel is weg; twee kerntests kijken nu dat er geen regel Archief in de CSV komt.
 - De tabel met de instellingen uit het oude bestand (bewaartijden, niet opruimen tot) en de functies eromheen las de app nergens meer. Ze staan nu in tests/oud-bestand.js, bij de rest van het oude formaat waarmee de tests hun gegevens klaarzetten. Vijf mutaties op die code zijn weg.
+
+## 18pg — opruimen: de vertaallaag kent geen losse archiefregel meer (2 jan, versie 1354C16-008)
+- Uit Vertalen is weg wat een losse regel uit het Archief afhandelde: het opzoeken van het afgeronde item bij zo'n regel (op naam en tijd), het koppelen aan een item dat er nog staat, het wijzigen, weggooien en verplaatsen van een regel, en de eigen veldnamen ervan. De schermen maken zulke handelingen niet meer; komt er toch een, dan wordt hij geweigerd en gemeld (onbekend) in plaats van omgezet.
+- De schermtests zetten een gedaan item nu klaar als gewoon item met een afrondmoment, en een gedane keer van een herhalende met zijn herhalende erbij; eerder deden ze dat via een archiefregel. Eén test telde daardoor twee open acties met dezelfde naam en kijkt nu alleen naar de niet-herhalende.
+- vertaal-tests: de test over regels (BZ9) is weg; de test over elke soort handeling verwacht nu de weigering; de willekeurige vergelijking met de oude kern loopt zonder regels. 23 mutaties op de weggehaalde code zijn weg. De hulpfunctie archiveer van de schermtests was ongebruikt en is weg.
+- Nog niet gedaan: de soort archief en het veld archief in het formaat van de oude kern.
+- Ook de browsertests (opmaak, prestaties) zetten gedane items nu zo klaar; de eerste volledige reeks viel daarop om en liet het zien.

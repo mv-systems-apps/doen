@@ -269,7 +269,7 @@ module.exports = async () => {
     { const r = rij('Melk'), ev = (t, x) => { const e = new w.MouseEvent(t, { bubbles: true, clientX: x, clientY: 200 }); Object.defineProperty(e, 'pointerId', { value: 10 }); Object.defineProperty(e, 'pointerType', { value: 'touch' }); Object.defineProperty(e, 'isPrimary', { value: true }); r.dispatchEvent(e); };
       ev('pointerdown', 300); ev('pointermove', 220); ev('pointermove', 140); const bezig = r.classList.contains('vegen'); ev('pointerup', 140); await stil(250);
       controle('naar links op Niets: de rij schuift niet en er opent niets', !bezig && !d.getElementById('keuze'), bezig); }
-    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'vq001', naam: 'Fiets', tijd: '2026-12-05T08:00' }]); await stil(30);
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'vq001', velden: { naam: 'Fiets', klaar: '2026-12-05T08:00' } }]); await stil(30);
     w.eval("gedaanOpenen()"); await stil(40); await archiefOpen(d);
     const lr = d.querySelector('#gedaanScherm .gedaanrij[data-id="vq001"]') || d.querySelector('#gedaanScherm .gedaanrij');
     const aa = lr ? w.eval('veegActies(document.querySelector("#gedaanScherm .gedaanrij[data-id=\'' + lr.dataset.id + '\']"))') : {};
@@ -337,7 +337,7 @@ module.exports = async () => {
     await slaap(1800); await stil(30);
     await zetVegen({ r: 'lezen' }); const m6 = await menu(rij('Melk')); d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await stil(20);
     controle('naar rechts en naar links allebei Leesvenster: één keer in het menu, en Afronden staat er gewoon (het menu volgt Menu\'s, niet vegen; 16 dec)', m6.split(',').filter((x) => x === 'Leesvenster').length === 1 && m6.split(',').indexOf('Afronden') !== -1, m6);
-    w.__doen.handelen([{ actie: 'archief', soort: 'archief', id: 'rm001', naam: 'Fiets', tijd: new Date(Date.now() - 864e5).toISOString().slice(0, 16) }]); await stil(30);
+    w.__doen.handelen([{ actie: 'nieuw', soort: 'item', id: 'rm001', velden: { naam: 'Fiets', klaar: new Date(Date.now() - 864e5).toISOString().slice(0, 16) } }]); await stil(30);
     w.eval("gedaanOpenen()"); await stil(40); await archiefOpen(d);
     const m7 = await menu(rij('Fiets')), weg = [...d.querySelectorAll('.rijmenu button')].find((b) => b.textContent === 'Verwijderen');
     controle('in het Archief: Terugzetten, Leesvenster, Volgen en altijd Verwijderen (rood, 7 dec; geen Selecteren, 15 dec)', m7 === 'Terugzetten,Leesvenster,Volgen,Verwijderen' && !!weg && weg.classList.contains('rood'), m7);
@@ -835,7 +835,7 @@ module.exports = async () => {
     const t = w.datumTekst(new Date()) + 'T09:00', max = w.eval('perKeer');
     w.__doen.handelen(w.__doen.metDoel(Array.from({ length: max }, (_, i) => ({ actie: 'nieuw', soort: 'item', id: 'za' + String(i).padStart(3, '0'), velden: { naam: 'Bel ' + i } })), aaa));
     w.__doen.handelen(w.__doen.metDoel([{ actie: 'nieuw', soort: 'item', id: 'zz001', velden: { naam: 'Bel gedaan', klaar: t } },
-      { actie: 'archief', soort: 'archief', id: 'zz9001', naam: 'Kast opruimen', tijd: t }], zzz)); await stil(80); // in Archief, past niet bij bel
+      { actie: 'nieuw', soort: 'item', id: 'zz9001', velden: { naam: 'Kast opruimen', klaar: t } }], zzz)); await stil(80); // in Archief, past niet bij bel
     w.eval('kiesMap(' + JSON.stringify(aaa) + ')'); await stil(60); // Aaa (met de open treffers) eerst
     d.getElementById('tab-doen').click(); await stil(40); w.eval("lijstenStand.filter = 'alles'"); w.__doen.tekenLijsten(); await stil(30);
     const vak = d.getElementById('doenTekst'); vak.value = '/bel'; vak.dispatchEvent(new w.Event('input')); await rust(400);
@@ -1128,8 +1128,8 @@ module.exports = async () => {
       { actie: 'nieuw', soort: 'item', id: 'ig002', velden: { naam: 'Snoeien', lijst: 'lt001', klaar: '2026-12-01T09:00', volg: '1' } },
       { actie: 'nieuw', soort: 'item', id: 'ig003', velden: { naam: 'Lamp', lijst: 'lk001', klaar: '2026-12-11T09:00' } },
       { actie: 'nieuw', soort: 'item', id: 'ig004', velden: { naam: 'Los gras', klaar: '2026-12-12T09:00' } },
-      { actie: 'archief', soort: 'archief', id: 'ar001', naam: 'Mest', tijd: '2026-10-03T08:00', lijst: 'lt001' },
-      { actie: 'archief', soort: 'archief', id: 'ar002', naam: 'Verf', tijd: '2026-10-04T08:00', lijst: 'lk001' }], huis)); await rust(800);
+      { actie: 'nieuw', soort: 'item', id: 'ar001', velden: { naam: 'Mest', klaar: '2026-10-03T08:00', lijst: 'lt001' } },
+      { actie: 'nieuw', soort: 'item', id: 'ar002', velden: { naam: 'Verf', klaar: '2026-10-04T08:00', lijst: 'lk001' } }], huis)); await rust(800);
     d.getElementById('tab-doen').click(); await stil(30);
     const vak = d.getElementById('doenTekst');
     const typ = async (t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new w.Event('input')); await stil(80); };

@@ -369,11 +369,6 @@ function datumTekstT(n) { const d = new Date(); d.setDate(d.getDate() + n); retu
 async function archiefOpen(doc) {
   for (let i = 0; i < 200; i++) { const k = doc.querySelector('#gedaanScherm .gedaanlijst .kopbalk[aria-expanded="false"], #gedaanScherm .gedaanlijst .kopbalk [aria-expanded="false"]'); if (!k) return; k.click(); await slaap(5); } // de bovenste kop heeft sinds 11 dec de knop alles klappen: daar zit aria-expanded op de klapknop erin
 }
-/* Archiveren zoals de app het na de bewaartijd doet (7 dec: geen archiefknop meer): de gedane items die expr geeft
-   (een uitdrukking in de app, bv. "acties.filter((a) => !a.open)") naar het archief, het item weg. */
-function archiveer(w, expr) {
-  w.eval("afgeleid(); handelen((" + expr + ").flatMap((a) => { const r = itemVan(a), m = modelVan(a.b || ''); return [Object.assign({ actie: 'archief', soort: 'archief', b: a.b, id: archiefId(r.id) }, archiefVelden(m, r)), { actie: 'weg', soort: 'item', b: a.b, id: a.id }]; }))");
-}
 /* Een instelling zetten zoals de app hem bij het starten leest (KEUZES: de bewaarde vorm, bv. tabbalk '0', linkOpent
    'lezen'), bewaren en het scherm bijwerken; zo breekt een test niet stil als een variabele een andere naam krijgt
    (review 7 dec, punt 7). */
@@ -473,5 +468,5 @@ async function willekeurigeTik(w, d, o) {
   else if (wat === 'mapwegterug') { const id = e(`__kies([...centraalModel.mappen.keys()], 0) || ''`); if (!id) return { wat, ok: false, heeft, n }; e(`mapVerwijderen('${id}')`); const knop = () => [...d.querySelectorAll('#keuze button')].find((b) => b.textContent === 'Verwijderen'), terug = () => [...d.querySelectorAll('#meldingen button')].find((b) => /Ongedaan/.test(b.textContent)); await tot(() => knop() || terug(), 3000); if (knop()) { knop().click(); await stil(60); } await tot(terug, 1500); if (terug() && r() < 0.8) terug().click(); }
   return { wat, ok, heeft, n, id, terug };
 }
-module.exports = { onbekendGezien, bewerkKies, opslaanId, willekeurigeTik, metSync, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, gegevensKlaar, verstuurd, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, archiveer, zetKeuze,
+module.exports = { onbekendGezien, bewerkKies, opslaanId, willekeurigeTik, metSync, instStand, instKies, instOpties, titelbalkVink, APP, maakMap, html, vensters, slaap, stil, rust, deel, controle, onedrive, start, gegevensKlaar, verstuurd, datumTekstT, sorteerKies, kopMenu, druk, veeg, kiesMapNaam, J, R, FORMAAT, DELEN, archiefOpen, zetKeuze,
   telling: () => ({ goed, fout }) };
