@@ -87,6 +87,23 @@ controle('een toestel dat niet te lezen is: niet beginnen en niets overschrijven
   const ruw = () => new Promise((r) => { const q = p.fabriek.open('sync'); q.onsuccess = () => { const t = q.result.transaction('staat', 'readwrite'), s = t.objectStore('staat'); s.put('kapot', 'profiel'); t.oncomplete = () => { q.result.close(); r(); }; }; }); await ruw();
   const b = p.venster(), reden = await b.bron.open(), n = (await b.K.schilMaak('sync').schilLees()).wachtrij.length; return gelijk([reden, n > 5].join(), 'staat,true');
 });
+controle('een toestel dat niet te lezen is: het venster wordt weer vrijgegeven (geen kanaal blijft open); gaat het openen goed, dan blijft het kanaal', async () => {
+  const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); await a.bron.bewaard(); const open = p.kanalen.size; a.bron.sluit(); const dicht = p.kanalen.size;
+  const ruw = () => new Promise((r) => { const q = p.fabriek.open('sync'); q.onsuccess = () => { const t = q.result.transaction('staat', 'readwrite'), s = t.objectStore('staat'); s.put('kapot', 'profiel'); t.oncomplete = () => { q.result.close(); r(); }; }; }); await ruw();
+  const b = p.venster(), reden = await b.bron.open(); await rust(); return gelijk([open > 0, dicht, reden, p.kanalen.size].join(), 'true,0,staat,0');
+});
+controle('wijzigen voor het open is: dat wordt geweigerd, er komt niets in de wachtrij; na het openen kan het', async () => {
+  const p = apparaat(GEGEVENS()), a = p.venster(); let vroeg = 'geen fout';
+  try { a.bron.handelen([nieuw('', 'vrg01', 'te vroeg')]); } catch (e) { vroeg = e.message; }
+  await a.bron.open(); const eerst = /te vroeg/.test(zicht(a)); a.bron.handelen([nieuw('', 'nw901', 'op tijd')]);
+  return gelijk([vroeg, eerst, /op tijd/.test(zicht(a))].join(), 'bron: nog niet open,false,true');
+});
+controle('wat de schermen krijgen is niet te veranderen: elk record van elk model, ook een item met andere versies', async () => {
+  const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); const u = a.bron.modellen(), alle = [u.centraal, ...u.mappen.values()];
+  const rij = alle.flatMap((m) => [...m.items.values(), ...m.lijsten.values(), ...m.mappen.values()]), los = rij.filter((r) => !Object.isFrozen(r)).map((r) => r.id);
+  let zetten = 'geen fout'; try { alle[0].items.values().next().value.naam = 'anders'; } catch (e) { zetten = 'geweigerd'; }
+  return gelijk([rij.length > 5, los.join(), zetten].join('|'), 'true||geweigerd');
+});
 controle('het schrijven mislukt even: het scherm klopt meteen, er komt een melding, en later staat alles er alsnog, in volgorde', async () => {
   const p = apparaat(GEGEVENS()), a = p.venster(); await a.bron.open(); await a.bron.bewaard(); p.stuk = true; a.bron.handelen([zet('', 'los01', 'naam', 'los', 'een')]); a.bron.handelen([zet('', 'los01', 'naam', 'een', 'twee')]); await rust();
   const uit = [zicht(a).split(' | ')[0], a.bron.staat().gestoord, a.meld.join()]; p.stuk = false; await a.wek(); uit.push(a.bron.staat().gestoord, a.meld.join()); a.bron.sluit(); const b = p.venster(); await b.bron.open(); uit.push(zicht(b).split(' | ')[0]);

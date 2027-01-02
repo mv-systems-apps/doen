@@ -707,6 +707,14 @@ controle('het ritme en herstel (AX5): na het seintje herstel komt er meteen een 
   return uit.join(' | ');
 }, 'herstel:H0 H15 H45 O45 V45 1 | rem:rem > H0 O0 V0 > T5 O5  | toch blijft toch:T0 O0 V2 | verstuurronde zegt rem:V2 rem | baas:O0 H1 H6 O6 V6 baas  | wachten en toegang:H0 H30 toegang | ondergrens:H0 H2 | na klaar weer gewoon:H0 H15 O15 O30 | wacht telt niet als mislukt:H0 H30 H45 | toch heft de rem op:rem >  | toegang blijft:toegang | de map was weg:wijzer > O0 V0  | terug laat de rem staan:rem | klok terug:H0 | niet te zien, gesloten:H50 O50');
 
+controle('een ronde die gooit wordt doorgegeven, zodat het in het logboek komt, en het ritme gaat door; ook als het doorgeven zelf gooit; een uitkomst die geen uitkomst is geeft niets door', async (V) => {
+  const uit = [], verder = (x) => x.log().split(' ').filter(Boolean).length > 1;
+  { const gemeld = [], x = ritmeMet(V, (k) => { k.fout = (e) => gemeld.push(e.message); }); x.zet('O', 'gooi'); x.r.terug(); await x.loop(200); uit.push('gooit:' + gemeld.join() + ' ' + verder(x)); }
+  { const x = ritmeMet(V, (k) => { k.fout = () => { throw new Error('melder stuk'); }; }); x.zet('O', 'gooi'); x.r.terug(); await x.loop(200); uit.push('melder gooit:' + verder(x)); }
+  { const gemeld = [], x = ritmeMet(V, (k) => { k.fout = (e) => gemeld.push(String(e)); }); x.zet('O', { uitkomst: 5 }); x.r.terug(); await x.loop(200); uit.push('geen uitkomst:' + gemeld.length + ' ' + verder(x)); }
+  return uit.join(' | ');
+}, 'gooit:stuk true | melder gooit:true | geen uitkomst:0 true', true); // alleen de eigen module: de referentie geeft een fout niet door
+
 controle('het ritme bij wegklikken en zijn keuze (AV5, AV1): bij wegklikken vraagt het ritme meteen om te versturen wat klaarstaat, tenzij er geen verbinding is of het versturen stilligt; de uitkomst daarvan telt als die van een verstuurronde; stond er niets klaar terwijl er werk wacht, dan meteen een gewone verstuurronde, behalve als OneDrive vroeg te wachten, de vorige verstuurronde net mislukte, er eerst opgehaald moet worden, de verbinding weg is of er al een ronde loopt; daarna geen wekker tot je terug bent; ontbreekt het verkeer of een functie ervan, of is een meegegeven functie geen functie, dan gooit verkeerRitme', async (V) => {
   const uit = [], rel = (x, t) => x.log().replace(/\d+(\.\d+)?/g, (g) => Math.round((+g - (t - KT) / 1000) * 10) / 10);
   const begin = async () => { const x = ritmeMet(V); x.r.terug(); await x.loop(20); x.log(); return x; };

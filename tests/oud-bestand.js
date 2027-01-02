@@ -62,6 +62,8 @@ function zoekOpNaam(verz, naam, behalve) {
   for (const r of verz.values()) if (r.id !== behalve && !isGedaan(r) && normNaam(r.naam) === n) return r;
   return null;
 }
+/* gew lezen en bijwerken (zie SCHEMA.item.gew). Alleen later dan wat er staat. */
+function gewLees(r) { const m = new Map(); if (r && r.gew) for (const d of String(r.gew).split(' ')) { const i = d.indexOf('='); if (i > 0) m.set(d.slice(0, i), d.slice(i + 1)); } return m; }
 function gewSchrijf(r, m) { const t = Array.from(m.keys()).sort().map((k) => k + '=' + m.get(k)).join(' '); if (t) r.gew = t; else delete r.gew; }
 function gewZet(r, veld, t) { if (!t) return; const m = gewLees(r); if ((m.get(veld) || '') >= t) return; m.set(veld, t); gewSchrijf(r, m); }
 // 1000 erbij; 2500 en 5000 met een nieuw formaat: een oudere versie keurt zo'n waarde af

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-7199OqTtaoGNstcwJCjpgd8gd/td3835230juzxXips='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-asKyexr0mphZdaD5+qSIKMkJbUOv+bNqRG208N1VHK0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1100,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-00A</div>
   </section>
 </main>
 
@@ -1552,8 +1552,6 @@ const REEKS = ['lijsten'];
 const WEG_ALS_LEEG = ['mappen', 'lijsten'];
 const TIJDSTIP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const GEW_PATROON = /^[a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}( [a-z]+=\d{4}-\d{2}-\d{2}T\d{2}:\d{2})*$/;
-/* gew lezen en bijwerken (zie SCHEMA.item.gew). Alleen later dan wat er staat. */
-function gewLees(r) { const m = new Map(); if (r && r.gew) for (const d of String(r.gew).split(' ')) { const i = d.indexOf('='); if (i > 0) m.set(d.slice(0, i), d.slice(i + 1)); } return m; }
 
 /* Vergelijkingsvorm van een naam: NFC, spaties samengevoegd, zonder hoofdletters. */
 function normNaam(s) {
@@ -5854,31 +5852,28 @@ const vertOudRecord = (oud) => (soort, b, id) => {
 /* Per soort de velden die blijven zoals ze zijn; de andere staan bij recordVelden. */
 const VERT_GELIJK = { map: ['naam', 'notitie', 'kleur', 'prio', 'tags'], lijst: ['naam', 'notitie', 'prio', 'tags'],
   item: ['naam', 'notitie', 'datum', 'herhaalNa', 'maanddag', 'vast', 'prio', 'inbox', 'uitgesteld', 'volg'] };
-/* Een tijd als getal; een plaatselijke tijd telt als wereldtijd (BW5). 0: er is er geen. */
-function vertTijd(t) { const n = typeof t === 'string' && t.length === 16 ? Date.parse(t + ':00Z') : NaN; return Number.isFinite(n) && n > 0 ? n : 0; }
-/* De velden van één record van de schermen als [veld, waarde, tijd]. t(veld) is de tijd van dat veld (0: die van het record). */
+/* De velden van één record van de schermen als [veld, waarde]; een leeg veld gaat niet mee. */
 function recordVelden(soort, r, w) {
-  const uit = [], t = soort === 'item' ? vertGew(r) : () => 0;
-  const zet = (veld, waarde, tijd) => { if (waarde) uit.push([veld, waarde, tijd]); };
-  zet('soort', soort, 0);
-  for (const veld of VERT_GELIJK[soort]) zet(veld, r[veld], t(veld));
-  zet(VERT_LINK, r.link, t('link'));
-  if (soort === 'map') zet('context', '000', 0);
-  if (soort === 'lijst') zet('map', w.map, 0);
+  const uit = [];
+  const zet = (veld, waarde) => { if (waarde) uit.push([veld, waarde]); };
+  zet('soort', soort);
+  for (const veld of VERT_GELIJK[soort]) zet(veld, r[veld]);
+  zet(VERT_LINK, r.link);
+  if (soort === 'map') zet('context', '000');
+  if (soort === 'lijst') zet('map', w.map);
   if (soort === 'map' || soort === 'lijst') {
-    if (r.fav) { zet('fav', '1', 0); zet('volgorde', (w.map || '000') + ' ' + r.fav, 0); }
+    if (r.fav) { zet('fav', '1'); zet('volgorde', (w.map || '000') + ' ' + r.fav); }
     return uit;
   }
-  zet('lijst', w.lijst, t('lijst'));
-  zet('aard', r.soort, t('soort'));
-  zet('gemaakt', r.op, 0);
-  zet('van', w.van, t('van'));
-  zet('herhaal', r.herhaal, t('herhaal'));
-  zet('herhaalde', w.herhaalde, 0);
-  zet('klaar', w.klaar, vertTijd(r.klaar));
+  zet('lijst', w.lijst);
+  zet('aard', r.soort);
+  zet('gemaakt', r.op);
+  zet('van', w.van);
+  zet('herhaal', r.herhaal);
+  zet('herhaalde', w.herhaalde);
+  zet('klaar', w.klaar);
   return uit;
 }
-function vertGew(r) { const m = gewLees(r); return (veld) => vertTijd(m.get(veld)); }
 /* Het laatste vinkje van een herhalende actie: alleen als hij ook in de nieuwe regels herhaalt (E1, BW4). */
 function vertHerhaalt(r) {
   const past = eigen(HERHAAL_BIJ, periodeSoort(r.datum || '') || '');
