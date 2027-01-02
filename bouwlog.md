@@ -4741,3 +4741,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Drie zaten op code die niets deed: recordVelden rekende per veld een tijd uit die Vertalen niet gebruikt (rest van het overzetten). Die berekening is weg (vertTijd, vertGew), gewLees staat nu bij de oude gegevens van de tests.
 - Zes echte gaten, elk met een test die de mutatie vangt: de losse actie van een teruggetikte keer terugvinden bij wijzigen, weggooien en terugzetten (vertaal-tests, 2 mutaties); wijzigen voor de bron open is wordt geweigerd; na een mislukt openen is het venster vrijgegeven; wat de schermen krijgen is niet te veranderen (bron-tests); een ronde die gooit wordt doorgegeven voor het logboek (verkeer-tests, alleen de eigen module: de referentie kent dat niet).
 - Nog te doen: de 40 overlevers van de schermen en het hangende deel.
+
+## 18pl — de mutatierun, tweede deel: de schermmutaties van de sync (2 jan, geen nieuwe versie)
+- Een test was hol geworden door het schoon beginnen van 1 jan: "een geweigerd bewijs: een nieuwere aanmelding blijft staan" ving verzoeken naar /v2/, maar die plek heet sindsdien gegevens. Er werd dus niets geweigerd en de test slaagde op niets. Hij vangt nu /gegevens/ en vangt de mutatie weer.
+- Alleen op wifi: twee controles erbij (met de instelling uit wordt op het mobiele netwerk niet gewacht; de schakelaar bewaart zijn stand op het apparaat, aan en weer uit). Beide mutaties worden nu gevangen.
+- De mutatie op afmelden (het geheugen leeg) stond bij een deel dat er niet naar kijkt; hij staat nu bij 5zH9, dat hem vangt.

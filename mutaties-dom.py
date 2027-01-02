@@ -718,7 +718,7 @@ M = [
     ('syncvol: boven de lijst blijft Ophalen… staan', "  for (const e of document.querySelectorAll('.syncophalen')) e.textContent = syncWoorden(t);\n", "", '5zGV'),
     ('syncaf: de sync hoort het afmelden niet', "if (e.data && e.data.type === 'afgemeld') syncWeg();\n", '};', '5zGV'),
     ('syncaf: bij terugkomen niet gezien', "  if (syncNet.aan && !auth) { syncWeg(); return; }\n", "", '5zGV'),
-    ('syncaf: de gegevens blijven in het geheugen', "  centraalModel = leegModel(); modellen.clear();\n  syncNaar(location.pathname);", "  syncNaar(location.pathname);", '5zGV'),
+    ('syncaf: de gegevens blijven in het geheugen', "  centraalModel = leegModel(); modellen.clear();\n  syncNaar(location.pathname);", "  syncNaar(location.pathname);", '5zH9'),
     ('syncnr: het nummer niet bewaard', "  await kvSet('syncMap', { nr, oud: [] });\n", "", '5zGT'),
     ('syncnr: een ander apparaat gaat niet mee', "    else await syncLeeg(nieuwste, [p.nr]);\n", "", '5zGT'),
     ('syncnr: een half begin telt ook', "      if (res.status !== 404) return 'storing';", "      return nr;", '5zGT'),
