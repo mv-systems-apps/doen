@@ -4725,3 +4725,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - De oude gegevens van de tests hebben die stukken nog nodig. Ze staan nu bovenaan tests/oud-bestand.js, dat ze bij het laden aan het formaat toevoegt; het veld archief komt weer op zijn oude plek vóór op, zodat de volgorde bij het schrijven gelijk blijft.
 - Tests: een kerntest kijkt dat de app zelf de soort, het deel en het veld niet meer heeft. In vertaal-tests slaat de test over elk veld het veld archief over (dat bestaat alleen in de oude testgegevens). Twee mutaties op het verhuisde veldtype zijn weg.
 - Vijf schermtests keken of het archief van een model leeg bleef; dat deel van de controle is weg (één controle bestond alleen daaruit en is vervallen). Drie kerntests over het schrijven van een bestand en over unieke kenmerken lopen zonder archiefregel.
+
+## 18pi — de test over Herstellen legt vast waarom hij omvalt (2 jan, geen nieuwe versie)
+- dom-sync 5zGU ("hersteld, met de map die je open had") viel één keer om in een volledige reeks en was daarna niet na te spelen (vijftien keer groen, twaalf daarvan onder zware belasting; herstellen duurt in de test een kwart seconde, de test wacht 20 seconden). De melding paste op twee verklaringen: het herstellen was nog bezig, of de map kwam niet terug.
+- De test geeft bij omvallen nu een spoor: of het op tijd klaar was, na hoeveel tijd, welke map gekozen en onthouden is, en hoe de sync erbij staat. Alleen de test is gewijzigd.
