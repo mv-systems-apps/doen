@@ -203,7 +203,7 @@ module.exports = async () => {
     controle('opnieuw openen: Alles', hs.querySelector('.gedaantijd .aan').dataset.filter === 'alles' && nm().split(',').length === 5, nm());
     await kies('herhaal');
     d.getElementById('gedaanZoek').value = 'acht'; w.eval('tekenLog()'); await stil(20);
-    controle('zoeken binnen het filter: niets gevonden', /Niets gevonden/.test(hs.querySelector('.gedaanlijst').textContent));
+    controle('zoeken doorzoekt alles, ook met een ander filter gekozen; geen filterknop staat dan aan', nm() === 'Acht' && !hs.querySelector('.gedaantijd .aan'), nm());
     await kies('alles');
     controle('zoeken + Alles: Acht', nm() === 'Acht', nm());
     controle('sneltoetsen in Gedaan: Alt+5 is het doosje, Alt+6 doet niets', w.eval("filterToets({ n: 0 })") === true && w.eval("filterToets({ n: 1 })") === false);

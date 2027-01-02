@@ -4670,3 +4670,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 ## 18p7 — de overgang eruit: het woord proef nergens meer (1 jan, versie 1354C15-013)
 - Beide apparaten zijn over (012) en OneDrive is opgeruimd, dus het overgangsblok Opslag verhuizen is weg, met de vorige namen erin. De sleutel die bijhield dat de overstap gedaan was wordt bij het openen weggehaald.
 - Het woord staat ook niet meer in de tests en de mutaties (namen, teksten en hulpfuncties hernoemd). Alleen dit bouwlog en de oude ontwerpnotities noemen het nog: dat is geschiedenis.
+
+## 18p8 — drie kleine dingen: Archief-filters bij zoeken, Alt+Enter, ster bij favorieten (1 jan, versie 1354C15-014)
+- Archief: tijdens zoeken doet de filterbalk niet mee, zoals op Lijsten: geen knop aan, de aantallen blijven. Zonder zoekterm werken de filters gewoon. Het werkt nu precies zoals op Lijsten: je zoekt in alles, en een tik op een filter zoekt alleen daarbinnen (nog een tik: weer alles); het gekozen filter zelf verandert daar niet van. Eerder deed het gekozen filter stil mee met het zoeken. De tekens & en > in het zoekvak blijven werken.
+- Alt+Enter in het zoekvak van Lijsten en in een map: zoals Ctrl+Enter (toevoegen en meteen het bewerkscherm), maar een notitie. Staat in het overzicht van de toetsen.
+- In de keuzes bij @ en = staat een ster achter een favoriete map of lijst. DOM 5zHI.

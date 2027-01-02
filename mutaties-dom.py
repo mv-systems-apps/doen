@@ -507,7 +507,7 @@ M = [
     ('@zoek: een los woord dat een lijst is, is de lijst', "  if (rest[0] !== '=') return { lijst: '', zoek: rest };\n  rest = rest.slice(1).trim();", "  rest = rest[0] === '=' ? rest.slice(1).trim() : rest;"),
     ('@zoek: geen =? in deze map', "  if (geen) return Object.assign({ b: gekozen,", "  if (!geen && geen) return Object.assign({ b: gekozen,"),
     ('@zoek: keuzes ook bij een zoekterm', "    if (m && !d.heleLijst && !d.zoek) {", "    if (m && !d.heleLijst) {"),
-    ('@zoek: /= kiest zonder =', "'@' + c.naam + ' =' + l.naam]", "'@' + c.naam + ' ' + l.naam]"),
+    ('@zoek: /= kiest zonder =', "'@' + c.naam + ' =' + l.naam, atSter(l)]", "'@' + c.naam + ' ' + l.naam, atSter(l)]"),
     ('@zoek: Lijst? zonder zoekterm', "return { lijst: '?', heleLijst: true, zoek: rest.slice(t.length).trim() };", "return { lijst: '?', heleLijst: true, zoek: '' };"),
     ('afronden: het rondje blijft aan bij een volgend item', "  bewerkStand.afronden = false; bewerkStand.volg = false;\n  { const r0", "  bewerkStand.volg = false;\n  { const r0"),
     ('afronden: telt niet als wijziging', "(bewerkStand.lijstGekozen && !!o.inbox) || bewerkStand.afronden || bewerkStand.map !== (o.b || '') ||", "(bewerkStand.lijstGekozen && !!o.inbox) || bewerkStand.map !== (o.b || '') ||"),
@@ -775,6 +775,18 @@ M = [
     ('opruimen: de regel ook als de gegevens er nog niet zijn', "$('naarOpruimen').hidden = !n || !syncNet.compleet;", "$('naarOpruimen').hidden = !n;", '5zHH'),
     ('opruimen: het aantal niet getoond', "$('opruimAantal').textContent = n ? String(n) : '';", "$('opruimAantal').textContent = '';", '5zHH'),
     ('terugzetten elders: een apparaat dat leeg wacht gaat niet mee', '!(syncNet.compleet || syncWachtLeeg())', '!syncNet.compleet', '5zHH'),
+    ('archief: een filter blijft aan tijdens zoeken', 'const aan = (zoekt ? gedaanStand.zoekIn : gedaanStand.filter) === t.f, b', 'const aan = gedaanStand.filter === t.f, b', '5zHI'),
+    ('archief: de balk merkt niet dat het zoeken begint', '|| gedaanZoekt(zicht) !== gedaanStand.zocht;', ';', '5zHI'),
+    ('alt+enter op Lijsten: geen notitie', "actieToevoegen('notitie', true); return; }", "actieToevoegen('actie', true); return; }", '5zHI'),
+    ('alt+enter op Lijsten: niet meteen bewerken', "actieToevoegen('notitie', true); return; }", "actieToevoegen('notitie'); return; }", '5zHI'),
+    ('alt+enter in een map: geen notitie', "mapSchermStand.bewerkNa = true; mapHier('notitie'); return; }", "mapSchermStand.bewerkNa = true; mapHier('actie'); return; }", '5zHI'),
+    ('alt+enter in een map: niet meteen bewerken', "mapSchermStand.bewerkNa = true; mapHier('notitie'); return; }", "mapHier('notitie'); return; }", '5zHI'),
+    ('ster: niet in de keuzes bij @ en =', "if (merk) { k.querySelector('.nm').dataset.merkVh = '';", "if (false) { k.querySelector('.nm').dataset.merkVh = '';", '5zHI'),
+    ('ster: ook bij wat geen favoriet is', "const atSter = (x) => (favNr(x) ? 'fav' : '');", "const atSter = (x) => (x ? 'fav' : '');", '5zHI'),
+    ('archief: zoeken blijft binnen het gekozen filter', 'filter = zoekt ? gedaanStand.zoekIn : gedaanStand.filter;', 'filter = gedaanStand.filter;', '5zAM'),
+    ('archief: een tik op een filter tijdens zoeken doet niets', "gedaanStand.zoekIn = t.f === 'alles' || gedaanStand.zoekIn === t.f ? '' : t.f;", 'void t;', '5zHI'),
+    ('archief: het filter van het zoeken blijft hangen na het zoeken', "  if (!zoekt) gedaanStand.zoekIn = '';\n", '', '5zHI'),
+    ('archief: een tik tijdens zoeken verzet het gekozen filter', "gedaanStand.zoekIn = t.f === 'alles' || gedaanStand.zoekIn === t.f ? '' : t.f;", 'gedaanStand.filter = t.f;', '5zHI'),
     ('prullenbak: geen getal', '  prulTellen(); opruimTekenen();\n', '  opruimTekenen();\n', '5zH1'),
     ('prullenbak: ouder staat er meteen bij', "rij.filter((x) => x.weg.slice(0, 10) >= grens), rij.filter(", "rij.slice(), rij.filter(", '5zH1'),
     ('prullenbak: loopt niet mee', "  if (prulStand.open) prulTekenen();\n", "", '5zH1'),
@@ -1064,7 +1076,7 @@ M = [
     ('mapscherm *: ook gewone lijsten', "over = f.fav ? [] : lijstGewoon(m).filter(metPrio),", "over = lijstGewoon(m).filter(metPrio),"),
     ('mapscherm -: het blok Overig blijft dicht', "geenMerk: 'laag', open: f.prio === 'laag' });", "geenMerk: 'laag' });"),
     ('mapscherm -: lijsten onder Overig niet', "lijstOpzij(m).filter((l) => f.prio === 'laag' || metPrio(l));", "lijstOpzij(m).filter((l) => metPrio(l));"),
-    ('Gedaan &: het teken doet niets', "const herhaal = gedaanStand.filter === 'herhaal' || tk.herhaal,", "const herhaal = gedaanStand.filter === 'herhaal',"),
+    ('Gedaan &: het teken doet niets', "const herhaal = filter === 'herhaal' || tk.herhaal,", "const herhaal = filter === 'herhaal',"),
     ('traag: de grens geldt voor de hele download', "clearTimeout(klok); klok = setTimeout(() => ac.abort(), GRENS);\n        }", "}", '5zER'),
     ('traag: een download in stukken wordt niet per stuk gelezen', "if (grootte !== undefined && !(init && init.body) && res.body && typeof res.body.getReader === 'function') {", "if (false) {", '5zER'),
     ('lokale backup: geen reden in het logboek', "  if (waarom) logboek(['Lokale backup niet (helemaal) in de map ' + lokaal.backupMapNaam + ': ' + waarom + '.']);\n", ""),
@@ -1470,7 +1482,7 @@ M = [
     ('zoekresultaat: de zoekterm gaat niet mee terug', "if (naam === 'gedaan') vakLeeg($('doenTekst')); else vakZet($('doenTekst'), mee);", "if (naam === 'gedaan') vakLeeg($('doenTekst'));", '5zHA'),
     ('zoekresultaat: de zoekterm blijft ook op Lijsten staan', "if (naam === 'gedaan') vakLeeg($('doenTekst')); else vakZet($('doenTekst'), mee);", "if (naam !== 'gedaan') vakZet($('doenTekst'), mee);", '5zHA'),
     ('zoekresultaat: de zoekterm gaat ook mee via een ander tabblad', "const mee = vorig === 'doen' && naam === 'gedaan' ? $('doenTekst').value", "const mee = naam === 'gedaan' ? $('doenTekst').value", '5zHA'),
-    ('zoekresultaat: het doosje wisselt de indeling ook bij zoeken', "        if (gedaanStand.filter === t.f && gedaanZoekt(gedaanZoekStand())) return;\n", "", '5zHA'),
+    ('zoekresultaat: het doosje wisselt de indeling ook bij zoeken', "tekenFilters('#gedaanF-' + t.f); tekenLog(); return; }\n        if (gedaanStand.filter === t.f) { gedaanPerLijst", "tekenFilters('#gedaanF-' + t.f); tekenLog(); }\n        if (gedaanStand.filter === t.f) { gedaanPerLijst", '5zHA'),
     ('zoekresultaat: altijd Overig', "titel: volg.length ? 'Overig' : GEDAAN.titel", "titel: 'Overig'", '5zHA'),
     ('zoekresultaat: in één lijst toch de lijst erbij', 'waar.geen ? null : { b, map: waar.map }', '{ b, map: waar.map }', '5zHA'),
     ('zoekresultaat: alle mappen zonder de map', 'waar.geen ? null : { b, map: waar.map }', 'waar.geen ? null : { b }', '5zHA'),
@@ -1534,7 +1546,7 @@ M = [
     ('Herhaal: een tik zet ook de periode op Alles', "    b.addEventListener('click', () => { lijstenStand.herhaal = !lijstenStand.herhaal; tekenLijsten(); });", "    b.addEventListener('click', () => { lijstenStand.herhaal = !lijstenStand.herhaal; lijstenStand.filter = 'alles'; tekenLijsten(); });"),
     ('Herhaal: vasthouden laat de periode staan', "function herhaalAlles() { lijstenStand.filter = 'alles'; lijstenStand.herhaal = true;", "function herhaalAlles() { lijstenStand.herhaal = true;"),
     ('Herhaal: het aantal telt alle periodes', "const aan = lijstenStand.herhaal || licht.herhaal, per = actief || 'alles',", "const aan = lijstenStand.herhaal || licht.herhaal, per = 'alles',"),
-    ('oplichten: de knoppen in Gedaan worden niet bijgewerkt', "|| zicht.licht !== (gedaanStand.licht || '');", ";"),
+    ('oplichten: de knoppen in Gedaan worden niet bijgewerkt', "|| zicht.licht !== (gedaanStand.licht || '') || gedaanZoekt(zicht)", '|| gedaanZoekt(zicht)'),
     ('Herhaal: geen eigen rechtsklikmenu', "  if (f.dataset.schakel) { rijMenuOpen(", "  if (false) { rijMenuOpen("),
     ('schakelaar: Herhaal aan weer een vol vlak', "    b.innerHTML = filterKleuren(b, false, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20) + '<span class=\"n\">' + n + '</span>';", "    b.innerHTML = filterKleuren(b, aan, FILTER_KLEUR.herhaal, FILTER_PAD.herhaal, 20) + '<span class=\"n\">' + n + '</span>';"),
     ('toetsen: Alt+5 tot 8 doen niets', "  Digit5: () => filterToets({ n: 0 }), Digit6: () => filterToets({ n: 1 }), Digit7: () => filterToets({ n: 2 }), Digit8: () => filterToets({ n: 3 }),\n", "\n"),
@@ -1628,7 +1640,7 @@ M = [
 ]
 t = open(os.path.join(hier, 'doen.html'), encoding='utf-8').read()
 TRAAG = ['5zER', '5zGW']  # wachten echt (een trage download; twee keer de echte app, dagenlang): alleen voor hun eigen mutaties (m[3])
-DELEN = '5zI1,5zHH,5zHA,5zHB,5zHC,5zHD,5zHE,5zHF,5zHG,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z88,5z91,5z92,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zAB,5z49,5m,5zAJ,5zAK,5zAL,5zAM,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB5,5zB6,5zB7,5zB8,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBN,5zBP,5zBS,5zBX,5zC0,5zC1,5zC2,5zC3,5zC5,5zC6,5zC7,5zC8,5zCF,5zCL,5zCM,5zCN,5zCO,5zCQ,5zCR,5zCS,5zCV,5zCW,5zCY,5zCZ,5zD0,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5z1e,5z35,5z75,5z1f,5s,5z82,5z18,5t,5z48,5z73,5z89,5z8,5v,5z66,5zDB,5zDC,5zDD,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDU,5zDV,5zDW,5zDX,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE5,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEO,5zES,5zEU,5zEX,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFK,5zFL,5zFM,5zFO,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
+DELEN = '5zI1,5zHI,5zHH,5zHA,5zHB,5zHC,5zHD,5zHE,5zHF,5zHG,5zH9,5zH8,5zH7,5zH6,5zH5,5zH4,5zH3,5zGQ,5zGR,5zGS,5zGT,5zGU,5zGV,5zGX,5zGY,5zGZ,5zH1,5zH2,5zGK,5zGJ,5zAI,5zAH,5zAG,5zAF,5zAE,5zAD,5z81,5z83,5z84,5z85,5z86,5z88,5z91,5z92,5z96,5z97,5z98,5z99,5z9l,5z9s,5z9g,5z9c,5zAB,5z49,5m,5zAJ,5zAK,5zAL,5zAM,5zAQ,5zAR,5zAS,5zAT,5zAU,5zAV,5zAX,5zAY,5zAZ,5zB0,5zB1,5zB2,5zB3,5zB5,5zB6,5zB7,5zB8,5zBC,5zBD,5zBE,5zBF,5zBG,5zBH,5zBI,5zBJ,5zBK,5zBL,5zBN,5zBP,5zBS,5zBX,5zC0,5zC1,5zC2,5zC3,5zC5,5zC6,5zC7,5zC8,5zCF,5zCL,5zCM,5zCN,5zCO,5zCQ,5zCR,5zCS,5zCV,5zCW,5zCY,5zCZ,5zD0,5zD2,5zD3,5zD4,5zD5,5zD6,5zD7,5zD8,5zD9,5zDA,5z1e,5z35,5z75,5z1f,5s,5z82,5z18,5t,5z48,5z73,5z89,5z8,5v,5z66,5zDB,5zDC,5zDD,5zDE,5zDF,5zDG,5zDH,5zDJ,5zDK,5zDL,5zDM,5zDN,5zDO,5zDP,5zDQ,5zDR,5zDS,5zDU,5zDV,5zDW,5zDX,5zDZ,5zE0,5zE1,5zE2,5zE3,5zE5,5zE7,5zE8,5zE9,5zEA,5zEB,5zEC,5zED,5zEE,5zEF,5zEG,5zEH,5zEI,5zEJ,5zEK,5zEO,5zES,5zEU,5zEX,5zEZ,5zFA,5zFB,5zFC,5zFD,5zFF,5zFG,5zFH,5zFI,5zFK,5zFL,5zFM,5zFO,5zFQ,5zFR,5zFS,5zFU,5zFV,5zFW,5zFX,5zFY,5zFZ,5zG0,5zG1,5zG2,5zG3,5zG4,5zG5,5zG6,5zG7,5zG8,5zG9,5zGA,5zGB,5zGC,5zGD,5zGE,5zGF,5zGG,5zGH,5zGI'
 # Het deel dat een mutatie de vorige keer ving eerst, en alleen dat (15 dec, mutaties-vangers.py): meestal binnen
 # seconden rood. Vangt het hem niet meer, dan daarna alle delen zoals altijd; de uitkomst verandert dus niet.
 # (De volgorde in DEEL telt niet: de delen draaien altijd in de volgorde van de testbestanden.)

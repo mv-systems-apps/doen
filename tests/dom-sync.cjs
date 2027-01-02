@@ -767,6 +767,58 @@ module.exports = async () => {
     controle('geen onverwachte fouten', !/Sync:|Onverwachte fout|Opslag verhuizen/.test(JSON.stringify(await P.__doen.kvGet('logboek'))), JSON.stringify(await P.__doen.kvGet('logboek')));
     void mee; stand.vang = null; P.close(); vensters.length = 0;
   }
+  /* 5zHI. Drie kleine dingen: in het Archief doet de filterbalk niet mee tijdens zoeken, Alt+Enter maakt een notitie en opent hem, en een
+     ster achter een favoriete map of lijst in de keuzes bij @ en =. */
+  if (deel('5zHI Archief: filters uit tijdens zoeken; Alt+Enter: een notitie; ster bij favorieten in de keuzes')) {
+    const od = onedrive(null); metSync(od, 'stand'); const tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; };
+    const idb = new (require('fake-indexeddb').IDBFactory)(); (await start(od, null, idb)).close(); const P = await start(od, 'geen', idb, 'https://mv-systems-apps.github.io/doen/doen.html'); await tot(() => P.eval('syncNet.compleet')); const d = P.document;
+    const huis = 'mh001', auto = 'ma001', stap = (b, hs) => P.__doen.handelen(P.__doen.metDoel(hs, b)), item = (id, naam, x) => ({ actie: 'nieuw', soort: 'item', id, velden: Object.assign({ naam }, x) });
+    stap('', [{ actie: 'nieuw', soort: 'map', id: auto, velden: { naam: 'Auto' } }, { actie: 'nieuw', soort: 'map', id: huis, velden: { naam: 'Huis', fav: '1' } }]);
+    stap(huis, [{ actie: 'nieuw', soort: 'lijst', id: 'lk001', velden: { naam: 'Klussen' } }, { actie: 'nieuw', soort: 'lijst', id: 'lt001', velden: { naam: 'Tuin', fav: '1' } },
+      item('kr001', 'Kraan', { op: '2026-01-05T09:00', klaar: '2026-01-06T09:00', volg: '1' }), item('la001', 'Lamp', { op: '2026-01-05T09:00', klaar: '2026-01-07T09:00' }), item('gr001', 'Gras', { op: '2026-01-05T09:00' })]);
+    P.__doen.kiesMap(huis); await stil(60);
+    /* Archief. */
+    d.getElementById('tab-gedaan').click(); await stil(80);
+    const knoppen = () => [...d.querySelectorAll('.gedaanfilter')], stand = () => knoppen().map((b) => b.dataset.filter + ':' + b.getAttribute('aria-checked') + (b.classList.contains('aan') ? '!' : '') + ':' + b.querySelector('.n').textContent).join(' ');
+    const zoek = async (t) => { const v = d.getElementById('gedaanZoek'); v.focus(); v.value = t; v.dispatchEvent(new P.Event('input')); await stil(120); };
+    controle('vooraf: Alles staat aan, met de aantallen', stand() === 'alles:true!:2 volg:false:1 herhaal:false:0', stand());
+    await zoek('kraan');
+    controle('tijdens zoeken: geen filter aan, de aantallen blijven staan', /^alles:false:\d+ volg:false:\d+ herhaal:false:\d+$/.test(stand()), stand());
+    const gevonden = () => [...d.querySelectorAll('#gedaanScherm .gedaanlijst .gedaanrij')].map((r) => r.dataset.id).sort().join();
+    await zoek('a'); controle('zoeken op een letter vindt de gedane items, gevlagd of niet', gevonden() === 'kr001,la001', gevonden());
+    knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(100);
+    controle('een tik op de vlag zoekt alleen binnen de gevlagde; het gekozen filter zelf blijft Alles', gevonden() === 'kr001' && P.eval('gedaanStand.filter') === 'alles' && /volg:true!:/.test(stand()) && /^alles:false:/.test(stand()), gevonden() + ' ' + stand());
+    knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(100);
+    controle('nog een tik: weer alles, geen knop aan', gevonden() === 'kr001,la001' && !/true/.test(stand()), gevonden() + ' ' + stand());
+    knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(100); await zoek('');
+    controle('zoekvak leeg: het gekozen filter Alles staat weer aan, het filter van het zoeken is vergeten', /^alles:true!:2 volg:false:1 /.test(stand()), stand());
+    await zoek('a'); controle('opnieuw zoeken begint weer zonder filter', gevonden() === 'kr001,la001' && !/true/.test(stand()), gevonden() + ' ' + stand()); await zoek('');
+    knoppen().find((b) => b.dataset.filter === 'volg').click(); await stil(80);
+    controle('en zonder zoeken werkt het vlagfilter gewoon', P.eval('gedaanStand.filter') === 'volg' && /volg:true!:1/.test(stand()), stand());
+    /* Alt+Enter op Lijsten. */
+    P.__doen.toonScherm('doen'); await stil(60);
+    const toets = (vak, o) => { vak.dispatchEvent(new P.KeyboardEvent('keydown', Object.assign({ key: 'Enter', bubbles: true, cancelable: true }, o))); }, typ = async (vak, t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new P.Event('input')); await stil(60); };
+    const met = (naam) => [...P.__doen.modelVan(huis).items.values()].filter((r) => r.naam === naam);
+    await typ(d.getElementById('doenTekst'), 'Idee'); toets(d.getElementById('doenTekst'), { altKey: true }); await stil(120);
+    controle('Alt+Enter op Lijsten: een notitie, meteen in het bewerkscherm', met('Idee').length === 1 && met('Idee')[0].soort === 'notitie' && P.eval('bewerkStand.id') === met('Idee')[0].id && !d.getElementById('actieScherm').hidden, JSON.stringify(met('Idee')) + ' ' + P.eval('bewerkStand.id'));
+    P.eval('actieDicht()'); await stil(80);
+    await typ(d.getElementById('doenTekst'), 'Taak'); toets(d.getElementById('doenTekst'), { ctrlKey: true }); await stil(120);
+    controle('Ctrl+Enter blijft een actie', met('Taak').length === 1 && met('Taak')[0].soort !== 'notitie' && P.eval('bewerkStand.id') === met('Taak')[0].id, JSON.stringify(met('Taak')));
+    P.eval('actieDicht()'); await stil(80);
+    /* Alt+Enter in het mapscherm. */
+    P.__doen.toonScherm('mappen'); await stil(40); P.eval('mapOpenen(' + JSON.stringify(huis) + ')'); await stil(80);
+    await typ(d.getElementById('mapTekst'), 'Maten'); toets(d.getElementById('mapTekst'), { altKey: true }); await stil(150);
+    controle('Alt+Enter in een map: een notitie in die map, meteen in het bewerkscherm', met('Maten').length === 1 && met('Maten')[0].soort === 'notitie' && P.eval('bewerkStand.id') === met('Maten')[0].id, JSON.stringify(met('Maten')) + ' ' + P.eval('bewerkStand.id'));
+    P.eval('actieDicht(); mapSluiten()'); await stil(80);
+    /* De ster in de keuzes. */
+    P.__doen.toonScherm('doen'); await stil(60);
+    const keuzes = () => [...d.querySelectorAll('#tagLijst .atoptie')].map((k) => k.querySelector('.nm').firstChild.textContent + (k.querySelector('.blokmerk') ? '*' : '')).join(), vh = () => [...d.querySelectorAll('#tagLijst .atoptie .vh')].map((x) => x.textContent).join();
+    await typ(d.getElementById('doenTekst'), '@');
+    controle('bij @: de favoriete map met een ster, de andere zonder (voor de schermlezer in woorden)', keuzes().split(',').sort().join() === 'Auto,Huis*,Map?' && vh() === ', favoriet', keuzes() + ' ' + vh());
+    await typ(d.getElementById('doenTekst'), '=');
+    controle('bij =: de favoriete lijst met een ster', /Tuin\*/.test(keuzes()) && /Klussen(,|$)/.test(keuzes()) && !/Klussen\*/.test(keuzes()), keuzes());
+    await typ(d.getElementById('doenTekst'), ''); P.close(); vensters.length = 0;
+  }
   if (deel('5zH9 de overstap: de app opent met de nieuwe sync, begint nooit met de oude gegevens, en afmelden')) {
     const IDB = require('fake-indexeddb').IDBFactory, APPADRES = 'https://mv-systems-apps.github.io/doen/doen.html', tot = async (f, ms = 8000) => { const eind = Date.now() + ms; while (Date.now() < eind) { if (await f()) return true; await slaap(30); } return false; }, $ = (w, id) => w.document.getElementById(id);
     const compleet = (w) => tot(() => w.eval('syncNet.compleet')), namen = (w) => [...w.__doen.model.items.values()].map((x) => x.naam).sort().join(), meld = (w) => $(w, 'meldingen').textContent, naar = (w) => w.eval("window.__naar = ''; syncNaar = (a) => { window.__naar = a; }"), voeg = (w, id, naam) => w.__doen.handelen([{ actie: 'nieuw', soort: 'item', b: '', id, velden: { naam } }]), net = (w, aan) => Object.defineProperty(w.navigator, 'onLine', { configurable: true, get: () => aan });

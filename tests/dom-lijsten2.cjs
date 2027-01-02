@@ -1204,7 +1204,7 @@ module.exports = async () => {
     await typ('=Tuin Snoeien'); await toets('Enter'); await rust(300);
     { const sn = [...w.__doen.modelVan(huis).items.values()].find((r) => r.naam === 'Snoeien'), rij = sn && d.querySelector('#doenLijst .actierij[data-id="' + sn.id + '"]');
       controle('=Tuin Snoeien + Enter: in deze map in Tuin, en je springt ernaartoe', !!sn && sn.lijst === 'lt001' && w.__doen.gekozen === huis && !!rij && rij.classList.contains('oplicht') && vak.value === '', [!!sn, !!rij, vak.value]); }
-    const opties = () => (tl.hidden ? '' : [...tl.querySelectorAll('.atoptie .nm')].map((x) => x.textContent).join());
+    const opties = () => (tl.hidden ? '' : [...tl.querySelectorAll('.atoptie .nm')].map((x) => x.firstChild.textContent).join());
     await typ('=Ka');
     controle('=Ka: alleen de lijsten van de map waar je in zit (Kantoor staat in Werk: niets)', opties() === '', opties());
     await typ('=Tu');

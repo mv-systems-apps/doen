@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-KC9iulKpjJ81Nxu99lWkGLH5YnFwL+m2605w0DHomkY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-pG6Y02txmmtcxs2/aoO7x/ViEMB6MyGARAX9BO+YJCU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1103,7 +1103,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C15-013</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C15-014</div>
   </section>
 </main>
 
@@ -11301,7 +11301,7 @@ function gedaanRegel(id, bron, b) {
 /* filter: alles, volg of herhaal; anders: de koppen die je zelf open- of dichtklapte; dicht: hetzelfde zolang
    alles vanzelf open staat (zoeken, de vlag, herhaal), voor wat er dan gezocht wordt (dichtBij); meer: per kop hoeveel regels;
    tal: de aantallen bij de filters; sleutel: waarmee het laatst getekend is. */
-const gedaanStand = { open: false, z: '', zoekQ: '', vakjes: false, licht: '', filter: 'alles', alles: false, filters: null, anders: new Set(), dicht: new Set(), dichtBij: '', kies: null, kiesB: '', kiesLaatst: '', zicht: [], meer: new Map(), groepen: new Map(), tal: null, sleutel: '' };
+const gedaanStand = { open: false, z: '', zoekQ: '', zocht: false, zoekIn: '', vakjes: false, licht: '', filter: 'alles', alles: false, filters: null, anders: new Set(), dicht: new Set(), dichtBij: '', kies: null, kiesB: '', kiesLaatst: '', zicht: [], meer: new Map(), groepen: new Map(), tal: null, sleutel: '' };
 /* De filters van Gedaan, zoals op Lijsten: alles (het doosje), alleen gevolgd (de vlag) of alleen herhalend, elk met
    het aantal; één tegelijk. De tijd zit in de koppen (gedaanIndeling), niet in een filter. */
 const GEDAAN_FILTERS = [
@@ -11341,8 +11341,11 @@ function gedaanTonen() {
   const tekenFilters = (focus) => {
     fw.innerHTML = '';
     const tal = gedaanStand.tal, licht = gedaanStand.licht || '', rg = document.createElement('div'); rg.className = 'gedaantijd';
+    /* Tijdens zoeken, zoals op Lijsten: je zoekt in alles en geen knop staat aan; een tik zoekt alleen binnen dat filter (nog een tik:
+       weer alles). Het gekozen filter zelf blijft wat het was. De aantallen blijven staan. */
+    const zoekt = gedaanStand.zocht;
     for (const t of GEDAAN_FILTERS) {
-      const aan = gedaanStand.filter === t.f, b = document.createElement('button');
+      const aan = (zoekt ? gedaanStand.zoekIn : gedaanStand.filter) === t.f, b = document.createElement('button');
       b.type = 'button'; b.id = 'gedaanF-' + t.f; b.className = 'gedaanfilter' + (t.f === 'volg' ? ' gedaanvolg' : t.f === 'herhaal' ? ' gedaanherhaal' : ' gedaanalles') + (aan ? ' aan' : ''); b.dataset.filter = t.f; b.dataset.toets = t.toets;
       if ((t.f === 'volg' && licht.includes('>')) || (t.f === 'herhaal' && licht.includes('&'))) b.classList.add('licht'); // oplichten zolang het teken in het zoekvak staat
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); b.setAttribute('aria-label', t.lang + ', ' + tal[t.f]);
@@ -11354,7 +11357,7 @@ function gedaanTonen() {
       /* Al gekozen: nog een tik wisselt de indeling, per periode of per lijst (onthouden op dit apparaat); terug naar
          Alles is een tik op het doosje. Bij zoeken is er geen indeling: dan doet die tik niets. */
       b.addEventListener('click', () => {
-        if (gedaanStand.filter === t.f && gedaanZoekt(gedaanZoekStand())) return;
+        if (zoekt) { gedaanStand.zoekIn = t.f === 'alles' || gedaanStand.zoekIn === t.f ? '' : t.f; tekenFilters('#gedaanF-' + t.f); tekenLog(); return; }
         if (gedaanStand.filter === t.f) { gedaanPerLijst = !gedaanPerLijst; keuzeBewaren('gedaanLijst'); gedaanStand.anders = new Set(); }
         else gedaanFilterZet(t.f);
         tekenFilters('.gedaantijd [data-filter="' + gedaanStand.filter + '"]'); tekenLog();
@@ -11422,8 +11425,8 @@ function tekenLog(regels) {
   const zicht = gedaanZoekStand();
   const m = huidigModel(), st = gedaanStand, gegevens = [gekozen, afgeleidTeller, acties.length + notities.length, m && m.archief ? m.archief.size : 0, lijstenStand.vertrekt.size];
   /* Zoek je iets anders, dan staat alles eerst weer open. */
-  { const bij = [st.z, zicht.teken, st.filter].join('\u0001'); if (bij !== st.dichtBij) { st.dichtBij = bij; st.dicht = new Set(); } }
-  const sleutel = [st.kies ? 'kies' : '', gedaanStand.z, zicht.teken, datumTekst(new Date()), st.filter, gedaanPerLijst ? 'lijst' : '', [...st.anders].join(), [...st.dicht].join(), [...st.meer].join(), zicht.alle ? 'alle:' + alleZoek.max + ':' + [...centraalModel.mappen.keys()].filter((b) => !!modelVan(b)).length : ''].concat(gegevens).join('\u0001');
+  { const bij = [st.z, zicht.teken, st.filter, st.zoekIn].join('\u0001'); if (bij !== st.dichtBij) { st.dichtBij = bij; st.dicht = new Set(); } }
+  const sleutel = [st.kies ? 'kies' : '', gedaanStand.z, zicht.teken, datumTekst(new Date()), st.filter, st.zoekIn, gedaanPerLijst ? 'lijst' : '', [...st.anders].join(), [...st.dicht].join(), [...st.meer].join(), zicht.alle ? 'alle:' + alleZoek.max + ':' + [...centraalModel.mappen.keys()].filter((b) => !!modelVan(b)).length : ''].concat(gegevens).join('\u0001');
   if (sleutel === gedaanStand.sleutel && !regels) return;
   gedaanStand.sleutel = sleutel; kopKlapLater(); // ook zonder alles-klapknop: dan staat die in de titelbalk uit
   if (zicht.alle && !zicht.allesOpen) { lijstEl.innerHTML = ''; gedaanStand.groepen = new Map(); gedaanKeuzeBij([]); return; } // alle mappen: pas met iets om op te zoeken
@@ -11449,8 +11452,8 @@ function tekenLog(regels) {
 /* De filterbalk bijwerken als de aantallen of het oplichten (teken in het zoekvak) anders zijn. */
 function gedaanFiltersBij(rs, zicht) {
   const tal = gedaanTal(rs), oud = gedaanStand.tal;
-  const anders = !oud || oud.alles !== tal.alles || oud.volg !== tal.volg || oud.herhaal !== tal.herhaal || zicht.licht !== (gedaanStand.licht || '');
-  gedaanStand.tal = tal; gedaanStand.licht = zicht.licht;
+  const anders = !oud || oud.alles !== tal.alles || oud.volg !== tal.volg || oud.herhaal !== tal.herhaal || zicht.licht !== (gedaanStand.licht || '') || gedaanZoekt(zicht) !== gedaanStand.zocht;
+  gedaanStand.tal = tal; gedaanStand.licht = zicht.licht; gedaanStand.zocht = gedaanZoekt(zicht);
   if (anders && gedaanStand.filters) gedaanStand.filters();
 }
 /* Selecteren: wat nu in beeld is (filter en zoeken, ook dichte koppen) is wat een kop, Ouder dan en Ctrl+A kiezen; een
@@ -13873,6 +13876,7 @@ $('mapTekst').addEventListener('keydown', (e) => {
   const vak = $('mapTekst');
   /* Ctrl+Enter (Cmd+Enter): toevoegen zoals de + en dan bewerken (kies je actie of notitie, dan geldt het daarvoor). */
   if ((e.ctrlKey || e.metaKey) && mapSchermStand.id) { e.stopPropagation(); mapSchermStand.bewerkNa = true; $('mapPlus').click(); return; }
+  if (e.altKey && mapSchermStand.id) { e.stopPropagation(); mapSchermStand.bewerkNa = true; mapHier('notitie'); return; } // als Ctrl+Enter, maar een notitie
   if (mapSchermStand.id) { bovensteOpenen($('mapScherm'), vak, mapSchermStand.id); return; }
   if (!schoonTekst(vak.value)) return;
   const r = $('mapLijst').querySelector('.maprij[data-id]:not(.zonder)');
@@ -14479,7 +14483,7 @@ function filterToets(o) {
 /* Het overzicht (Alt+? of het menu van de titelbalk): dezelfde tabel als de hints bij de knoppen. */
 const TOETSEN = [
   ['Tabbladen', [['Alt+1 … Alt+4', 'Mappen, Lijsten, ' + GEDAAN.titel + ', Instellingen']]],
-  ['Zoeken en toevoegen', [['Alt+/', 'Naar het zoekvak'], ['Enter', 'Het bovenste resultaat openen; niets gevonden of de hele naam: toevoegen'], ['Ctrl+Enter', 'Toevoegen en bewerken']]],
+  ['Zoeken en toevoegen', [['Alt+/', 'Naar het zoekvak'], ['Enter', 'Het bovenste resultaat openen; niets gevonden of de hele naam: toevoegen'], ['Ctrl+Enter', 'Toevoegen en bewerken'], ['Alt+Enter', 'Notitie toevoegen en bewerken']]],
   ['Zoekvak (tekens vooraan)', [['/  *', 'In alle mappen, in favoriete mappen'], ['^  !  -', 'Vastgezet, belangrijk, onbelangrijk'], ['&  >', 'Herhaal, volgen'], ['.  :  [', 'Vandaag, morgen, open vinkvakjes'], ['#', 'Tag'], ['#  Tab  ↓ ↑ Enter', 'Tag aanvullen, of kiezen uit het lijstje'], ['@  =', 'Map en lijst, lijst in deze map'], ['Spatie', 'Letterlijk: de tekens tellen niet']]],
   ['Periodes en schakelaars', [['Alt+5 … Alt+8', 'De vier periodes, van links naar rechts (' + GEDAAN.titel + ': Alt+5 alles)'], ['Alt+,  Alt+.', 'Vorige en volgende periode'], ['Alt+H', 'Herhaal aan of uit'], ['Alt+V', 'Vlag aan of uit (' + GEDAAN.titel + ')']]],
   ['In de lijst', [['Alt+J', 'Naar de eerste regel (ook: pijl omlaag in het zoekvak)'], ['↓  ↑  Home  End', 'Door de regels en koppen'], ['Enter', 'Openen'],
@@ -14931,7 +14935,8 @@ function atKeuze(vak) {
   let opties = [];
   if (IS_FAV.test(vak.value)) {
     const w = zoekVorm(IS_FAV.exec(vak.value)[1]);
-    atOpties(vak, atTreffers(favorieten(), (c) => c.naam, w).slice(0, 30).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ']));
+    const fav = atTreffers(favorieten(), (c) => c.naam, w).slice(0, 30);
+    atOpties(vak, fav.map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ', 'fav']));
     return;
   }
   if (IS_TEKEN.test(vak.value)) {
@@ -14939,8 +14944,8 @@ function atKeuze(vak) {
     const d = isDelen(vak.value);
     if (!d.heel && d.lijstDeel.indexOf(' ') === -1) {
       opties = isLijsten(d.lijstDeel, d.alle).slice(0, 30).map(({ c, l }) => (d.alle
-        ? [lijstIcoon(kleurVan(c)), l.naam + ' · ' + c.naam, false, '@' + c.naam + ' =' + l.naam]
-        : [lijstIcoon(kleurVan(c)), l.naam, false, '=' + l.naam]));
+        ? [lijstIcoon(kleurVan(c)), l.naam + ' · ' + c.naam, false, '@' + c.naam + ' =' + l.naam, atSter(l)]
+        : [lijstIcoon(kleurVan(c)), l.naam, false, '=' + l.naam, atSter(l)]));
     }
     atOpties(vak, opties);
     return;
@@ -14955,27 +14960,31 @@ function atKeuze(vak) {
     const w = d.heel ? zoekVorm(d.mapNaam) : d.mapDeel;
     /* Map? bovenaan, zoals Lijst? bij de lijsten. */
     opties = (zoekVorm('Map?').indexOf(w) === 0 ? [[MAP_GEEN(), 'Map?', true, '@Map? ']] : [])
-      .concat(atTreffers(mapLijst(), (c) => c.naam, w).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ']));
+      .concat(atTreffers(mapLijst(), (c) => c.naam, w).map((c) => [MAP_IC(kleurVan(c)), c.naam, false, '@' + c.naam + ' ', atSter(c)]));
   } else if (d.b) {
     const m = modelVan(d.b), kleur = kleurVan(centraalModel.mappen.get(d.b));
     if (m && !d.heleLijst && !d.zoek) {
       opties = [[lijstIcoon(kleur, true), 'Lijst?', true, '@' + d.mapNaam + ' =?']].filter(() => !d.lijst)
-        .concat(atTreffers(lijstVolgorde(m), (l) => l.naam, d.lijst).map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' =' + l.naam]));
+        .concat(atTreffers(lijstVolgorde(m), (l) => l.naam, d.lijst)
+          .map((l) => [lijstIcoon(kleur), l.naam, false, '@' + d.mapNaam + ' =' + l.naam, atSter(l)]));
     }
   }
   atOpties(vak, opties);
 }
-/* De keuzes boven de balk bij @ en =: een tik (of Tab: de bovenste) vult aan. */
+/* De keuzes boven de balk bij @ en =: een tik (of Tab: de bovenste) vult aan. Een favoriet heeft een ster achter de naam: die staan
+   bovenaan, dus zo is te zien waarom de volgorde niet op naam is. */
+const atSter = (x) => (favNr(x) ? 'fav' : '');
 function atOpties(vak, opties) {
   if (!opties.length) { if (tagLijst.dataset.soort === 'at') tagLijst.hidden = true; return; }
   tagLijst.innerHTML = ''; tagLijst.setAttribute('role', 'listbox'); tagLijst.setAttribute('aria-label', 'Map en lijst');
   tagLijst.dataset.soort = 'at'; // een eigen vlag, niet het label
-  for (const [ic, naam, grijs, tekst] of opties) {
+  for (const [ic, naam, grijs, tekst, merk] of opties) {
     const k = document.createElement('button');
     k.type = 'button'; k.className = 'tagoptie atoptie'; k.setAttribute('role', 'option');
     k.dataset.tekst = tekst;
     k.innerHTML = '<span class="h">' + ic + '</span><span class="nm' + (grijs ? ' grijs' : '') + '"></span>';
     k.querySelector('.nm').textContent = naam;
+    if (merk) { k.querySelector('.nm').dataset.merkVh = ''; blokMerk(k.querySelector('.nm'), merk); }
     k.addEventListener('pointerdown', (e) => e.preventDefault());
     k.addEventListener('mousedown', (e) => e.preventDefault());
     k.addEventListener('click', () => {
@@ -15205,7 +15214,11 @@ function gedaanZoekStand() {
   const tk = plek ? Object.assign({}, t0, { alle: false, fav: false, rest: plek.zoek }) : t0;
   const ruw = tk.rest, z = zoekVorm(ruw), opTag = /^\s*#/.test(ruw), waar = (plek ? plek.sleutel : '') + '\u0001' + z;
   if (waar !== gedaanStand.z) { gedaanStand.z = waar; gedaanStand.meer.clear(); } // iets anders zoeken begint weer bij "per keer" per kop
-  const herhaal = gedaanStand.filter === 'herhaal' || tk.herhaal, volg = gedaanStand.filter === 'volg' || tk.volg;
+  /* Met een zoekterm (of / en *) doet het gekozen filter niet mee: je zoekt in alles, of binnen het filter dat je dan aantikt (zoekIn);
+     de tekens & en > blijven gelden. */
+  const zoekt = (!!z || !!tk.alle || !!tk.fav) && (!plek || !!plek.heel), filter = zoekt ? gedaanStand.zoekIn : gedaanStand.filter;
+  if (!zoekt) gedaanStand.zoekIn = '';
+  const herhaal = filter === 'herhaal' || tk.herhaal, volg = filter === 'volg' || tk.volg;
   /* Dezelfde zoekfunctie als op Lijsten (gedaanPast); & en > gaan via de filters hieronder, wat hier niets betekent telt niet. */
   const past = gedaanPast(Object.assign({}, tk, { herhaal: false, volg: false }), true);
   gedaanStand.zoekQ = opTag ? '' : ruw.trim(); gedaanStand.vakjes = !!tk.vakjes; // het gevonden stuk markeren in de regels; [ : het aantal open vakjes
@@ -16534,6 +16547,7 @@ function bovensteOpenen(waar, vak, b) {
 }
 $('doenTekst').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); $('doenPlus').click(); return; }
+  if (e.key === 'Enter' && e.altKey) { e.preventDefault(); e.stopPropagation(); actieToevoegen('notitie', true); return; } // als Ctrl+Enter, maar een notitie
   if (e.key === 'Enter') { e.preventDefault(); bovensteOpenen($('doenLijst'), $('doenTekst')); return; }
 });
 /* De keuzes boven de balk bij @, = en * aan een zoekvak koppelen (na de tag- en de pluskeuze): bij typen en bij de
