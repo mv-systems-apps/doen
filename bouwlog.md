@@ -4697,3 +4697,8 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Tests: vier controles die niet konden falen zijn echt gemaakt of weggehaald (voorrang van ||, een veld dat niet meer bestond, twee die ook slaagden als het onderdeel ontbrak); een dubbele controle in 5zH9 is enkel. De bewaking van de grens tussen schermen en sync kijkt nu ook in de code buiten de modules (het blok Zoeken) en naar elke naam van een rij; nagegaan met een opzettelijk lek.
 - ARCHITECTUUR.md en ontwerp.md: de hoofdstukken over gegevens, synchroniseren en backups beschrijven nu de sync zoals hij is; bovenaan §5 staat wat daar nog verouderd is.
 - Bewust niet gedaan: de onbereikbare code rond losse archiefregels (in de schermen, de kern en Vertalen) met zijn tests en mutaties. Dat is een eigen, grotere stap.
+
+## 18pd — opruimen: de schermen kennen geen losse archiefregels meer (2 jan, versie 1354C16-005)
+- Het Archief toont alleen gedane items; losse archiefregels bestaan sinds de nieuwe sync niet meer. Uit de schermen is weg wat alleen voor zo'n regel gold: Opnieuw (in het venster, het menu, bij vegen en bij selecteren), het bewerken en verplaatsen van een regel, het weggooien ervan, en de regel die met een verplaatst item meeging. Ruim 130 regels code, met 26 controles die alleen die code raakten.
+- Gedrag is gelijk gebleven: de reeksen van het Archief en de lijsten waren groen vóór er één test was aangepast.
+- Nog niet gedaan: dezelfde resten in de oude kern (archiveren na een bewaartijd, met zijn eigen tests) en in Vertalen.
