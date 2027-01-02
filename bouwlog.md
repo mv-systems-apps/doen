@@ -4746,3 +4746,7 @@ force push; committen als `mv-systems <apps@mv-systems.invalid>`.
 - Een test was hol geworden door het schoon beginnen van 1 jan: "een geweigerd bewijs: een nieuwere aanmelding blijft staan" ving verzoeken naar /v2/, maar die plek heet sindsdien gegevens. Er werd dus niets geweigerd en de test slaagde op niets. Hij vangt nu /gegevens/ en vangt de mutatie weer.
 - Alleen op wifi: twee controles erbij (met de instelling uit wordt op het mobiele netwerk niet gewacht; de schakelaar bewaart zijn stand op het apparaat, aan en weer uit). Beide mutaties worden nu gevangen.
 - De mutatie op afmelden (het geheugen leeg) stond bij een deel dat er niet naar kijkt; hij staat nu bij 5zH9, dat hem vangt.
+
+## 18pm — een rest van de overstap uit de bron (2 jan, versie 1354C16-00B)
+- Bij een fout tijdens het eerste ophalen keek de bron of de fout zelf een reden noemde; de enige reden die zo kon komen was "onleesbaar", van het inlezen van de oude bestanden tijdens de overstap. Dat zit niet meer in de app, dus de melding "Een bestand op OneDrive is niet te lezen" kon niet meer verschijnen. Weg: het is nu altijd een fout van de app, met een regel in het logboek.
+- bronnet-tests: een begin dat gooit heet fout en komt in het logboek, ook als de fout een reden noemt (faalt op de oude code). De mutatie op het oude stukje is weg.

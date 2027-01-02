@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-asKyexr0mphZdaD5+qSIKMkJbUOv+bNqRG208N1VHK0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IxvTw6xQ+vtmR5jHSdMOO559TCSclo30r4sKd32xjFs=' 'sha256-BgYKcU9XNQpMmYl0kJ+sGgac9dMr/CcASNxNSySBvlA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#334E68">
@@ -1100,7 +1100,7 @@
         <button class="rij knoprij" id="btnSneltoetsen" type="button"><span class="label">Sneltoetsen en zoektekens</span><svg class="kl-blauwgrijs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1354C16-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1354C16-00B</div>
   </section>
 </main>
 
@@ -7792,9 +7792,9 @@ function bronNet({ o, venster, records, gelezen }) {
     if (!was && (!net.online() || !o.zichtbaar())) return;
     n.bezig = true; zeg();
     try { n.reden = await verkeerKlaar() || (was ? '' : await eersteKeer()); } catch (e) {
-      /* Wat eerste() niet kon halen zegt zelf waarom; al het andere is een fout van de app, en hoort in het logboek. */
-      n.reden = (e && e.reden) || 'fout';
-      if (n.reden === 'fout') o.niet([bronFout(e)]);
+      /* Een fout van de app: die hoort in het logboek. */
+      n.reden = 'fout';
+      o.niet([bronFout(e)]);
     }
     n.bezig = false;
     if (n.dicht) return;
@@ -9551,7 +9551,7 @@ function syncHandelen(hs) {
 /* -- het net -- */
 const SYNC_NAGAAN_MS = 900000, SYNC_TERUG_MS = 60000, SYNC_WEG_MS = 5000;
 const SYNC_GETAL_MS = 30000, SYNC_LANG_MS = 86400000, SYNC_NU_MS = 60000, SYNC_VEEL = 2000;
-const SYNC_FOUT = { fout: 'Synchroniseren lukt niet', onleesbaar: 'Een bestand op OneDrive is niet te lezen' };
+const SYNC_FOUT = { fout: 'Synchroniseren lukt niet' };
 const SYNC_LUKT = ['', 'wacht', 'klaar', 'verder', 'afgebroken', 'baas']; // geen fout: het gaat vanzelf verder
 /* aan: er is een aanmelding (op: van wanneer); nuTot: tot dan mag het ook op mobiel (Nu synchroniseren); compleet: zoals getekend; map: de
    gekozen map die pas komt als alles er is; klok: wanneer het getal verschijnt; terug: er wordt een backup teruggezet; bak: de dagbackup (dag: van welke dag hij er is, na: niet eerder proberen); nagegaan: wanneer naar de nummers gekeken is;

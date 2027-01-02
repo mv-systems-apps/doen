@@ -708,7 +708,6 @@ M = [
     ('syncher: de knop doet niets na te vaak', "  if (s && s.stil) syncNet.herstelt = false;\n", "", '5zGU'),
     ('syncher: het blok herstelt niet', "  if (knop === 'herstel') { syncHerstellen(); return; }\n", "", '5zGU'),
     ('syncher: de knop ook in de gewone app', 'id="syncHerstel" type="button" hidden>', 'id="syncHerstel" type="button">', '5zGU'),
-    ('syncvol: een map die niet te halen is heet een fout van de app', "n.reden = (e && e.reden) || 'fout';", "n.reden = 'fout';", '5zGQ'),
     ('syncvol: vol heet een storing', "  if (syncNet.vol) return vast('OneDrive is vol', 'nu', { stip: true });\n", "", '5zGV'),
     ('syncvol: een gelukte ronde lezen heet ruimte', "if (init && init.method === 'PUT' && (res.ok || res.status === 507)) syncNet.vol", "if (res.ok || res.status === 507) syncNet.vol", '5zGV'),
     ('syncvol: blijft vol', "(res.ok || res.status === 507)) syncNet.vol = !res.ok;", "res.status === 507) syncNet.vol = true;", '5zGV'),

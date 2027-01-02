@@ -30,6 +30,11 @@ controle('beginnen en meedoen: het eerste apparaat zet zijn gegevens neer; het t
   const px = toestel(W, 'p'); px.eigen = null; const p = venster(W, px); await p.bron.open(); await vooruit(W, 5000); uit.push(staat(p), zicht(p) === ALLES, 'niet ' + [t, l, p].map((v) => v.niet.length).join(), 'gelezen ' + [t, l, p].map((v) => v.vers).join());
   return gelijk(uit.join('\n'), '\nniet compleet wacht 0 nooit\ncompleet wacht 0\ntrue\ncompleet wacht 0\ntrue\ncompleet wacht 0\ntrue\nniet 0,0,0\ngelezen 1,0,0');
 });
+controle('het begin gooit een fout: dat heet een fout van de app en komt in het logboek, ook als de fout zelf een reden noemt', async () => {
+  const W = wereld(), x = toestel(W, 't'); Object.defineProperty(x, 'eigen', { get() { throw Object.assign(new Error('begin stuk'), { reden: 'onleesbaar' }); } });
+  const t = venster(W, x), open = await t.bron.open(); await vooruit(W, 5000);
+  return gelijk([open, t.bron.sync().reden, t.niet.length > 0].join(), ',fout,true');
+});
 controle('de map op OneDrive: tot hij bekend is geen verzoek en de reden erbij, daarna gaat het verder; hij wordt één keer gevraagd', async () => {
   const W = wereld(), t = venster(W, toestel(W, 't')), uit = []; t.geenMap = 'storing'; await t.bron.open(); await vooruit(W, 5000); uit.push(staat(t), 'verzoeken ' + W.d.verzoeken.length); t.geenMap = ''; await vooruit(W, MIN); uit.push(staat(t)); const n = t.mapVraag; t.bron.handelen([zet('', 'los01', 'naam', 'los', 'x')]); await vooruit(W, 10 * MIN); uit.push(staat(t), t.mapVraag - n);
   const lx = toestel(W, 'l'), l = venster(W, lx); lx.uitval = true; await l.bron.open(); await vooruit(W, 5 * MIN); uit.push(staat(l), 'gevraagd ' + l.mapVraag); lx.uitval = false; await vooruit(W, 6 * MIN); uit.push(staat(l), 'gevraagd ' + l.mapVraag);
